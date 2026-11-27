@@ -47,7 +47,7 @@ class Binary64RemeshPairRelativeDefectObservation:
     exact_relative_signed_defect_ratio: Fraction | None
     exact_minimum_nonnegative_relative_defect_bound: Fraction | None
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
     def _proof_fields_are_intact(self) -> bool: ...
     @property
     def scope(self) -> str: ...
@@ -82,7 +82,7 @@ class UniformAlphaOneHardClipRemeshClassCertificate:
     remesh_certificate: UniformRemeshHistoryStabilityCertificate = field(repr=False)
     exact_uniform_relative_defect_upper_bound: Fraction
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
     def _proof_fields_are_intact(self) -> bool: ...
     @property
     def scope(self) -> str: ...
@@ -137,7 +137,7 @@ class UniformHalfAlphaAntisymmetricHardClipRemeshClassCertificate:
     exact_example_normalized_block_margin_lower_bound: Fraction
     sharpness_witness: Binary64RemeshPairRelativeDefectObservation = field(repr=False)
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
     def _proof_fields_are_intact(self) -> bool: ...
     @property
     def scope(self) -> str: ...

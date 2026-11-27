@@ -90,7 +90,7 @@ def rewired_contact_edges(
     """
     degree = contact_degree(len(nodes), degree)
     p = probability(p)
-    graph = nx.Graph()
+    graph: nx.Graph[int] = nx.Graph()
     graph.add_nodes_from(range(len(nodes)))
     for offset in range(1, degree // 2 + 1):
         graph.add_edges_from((index, (index + offset) % len(nodes)) for index in graph)
@@ -137,7 +137,7 @@ def hierarchical_edges(
             layers.append(nodes[cursor : cursor + size])
             cursor += size
     edges = []
-    levels = {}
+    levels: dict[Any, int] = {}
     for level, layer in enumerate(layers):
         levels.update((node, level) for node in layer)
         edges.extend(ring_edges(layer))
@@ -159,10 +159,8 @@ def grid_edges(
     n = len(nodes)
     if not n:
         return []
-    if rows is None and cols is None:
-        rows = max(1, math.isqrt(n))
     if rows is None:
-        rows = (n + cols - 1) // cols
+        rows = max(1, math.isqrt(n)) if cols is None else (n + cols - 1) // cols
     if cols is None:
         cols = (n + rows - 1) // rows
     if rows * cols < n:

@@ -7,10 +7,13 @@ is consumed. An outer compatibility interval does not assert existence.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypedDict
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._exact_linear_algebra import (
     exact_matrix_product,
@@ -35,7 +38,22 @@ _GAMMA_UPPER = Q(1, 3069)
 _FORCING_UPPER = Q(4)
 
 
-def _primitive_bounds(raw, label):
+class _InferenceGeometry(TypedDict):
+    geometry: PhaseCycleGeometry
+    degrees: tuple[int, ...]
+    nodal_angle_affine_coefficients: tuple[tuple[Q, Q, Q], ...]
+    edge_angle_affine_coefficients: tuple[tuple[Q, Q, Q], ...]
+    edge_integer_offsets: tuple[int, ...]
+    named_cycle_periods: tuple[Q, ...]
+    laplacian: tuple[tuple[Q, ...], ...]
+    normalized_laplacian: tuple[tuple[Q, ...], ...]
+    normalized_upper_slack_matrix: tuple[tuple[Q, ...], ...]
+    normalized_sine_symbol_coefficients: tuple[tuple[Q, ...], ...]
+    readout_forcing_moments: tuple[tuple[Q, ...], ...]
+    dipole: tuple[Q, ...]
+
+
+def _primitive_bounds(raw: Iterable[RealInput], label: str) -> tuple[Q, Q]:
     """Retain admitted exact endpoints before any outward rounding."""
     values = _ordered(raw, label, limit=3)
     if len(values) != 2:
@@ -46,12 +64,12 @@ def _primitive_bounds(raw, label):
     return lower, upper
 
 
-def _inference_geometry():
+def _inference_geometry() -> _InferenceGeometry:
     """Rebuild the affine chart and the three port-forcing cancellations."""
     geometry = _derive(_NODES, _EDGES)
     degrees, _, nodes, edges, offsets = _affine_geometry((2, 1), geometry)
 
-    def radians(row):
+    def radians(row: tuple[Q, ...]) -> tuple[Q, Q, Q]:
         # A_turn=2-4*b/pi and C_turn=c/(2*pi): coefficients of (pi,b,c).
         return 2 * row[0] + 4 * row[1], -8 * row[1], row[2]
 
@@ -79,7 +97,8 @@ def _inference_geometry():
         for i, row in enumerate(nodal_symbols)
     )
     q = tuple(Q(int(i == 4) - int(i == 5)) for i in _NODES)
-    moments, row = [], (q,)
+    moments = []
+    row: tuple[tuple[Q, ...], ...] = (q,)
     for _ in range(3):
         moments.append(exact_matrix_product(row, forcing)[0])
         row = exact_matrix_product(row, normalized)
@@ -108,7 +127,7 @@ def _inference_geometry():
         periods.append(coefficients[0] / 2)
     if tuple(periods) != (2, 1, 0):
         raise ArithmeticError("affine family cycle periods failed")
-    return dict(
+    return _InferenceGeometry(
         geometry=geometry,
         degrees=degrees,
         nodal_angle_affine_coefficients=nodal_rows,
@@ -124,7 +143,9 @@ def _inference_geometry():
     )
 
 
-def _decreasing_cosine_outer(prior, shift, observed, refinements):
+def _decreasing_cosine_outer(
+    prior: tuple[Q, Q], shift: Q, observed: I, refinements: int
+) -> tuple[I | None, I | None, tuple[int, int], bool]:
     """Exclude only strict incompatible signs, retaining unresolved midpoints.
 
     On the caller's decreasing branch, the returned interval encloses every
@@ -165,8 +186,8 @@ def _decreasing_cosine_outer(prior, shift, observed, refinements):
         endpoints.append(low if is_lower else high)
         counts.append(count)
     if endpoints[0] > endpoints[1]:
-        return None, band, tuple(counts), unresolved
-    return I(*endpoints), band, tuple(counts), unresolved
+        return None, band, (counts[0], counts[1]), unresolved
+    return I(*endpoints), band, (counts[0], counts[1]), unresolved
 
 
 @dataclass(frozen=True)
@@ -251,7 +272,7 @@ class SineTwoPortInference:
         "whole_window_acuity_is_optional_and_not_an_inverse_admission_gate",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-two-port-inference.v1", "report": _project(self)}
@@ -259,16 +280,16 @@ class SineTwoPortInference:
 
 def infer_sine_two_port_geometry(
     *,
-    bulk_angle_bounds,
-    receiver_short_angle_bounds,
-    form_radius,
-    phase_radius,
-    phase_increment,
-    probe_duration,
-    recorded_increment_bounds,
-    readout_error_bound,
-    readout_gain_bounds,
-    refinements,
+    bulk_angle_bounds: Iterable[RealInput],
+    receiver_short_angle_bounds: Iterable[RealInput],
+    form_radius: RealInput,
+    phase_radius: RealInput,
+    phase_increment: RealInput,
+    probe_duration: RealInput,
+    recorded_increment_bounds: Iterable[RealInput],
+    readout_error_bound: RealInput,
+    readout_gain_bounds: Iterable[RealInput],
+    refinements: int,
 ) -> SineTwoPortInference:
     """Enclose compatible donor bulk angles from primitive finite observations.
 

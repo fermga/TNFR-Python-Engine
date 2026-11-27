@@ -9,9 +9,11 @@ confinement, live graph admission or changing-capacity balance is inferred.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from fractions import Fraction
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _rational
 from ..constants import DEFAULTS
 from ..utils import normalize_weights
@@ -64,7 +66,11 @@ class CycleCapacityBalance:
 
 
 def observe_cycle_capacity_balance(
-    epi, capacity, *, epi_weight=None, vf_weight=None
+    epi: Iterable[RealInput],
+    capacity: Iterable[RealInput],
+    *,
+    epi_weight: RealInput | None = None,
+    vf_weight: RealInput | None = None,
 ) -> CycleCapacityBalance:
     """Derive a fixed-cycle balance without reading or changing a graph.
 
@@ -91,9 +97,10 @@ def observe_cycle_capacity_balance(
     if any(value <= 0 for value in frequency):
         raise ValueError("capacity must be strictly positive at every node")
     if epi_weight is None or vf_weight is None:
-        defaults = normalize_weights(
-            DEFAULTS["DNFR_WEIGHTS"], ("phase", "epi", "vf", "topo")
-        )
+        configured_weights = DEFAULTS["DNFR_WEIGHTS"]
+        if not isinstance(configured_weights, Mapping):
+            raise TypeError("DNFR_WEIGHTS must be a channel mapping")
+        defaults = normalize_weights(configured_weights, ("phase", "epi", "vf", "topo"))
         if epi_weight is None:
             epi_weight = defaults["epi"]
         if vf_weight is None:

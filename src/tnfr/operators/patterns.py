@@ -27,7 +27,7 @@ from __future__ import annotations
 import math
 from collections import Counter
 from numbers import Real
-from typing import Iterable, Mapping, Sequence
+from typing import Iterable, Mapping, Sequence, TypedDict
 
 from ..config.operator_names import (
     COHERENCE,
@@ -123,6 +123,14 @@ def _canonicalise(sequence: Sequence[str]) -> list[str]:
     """Return canonical lower-case operator tokens."""
 
     return [str(token).lower() for token in sequence]
+
+
+class _StructuralHealth(TypedDict):
+    stabilizer_count: int
+    destabilizer_count: int
+    balance: float
+    has_closure: bool
+    frequency: dict[str, int]
 
 
 class AdvancedPatternDetector:
@@ -545,7 +553,7 @@ class AdvancedPatternDetector:
             scores["organizational"] = max(scores["organizational"], 0.4)
         return scores
 
-    def _structural_health(self, seq: Sequence[str]) -> dict[str, object]:
+    def _structural_health(self, seq: Sequence[str]) -> _StructuralHealth:
         counter = Counter(seq)
         stabilisers = self._count(seq, _STABILIZERS)
         destabilisers = self._count(seq, _DESTABILIZERS)

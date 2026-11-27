@@ -6,10 +6,14 @@ gains, then reuses the shared sealed delayed-history envelope. It does not
 admit an operator word or identify a runtime graph, history or solver.
 """
 
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from fractions import Fraction
 from numbers import Integral
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _rational
 from ..constants import DEFAULTS
 from ..utils import normalize_weights
@@ -61,7 +65,7 @@ class CycleMemoryRelaxationReference:
         )
 
 
-def _integer(value, label: str, minimum: int) -> int:
+def _integer(value: object, label: str, minimum: int) -> int:
     if isinstance(value, bool) or not isinstance(value, Integral):
         raise TypeError(f"{label} must be an integer")
     result = int(value)
@@ -71,14 +75,14 @@ def _integer(value, label: str, minimum: int) -> int:
 
 
 def certify_cycle_memory_relaxation(
-    node_count,
+    node_count: int,
     *,
-    capacity=1,
-    epi_weight=None,
-    step_sizes=(Fraction(1, 4), Fraction(1, 4)),
-    alpha=None,
-    tau_local=1,
-    tau_global=1,
+    capacity: RealInput = 1,
+    epi_weight: RealInput | None = None,
+    step_sizes: Iterable[RealInput] = (Fraction(1, 4), Fraction(1, 4)),
+    alpha: RealInput | None = None,
+    tau_local: int = 1,
+    tau_global: int = 1,
 ) -> CycleMemoryRelaxationReference:
     """Derive exact diffusion gains and reuse the shared REMESH envelope.
 
@@ -102,8 +106,11 @@ def certify_cycle_memory_relaxation(
     count = _integer(node_count, "node_count", 3)
     nu = _rational(capacity, "capacity")
     if epi_weight is None:
+        configured_weights = DEFAULTS["DNFR_WEIGHTS"]
+        if not isinstance(configured_weights, Mapping):
+            raise TypeError("DNFR_WEIGHTS must be a channel mapping")
         epi_weight = normalize_weights(
-            DEFAULTS["DNFR_WEIGHTS"], ("phase", "epi", "vf", "topo")
+            configured_weights, ("phase", "epi", "vf", "topo")
         )["epi"]
     e = _rational(epi_weight, "epi_weight")
     if nu <= 0 or e <= 0:

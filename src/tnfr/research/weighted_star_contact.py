@@ -4,7 +4,9 @@ This factory executes the admitted AL/UM/SHA word only. It installs no
 continuous trajectory, autonomous selector, or collective identity.
 """
 
-from datetime import datetime, timezone
+from __future__ import annotations
+
+from datetime import datetime, timezone, tzinfo
 from fractions import Fraction as Q
 from math import pi
 from unittest.mock import patch
@@ -16,6 +18,7 @@ from ..operators import network_stage
 from ..operators.definitions import Coupling, Emission, Silence
 from ..operators.grammar_execution import ValidatedSequence
 from ..operators.grammar_patterns import validate_sequence
+from ..operators.network_stage import NetworkStageResult
 from ..operators.word_execution import execute_network_operator_stage
 from ..sdk._state import copy_graph_state
 
@@ -36,14 +39,14 @@ MODEL = RelationalExchangeModel(1, epi_weight=0, phase_domain="regular")
 CORE = {"compatibility_profile": "core"}
 
 
-class _SuppliedClock(datetime):
+class _SuppliedClock:
     @classmethod
-    def now(cls, tz=None):
+    def now(cls, tz: tzinfo | None = None) -> datetime:
         return NOW if tz is None else NOW.astimezone(tz)
 
 
-def contact_source(mean, phase):
-    graph = nx.Graph()
+def contact_source(mean: int | Q, phase: int | Q) -> nx.Graph[int]:
+    graph: nx.Graph[int] = nx.Graph()
     graph.add_nodes_from(range(10))
     for edge, weight in zip(OLD_EDGES, OLD_WEIGHTS):
         graph.add_edge(*edge, weight=float(weight), length=1.0)
@@ -92,7 +95,7 @@ def contact_source(mean, phase):
     return graph
 
 
-def contact_word():
+def contact_word() -> tuple[tuple[Emission, Coupling, Silence], ValidatedSequence]:
     operators = (Emission(), Coupling(), Silence())
     assert tuple(operator.name for operator in operators) == (
         "emission",
@@ -107,7 +110,9 @@ def contact_word():
     return operators, ValidatedSequence(operators, context=CORE)
 
 
-def execute_contact_word(graph):
+def execute_contact_word(
+    graph: nx.Graph,
+) -> tuple[tuple[nx.Graph, ...], tuple[NetworkStageResult, ...], nx.Graph]:
     """Use the same word path and supplied clock for either support policy."""
     states, stages = [copy_graph_state(graph)], []
     operators, sequence = contact_word()

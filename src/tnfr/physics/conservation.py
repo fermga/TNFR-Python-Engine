@@ -40,7 +40,7 @@ References
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Hashable, Mapping
 from copy import deepcopy
 from dataclasses import dataclass, field
 from dataclasses import fields as dataclass_fields
@@ -64,6 +64,7 @@ from ..metrics.common import (
     finite_pearson_correlation,
     finite_population_std,
 )
+from ..types import TNFRGraph
 from ._helpers import finite_real_scalar
 from .canonical import compute_phase_curvature, compute_structural_potential
 from .extended import compute_dnfr_flux, compute_phase_current
@@ -202,7 +203,9 @@ def _snapshot_nodes(snapshot: ConservationSnapshot, fields: Sequence[str]) -> tu
     return nodes
 
 
-def _snapshot_pair_nodes(before, after, fields: Sequence[str]) -> tuple:
+def _snapshot_pair_nodes(
+    before: ConservationSnapshot, after: ConservationSnapshot, fields: Sequence[str]
+) -> tuple:
     nodes = _snapshot_nodes(before, fields)
     if set(nodes) != set(_snapshot_nodes(after, fields)):
         raise ValueError("snapshot comparison requires identical node support")
@@ -399,7 +402,9 @@ def _current_divergence_from_fields(
     return {node: phase[node] + pressure[node] for node in phase}
 
 
-def _current_divergence_components_from_fields(G, j_phi, j_dnfr):
+def _current_divergence_components_from_fields(
+    G: TNFRGraph, j_phi: Mapping[Hashable, float], j_dnfr: Mapping[Hashable, float]
+) -> tuple[dict[Hashable, float], dict[Hashable, float]]:
     """Read each linear current channel on the actual graph neighborhood."""
     nodes = tuple(G.nodes())
     phase, pressure = {}, {}
@@ -725,6 +730,8 @@ def decompose_conservation_residual(
     potential_residual: dict[Any, float] = {}
     geometric_residual: dict[Any, float] = {}
 
+    assert before.divergence_phi is not None and after.divergence_phi is not None
+    assert before.divergence_dnfr is not None and after.divergence_dnfr is not None
     for n in nodes:
         # Rate of change of each charge component
         d_phi_s = _observed_secant(

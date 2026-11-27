@@ -22,11 +22,15 @@ to the separately checked finite transport/hierarchy conditions."""
 from __future__ import annotations
 
 import math
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from enum import Enum
+from fractions import Fraction
 
 import numpy as np
+from numpy.typing import ArrayLike
 
+from ..types import TNFRGraph
 from ._finite_linear_algebra import _finite_difference, _finite_norm, _finite_product
 from .spectral_projectors import matrix_exponential
 
@@ -47,7 +51,7 @@ __all__ = [
 ]
 
 
-def _reject_boolean_numeric(value, name: str) -> None:
+def _reject_boolean_numeric(value: object, name: str) -> None:
     """Reject booleans before NumPy can coerce them to zero or one."""
     if isinstance(value, (bool, np.bool_)):
         raise ValueError(f"{name} must be numeric, not boolean")
@@ -65,7 +69,7 @@ class StructuralMorphismKind(Enum):
     COARSE_GRAINING = "coarse_graining"
 
 
-def _as_float(matrix) -> np.ndarray:
+def _as_float(matrix: ArrayLike) -> np.ndarray:
     if np.iscomplexobj(matrix):
         raise ValueError("structural morphism matrices must be real")
     try:
@@ -101,7 +105,9 @@ def _intertwining_diagnostics(
     return residual, scale
 
 
-def _validated_morphism_system(morphism, laplacian_src, laplacian_tgt):
+def _validated_morphism_system(
+    morphism: ArrayLike, laplacian_src: ArrayLike, laplacian_tgt: ArrayLike
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     m = _as_float(morphism)
     ls = _as_float(laplacian_src)
     lt = _as_float(laplacian_tgt)
@@ -127,7 +133,7 @@ def _scale_invariant_rank(matrix: np.ndarray, tolerance: float) -> int:
     return int(np.linalg.matrix_rank(matrix / scale, tol=tolerance))
 
 
-def is_permutation_matrix(matrix, *, tol: float = 1e-9) -> bool:
+def is_permutation_matrix(matrix: ArrayLike, *, tol: float = 1e-9) -> bool:
     r"""Whether ``M`` is a permutation matrix (a bijective relabeling)."""
     _reject_boolean_numeric(tol, "tol")
     m = _as_float(matrix)
@@ -139,7 +145,7 @@ def is_permutation_matrix(matrix, *, tol: float = 1e-9) -> bool:
     return bool(binary and rows and cols)
 
 
-def is_partition_average(matrix, *, tol: float = 1e-9) -> bool:
+def is_partition_average(matrix: ArrayLike, *, tol: float = 1e-9) -> bool:
     r"""Whether ``M`` is a fiber-average quotient (row-stochastic partition).
 
     Row-stochastic (each coarse node is a weighted average) **and** every fine
@@ -155,7 +161,7 @@ def is_partition_average(matrix, *, tol: float = 1e-9) -> bool:
     return nonneg and row_stoch and one_per_col
 
 
-def is_idempotent(matrix, *, tol: float = 1e-9) -> bool:
+def is_idempotent(matrix: ArrayLike, *, tol: float = 1e-9) -> bool:
     r"""Whether ``M² = M`` — an idempotent (a projector onto its image)."""
     _reject_boolean_numeric(tol, "tol")
     m = _as_float(matrix)
@@ -166,7 +172,9 @@ def is_idempotent(matrix, *, tol: float = 1e-9) -> bool:
     return bool(np.linalg.norm(m @ m - m, 2) <= tol)
 
 
-def intertwining_residual(morphism, laplacian_src, laplacian_tgt) -> float:
+def intertwining_residual(
+    morphism: ArrayLike, laplacian_src: ArrayLike, laplacian_tgt: ArrayLike
+) -> float:
     r"""Return the numerical spectral norm of M*L_src-L_tgt*M.
 
     Exact zero is the all-state linear-generator intertwining condition.
@@ -180,7 +188,12 @@ def intertwining_residual(morphism, laplacian_src, laplacian_tgt) -> float:
 
 
 def finite_time_intertwining_bound(
-    morphism, laplacian_src, laplacian_tgt, x0, *, structural_time: float
+    morphism: ArrayLike,
+    laplacian_src: ArrayLike,
+    laplacian_tgt: ArrayLike,
+    x0: ArrayLike,
+    *,
+    structural_time: float,
 ) -> tuple[float, float]:
     r"""Return direct defect and a finite-time Duhamel Euclidean bound.
 
@@ -215,10 +228,10 @@ def finite_time_intertwining_bound(
 
 
 def nodal_flow_preservation_residual(
-    morphism,
-    laplacian_src,
-    laplacian_tgt,
-    x0=None,
+    morphism: ArrayLike,
+    laplacian_src: ArrayLike,
+    laplacian_tgt: ArrayLike,
+    x0: ArrayLike | None = None,
     *,
     s_max: float = 6.0,
     samples: int = 60,
@@ -273,7 +286,11 @@ def nodal_flow_preservation_residual(
 
 
 def classify_morphism(
-    morphism, laplacian_src, laplacian_tgt, *, tol: float | None = None
+    morphism: ArrayLike,
+    laplacian_src: ArrayLike,
+    laplacian_tgt: ArrayLike,
+    *,
+    tol: float | None = None,
 ) -> StructuralMorphismKind:
     r"""Classify ``M : (V_src, L_src) → (V_tgt, L_tgt)`` into its structural kind."""
     if tol is not None:
@@ -397,12 +414,12 @@ class EpiCoarseGrainingCertificate:
 
 
 def certify_morphism(
-    morphism,
-    laplacian_src,
-    laplacian_tgt,
+    morphism: ArrayLike,
+    laplacian_src: ArrayLike,
+    laplacian_tgt: ArrayLike,
     *,
     tol: float | None = None,
-    flow_probe=None,
+    flow_probe: ArrayLike | None = None,
 ) -> StructuralMorphismCertificate:
     r"""Bundle the classification and structure diagnostics for a morphism.
 
@@ -478,7 +495,11 @@ class _ReversiblePartitionGeometry:
 
 
 def _build_reversible_partition_geometry(
-    graph, partition, *, tolerance: float, label: str = "EPI coarse-graining"
+    graph: TNFRGraph,
+    partition: Iterable[Iterable[Hashable]],
+    *,
+    tolerance: float,
+    label: str = "EPI coarse-graining",
 ) -> _ReversiblePartitionGeometry:
     """Build the common reversible diffusion quotient without reading EPI."""
     from ..alias import get_attr
@@ -504,7 +525,7 @@ def _build_reversible_partition_geometry(
     if np.any(strength <= 0.0):
         raise ValueError(f"{label} requires positive row strength")
 
-    def read_capacity(node) -> float:
+    def read_capacity(node: Hashable) -> float:
         raw = get_attr(
             graph.nodes[node],
             ALIAS_VF,
@@ -633,8 +654,8 @@ def _build_reversible_partition_geometry(
 
 
 def certify_epi_coarse_graining(
-    graph,
-    partition,
+    graph: TNFRGraph,
+    partition: Iterable[Iterable[Hashable]],
     *,
     tolerance: float = 1e-10,
 ) -> EpiCoarseGrainingCertificate:
@@ -673,7 +694,7 @@ def certify_epi_coarse_graining(
         tolerance=tolerance,
     )
 
-    def read_epi(node) -> float:
+    def read_epi(node: Hashable) -> float:
         raw = get_attr(
             graph.nodes[node],
             ALIAS_EPI,
@@ -740,10 +761,10 @@ def audit_structural_morphisms() -> list[tuple[str, StructuralMorphismCertificat
     from .directed_diffusion import directed_rw_laplacian
     from .symmetry_sectors import permutation_matrix, reynolds_projector
 
-    def lap(g):
+    def lap(g: TNFRGraph) -> np.ndarray:
         return directed_rw_laplacian(nx.to_numpy_array(g))
 
-    def frac(matrix):
+    def frac(matrix: Iterable[Iterable[Fraction | int | float]]) -> np.ndarray:
         return np.array([[float(x) for x in row] for row in matrix], dtype=float)
 
     out: list[tuple[str, StructuralMorphismCertificate]] = []

@@ -18,6 +18,8 @@ from dataclasses import dataclass
 from numbers import Real
 from typing import Sequence
 
+from numpy.typing import NDArray
+
 from ..mathematics.unified_numerical import np
 
 
@@ -306,7 +308,7 @@ def _as_replicated_array(
     name: str,
     values: object,
     expected_prefix: tuple[int, int],
-) -> object:
+) -> NDArray[np.float64]:
     try:
         object_array = np.asarray(values, dtype=object)
     except (TypeError, ValueError, OverflowError) as exc:
@@ -357,7 +359,7 @@ def _standard_error(values: object) -> float | None:
     return result
 
 
-def _stable_nonnegative_mean(values: object, *, axis: int) -> object:
+def _stable_nonnegative_mean(values: object, *, axis: int) -> NDArray[np.float64]:
     """Average finite nonnegative values without overflowing their sum."""
     array = np.asarray(values, dtype=float)
     scale = np.max(array, axis=axis, keepdims=True)

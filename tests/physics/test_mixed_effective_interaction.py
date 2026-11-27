@@ -821,8 +821,8 @@ def test_raw_reduced_state_and_reader_inputs_fail_before_arithmetic(monkeypatch)
         pytest.fail("invalid primitive reached source or sine arithmetic")
 
     monkeypatch.setattr(owner, "_assess_mixed_relative_registration", forbidden)
-    monkeypatch.setattr(owner, "sin", forbidden)
-    monkeypatch.setattr(owner, "jet_sin", forbidden)
+    monkeypatch.setattr(flow_owner, "sin", forbidden)
+    monkeypatch.setattr(flow_owner, "jet_sin", forbidden)
     invalid = (
         True,
         np.bool_(False),

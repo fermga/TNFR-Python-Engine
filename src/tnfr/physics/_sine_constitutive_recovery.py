@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import INTERVAL_METHOD
 from ._sine_class_constitutive_acquisition import (
@@ -34,7 +35,7 @@ _DECAY_POWER = 512
 _GAP, _RATE = Q(1, 5), Q(2)
 
 
-def _target_winding(value):
+def _target_winding(value: int) -> int:
     """Admit one of the two original acquired winding classes."""
     if type(value) is not int or value not in (1, 2):
         raise ValueError("target_winding must be ordinary integer one or two")
@@ -92,7 +93,11 @@ class _ConstitutiveRecovery:
 
 
 def _assess_constitutive_recovery(
-    *, deformation, form_error_bound, phase_error_bound, target_winding=1
+    *,
+    deformation: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    target_winding: int = 1,
 ) -> _ConstitutiveRecovery:
     """Rebuild isolated capture and recovery before any application event.
 
@@ -144,7 +149,7 @@ def _assess_constitutive_recovery(
     )
     decay = Q(1, 2**_DECAY_POWER) if decay_ok else None
     returned = x2 = y2 = form_margin = phase_margin = None
-    if decay is not None:
+    if decay is not None and lower is not None:
         returned, x2, y2 = _sine_lyapunov_return_squared(
             initial_upper=initial,
             decay_upper=decay,
@@ -156,7 +161,11 @@ def _assess_constitutive_recovery(
         form_margin = _ENDPOINT_RADIUS**2 - x2
         phase_margin = _ENDPOINT_RADIUS**2 - y2
     recovery = (
-        source_ok and form_margin is not None and form_margin > 0 and phase_margin > 0
+        source_ok
+        and form_margin is not None
+        and form_margin > 0
+        and phase_margin is not None
+        and phase_margin > 0
     )
     unresolved = []
     if coefficient > 1:

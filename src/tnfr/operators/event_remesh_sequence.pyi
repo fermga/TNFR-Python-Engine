@@ -9,6 +9,9 @@ from .event_remesh_runtime import EventRemeshCycleResult
 from .event_runtime import ObservedRepresentedEPIScheduleComposition
 from .remesh import DelayedRemeshResult
 
+_BOUNDARY_SCOPE: str
+_SCOPE: str
+
 ExactVector: TypeAlias = tuple[Fraction, ...]
 ExactHistory: TypeAlias = tuple[ExactVector, ...]
 
@@ -41,7 +44,7 @@ class EventRemeshCycleBoundaryObservation:
     left_post_remesh_pressure_refresh_callback_invocations: int
     conditions: tuple[tuple[str, bool], ...]
     _proof_stamp: tuple[Any, ...] = field(repr=False, compare=False)
-    scope: str = field(default=..., init=False)
+    scope: str = field(default=_BOUNDARY_SCOPE, init=False)
 
     @property
     def exact_recorded_state_continuity_certified(self) -> bool: ...
@@ -66,7 +69,7 @@ class ObservedEventRemeshCycleSequence:
     remesh_configurations_equal: bool
     conditions: tuple[tuple[str, bool], ...]
     _proof_stamp: tuple[Any, ...] = field(repr=False, compare=False)
-    scope: str = field(default=..., init=False)
+    scope: str = field(default=_SCOPE, init=False)
 
     @property
     def exact_recorded_boundary_continuity_certified(self) -> bool: ...

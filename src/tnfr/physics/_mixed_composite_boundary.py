@@ -5,19 +5,20 @@ transfer observation. They do not turn its scalar predictor into a complete
 NFR state, authenticate a ready endpoint or select the boundary interaction.
 """
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from .._exact_time import exp_unit_bounds
-from ..mathematics._interval_taylor import Jet
-from ..mathematics._rational_interval import I
+from .._fixed_rows import fixed_pair
 from ._sine_coupling_successor import (
     _assess_sine_coupling_successor,
     _coupling_successor_field,
     _SineCouplingSuccessor,
 )
-from .relational_observations import _ordered
+from ._sine_flow import _FieldValue, _HeldSineField, _ordered_sine_field
 
 _COUNT = 18
 _CHARGE_TIME = Q(1, 32)
@@ -34,22 +35,25 @@ _SEPARATION_TARGET = Q(1, 1000)
 _ARITHMETIC_BUDGET = Q(1, 10**40)
 
 
-def _nonnegative(value, name):
+def _nonnegative(value: "RealInput", name: str) -> "Q":
     value = _exact(value, name)
     if value < 0:
         raise ValueError(f"{name} must be nonnegative")
     return value
 
 
-def _transfer_gain_bounds():
+def _transfer_gain_bounds() -> "tuple[Q, Q]":
     """Exact rational enclosure of the fixed task gain, not a trajectory."""
     lower, upper = exp_unit_bounds(_PROBE_TIME)
     return _COUNT * (1 - 1 / lower), _COUNT * (1 - 1 / upper)
 
 
 def _mixed_composite_boundary_field(
-    *, new_edge_conductances, stage, charge_amplitude=Q(0)
-):
+    *,
+    new_edge_conductances: Iterable[RealInput],
+    stage: str,
+    charge_amplitude: RealInput = Q(0),
+) -> _HeldSineField:
     """Add the declared form input to all 36 unchanged internal law rows.
 
     ``charge`` supplies amplitude times the all-ones form vector;
@@ -72,22 +76,23 @@ def _mixed_composite_boundary_field(
         loss_normalization="bare_degree",
     )
 
-    def flow(values):
-        state = _ordered(values, "state", limit=2 * _COUNT + 1)
+    def compute(
+        state: tuple[_FieldValue, ...], _sine: Callable[[_FieldValue], _FieldValue], /
+    ) -> tuple[_FieldValue, ...]:
         rates = internal(state)
         # Shared full-state admission precedes any extra row arithmetic.
         if stage == "charge":
             form = tuple(value + amplitude for value in rates[:_COUNT])
         else:
             forms = state[:_COUNT]
-            if not isinstance(forms[0], Jet):
-                forms = tuple(I.coerce(value) for value in forms)
             form = tuple(
                 rate - value for rate, value in zip(rates[:_COUNT], forms, strict=True)
             )
         return form + rates[_COUNT:]
 
-    return flow
+    return _ordered_sine_field(
+        36, "state must retain every reduced/full form and phase coordinate", compute
+    )
 
 
 @dataclass(frozen=True)
@@ -133,8 +138,11 @@ class _BoundaryTransferPrediction:
 
 
 def _predict_mixed_composite_transfer(
-    *, mean_reading, mean_error_bound, readout_error_bound
-):
+    *,
+    mean_reading: "RealInput",
+    mean_error_bound: "RealInput",
+    readout_error_bound: "RealInput",
+) -> "_BoundaryTransferPrediction":
     """Predict the fixed transfer record without any fine state or response input.
 
     The actual mean must differ from the supplied reading by at most its
@@ -259,11 +267,11 @@ class _MixedCompositeBoundary:
 
 def _assess_mixed_composite_boundary(
     *,
-    form_error_bound,
-    phase_error_bound,
-    starting_gap_upper_bound,
-    readout_error_bound,
-):
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    starting_gap_upper_bound: RealInput,
+    readout_error_bound: RealInput,
+) -> _MixedCompositeBoundary:
     """Rebuild source premises and assess the fixed two-stage boundary protocol.
 
     The supplied starting bound must concern all nine actual marked gaps at
@@ -323,7 +331,7 @@ def _assess_mixed_composite_boundary(
     arithmetic = (_MEAN_RADIUS + _MEAN_ERROR_CAP) * (gain[1] - gain[0]) / 2
     prediction_error = gain[1] * _MEAN_ERROR_CAP + readout + arithmetic
     prediction_margin = _PREDICTION_TARGET - prediction_error
-    actual_gap = tuple(2 * _MEAN_RADIUS * value for value in gain)
+    actual_gap = fixed_pair(2 * _MEAN_RADIUS * value for value in gain)
     recorded_gap = actual_gap[0] - 2 * readout
     analytic_gap = (
         2 * _COUNT * _MEAN_RADIUS * (_PROBE_TIME - _PROBE_TIME**2 / 2) - 2 * readout

@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
-    from ..operators.grammar import SequenceValidationResult
+    from ..operators.grammar_patterns import SequenceValidationResultWithHealth
     from ..operators.health_analyzer import SequenceHealthMetrics
     from ..tools.sequence_generator import GenerationResult
 
@@ -372,7 +372,7 @@ class TNFRInteractiveValidator:
         return [op.strip() for op in sequence_input.split() if op.strip()]
 
     def _display_success(
-        self, result: SequenceValidationResult, sequence: list[str]
+        self, result: SequenceValidationResultWithHealth, sequence: list[str]
     ) -> None:
         """Display successful validation with health metrics."""
         print()
@@ -438,7 +438,7 @@ class TNFRInteractiveValidator:
         else:
             return "Needs Improvement"
 
-    def _display_error(self, result: SequenceValidationResult) -> None:
+    def _display_error(self, result: SequenceValidationResultWithHealth) -> None:
         """Display validation error with details."""
         print()
         print("✗ INVALID SEQUENCE")

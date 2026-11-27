@@ -29,11 +29,15 @@ a proposal without mutating the graph.
 from __future__ import annotations
 
 import math
-from typing import Any
+from collections.abc import Callable, Hashable, Iterable, Mapping
+from typing import Any, TypeVar
 
 from .._exact_time import finite_represented_real
 from ..errors import TNFRValueError
 from ..mathematics.unified_numerical import np
+
+_Node = TypeVar("_Node", bound=Hashable)
+
 
 __all__ = ["propose_u3_gated_phase_step"]
 
@@ -94,15 +98,15 @@ def propose_u3_gated_phase_step(
 
 
 def _propose_u3_phase_from_neighbors(
-    graph_attributes,
-    nodes,
-    neighbors,
-    phases,
-    frequencies,
+    graph_attributes: Mapping[str, object],
+    nodes: tuple[_Node, ...],
+    neighbors: Callable[[_Node], Iterable[_Node]],
+    phases: object,
+    frequencies: object,
     *,
-    dt,
-    coupling_strength,
-):
+    dt: float,
+    coupling_strength: float,
+) -> np.ndarray:
     """Shared arithmetic for live unique support and observed counted support.
 
     Internal callers supply the node order and neighbor reader. In a counted

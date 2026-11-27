@@ -13,9 +13,11 @@ and lets new graphs separate coupling strength from metric distance.
 from __future__ import annotations
 
 import math
-from typing import Any, Callable, Mapping
+from collections.abc import Iterable, Iterator, Sized
+from typing import Any, Callable, Mapping, cast
 
 from .._exact_time import finite_represented_real
+from ..types import NodeId
 
 EDGE_CONDUCTANCE_ATTRIBUTE = "weight"
 EDGE_LENGTH_ATTRIBUTE = "length"
@@ -63,14 +65,20 @@ def validate_structural_graph(graph: Any, nodes: Any) -> None:
         effective_edge_length(attributes)
 
 
-def structural_distance_rows(graph: Any, sources: Any):
-    """Stream outgoing paths without confusing overflow with disconnection."""
+def structural_distance_rows(
+    graph: Any, sources: Iterable[NodeId], *, fixed_metric: bool = False
+) -> Iterator[tuple[NodeId, dict[NodeId, float]]]:
+    """Stream outgoing paths; fixed-metric readers can reuse admitted lengths."""
     import networkx as nx
 
     weighted = any(
         "length" in data or "weight" in data for _, _, data in graph.edges(data=True)
     )
     weight = structural_path_weight(graph)
+    if fixed_metric and weighted and isinstance(sources, Sized) and len(sources) > 1:
+        # Dijkstra revisits the same adjacency from each source. Retain only
+        # admitted lengths on reached edges, for this readout's lifetime.
+        weight = _reuse_path_lengths(weight, directed=graph.is_directed())
     for source in sources:
         row = (
             nx.single_source_dijkstra_path_length(graph, source, weight=weight)
@@ -81,7 +89,25 @@ def structural_distance_rows(graph: Any, sources: Any):
             raise ValueError(
                 "reachable path distance exceeds the finite represented range"
             )
-        yield source, row
+        # NetworkX constructs a fresh dict. Integer hop counts also satisfy float.
+        yield source, cast(dict[NodeId, float], row)
+
+
+def _reuse_path_lengths(
+    read: Callable[[NodeId, NodeId, Any], float], *, directed: bool
+) -> Callable[[NodeId, NodeId, Any], float]:
+    lengths: dict[tuple[NodeId, NodeId], float] = {}
+
+    def weight(source: NodeId, target: NodeId, data: Any) -> float:
+        pair = (source, target)
+        length = lengths.get(pair)
+        if length is None:
+            length = lengths[pair] = read(source, target, data)
+            if not directed:
+                lengths[target, source] = length
+        return length
+
+    return weight
 
 
 def has_explicit_edge_lengths(graph: Any) -> bool:
@@ -107,10 +133,10 @@ def structural_path_weight(graph: Any) -> Callable[[Any, Any, Any], float]:
 
     def read(_source: Any, _target: Any, data: Any) -> float:
         if multiple:
-            lengths = tuple(
-                effective_edge_length(attributes) for attributes in data.values()
+            return min(
+                (effective_edge_length(attributes) for attributes in data.values()),
+                default=1.0,
             )
-            return min(lengths) if lengths else 1.0
         return effective_edge_length(data)
 
     return read

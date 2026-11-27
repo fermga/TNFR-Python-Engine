@@ -6,8 +6,15 @@ information separation in a reproducible software test, not physical evidence
 or a security boundary against a reader inspecting the source archive.
 """
 
-from fractions import Fraction as Q
+from __future__ import annotations
 
+from fractions import Fraction as Q
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..physics.relational_sine_forecast import SineForecast
+
+from .._report_types import JSONValue
 from ..mathematics._rational_interval import I, cos, pi_interval, sin
 from ..sdk.relational_reports import _project
 from .relational_acquisition import _exact, _require
@@ -16,7 +23,7 @@ _NODES = ("left", "right", "hidden")
 _NEIGHBORS = ((2,), (2,), (0, 1))
 
 
-def prepare_sine_prior_source():
+def prepare_sine_prior_source() -> tuple[dict[str, object], dict[str, object]]:
     """Freeze one exact preparation and emit static, padded prior evidence.
 
     The full-field derivatives below use independent edge sums and their
@@ -62,13 +69,13 @@ def prepare_sine_prior_source():
     )
     padding = Q(1, 1 << 30)
 
-    def evidence(values):
+    def evidence(values: tuple[I, ...]) -> dict[str, JSONValue]:
         return {
             node: _project((value.lo - padding, value.hi + padding))
             for node, value in zip(_NODES[:2], values[:2])
         }
 
-    prior = {
+    prior: dict[str, object] = {
         "schema": "tnfr.sine-prior-evidence.v1",
         "source_id": "synthetic-prior-derivative-enclosures-v1",
         "clock_id": "declared-structural-time",
@@ -86,7 +93,7 @@ def prepare_sine_prior_source():
             "arithmetic": "outward_dyadic128_independent_forward_edge_chain_rule",
         },
     }
-    source = {
+    source: dict[str, object] = {
         "schema": "tnfr.sine-reserved-source.v1",
         "nodes": list(_NODES),
         "neighbors": [list(row) for row in _NEIGHBORS],
@@ -97,15 +104,18 @@ def prepare_sine_prior_source():
     return prior, source
 
 
-def evaluate_sine_prior_source(source):
+def evaluate_sine_prior_source(source: dict[str, object]) -> SineForecast:
     """Evaluate the sealed preparation once, after issuing the forecast."""
     from ..dynamics.relational import RelationalExchangeModel
     from ..physics.relational_sine_forecast import bound_sine_flow
 
     expected = prepare_sine_prior_source()[1]
     _require(source == expected, "unsupported or altered sine source preparation")
+    prepared = source["initial"]
+    if not isinstance(prepared, list):
+        raise ValueError("initial source coordinates must be a sequence")
     report = bound_sine_flow(
-        tuple(I(_exact(value)) for value in source["initial"]),
+        tuple(I(_exact(value)) for value in prepared),
         neighbors=_NEIGHBORS,
         visible_capacity=(Q(1), Q(2)),
         model=RelationalExchangeModel(1, phase_domain="regular"),

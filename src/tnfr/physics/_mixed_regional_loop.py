@@ -5,13 +5,26 @@ Its source theorem bounds unknown actual profiles without acquiring a state,
 evolving a predictor, or identifying an independent link field.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from ..mathematics._rational_interval import I, arg, cos, pi_interval, sin, sqrt
+from .._exact_time import RealInput
+from ..mathematics._rational_interval import (
+    I,
+    IntervalValue,
+    arg,
+    cos,
+    pi_interval,
+    sin,
+    sqrt,
+)
 from ._mixed_marked_identity import _assess_mixed_marked_identity, _MixedMarkedIdentity
 from ._mixed_reciprocal_partner import _nonnegative_pair
-from ._mixed_registered_phase_probe import _derive_registered_phase_probe_geometry
+from ._mixed_registered_phase_probe import (
+    _derive_registered_phase_probe_geometry,
+    _RegisteredPhaseProbeGeometry,
+)
 from ._mixed_resource_transfer_obstruction import _original_source_matches
 from .relational_observations import _ordered
 
@@ -23,7 +36,9 @@ _CYCLE = ((0, 1), (1, 3), (3, 2), (2, 0))
 _PAIRS = tuple((j, 18 + j) for j in range(18))
 
 
-def _contact_geometry(registered):
+def _contact_geometry(
+    registered: _RegisteredPhaseProbeGeometry,
+) -> tuple[tuple[tuple[tuple[int, int, Q], ...], ...], bool]:
     """Select actual phase-potential edges, independently of form weights."""
     geometry = registered.successor
     cross = tuple((a, b, Q(1)) for a, b in geometry.edge_pairs if a < 9 <= b)
@@ -82,7 +97,7 @@ def _contact_geometry(registered):
     return edges, admitted
 
 
-def _complex_product(left, right):
+def _complex_product(left: "tuple[I, I]", right: "tuple[I, ...]") -> "tuple[I, I]":
     return (
         left[0] * right[0] - left[1] * right[1],
         left[0] * right[1] + left[1] * right[0],
@@ -116,7 +131,9 @@ class _RegionalContactCoefficients:
     independent_link_field_installed: bool = False
 
 
-def _mixed_regional_contact_coefficients(phase_profiles):
+def _mixed_regional_contact_coefficients(
+    phase_profiles: Iterable[IntervalValue],
+) -> _RegionalContactCoefficients:
     """Observe four contacts from 36 regional-frame lifts in physical node order.
 
     A regional profile contains its carried winding reference plus its local
@@ -268,7 +285,11 @@ class _MixedRegionalLoop:
     clock: str = "tau=(1023/1024)*t; unchanged complete regional interaction rows"
 
 
-def _assess_mixed_regional_loop(*, form_error_bounds, phase_error_bounds):
+def _assess_mixed_regional_loop(
+    *,
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+) -> "_MixedRegionalLoop":
     """Re-admit the owned source comparison before bounding contact information."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")

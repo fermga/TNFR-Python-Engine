@@ -1,7 +1,9 @@
 from __future__ import annotations
 
-from collections.abc import Hashable
+from collections.abc import Hashable, Mapping
 from dataclasses import dataclass
+from fractions import Fraction
+from numbers import Real
 from typing import (
     Any,
     Callable,
@@ -18,7 +20,6 @@ import numpy as np
 from .mathematics import (
     FrequencyOperator,
     HilbertSpace,
-    NFRValidator,
     SpectralExpectationOperator,
     StateProjector,
 )
@@ -33,6 +34,7 @@ from .types import (
     StructuralFrequency,
     TNFRGraph,
 )
+from .validation import NFRValidator
 
 __all__ = ["NodeNX", "NodeProtocol", "add_edge"]
 
@@ -58,7 +60,10 @@ def add_edge(
 ) -> None: ...
 
 class NodeProtocol(Protocol):
-    EPI: EPIValue
+    @property
+    def EPI(self) -> EPIValue: ...
+    @EPI.setter
+    def EPI(self, value: EPIValue) -> None: ...
     vf: StructuralFrequency
     theta: Phase
     Si: SenseIndex
@@ -76,7 +81,21 @@ class NodeProtocol(Protocol):
     def all_nodes(self) -> Iterable[NodeProtocol]: ...
 
 class NodeNX(NodeProtocol):
-    EPI: EPIValue
+    @property
+    def EPI(self) -> EPIValue: ...
+    @EPI.setter
+    def EPI(
+        self,
+        value: (
+            EPIValue
+            | complex
+            | Real
+            | Fraction
+            | np.generic
+            | Mapping[str, Sequence[object]]
+            | Sequence[Sequence[object]]
+        ),
+    ) -> None: ...
     vf: StructuralFrequency
     theta: Phase
     Si: SenseIndex

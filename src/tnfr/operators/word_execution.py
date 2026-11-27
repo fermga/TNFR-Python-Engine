@@ -14,7 +14,7 @@ import warnings
 from collections.abc import Sequence
 from dataclasses import replace
 from operator import index as integer_index
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any, Callable, TypedDict
 
 import networkx as nx
 
@@ -119,6 +119,25 @@ def preflight_network_mutation_sequence(
             ) from exc
 
 
+class _TransactionOption(TypedDict, total=False):
+    transaction_snapshot: GraphTransactionSnapshot
+
+
+class _CouplingOptions(TypedDict, total=False):
+    potential_partner: object
+    potential_scope: str
+    preserve_relations: bool
+
+
+class _SourceOption(TypedDict, total=False):
+    source_nodes: tuple[object, ...]
+
+
+class _SharedStageOptions(TypedDict):
+    sequence_context: object
+    compute_delta_nfr: Callable[..., object] | None
+
+
 def execute_network_operator_stage(
     graph: nx.Graph,
     operator: Any,
@@ -178,25 +197,30 @@ def execute_network_operator_stage(
         execute_self_organization_stage,
     )
 
-    kwargs = {
+    kwargs: _SharedStageOptions = {
         "sequence_context": sequence_context,
         "compute_delta_nfr": compute_delta_nfr,
     }
+    transaction_options: _TransactionOption = {}
     if transaction_snapshot is not None:
-        kwargs["transaction_snapshot"] = transaction_snapshot
+        transaction_options["transaction_snapshot"] = transaction_snapshot
+    coupling_options: _CouplingOptions = {}
     if potential_partner is not None:
-        kwargs["potential_partner"] = potential_partner
-        kwargs["potential_scope"] = potential_scope
-    if source_nodes is not None:
-        kwargs["source_nodes"] = source_nodes
+        coupling_options["potential_partner"] = potential_partner
+        coupling_options["potential_scope"] = potential_scope
     if preserve_relations:
-        kwargs["preserve_relations"] = True
+        coupling_options["preserve_relations"] = True
+    source_options: _SourceOption = {}
+    if source_nodes is not None:
+        source_options["source_nodes"] = source_nodes
     if operator.name in {"reception", "resonance"}:
         return execute_neighbor_stage(
             graph,
             operator,
             targets,
             include_epi_jump_certificate=include_epi_jump_certificate,
+            **source_options,
+            **transaction_options,
             **kwargs,
         )
 
@@ -215,21 +239,37 @@ def execute_network_operator_stage(
         )
 
     if operator.name == "coupling":
-        return unsupported(execute_coupling_stage(graph, operator, targets, **kwargs))
+        return unsupported(
+            execute_coupling_stage(
+                graph,
+                operator,
+                targets,
+                **kwargs,
+                **transaction_options,
+                **coupling_options,
+            )
+        )
     if operator.name == "dissonance":
-        return unsupported(execute_dissonance_stage(graph, operator, targets, **kwargs))
+        return unsupported(
+            execute_dissonance_stage(
+                graph, operator, targets, **kwargs, **transaction_options
+            )
+        )
     if operator.name == "self_organization":
         return unsupported(
             execute_self_organization_stage(
                 graph,
                 operator,
                 targets,
+                **transaction_options,
                 **kwargs,
             )
         )
     if operator.name == "recursivity":
         return unsupported(
-            execute_recursivity_stage(graph, operator, targets, **kwargs)
+            execute_recursivity_stage(
+                graph, operator, targets, **kwargs, **transaction_options
+            )
         )
     if operator.glyph in POINTWISE_TWO_PHASE_GLYPHS:
         if include_epi_jump_certificate and operator.glyph in POINTWISE_EPI_JUMP_GLYPHS:
@@ -239,10 +279,19 @@ def execute_network_operator_stage(
                 targets,
                 epi_jump_fixed_support_declared=True,
                 _allow_epi_jump_certificate_abstention=True,
+                **transaction_options,
                 **kwargs,
             )
-        return unsupported(execute_pointwise_stage(graph, operator, targets, **kwargs))
-    return unsupported(execute_operator_major_stage(graph, operator, targets, **kwargs))
+        return unsupported(
+            execute_pointwise_stage(
+                graph, operator, targets, **kwargs, **transaction_options
+            )
+        )
+    return unsupported(
+        execute_operator_major_stage(
+            graph, operator, targets, **kwargs, **transaction_options
+        )
+    )
 
 
 def run_network_sequence(

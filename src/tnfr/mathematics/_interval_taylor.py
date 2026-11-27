@@ -14,7 +14,7 @@ from fractions import Fraction as Q
 from functools import lru_cache
 from math import comb, factorial
 
-from ._rational_interval import I
+from ._rational_interval import I, IntervalValue
 from ._rational_interval import arg as interval_arg
 from ._rational_interval import atan as interval_atan
 from ._rational_interval import cos as interval_cos
@@ -28,7 +28,7 @@ _SINC_TERMS = 32
 _ATAN_RATIO_TERMS = 128
 
 
-def _order(value):
+def _order(value: int) -> int:
     if type(value) is not int:
         raise TypeError("Taylor jet order must be an integer")
     if not 0 <= value <= MAX_ORDER:
@@ -36,7 +36,7 @@ def _order(value):
     return value
 
 
-def _zero(value):
+def _zero(value: I) -> bool:
     return value.lo == 0 and value.hi == 0
 
 
@@ -51,32 +51,32 @@ class Jet:
 
     coeffs: tuple[I, ...]
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         coefficients = tuple(I.coerce(value) for value in self.coeffs)
         _order(len(coefficients) - 1)
         object.__setattr__(self, "coeffs", coefficients)
 
     @classmethod
-    def constant(cls, value, order):
+    def constant(cls, value: IntervalValue, order: int) -> Jet:
         """Make a constant series, retaining the admitted scalar uncertainty."""
         order = _order(order)
         return cls((I.coerce(value),) + (_ZERO,) * order)
 
     @property
-    def order(self):
+    def order(self) -> int:
         return len(self.coeffs) - 1
 
-    def _same_order(self, other):
+    def _same_order(self, other: Jet) -> None:
         if self.order != other.order:
             raise ValueError("Taylor jet operands must have the same order")
 
-    def __neg__(self):
+    def __neg__(self) -> Jet:
         return Jet(tuple(-value for value in self.coeffs))
 
-    def __pos__(self):
+    def __pos__(self) -> Jet:
         return self
 
-    def __add__(self, other):
+    def __add__(self, other: Jet | IntervalValue) -> Jet:
         if isinstance(other, Jet):
             self._same_order(other)
             return Jet(
@@ -86,7 +86,7 @@ class Jet:
 
     __radd__ = __add__
 
-    def __sub__(self, other):
+    def __sub__(self, other: Jet | IntervalValue) -> Jet:
         if isinstance(other, Jet):
             self._same_order(other)
             return Jet(
@@ -94,10 +94,10 @@ class Jet:
             )
         return Jet((self.coeffs[0] - I.coerce(other),) + self.coeffs[1:])
 
-    def __rsub__(self, other):
+    def __rsub__(self, other: Jet | IntervalValue) -> Jet:
         return -self + other
 
-    def __mul__(self, other):
+    def __mul__(self, other: Jet | IntervalValue) -> Jet:
         if not isinstance(other, Jet):
             factor = I.coerce(other)
             return Jet(
@@ -119,7 +119,7 @@ class Jet:
 
     __rmul__ = __mul__
 
-    def reciprocal(self):
+    def reciprocal(self) -> Jet:
         """Invert a formal series whose entire constant interval avoids zero."""
         inverse = self.coeffs[0].reciprocal()
         coefficients = [inverse]
@@ -132,22 +132,22 @@ class Jet:
             coefficients.append(-inverse * total if not _zero(total) else _ZERO)
         return Jet(tuple(coefficients))
 
-    def __truediv__(self, other):
+    def __truediv__(self, other: Jet | IntervalValue) -> Jet:
         if isinstance(other, Jet):
             self._same_order(other)
             return self * other.reciprocal()
         return self * I.coerce(other).reciprocal()
 
-    def __rtruediv__(self, other):
+    def __rtruediv__(self, other: Jet | IntervalValue) -> Jet:
         return self.reciprocal() * other
 
-    def __pow__(self, exponent):
+    def __pow__(self, exponent: int) -> Jet:
         if type(exponent) is not int:
             raise TypeError("Taylor jet powers require an integer exponent")
         if exponent < 0:
             return self.reciprocal() ** (-exponent)
         result = Jet.constant(1, self.order)
-        factor = self
+        factor: Jet = self
         while exponent:
             if exponent & 1:
                 result = result * factor
@@ -157,14 +157,16 @@ class Jet:
         return result
 
 
-def _jet(value):
+def _jet(value: object) -> Jet:
     if not isinstance(value, Jet):
         raise TypeError("Taylor elementary functions require a Jet")
     return value
 
 
 @lru_cache(maxsize=256)
-def _sincos_coefficients(coefficients):
+def _sincos_coefficients(
+    coefficients: tuple[I, ...],
+) -> tuple[tuple[I, ...], tuple[I, ...]]:
     if len(coefficients) <= 1:
         return (interval_sin(coefficients[0]),), (interval_cos(coefficients[0]),)
     # Flow jets request ascending orders. Reuse the cached prefix while
@@ -180,17 +182,17 @@ def _sincos_coefficients(coefficients):
     return sine + (sine_total / degree,), cosine + (cosine_total / degree,)
 
 
-def sin(value):
+def sin(value: Jet) -> Jet:
     """Enclose the sine jet through the coupled sine/cosine recurrence."""
     return Jet(_sincos_coefficients(_jet(value).coeffs)[0])
 
 
-def cos(value):
+def cos(value: Jet) -> Jet:
     """Enclose the cosine jet through the coupled sine/cosine recurrence."""
     return Jet(_sincos_coefficients(_jet(value).coeffs)[1])
 
 
-def arg(real, imaginary):
+def arg(real: Jet, imaginary: Jet) -> Jet:
     """Enclose the principal argument jet on a regular constant rectangle.
 
     Both arguments must be same-order jets. The interval Arg owner admits
@@ -227,7 +229,7 @@ def arg(real, imaginary):
 
 
 @lru_cache(maxsize=2)
-def _derivative_polynomials(kind):
+def _derivative_polynomials(kind: str) -> tuple[tuple[Q, ...], ...]:
     terms = _SINC_TERMS if kind == "sinc" else _ATAN_RATIO_TERMS
     polynomials = []
     for degree in range(MAX_ORDER + 1):
@@ -239,7 +241,7 @@ def _derivative_polynomials(kind):
     return tuple(polynomials)
 
 
-def _derivative_tail(kind, maximum, degree):
+def _derivative_tail(kind: str, maximum: Q, degree: int) -> Q:
     """Bound the normalized derivative of every omitted series term.
 
     The first omitted power is 2*K. The absolute subsequent-term ratio is
@@ -271,7 +273,7 @@ def _derivative_tail(kind, maximum, degree):
 
 
 @lru_cache(maxsize=512)
-def _derivative_family(kind, constant):
+def _derivative_family(kind: str, constant: I) -> tuple[I, ...]:
     maximum = constant.abs_max
     limit = Q(1) if kind == "sinc" else Q(1, 2)
     if maximum > limit:
@@ -306,13 +308,13 @@ def _derivative_family(kind, constant):
 
 
 @lru_cache(maxsize=4096)
-def _normalized_derivatives(kind, constant, order):
+def _normalized_derivatives(kind: str, constant: I, order: int) -> tuple[I, ...]:
     # A fixed expansion point is reused as flow jets grow in order. Computing
     # the family once avoids repeating each rational series at every order.
     return _derivative_family(kind, constant)[: order + 1]
 
 
-def _analytic_composition(value, kind):
+def _analytic_composition(value: Jet, kind: str) -> Jet:
     value = _jet(value)
     derivatives = _normalized_derivatives(kind, value.coeffs[0], value.order)
     delta = Jet((_ZERO,) + value.coeffs[1:])
@@ -325,12 +327,12 @@ def _analytic_composition(value, kind):
     return result
 
 
-def sinc(value):
+def sinc(value: Jet) -> Jet:
     """Enclose sin(u)/u and its jets, continuously one at zero; |u[0]| <= 1."""
     return _analytic_composition(value, "sinc")
 
 
-def atan_ratio(value):
+def atan_ratio(value: Jet) -> Jet:
     """Enclose the continuous atan(u)/u jet on an admitted expansion box.
 
     The zero-safe derivative series is unchanged for ``abs(u[0]) <= 1/2``.

@@ -33,6 +33,7 @@ True
 from __future__ import annotations
 
 import random
+from collections.abc import Iterable, Sequence
 from copy import deepcopy
 from dataclasses import dataclass
 from numbers import Integral
@@ -56,8 +57,8 @@ from ..config.operator_names import (
 )
 from ..operators.grammar_context import _normalize_sequence_context
 from ..operators.grammar_patterns import validate_sequence
-from ..operators.grammar_types import StructuralPattern
-from ..operators.health_analyzer import SequenceHealthAnalyzer
+from ..operators.grammar_types import SequenceValidationResult, StructuralPattern
+from ..operators.health_analyzer import SequenceHealthAnalyzer, SequenceHealthMetrics
 from ..sequencing.patterns import AdvancedPatternDetector
 from ..validation.compatibility import (
     GRADUATED_COMPATIBILITY,
@@ -122,6 +123,11 @@ class GenerationResult:
     method: str
     recommendations: list[str]
     metadata: dict[str, object]
+
+
+_AdmittedCandidate = tuple[
+    list[str], SequenceHealthMetrics, str, SequenceValidationResult
+]
 
 
 class ContextualSequenceGenerator:
@@ -328,7 +334,9 @@ class ContextualSequenceGenerator:
         return list(best), recommendations
 
     @staticmethod
-    def _admit_request(context, max_length, min_health):
+    def _admit_request(
+        context: Mapping[str, Any] | None, max_length: int, min_health: float
+    ) -> tuple[dict[str, Any], int, float]:
         context = _normalize_sequence_context(context)
         if context.get("diagnostic", False):
             raise ValueError(
@@ -348,7 +356,7 @@ class ContextualSequenceGenerator:
         return context, int(max_length), health
 
     @staticmethod
-    def _normalize_pattern(pattern):
+    def _normalize_pattern(pattern: str | None) -> str | None:
         if pattern is None:
             return None
         if not isinstance(pattern, str):
@@ -359,7 +367,7 @@ class ContextualSequenceGenerator:
             raise ValueError(f"Unknown structural pattern: {pattern!r}") from exc
 
     @staticmethod
-    def _registered_candidates():
+    def _registered_candidates() -> list[tuple[list[str], str]]:
         # Reuse the executable SDK catalog; do not copy a second fallback table.
         from ..sdk.study import list_sequences
 
@@ -368,8 +376,15 @@ class ContextualSequenceGenerator:
             for item in list_sequences()
         ]
 
-    def _admitted_candidates(self, candidates, context, max_length, pattern):
-        admitted, seen = [], set()
+    def _admitted_candidates(
+        self,
+        candidates: Iterable[tuple[Sequence[str], str]],
+        context: Mapping[str, Any],
+        max_length: int,
+        pattern: str | None,
+    ) -> list[_AdmittedCandidate]:
+        admitted: list[_AdmittedCandidate] = []
+        seen: set[tuple[str, ...]] = set()
         for proposed, origin in candidates:
             word = tuple(proposed)
             if word in seen or not 0 < len(word) <= max_length:
@@ -393,7 +408,7 @@ class ContextualSequenceGenerator:
         return admitted
 
     @staticmethod
-    def _select_admitted(admitted):
+    def _select_admitted(admitted: Sequence[_AdmittedCandidate]) -> _AdmittedCandidate:
         if not admitted:
             raise ValueError(
                 "No complete word satisfies grammar, length and pattern constraints"
@@ -401,7 +416,14 @@ class ContextualSequenceGenerator:
         return max(admitted, key=lambda item: item[1].overall_health)
 
     @staticmethod
-    def _result(selected, context, minimum, domain, objective, metadata):
+    def _result(
+        selected: _AdmittedCandidate,
+        context: Mapping[str, Any],
+        minimum: float,
+        domain: str | None,
+        objective: str | None,
+        metadata: Mapping[str, object],
+    ) -> GenerationResult:
         word, health, origin, outcome = selected
         recommendations = list(health.recommendations)
         met = health.overall_health >= minimum

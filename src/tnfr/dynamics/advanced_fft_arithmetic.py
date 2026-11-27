@@ -23,7 +23,9 @@ import time
 from dataclasses import dataclass, field
 from enum import Enum
 from numbers import Integral
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+from typing_extensions import TypedDict, Unpack
 
 from ..alias import get_attr
 from ..constants.aliases import ALIAS_EPI, ALIAS_VF
@@ -38,11 +40,12 @@ try:
     HAS_NETWORKX = True
 except ImportError:
     HAS_NETWORKX = False
-    nx = None
+    if not TYPE_CHECKING:
+        nx = None
 
 # Import mathematical backends
 try:
-    from ..mathematics.backend import get_backend
+    from ..mathematics.backend import MathematicsBackend, get_backend
 
     HAS_MATH_BACKENDS = True
 except ImportError:
@@ -157,7 +160,7 @@ class TNFRAdvancedFFTEngine:
 
         # Initialize mathematical backend
         if HAS_MATH_BACKENDS:
-            self.backend = get_backend(default_backend)
+            self.backend: "MathematicsBackend | None" = get_backend(default_backend)
         else:
             self.backend = None
 
@@ -167,7 +170,9 @@ class TNFRAdvancedFFTEngine:
         self.cache_hits = 0
 
         # Spectral cache for eigendecompositions (fallback when coordinator unavailable)
-        self._spectral_cache = {} if self.cache_coordinator is None else None
+        self._spectral_cache: dict[str, tuple[np.ndarray, np.ndarray]] | None = (
+            {} if self.cache_coordinator is None else None
+        )
 
     @staticmethod
     def _graph_epi_signal(G: Any) -> np.ndarray:
@@ -950,7 +955,15 @@ class TNFRAdvancedFFTEngine:
 
 
 # Factory functions
-def create_fft_arithmetic_engine(**kwargs) -> TNFRAdvancedFFTEngine:
+class _FFTEngineOptions(TypedDict, total=False):
+    default_backend: str
+    precision: str
+    cache_coordinator: "FFTCacheCoordinator | None"
+
+
+def create_fft_arithmetic_engine(
+    **kwargs: Unpack[_FFTEngineOptions],
+) -> TNFRAdvancedFFTEngine:
     """Create FFT arithmetic engine."""
     return TNFRAdvancedFFTEngine(**kwargs)
 

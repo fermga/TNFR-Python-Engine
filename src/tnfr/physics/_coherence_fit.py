@@ -12,10 +12,15 @@ used by the separate geometry-realization observer.
 """
 
 import math
+from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Literal, overload
 
+from numpy.typing import ArrayLike, DTypeLike, NDArray
+
+from .._exact_time import RealInput
 from ..mathematics.unified_numerical import np
+from ..types import NodeId, TNFRGraph
 from ._edge_semantics import structural_distance_rows, validate_structural_graph
 from ._helpers import finite_real_scalar
 
@@ -116,7 +121,9 @@ class CoherenceProfile:
     fit_policy: str
 
 
-def coherence_sources(nodes, precision_mode):
+def coherence_sources(
+    nodes: Sequence[NodeId], precision_mode: str
+) -> tuple[NodeId, ...]:
     """Select the declared source sample independently of backend and mode.
 
     The mode argument is retained for caller compatibility. Once ``n>=1000``,
@@ -129,7 +136,9 @@ def coherence_sources(nodes, precision_mode):
     return nodes[:: max(1, len(nodes) // count)]
 
 
-def coherence_sample_description(graph, nodes, sources):
+def coherence_sample_description(
+    graph: TNFRGraph, nodes: Sequence[NodeId], sources: Sequence[NodeId]
+) -> str:
     pairs = "ordered outgoing" if graph.is_directed() else "unordered"
     if len(sources) == len(nodes):
         return f"all {pairs} node pairs"
@@ -139,11 +148,11 @@ def coherence_sample_description(graph, nodes, sources):
     )
 
 
-def _validate_graph(graph, nodes):
+def _validate_graph(graph: TNFRGraph, nodes: Sequence[NodeId]) -> None:
     validate_structural_graph(graph, nodes)
 
 
-def _distance_array(values, size, directed):
+def _distance_array(values: ArrayLike, size: int, directed: bool) -> NDArray:
     raw = np.asarray(values)
     if raw.dtype.kind not in "iuf" or raw.shape != (size, size):
         raise ValueError(
@@ -166,16 +175,25 @@ def _distance_array(values, size, directed):
     return distances
 
 
-def _graph_distance_rows(graph, sources):
-    yield from structural_distance_rows(graph, sources)
+def _graph_distance_rows(
+    graph: TNFRGraph, sources: Sequence[NodeId]
+) -> Iterator[tuple[NodeId, Mapping[NodeId, float]]]:
+    yield from structural_distance_rows(graph, sources, fixed_metric=True)
 
 
-def _fit_bins(bins, count, lowest, highest, *, diagnostics):
+def _fit_bins(
+    bins: Iterable[tuple[float, int, float]],
+    count: int,
+    lowest: float,
+    highest: float,
+    *,
+    diagnostics: bool,
+) -> float | CoherenceFitDiagnostics:
     """One fit definition serves both the historical scalar and rich report."""
     fitted = [(r, mean) for r, size, mean in bins if size >= 2 and mean > 1e-9]
     selected = tuple(r for r, _ in fitted)
 
-    def unavailable(status):
+    def unavailable(status: str) -> float | CoherenceFitDiagnostics:
         if diagnostics:
             return CoherenceFitDiagnostics(None, False, status, selected)
         return float("nan")
@@ -246,7 +264,13 @@ def _fit_bins(bins, count, lowest, highest, *, diagnostics):
     )
 
 
-def _observe_bin(distance, entries, product_mean, global_mean, directed):
+def _observe_bin(
+    distance: float,
+    entries: Sequence[tuple[float, float, float]],
+    product_mean: float,
+    global_mean: float,
+    directed: bool,
+) -> CoherenceDistanceBin:
     """Reduce bounded admitted endpoints without subtractive covariance sums."""
     count = len(entries)
     source_mean = math.fsum(row[0] for row in entries) / count
@@ -300,18 +324,48 @@ def _observe_bin(distance, entries, product_mean, global_mean, directed):
     )
 
 
+@overload
 def fit_coherence_length(
-    graph,
-    nodes,
-    delta_nfr,
+    graph: TNFRGraph,
+    nodes: Sequence[NodeId],
+    delta_nfr: Mapping[NodeId, RealInput],
     *,
-    sources,
-    dtype=np.float64,
-    materialize=False,
-    distance_matrix=None,
-    return_profile=False,
-    precision_mode="unspecified",
-):
+    sources: Sequence[NodeId],
+    dtype: DTypeLike = np.float64,
+    materialize: bool = False,
+    distance_matrix: ArrayLike | None = None,
+    return_profile: Literal[False] = False,
+    precision_mode: str = "unspecified",
+) -> float: ...
+
+
+@overload
+def fit_coherence_length(
+    graph: TNFRGraph,
+    nodes: Sequence[NodeId],
+    delta_nfr: Mapping[NodeId, RealInput],
+    *,
+    sources: Sequence[NodeId],
+    dtype: DTypeLike = np.float64,
+    materialize: bool = False,
+    distance_matrix: ArrayLike | None = None,
+    return_profile: Literal[True],
+    precision_mode: str = "unspecified",
+) -> CoherenceProfile: ...
+
+
+def fit_coherence_length(
+    graph: TNFRGraph,
+    nodes: Sequence[NodeId],
+    delta_nfr: Mapping[NodeId, RealInput],
+    *,
+    sources: Sequence[NodeId],
+    dtype: DTypeLike = np.float64,
+    materialize: bool = False,
+    distance_matrix: ArrayLike | None = None,
+    return_profile: bool = False,
+    precision_mode: str = "unspecified",
+) -> float | CoherenceProfile:
     """Fit the declared static product profile with one common pair policy.
 
     Nonnegative effective edge lengths define outgoing distances; zero-distance
@@ -373,7 +427,8 @@ def fit_coherence_length(
     )
     source_set = set(sources)
 
-    bins = {}
+    products: dict[float, list[float]] = {}
+    endpoints: dict[float, list[tuple[float, float, float]]] = {}
     count = zero_count = 0
     lowest, highest = math.inf, -math.inf
     directed = bool(graph.is_directed())
@@ -391,34 +446,32 @@ def fit_coherence_length(
                 zero_count += 1
                 continue
             product = float(coherence[i] * coherence[j])
-            entry = (
-                (float(coherence[i]), float(coherence[j]), product)
-                if return_profile
-                else product
-            )
-            bins.setdefault(float(distance), []).append(entry)
+            if return_profile:
+                endpoints.setdefault(float(distance), []).append(
+                    (float(coherence[i]), float(coherence[j]), product)
+                )
+            else:
+                products.setdefault(float(distance), []).append(product)
             count += 1
             lowest, highest = min(lowest, product), max(highest, product)
-    summaries = tuple(
-        (
-            distance,
-            len(values),
-            (
-                math.fsum(row[2] for row in values) / len(values)
-                if return_profile
-                else math.fsum(values) / len(values)
-            ),
+    if return_profile:
+        summaries = tuple(
+            (distance, len(rows), math.fsum(row[2] for row in rows) / len(rows))
+            for distance, rows in sorted(endpoints.items())
         )
-        for distance, values in sorted(bins.items())
-    )
+    else:
+        summaries = tuple(
+            (distance, len(values), math.fsum(values) / len(values))
+            for distance, values in sorted(products.items())
+        )
     fit = _fit_bins(summaries, count, lowest, highest, diagnostics=return_profile)
-    if not return_profile:
+    if isinstance(fit, float):
         return fit
     coherence_values = tuple(float(value) for value in coherence)
     mean = math.fsum(coherence_values) / len(nodes) if nodes else None
     variance = (
         math.fsum((value - mean) ** 2 for value in coherence_values) / len(nodes)
-        if nodes
+        if mean is not None
         else None
     )
     n, s = len(nodes), len(sources)
@@ -434,8 +487,9 @@ def fit_coherence_length(
         zero_distance_pair_count=zero_count,
         unreachable_pair_count=candidates - count - zero_count,
         bins=tuple(
-            _observe_bin(distance, bins[distance], product_mean, mean, directed)
+            _observe_bin(distance, endpoints[distance], product_mean, mean, directed)
             for distance, _, product_mean in summaries
+            if mean is not None
         ),
         fit=fit,
         distance_weighting=DISTANCE_DESCRIPTION + "; fitted value in path-length units",

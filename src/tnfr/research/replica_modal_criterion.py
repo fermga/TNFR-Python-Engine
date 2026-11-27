@@ -8,13 +8,18 @@ evaluated here; z=X+iTheta is mathematical packaging in fixed normalized
 units, not a physical complex amplitude.
 """
 
+from __future__ import annotations
+
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypeVar, overload
 
 from ..mathematics._exact_linear_algebra import exact_square_matrix_product
 from ..mathematics._rational_interval import (
     INTERVAL_BITS,
     I,
+    IntervalValue,
     cos,
     pi_interval,
     sin,
@@ -42,18 +47,31 @@ CLOCK = "original structural t; both full rows retain 1/pi"
 REFERENCE = "aligned harmonic reference in the declared continuous phase lifts"
 
 
-def _require(condition, message):
+def _require(condition: object, message: str) -> None:
     if not condition:
         raise ValueError(message)
 
 
-def _rows(values, size, label):
+_RowItem = TypeVar("_RowItem")
+
+
+@overload
+def _rows(
+    values: Iterable[_RowItem], size: int, label: str
+) -> tuple[_RowItem, ...]: ...
+
+
+@overload
+def _rows(values: object, size: int, label: str) -> tuple[object, ...]: ...
+
+
+def _rows(values: object, size: int, label: str) -> tuple[object, ...]:
     rows = _ordered(values, label, limit=size + 1)
     _require(len(rows) == size, f"{label} dimension differs")
     return rows
 
 
-def _endpoints(value, label):
+def _endpoints(value: IntervalValue, label: str) -> tuple[Q, Q]:
     if isinstance(value, I):
         lower, upper = _exact(value.lo, label), _exact(value.hi, label)
     else:
@@ -62,20 +80,20 @@ def _endpoints(value, label):
     return lower, upper
 
 
-def _apply(matrix, values):
+def _apply(matrix: Sequence[Sequence[I]], values: Sequence[I]) -> tuple[I, ...]:
     return tuple(
         sum((coefficient * value for coefficient, value in zip(row, values)), I(0))
         for row in matrix
     )
 
 
-def _laplacian(values):
+def _laplacian(values: Sequence[I]) -> tuple[I, ...]:
     return tuple(
         2 * values[i] - values[(i - 1) % 5] - values[(i + 1) % 5] for i in range(5)
     )
 
 
-def _dot(left, right):
+def _dot(left: Sequence[I], right: Sequence[I]) -> I:
     return sum((a * b for a, b in zip(left, right)), I(0))
 
 
@@ -92,7 +110,7 @@ class C5ModalGeometry:
     coefficient_basis: str = "A_plus_B_sqrt5"
 
 
-def c5_modes():
+def c5_modes() -> C5ModalGeometry:
     """Build the two real rank-two eigenspaces without an eigensolver.
 
     L^2-5L+5Pc=0 on the complete space, with L*P0=0. The rational
@@ -162,7 +180,12 @@ class HarmonicReference:
     physical_complex_amplitude: bool = False
 
 
-def harmonic_reference(forms, phases, *, time):
+def harmonic_reference(
+    forms: Iterable[IntervalValue],
+    phases: Iterable[IntervalValue],
+    *,
+    time: IntervalValue,
+) -> HarmonicReference:
     """Enclose the exact unforced reference with the same supplied initial state.
 
     All ten initial coordinates and the nonnegative time interval are admitted
@@ -238,7 +261,7 @@ class ModalStateObservation:
     harmonic_storage_is_complete_conserved_storage: bool = False
 
 
-def observe_modal_state(state):
+def observe_modal_state(state: Iterable[IntervalValue]) -> ModalStateObservation:
     """Project the unchanged actual field at one completely admitted fine state.
 
     eta is the difference from the fixed harmonic row, not an independent
@@ -313,7 +336,7 @@ class ReplicaModalSourceCertificate:
     empirical_validation: bool = False
 
 
-def source_certificate():
+def source_certificate() -> ReplicaModalSourceCertificate:
     """Rebuild the fixed source and source-specific necessary target budgets.
 
     The all-time harmonic gap envelope is not an exclusion of every winding

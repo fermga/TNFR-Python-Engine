@@ -83,6 +83,10 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from typing import TYPE_CHECKING, Literal, Protocol, TypedDict
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
 import mpmath
 from scipy import integrate
@@ -105,6 +109,31 @@ __all__ = [
 # ----------------------------------------------------------------------
 # Gaussian test family
 # ----------------------------------------------------------------------
+
+
+class QuadratureOptions(TypedDict, total=False):
+    """Options for a real scalar SciPy integral returning its value and error."""
+
+    args: tuple[()]
+    full_output: Literal[0, False]
+    epsabs: float
+    epsrel: float
+    limit: int
+    points: list[float] | tuple[float, ...] | NDArray[np.float64] | None
+    weight: (
+        Literal["cos", "sin", "alg", "alg-loga", "alg-logb", "alg-log", "cauchy"] | None
+    )
+    wvar: float | tuple[float, float] | None
+    wopts: tuple[int, NDArray[np.float64]] | None
+    maxp1: int
+    limlst: int
+    complex_func: Literal[False]
+
+
+class RealAxisTestFunction(Protocol):
+    """Real-axis evaluation consumed by a finite Weil zero sum."""
+
+    def h(self, t: float) -> float: ...
 
 
 @dataclass(frozen=True)
@@ -178,7 +207,7 @@ def weil_archimedean_integral(
     test: GaussianTestFunction,
     *,
     integration_limit: float | None = None,
-    quad_kwargs: dict | None = None,
+    quad_kwargs: QuadratureOptions | None = None,
 ) -> float:
     r"""Compute the archimedean integral
 
@@ -194,7 +223,7 @@ def weil_archimedean_integral(
     if integration_limit is None:
         # h(t) decays as exp(-t^2 / (2 sigma^2)); choose L = 10 sigma
         integration_limit = 10.0 * test.sigma
-    kw = {"limit": 200, "epsabs": 1e-14, "epsrel": 1e-12}
+    kw: QuadratureOptions = {"limit": 200, "epsabs": 1e-14, "epsrel": 1e-12}
     if quad_kwargs:
         kw.update(quad_kwargs)
 
@@ -239,7 +268,7 @@ def weil_prime_side_from_hamiltonian(
 
 
 def weil_zero_side(
-    test: GaussianTestFunction,
+    test: RealAxisTestFunction,
     *,
     n_zeros: int = 50,
     convergence_tol: float = 1e-12,

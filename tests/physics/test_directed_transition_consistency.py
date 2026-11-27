@@ -93,3 +93,30 @@ def test_undirected_random_walk_uses_degree_similarity_not_raw_symmetry():
     symmetric_representation = root_degree[:, None] * laplacian / root_degree[None, :]
     assert not np.allclose(laplacian, laplacian.T)
     np.testing.assert_allclose(symmetric_representation, symmetric_representation.T)
+
+
+@pytest.mark.parametrize("loop", [10**16, 10**160, 10**300])
+def test_dominant_holding_keeps_unequal_escape_rates_and_stationary_balance(loop):
+    from fractions import Fraction
+
+    import networkx as nx
+
+    from tnfr.physics.structural_diffusion import structural_diffusion_operator
+
+    adjacency = np.array([[loop, 1], [1, 2 * loop]], dtype=float)
+    first = Fraction.from_float(float(adjacency[0, 0])) + 1
+    second = Fraction.from_float(float(adjacency[1, 1])) + 1
+    escape = np.array([float(1 / first), float(1 / second)])
+    expected_laplacian = np.array([[escape[0], -escape[0]], [-escape[1], escape[1]]])
+    expected_pi = np.array(
+        [float(first / (first + second)), float(second / (first + second))]
+    )
+    _, graph_laplacian = structural_diffusion_operator(
+        nx.from_numpy_array(adjacency, create_using=nx.DiGraph)
+    )
+    matrix_laplacian = directed_rw_laplacian(adjacency)
+    np.testing.assert_array_equal(matrix_laplacian, graph_laplacian)
+    np.testing.assert_allclose(matrix_laplacian, expected_laplacian, atol=0, rtol=3e-16)
+    pi = stationary_distribution(adjacency)
+    np.testing.assert_allclose(pi, expected_pi, rtol=2e-15, atol=0.0)
+    assert abs(pi[0] * (escape[0] / escape[1]) - pi[1]) < 2e-15

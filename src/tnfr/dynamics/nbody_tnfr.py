@@ -157,8 +157,8 @@ def _pair_amplitudes(G: TNFRGraph, nodes: list[Any]) -> NDArray[np.floating]:
     node_to_index = {node: index for index, node in enumerate(nodes)}
     try:
         frequencies = np.asarray(
-            [float(get_attr(G.nodes[node], ALIAS_VF, 0.0)) for node in nodes],
-            dtype=float,
+            [float(get_attr(G.nodes[node], ALIAS_VF, 0)) for node in nodes],
+            dtype=np.float64,
         )
     except (TypeError, ValueError, OverflowError) as exc:
         raise NetworkConfigError(
@@ -174,8 +174,8 @@ def _pair_amplitudes(G: TNFRGraph, nodes: list[Any]) -> NDArray[np.floating]:
         )
     try:
         phases = np.asarray(
-            [float(get_theta_attr(G.nodes[node], 0.0)) for node in nodes],
-            dtype=float,
+            [float(get_theta_attr(G.nodes[node], 0)) for node in nodes],
+            dtype=np.float64,
         )
     except (TypeError, ValueError, OverflowError) as exc:
         raise NetworkConfigError(
@@ -555,7 +555,7 @@ class TNFRNBodySystem:
         """
         if (
             isinstance(n_bodies, (bool, np.bool_))
-            or not isinstance(n_bodies, Integral)
+            or not isinstance(n_bodies, (int, Integral))
             or n_bodies < 1
         ):
             raise NetworkConfigError(
@@ -606,6 +606,7 @@ class TNFRNBodySystem:
                 reason=f"Shape mismatch, expected ({self.n_bodies}, 3)",
             ) from exc
 
+        self.phases: np.ndarray
         if phases is None:
             self.phases = np.zeros(self.n_bodies, dtype=float)
         else:

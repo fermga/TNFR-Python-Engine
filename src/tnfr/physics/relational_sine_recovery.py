@@ -10,13 +10,22 @@ barrier with separate law admission. No trajectory or support event is run.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Protocol, TypedDict, cast, overload
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
-from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval, sqrt
+from ..mathematics._rational_interval import (
+    INTERVAL_METHOD,
+    I,
+    RationalInterval,
+    cos,
+    pi_interval,
+    sqrt,
+)
 from ._sine_admission import _admit_sine_source as _admit_sine_source
 from ._sine_admission import _sector_source_admission as _sector_source_admission
 from ._sine_admission import _sine_model_coefficients
@@ -44,6 +53,63 @@ __all__ = (
     "certify_sine_sector_capture",
     "assess_sine_cycle_identity",
 )
+
+
+_RecoverySource = SineRelativePattern | SineRelativeForecast | SineExchangeComparison
+
+
+class _PatternTarget(TypedDict):
+    target_geometry: PhaseCycleState
+    target_edge_turns: tuple[Q, ...]
+    target_edge_angle_bounds: tuple[I, ...]
+    maximum_target_angle_bounds: I
+    target_phase_storage_bounds: I
+    spectral_gap_method: str
+
+
+class _CycleTarget(TypedDict):
+    cycle: tuple[Any, ...]
+    cycle_indices: tuple[int, ...]
+    winding: int
+    spectral_gap_bounds: I
+    target_edge_angle_bounds: I
+    target_phase_storage_bounds: I
+
+
+class _Gap(Protocol):
+    def __call__(self, left: int, right: int, *, phase: bool = False) -> I: ...
+
+
+class _RecoveryFields(TypedDict):
+    reference_model: RelationalExchangeModel
+    nodes: tuple[Any, ...]
+    edges: tuple[tuple[Any, Any], ...]
+    phase_turns: tuple[int, ...]
+    target_phase_turns: tuple[Q, ...]
+    radius: Q
+    uncertainty_scope: str
+    observation_time: Q | None
+    input_forecast_admitted: bool | None
+    input_forecast_requested_end_time: Q | None
+    capacity_bounds: tuple[I, ...]
+    exact_held_capacity: tuple[Q | None, ...]
+    spectral_gap_lower_bound: Q
+    radius_angle_bounds: I
+    acute_radius_margin_bounds: I
+    cosine_lower_bound: Q | None
+    coercivity_lower_bound: Q | None
+    form_norm_squared_upper_bound: Q
+    phase_norm_squared_upper_bound: Q
+    norm_squared_upper_bound: Q
+    form_edge_gap_bounds: tuple[I, ...]
+    phase_deviation_edge_bounds: tuple[I, ...]
+    phase_hessian_upper_bounds: tuple[Q, ...]
+    form_energy_upper_bound: Q
+    phase_excess_upper_bound: Q
+    excess_storage_upper_bound: Q
+    barrier_lower_bound: Q | None
+    norm_margin: Q
+    energy_margin: Q | None
 
 
 @dataclass(frozen=True)
@@ -112,11 +178,11 @@ class SineCycleRecovery:
     )
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         """Return whether the reported cycle recovery conditions passed."""
         return self.status == "admitted"
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Project cycle recovery evidence without authenticating its source."""
         from ..sdk.relational_reports import _project
 
@@ -198,11 +264,11 @@ class SinePatternRecovery:
     )
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         """Return whether the reported full-pattern recovery conditions passed."""
         return self.status == "admitted"
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Project pattern recovery evidence with exact rational values."""
         from ..sdk.relational_reports import _project
 
@@ -282,11 +348,11 @@ class SineSectorCapture:
     )
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         """Return whether the reported sufficient sector capture conditions passed."""
         return self.status == "admitted"
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Validate export labels and project the retained capture evidence."""
         from ..sdk.relational_reports import _project
 
@@ -297,7 +363,7 @@ class SineSectorCapture:
         }
 
 
-def _validate_sine_sector_capture_labels(report):
+def _validate_sine_sector_capture_labels(report: SineSectorCapture) -> None:
     """Check exported node labels without re-admitting certificate evidence."""
     from ..sdk.relational_reports import _validate_label, _validate_label_groups
     from .relational_sine_composition import (
@@ -321,7 +387,10 @@ def _validate_sine_sector_capture_labels(report):
         _validate_label(pattern.reference_node)
 
 
-def _full_cycle(pattern, cycle):
+def _full_cycle(
+    pattern: SineRelativePattern | SineExchangeComparison,
+    cycle: Iterable[Hashable] | None,
+) -> tuple[tuple[Hashable, ...], tuple[int, ...]]:
     size = len(pattern.nodes)
     if size < 3:
         raise ValueError("cycle recovery requires at least three nodes")
@@ -346,11 +415,23 @@ def _full_cycle(pattern, cycle):
     return cycle, tuple(indices[node] for node in cycle)
 
 
-def _source_data(source):
+def _source_data(
+    source: _RecoverySource,
+) -> tuple[
+    SineExchangeComparison | SineRelativePattern,
+    RelationalExchangeModel,
+    tuple[I, ...],
+    tuple[Q | None, ...],
+    _Gap,
+    str,
+    Q | None,
+    bool | None,
+    Q | None,
+]:
     """Read a source already validated by the shared primitive admission."""
     if isinstance(source, SineExchangeComparison):
 
-        def gap(left, right, *, phase=False):
+        def captured_gap(left: int, right: int, *, phase: bool = False) -> I:
             values = source.phase if phase else source.epi
             return I(values[right] - values[left])
 
@@ -359,7 +440,7 @@ def _source_data(source):
             source.reference_model,
             tuple(I(value) for value in source.capacity),
             source.capacity,
-            gap,
+            captured_gap,
             "exact_captured_full_state_no_discarded_common_origin",
             None,
             None,
@@ -368,7 +449,7 @@ def _source_data(source):
     if isinstance(source, SineRelativePattern):
         pattern = source
 
-        def gap(left, right, *, phase=False):
+        def pattern_gap(left: int, right: int, *, phase: bool = False) -> I:
             values = pattern.nominal_phase if phase else pattern.nominal_form
             errors = pattern.phase_error_bounds if phase else pattern.form_error_bounds
             center = values[right] - values[left]
@@ -380,7 +461,7 @@ def _source_data(source):
             pattern.reference_model,
             tuple(I(value) for value in pattern.capacity),
             pattern.capacity,
-            gap,
+            pattern_gap,
             "original_correlated_common_offset_plus_residual_observation_set",
             None,
             None,
@@ -392,7 +473,7 @@ def _source_data(source):
     size = len(pattern.nodes)
     endpoint = tuple(I.coerce(value) for value in full.endpoint)
 
-    def gap(left, right, *, phase=False):
+    def endpoint_gap(left: int, right: int, *, phase: bool = False) -> I:
         offset = size if phase else 0
         return endpoint[offset + right] - endpoint[offset + left]
 
@@ -402,7 +483,7 @@ def _source_data(source):
         full.model,
         capacities,
         full.visible_capacity + (None,),
-        gap,
+        endpoint_gap,
         "full_validated_endpoint_rectangular_box_not_original_residual_or_projected_box",
         full.validated_end_time,
         full.admitted,
@@ -410,7 +491,9 @@ def _source_data(source):
     )
 
 
-def _target_geometry(pattern, target):
+def _target_geometry(
+    pattern: SineRelativePattern | SineExchangeComparison, target: tuple[Q, ...]
+) -> tuple[PhaseCycleState, tuple[tuple[int, int], ...], tuple[Q, ...]]:
     """Reuse the exact circular reconstruction and symbolic sine owner."""
     positions = {node: index for index, node in enumerate(pattern.nodes)}
     indices = tuple(
@@ -421,7 +504,7 @@ def _target_geometry(pattern, target):
         tuple(sorted((min(left, right), max(left, right)) for left, right in indices)),
     )
 
-    def principal_turn(left, right):
+    def principal_turn(left: int, right: int) -> Q:
         return (target[right] - target[left] + Q(1, 2)) % 1 - Q(1, 2)
 
     reconstructed = reconstruct_phase_cycle_state(
@@ -437,7 +520,54 @@ def _target_geometry(pattern, target):
     )
 
 
-def _target_admission(pattern, *, cycle, winding, target_phase_turns):
+@overload
+def _target_admission(
+    pattern: SineRelativePattern | SineExchangeComparison,
+    *,
+    cycle: Iterable[Hashable] | None,
+    winding: int | None,
+    target_phase_turns: Iterable[int | Q],
+) -> tuple[
+    tuple[Q, ...],
+    tuple[tuple[int, int], ...],
+    tuple[RationalInterval, ...],
+    RationalInterval,
+    Q,
+    _PatternTarget,
+]: ...
+
+
+@overload
+def _target_admission(
+    pattern: SineRelativePattern | SineExchangeComparison,
+    *,
+    cycle: Iterable[Hashable] | None,
+    winding: int | None,
+    target_phase_turns: Iterable[int | Q] | None,
+) -> tuple[
+    tuple[Q, ...],
+    tuple[tuple[int, int], ...],
+    tuple[I, ...],
+    I,
+    Q,
+    _CycleTarget | _PatternTarget,
+]: ...
+
+
+def _target_admission(
+    pattern: SineRelativePattern | SineExchangeComparison,
+    *,
+    cycle: Iterable[Hashable] | None,
+    winding: int | None,
+    target_phase_turns: Iterable[int | Q] | None,
+) -> tuple[
+    tuple[Q, ...],
+    tuple[tuple[int, int], ...],
+    tuple[I, ...],
+    I,
+    Q,
+    _CycleTarget | _PatternTarget,
+]:
     """Select a declared exact target and its independently justified gap."""
     size, pi = len(pattern.nodes), pi_interval()
     if target_phase_turns is None:
@@ -446,18 +576,18 @@ def _target_admission(pattern, *, cycle, winding, target_phase_turns):
             raise ValueError(
                 "winding must be a nonboolean integer with 4*abs(winding)<n"
             )
-        target = [Q(0)] * size
+        cycle_target = [Q(0)] * size
         for position, index in enumerate(indices):
-            target[index] = Q(winding * position, size)
+            cycle_target[index] = Q(winding * position, size)
         alpha = Q(2 * winding, size) * pi
         spectral_gap = 2 - 2 * cos(Q(2, size) * pi)
         return (
-            tuple(target),
+            tuple(cycle_target),
             tuple(zip(indices, indices[1:] + indices[:1])),
             (alpha,) * size,
             Q(2 * abs(winding), size) * pi,
             spectral_gap.lo,
-            dict(
+            _CycleTarget(
                 cycle=cycle,
                 cycle_indices=indices,
                 winding=winding,
@@ -474,9 +604,9 @@ def _target_admission(pattern, *, cycle, winding, target_phase_turns):
             "target_phase_turns must contain one exact integer or Fraction per node"
         )
     target = tuple(map(Q, raw))
-    geometry, indices, turns = _target_geometry(pattern, target)
-    neighbors = [set() for _ in pattern.nodes]
-    for left, right in indices:
+    geometry, edge_indices, turns = _target_geometry(pattern, target)
+    neighbors: list[set[int]] = [set() for _ in pattern.nodes]
+    for left, right in edge_indices:
         neighbors[left].add(right)
         neighbors[right].add(left)
     laplacian = tuple(
@@ -495,11 +625,11 @@ def _target_admission(pattern, *, cycle, winding, target_phase_turns):
     maximum_angle = (2 * max(map(abs, turns))) * pi
     return (
         target,
-        indices,
+        edge_indices,
         angles,
         maximum_angle,
         gap_lower,
-        dict(
+        _PatternTarget(
             target_geometry=geometry,
             target_edge_turns=turns,
             target_edge_angle_bounds=angles,
@@ -510,15 +640,53 @@ def _target_admission(pattern, *, cycle, winding, target_phase_turns):
     )
 
 
+@overload
 def _local_sine_geometry(
-    source,
+    source: _RecoverySource,
     *,
-    radius,
-    phase_turns=None,
-    cycle=None,
-    winding=None,
-    target_phase_turns=None,
-):
+    radius: RealInput,
+    phase_turns: Iterable[int] | None = None,
+    cycle: Iterable[Hashable] | None = None,
+    winding: int | None = None,
+    target_phase_turns: Iterable[int | Q],
+) -> tuple[
+    _RecoveryFields, _PatternTarget, tuple[str, ...], tuple[str, ...], tuple[str, ...]
+]: ...
+
+
+@overload
+def _local_sine_geometry(
+    source: _RecoverySource,
+    *,
+    radius: RealInput,
+    phase_turns: Iterable[int] | None = None,
+    cycle: Iterable[Hashable] | None = None,
+    winding: int | None = None,
+    target_phase_turns: Iterable[int | Q] | None = None,
+) -> tuple[
+    _RecoveryFields,
+    _CycleTarget | _PatternTarget,
+    tuple[str, ...],
+    tuple[str, ...],
+    tuple[str, ...],
+]: ...
+
+
+def _local_sine_geometry(
+    source: _RecoverySource,
+    *,
+    radius: RealInput,
+    phase_turns: Iterable[int] | None = None,
+    cycle: Iterable[Hashable] | None = None,
+    winding: int | None = None,
+    target_phase_turns: Iterable[int | Q] | None = None,
+) -> tuple[
+    _RecoveryFields,
+    _CycleTarget | _PatternTarget,
+    tuple[str, ...],
+    tuple[str, ...],
+    tuple[str, ...],
+]:
     """Shared source, target, norm and barrier bounds before law admission."""
     admitted_source, _ = _admit_sine_source(source)
     (
@@ -550,7 +718,7 @@ def _local_sine_geometry(
         raise ValueError("phase_turns must contain one nonboolean integer per node")
     pi = pi_interval()
 
-    def deviation(left, right):
+    def deviation(left: int, right: int) -> I:
         # Combine exact turn coefficients before enclosing mathematical pi.
         coefficient = turns[right] - turns[left] - target[right] + target[left]
         return gap(left, right, phase=True) + (2 * coefficient) * pi
@@ -621,8 +789,7 @@ def _local_sine_geometry(
         )
         if not condition
     )
-    common = dict(
-        source=source,
+    common = _RecoveryFields(
         reference_model=model,
         nodes=pattern.nodes,
         edges=pattern.edges,
@@ -662,15 +829,36 @@ def _local_sine_geometry(
     )
 
 
+@overload
 def _certify_recovery(
-    source,
+    source: SineRelativePattern | SineRelativeForecast,
     *,
-    radius,
-    phase_turns=None,
-    cycle=None,
-    winding=None,
-    target_phase_turns=None,
-):
+    radius: RealInput,
+    cycle: Iterable[Hashable],
+    winding: int,
+    phase_turns: Iterable[int] | None = None,
+) -> SineCycleRecovery: ...
+
+
+@overload
+def _certify_recovery(
+    source: SineRelativePattern | SineRelativeForecast,
+    *,
+    radius: RealInput,
+    target_phase_turns: Iterable[int | Q],
+    phase_turns: Iterable[int] | None = None,
+) -> SinePatternRecovery: ...
+
+
+def _certify_recovery(
+    source: SineRelativePattern | SineRelativeForecast,
+    *,
+    radius: RealInput,
+    phase_turns: Iterable[int] | None = None,
+    cycle: Iterable[Hashable] | None = None,
+    winding: int | None = None,
+    target_phase_turns: Iterable[int | Q] | None = None,
+) -> SineCycleRecovery | SinePatternRecovery:
     """Apply dissipative recovery admission to the shared local geometry."""
     if not isinstance(source, (SineRelativePattern, SineRelativeForecast)):
         raise TypeError("a SineRelativePattern or SineRelativeForecast is required")
@@ -690,20 +878,33 @@ def _certify_recovery(
         else ("positive_epi_weight_required",)
     ) + capacity_failures
     unresolved = geometry_unresolved + source_unresolved
-    report_type = (
-        SineCycleRecovery if target_phase_turns is None else SinePatternRecovery
-    )
-    return report_type(
+    status = "unavailable" if failures or unresolved else "admitted"
+    if target_phase_turns is None:
+        return SineCycleRecovery(
+            source=source,
+            **common,
+            **cast(_CycleTarget, target_fields),
+            hypothesis_failures=failures,
+            unresolved_conditions=unresolved,
+            status=status,
+        )
+    return SinePatternRecovery(
+        source=source,
         **common,
-        **target_fields,
+        **cast(_PatternTarget, target_fields),
         hypothesis_failures=failures,
         unresolved_conditions=unresolved,
-        status="unavailable" if failures or unresolved else "admitted",
+        status=status,
     )
 
 
 def certify_sine_cycle_recovery(
-    source, *, cycle, winding, radius, phase_turns=None
+    source: SineRelativePattern | SineRelativeForecast,
+    *,
+    cycle: Iterable[Hashable],
+    winding: int,
+    radius: RealInput,
+    phase_turns: Iterable[int] | None = None,
 ) -> SineCycleRecovery:
     """Certify a sufficient full-cycle recovery domain without evolving it.
 
@@ -719,7 +920,11 @@ def certify_sine_cycle_recovery(
 
 
 def certify_sine_pattern_recovery(
-    source, *, target_phase_turns, radius, phase_turns=None
+    source: SineRelativePattern | SineRelativeForecast,
+    *,
+    target_phase_turns: Iterable[int | Q],
+    radius: RealInput,
+    phase_turns: Iterable[int] | None = None,
 ) -> SinePatternRecovery:
     """Certify one exact acute critical geometry on the complete support.
 
@@ -746,7 +951,9 @@ def certify_sine_pattern_recovery(
     )
 
 
-def certify_sine_sector_capture(source, *, edge_turn_offsets) -> SineSectorCapture:
+def certify_sine_sector_capture(
+    source: _RecoverySource, *, edge_turn_offsets: Iterable[int]
+) -> SineSectorCapture:
     """Certify full acute-sector capture without an equilibrium target.
 
     Integer offsets follow the canonical edges of the returned geometry:
@@ -825,24 +1032,24 @@ def certify_sine_sector_capture(source, *, edge_turn_offsets) -> SineSectorCaptu
 
 def _certify_sine_sector_set(
     *,
-    source,
-    geometry,
-    model,
-    capacity_bounds,
-    exact_held_capacity,
-    form_edge_gap_bounds,
-    phase_edge_gap_bounds,
-    edge_turn_offsets,
-    uncertainty_scope,
-    observation_time=None,
-    input_forecast_admitted=None,
-    input_forecast_requested_end_time=None,
-    weighted_form_mean=None,
-    weighted_phase_mean=None,
-    weighted_mean_scope="absolute_common_form_and_phase_origins_unobserved",
-    correlated_form_storage_upper_bound=None,
-    correlated_phase_storage_upper_bound=None,
-):
+    source: _RecoverySource | SinePreparedCompositionSource,
+    geometry: PhaseCycleGeometry,
+    model: RelationalExchangeModel,
+    capacity_bounds: tuple[I, ...],
+    exact_held_capacity: tuple[Q | None, ...],
+    form_edge_gap_bounds: tuple[I, ...],
+    phase_edge_gap_bounds: tuple[I, ...],
+    edge_turn_offsets: Iterable[int],
+    uncertainty_scope: str,
+    observation_time: Q | None = None,
+    input_forecast_admitted: bool | None = None,
+    input_forecast_requested_end_time: Q | None = None,
+    weighted_form_mean: Q | None = None,
+    weighted_phase_mean: Q | None = None,
+    weighted_mean_scope: str = "absolute_common_form_and_phase_origins_unobserved",
+    correlated_form_storage_upper_bound: Q | None = None,
+    correlated_phase_storage_upper_bound: Q | None = None,
+) -> SineSectorCapture:
     """Share the all-face capture proof for an admitted nonempty state set.
 
     Producers own source admission, full-state enclosure validity and its
@@ -883,7 +1090,7 @@ def _certify_sine_sector_set(
     form_storage = sum((value**2 / 2 for value in form_gaps), I(0))
     phase_storage = sum((1 - cos(value) for value in phase_gaps), I(0))
 
-    def intersect_storage(bounds, supplied, label):
+    def intersect_storage(bounds: I, supplied: RealInput | None, label: str) -> I:
         if supplied is None:
             return bounds
         upper = exact_or_represented_real(supplied, label)
@@ -1064,7 +1271,7 @@ class SineCycleIdentityAssessment:
         "no_observation_authentication_trajectory_support_event_or_pattern_birth",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Project identity and family assessments without changing their scope."""
         from ..sdk.relational_reports import _project
 
@@ -1081,14 +1288,14 @@ class SineCycleIdentityAssessment:
 
 
 def assess_sine_cycle_identity(
-    source,
+    source: SineRelativePattern | SineRelativeForecast,
     *,
-    cycle,
-    winding,
-    radius,
-    excess_ceiling,
-    form_mean_bounds,
-    phase_turns=None,
+    cycle: Iterable[Hashable],
+    winding: int,
+    radius: RealInput,
+    excess_ceiling: RealInput,
+    form_mean_bounds: Iterable[RealInput],
+    phase_turns: Iterable[int] | None = None,
 ) -> SineCycleIdentityAssessment:
     """Separate conservative trapping from an almost-everywhere family theorem.
 
@@ -1139,8 +1346,9 @@ def assess_sine_cycle_identity(
     relative_inside = common["norm_margin"] > 0 and relative_margin > 0
     family_admitted = not failures and not family_unresolved
     return SineCycleIdentityAssessment(
+        source=source,
         **common,
-        **target_fields,
+        **cast(_CycleTarget, target_fields),
         excess_ceiling=ceiling,
         form_mean_bounds=(lower, upper),
         family_barrier_margin=family_margin,

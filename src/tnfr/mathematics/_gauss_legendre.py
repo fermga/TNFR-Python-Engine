@@ -20,7 +20,7 @@ from ._rational_interval import INTERVAL_BITS, I
 _MAX_ORDER = 16
 
 
-def _order(value):
+def _order(value: object) -> int:
     if type(value) is not int:
         raise TypeError("quadrature order must be an ordinary Python integer")
     if not 1 <= value <= _MAX_ORDER:
@@ -28,7 +28,7 @@ def _order(value):
     return value
 
 
-def _nonnegative_exact(value, name):
+def _nonnegative_exact(value: int | Q, name: str) -> Q:
     if type(value) is not int and not isinstance(value, Q):
         raise TypeError(f"{name} requires an exact Fraction or integer")
     value = exact_or_represented_real(value, name)
@@ -38,7 +38,7 @@ def _nonnegative_exact(value, name):
 
 
 @lru_cache(maxsize=_MAX_ORDER)
-def _integer_coefficients(order):
+def _integer_coefficients(order: int) -> tuple[int, ...]:
     """Ascending integer coefficients of 2**order * P_order."""
     coefficients = [0] * (order + 1)
     for index in range(order // 2 + 1):
@@ -51,7 +51,7 @@ def _integer_coefficients(order):
     return tuple(coefficients)
 
 
-def _polynomial_sign(order, argument):
+def _polynomial_sign(order: int, argument: Q) -> int:
     """Sign of P_order at an exact rational, using integer arithmetic."""
     numerator, denominator = argument.numerator, argument.denominator
     coefficients = _integer_coefficients(order)
@@ -63,7 +63,7 @@ def _polynomial_sign(order, argument):
 
 
 @lru_cache(maxsize=_MAX_ORDER)
-def _nodes(order):
+def _nodes(order: int) -> tuple[I, ...]:
     if order == 1:
         return (I(0),)
     # Previous roots supply deterministic separator candidates. We do not
@@ -93,7 +93,7 @@ def _nodes(order):
     return tuple(roots)
 
 
-def _legendre_derivative(order, argument):
+def _legendre_derivative(order: int, argument: I) -> I:
     """Enclose P_order' by differentiating the three-term recurrence."""
     previous, current = I(1), argument
     previous_derivative, current_derivative = I(0), I(1)
@@ -114,7 +114,7 @@ def _legendre_derivative(order, argument):
 
 
 @lru_cache(maxsize=_MAX_ORDER)
-def _rule(order):
+def _rule(order: int) -> tuple[tuple[I, ...], tuple[I, ...]]:
     nodes = _nodes(order)
     weights = []
     for node in nodes:
@@ -126,7 +126,7 @@ def _rule(order):
     return nodes, tuple(weights)
 
 
-def gauss_legendre_rule(order):
+def gauss_legendre_rule(order: int) -> tuple[tuple[I, ...], tuple[I, ...]]:
     """Return immutable outward node and weight tuples for [-1, 1].
 
     Orders 1 through 16 are supported. Admission precedes cache access, so
@@ -138,7 +138,9 @@ def gauss_legendre_rule(order):
     return _rule(_order(order))
 
 
-def composite_gauss_remainder(*, order, panels, interval_length, derivative_bound):
+def composite_gauss_remainder(
+    *, order: int, panels: int, interval_length: int | Q, derivative_bound: int | Q
+) -> Q:
     """Bound the norm error of equal-panel Gauss quadrature.
 
     The caller supplies a bound on the norm of the 2*order derivative on the

@@ -7,9 +7,13 @@ Intersecting its necessary constraints need not preserve joint realizability.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
+from .._fixed_rows import fixed_quadruple
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, sin
 from .relational_observations import _ordered
 from .relational_sine_clock_inference import (
@@ -21,7 +25,7 @@ from .relational_sine_two_port_inference import _GAMMA_UPPER, _primitive_bounds
 __all__ = ("SineCurvatureInference", "infer_sine_geometry_gain_clock_curvature")
 
 
-def _positive_quotient_bounds(numerator, denominator):
+def _positive_quotient_bounds(numerator: tuple[Q, Q], denominator: tuple[Q, Q]) -> I:
     """Divide exact endpoint pairs without rounding a positive divisor to zero."""
     if not 0 < denominator[0] <= denominator[1]:
         raise ArithmeticError("positive quotient denominator was not admitted")
@@ -105,7 +109,7 @@ class SineCurvatureInference:
         "no_physical_calibration_source_acquisition_or_unique_law_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-curvature-inference.v1", "report": _project(self)}
@@ -113,16 +117,16 @@ class SineCurvatureInference:
 
 def infer_sine_geometry_gain_clock_curvature(
     *,
-    bulk_angle_bounds,
-    receiver_short_angle_bounds,
-    form_radius,
-    phase_radius,
-    phase_increments,
-    probe_duration,
-    recorded_reading_bounds,
-    readout_error_bound,
-    readout_gain_bounds,
-    clock_rate_bounds,
+    bulk_angle_bounds: Iterable[RealInput],
+    receiver_short_angle_bounds: Iterable[RealInput],
+    form_radius: RealInput,
+    phase_radius: RealInput,
+    phase_increments: Iterable[RealInput],
+    probe_duration: RealInput,
+    recorded_reading_bounds: Iterable[Iterable[RealInput]],
+    readout_error_bound: RealInput,
+    readout_gain_bounds: Iterable[RealInput],
+    clock_rate_bounds: Iterable[RealInput],
 ) -> SineCurvatureInference:
     """Refine necessary clock/gain marginals using four primitive readings.
 
@@ -173,8 +177,8 @@ def infer_sine_geometry_gain_clock_curvature(
         + 8 * g**3 * qmax * qmax
     )
     error = rate_hi * initial_error + rate_hi**2 * horizon * third_bound / 2
-    midpoints = tuple((lo + hi) / 2 for lo, hi in readings)
-    radii = tuple((hi - lo) / 2 for lo, hi in readings)
+    midpoints = fixed_quadruple((lo + hi) / 2 for lo, hi in readings)
+    radii = fixed_quadruple((hi - lo) / 2 for lo, hi in readings)
     midpoint = midpoints[2] - 2 * midpoints[1] + midpoints[0]
     observation_radius = (
         radii[0] + 2 * radii[1] + radii[2] + 4 * child.readout_error_bound
@@ -194,6 +198,14 @@ def infer_sine_geometry_gain_clock_curvature(
         child.incompatibility_reasons
     )
     if child.inverse_enclosure_available:
+        if (
+            child.effective_gain_outer_bounds is None
+            or child.clock_rate_outer_bounds is None
+            or child.readout_gain_outer_bounds is None
+        ):
+            raise ArithmeticError(
+                "admitted curvature inference requires gain and clock envelopes"
+            )
         effective_lo = max(child.effective_gain_outer_bounds.lo, gain_lo * rate_lo)
         effective_hi = min(child.effective_gain_outer_bounds.hi, gain_hi * rate_hi)
         coarse_rate_lo = max(rate_lo, child.clock_rate_outer_bounds.lo)
@@ -202,6 +214,10 @@ def infer_sine_geometry_gain_clock_curvature(
         coarse_gain_hi = min(gain_hi, child.readout_gain_outer_bounds.hi)
         denominator = (effective_lo, effective_hi)
         angle = child.nominal_bulk_angle_outer_bounds
+        if angle is None:
+            raise ArithmeticError(
+                "admitted clock inference requires the bulk angle envelope"
+            )
         amplitude = I(a1)
         coefficient = base.gamma_bounds * (
             2 * sin(I(a1 / 2)) ** 2 * (1 + 3 * cos(amplitude)) * sin(angle)

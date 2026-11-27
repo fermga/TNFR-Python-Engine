@@ -1,12 +1,30 @@
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from typing import Any, MutableMapping
 
-from tnfr.types import DeltaNFRHook, TNFRGraph
+from tnfr.types import DeltaNFRHook, NodeId, TNFRGraph
 from tnfr.utils.cache import DnfrCache as DnfrCache
 
 __all__: tuple[str, ...]
 
+def _write_dnfr_metadata(
+    G: TNFRGraph,
+    *,
+    weights: Mapping[str, float],
+    hook_name: str,
+    note: str | None = ...,
+) -> None: ...
+def _resolve_dnfr_weights(G: TNFRGraph) -> Mapping[str, float]: ...
+def _compute_delta_nfr_from_relative_sources(
+    G: TNFRGraph,
+    *,
+    nodes: Iterable[NodeId],
+    phase: Iterable[object],
+    neighbors: Iterable[Iterable[int]],
+    phase_sources: Iterable[object],
+    profile: MutableMapping[str, object] | None = ...,
+) -> None: ...
 def default_compute_delta_nfr(
     G: TNFRGraph,
     *,

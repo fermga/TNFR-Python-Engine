@@ -8,9 +8,11 @@ support-event selection, a finite response, or indefinite identity retention.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I
 from ._organized_external_interaction import (
@@ -27,7 +29,7 @@ from ._sine_preparation import _prepared_coordinate_vector as _vector
 from .relational_observations import _ordered
 
 
-def _admit_slot_offsets(slot_offsets):
+def _admit_slot_offsets(slot_offsets: Iterable[int]) -> tuple[int, ...]:
     """Admit five literal discrete labels without modular coercion."""
     slots = _ordered(slot_offsets, "slot_offsets", limit=6)
     if len(slots) != 5:
@@ -42,7 +44,9 @@ class _OrganizedSlotRegistrationGeometry(_OrganizedExternalInteractionGeometry):
     slot_offsets: tuple[int, ...] = (0,) * 5
 
 
-def _derive_organized_slot_registration(*, slot_offsets):
+def _derive_organized_slot_registration(
+    *, slot_offsets: Iterable[int]
+) -> _OrganizedSlotRegistrationGeometry:
     """Build the fixed internal supports and the supplied cyclic matchings."""
     slots = _admit_slot_offsets(slot_offsets)
     base = _derive_organized_external_interaction()
@@ -70,7 +74,9 @@ def _derive_organized_slot_registration(*, slot_offsets):
     )
 
 
-def _slot_moments_from_admitted_offsets(offsets, geometry):
+def _slot_moments_from_admitted_offsets(
+    offsets: Sequence[I | Q], geometry: _OrganizedSlotRegistrationGeometry
+) -> tuple[I, I]:
     """Return beta-free mean exp(i*(theta_D-theta_H-beta)) components.
 
     The carrier contribution on j -> (j+k) mod 9 is +alpha*k modulo
@@ -86,7 +92,9 @@ def _slot_moments_from_admitted_offsets(offsets, geometry):
     return (45 - sum(potential, I(0))) / 9, sum(currents, I(0)) / 9
 
 
-def _bounded_slot_registration_moments(*, slot_offsets, phase_offsets):
+def _bounded_slot_registration_moments(
+    *, slot_offsets: Iterable[int], phase_offsets: Iterable[RealInput | I]
+) -> tuple[I, I]:
     """Enclose beta-free contact quadratures from primitive phase boxes.
 
     Exactly 54 offsets are relative to alpha*(j-4); donor offsets exclude
@@ -107,8 +115,12 @@ def _bounded_slot_registration_moments(*, slot_offsets, phase_offsets):
 
 
 def _observe_organized_slot_registration(
-    *, slot_offsets, relative_phase_origin, form, phase_offsets
-):
+    *,
+    slot_offsets: Iterable[int],
+    relative_phase_origin: RealInput,
+    form: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+) -> _OrganizedExternalRegistrationObservation:
     """Observe a complete detached state after all primitive admission."""
     slots = _admit_slot_offsets(slot_offsets)
     beta = _exact(relative_phase_origin, "relative_phase_origin")

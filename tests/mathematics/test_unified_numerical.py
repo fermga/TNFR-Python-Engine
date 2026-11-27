@@ -213,6 +213,32 @@ def test_phase_readers_do_not_interpret_text_as_a_phase_sequence(
         utilities.compute_phase_difference(text, text)
 
 
+def test_builtin_phase_differences_match_numpy_scalar_type_and_bits():
+    utilities = TNFRNumericalUtilities(seed=0)
+    phases = (
+        -0.0,
+        0.0,
+        math.ulp(0.0),
+        -math.pi,
+        math.pi,
+        math.nextafter(math.pi, math.inf),
+        -1e308,
+        1e308,
+    )
+    for left in phases:
+        for right in phases:
+            if not math.isfinite(left - right):
+                with pytest.raises(TNFRValueError, match="differences must be finite"):
+                    utilities.compute_phase_difference(left, right)
+                continue
+            result = utilities.compute_phase_difference(left, right)
+            reference = utilities.compute_phase_difference(
+                np.array(left), np.array(right)
+            )
+            assert type(result) is type(reference) is np.float64
+            assert result.tobytes() == reference.tobytes()
+
+
 @pytest.mark.parametrize("numpy_available", [True, False])
 @pytest.mark.parametrize("container", [float, list, np.array])
 def test_normalized_phase_range_includes_zero_and_excludes_rounded_upper_endpoint(

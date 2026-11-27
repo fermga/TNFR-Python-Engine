@@ -17,6 +17,7 @@ candidate realizes REMESH without hierarchy evidence.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 from numbers import Integral
 from typing import TYPE_CHECKING, Any
@@ -133,7 +134,9 @@ def remesh_recurrence(
     )
 
 
-def remesh_recurrence_update(*, alpha: float = 0.5):
+def remesh_recurrence_update(
+    *, alpha: float = 0.5
+) -> Callable[[object, object, object], np.ndarray]:
     r"""Return a candidate update with explicit local and global memory."""
     # Validate at builder time so an invalid candidate fails before execution.
     remesh_coefficients(alpha)
@@ -149,7 +152,9 @@ def remesh_recurrence_update(*, alpha: float = 0.5):
     return update
 
 
-def scale_projection_update(p: int, e: int):
+def scale_projection_update(
+    p: int, e: int
+) -> Callable[[object, object, object], np.ndarray]:
     r"""Return the static p-adic projection ``Lift * R_e`` on the fine level.
 
     The projection ignores delayed inputs and therefore has no temporal echo.

@@ -27,6 +27,7 @@ from ..mathematics._phase_resultant_chamber import (
 from ._native_mutation_feasibility import (
     _NEXT_PEAKS,
     _SOURCE_PEAKS,
+    AffineExpression,
     CellKey,
     ControllerObligation,
     ExecutionPremises,
@@ -110,7 +111,9 @@ class NativeMutationPoint:
     obligations: tuple[str, ...]
 
 
-def _controller_status(obligation, interval):
+def _controller_status(
+    obligation: ControllerObligation, interval: tuple[Q, Q]
+) -> tuple[str, str, str]:
     """Decide already-owned interval predicates without choosing a point."""
     lower, upper = interval
     if lower > upper:
@@ -142,16 +145,17 @@ def _controller_status(obligation, interval):
     return lower_status, upper_status, status
 
 
-def _check_controller(obligation):
+def _check_controller(obligation: ControllerObligation) -> ControllerPointCheck:
     bounds = tuple(
         certified_cosine_bounds(angle, terms=COSINE_TERMS, bits=COSINE_BITS)
         for angle in obligation.phase_differences
     )
-    interval = tuple(
+    endpoints = tuple(
         obligation.constant
         + obligation.cosine_coefficient * sum(row[i] for row in bounds)
         for i in (0, 1)
     )
+    interval = endpoints[0], endpoints[1]
     return ControllerPointCheck(
         obligation, bounds, interval, *_controller_status(obligation, interval)
     )
@@ -197,7 +201,7 @@ def check_native_mutation_point(
         raise ValueError("the canonical shared-offset dependence changed")
     coordinates = (*supplied, Q(0))
 
-    def evaluate(expression):
+    def evaluate(expression: AffineExpression) -> Q:
         return expression.constant + sum(
             value * weight
             for value, weight in zip(coordinates, expression.coefficients)
@@ -248,7 +252,13 @@ def check_native_mutation_point(
     row_checks = tuple(
         PointRowCheck(
             row.label,
-            sum(value * weight for value, weight in zip(coordinates, row.coefficients)),
+            sum(
+                (
+                    value * weight
+                    for value, weight in zip(coordinates, row.coefficients)
+                ),
+                Q(0),
+            ),
             row.rhs,
             row.strict,
             row.unit,
@@ -264,7 +274,9 @@ def check_native_mutation_point(
         ParameterCheck("point.successor_peak", Q(0), peaks[1], "<"),
         ParameterCheck("point.acquired_secant", law.xi, secants[0], "<"),
     )
-    controller_checks = tuple(map(_check_controller, controllers))
+    controller_checks = _check_controller(controllers[0]), _check_controller(
+        controllers[1]
+    )
     failures = (
         *unavailable,
         *(check.label for check in checks if not check.satisfied),

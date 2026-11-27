@@ -8,10 +8,13 @@ installed, calibrated or authenticated by this detached inverse.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from ..mathematics._rational_interval import I
 from ._organized_electrical_protocol import (
     _C5ElectricalCalibration,
     _calibrate_c5_electrical_components,
@@ -57,15 +60,15 @@ class _C5VoltageWindingInference:
 
 def _infer_c5_voltage_winding(
     *,
-    capacitances,
-    conductances,
-    josephson_constant,
-    voltages,
-    voltage_error,
-    mean_form,
-    mean_form_error=0,
-    additional_form_error=0,
-):
+    capacitances: Iterable[RealInput | I],
+    conductances: Iterable[RealInput | I],
+    josephson_constant: RealInput | I,
+    voltages: Iterable[Iterable[Iterable[Iterable[RealInput]]]],
+    voltage_error: RealInput,
+    mean_form: RealInput,
+    mean_form_error: RealInput = 0,
+    additional_form_error: RealInput = 0,
+) -> _C5VoltageWindingInference:
     """Rebuild form-readout error before the unchanged finite-word inverse.
 
     ``voltages`` has shape (5,3,2,5), with the same marked block, plateau,
@@ -122,6 +125,7 @@ def _infer_c5_voltage_winding(
     status = "unavailable_component_shape"
     if not unresolved:
         v = calibration.voltage_scale_bounds
+        assert v is not None
         scale = (1 / v.hi, 1 / v.lo)
         midpoint, radius = (scale[0] + scale[1]) / 2, (scale[1] - scale[0]) / 2
         transformed = tuple(

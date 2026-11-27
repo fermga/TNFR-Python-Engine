@@ -14,9 +14,7 @@ if TYPE_CHECKING:  # pragma: no cover - typing hook when numpy.typing is availab
     import numpy as _np_typing
     import numpy.typing as npt
 
-    ComplexVector = npt.NDArray[
-        _np_typing.complexfloating[_np_typing.float64, _np_typing.float64]
-    ]
+    ComplexVector = npt.NDArray[_np_typing.complex128]
 else:  # pragma: no cover - runtime fallback without numpy.typing
     ComplexVector = np.ndarray  # type: ignore[assignment]
 
@@ -57,9 +55,7 @@ class BasicStateProjector:
     dissonance while preserving determinism when a seed is provided.
     """
 
-    dtype: np.dtype[np.complexfloating[np.float64, np.float64]] = np.dtype(
-        np.complex128
-    )
+    dtype: np.dtype[np.complex128] = np.dtype(np.complex128)
     atol: float = 1e-12
 
     def __call__(

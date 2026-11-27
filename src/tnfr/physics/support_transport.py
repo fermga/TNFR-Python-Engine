@@ -6,14 +6,18 @@ an execution. Stored pressure may include phase, operator writes or stale
 values; it is never silently identified with pure EPI diffusion.
 """
 
-from collections.abc import Mapping, Set
+from collections.abc import Hashable, Iterable, Mapping, Sequence, Set
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from itertools import islice
+from typing import TypeVar
 
-from .._exact_time import exact_or_represented_real, finite_represented_real
+from .._exact_time import RealInput, exact_or_represented_real, finite_represented_real
 from ..alias import get_attr
 from ..constants.aliases import ALIAS_DNFR, ALIAS_VF
+from ..mathematics._interval_taylor import Jet
+from ..mathematics._rational_interval import I
+from ..types import TNFRGraph
 from ._conductance import read_conductance
 from ._cycle_algebra import Vector, dot, ordered_vector
 from .structural_diffusion import structural_field
@@ -42,9 +46,9 @@ __all__ = [
 class SupportTransportSnapshot:
     """Exact reference to finite represented state; no causal proof seal."""
 
-    nodes: tuple
-    conductance: tuple
-    support_neighbors: tuple
+    nodes: tuple[Hashable, ...]
+    conductance: tuple[tuple[int, int, Fraction], ...]
+    support_neighbors: tuple[tuple[int, ...], ...]
     epi: Vector
     capacity: Vector
     stored_pressure: Vector
@@ -57,14 +61,25 @@ class SupportTransportSnapshot:
     energy_rate: Fraction
 
 
-def _laplacian(conductance, values):
-    result = [Fraction(0) for _ in values]
+_LaplacianValue = TypeVar("_LaplacianValue", Fraction, I, Jet)
+
+
+def _laplacian(
+    conductance: Iterable[tuple[int, int, Fraction]],
+    values: Sequence[_LaplacianValue],
+) -> tuple[_LaplacianValue, ...]:
+    if not values:
+        return ()
+    zero = values[0] * 0
+    result = [zero for _ in values]
     for i, j, weight in conductance:
         result[i] += weight * (values[i] - values[j])
     return tuple(result)
 
 
-def _energy(conductance, values):
+def _energy(
+    conductance: Iterable[tuple[int, int, Fraction]], values: Vector
+) -> Fraction:
     return (
         sum(
             (weight * (values[i] - values[j]) ** 2 for i, j, weight in conductance),
@@ -74,11 +89,13 @@ def _energy(conductance, values):
     )
 
 
-def _support_gradient(support, values):
+def _support_gradient(
+    support: Iterable[Sequence[int]], values: Sequence[Fraction | int]
+) -> Vector:
     """Unweighted unique-neighbor differences on validated ordered support."""
     return tuple(
         (
-            sum((values[j] - values[i] for j in row), Fraction(0)) / len(row)
+            Fraction(sum((values[j] - values[i] for j in row), Fraction(0))) / len(row)
             if row
             else Fraction(0)
         )
@@ -86,7 +103,7 @@ def _support_gradient(support, values):
     )
 
 
-def _support_components(rows):
+def _support_components(rows: Sequence[Sequence[int]]) -> tuple[tuple[int, ...], ...]:
     """Ordered index components of validated reciprocal support, with isolates."""
     remaining, result = set(range(len(rows))), []
     while remaining:
@@ -102,7 +119,14 @@ def _support_components(rows):
     return tuple(result)
 
 
-def _from_data(nodes, conductance, support_neighbors, epi, capacity, pressure):
+def _from_data(
+    nodes: Iterable[Hashable],
+    conductance: Iterable[tuple[int, int, RealInput]],
+    support_neighbors: Iterable[Iterable[int]],
+    epi: Iterable[RealInput],
+    capacity: Iterable[RealInput],
+    pressure: Iterable[RealInput],
+) -> SupportTransportSnapshot:
     nodes = tuple(nodes)
     size = len(nodes)
     if len(set(nodes)) != size:
@@ -171,7 +195,7 @@ def _from_data(nodes, conductance, support_neighbors, epi, capacity, pressure):
     )
 
 
-def observe_support_transport(G) -> SupportTransportSnapshot:
+def observe_support_transport(G: "TNFRGraph") -> SupportTransportSnapshot:
     """Read weighted EPI and unweighted capacity/topology gradients exactly.
 
     Effective conductances (including parallel aggregation) and scalar state
@@ -190,7 +214,7 @@ def observe_support_transport(G) -> SupportTransportSnapshot:
         tuple(sorted(index[j] for j in G.neighbors(node))) for node in nodes
     )
 
-    def state(alias):
+    def state(alias: tuple[str, ...]) -> Vector:
         return tuple(
             finite_represented_real(
                 get_attr(G.nodes[node], alias, 0.0, conv=lambda v: v, strict=True),
@@ -213,7 +237,7 @@ def observe_support_transport(G) -> SupportTransportSnapshot:
     )
 
 
-def _rebuild(value):
+def _rebuild(value: "SupportTransportSnapshot") -> "SupportTransportSnapshot":
     if type(value) is not SupportTransportSnapshot:
         raise TypeError("state must be a SupportTransportSnapshot")
     # Detached public fields are data, not provenance. Recompute all caches.
@@ -248,9 +272,9 @@ class SupportTransportDerivative:
 
 
 def observe_support_transport_derivative(
-    snapshot,
+    snapshot: "SupportTransportSnapshot",
     *,
-    conductance_rates=None,
+    conductance_rates: "Iterable[RealInput] | None" = None,
 ) -> SupportTransportDerivative:
     """Differentiate the declared weighted channel and Dirichlet energy.
 
@@ -282,7 +306,9 @@ def observe_support_transport_derivative(
     # _rebuild sorts the effective edges. Retain the caller's edge/rate
     # association before rebuilding; sorting edges alone can silently attach
     # symmetric but unequal rates to the wrong reciprocal edge pair.
-    supplied_edges = tuple(tuple(entry) for entry in snapshot.conductance)
+    supplied_edges = tuple(
+        (left, right, weight) for left, right, weight in snapshot.conductance
+    )
     source = _rebuild(replace(snapshot, conductance=supplied_edges))
     supplied_rates = (
         (Fraction(0),) * len(supplied_edges)
@@ -355,7 +381,12 @@ class RegionalSupportCut:
     outward_cut_current: Fraction
 
 
-def _regional_support_cut(source, region, *, proper=False):
+def _regional_support_cut(
+    source: SupportTransportSnapshot,
+    region: Iterable[Hashable],
+    *,
+    proper: bool = False,
+) -> RegionalSupportCut:
     """Read a selected cut after the shared snapshot admission."""
     size = len(source.nodes)
     if isinstance(region, (str, bytes, bytearray, Mapping, Set)):
@@ -391,7 +422,9 @@ def _regional_support_cut(source, region, *, proper=False):
     )
 
 
-def observe_regional_support_cut(snapshot, region) -> RegionalSupportCut:
+def observe_regional_support_cut(
+    snapshot: SupportTransportSnapshot, region: Iterable[Hashable]
+) -> RegionalSupportCut:
     """Read Q_R=sum_cut W_ij*(x_i-x_j), directed out of supplied region R.
 
     Rebuild the snapshot's primitive data before reading any cached quantity.
@@ -465,7 +498,13 @@ class RegionalSupportBalance:
         )
 
 
-def observe_regional_support_balance(snapshot, region, *, epi_weight, forcing):
+def observe_regional_support_balance(
+    snapshot: SupportTransportSnapshot,
+    region: Iterable[Hashable],
+    *,
+    epi_weight: RealInput,
+    forcing: Iterable[RealInput],
+) -> RegionalSupportBalance:
     r"""Resolve a region's exact total and centered-variance rate.
 
     For fixed symmetric conductance W, full row strengths d, positive nu
@@ -640,7 +679,15 @@ class RegionalSupportEuler:
     scope: str
 
 
-def observe_regional_support_euler(before, after, region, *, dt, epi_weight, forcing):
+def observe_regional_support_euler(
+    before: SupportTransportSnapshot,
+    after: SupportTransportSnapshot,
+    region: Iterable[Hashable],
+    *,
+    dt: RealInput,
+    epi_weight: RealInput,
+    forcing: Iterable[RealInput],
+) -> RegionalSupportEuler:
     r"""Decompose a finite regional endpoint change around held Euler input.
 
     Rebuild both snapshots and require the same complete ordered node space,
@@ -679,10 +726,10 @@ def observe_regional_support_euler(before, after, region, *, dt, epi_weight, for
         raise ValueError("dt must be nonnegative")
     indices, weights = balance.region_indices, balance.metric_weights
 
-    def total(values):
+    def total(values: "tuple[Fraction, ...]") -> "Fraction":
         return sum((weights[i] * values[i] for i in indices), Fraction(0))
 
-    def mean(values):
+    def mean(values: "tuple[Fraction, ...]") -> "Fraction":
         return total(values) / balance.regional_weight
 
     expected = tuple(x + h * r for x, r in zip(before.epi, before.rate, strict=True))
@@ -773,7 +820,9 @@ class SupportTransportReset:
     identity_residual: Fraction
 
 
-def observe_support_transport_reset(before, after) -> SupportTransportReset:
+def observe_support_transport_reset(
+    before: "SupportTransportSnapshot", after: "SupportTransportSnapshot"
+) -> SupportTransportReset:
     """Account for added, removed or reweighted edges on one aligned node set.
 
     Birth itself is outside this identity: capture the first snapshot after
@@ -812,7 +861,11 @@ class SupportTransportEuler:
     identity_residual: Fraction
 
 
-def observe_support_transport_euler(before, after, dt) -> SupportTransportEuler:
+def observe_support_transport_euler(
+    before: "SupportTransportSnapshot",
+    after: "SupportTransportSnapshot",
+    dt: "RealInput",
+) -> SupportTransportEuler:
     """Decompose endpoint energy on fixed conductance and capacity.
 
     With r=nu*p_before, the exact Euler reference is y=x+h*r. The observed
@@ -871,7 +924,12 @@ class SupportTransportClippedFlow:
 
 
 def observe_support_transport_clipped_flow(
-    before, after, dt, *, lower, upper
+    before: "SupportTransportSnapshot",
+    after: "SupportTransportSnapshot",
+    dt: "RealInput",
+    *,
+    lower: "RealInput",
+    upper: "RealInput",
 ) -> SupportTransportClippedFlow:
     """Separate a common-rail hard-clip reference from endpoint discrepancy.
 

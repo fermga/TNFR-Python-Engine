@@ -13,6 +13,9 @@ from ..mathematics.unified_numerical import compute_phase_difference, np
 from ._edge_semantics import structural_distance_rows, validate_structural_graph
 from ._helpers import finite_real_scalar
 from ._potential_kernel import potential_row_sum
+from ._potential_kernel import (
+    streamed_potential as _compute_phi_s_exact_python_fallback,
+)
 
 
 def compute_phi_s_exact_vectorized(
@@ -44,7 +47,7 @@ def compute_phi_s_exact_vectorized(
             )
     D = np.asarray(D, dtype=dtype)
     np.fill_diagonal(D, np.inf)
-    valid_distances = np.isfinite(D) & (D > 0.0)
+    valid_distances: np.ndarray = np.isfinite(D) & (D > 0.0)
     return {
         node: potential_row_sum(
             (
@@ -57,22 +60,6 @@ def compute_phi_s_exact_vectorized(
         )
         for i, node in enumerate(nodes)
     }
-
-
-def _compute_phi_s_exact_python_fallback(G, nodes, delta_nfr, alpha, dtype):
-    """Use the same distance and reduction owners when dense paths are unsuitable."""
-    potential = {}
-    for source, lengths in structural_distance_rows(G, nodes):
-        potential[source] = potential_row_sum(
-            (
-                (delta_nfr[target], distance)
-                for target, distance in lengths.items()
-                if target != source and distance > 0.0
-            ),
-            alpha,
-            dtype=dtype,
-        )
-    return potential
 
 
 def compute_phi_s_landmarks_vectorized(
@@ -111,34 +98,34 @@ def compute_phi_s_landmarks_vectorized(
         if G.is_directed():
             reverse = G.reverse(copy=False)
             reverse_landmark_distances = dict(
-                structural_distance_rows(reverse, landmarks)
+                structural_distance_rows(reverse, landmarks, fixed_metric=True)
             )
         else:
             reverse_landmark_distances = landmark_distances
 
-    outward = np.asarray(
+    outward: np.ndarray = np.asarray(
         [
             [landmark_distances[landmark].get(node, np.inf) for node in nodes]
             for landmark in landmarks
         ],
         dtype=dtype,
     )
-    inward = np.asarray(
+    inward: np.ndarray = np.asarray(
         [
             [reverse_landmark_distances[landmark].get(node, np.inf) for node in nodes]
             for landmark in landmarks
         ],
         dtype=dtype,
     )
-    pressure = np.asarray([delta_nfr[node] for node in nodes], dtype=dtype)
-    potential = np.zeros(num_nodes, dtype=dtype)
+    pressure: np.ndarray = np.asarray([delta_nfr[node] for node in nodes], dtype=dtype)
+    potential: np.ndarray = np.zeros(num_nodes, dtype=dtype)
 
     # A two-dimensional working block avoids the old L x batch x N tensor.
     # Infinity remains infinity throughout, including for unreachable pairs.
     batch_size = 200
     for start in range(0, num_nodes, batch_size):
         end = min(start + batch_size, num_nodes)
-        distances = np.full((end - start, num_nodes), np.inf, dtype=dtype)
+        distances: np.ndarray = np.full((end - start, num_nodes), np.inf, dtype=dtype)
         reachable = np.zeros(distances.shape, dtype=bool)
         for index in range(len(landmarks)):
             first = inward[index, start:end, None]
@@ -162,7 +149,7 @@ def compute_phi_s_landmarks_vectorized(
 
 def compute_vf_variance_vectorized(
     G: Any, vf_attr: str = "νf", radius: int = 1
-) -> dict[Any, float]:
+) -> dict[Any, float] | None:
     """Vectorized computation of νf variance."""
     if radius != 1:
         # Fallback for radius > 1 (complex neighborhood)
@@ -276,7 +263,7 @@ def compute_phase_current_vectorized(
 
     # Sum over neighbors
     # We use a larger type for accumulation to avoid overflow/precision issues
-    sums = np.zeros(len(theta_arr), dtype=dtype)
+    sums: np.ndarray = np.zeros(len(theta_arr), dtype=dtype)
     np.add.at(sums, edge_dst, sines)
 
     # Divide by degree to get mean
@@ -327,7 +314,7 @@ def compute_dnfr_flux_vectorized(
     # This API names neighbors 'source' and centers 'destination'; the shared
     # transport reducer uses the opposite names for outgoing incidence rows.
     with np.errstate(over="ignore", invalid="ignore"):
-        result = np.asarray(
+        result: np.ndarray = np.asarray(
             edge_mean_differences(dnfr_arr, edge_dst, edge_src), dtype=dtype
         )
     if not np.all(np.isfinite(result)):

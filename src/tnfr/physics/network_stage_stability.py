@@ -521,6 +521,10 @@ def _validate_bridge_stage_certificate(
     ):
         raise ValueError("stage consensus-subspace result is inconsistent")
 
+    local_type: (
+        type[ReceptionEPIRealizationCertificate]
+        | type[ResonanceEPIRealizationCertificate]
+    )
     if glyph is Glyph.EN:
         local_type = ReceptionEPIRealizationCertificate
     else:
@@ -610,7 +614,7 @@ def _validate_bridge_stage_certificate(
         local_unclipped = float(local.runtime_unclipped_target_value)
         local_proposed = float(
             local.runtime_target_value
-            if glyph is Glyph.EN
+            if isinstance(local, ReceptionEPIRealizationCertificate)
             else local.runtime_proposed_target_value
         )
         if (
@@ -726,7 +730,8 @@ def _validate_bridge_stage_certificate(
         )
         scalar_embedding_observed = declared_runtime["scalar_epi_embedding"]
 
-        if glyph is Glyph.RA:
+        expected_runtime_conditions: tuple[tuple[str, bool], ...]
+        if isinstance(local, ResonanceEPIRealizationCertificate):
             graph_neighbors = tuple(local.graph_neighbors)
             separations = _bridge_array(
                 local.phase_separations,
@@ -1075,7 +1080,7 @@ def _one_step(
     nodes = tuple(pre_flow.nodes)
 
     if glyph is Glyph.EN:
-        local_certificates: tuple[LocalCertificate, ...] = tuple(
+        reception_certificates = tuple(
             certify_reception_epi_realization(
                 graph,
                 node,
@@ -1086,18 +1091,19 @@ def _one_step(
             for node in nodes
         )
         runtime_neighbors = tuple(
-            certificate.runtime_neighbors for certificate in local_certificates
+            certificate.runtime_neighbors for certificate in reception_certificates
         )
         unclipped = tuple(
             certificate.runtime_unclipped_target_value
-            for certificate in local_certificates
+            for certificate in reception_certificates
         )
         proposed = tuple(
-            certificate.runtime_target_value for certificate in local_certificates
+            certificate.runtime_target_value for certificate in reception_certificates
         )
         rejection_nodes: tuple[Any, ...] = ()
+        local_certificates: tuple[LocalCertificate, ...] = reception_certificates
     else:
-        local_certificates = tuple(
+        resonance_certificates = tuple(
             certify_resonance_epi_realization(
                 graph,
                 node,
@@ -1110,21 +1116,23 @@ def _one_step(
             for node in nodes
         )
         runtime_neighbors = tuple(
-            certificate.runtime_neighbors for certificate in local_certificates
+            certificate.runtime_neighbors for certificate in resonance_certificates
         )
         unclipped = tuple(
             certificate.runtime_unclipped_target_value
-            for certificate in local_certificates
+            for certificate in resonance_certificates
         )
         proposed = tuple(
             certificate.runtime_proposed_target_value
-            for certificate in local_certificates
+            for certificate in resonance_certificates
         )
         rejection_nodes = tuple(
             node
-            for node, certificate in zip(nodes, local_certificates)
+            for node, certificate in zip(nodes, resonance_certificates)
             if not certificate.identity_gate_passed
         )
+
+        local_certificates = resonance_certificates
 
     state_before = np.asarray(local_certificates[0].state_before, dtype=float)
     if any(
@@ -1196,7 +1204,7 @@ def _one_step(
                 ALIAS_EPI_KIND,
                 certificate.epi_kind_after,
             )
-            if glyph is Glyph.RA:
+            if isinstance(certificate, ResonanceEPIRealizationCertificate):
                 target_index = certificate.target_index
                 set_attr(
                     mapping,
@@ -1360,7 +1368,8 @@ def certify_all_target_neighbor_stage(
         signs = {
             certificate.epi_sign_before
             for certificate in first.local_certificates
-            if certificate.epi_sign_before != 0
+            if isinstance(certificate, ResonanceEPIRealizationCertificate)
+            and certificate.epi_sign_before != 0
         }
         kinds = {
             certificate.epi_kind_before for certificate in first.local_certificates

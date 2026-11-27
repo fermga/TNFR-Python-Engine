@@ -30,9 +30,13 @@ changed support or hierarchy, and does not derive an autonomous selector.
 from __future__ import annotations
 
 import warnings
+from collections.abc import Callable, Hashable, Sequence
 from dataclasses import dataclass
 
+import networkx as nx
+
 from ..alias import get_attr
+from ..types import TNFRGraph
 from .operator_equivariance import _CHANNELS, _isolate_graph_caches
 from .symmetry_sectors import (
     automorphism_orbits,
@@ -54,7 +58,9 @@ __all__ = [
 ]
 
 
-def stabilizer_permutations(G, v, *, weight=None, cap: int = 2000):
+def stabilizer_permutations(
+    G: TNFRGraph, v: Hashable, *, weight: str | None = None, cap: int = 2000
+) -> list[dict[Hashable, Hashable]]:
     r"""Automorphisms fixing the origin ``v`` — the stabilizer ``Γ_v ≤ Aut(G)``.
 
     ``Γ_v`` is a subgroup: it contains the identity and is closed under
@@ -65,7 +71,9 @@ def stabilizer_permutations(G, v, *, weight=None, cap: int = 2000):
     ]
 
 
-def orbit_of(G, v, *, weight=None, cap: int = 2000) -> tuple:
+def orbit_of(
+    G: TNFRGraph, v: Hashable, *, weight: str | None = None, cap: int = 2000
+) -> tuple:
     r"""The ``Aut(G)`` orbit containing ``v`` (the reachable relabelings)."""
     for orbit in automorphism_orbits(G, weight=weight, cap=cap):
         if v in orbit:
@@ -73,7 +81,9 @@ def orbit_of(G, v, *, weight=None, cap: int = 2000) -> tuple:
     return (v,)
 
 
-def stabilizer_orbits(G, v, *, weight=None, cap: int = 2000) -> list[tuple]:
+def stabilizer_orbits(
+    G: TNFRGraph, v: Hashable, *, weight: str | None = None, cap: int = 2000
+) -> list[tuple]:
     r"""Vertex orbits of the stabilizer ``Γ_v`` — the residual (pointed) sectors.
 
     Finer than the ``Aut(G)`` orbits: ``v`` is its own singleton orbit and the
@@ -83,7 +93,9 @@ def stabilizer_orbits(G, v, *, weight=None, cap: int = 2000) -> list[tuple]:
     return automorphism_orbits(G, permutations=perms)
 
 
-def orbit_stabilizer_holds(G, v, *, weight=None, cap: int = 2000) -> bool:
+def orbit_stabilizer_holds(
+    G: TNFRGraph, v: Hashable, *, weight: str | None = None, cap: int = 2000
+) -> bool:
     r"""Orbit–stabilizer theorem ``|Aut(G)| = |Γ_v| · |orbit(v)|`` (MEASURED)."""
     full = len(automorphism_permutations(G, weight=weight, cap=cap))
     stab = len(stabilizer_permutations(G, v, weight=weight, cap=cap))
@@ -100,7 +112,9 @@ def _inverse(g: dict) -> dict:
     return {dst: src for src, dst in g.items()}
 
 
-def conjugate_stabilizer_holds(G, v, g: dict, *, weight=None, cap: int = 2000) -> bool:
+def conjugate_stabilizer_holds(
+    G: TNFRGraph, v: Hashable, g: dict, *, weight: str | None = None, cap: int = 2000
+) -> bool:
     r"""Whether ``Γ_{g(v)} = g Γ_v g⁻¹`` for an automorphism ``g`` (MEASURED).
 
     The pointed structures at ``v`` and ``g(v)`` are conjugate, so origins in one
@@ -129,7 +143,7 @@ class PointedSymmetryContext:
 
 
 def pointed_symmetry_context(
-    G, v, *, weight=None, cap: int = 2000
+    G: TNFRGraph, v: object, *, weight: str | None = None, cap: int = 2000
 ) -> PointedSymmetryContext:
     r"""Build the :class:`PointedSymmetryContext` for origin ``v``."""
     perms = automorphism_permutations(G, weight=weight, cap=cap)
@@ -160,7 +174,12 @@ class PointedBreakResult:
 
 
 def pointed_break_residuals(
-    op, G, v, *, channels=None, tol: float = 1e-6
+    op: Callable[[TNFRGraph, Hashable], object],
+    G: TNFRGraph,
+    v: Hashable,
+    *,
+    channels: Sequence[Sequence[str]] | None = None,
+    tol: float = 1e-6,
 ) -> PointedBreakResult:
     r"""Apply ``op@v`` to the seed and split the result by ``Aut(G)`` and ``Γ_v``.
 
@@ -183,7 +202,7 @@ def pointed_break_residuals(
     break_mag = 0.0
     stab_res = 0.0
     for ch in channels:
-        field = {nd: float(get_attr(H.nodes[nd], ch, 0.0)) for nd in H.nodes()}
+        field = {nd: float(get_attr(H.nodes[nd], ch, 0)) for nd in H.nodes()}
         _, perp_full = decompose_state(G, field, permutations=perms)
         _, perp_stab = decompose_state(G, field, permutations=stab)
         break_mag = max(break_mag, float((perp_full**2).sum() ** 0.5))
@@ -197,7 +216,7 @@ def pointed_break_residuals(
     )
 
 
-def _pointed_test_cases():
+def _pointed_test_cases() -> list[tuple[str, nx.Graph[int], int]]:
     r"""Seeded pointed graphs at a **non-fixed** origin (nontrivial orbit)."""
     import networkx as nx
 
@@ -217,7 +236,9 @@ def _pointed_test_cases():
     return [("star_leaf", star, 1), ("cycle_vertex", cyc, 0)]
 
 
-def audit_pointed_symmetry(*, tol: float = 1e-6):
+def audit_pointed_symmetry(
+    *, tol: float = 1e-6
+) -> list[tuple[str, PointedSymmetryContext, PointedBreakResult]]:
     r"""Audit the pointed break of a localized Emission at a non-fixed origin.
 
     Returns ``(label, PointedSymmetryContext, PointedBreakResult)`` per case,

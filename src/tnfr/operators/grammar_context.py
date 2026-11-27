@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 from ..config.parsing import parse_bool
+from ..types import TNFRGraph
 from .grammar_types import GrammarConfigurationError
 
 
@@ -68,18 +69,18 @@ class GrammarContext:
 
     def __init__(
         self,
-        G,  # TNFRGraph
+        G: TNFRGraph,
         cfg_soft: Mapping[str, Any] | None = None,
         cfg_canon: Mapping[str, Any] | None = None,
         norms: Mapping[str, Any] | None = None,
-    ):
+    ) -> None:
         self.G = G
         self.cfg_soft = _context_mapping(cfg_soft, "cfg_soft")
         self.cfg_canon = _context_mapping(cfg_canon, "cfg_canon")
         self.norms = _context_mapping(norms, "norms")
 
     @classmethod
-    def from_graph(cls, G):  # TNFRGraph
+    def from_graph(cls, G: TNFRGraph) -> GrammarContext:
         """Create context from graph.
 
         Parameters
@@ -123,7 +124,7 @@ class GrammarContext:
         return cls(G, cfg_soft=cfg_soft, cfg_canon=cfg_canon)
 
     @staticmethod
-    def _validate_configs(cfg_soft, cfg_canon):
+    def _validate_configs(cfg_soft: object, cfg_canon: object) -> None:
         """Validate configuration dictionaries.
 
         Parameters

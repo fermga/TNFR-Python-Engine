@@ -23,6 +23,7 @@ from ._organized_joint_resources import (
 from ._organized_slot_registration import (
     _bounded_slot_registration_moments,
     _derive_organized_slot_registration,
+    _OrganizedSlotRegistrationGeometry,
 )
 
 _REGISTRATIONS = ((0, 0, 0, 0, 0), (5, 7, 0, 2, 4))
@@ -64,16 +65,20 @@ _REQUIRED_RESOURCE_MARGINS = frozenset(
 )
 
 
-def _determinant(matrix):
+def _determinant(matrix: tuple[tuple[I, ...], ...]) -> I:
     """Outward determinant of a caller-owned two-by-two interval rectangle."""
     return matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0]
 
 
-def _zero_exclusion_margin(bounds):
+def _zero_exclusion_margin(bounds: I) -> Q:
     return max(bounds.lo, -bounds.hi)
 
 
-def _support_admitted(geometry, original, slots):
+def _support_admitted(
+    geometry: _OrganizedSlotRegistrationGeometry,
+    original: _OrganizedExternalInteractionGeometry,
+    slots: tuple[int, ...],
+) -> bool:
     """Check the actual permutation support needed by the degree-based proof."""
     contact = tuple(
         (9 * c + j, 45 + (j + slots[c]) % 9, Q(1)) for c in range(5) for j in range(9)
@@ -182,7 +187,7 @@ def _assess_organized_interface_factorization() -> _OrganizedInterfaceFactorizat
     )
     outer = source.outer_resources
     # The old fixed-interface response verdict is not a source premise.
-    flags = (
+    flags: tuple[tuple[str, bool], ...] = (
         ("six_actual_recoveries", all(s.recovery_certified for s in source.recoveries)),
         ("outer_one_capture", outer.conditional_capture_certified),
         ("outer_zero_capture", outer.control_conditional_capture_certified),
@@ -207,6 +212,7 @@ def _assess_organized_interface_factorization() -> _OrganizedInterfaceFactorizat
     z = outer.full_phase_error_upper_bound + source.observation_phase_drift_upper_bound
     host_error = I(-z, z)
     donor_error = I(-source.recovered_radius, source.recovered_radius)
+    assert outer.primitive_entry.endpoint_phase_bounds is not None
     origins = ((I(0),) * 5, outer.primitive_entry.endpoint_phase_bounds)
     phase_families = tuple(
         tuple(value + host_error for value in phase for _ in range(9))

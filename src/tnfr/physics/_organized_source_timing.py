@@ -8,10 +8,11 @@ It executes neither an event nor a trajectory and supplies no occurrence law.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import bounded_represented_real
+from .._exact_time import RealInput, bounded_represented_real
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, cos
 from ..operators.factor_contracts import validate_glyph_factor
@@ -75,8 +76,12 @@ class _OrganizedSourceCarrierTiming:
 
 
 def _assess_organized_source_carrier_timing(
-    form, *, reception_mix, phase_coefficient, silence_capacity_factor
-):
+    form: Iterable[RealInput],
+    *,
+    reception_mix: RealInput,
+    phase_coefficient: RealInput,
+    silence_capacity_factor: RealInput,
+) -> _OrganizedSourceCarrierTiming:
     """Rebuild the complete local timing difference from admitted forms.
 
     Reception has ``A=I-(beta/5)*P*L`` and Silence gives ``D`` with target

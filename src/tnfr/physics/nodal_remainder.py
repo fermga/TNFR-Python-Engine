@@ -7,6 +7,9 @@ The inverse itinerary certificate intersects translated cells on the
 shared dyadic grid and replays an admissible witness when one exists.
 """
 
+from __future__ import annotations
+
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
@@ -38,7 +41,7 @@ __all__ = [
 ]
 
 
-def _mean(values):
+def _mean(values: Sequence[Fraction]) -> Fraction:
     return sum(values, Fraction(0)) / len(values)
 
 
@@ -109,19 +112,19 @@ def derive_nodal_remainder_cell_horizon(
     cells = tuple(
         _rounding_cell(x, value) for x, value in zip(state.epi, exact, strict=True)
     )
-    limits = []
+    limits: list[int | None] = []
     for value, added, cell in zip(exact, increment, cells, strict=True):
         if not added:
             limits.append(None)
             continue
         if added > 0:
-            endpoint = min(cell.upper, upper)
-            closed = endpoint < cell.upper or cell.even_significand
-            ratio = (endpoint - value) / added
+            boundary = min(cell.upper, upper)
+            closed = boundary < cell.upper or cell.even_significand
+            ratio = (boundary - value) / added
         else:
-            endpoint = max(cell.lower, lower)
-            closed = endpoint > cell.lower or cell.even_significand
-            ratio = (value - endpoint) / -added
+            boundary = max(cell.lower, lower)
+            closed = boundary > cell.lower or cell.even_significand
+            ratio = (value - boundary) / -added
         # ceil(ratio)-1 == (numerator-1)//denominator for rational ratio.
         limit = (
             ratio.numerator if closed else ratio.numerator - 1
@@ -475,7 +478,9 @@ class NodalRemainderItinerary:
         return False
 
 
-def _itinerary_rows(rows, label):
+def _itinerary_rows(
+    rows: Iterable[Iterable[float]], label: str
+) -> tuple[tuple[float, ...], ...]:
     if type(rows) is not tuple:
         raise TypeError(f"{label} must be an ordered tuple of binary64 rows")
     return tuple(
@@ -572,6 +577,7 @@ def derive_nodal_remainder_itinerary(
                 interval_upper, upper_closed = hi, hi_closed
             elif hi == interval_upper:
                 upper_closed = upper_closed and hi_closed
+        assert interval_lower is not None and interval_upper is not None
         scaled_lower, scaled_upper = interval_lower * scale, interval_upper * scale
         first = -((-scaled_lower.numerator) // scaled_lower.denominator)
         last = scaled_upper.numerator // scaled_upper.denominator

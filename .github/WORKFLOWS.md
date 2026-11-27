@@ -9,7 +9,7 @@ not establish current GitHub run health, branch protection or enabled secrets.
 
 | Workflow | Trigger and configured scope |
 | --- | --- |
-| [ci.yml](workflows/ci.yml) | Push and PR to main/master. Blocking formatting hooks, flake8 and default pytest selection on Python 3.10–3.13 with two pytest-xdist workers; combined coverage report on 3.11. Pydocstyle, mypy, pyright and vulture report advisories. |
+| [ci.yml](workflows/ci.yml) | Push and PR to main/master. Checks formatting, flake8, whole-engine mypy, staged-operator and backend typing on Python 3.10, and the default pytest selection on Python 3.10–3.13 with two pytest-xdist workers. Combined coverage runs on 3.11. Pydocstyle, pyright and vulture report advisories. |
 | [docs.yml](workflows/docs.yml) | Filtered push/PR to main and manual invocation. References, documentation integrity, staging and strict MkDocs build; publishes Pages only on pushes to main. |
 | [verify-references.yml](workflows/verify-references.yml) | Filtered Markdown/notebook changes on PRs and pushes to main/develop. Independent local Markdown target and fragment check. |
 | [pip-audit.yml](workflows/pip-audit.yml) | Push/PR to main/master, Monday 05:00 UTC and manual invocation. Audits the installed core, test-all and serialization environment; captures available reports and fails when the JSON audit fails. |

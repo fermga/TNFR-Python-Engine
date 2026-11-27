@@ -397,6 +397,25 @@ def test_direct_candidate_is_revalidated_against_final_phase() -> None:
     assert final_separation > math.pi / 2.0
 
 
+@pytest.mark.parametrize(
+    ("limit", "expected"),
+    [(0, {2, 3, 4, 5}), (1, {4}), (2, {2, 4}), (20, {2, 3, 4, 5})],
+)
+def test_proximity_links_use_wrapped_distance_and_graph_rank(limit, expected):
+    graph = _graph(
+        (0.0, 0.0, 0.25, 0.25, math.tau - 0.125, 0.75, math.pi), edges=((0, 1),)
+    )
+    graph.graph.update(
+        UM_FUNCTIONAL_LINKS=True,
+        UM_COMPAT_THRESHOLD=0.0,
+        UM_CANDIDATE_COUNT=limit,
+        UM_CANDIDATE_MODE="proximity",
+        _node_sample=(3, 6, 5, 2, 4, 0, 1),
+    )
+    execute_coupling_stage(graph, Coupling(), (0,))
+    assert set(graph.neighbors(0)) == {1, *expected}
+
+
 def test_snapshot_candidates_prevent_order_created_edges() -> None:
     forward = _graph((0.0, 0.0, 1.2, 2.0))
     reverse = deepcopy(forward)

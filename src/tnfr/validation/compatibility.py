@@ -9,7 +9,7 @@ word, state and trajectory responsibilities.
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ..config.operator_names import (
     COHERENCE,
@@ -27,6 +27,10 @@ from ..config.operator_names import (
     TRANSITION,
 )
 from ..types import Glyph
+
+if TYPE_CHECKING:
+    CANON_COMPAT: dict[Glyph, set[Glyph]]
+    CANON_FALLBACK: dict[Glyph, Glyph]
 
 # NOTE: Cannot import grammar at module level (circular dependency)
 # Import happens lazily in _translate_structural()

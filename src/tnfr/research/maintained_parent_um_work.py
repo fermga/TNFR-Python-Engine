@@ -8,11 +8,18 @@ meeting the prospective per-output allowance. No observed error is supplied.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TYPE_CHECKING
+
+from ..mathematics._rational_interval import IntervalValue
+
+if TYPE_CHECKING:
+    import networkx as nx
 
 from ..mathematics._rational_interval import I, cos, pi_interval, sin
-from .maintained_parent_um import predict_parent_um
+from .maintained_parent_um import UmResetPrediction, predict_parent_um
 
 OLD_COUNT = 20
 OLD_RADIUS_SQUARED = Q(1, 256)
@@ -71,7 +78,7 @@ class SuccessorBounds:
 class UmWorkPrediction:
     """Ideal and conditional represented-output statements remain separate."""
 
-    reset: object
+    reset: UmResetPrediction
     before: StateBounds
     before_old_radius_squared: I
     ideal: SuccessorBounds
@@ -79,11 +86,11 @@ class UmWorkPrediction:
     numerical_allowance: Q
 
 
-def _sum(values):
-    return sum(values, I(0))
+def _sum(values: Iterable[IntervalValue]) -> I:
+    return sum((I.coerce(value) for value in values), I(0))
 
 
-def _weighted_mean(values, weights):
+def _weighted_mean(values: Iterable[IntervalValue], weights: tuple[I, ...]) -> I:
     total = _sum(weights)
     if total.lo <= 0:
         raise ValueError("a displayed weighted mean requires positive total weight")
@@ -93,7 +100,13 @@ def _weighted_mean(values, weights):
     )
 
 
-def _bound_state(epi, phases, capacities, edges, conductances):
+def _bound_state(
+    epi: tuple[Q | I, ...],
+    phases: tuple[I, ...],
+    capacities: tuple[I, ...],
+    edges: tuple[tuple[int, int], ...],
+    conductances: tuple[I, ...],
+) -> StateBounds:
     """Rebuild all constitutive rows, never reading stored-pressure relief."""
     count = len(epi)
     degrees = [0] * count
@@ -143,7 +156,14 @@ def _bound_state(epi, phases, capacities, edges, conductances):
     )
 
 
-def _storage_work(epi, phase_before, phase_after, old_edges, new_edges, new_weights):
+def _storage_work(
+    epi: tuple[Q, ...],
+    phase_before: tuple[I, ...],
+    phase_after: tuple[I, ...],
+    old_edges: tuple[tuple[int, int], ...],
+    new_edges: tuple[tuple[int, int], ...],
+    new_weights: tuple[I, ...],
+) -> WorkBounds:
     """Use direct jump algebra; independent storage intervals are not subtracted."""
     old_phase = tuple(
         cos(phase_before[right] - phase_before[left])
@@ -171,7 +191,7 @@ def _storage_work(epi, phase_before, phase_after, old_edges, new_edges, new_weig
     )
 
 
-def _old_radius(epi, phases):
+def _old_radius(epi: tuple[Q, ...], phases: tuple[I, ...]) -> I:
     """Original marked geometry; no new support-dependent barrier is inferred.
 
     The reference uses mathematical 2*pi*k/5 on each original doubled C5.
@@ -195,7 +215,12 @@ def _old_radius(epi, phases):
     )
 
 
-def _successor(reset, phases, capacities, new_weights):
+def _successor(
+    reset: UmResetPrediction,
+    phases: tuple[I, ...],
+    capacities: tuple[I, ...],
+    new_weights: tuple[I, ...],
+) -> SuccessorBounds:
     work = _storage_work(
         reset.epi,
         tuple(I(value) for value in reset.phase_before),
@@ -215,11 +240,11 @@ def _successor(reset, phases, capacities, new_weights):
     return SuccessorBounds(state, work, radius, radius.lo > OLD_RADIUS_SQUARED)
 
 
-def _widen(interval, allowance):
+def _widen(interval: I, allowance: Q) -> I:
     return I(interval.lo - allowance, interval.hi + allowance)
 
 
-def predict_parent_um_work(graph):
+def predict_parent_um_work(graph: nx.Graph) -> UmWorkPrediction:
     """Re-admit graph primitives and bound the full default event analytically.
 
     Neither a cached reset nor a cached work/radius certificate is accepted.

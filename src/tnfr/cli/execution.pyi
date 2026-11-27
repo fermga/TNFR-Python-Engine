@@ -9,12 +9,7 @@ import networkx as nx
 from ..config import apply_config
 from ..config.presets import get_preset
 from ..constants import METRIC_DEFAULTS
-from ..dynamics import (
-    default_glyph_selector,
-    parametric_glyph_selector,
-    run,
-    validate_canon,
-)
+from ..dynamics import default_glyph_selector, parametric_glyph_selector, run
 from ..execution import CANONICAL_PRESET_NAME, play, seq
 from ..flatten import parse_program_tokens
 from ..glyph_history import ensure_history
@@ -36,6 +31,7 @@ from ..utils import (
     read_structured_file,
     safe_write,
 )
+from ..validation import validate_canon as validate_canon
 from .arguments import _args_to_dict
 
 DEFAULT_SUMMARY_SERIES_LIMIT: int

@@ -8,20 +8,45 @@ is supplied here, and no native regular-domain field is evaluated.
 
 from __future__ import annotations
 
+import sys
+from collections.abc import Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from fractions import Fraction as Q
-from typing import Any
+from typing import TYPE_CHECKING, Any, Generic, Protocol, TypeVar, cast, overload
 
-from .._exact_time import exact_or_represented_real
+from ..mathematics._rational_interval import RationalInterval
+
+if sys.version_info >= (3, 11):
+    from typing import TypedDict
+else:
+    from typing_extensions import TypedDict
+
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..constants.aliases import ALIAS_EPI, ALIAS_THETA, ALIAS_VF
 from ..dynamics.relational import RelationalExchangeModel, _stage
+from ..mathematics._interval_taylor import Jet
 from ..mathematics._phase_resultant_chamber import (
     certified_sine_bounds,
     relative_resultant_bounds,
     relative_resultant_rate_bounds,
 )
-from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval, sin
+from ..mathematics._rational_interval import (
+    INTERVAL_METHOD,
+    I,
+    IntervalValue,
+    cos,
+    pi_interval,
+    sin,
+)
+from ..types import TNFRGraph
 from ._sine_admission import _sine_model_coefficients
+
+if TYPE_CHECKING:
+    from .relational_sine_equilibria import SineAsymptoticEquilibria
+    from .relational_sine_mediation import SineMediatedPressure
+    from .relational_sine_symmetry import SineCycleSymmetryAssessment
+
 
 __all__ = (
     "SineExchangeComparison",
@@ -83,7 +108,7 @@ class SineExchangeComparison:
         "no_frozen_response_reinterpretation_constitutive_selection_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self)
@@ -108,7 +133,7 @@ class SineExchangeComparison:
             source.capacity,
         )
 
-    def resultant_kinematics(self):
+    def resultant_kinematics(self) -> SineResultantKinematics:
         """Enclose node-relative neighbor-resultant drift from this capture.
 
         This is not the normalized phasor of a supplied pair or region.
@@ -137,13 +162,17 @@ class SineExchangeComparison:
         association = self if source == self else source
         return SineResultantKinematics(association, numerators, drifts, speeds)
 
-    def asymptotic_equilibria(self, *, cycles):
+    def asymptotic_equilibria(
+        self, *, cycles: Iterable[Iterable[Hashable]]
+    ) -> SineAsymptoticEquilibria:
         """Admit the two-C5 finite critical set and the separate convergence law."""
         from .relational_sine_equilibria import assess_sine_asymptotic_equilibria
 
         return assess_sine_asymptotic_equilibria(self, cycles=cycles)
 
-    def assess_cycle_symmetry(self, *, permutation_indices, cycle):
+    def assess_cycle_symmetry(
+        self, *, permutation_indices: Iterable[int], cycle: Iterable[Hashable]
+    ) -> SineCycleSymmetryAssessment:
         """Check full-state symmetry and reversal of a supplied oriented cycle."""
         from .relational_sine_symmetry import assess_sine_cycle_symmetry
 
@@ -151,7 +180,7 @@ class SineExchangeComparison:
             self, permutation_indices=permutation_indices, cycle=cycle
         )
 
-    def mediated_pressure(self, *, mediator):
+    def mediated_pressure(self, *, mediator: Hashable) -> SineMediatedPressure:
         """Derive causal environmental pressure from this unchanged capture.
 
         Retain the supplied mediator's actual form and phase, including zero
@@ -163,7 +192,7 @@ class SineExchangeComparison:
 
         return _mediated_pressure(self, mediator=mediator)
 
-    def regional_transfer(self, *, region):
+    def regional_transfer(self, *, region: Iterable[Hashable]) -> SineRegionalTransfer:
         """Observe the weighted form current entering one supplied region.
 
         The fixed weights d_i/nu_i require positive held capacity at every
@@ -230,7 +259,9 @@ class SineExchangeComparison:
             global_weighted_form_rate_bounds=direct_region + direct_complement,
         )
 
-    def regional_storage_balance(self, *, region):
+    def regional_storage_balance(
+        self, *, region: Iterable[Hashable]
+    ) -> SineRegionalStorageBalance:
         """Partition storage and its full-law boundary work at this state.
 
         Regional and complementary storage contain only their internal edges;
@@ -245,7 +276,9 @@ class SineExchangeComparison:
         """
         return _regional_storage_balance(self, region=region)
 
-    def assess_form_increment(self, *, increments):
+    def assess_form_increment(
+        self, *, increments: Iterable[RealInput]
+    ) -> SineFormIncrementAssessment:
         """Check one complete supplied form endpoint against its invariant.
 
         ``increments`` must give one signed value per captured node, in that
@@ -280,7 +313,9 @@ class SineExchangeComparison:
             closed_flow_endpoint_obstructed=change != 0,
         )
 
-    def with_current_squared_mobility(self, *, epsilon):
+    def with_current_squared_mobility(
+        self, *, epsilon: RealInput
+    ) -> SineMobilityComparison:
         """Evaluate a separately declared reciprocal counterfamily at this source.
 
         The finite nonnegative epsilon gives f_i=1+epsilon*(S_i/d_i)**2.
@@ -340,7 +375,7 @@ class SineRegionalTransfer:
         "no_graph_reread_evolution_finite_step_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         _validate_comparison_labels(self.comparison)
@@ -459,7 +494,7 @@ class SineRegionalStorageBalance:
         "no_native_law_transfer_source_authentication_event_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         _validate_comparison_labels(self.comparison)
@@ -505,7 +540,7 @@ class SineFormIncrementAssessment:
         "no_graph_reread_runtime_commit_solver_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.comparison)
@@ -515,7 +550,9 @@ class SineFormIncrementAssessment:
         }
 
 
-def _admit_sine_form_accounting(comparison):
+def _admit_sine_form_accounting(
+    comparison: SineExchangeComparison,
+) -> tuple[SineExchangeComparison, tuple[Q, ...]]:
     """Admit primitive source data and its positive-capacity accounting weights."""
     from ._sine_admission import _admit_sine_source
 
@@ -532,7 +569,7 @@ def _admit_sine_form_accounting(comparison):
     return comparison, weights
 
 
-def _sine_form_weights(comparison):
+def _sine_form_weights(comparison: SineExchangeComparison) -> tuple[Q, ...]:
     """Share the actual full-degree/held-capacity form accounting weights."""
     return _admit_sine_form_accounting(comparison)[1]
 
@@ -576,7 +613,7 @@ class SineMobilityComparison:
         "no_graph_reread_solver_fitted_epsilon_live_law_or_native_dispatch",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.comparison)
@@ -585,7 +622,9 @@ class SineMobilityComparison:
             "report": _project(self),
         }
 
-    def relative_balance(self, *, reference_node):
+    def relative_balance(
+        self, *, reference_node: Hashable
+    ) -> SineMobilityRelativeBalance:
         """Remove two common origins and evaluate the actual relative field.
 
         The reference node selects a coordinate chart, not a physical origin
@@ -735,10 +774,10 @@ class SineMobilityRelativeBalance:
     )
 
     @property
-    def comparison(self):
+    def comparison(self) -> SineExchangeComparison:
         return self.mobility.comparison
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         _validate_comparison_labels(self.comparison)
@@ -749,10 +788,12 @@ class SineMobilityRelativeBalance:
         }
 
 
-def _comparison_neighbors(comparison):
+def _comparison_neighbors(
+    comparison: SineExchangeComparison,
+) -> tuple[tuple[int, ...], ...]:
     """Recover incidence in captured node order without consulting a graph."""
     positions = {node: i for i, node in enumerate(comparison.nodes)}
-    rows = [[] for _ in comparison.nodes]
+    rows: list[list[int]] = [[] for _ in comparison.nodes]
     for left, right in comparison.edges:
         i, j = positions[left], positions[right]
         rows[i].append(j)
@@ -760,7 +801,15 @@ def _comparison_neighbors(comparison):
     return tuple(tuple(row) for row in rows)
 
 
-def _validate_comparison_labels(comparison):
+class _LabelledSupport(Protocol):
+    @property
+    def nodes(self) -> Iterable[object]: ...
+
+    @property
+    def edges(self) -> Iterable[Iterable[object]]: ...
+
+
+def _validate_comparison_labels(comparison: _LabelledSupport) -> None:
     from ..sdk.relational_reports import _validate_label
 
     for node in comparison.nodes:
@@ -794,7 +843,7 @@ class SineResultantKinematics:
         "no_graph_reread_native_field_temporal_sample_or_solver",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.comparison)
@@ -819,7 +868,9 @@ class _SineState:
     relative_resultant: tuple[tuple[I, I], ...]
 
 
-def _admit_sine_comparison_rows(source):
+def _admit_sine_comparison_rows(
+    source: SineExchangeComparison,
+) -> tuple[SineExchangeComparison, tuple[tuple[int, ...], ...]]:
     """Normalize a detached comparison's primitives and its actual incidence."""
     from ._sine_admission import _admit_sine_source
 
@@ -829,7 +880,7 @@ def _admit_sine_comparison_rows(source):
     return admitted, _comparison_neighbors(admitted)
 
 
-def _rebuild_sine_comparison(source):
+def _rebuild_sine_comparison(source: SineExchangeComparison) -> SineExchangeComparison:
     """Rebuild every derived field after shared primitive and law admission.
 
     This is a detached consumer boundary, not graph capture or authentication.
@@ -848,7 +899,9 @@ def _rebuild_sine_comparison(source):
     return _comparison_from_state(state, admitted.reference_model)
 
 
-def _capture_sine_state(graph, reference_model):
+def _capture_sine_state(
+    graph: TNFRGraph, reference_model: RelationalExchangeModel
+) -> _SineState:
     from ._sine_admission import _require_regular_sine_model
 
     _require_regular_sine_model(reference_model)
@@ -865,7 +918,14 @@ def _capture_sine_state(graph, reference_model):
     return _sine_state_from_rows(nodes, edges, epi, phase, capacity, neighbors)
 
 
-def _sine_state_from_rows(nodes, edges, epi, phase, capacity, neighbors):
+def _sine_state_from_rows(
+    nodes: tuple[Hashable, ...],
+    edges: tuple[tuple[Hashable, Hashable], ...],
+    epi: tuple[Q, ...],
+    phase: tuple[Q, ...],
+    capacity: tuple[Q, ...],
+    neighbors: tuple[tuple[int, ...], ...],
+) -> _SineState:
     """Derive gradients and currents from admitted primitive state and incidence."""
     degrees = tuple(map(len, neighbors))
     gradient = _sine_form_gradient(epi, neighbors)
@@ -878,14 +938,27 @@ def _sine_state_from_rows(nodes, edges, epi, phase, capacity, neighbors):
     )
 
 
-def _sine_form_gradient(epi, neighbors):
-    """Exact form gradient on already admitted complete neighbor rows."""
+_GradientValue = TypeVar("_GradientValue", Q, I, Jet, float)
+
+
+def _sine_form_gradient(
+    epi: Sequence[_GradientValue], neighbors: Iterable[Iterable[int]]
+) -> tuple[_GradientValue, ...]:
+    """Form gradient on admitted, homogeneous rational, interval or jet coordinates."""
+    if len(epi) == 0:
+        return ()
+    zero = epi[0] * Q(0)
     return tuple(
-        sum((epi[i] - epi[j] for j in row), Q(0)) for i, row in enumerate(neighbors)
+        sum((epi[i] - epi[j] for j in row), zero) for i, row in enumerate(neighbors)
     )
 
 
-def _sine_phase_rate_numerators(reference_model, degrees, gradient, capacity):
+def _sine_phase_rate_numerators(
+    reference_model: RelationalExchangeModel,
+    degrees: Iterable[int],
+    gradient: Iterable[Q],
+    capacity: Iterable[Q],
+) -> tuple[Q, ...]:
     """Exact phase row for admitted source or explicitly hypothetical gradients.
 
     Callers retain source/support provenance and supply already admitted exact
@@ -898,29 +971,70 @@ def _sine_phase_rate_numerators(reference_model, degrees, gradient, capacity):
     )
 
 
-def _sine_rates(
-    reference_model,
-    degrees,
-    gradient,
-    capacity,
-    phase_currents,
+_RateCoordinate = TypeVar("_RateCoordinate", IntervalValue, Jet)
+
+
+class _IntervalSineRates(TypedDict):
+    inverse_phase_metric: tuple[I, ...]
+    phase_sources: tuple[I, ...]
+    pressure: tuple[I, ...]
+    form_rates: tuple[I, ...]
+    phase_rates: tuple[I, ...]
+
+
+class _JetSineRates(TypedDict):
+    inverse_phase_metric: tuple[I, ...]
+    phase_sources: tuple[Jet, ...]
+    pressure: tuple[Jet, ...]
+    form_rates: tuple[Jet, ...]
+    phase_rates: tuple[Jet, ...]
+
+
+class _SineRateEvaluator(Protocol):
+    @overload
+    def __call__(
+        self, gradient: Sequence[IntervalValue], phase_currents: Iterable[IntervalValue]
+    ) -> _IntervalSineRates: ...
+
+    @overload
+    def __call__(
+        self, gradient: Sequence[Jet], phase_currents: Iterable[Jet]
+    ) -> _JetSineRates: ...
+
+
+class _JetRateEvaluator(Protocol):
+    def __call__(
+        self, gradient: Sequence[Jet], phase_currents: Iterable[Jet]
+    ) -> _JetSineRates: ...
+
+
+@overload
+def _sine_rate_evaluator(
+    reference_model: RelationalExchangeModel,
+    degrees: Iterable[int],
+    capacity: Iterable[IntervalValue],
     *,
-    exchange_factors=None,
-):
-    """Shared ideal rate rows for rational intervals or matched Taylor jets."""
-    evaluate = _sine_rate_evaluator(
-        reference_model, degrees, capacity, exchange_factors=exchange_factors
-    )
-    return evaluate(gradient, phase_currents)
+    exchange_factors: Iterable[IntervalValue] | None = None,
+) -> _SineRateEvaluator: ...
+
+
+@overload
+def _sine_rate_evaluator(
+    reference_model: RelationalExchangeModel,
+    degrees: Iterable[int],
+    capacity: Iterable[Jet],
+    *,
+    exchange_factors: Iterable[IntervalValue] | None = None,
+) -> _JetRateEvaluator: ...
 
 
 def _sine_rate_evaluator(
-    reference_model,
-    degrees,
-    capacity,
+    reference_model: RelationalExchangeModel,
+    degrees: Iterable[int],
+    capacity: Iterable[Jet | IntervalValue],
     *,
-    exchange_factors=None,
-):
+    exchange_factors: Iterable[IntervalValue] | None = None,
+) -> _SineRateEvaluator | _JetRateEvaluator:
     """Prepare held coefficients for repeated evaluations of the same law.
 
     Callers supply already admitted rows and retain their source/support
@@ -940,7 +1054,19 @@ def _sine_rate_evaluator(
     e, w, beta = _sine_model_coefficients(reference_model)
     exchange_ratio = w / beta
 
-    def evaluate(gradient, phase_currents):
+    @overload
+    def evaluate(
+        gradient: Sequence[IntervalValue], phase_currents: Iterable[IntervalValue]
+    ) -> _IntervalSineRates: ...
+
+    @overload
+    def evaluate(
+        gradient: Sequence[Jet], phase_currents: Iterable[Jet]
+    ) -> _JetSineRates: ...
+
+    def evaluate(
+        gradient: Sequence[_RateCoordinate], phase_currents: Iterable[_RateCoordinate]
+    ) -> Mapping[str, object]:
         sources = tuple(
             imag * mobility for imag, mobility in zip(phase_currents, inverse_metric)
         )
@@ -966,15 +1092,72 @@ def _sine_rate_evaluator(
     return evaluate
 
 
-def _sine_work(
-    reference_model,
-    degrees,
-    gradient,
-    capacity,
-    phase_currents,
+@overload
+def _sine_rates(
+    reference_model: RelationalExchangeModel,
+    degrees: Iterable[int],
+    gradient: Sequence[IntervalValue],
+    capacity: Iterable[IntervalValue],
+    phase_currents: Iterable[IntervalValue],
     *,
-    exchange_factors=None,
-):
+    exchange_factors: Iterable[IntervalValue] | None = None,
+) -> _IntervalSineRates: ...
+
+
+@overload
+def _sine_rates(
+    reference_model: RelationalExchangeModel,
+    degrees: Iterable[int],
+    gradient: Sequence[Jet],
+    capacity: Iterable[Jet] | Iterable[IntervalValue],
+    phase_currents: Iterable[Jet],
+    *,
+    exchange_factors: Iterable[IntervalValue] | None = None,
+) -> _JetSineRates: ...
+
+
+def _sine_rates(
+    reference_model: RelationalExchangeModel,
+    degrees: Iterable[int],
+    gradient: Sequence[_RateCoordinate],
+    capacity: Iterable[IntervalValue] | Iterable[Jet],
+    phase_currents: Iterable[_RateCoordinate],
+    *,
+    exchange_factors: Iterable[IntervalValue] | None = None,
+) -> Mapping[str, object]:
+    """Shared ideal rate rows for rational intervals or matched Taylor jets."""
+    # The overloads pair a jet-valued capacity only with a matching jet state.
+    evaluate = cast(
+        _SineRateEvaluator,
+        _sine_rate_evaluator(
+            reference_model, degrees, capacity, exchange_factors=exchange_factors
+        ),
+    )
+    return evaluate(gradient, phase_currents)
+
+
+_LossCoordinate = TypeVar("_LossCoordinate", Q, I)
+
+
+class _SineWork(_IntervalSineRates, Generic[_LossCoordinate]):
+    dissipation: tuple[_LossCoordinate, ...]
+    continuous_loss: _LossCoordinate | Q
+    form_work: tuple[I, ...]
+    phase_work: tuple[I, ...]
+    node_balance_residual: tuple[I, ...]
+    storage_rate: I
+    balance_residual: I
+
+
+def _sine_work(
+    reference_model: RelationalExchangeModel,
+    degrees: Sequence[int],
+    gradient: Sequence[_LossCoordinate],
+    capacity: Sequence[Q],
+    phase_currents: Sequence[I],
+    *,
+    exchange_factors: Iterable[IntervalValue] | None = None,
+) -> _SineWork[_LossCoordinate]:
     """Shared ideal rate/work rows for supplied reduced or full gradients."""
     rates = _sine_rates(
         reference_model,
@@ -999,7 +1182,7 @@ def _sine_work(
     )
     loss = sum(dissipation, Q(0))
     storage_rate = sum(form_work, I(0)) + sum(phase_work, I(0))
-    return dict(
+    return _SineWork(
         **rates,
         dissipation=dissipation,
         continuous_loss=loss,
@@ -1011,7 +1194,9 @@ def _sine_work(
     )
 
 
-def _sine_current_squared_mobility(source, epsilon):
+def _sine_current_squared_mobility(
+    source: SineExchangeComparison, epsilon: RealInput
+) -> SineMobilityComparison:
     """Build the counterfamily from a freshly admitted/rebuilt sine source."""
     epsilon = exact_or_represented_real(epsilon, "epsilon")
     if epsilon < 0:
@@ -1040,7 +1225,9 @@ def _sine_current_squared_mobility(source, epsilon):
     )
 
 
-def _sine_phase_storage(phase, edges):
+def _sine_phase_storage(
+    phase: Sequence[IntervalValue], edges: Iterable[tuple[int, int]]
+) -> I:
     """Sum unweighted edge potentials using the shared 128-bit interval policy.
 
     Rows and index edges must already be admitted. This is a storage reader,
@@ -1049,7 +1236,9 @@ def _sine_phase_storage(phase, edges):
     return sum((1 - cos(I.coerce(phase[j] - phase[i])) for i, j in edges), I(0))
 
 
-def _comparison_from_state(state, reference_model):
+def _comparison_from_state(
+    state: _SineState, reference_model: RelationalExchangeModel
+) -> SineExchangeComparison:
     """Rebuild the complete comparison from already admitted primitive rows."""
     indices = {node: i for i, node in enumerate(state.nodes)}
     edges = tuple((indices[left], indices[right]) for left, right in state.edges)
@@ -1080,8 +1269,15 @@ def _comparison_from_state(state, reference_model):
 
 
 def _sine_regional_channel_balance(
-    *, reference_model, edges, degrees, capacity, epi, phase, region_indices
-):
+    *,
+    reference_model: RelationalExchangeModel,
+    edges: Iterable[tuple[int, int]],
+    degrees: Sequence[int],
+    capacity: Iterable[RealInput | I],
+    epi: Iterable[RealInput | I],
+    phase: Iterable[RealInput | I],
+    region_indices: Sequence[int],
+) -> SineRegionalChannelBalance:
     """Decompose a regional store for already admitted full-support rows.
 
     Callers own support, row dimensions, held-capacity association and region
@@ -1091,7 +1287,7 @@ def _sine_regional_channel_balance(
     """
     e, w, beta = _sine_model_coefficients(reference_model)
 
-    def interval(value, label):
+    def interval(value: RealInput | I, label: str) -> I:
         if isinstance(value, I):
             return I(
                 exact_or_represented_real(value.lo, label),
@@ -1196,7 +1392,9 @@ def _sine_regional_channel_balance(
     )
 
 
-def _regional_storage_balance(source, *, region):
+def _regional_storage_balance(
+    source: SineExchangeComparison, *, region: Iterable[Hashable]
+) -> SineRegionalStorageBalance:
     from .relational_observations import _ordered, _regions
 
     if not isinstance(source, SineExchangeComparison):
@@ -1227,7 +1425,9 @@ def _regional_storage_balance(source, *, region):
     internal, external, boundary = tuple(internal), tuple(external), tuple(boundary)
     beta = _sine_model_coefficients(source.reference_model)[2]
 
-    def edge_store_and_rate(rows):
+    def edge_store_and_rate(
+        rows: Sequence[tuple[int, int]],
+    ) -> tuple[Q, RationalInterval, RationalInterval, RationalInterval]:
         form, rate = Q(0), I(0)
         phase = _sine_phase_storage(source.phase, rows)
         for i, j in rows:
@@ -1307,7 +1507,9 @@ def _regional_storage_balance(source, *, region):
     )
 
 
-def bound_relational_sine_exchange(graph, *, reference_model):
+def bound_relational_sine_exchange(
+    graph: TNFRGraph, *, reference_model: RelationalExchangeModel
+) -> SineExchangeComparison:
     """Enclose a separate smooth law without executing the native field.
 
     With q=B*x, degrees D, and s_i=sum_j sin(theta_j-theta_i)/(pi*d_i),

@@ -46,10 +46,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Iterable
 
 if TYPE_CHECKING:
+    from ..core.container import TNFRContainer
     from ..core.interfaces import (
         DynamicsEngine,
         OperatorRegistry,
         TelemetryCollector,
+        TraceContext,
         ValidationService,
     )
     from ..operators.definitions import Operator
@@ -118,7 +120,7 @@ class TNFROrchestrator:
         self._telemetry = telemetry
 
     @classmethod
-    def from_container(cls, container) -> TNFROrchestrator:
+    def from_container(cls, container: TNFRContainer) -> TNFROrchestrator:
         """Create orchestrator from dependency injection container.
 
         Parameters
@@ -205,7 +207,7 @@ class TNFROrchestrator:
 
         # Separate tokens from Operator instances
         tokens = []
-        operator_instances = []
+        operator_instances: list[Operator | None] = []
         for item in ops_list:
             if isinstance(item, str):
                 tokens.append(item)
@@ -229,7 +231,12 @@ class TNFROrchestrator:
             self._execute_without_telemetry(graph, node, tokens, operator_instances)
 
     def _execute_with_telemetry(
-        self, graph, node, tokens, operator_instances, tracer
+        self,
+        graph: TNFRGraph,
+        node: NodeId,
+        tokens: list[str],
+        operator_instances: list[Operator | None],
+        tracer: TraceContext,
     ) -> None:
         """Execute sequence with telemetry capture."""
         for token, op_instance in zip(tokens, operator_instances):
@@ -251,7 +258,11 @@ class TNFROrchestrator:
             tracer.record_transition(token, pre_state, post_state)
 
     def _execute_without_telemetry(
-        self, graph, node, tokens, operator_instances
+        self,
+        graph: TNFRGraph,
+        node: NodeId,
+        tokens: list[str],
+        operator_instances: list[Operator | None],
     ) -> None:
         """Execute sequence without telemetry overhead."""
         for token, op_instance in zip(tokens, operator_instances):

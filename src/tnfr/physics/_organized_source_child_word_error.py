@@ -8,10 +8,11 @@ postword continuation is executed, and supplied runtime context is not verified.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 
-from .._exact_time import bounded_represented_real, finite_represented_real
+from .._exact_time import RealInput, bounded_represented_real, finite_represented_real
 from ..config import thresholds
 from ..mathematics._rational_interval import I
 from ..operators._coherence_stage_kernel import DEFAULT_PHASE_LOCKING_COEFFICIENT
@@ -116,8 +117,13 @@ class _OrganizedSourceChildWordErrorBound:
 
 
 def _bound_organized_source_child_word_error(
-    *, form, phase_offsets, capacities, horizon, guard_level
-):
+    *,
+    form: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+    capacities: Iterable[RealInput],
+    horizon: RealInput,
+    guard_level: RealInput,
+) -> _OrganizedSourceChildWordErrorBound:
     """Certify an immediate ideal-word successor comparison from primitives.
 
     First rebuild the incoming first-hit bounds and independently check both
@@ -218,31 +224,7 @@ def _bound_organized_source_child_word_error(
     certified = not reasons
     g, x = incoming.gamma_upper, incoming.form_radius_bound
     velocity = max((10 * x + 5 * g) / 4, 5 * g * x / 2)
-    endpoint = {}
-    if certified:
-        delta = incoming.crossing_time_error_bound
-        aligned = incoming.projected_state_error_bound + velocity * delta
-        hidden = incoming.hidden_radius_bound
-        direct_phase = lam * hidden**2 / 4
-        phase_error = (1 + 5 * lam / 2) * aligned + direct_phase
-        primary_error = max(aligned, phase_error)
-        endpoint = dict(
-            timestamp_error_bound=delta,
-            aligned_input_error_bound=aligned,
-            direct_hidden_phase_error_bound=direct_phase,
-            post_form_error_bound=aligned,
-            post_phase_error_bound=phase_error,
-            post_primary_error_bound=primary_error,
-            full_state_error_bound=hidden + primary_error,
-            post_energy_error_bound=108 * hidden**2
-            + 360 * x * aligned
-            + 180 * phase_error,
-            successor_capacities=tuple(
-                kappa if i in _TARGETS else Q(1) for i in range(45)
-            ),
-            resultant_real_lower_bound=Q(4),
-        )
-    return _OrganizedSourceChildWordErrorBound(
+    common = _OrganizedSourceChildWordErrorBound(
         incoming=incoming,
         barrier=barrier,
         budget=budget,
@@ -272,5 +254,30 @@ def _bound_organized_source_child_word_error(
         certified=certified,
         velocity_bound=velocity,
         unavailable_reasons=reasons,
-        **endpoint,
     )
+    if certified:
+        delta = incoming.crossing_time_error_bound
+        assert delta is not None
+        aligned = incoming.projected_state_error_bound + velocity * delta
+        hidden = incoming.hidden_radius_bound
+        direct_phase = lam * hidden**2 / 4
+        phase_error = (1 + 5 * lam / 2) * aligned + direct_phase
+        primary_error = max(aligned, phase_error)
+        return replace(
+            common,
+            timestamp_error_bound=delta,
+            aligned_input_error_bound=aligned,
+            direct_hidden_phase_error_bound=direct_phase,
+            post_form_error_bound=aligned,
+            post_phase_error_bound=phase_error,
+            post_primary_error_bound=primary_error,
+            full_state_error_bound=hidden + primary_error,
+            post_energy_error_bound=108 * hidden**2
+            + 360 * x * aligned
+            + 180 * phase_error,
+            successor_capacities=tuple(
+                kappa if i in _TARGETS else Q(1) for i in range(45)
+            ),
+            resultant_real_lower_bound=Q(4),
+        )
+    return common

@@ -15,6 +15,7 @@ from .._exact_time import finite_represented_real
 from ..alias import get_attr
 from ..constants.aliases import ALIAS_THETA
 from ..mathematics._phase_midpoint import _affine_interval, _pi_bounds
+from ..types import TNFRGraph
 from .phase_cycle_geometry import PhaseCycleGeometry, derive_phase_cycle_geometry
 
 __all__ = ["CommonPhaseChartObservation", "observe_common_phase_chart"]
@@ -70,7 +71,7 @@ class CommonPhaseChartObservation:
         return self.status == "admitted"
 
 
-def observe_common_phase_chart(graph) -> CommonPhaseChartObservation:
+def observe_common_phase_chart(graph: TNFRGraph) -> CommonPhaseChartObservation:
     """Construct a common lift with diameter strictly below mathematical pi.
 
     Read explicit scalar phase aliases in the engine's canonical represented

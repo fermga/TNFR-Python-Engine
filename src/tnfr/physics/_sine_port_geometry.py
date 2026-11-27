@@ -29,8 +29,10 @@ class _PortGeometry:
     contact_diameter: int | None
 
 
-def _central_port_geometry(component_count, contacts) -> _PortGeometry:
-    graph = nx.Graph()
+def _central_port_geometry(
+    component_count: int, contacts: tuple[tuple[int, int], ...]
+) -> _PortGeometry:
+    graph: nx.Graph[int] = nx.Graph()
     graph.add_nodes_from(range(component_count))
     graph.add_edges_from(contacts)
     degrees = tuple(graph.degree[i] for i in range(component_count))
@@ -38,7 +40,7 @@ def _central_port_geometry(component_count, contacts) -> _PortGeometry:
     size = 5 * component_count
     internal = [[Q(0) for _ in range(size)] for _ in range(size)]
 
-    def add_edge(matrix, left, right, weight):
+    def add_edge(matrix: list[list[Q]], left: int, right: int, weight: Q) -> None:
         matrix[left][left] += weight
         matrix[right][right] += weight
         matrix[left][right] -= weight
@@ -70,7 +72,9 @@ def _central_port_geometry(component_count, contacts) -> _PortGeometry:
     )
 
 
-def _component_interior_matrix(geometry, component) -> ExactSquareMatrix:
+def _component_interior_matrix(
+    geometry: _PortGeometry, component: int
+) -> ExactSquareMatrix:
     """Embed one already admitted component's normalized internal block."""
     return tuple(
         tuple(value if i // 5 == component else Q(0) for value in row)

@@ -20,17 +20,19 @@ affine closure, without an exponential or runtime evolution.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Set
+from collections.abc import Hashable, Iterable, Mapping, Set
 from dataclasses import dataclass
 from fractions import Fraction
 from numbers import Real
 
 import numpy as np
+from numpy.typing import ArrayLike
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
 from ..dynamics._euler_kernel import euler_update
 from ..mathematics._exact_linear_algebra import exact_symmetric_semidefinite
 from ..mathematics.linear_observation import derive_linear_observation
+from ..types import TNFRGraph
 from ._cycle_algebra import Matrix, Vector, dot, ordered_vector
 from .forced_support import ForcedSupportBalance
 from .forced_support import _pattern as _forced_pattern
@@ -128,7 +130,9 @@ class ForcedSupportClosure:
     scope: str
 
 
-def _exact_partition(nodes, blocks):
+def _exact_partition(
+    nodes: tuple[Hashable, ...], blocks: Iterable[Iterable[Hashable]]
+) -> tuple[tuple[Hashable, ...], ...]:
     """Validate the ordered proper-coarsening domain used by EPI geometry."""
     if isinstance(blocks, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError("blocks must be an ordered sequence of ordered node blocks")
@@ -161,7 +165,9 @@ def _exact_partition(nodes, blocks):
     return tuple(result)
 
 
-def _held_affine_nodal_model(reference, epi):
+def _held_affine_nodal_model(
+    reference: ForcedSupportBalance, epi: Iterable[RealInput] | None
+) -> tuple[ForcedSupportBalance, Matrix, Vector, Vector]:
     """Rebuild the shared held model x'=-A*x+b from primitive source inputs."""
     ref = _validated_forced_reference(reference)
     n = len(ref.source.nodes)
@@ -181,7 +187,10 @@ def _held_affine_nodal_model(reference, epi):
 
 
 def observe_forced_support_closure(
-    reference, blocks, *, epi=None
+    reference: ForcedSupportBalance,
+    blocks: Iterable[Iterable[Hashable]],
+    *,
+    epi: Iterable[RealInput] | None = None,
 ) -> ForcedSupportClosure:
     r"""Test exact all-state closure of y=Rx for x'=-Ax+b on held coefficients.
 
@@ -240,10 +249,10 @@ def observe_forced_support_closure(
     weighted_c = tuple(tuple(h[i] * value for value in row) for i, row in enumerate(c))
     gram = product(tuple(zip(*c, strict=True)), weighted_c)
 
-    def mv(matrix, vector):
+    def mv(matrix: Matrix, vector: Vector) -> Vector:
         return tuple(dot(row, vector) for row in matrix)
 
-    def is_zero(matrix):
+    def is_zero(matrix: Matrix) -> bool:
         return not any(value for row in matrix for value in row)
 
     identity = tuple(tuple(one if i == j else zero for j in range(m)) for i in range(m))
@@ -407,11 +416,11 @@ class EpiMemoryOmissionBound:
 
 def bound_epi_memory_omission(
     reference: ForcedSupportBalance,
-    blocks: object,
+    blocks: Iterable[Iterable[Hashable]],
     *,
     horizon: object,
     hidden_decay_lower: object,
-    epi: object = None,
+    epi: Iterable[RealInput] | None = None,
 ) -> EpiMemoryOmissionBound:
     """Bound discarded initialization and feedback without evaluating a flow.
 
@@ -437,11 +446,11 @@ def bound_epi_memory_omission(
 
 def bound_anchored_epi_memory_omission(
     reference: ForcedSupportBalance,
-    blocks: object,
+    blocks: Iterable[Iterable[Hashable]],
     *,
     horizon: object,
     hidden_decay_lower: object,
-    epi: object = None,
+    epi: Iterable[RealInput] | None = None,
 ) -> EpiMemoryOmissionBound:
     """Preserve a held forced profile while bounding omitted transient memory.
 
@@ -465,11 +474,11 @@ def bound_anchored_epi_memory_omission(
 
 def _bound_epi_memory_omission(
     reference: ForcedSupportBalance,
-    blocks: object,
+    blocks: Iterable[Iterable[Hashable]],
     *,
     horizon: object,
     hidden_decay_lower: object,
-    epi: object,
+    epi: Iterable[RealInput] | None,
     profile_anchored: bool,
 ) -> EpiMemoryOmissionBound:
     time = exact_or_represented_real(horizon, "horizon")
@@ -648,7 +657,7 @@ class AffineNodalRealization:
     scope: str
 
 
-def _check_realization_rank_budget(max_rank_calls):
+def _check_realization_rank_budget(max_rank_calls: int) -> None:
     if type(max_rank_calls) is not int:
         raise TypeError("max_rank_calls must be a positive non-boolean integer")
     if max_rank_calls < 1:
@@ -656,12 +665,12 @@ def _check_realization_rank_budget(max_rank_calls):
 
 
 def observe_affine_nodal_realization(
-    reference,
-    output_rows,
+    reference: ForcedSupportBalance,
+    output_rows: Iterable[Iterable[RealInput]],
     *,
-    output_offset=None,
-    epi=None,
-    max_rank_calls=4096,
+    output_offset: Iterable[RealInput] | None = None,
+    epi: Iterable[RealInput] | None = None,
+    max_rank_calls: int = 4096,
 ) -> AffineNodalRealization:
     r"""Realize y=O*x+o0 for one rebuilt held nodal model x'=-A*x+b.
 
@@ -698,12 +707,14 @@ def observe_affine_nodal_realization(
     if isinstance(output_rows, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError("output_rows must be an ordered collection of rows")
     try:
-        rows = tuple(output_rows)
+        input_rows = tuple(output_rows)
     except TypeError as exc:
         raise TypeError("output_rows must be an ordered collection of rows") from exc
-    if not rows:
+    if not input_rows:
         raise ValueError("output_rows must be nonempty")
-    rows = tuple(ordered_vector(row, f"output_rows[{i}]") for i, row in enumerate(rows))
+    rows = tuple(
+        ordered_vector(row, f"output_rows[{i}]") for i, row in enumerate(input_rows)
+    )
     if any(len(row) != len(a) for row in rows):
         raise ValueError("each output row must match the reference node order")
     offset = (
@@ -724,7 +735,16 @@ def observe_affine_nodal_realization(
     )
 
 
-def _affine_nodal_realization_core(ref, a, b, x, r, offset, *, max_rank_calls):
+def _affine_nodal_realization_core(
+    ref: ForcedSupportBalance,
+    a: Matrix,
+    b: Vector,
+    x: Vector,
+    r: Matrix,
+    offset: Vector,
+    *,
+    max_rank_calls: int,
+) -> AffineNodalRealization:
     """Project one validated affine nodal law through the shared row algebra.
 
     The invariant spaces of A and -A agree. Passing A retains the historical
@@ -737,7 +757,7 @@ def _affine_nodal_realization_core(ref, a, b, x, r, offset, *, max_rank_calls):
     g, d = kernel.reduced_generator, kernel.output_map
     max_bits = kernel.max_coefficient_bits
 
-    def retain(matrix):
+    def retain(matrix: Matrix) -> Matrix:
         nonlocal max_bits
         for row in matrix:
             for value in row:
@@ -748,7 +768,7 @@ def _affine_nodal_realization_core(ref, a, b, x, r, offset, *, max_rank_calls):
                 )
         return matrix
 
-    def mv(matrix, vector):
+    def mv(matrix: Matrix, vector: Vector) -> Vector:
         result = tuple(dot(row, vector) for row in matrix)
         retain((result,))
         return result
@@ -838,11 +858,11 @@ def _affine_nodal_realization_core(ref, a, b, x, r, offset, *, max_rank_calls):
 
 
 def observe_forced_support_realization(
-    reference,
-    blocks,
+    reference: ForcedSupportBalance,
+    blocks: Iterable[Iterable[Hashable]],
     *,
-    epi=None,
-    max_rank_calls=4096,
+    epi: Iterable[RealInput] | None = None,
+    max_rank_calls: int = 4096,
 ) -> ForcedSupportRealization:
     r"""Derive the smallest invariant row space containing the family outputs.
 
@@ -963,13 +983,13 @@ class ForcedSupportEulerPrediction:
 
 
 def predict_forced_support_realization_euler(
-    reference,
-    blocks,
-    steps,
+    reference: ForcedSupportBalance,
+    blocks: Iterable[Iterable[Hashable]],
+    steps: Iterable[RealInput],
     *,
-    epi=None,
-    max_rank_calls=4096,
-    max_steps=256,
+    epi: Iterable[RealInput] | None = None,
+    max_rank_calls: int = 4096,
+    max_steps: int = 256,
 ) -> ForcedSupportEulerPrediction:
     r"""Forecast full microscopic EPI through its rebuilt sufficient state.
 
@@ -999,17 +1019,17 @@ def predict_forced_support_realization_euler(
         iterator = iter(steps)
     except TypeError as exc:
         raise TypeError("steps must be an ordered sequence") from exc
-    durations = []
+    admitted_durations: list[Fraction] = []
     for value in iterator:
-        if len(durations) >= max_steps:
+        if len(admitted_durations) >= max_steps:
             raise ValueError("step budget exhausted; prediction incomplete")
         duration = exact_or_represented_real(value, "step duration")
         if duration < 0:
             raise ValueError("step durations must be nonnegative")
-        durations.append(duration)
-    if not durations:
+        admitted_durations.append(duration)
+    if not admitted_durations:
         raise ValueError("steps must be nonempty")
-    durations = tuple(durations)
+    durations = tuple(admitted_durations)
     realization = observe_forced_support_realization(
         reference,
         blocks,
@@ -1025,13 +1045,15 @@ def predict_forced_support_realization_euler(
     g, d = realization.reduced_generator, realization.output_map
     zero, one = Fraction(0), Fraction(1)
 
-    def mv(matrix, vector):
+    def mv(matrix: Matrix, vector: Vector) -> Vector:
         return tuple(dot(row, vector) for row in matrix)
 
-    def difference(left, right):
+    def difference(left: Vector, right: Vector) -> Vector:
         return tuple(x - y for x, y in zip(left, right, strict=True))
 
-    def frame(ordinal, time, state, expected_epi):
+    def frame(
+        ordinal: int, time: Fraction, state: Vector, expected_epi: Vector
+    ) -> ForcedSupportEulerFrame:
         decoded = mv(t, state)
         fine_rate = difference(b, mv(a, decoded))
         reduced_rate = difference(realization.reduced_source, mv(g, state))
@@ -1168,7 +1190,7 @@ class EpiMemoryObservation:
     scope: str
 
 
-def _real_vector(values, name: str) -> np.ndarray:
+def _real_vector(values: ArrayLike, name: str) -> np.ndarray:
     """Reject coercion of strings, booleans and complex data into a real chart."""
     try:
         raw = np.asarray(values, dtype=object)
@@ -1236,11 +1258,11 @@ def _check_stochastic(
 
 
 def observe_epi_memory(
-    graph,
-    partition,
-    initial_epi,
+    graph: TNFRGraph,
+    partition: Iterable[Iterable[Hashable]],
+    initial_epi: ArrayLike,
     *,
-    times,
+    times: ArrayLike,
     tolerance: float = 1e-10,
     numerical_tolerance: float = 1e-10,
 ) -> EpiMemoryObservation:

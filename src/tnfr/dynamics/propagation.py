@@ -493,7 +493,7 @@ def compute_network_dissonance_field(
     import networkx as nx
 
     field = {}
-    source_dnfr = abs(float(get_attr(G.nodes[source_node], ALIAS_DNFR, 0.0)))
+    source_dnfr = abs(float(get_attr(G.nodes[source_node], ALIAS_DNFR, 0)))
 
     # Get decay factor from graph config
     decay_factor = float(
@@ -601,12 +601,13 @@ def detect_bifurcation_cascade(
         if not any(value > 0.0 for value in magnitudes):
             continue
         observation = observe_structural_acceleration(G, neighbor)
-        if observation.available:
+        if observation.available and observation.value is not None:
             observations.append((neighbor, observation))
 
     cascade_nodes = []
     for neighbor, observation in observations:
         d2epi_neighbor = observation.value
+        assert d2epi_neighbor is not None
         set_attr(G.nodes[neighbor], ALIAS_D2EPI, d2epi_neighbor)
         if abs(d2epi_neighbor) > threshold:
             cascade_nodes.append(neighbor)

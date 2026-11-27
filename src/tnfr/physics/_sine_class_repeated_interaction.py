@@ -12,7 +12,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._fixed_rows import fixed_pair
 from ..mathematics._exact_linear_algebra import exact_symmetric_semidefinite
 from ._sine_lyapunov import (
     _sine_lyapunov_coefficients,
@@ -54,7 +55,7 @@ class _RepeatedGeometry:
 
 
 def _repeated_geometry() -> _RepeatedGeometry:
-    edges = tuple(sorted(tuple(sorted(edge)) for edge in _EDGES))
+    edges = tuple(sorted(fixed_pair(sorted(edge)) for edge in _EDGES))
     geometry = _derive(_NODES, edges)
     incidence = geometry.incidence
     degrees = tuple(sum(value**2 for value in row) for row in incidence)
@@ -147,7 +148,7 @@ def _repeated_histories(geometry: _RepeatedGeometry) -> tuple[_RepeatedHistory, 
             Q(3, 2) * first**2 - 6 * first * eps,
             Q(3, 2) * first**2 + 6 * first * eps,
         )
-        second_work = tuple(Q(3, 2) * second**2 + second * p for p in pressure)
+        second_work = fixed_pair(Q(3, 2) * second**2 + second * p for p in pressure)
         first_x, first_y = _probe_coordinate_envelope(first, _TOTAL, eps, g)
         final_x, final_y = _probe_coordinate_envelope(first + second, _TOTAL, eps, g)
         first_radius = 27 * (first_x**2 + first_y**2)
@@ -264,7 +265,7 @@ class _RepeatedInteraction:
 
 
 def _bound_repeated_interaction(
-    *, nominal_contrast_lower, nominal_contrast_upper
+    *, nominal_contrast_lower: RealInput, nominal_contrast_upper: RealInput
 ) -> _RepeatedInteraction:
     """Rebuild fixed conditional arithmetic from two admitted interval endpoints.
 
@@ -285,6 +286,10 @@ def _bound_repeated_interaction(
         gap_lower=_GAP,
         rate_upper=_RATE,
     )
+    if mu is None or position_lower is None or rate is None:
+        raise ArithmeticError(
+            "fixed interaction requires positive Lyapunov stiffness and decay"
+        )
     initial = _sine_lyapunov_initial_upper(
         eta_upper=_ETA_UPPER,
         rate_upper=_RATE,

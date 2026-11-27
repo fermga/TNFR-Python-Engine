@@ -9,6 +9,7 @@ from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from operator import ge, le
 from statistics import StatisticsError, fmean
+from sys import float_info
 from typing import Any, Callable, Iterable, cast
 
 from .._runtime_steps import resolve_runtime_step_index
@@ -41,13 +42,19 @@ from ..utils import (
     resolve_chunk_size,
     similarity_abs,
 )
+from . import trig_cache
 from .coherence import (
     CoherenceMatrixPayload,
+    _affinity_row_weights,
     _all_local_phase_sync_weighted,
+    _weighted_phase_magnitude,
     coherence_matrix,
 )
 from .common import _coerce_jobs, compute_dnfr_accel_max, min_max_range, normalize_dnfr
-from .trig_cache import compute_theta_trig, get_trig_cache
+
+# Retain the trig helpers exposed by this module's typing interface.
+compute_theta_trig = trig_cache.compute_theta_trig
+get_trig_cache = trig_cache.get_trig_cache
 
 # ---------------------------------------------------------------------------
 # Dissonance detection thresholds
@@ -65,38 +72,36 @@ def _coherence_matrix_to_numpy(
     weight_matrix: Any,
     size: int,
 ) -> Any:
-    """Convert stored coherence weights into a dense NumPy array."""
+    """Prepare ordinary binary64 dense rows for the vectorized reduction.
 
-    if weight_matrix is None or np is None or size <= 0:
+    Other representations use the shared affinity reader, which admits each
+    weight before conversion, preserves sparse triples and rescales extreme rows.
+    """
+    if np is None or size <= 0:
         return None
-
-    ndarray_type: Any = getattr(np, "ndarray", tuple())
-    if ndarray_type and isinstance(weight_matrix, ndarray_type):
-        matrix = weight_matrix.astype(float, copy=True)
-    elif isinstance(weight_matrix, (list, tuple)):
-        weight_seq = list(weight_matrix)
-        if not weight_seq:
-            matrix = np.zeros((size, size), dtype=float)
-        else:
-            first = weight_seq[0]
-            if isinstance(first, (list, tuple)) and len(first) == size:
-                matrix = np.array(weight_seq, dtype=float)
-            elif (
-                isinstance(first, (list, tuple))
-                and len(first) == 3
-                and not isinstance(first[0], (list, tuple))
-            ):
-                matrix = np.zeros((size, size), dtype=float)
-                for i, j, weight in weight_seq:
-                    matrix[int(i), int(j)] = float(weight)
-            else:
-                return None
-    else:
+    if isinstance(weight_matrix, np.ndarray):
+        if (
+            weight_matrix.shape != (size, size)
+            or weight_matrix.dtype.kind not in "fiu"
+            or weight_matrix.dtype.itemsize > 8
+        ):
+            return None
+    elif not (
+        isinstance(weight_matrix, (list, tuple))
+        and len(weight_matrix) == size
+        and all(
+            type(row) is list and len(row) == size and set(map(type, row)) == {float}
+            for row in weight_matrix
+        )
+    ):
         return None
-
-    if matrix.shape != (size, size):
+    matrix = np.array(weight_matrix, dtype=float, copy=True)
+    if not (0 <= matrix.min() and matrix.max() <= float_info.max / size):
         return None
     np.fill_diagonal(matrix, 0.0)
+    row_max = matrix.max(axis=1)
+    if np.any((row_max > 0) & (row_max < float_info.min)):
+        return None
     return matrix
 
 
@@ -112,9 +117,8 @@ def _weighted_phase_sync_vectorized(
         return np.zeros_like(denom, dtype=float)
     real = matrix @ cos_vals
     imag = matrix @ sin_vals
-    magnitude = np.hypot(real, imag)
     safe_denom = np.where(denom == 0.0, 1.0, denom)
-    return magnitude / safe_denom
+    return np.hypot(real / safe_denom, imag / safe_denom)
 
 
 def _unweighted_phase_sync_vectorized(
@@ -250,41 +254,16 @@ def _weighted_phase_sync_from_matrix(
     if matrix is None or not nodes_order:
         return 0.0
 
-    num = 0.0 + 0.0j
-    den = 0.0
-
-    if isinstance(matrix, list) and matrix and isinstance(matrix[0], list):
-        row = matrix[node_index]
-        for weight, neighbor in zip(row, nodes_order):
-            if neighbor == node:
-                continue
-            w = float(weight)
-            if w == 0.0:
-                continue
-            cos_j = cos_map.get(neighbor)
-            sin_j = sin_map.get(neighbor)
-            if cos_j is None or sin_j is None:
-                continue
-            den += w
-            num += w * complex(cos_j, sin_j)
-    else:
-        for ii, jj, weight in matrix:
-            if ii != node_index:
-                continue
-            neighbor = nodes_order[jj]
-            if neighbor == node:
-                continue
-            w = float(weight)
-            if w == 0.0:
-                continue
-            cos_j = cos_map.get(neighbor)
-            sin_j = sin_map.get(neighbor)
-            if cos_j is None or sin_j is None:
-                continue
-            den += w
-            num += w * complex(cos_j, sin_j)
-
-    return abs(num / den) if den else 0.0
+    terms = []
+    for j, weight in _affinity_row_weights(node_index, len(nodes_order), matrix):
+        neighbor = nodes_order[j]
+        if neighbor == node:
+            continue
+        cosine = cos_map.get(neighbor)
+        sine = sin_map.get(neighbor)
+        if cosine is not None and sine is not None:
+            terms.append((weight, cosine, sine))
+    return _weighted_phase_magnitude(terms)
 
 
 def _local_phase_sync_unweighted(
@@ -484,6 +463,8 @@ def _diagnosis_step(
                 "zeros",
                 "zeros_like",
                 "sum",
+                "ndarray",
+                "any",
                 "hypot",
                 "where",
                 "take",
@@ -548,23 +529,12 @@ def _diagnosis_step(
     else:
         epi_vals = [cast(float, get_attr(nd, ALIAS_EPI, 0.0)) for _, nd in nodes_data]
         epi_min, epi_max = min_max_range(epi_vals, default=(0.0, 1.0))
-        si_vals = [clamp01(get_attr(nd, ALIAS_SI, 0.0)) for _, nd in nodes_data]
+        si_vals = [clamp01(get_attr(nd, ALIAS_SI, 0)) for _, nd in nodes_data]
         vf_vals = [cast(float, get_attr(nd, ALIAS_VF, 0.0)) for _, nd in nodes_data]
         dnfr_norms = [
             normalize_dnfr(nd, dnfr_max) if dnfr_max > 0 else 0.0
             for _, nd in nodes_data
         ]
-
-    epi_map = {node: epi_vals[idx] for idx, node in enumerate(nodes)}
-
-    trig_cache = get_trig_cache(G)
-    trig_local = compute_theta_trig(nodes_data)
-    cos_map = dict(trig_cache.cos)
-    sin_map = dict(trig_cache.sin)
-    cos_map.update(trig_local.cos)
-    sin_map.update(trig_local.sin)
-
-    neighbors_map = {n: tuple(G.neighbors(n)) for n in nodes}
 
     if Wm_last is None:
         coherence_nodes, weight_matrix = coherence_matrix(G)
@@ -576,58 +546,41 @@ def _diagnosis_step(
         weight_matrix = Wm_last
 
     coherence_nodes = list(coherence_nodes)
-    weight_index = {node: idx for idx, node in enumerate(coherence_nodes)}
-
-    node_index_map: dict[Any, int] | None = None
-
-    if supports_vector:
-        size = len(coherence_nodes)
-        matrix_np = _coherence_matrix_to_numpy(weight_matrix, size) if size else None
-        if matrix_np is not None and size:
+    compute_symmetry = bool(dcfg.get("compute_symmetry", True))
+    need_neighbors = compute_symmetry or not coherence_nodes or weight_matrix is None
+    neighbors_map = {n: tuple(G.neighbors(n)) for n in nodes} if need_neighbors else {}
+    node_index_map = (
+        {node: idx for idx, node in enumerate(nodes)} if need_neighbors else {}
+    )
+    matrix_np = (
+        _coherence_matrix_to_numpy(weight_matrix, len(coherence_nodes))
+        if supports_vector and coherence_nodes and weight_matrix is not None
+        else None
+    )
+    if coherence_nodes and weight_matrix is not None and matrix_np is None:
+        sync = _all_local_phase_sync_weighted(G, coherence_nodes, weight_matrix)
+        rloc_values = [sync.get(node, 0.0) for node in nodes]
+    else:
+        trig = get_trig_cache(G)
+        if matrix_np is not None:
             cos_weight = np.fromiter(
-                (float(cos_map.get(node, 0.0)) for node in coherence_nodes),
-                dtype=float,
-                count=size,
+                (trig.cos[n] for n in coherence_nodes), dtype=float
             )
             sin_weight = np.fromiter(
-                (float(sin_map.get(node, 0.0)) for node in coherence_nodes),
-                dtype=float,
-                count=size,
+                (trig.sin[n] for n in coherence_nodes), dtype=float
             )
-            weighted_sync = _weighted_phase_sync_vectorized(
-                matrix_np,
-                cos_weight,
-                sin_weight,
+            weighted = _weighted_phase_sync_vectorized(
+                matrix_np, cos_weight, sin_weight
             )
-            rloc_map = {
-                coherence_nodes[idx]: float(weighted_sync[idx]) for idx in range(size)
-            }
-        else:
-            rloc_map = {}
-
-        node_index_map = {node: idx for idx, node in enumerate(nodes)}
-        if not rloc_map:
-            cos_arr = np.fromiter(
-                (float(cos_map.get(node, 0.0)) for node in nodes),
-                dtype=float,
-                count=len(nodes),
-            )
-            sin_arr = np.fromiter(
-                (float(sin_map.get(node, 0.0)) for node in nodes),
-                dtype=float,
-                count=len(nodes),
-            )
+            sync = dict(zip(coherence_nodes, map(float, weighted)))
+            rloc_values = [sync.get(node, 0.0) for node in nodes]
+        elif supports_vector:
+            cos_arr = np.fromiter((trig.cos[n] for n in nodes), dtype=float)
+            sin_arr = np.fromiter((trig.sin[n] for n in nodes), dtype=float)
             rloc_values = _unweighted_phase_sync_vectorized(
-                nodes,
-                neighbors_map,
-                cos_arr,
-                sin_arr,
-                node_index_map,
+                nodes, neighbors_map, cos_arr, sin_arr, node_index_map
             )
-        else:
-            rloc_values = [rloc_map.get(node, 0.0) for node in nodes]
-    else:
-        if n_jobs and n_jobs > 1 and len(nodes) > 1:
+        elif n_jobs and n_jobs > 1 and len(nodes) > 1:
             approx_chunk = math.ceil(len(nodes) / n_jobs) if n_jobs else None
             chunk_size = resolve_chunk_size(
                 approx_chunk,
@@ -643,10 +596,10 @@ def _diagnosis_step(
                             chunk=nodes[idx : idx + chunk_size],
                             coherence_nodes=coherence_nodes,
                             weight_matrix=weight_matrix,
-                            weight_index=weight_index,
+                            weight_index=node_index_map,
                             neighbors_map=neighbors_map,
-                            cos_map=cos_map,
-                            sin_map=sin_map,
+                            cos_map=trig.cos,
+                            sin_map=trig.sin,
                         ),
                     )
                     for idx in range(0, len(nodes), chunk_size)
@@ -659,10 +612,10 @@ def _diagnosis_step(
                     chunk=nodes,
                     coherence_nodes=coherence_nodes,
                     weight_matrix=weight_matrix,
-                    weight_index=weight_index,
+                    weight_index=node_index_map,
                     neighbors_map=neighbors_map,
-                    cos_map=cos_map,
-                    sin_map=sin_map,
+                    cos_map=trig.cos,
+                    sin_map=trig.sin,
                 )
             )
 
@@ -673,10 +626,10 @@ def _diagnosis_step(
     else:
         wi_values = [None] * len(nodes)
 
-    compute_symmetry = bool(dcfg.get("compute_symmetry", True))
     neighbor_means: list[float | None]
     if compute_symmetry:
-        if supports_vector and node_index_map is not None and len(nodes):
+        epi_map = {} if supports_vector else dict(zip(nodes, epi_vals))
+        if supports_vector:
             neighbor_means = _neighbor_means_vectorized(
                 nodes,
                 neighbors_map,

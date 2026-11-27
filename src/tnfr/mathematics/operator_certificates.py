@@ -288,6 +288,8 @@ def verify_certificate(
     """
     if cert.rejected:
         return bool(cert.rejection_reason)
+    if cert.canonical_operator is None:
+        return False
     contract = contract_for(cert.canonical_operator)
     if cert.state_channel != contract.primary_channel.value:
         return False

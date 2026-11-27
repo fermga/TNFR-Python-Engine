@@ -7,16 +7,22 @@ mesh and observations must be frozen with the calling instrument before use.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from time import perf_counter
 
+import networkx as nx
+
 from ..mathematics._rational_interval import I
 from ..mathematics._validated_taylor import validated_box_taylor_step
-from ..physics._sine_flow import _held_sine_neighbor_field
+from ..physics._sine_flow import _held_sine_neighbor_field, _HeldSineField
 from . import maintained_principal_retention as _retention
 from .local_capacity_history import MODEL
-from .maintained_successor_motion import predict_successor_motion
+from .maintained_successor_motion import (
+    SuccessorMotionPrediction,
+    predict_successor_motion,
+)
 
 # Preserve the historical module constants and public imports for consumers.
 HORIZON = _retention.HORIZON
@@ -46,7 +52,9 @@ class MotionAttempt:
     elapsed_seconds: float
 
 
-def prepare_motion(graph):
+def prepare_motion(
+    graph: nx.Graph,
+) -> tuple[SuccessorMotionPrediction, tuple[I, ...], _HeldSineField]:
     """Rebuild the conditional source and a held full weighted sine field.
 
     All capacities and weights remain uncertain held constants. Independent
@@ -55,7 +63,7 @@ def prepare_motion(graph):
     """
     prediction = predict_successor_motion(graph, horizon=HORIZON)
     chamber = prediction.chamber
-    rows = [[] for _ in chamber.reset.nodes]
+    rows: list[list[tuple[int, int, I]]] = [[] for _ in chamber.reset.nodes]
     for (i, j), weight in zip(
         chamber.edges, chamber.conditional_conductances, strict=True
     ):
@@ -71,7 +79,12 @@ def prepare_motion(graph):
     return prediction, box, flow
 
 
-def certify_motion(graph, *, record_step, monotonic_clock=perf_counter):
+def certify_motion(
+    graph: nx.Graph,
+    *,
+    record_step: Callable[[_retention._StepRecord], object],
+    monotonic_clock: Callable[[], float] = perf_counter,
+) -> MotionAttempt:
     """Attempt the frozen half-unit window once, without adaptive retries.
 
     Every accepted or failed enclosure is delivered to the recording callback
@@ -98,7 +111,7 @@ def certify_motion(graph, *, record_step, monotonic_clock=perf_counter):
         value.lo for value in prediction.conditional.horizon_remaining_margins
     )
 
-    def record_motion(record):
+    def record_motion(record: _retention._StepRecord) -> None:
         step = record["step"]
         if step is not None:
             rates = flow(step.endpoint)

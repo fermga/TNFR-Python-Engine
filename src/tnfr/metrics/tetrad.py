@@ -88,14 +88,21 @@ def collect_tetrad_snapshot(
         gradient = _field_statistics(
             {row.node: row.gradient for row in phase.rows}, density, include_histograms
         )
-        curvature_values = {row.node: row.curvature for row in phase.rows}
         undefined = tuple(row.node for row in phase.rows if row.curvature is None)
         if undefined:
             curvature = _unavailable_field_statistics(
                 UndefinedPhaseCurvatureError(undefined)
             )
         else:
-            curvature = _field_statistics(curvature_values, density, include_histograms)
+            curvature = _field_statistics(
+                {
+                    row.node: row.curvature
+                    for row in phase.rows
+                    if row.curvature is not None
+                },
+                density,
+                include_histograms,
+            )
         curvature.update(
             node_values=[row.curvature for row in phase.rows],
             node_status=[row.status for row in phase.rows],
@@ -205,7 +212,7 @@ def _field_statistics(
     unavailable: dict[str, dict[str, str]] = {}
 
     # Medium: Add quartiles
-    percentiles = []
+    percentiles: list[int] = []
     if density in ("medium", "high"):
         percentiles.extend((25, 50, 75))
 

@@ -9,8 +9,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypedDict
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._exact_linear_algebra import (
     exact_matrix_product,
@@ -29,7 +31,21 @@ from .relational_sine_two_port_compatibility import (
 __all__ = ("SineTwoPortProbe", "assess_sine_two_port_probe")
 
 
-def _probe_geometry():
+class _ProbeGeometry(TypedDict):
+    geometry: PhaseCycleGeometry
+    degrees: tuple[int, ...]
+    laplacian: tuple[tuple[Q, ...], ...]
+    normalized_laplacian: tuple[tuple[Q, ...], ...]
+    normalized_gap_slack_matrix: tuple[tuple[Q, ...], ...]
+    normalized_upper_slack_matrix: tuple[tuple[Q, ...], ...]
+    donor_mask: tuple[Q, ...]
+    receiver_weights: tuple[Q, ...]
+    disconnected_edges: tuple[tuple[int, int], ...]
+    disconnected_degrees: tuple[int, ...]
+    disconnected_receiver_weights: tuple[Q, ...]
+
+
+def _probe_geometry() -> _ProbeGeometry:
     """Rebuild the actual joined and disconnected linear probe geometry."""
     geometry = _derive(_NODES, _EDGES)
     degrees = tuple(sum(i in edge for edge in geometry.edges) for i in _NODES)
@@ -102,7 +118,7 @@ def _probe_geometry():
         for i, j in control_edges
     ):
         raise ArithmeticError("the disconnected component invariants failed")
-    return dict(
+    return _ProbeGeometry(
         geometry=geometry,
         degrees=degrees,
         laplacian=laplacian,
@@ -224,7 +240,7 @@ class SineTwoPortProbe:
         "no_probe_trajectory_capture_producer_event_selection_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-two-port-probe.v1", "report": _project(self)}
@@ -232,13 +248,13 @@ class SineTwoPortProbe:
 
 def assess_sine_two_port_probe(
     *,
-    form_radius,
-    phase_radius,
-    pulse_amplitude,
-    probe_duration,
-    readout_error_bound,
-    contrast_threshold,
-    work_allowance,
+    form_radius: RealInput,
+    phase_radius: RealInput,
+    pulse_amplitude: RealInput,
+    probe_duration: RealInput,
+    readout_error_bound: RealInput,
+    contrast_threshold: RealInput,
+    work_allowance: RealInput,
 ) -> SineTwoPortProbe:
     """Assess a finite supplied pulse from primitive conditional endpoint radii.
 
@@ -341,7 +357,13 @@ def assess_sine_two_port_probe(
         if not flag
     )
     return SineTwoPortProbe(
-        **dict(zip(labels, values)),
+        form_radius=x,
+        phase_radius=y,
+        pulse_amplitude=amplitude,
+        probe_duration=duration,
+        readout_error_bound=noise,
+        contrast_threshold=threshold,
+        work_allowance=allowance,
         **geometry,
         reference_model=model,
         target=target,

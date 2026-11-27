@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Set
+from collections.abc import Iterable, Mapping, Sequence, Set
 from fractions import Fraction
 from math import isqrt
+from typing import TypeVar, cast, overload
 
 from .._exact_time import exact_or_represented_real
 
@@ -21,17 +22,61 @@ __all__ = [
 ExactSquareMatrix = tuple[tuple[Fraction, ...], ...]
 
 
-def _ordered(values, label):
+class _ExactRowBasis:
+    """Incrementally test independence of already admitted rational rows."""
+
+    def __init__(self, width: int) -> None:
+        self._width = width
+        self._pivots: list[tuple[int, tuple[tuple[int, Fraction], ...]]] = []
+
+    def add(self, row: Sequence[Fraction]) -> bool:
+        """Retain the new pivot exactly when the supplied row adds a direction."""
+        if len(row) != self._width:
+            raise ValueError("row must match the basis dimension")
+        if len(self._pivots) == self._width:
+            return False
+
+        residual = list(row)
+        # Each stored row vanishes at all previously accepted pivots, so a
+        # single pass suffices even if pivot columns arrive out of order.
+        for pivot, tail in self._pivots:
+            factor = residual[pivot]
+            if factor:
+                residual[pivot] = Fraction(0)
+                for column, value in tail:
+                    residual[column] -= factor * value
+        for pivot, leading in enumerate(residual):
+            if leading:
+                tail = tuple(
+                    (column, residual[column] / leading)
+                    for column in range(pivot + 1, self._width)
+                    if residual[column]
+                )
+                self._pivots.append((pivot, tail))
+                return True
+        return False
+
+
+_T = TypeVar("_T")
+
+
+@overload
+def _ordered(values: Iterable[_T], label: str) -> tuple[_T, ...]: ...
+@overload
+def _ordered(values: object, label: str) -> tuple[object, ...]: ...
+
+
+def _ordered(values: object, label: str) -> tuple[object, ...]:
     """Detach an ordered input without accepting mappings or unordered sets."""
     if isinstance(values, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError(f"{label} must be an ordered collection")
     try:
-        return tuple(values)
+        return tuple(cast(Iterable[object], values))
     except TypeError as exc:
         raise TypeError(f"{label} must be an ordered collection") from exc
 
 
-def _rational_vector(values, label):
+def _rational_vector(values: object, label: str) -> tuple[Fraction, ...]:
     """Admit rational or represented-real entries before exact arithmetic."""
     return tuple(
         exact_or_represented_real(value, f"{label}[{i}]")
@@ -39,7 +84,9 @@ def _rational_vector(values, label):
     )
 
 
-def _rational_matrix(values, label, *, allow_empty=False):
+def _rational_matrix(
+    values: object, label: str, *, allow_empty: bool = False
+) -> ExactSquareMatrix:
     """Detach and normalize rows; the consumer admits its required shape."""
     rows = _ordered(values, label)
     if not rows and not allow_empty:

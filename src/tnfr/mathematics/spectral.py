@@ -22,7 +22,7 @@ Key Features:
 from __future__ import annotations
 
 from numbers import Integral
-from typing import Any, Callable, Literal, Sequence
+from typing import TYPE_CHECKING, Any, Callable, Literal, Sequence
 
 import networkx as nx
 import scipy.linalg
@@ -35,63 +35,62 @@ from .backend import get_backend
 from .unified_cache import CacheLevel, cache_tnfr_computation
 from .unified_numerical import np
 
+if TYPE_CHECKING:
+    from ..physics._conductance import ConductanceSnapshot
+
+
 # Compatibility attribute: the backend adapter is part of every supported install.
 HAS_GPU_BACKENDS = True
 
 
 def _stationary_basis(
-    G: Any, operator: str, laplacian: np.ndarray
-) -> np.ndarray | None:
-    """Supply component null modes for a nonnegative reversible graph law.
-
-    These modes follow from support and row strengths, not an eigenvalue
-    tolerance. Signed combinatorial weights and asymmetric walks retain the
-    generic numerical eigensystem without this reversible-law correction.
-    """
+    laplacian: np.ndarray,
+    conductance: ConductanceSnapshot | None,
+    symmetric_strengths: tuple[np.ndarray, np.ndarray] | None,
+) -> list[tuple[np.ndarray, np.ndarray]] | None:
+    """Identify disjoint component modes of one admitted reversible Laplacian."""
     size = len(laplacian)
-    if operator == "combinatorial":
-        support = -laplacian.copy()
-        np.fill_diagonal(support, 0.0)
-        if np.any(support < 0.0) or not np.array_equal(support, support.T):
+    if conductance is None:
+        support = scipy.sparse.csr_matrix(laplacian)
+        support.setdiag(0)
+        support.eliminate_zeros()
+        if np.any(support.data > 0.0) or (support - support.T).nnz:
             return None
-        _, labels = scipy.sparse.csgraph.connected_components(
-            scipy.sparse.csr_matrix(support != 0.0)
-        )
-        roots = np.ones(size)
     else:
-        from ..physics._conductance import read_conductance
-
-        conductance = read_conductance(G)
-        adjacency = conductance.dense()
-        if not np.array_equal(adjacency, adjacency.T):
-            return None
-        _, labels = scipy.sparse.csgraph.connected_components(
-            scipy.sparse.csr_matrix(adjacency != 0.0)
+        support = scipy.sparse.csr_matrix(
+            (conductance.weight, (conductance.source, conductance.target)),
+            shape=(size, size),
         )
-        roots = np.ones(size)
-        if operator == "symmetric":
-            _, scale, total = conductance.normalization()
-            # Square roots before ratios retain very unequal positive strengths.
-            for label in np.unique(labels):
-                selected = labels == label
-                largest = np.max(scale[selected], initial=0.0)
-                if largest > 0.0:
-                    roots[selected] = (
-                        np.sqrt(scale[selected])
-                        / np.sqrt(largest)
-                        * np.sqrt(total[selected])
-                    )
+        if symmetric_strengths is None and (support - support.T).nnz:
+            return None
 
-    basis = np.zeros((size, len(np.unique(labels))))
-    for column, label in enumerate(np.unique(labels)):
-        selected = labels == label
-        values = roots[selected]
-        basis[selected, column] = values / np.linalg.norm(values)
+    count, labels = scipy.sparse.csgraph.connected_components(support)
+    if not count:
+        return []
+    # Keep only each mode's own support. Dense N-by-components storage becomes
+    # quadratic on graphs with many independent components, even for a single mode.
+    order = np.argsort(labels, kind="stable")
+    groups = np.split(order, np.cumsum(np.bincount(labels))[:-1])
+    roots = np.ones(size)
+    if symmetric_strengths is not None:
+        scale, total = symmetric_strengths
+        for nodes in groups:
+            largest = np.max(scale[nodes], initial=0.0)
+            if largest > 0.0:
+                roots[nodes] = (
+                    np.sqrt(scale[nodes]) / np.sqrt(largest) * np.sqrt(total[nodes])
+                )
+    basis = []
+    for nodes in groups:
+        values = roots[nodes]
+        basis.append((nodes, values / np.linalg.norm(values)))
     return basis
 
 
 def _retain_stationary_modes(
-    eigenvalues: np.ndarray, eigenvectors: np.ndarray, stationary: np.ndarray | None
+    eigenvalues: np.ndarray,
+    eigenvectors: np.ndarray,
+    stationary: list[tuple[np.ndarray, np.ndarray]] | None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Set only identified support-derived null modes to exact represented zero.
 
@@ -101,20 +100,19 @@ def _retain_stationary_modes(
     mode. This is a floating identification check, not an enclosure certificate.
     """
     values = np.array(eigenvalues, copy=True)
-    vectors = np.array(eigenvectors, copy=True)
     if stationary is None or not len(values):
-        return values, vectors
+        return values, eigenvectors.copy()
+    # Reordering columns below detaches the returned vectors from the cache.
+    vectors = eigenvectors
     # Component supports are disjoint. Project each block without a dense
     # N-by-components-by-k product on graphs containing many isolated nodes.
     residual = vectors.copy()
-    for column in stationary.T:
-        selected = np.flatnonzero(column)
-        weights = column[selected]
+    for selected, weights in stationary:
         residual[selected] -= np.outer(weights, weights @ vectors[selected])
     identified = np.linalg.norm(residual, axis=0) <= (
         1e-8 * np.linalg.norm(vectors, axis=0)
     )
-    expected = min(stationary.shape[1], len(values))
+    expected = min(len(stationary), len(values))
     if np.count_nonzero(identified) != expected:
         raise TNFRValueError(
             "The numerical eigensystem cannot resolve the stationary subspace",
@@ -125,50 +123,28 @@ def _retain_stationary_modes(
     return values[order], vectors[:, order]
 
 
-def _build_structural_laplacian(
-    G: Any, operator: str, weight: str | None
-) -> np.ndarray:
-    """Build the dense structural Laplacian for the requested operator.
-
-    ``"symmetric"`` and ``"random_walk"`` reuse the canonical builders in
-    :mod:`tnfr.physics.structural_diffusion` (the single source of truth for
-    L_sym / L_rw); ``"combinatorial"`` returns the generic ``D − A``.
-    """
-    if operator in ("symmetric", "random_walk"):
-        # Lazy import: structural_diffusion is a physics module; importing it at
-        # module load would risk an import cycle in this widely-imported utility.
-        from ..physics.structural_diffusion import (
-            structural_diffusion_operator,
-            symmetric_normalized_laplacian,
-        )
-
-        if operator == "symmetric":
-            _, lap = symmetric_normalized_laplacian(G)
-        else:
-            _, lap = structural_diffusion_operator(G)
-        return np.asarray(lap, dtype=float)
-    if operator == "combinatorial":
-        admitted = G.copy()
-        if weight is not None:
-            for _, _, data in admitted.edges(data=True):
-                data[weight] = finite_represented_real(
-                    data.get(weight, 1.0), "Laplacian edge weight"
-                )[0]
-        with np.errstate(over="ignore", invalid="ignore"):
-            matrix = (
-                nx.laplacian_matrix(admitted, weight=weight).toarray().astype(float)
-            )
-        if not np.all(np.isfinite(matrix)):
-            raise TNFRValueError("Laplacian arithmetic must remain finite")
-        return matrix
-    raise TNFRValueError(
-        f"Unknown Laplacian operator: {operator!r}",
-        context={"operator": operator},
-        suggestion=(
-            "Use 'symmetric' (canonical L_sym), 'random_walk' (canonical L_rw), "
-            "or 'combinatorial' (generic D - A)."
-        ),
+def _combinatorial_laplacian(G: Any, weight: str | None) -> np.ndarray:
+    """Build D - A after admitting all edges and cancelling self-loops."""
+    loops = (
+        list(nx.selfloop_edges(G, keys=True))
+        if G.is_multigraph()
+        else list(nx.selfloop_edges(G))
     )
+    admitted = G.copy() if weight is not None or loops else G
+    if weight is not None:
+        for _, _, data in admitted.edges(data=True):
+            data[weight] = finite_represented_real(
+                data.get(weight, 1.0), "Laplacian edge weight"
+            )[0]
+    if loops:
+        # Loops cancel identically. Including them in the degree sum can
+        # overflow or erase a representable incident edge before subtraction.
+        admitted.remove_edges_from(loops)
+    with np.errstate(over="ignore", invalid="ignore"):
+        matrix = nx.laplacian_matrix(admitted, weight=weight).toarray().astype(float)
+    if not np.all(np.isfinite(matrix)):
+        raise TNFRValueError("Laplacian arithmetic must remain finite")
+    return matrix
 
 
 def get_laplacian_spectrum(
@@ -187,7 +163,10 @@ def get_laplacian_spectrum(
     at exact represented zero. Identification uses the known null subspace,
     not a small-eigenvalue cutoff; unresolved mixing with slow modes rejects.
     Signed combinatorial and asymmetric operators keep a generic floating
-    eigensystem. None of these numerical charts is an enclosure certificate.
+    eigensystem. A partial chart of a zero operator uses the first requested
+    coordinate axes in the supplied node order. Structural null modes and the
+    operator use the same admitted conductance snapshot. None of these numerical
+    charts is an enclosure certificate.
     Hermitian solver selection follows exact symmetry of the admitted operator,
     including reciprocal directed graphs and symmetric random-walk matrices.
 
@@ -236,9 +215,34 @@ def get_laplacian_spectrum(
     if normalized is not None:
         operator = "symmetric" if parse_bool(normalized) else "combinatorial"
 
-    # Build the canonical structural Laplacian (dense) for the chosen operator.
-    L_dense = _build_structural_laplacian(G, operator, weight)
+    conductance = None
+    symmetric_strengths = None
+    if operator in ("symmetric", "random_walk"):
+        from ..physics._conductance import read_conductance
+
+        symmetric = operator == "symmetric"
+        conductance = read_conductance(G, symmetric=symmetric)
+        L_dense, scale, total = conductance.normalized_laplacian(symmetric=symmetric)
+        if symmetric:
+            symmetric_strengths = scale, total
+    elif operator == "combinatorial":
+        L_dense = _combinatorial_laplacian(G, weight)
+    else:
+        raise TNFRValueError(
+            f"Unknown Laplacian operator: {operator!r}",
+            context={"operator": operator},
+            suggestion="Use 'symmetric', 'random_walk', or 'combinatorial'.",
+        )
     N = L_dense.shape[0]
+    stationary = _stationary_basis(L_dense, conductance, symmetric_strengths)
+    if k is not None and k < N and not np.any(L_dense):
+        # A Krylov iteration cannot start on a zero operator. The coordinate
+        # axes form a deterministic partial chart in the supplied node order.
+        if stationary is not None and len(stationary) != N:
+            raise TNFRValueError(
+                "The numerical eigensystem cannot resolve the stationary subspace"
+            )
+        return np.zeros(k), np.eye(N, k)
     # Container direction and operator names do not establish matrix symmetry.
     # A loose tolerance could erase genuine represented directional differences.
     use_general_eig = not np.array_equal(L_dense, L_dense.T)
@@ -246,9 +250,7 @@ def get_laplacian_spectrum(
     eigenvalues, eigenvectors = _get_laplacian_spectrum_cached(
         np.asarray(L_dense, dtype=np.float64).tobytes(), N, k, use_general_eig
     )
-    return _retain_stationary_modes(
-        eigenvalues, eigenvectors, _stationary_basis(G, operator, L_dense)
-    )
+    return _retain_stationary_modes(eigenvalues, eigenvectors, stationary)
 
 
 @cache_tnfr_computation(level=CacheLevel.GRAPH_STRUCTURE, dependencies=set())

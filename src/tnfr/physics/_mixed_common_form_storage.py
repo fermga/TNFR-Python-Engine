@@ -6,9 +6,12 @@ and finite errors relative to actual regional projections and a carried
 reference. No previously predicted form or phase record is consumed.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
+from .._fixed_rows import fixed_pair
 from ..mathematics._rational_interval import I, pi_interval
 from ._mixed_positive_interface import (
     _assess_mixed_positive_interface,
@@ -109,7 +112,11 @@ class _MixedCommonFormStorage:
     clock: str = "tau=(1023/1024)*t; structural storage and conjugate form work"
 
 
-def _assess_mixed_common_form_storage(*, form_error_bounds, phase_error_bounds):
+def _assess_mixed_common_form_storage(
+    *,
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+) -> "_MixedCommonFormStorage":
     """Rebuild the fixed source and its structural storage/work bounds."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")
@@ -292,7 +299,7 @@ def _assess_mixed_common_form_storage(*, form_error_bounds, phase_error_bounds):
         finite_inheritance_certified=inherited,
         coupling_bounds=coupling,
         cross_strength_bounds=strength,
-        nominal_total_mu_margins=mu_margins,
+        nominal_total_mu_margins=fixed_pair(mu_margins),
         hidden_bracket=bracket,
         hidden_coercivity_lower_bound=hidden_coercivity,
         nominal_dissipation_lower_bound=nominal_coercivity,

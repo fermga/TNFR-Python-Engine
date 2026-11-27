@@ -50,6 +50,7 @@ from ..constants.aliases import ALIAS_THETA
 # Import TNFR cache system
 from ..mathematics.unified_cache import CacheLevel, cache_tnfr_computation
 from ..mathematics.unified_numerical import np
+from ..types import NodeId, TNFRGraph
 from ._coherence_fit import (
     CoherenceDistanceBin,
     CoherenceFitDiagnostics,
@@ -61,7 +62,7 @@ from ._edge_semantics import (
     structural_distance_rows,
     validate_structural_graph,
 )
-from ._potential_kernel import potential_row_sum
+from ._potential_kernel import potential_row_sum, streamed_potential
 from .phase_curvature import (
     PhaseCurvatureNodeObservation,
     PhaseCurvatureObservation,
@@ -218,18 +219,18 @@ def compute_structural_potential(
     dependencies={"graph_topology", "node_dnfr", "precision_mode"},
 )
 def _structural_potential_cached(
-    G,
-    node_order,
-    pressure_values,
-    vectorized,
-    alpha,
+    G: TNFRGraph,
+    node_order: tuple[NodeId, ...],
+    pressure_values: tuple[float, ...],
+    vectorized: bool,
+    alpha: float,
     *,
-    landmark_ratio,
-    validate,
-    error_epsilon,
-    max_refinements,
-    sample_size,
-):
+    landmark_ratio: float | None,
+    validate: bool,
+    error_epsilon: float,
+    max_refinements: int,
+    sample_size: int,
+) -> dict[NodeId, float]:
     """Cache the potential from already admitted ordered pressure values."""
     nodes = list(node_order)
     delta_nfr = dict(zip(nodes, pressure_values))
@@ -333,15 +334,7 @@ def _compute_phi_s_optimized(
     """
     mode = get_precision_mode()
     dtype = _get_precision_dtype() if mode == "research" else float
-    potential: dict[Any, float] = {}
-    for source, lengths in structural_distance_rows(G, nodes):
-        pairs = (
-            (delta_nfr[target], distance)
-            for target, distance in lengths.items()
-            if target != source and distance > 0.0
-        )
-        potential[source] = potential_row_sum(pairs, alpha, dtype=dtype)
-    return potential
+    return streamed_potential(G, nodes, delta_nfr, alpha, dtype)
 
 
 def _landmark_distance_maps(
@@ -354,7 +347,7 @@ def _landmark_distance_maps(
     outward_key = (topology, tuple(landmarks), "outward")
     outward = _PHI_S_DISTANCE_CACHE.get(outward_key)
     if outward is None:
-        outward = dict(structural_distance_rows(G, landmarks))
+        outward = dict(structural_distance_rows(G, landmarks, fixed_metric=True))
         _PHI_S_DISTANCE_CACHE[outward_key] = outward
     if not G.is_directed():
         return landmarks, outward, outward
@@ -362,7 +355,7 @@ def _landmark_distance_maps(
     inward = _PHI_S_DISTANCE_CACHE.get(inward_key)
     if inward is None:
         reverse = G.reverse(copy=False)
-        inward = dict(structural_distance_rows(reverse, landmarks))
+        inward = dict(structural_distance_rows(reverse, landmarks, fixed_metric=True))
         _PHI_S_DISTANCE_CACHE[inward_key] = inward
     return landmarks, outward, inward
 
@@ -427,7 +420,9 @@ def observe_phase_curvature(G: Any) -> PhaseCurvatureObservation:
     return _phase_readout_bundle(G)[0]
 
 
-def _phase_readout_bundle(G):
+def _phase_readout_bundle(
+    G: TNFRGraph,
+) -> tuple[PhaseCurvatureObservation, dict[NodeId, float], dict[NodeId, float | None]]:
     # Validate before entering the cache: raw invalid aliases must not be
     # hidden by a dependency hash or by a previously computed valid result.
     nodes = tuple(G.nodes())
@@ -455,7 +450,13 @@ def _phase_readout_bundle(G):
     level=CacheLevel.DERIVED_METRICS,
     dependencies={"graph_topology", "node_phase", "precision_mode"},
 )
-def _phase_readout_cached(G, nodes, neighbors, phases, precision_mode):
+def _phase_readout_cached(
+    G: TNFRGraph,
+    nodes: tuple[NodeId, ...],
+    neighbors: tuple[tuple[NodeId, ...], ...],
+    phases: tuple[float, ...],
+    precision_mode: str,
+) -> PhaseCurvatureObservation:
     indices = {node: i for i, node in enumerate(nodes)}
     return _observe_neighborhoods(
         nodes,
@@ -486,7 +487,7 @@ def compute_phase_curvature(G: Any) -> dict[Any, float]:
     """
     observation, _, curvature = _phase_readout_bundle(G)
     _require_defined_curvature(observation)
-    return curvature
+    return {node: value for node, value in curvature.items() if value is not None}
 
 
 def _estimate_coherence_length_autocorr(G: Any) -> float:
@@ -508,7 +509,13 @@ def _estimate_coherence_length_autocorr(G: Any) -> float:
     level=CacheLevel.DERIVED_METRICS,
     dependencies={"graph_topology", "node_dnfr", "precision_mode"},
 )
-def _coherence_fit_cached(G, nodes, sources, pressure_values, vectorized):
+def _coherence_fit_cached(
+    G: TNFRGraph,
+    nodes: tuple[NodeId, ...],
+    sources: tuple[NodeId, ...],
+    pressure_values: tuple[float, ...],
+    vectorized: bool,
+) -> float:
     from ._coherence_fit import fit_coherence_length
 
     pressure = dict(zip(nodes, pressure_values))

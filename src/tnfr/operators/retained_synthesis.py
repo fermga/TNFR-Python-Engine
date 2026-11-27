@@ -148,7 +148,7 @@ def capture_retained_pair(graph: Any, members: tuple[Any, Any]) -> RetainedPairS
     transaction = GraphTransactionSnapshot(graph)
     try:
         organization = capture_retained_organization(graph, members)
-        kinds = tuple(_node_kind(graph, node) for node in members)
+        kinds = (_node_kind(graph, members[0]), _node_kind(graph, members[1]))
         pair = RetainedPairState(organization, *_chart(organization), kinds)
         transaction.restore(graph)
         return pair

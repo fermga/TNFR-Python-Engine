@@ -15,7 +15,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Any
+from typing import Any, Protocol, TypeVar, overload
 
 from .._binary64 import uses_ieee_binary64_rounding
 
@@ -35,13 +35,57 @@ NODAL_REMAINDER_DENOMINATOR_BITS = 3 * 1074
 NODAL_REMAINDER_ABSOLUTE_BOUND = Fraction(1, 2**53)
 
 
-def euler_update(epi: Any, dt_step: float, rate: Any) -> Any:
+_Increment = TypeVar("_Increment")
+_Product = TypeVar("_Product", covariant=True)
+_Addend = TypeVar("_Addend", contravariant=True)
+_Result = TypeVar("_Result", covariant=True)
+
+
+class _ScaledRate(Protocol[_Product]):
+    def __rmul__(self, step: float, /) -> _Product: ...
+
+
+class _AdditiveState(Protocol[_Addend, _Result]):
+    def __add__(self, increment: _Addend, /) -> _Result: ...
+
+
+@overload
+def euler_update(epi: int, dt_step: int, rate: int) -> int: ...
+
+
+@overload
+def euler_update(
+    epi: Fraction, dt_step: int | Fraction, rate: int | Fraction
+) -> Fraction: ...
+
+
+@overload
+def euler_update(epi: int, dt_step: Fraction, rate: int | Fraction) -> Fraction: ...
+
+
+@overload
+def euler_update(epi: int, dt_step: int, rate: Fraction) -> Fraction: ...
+
+
+@overload
+def euler_update(epi: float, dt_step: float, rate: float) -> float: ...
+
+
+@overload
+def euler_update(
+    epi: _AdditiveState[_Increment, _Result],
+    dt_step: float,
+    rate: _ScaledRate[_Increment],
+) -> _Result: ...
+
+
+def euler_update(epi: Any, dt_step: float | Fraction, rate: Any) -> Any:
     """Apply ``epi + dt_step * rate`` in the production operation order."""
     increment = dt_step * rate
     return epi + increment
 
 
-def _finite_binary64(value, label):
+def _finite_binary64(value: object, label: str) -> float:
     if type(value) is not float:
         raise TypeError(f"{label} must be an actual binary64 float")
     if not math.isfinite(value):
@@ -49,7 +93,7 @@ def _finite_binary64(value, label):
     return value
 
 
-def _binary64_tuple(values, label):
+def _binary64_tuple(values: object, label: str) -> tuple[float, ...]:
     if type(values) is not tuple:
         raise TypeError(f"{label} must be an ordered tuple of binary64 floats")
     if not values:
@@ -59,7 +103,7 @@ def _binary64_tuple(values, label):
     )
 
 
-def _remainder_band(lower, upper):
+def _remainder_band(lower: float, upper: float) -> tuple[float, float]:
     lower = _finite_binary64(lower, "epi_lower")
     upper = _finite_binary64(upper, "epi_upper")
     if not 0 < lower <= upper <= 1:
@@ -67,7 +111,7 @@ def _remainder_band(lower, upper):
     return lower, upper
 
 
-def _require_remainder_rounding():
+def _require_remainder_rounding() -> None:
     if not uses_ieee_binary64_rounding():
         raise RuntimeError(
             "nodal remainder updates require the declared IEEE binary64 rounding behavior"
@@ -96,7 +140,7 @@ class NodalRemainderState:
         return _validate_nodal_remainder_state(self)
 
 
-def _validate_nodal_remainder_state(state):
+def _validate_nodal_remainder_state(state: object) -> tuple[Fraction, ...]:
     _require_remainder_rounding()
     if not isinstance(state, NodalRemainderState):
         raise TypeError("state must be a NodalRemainderState")

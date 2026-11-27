@@ -69,7 +69,8 @@ def _load_spectral_paley() -> tuple[Any, Any]:
 
     _reject_archived_checkout()
     try:
-        from tnfr_factorization.spectral_paley import (
+        # The retired lab is an optional, separately provided package.
+        from tnfr_factorization.spectral_paley import (  # type: ignore[import-not-found]
             SpectralAnalysisResult,
             SpectralPaleyFactorizer,
         )

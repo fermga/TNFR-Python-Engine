@@ -1,9 +1,26 @@
 from __future__ import annotations
 
-from typing import Any, TypeAlias
+from collections.abc import Callable, Mapping
+from typing import Any, Literal, TypeAlias
 
 from ..node import NodeProtocol
-from ..types import Glyph
+from ..types import Glyph, NodeId, TNFRGraph
+from ._reception_kernel import ReceptionReadSnapshot
+
+def get_factor(gf: Mapping[str, object], key: str, default: float) -> float: ...
+def _finite_operator_scalar(value: object, label: str) -> float: ...
+def _operator_epi_clip_policy(
+    graph_attrs: Mapping[str, object],
+) -> tuple[float, float, Literal["hard", "soft"], float]: ...
+def _apply_prepared_reception_glyph(
+    G: TNFRGraph,
+    n: NodeId,
+    glyph: Glyph | str,
+    *,
+    window: int | None,
+    prepared_state: ReceptionReadSnapshot,
+) -> None: ...
+
 from ._operator_growth_trigger import (
     OperatorGrowthTriggerCertificate as OperatorGrowthTriggerCertificate,
 )
@@ -21,6 +38,18 @@ from .derived_expansion import DerivedExpansionDispatch as DerivedExpansionDispa
 from .derived_expansion import DerivedExpansionPolicy as DerivedExpansionPolicy
 from .derived_expansion import (
     execute_derived_expansion_stage as execute_derived_expansion_stage,
+)
+from .dissonance_selection import (
+    PressureRequestedDissonance as PressureRequestedDissonance,
+)
+from .dissonance_selection import (
+    ResonanceDissonanceDecision as ResonanceDissonanceDecision,
+)
+from .dissonance_selection import (
+    execute_pressure_requested_dissonance as execute_pressure_requested_dissonance,
+)
+from .dissonance_selection import (
+    execute_resonance_with_dissonance_decision as execute_resonance_with_dissonance_decision,
 )
 from .emission_episode import EmissionEpisodeResult as EmissionEpisodeResult
 from .emission_episode import execute_emission_episode as execute_emission_episode
@@ -123,7 +152,13 @@ from .native_emission_window import (
     NativeEmissionWindowSource as NativeEmissionWindowSource,
 )
 from .native_emission_window import (
+    NativeResonanceReceptionDispatch as NativeResonanceReceptionDispatch,
+)
+from .native_emission_window import (
     execute_native_emission_window as execute_native_emission_window,
+)
+from .native_emission_window import (
+    execute_native_emission_with_reception_crossing as execute_native_emission_with_reception_crossing,
 )
 from .native_positive_window import (
     NativePositiveWindowDispatch as NativePositiveWindowDispatch,
@@ -156,6 +191,12 @@ from .operator_growth_mutation import (
 )
 from .operator_growth_mutation import (
     execute_operator_growth_mutation as execute_operator_growth_mutation,
+)
+from .reception_return import (
+    NativeReceptionReturnDispatch as NativeReceptionReturnDispatch,
+)
+from .reception_return import (
+    execute_native_reception_return as execute_native_reception_return,
 )
 from .remesh import DelayedRemeshNodeProposal as DelayedRemeshNodeProposal
 from .remesh import DelayedRemeshPlan as DelayedRemeshPlan
@@ -239,10 +280,17 @@ SelfOrganization: Any
 Mutation: Any
 Transition: Any
 Recursivity: Any
-GLYPH_OPERATIONS: Any
 JitterCache: Any
 JitterCacheManager: Any
 OPERATORS: Any
+GlyphFactors: TypeAlias = dict[str, Any]
+GlyphOperation: TypeAlias = Callable[[NodeProtocol, GlyphFactors], None]
+GLYPH_OPERATIONS: dict[Glyph, GlyphOperation]
+_NATIVE_SOURCE_GLYPH_BINDINGS: tuple[tuple[Glyph, GlyphOperation], ...]
+_NATIVE_SOURCE_DISPATCH_BINDINGS: tuple[tuple[str, object], ...]
+
+def _resolve_glyph_operation(glyph: Glyph | str) -> tuple[Glyph, GlyphOperation]: ...
+
 apply_glyph: Any
 apply_glyph_obj: Any
 apply_remesh_if_globally_stable: Any
@@ -251,6 +299,13 @@ apply_topological_remesh: Any
 def get_glyph_factors(
     node: NodeProtocol, glyph: Glyph | str | None = ...
 ) -> dict[str, Any]: ...
+def _validated_execution_window(subject: Any, window: object) -> int: ...
+def _validated_epi_assignment_value(
+    node: object, new_epi: float, *, apply_clip: bool = ...
+) -> float: ...
+def _set_epi_with_boundary_check(
+    node: NodeProtocol, new_epi: float, *, apply_clip: bool = ...
+) -> None: ...
 
 get_jitter_manager: Any
 get_neighbor_epi: Any

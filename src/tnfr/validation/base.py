@@ -6,8 +6,22 @@ validation subsystem. It must remain import-free to avoid circular dependencies.
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
-from typing import Any, Generic, Mapping, Protocol, TypeVar, runtime_checkable
+from typing import (
+    Any,
+    Generic,
+    Mapping,
+    Protocol,
+    TypedDict,
+    TypeVar,
+    runtime_checkable,
+)
+
+if sys.version_info >= (3, 11):
+    from typing import Unpack
+else:
+    from typing_extensions import Unpack
 
 SubjectT = TypeVar("SubjectT")
 
@@ -29,12 +43,16 @@ class ValidationOutcome(Generic[SubjectT]):
     """Optional artefacts (e.g. clamped nodes, normalised vectors)."""
 
 
+class _ValidationOptions(TypedDict, total=False):
+    enforce_frequency_positivity: bool | None
+
+
 @runtime_checkable
 class Validator(Protocol[SubjectT]):
     """Contract implemented by runtime and spectral validators."""
 
     def validate(
-        self, subject: SubjectT, /, **kwargs: Any
+        self, subject: SubjectT, /, **kwargs: Unpack[_ValidationOptions]
     ) -> ValidationOutcome[SubjectT]:
         """Validate ``subject`` returning a :class:`ValidationOutcome`."""
 

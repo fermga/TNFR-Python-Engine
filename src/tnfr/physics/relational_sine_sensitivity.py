@@ -8,10 +8,12 @@ Every form/phase mode, including the common origins, is retained.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._exact_linear_algebra import (
     exact_matrix_inverse,
     exact_matrix_product,
@@ -27,18 +29,22 @@ from .relational_sine_resonance import SineC5LeafSaddle, assess_sine_c5_leaf_sad
 __all__ = ("SineSaddleSensitivity", "assess_sine_saddle_sensitivity")
 
 
-def _transpose(matrix):
+def _transpose(matrix: tuple[tuple[Q, ...], ...]) -> tuple[tuple[Q, ...], ...]:
     return tuple(zip(*matrix))
 
 
-def _block_diagonal(left, right):
+def _block_diagonal(
+    left: tuple[tuple[Q, ...], ...], right: tuple[tuple[Q, ...], ...]
+) -> tuple[tuple[Q, ...], ...]:
     rows, columns = len(left), len(right)
     return tuple(tuple(row) + (Q(0),) * columns for row in left) + tuple(
         (Q(0),) * rows + tuple(row) for row in right
     )
 
 
-def _congruence(matrix, basis):
+def _congruence(
+    matrix: tuple[tuple[Q, ...], ...], basis: tuple[tuple[Q, ...], ...]
+) -> tuple[tuple[Q, ...], ...]:
     return exact_matrix_product(_transpose(basis), exact_matrix_product(matrix, basis))
 
 
@@ -102,7 +108,7 @@ class SineSaddleSensitivity:
         "no_ellipsoidal_integrator_forecast_horizon_retention_or_physical_claim_is_supplied",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.source)
@@ -111,7 +117,10 @@ class SineSaddleSensitivity:
 
 
 def assess_sine_saddle_sensitivity(
-    source, *, cycle, phase_radius=Q(1, 1000)
+    source: SineExchangeComparison,
+    *,
+    cycle: Iterable[Hashable],
+    phase_radius: RealInput = Q(1, 1000),
 ) -> SineSaddleSensitivity:
     """Build and check one full-state metric; no trajectory is evaluated.
 

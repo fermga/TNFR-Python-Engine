@@ -5,6 +5,8 @@ over the rebuilt necessary gradient intervals. They restrict the earlier
 energy/mean cylinder without assuming that every member is reachable.
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from fractions import Fraction as F
 from math import gcd, lcm
@@ -16,7 +18,7 @@ from ..dynamics._euler_kernel import (
     advance_nodal_remainder,
 )
 from ._cycle_algebra import Vector
-from .c6_carried_balance import _point
+from .c6_carried_balance import C6CarriedPressurePoint, _point
 from .c6_carried_closure import C6CarriedClosure
 from .c6_carried_mean_cylinder import (
     C6CarriedMeanCylinderObstruction,
@@ -33,11 +35,11 @@ __all__ = [
 ]
 
 
-def _mean(values):
+def _mean(values: Vector) -> F:
     return sum(values, F(0)) / len(values)
 
 
-def _rational_gcd(values):
+def _rational_gcd(values: Vector) -> F:
     denominator = lcm(*(value.denominator for value in values))
     numerator = gcd(
         *(abs(value.numerator) * (denominator // value.denominator) for value in values)
@@ -274,7 +276,14 @@ class C6CarriedAffineMeanEscape:
         return False
 
 
-def _boundary(bound, point, *, direction, lower, upper):
+def _boundary(
+    bound: C6CarriedAffineMeanObstruction,
+    point: C6CarriedPressurePoint,
+    *,
+    direction: str,
+    lower: F,
+    upper: F,
+) -> C6CarriedAffineMeanBoundary:
     closure = bound.base_obstruction.closure
     origin_mean, quantum = closure.base_tube.initial_mean, bound.mean_quantum
     target = upper if direction == "upper" else lower

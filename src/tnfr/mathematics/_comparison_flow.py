@@ -19,16 +19,17 @@ it evaluates no exponential and imposes no new exponent-work budget.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Set
+from collections.abc import Iterable, Mapping, Set
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from itertools import islice
+from typing import TypeVar
 
 from .._exact_time import exact_or_represented_real, exp_unit_bounds
 from ._exact_linear_algebra import exact_matrix_inverse, exact_square_matrix_product
 from ._rational_interval import I
 
-__all__ = (
+__all__: tuple[str, ...] = (
     "comparison_flow_upper",
     "decay_convolution_upper",
     "scalar_affine_upper",
@@ -46,14 +47,19 @@ MAX_COMPARISON_DIMENSION = 24
 MAX_NONNEGATIVE_EXPONENTIAL_STEP = _TERMS
 
 
-def _convolution_fraction(value, label):
+_T = TypeVar("_T")
+_Matrix = tuple[tuple[Q, ...], ...]
+_MatrixInput = Iterable[Iterable[int | Q]]
+
+
+def _convolution_fraction(value: object, label: str) -> Q:
     """Admit prepared Fractions before any comparison or arithmetic."""
     if not isinstance(value, Q):
         raise TypeError(f"{label} must be an exact Fraction")
     return exact_or_represented_real(value, label)
 
 
-def _convolution_decay_pair(values, label):
+def _convolution_decay_pair(values: Iterable[Q], label: str) -> tuple[Q, Q]:
     raw = _ordered(values, label)
     if len(raw) != 2:
         raise ValueError(f"{label} requires two ordered endpoints")
@@ -66,7 +72,13 @@ def _convolution_decay_pair(values, label):
     return lower, upper
 
 
-def decay_convolution_upper(first_rate, second_rate, time, first_exp, second_exp):
+def decay_convolution_upper(
+    first_rate: Q,
+    second_rate: Q,
+    time: Q,
+    first_exp: Iterable[Q],
+    second_exp: Iterable[Q],
+) -> Q:
     """Enclose the convolution of two nonnegative-rate exponential decays.
 
     Return an upper bound for the integral from zero to ``time`` of
@@ -115,7 +127,12 @@ def decay_convolution_upper(first_rate, second_rate, time, first_exp, second_exp
     return min(simple, difference)
 
 
-def scalar_affine_upper(radius, rate, duration, defect):
+def scalar_affine_upper(
+    radius: int | float | Q,
+    rate: int | float | Q,
+    duration: int | float | Q,
+    defect: int | float | Q,
+) -> Q:
     """Enclose an affine scalar comparison with signed logarithmic growth.
 
     Bound ``exp(rate*h)*radius + phi(rate,h)*defect`` for nonnegative
@@ -158,7 +175,7 @@ def scalar_affine_upper(radius, rate, duration, defect):
     return (exponential * radius + phi * defect).hi
 
 
-def _exact(value):
+def _exact(value: object) -> Q:
     if isinstance(value, Q):
         return exact_or_represented_real(value, "comparison value")
     if type(value) is int:
@@ -166,7 +183,7 @@ def _exact(value):
     raise TypeError("comparison flow requires exact Fraction or integer values")
 
 
-def _ordered(values, label):
+def _ordered(values: Iterable[_T], label: str) -> tuple[_T, ...]:
     if isinstance(values, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError(f"{label} must be an ordered iterable")
     try:
@@ -175,7 +192,9 @@ def _ordered(values, label):
         raise TypeError(f"{label} must be an ordered iterable") from exc
 
 
-def comparison_flow_upper(matrix, radii, duration) -> tuple[Q, ...]:
+def comparison_flow_upper(
+    matrix: _MatrixInput, radii: Iterable[Q | int], duration: Q | int
+) -> tuple[Q, ...]:
     """Bound ``exp(duration*matrix) radii`` componentwise from above.
 
     The matrix must be square and Metzler (nonnegative off-diagonals), with
@@ -257,7 +276,9 @@ class NonnegativeExponentialUpper:
     method: str = NONNEGATIVE_EXPONENTIAL_METHOD
 
 
-def _bounded_comparison_row(values, label, limit):
+def _bounded_comparison_row(
+    values: Iterable[_T], label: str, limit: int
+) -> tuple[_T, ...]:
     """Read only the declared work budget and one excess ordered item."""
     if isinstance(values, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError(f"{label} must be an ordered iterable")
@@ -267,7 +288,9 @@ def _bounded_comparison_row(values, label, limit):
         raise TypeError(f"{label} must be an ordered iterable") from exc
 
 
-def nonnegative_exponential_upper(matrix, duration) -> NonnegativeExponentialUpper:
+def nonnegative_exponential_upper(
+    matrix: _MatrixInput, duration: int | Q
+) -> NonnegativeExponentialUpper:
     """Bound a nonnegative matrix exponential without losing support paths.
 
     Entries and duration must be exact Fractions or integers. Admit dimension
@@ -351,7 +374,9 @@ class MetzlerExponentialBounds:
     method: str = METZLER_EXPONENTIAL_METHOD
 
 
-def _admit_metzler_exponential(matrix, duration):
+def _admit_metzler_exponential(
+    matrix: _MatrixInput, duration: int | Q
+) -> tuple[_Matrix, Q, Q, _Matrix]:
     """Admit every coefficient and both work limits without numerical kernels."""
     raw = _bounded_comparison_row(matrix, "matrix", MAX_COMPARISON_DIMENSION)
     size = len(raw)
@@ -382,7 +407,9 @@ def _admit_metzler_exponential(matrix, duration):
     return rows, h, shift, shifted
 
 
-def metzler_exponential_bounds(matrix, duration) -> MetzlerExponentialBounds:
+def metzler_exponential_bounds(
+    matrix: _MatrixInput, duration: int | Q
+) -> MetzlerExponentialBounds:
     """Enclose exp(h*M) entrywise with exact rational lower and upper matrices.
 
     Admit exact Fraction/integer entries, a Metzler matrix of dimension 1..24,
@@ -415,7 +442,7 @@ __all__ += (
 )
 
 
-def _prepared_exponential_series_tail_upper(exponent, degree):
+def _prepared_exponential_series_tail_upper(exponent: Q | int, degree: int) -> Q:
     """Bound the positive scalar exponential tail after a finite degree.
 
     Admit an exact exponent in [0,1] and an ordinary integer degree in

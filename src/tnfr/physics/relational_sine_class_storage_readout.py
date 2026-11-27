@@ -7,14 +7,20 @@ it does not preserve every correlation between independently enclosed models.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypeVar
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._interval_taylor import MAX_ORDER, Jet
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, pi_interval
 from ..mathematics._validated_taylor import (
+    AutonomousField,
+    Domain,
     ValidatedBoxTaylorStep,
     validated_box_taylor_step,
 )
@@ -32,7 +38,10 @@ _MODELS = ("full", "tangent")
 _MAX_STEPS = 8192
 
 
-def _storage_target(parameters):
+_FieldScalar = TypeVar("_FieldScalar", I, Jet)
+
+
+def _storage_target(parameters: _CubicParameters) -> tuple[I, ...]:
     pi = pi_interval()
     return tuple(
         2 * Q(parameters.classes[c] * (j - 4), 9) * pi
@@ -41,7 +50,11 @@ def _storage_target(parameters):
     )
 
 
-def _storage_loss_fields(model, geometry, parameters):
+def _storage_loss_fields(
+    model: RelationalExchangeModel,
+    geometry: PhaseCycleGeometry,
+    parameters: _CubicParameters,
+) -> tuple[tuple[AutonomousField, AutonomousField], Domain]:
     """Augment both complete nodal rows with the same passive loss law."""
     full, _ = _full_sine_field(model, geometry, parameters.degrees)
     neighbors = tuple(
@@ -49,24 +62,24 @@ def _storage_loss_fields(model, geometry, parameters):
         for node in _NODES
     )
 
-    def loss(gradient):
+    def loss(gradient: tuple[_FieldScalar, ...]) -> _FieldScalar:
         return sum(
             (value**2 / degree for value, degree in zip(gradient, parameters.degrees)),
             gradient[0] * 0,
         )
 
-    def full_flow(state):
+    def full_flow(state: tuple[_FieldScalar, ...]) -> tuple[_FieldScalar, ...]:
         if len(state) != 55:
             raise ValueError("complete storage field requires 55 coordinates")
         gradient = _sine_form_gradient(state[:27], neighbors)
         return full(state[:54]) + (loss(gradient),)
 
-    def tangent_flow(state):
+    def tangent_flow(state: tuple[_FieldScalar, ...]) -> tuple[_FieldScalar, ...]:
         if len(state) != 55:
             raise ValueError("complete storage field requires 55 coordinates")
         form, phase = state[:27], state[27:54]
         gradient = _sine_form_gradient(form, neighbors)
-        zero = Jet.constant(0, state[0].order) if isinstance(state[0], Jet) else I(0)
+        zero = state[0] * 0
         currents = [zero] * 27
         for (i, j), cosine in zip(_EDGES, parameters.edge_cosines):
             current = (phase[j] - phase[i]) * cosine
@@ -82,7 +95,7 @@ def _storage_loss_fields(model, geometry, parameters):
             + (loss(gradient),)
         )
 
-    def domain(_):
+    def domain(_: tuple[I, ...]) -> tuple[Q]:
         # Both augmented fields are globally smooth. This asserts neither
         # acuteness, trapping, work admission nor physical source preparation.
         return (Q(1),)
@@ -189,10 +202,10 @@ class SineClassStorageReadout:
     )
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         return self.status == "admitted"
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -203,16 +216,16 @@ class SineClassStorageReadout:
 
 def _admit_storage_readout_inputs(
     *,
-    mediator_class,
-    initial_form_bounds,
-    initial_phase_deviation_bounds,
-    donor_amplitude,
-    receiver_amplitude,
-    horizon,
-    time_step,
-    order,
-    max_steps,
-):
+    mediator_class: int,
+    initial_form_bounds: Iterable[Iterable[RealInput]],
+    initial_phase_deviation_bounds: Iterable[Iterable[RealInput]],
+    donor_amplitude: RealInput,
+    receiver_amplitude: RealInput,
+    horizon: RealInput,
+    time_step: RealInput,
+    order: int,
+    max_steps: int,
+) -> tuple[int, tuple[I, ...], tuple[I, ...], Q, Q, Q, Q, int, int]:
     if type(mediator_class) is not int or mediator_class not in (1, 2):
         raise ValueError("mediator_class must be ordinary integer one or two")
     sources = []
@@ -241,10 +254,11 @@ def _admit_storage_readout_inputs(
         raise ValueError("order must be an ordinary integer in 1..16")
     if type(max_steps) is not int or not 1 <= max_steps <= _MAX_STEPS:
         raise ValueError("max_steps must be an ordinary integer in 1..8192")
-    return mediator_class, *sources, a, b, total, width, order, max_steps
+    form, phase = sources
+    return mediator_class, form, phase, a, b, total, width, order, max_steps
 
 
-def _mixed_loss(losses):
+def _mixed_loss(losses: tuple[I, ...]) -> I:
     return sum(
         (
             value if index in (0, 3, 5, 6) else -value
@@ -256,15 +270,15 @@ def _mixed_loss(losses):
 
 def bound_sine_class_storage_readout(
     *,
-    mediator_class,
-    initial_form_bounds,
-    initial_phase_deviation_bounds,
-    donor_amplitude,
-    receiver_amplitude,
-    horizon,
-    time_step,
-    order,
-    max_steps,
+    mediator_class: int,
+    initial_form_bounds: Iterable[Iterable[RealInput]],
+    initial_phase_deviation_bounds: Iterable[Iterable[RealInput]],
+    donor_amplitude: RealInput,
+    receiver_amplitude: RealInput,
+    horizon: RealInput,
+    time_step: RealInput,
+    order: int,
+    max_steps: int,
 ) -> SineClassStorageReadout:
     """Enclose a matched full/tangent loss comparison from nine primitives."""
     k, forms, phases, a, b, total, width, order, cap = _admit_storage_readout_inputs(
@@ -282,7 +296,7 @@ def bound_sine_class_storage_readout(
     target = _storage_target(parameters)
     full_source = forms + tuple(t + y for t, y in zip(target, phases)) + (I(0),)
     tangent_source = forms + phases + (I(0),)
-    geometry = _derive(_NODES, tuple(sorted(tuple(sorted(edge)) for edge in _EDGES)))
+    geometry = _derive(_NODES, tuple(sorted((min(i, j), max(i, j)) for i, j in _EDGES)))
     model = RelationalExchangeModel(
         1, epi_weight=Q(1023, 1024), phase_weight=Q(1, 1024), phase_domain="regular"
     )
@@ -363,9 +377,14 @@ def bound_sine_class_storage_readout(
     readings = tuple(
         (row.history_index, row.loss_integral_bounds)
         for row in histories
-        if row.status == "admitted"
+        if row.status == "admitted" and row.loss_integral_bounds is not None
     )
     losses = tuple(value for _, value in readings) if len(readings) == 8 else None
+    final_losses = tuple(
+        row.final_state_bounds[54]
+        for row in histories
+        if row.final_state_bounds is not None
+    )
     mixed = _mixed_loss(losses) if losses is not None else None
     ratio = total / width
     planned = 8 * ((ratio.numerator + ratio.denominator - 1) // ratio.denominator)
@@ -392,11 +411,7 @@ def bound_sine_class_storage_readout(
         len(readings),
         readings,
         losses,
-        (
-            tuple(row.final_state_bounds[54] for row in histories)
-            if losses is not None
-            else None
-        ),
+        final_losses if losses is not None and len(final_losses) == 8 else None,
         mixed,
         -mixed if mixed is not None else None,
         failure,

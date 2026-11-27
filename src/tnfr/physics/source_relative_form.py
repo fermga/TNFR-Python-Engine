@@ -7,9 +7,12 @@ source. This read-out adds no state, controller or constitutive evolution.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction
 
+from .._exact_time import RealInput
+from ..types import TNFRGraph
 from ._cycle_algebra import ordered_vector
 from .form_geometry import RegionalFormObservation, observe_regional_form
 
@@ -53,7 +56,10 @@ class SourceRelativeFormObservation:
 
 
 def observe_source_relative_form(
-    graph, regions, *, held_source_rate
+    graph: TNFRGraph,
+    regions: Iterable[Iterable[Hashable]],
+    *,
+    held_source_rate: Iterable[RealInput],
 ) -> SourceRelativeFormObservation:
     """Observe W and its derivative for an explicitly declared held rate source.
 
@@ -80,7 +86,9 @@ def observe_source_relative_form(
     ca = tuple(x - y for x, y, _ in triples)
     cb = tuple(x + y - 2 * z for x, y, z in triples)
 
-    def cross(*, rate=False, imaginary=False):
+    def cross(
+        *, rate: bool = False, imaginary: bool = False
+    ) -> tuple[tuple[Fraction, ...], ...]:
         result = []
         for region in form.regions:
             a = region.contrast_a_rate if rate else region.contrast_a

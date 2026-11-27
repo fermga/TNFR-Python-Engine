@@ -16,7 +16,9 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from enum import Enum
 from numbers import Integral
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+from typing_extensions import TypedDict, Unpack
 
 from .._exact_time import finite_represented_real
 from ..alias import get_attr
@@ -34,7 +36,8 @@ try:
     HAS_NETWORKX = True
 except ImportError:
     HAS_NETWORKX = False
-    nx = None
+    if not TYPE_CHECKING:
+        nx = None
 
 # Import the canonical dependency-signature reader.
 try:
@@ -172,7 +175,7 @@ class TNFRUnifiedBackend:
         self._cache_misses_total = 0
 
         # Performance tracking
-        self._computation_history = []
+        self._computation_history: list[UnifiedComputationResult] = []
 
     def select_optimal_backend(self, request: UnifiedComputationRequest) -> str:
         """Return the explicit TNFR runtime facade used by every current route.
@@ -268,6 +271,7 @@ class TNFRUnifiedBackend:
         dt = _integration_dt(request.parameters.get("dt", 0.01), active=True)
 
         pressure_model = request.parameters.get("pressure_model", "stored_delta_nfr")
+        states: dict[object, tuple[float, float]]
         if pressure_model == "epi_diffusion":
             if self._nodal_optimizer is None:
                 raise TNFRValueError("EPI diffusion optimizer is unavailable")
@@ -590,8 +594,8 @@ class TNFRUnifiedBackend:
             if request.return_trajectory:
                 states = {
                     node: (
-                        float(get_attr(graph.nodes[node], ALIAS_EPI, 0.0)),
-                        float(get_attr(graph.nodes[node], ALIAS_THETA, 0.0)),
+                        float(get_attr(graph.nodes[node], ALIAS_EPI, 0)),
+                        float(get_attr(graph.nodes[node], ALIAS_THETA, 0)),
                     )
                     for node in graph.nodes
                 }
@@ -721,13 +725,13 @@ class TNFRUnifiedBackend:
         avg_time = total_time / len(self._computation_history)
 
         # Backend usage statistics
-        backend_usage = {}
+        backend_usage: dict[str, int] = {}
         for result in self._computation_history:
             backend = result.backend_used
             backend_usage[backend] = backend_usage.get(backend, 0) + 1
 
         # Computation type statistics
-        type_usage = {}
+        type_usage: dict[str, int] = {}
         for result in self._computation_history:
             comp_type = result.computation_type.value
             type_usage[comp_type] = type_usage.get(comp_type, 0) + 1
@@ -761,7 +765,12 @@ class TNFRUnifiedBackend:
 
 
 # Factory functions
-def create_unified_backend(**kwargs) -> TNFRUnifiedBackend:
+class _BackendOptions(TypedDict, total=False):
+    default_backend: str
+    cache_size_mb: float
+
+
+def create_unified_backend(**kwargs: Unpack[_BackendOptions]) -> TNFRUnifiedBackend:
     """Create unified computational backend."""
     return TNFRUnifiedBackend(**kwargs)
 
@@ -770,7 +779,7 @@ def execute_unified_computation(
     computation_type: ComputationType,
     graph: Any,
     backend: TNFRUnifiedBackend | None = None,
-    **kwargs,
+    **kwargs: object,
 ) -> UnifiedComputationResult:
     """Convenience function for unified computation."""
     if backend is None:

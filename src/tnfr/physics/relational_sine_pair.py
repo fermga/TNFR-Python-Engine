@@ -7,10 +7,13 @@ and error budgets; they install no runtime law or numerical trajectory.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._fixed_rows import fixed_pair
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import (
     INTERVAL_METHOD,
     I,
@@ -47,28 +50,31 @@ __all__ = (
 _GLOBAL_PAIR_BASE_EDGES = tuple((i, (i + 1) % 5) for i in range(5))
 
 
-def _pair_complex_product(left, right):
+def _pair_complex_product(left: Sequence[Q], right: Sequence[Q]) -> tuple[Q, Q]:
     """Multiply exact Cartesian circular-state coefficients, never EPI."""
     a, b = left
     c, d = right
     return a * c - b * d, a * d + b * c
 
 
-def _pair_complex_conjugate(value):
+def _pair_complex_conjugate(value: Sequence[Q]) -> tuple[Q, Q]:
     return value[0], -value[1]
 
 
-def _pair_complex_linear(*terms):
-    return tuple(
+def _pair_complex_linear(*terms: tuple[int | Q, Sequence[Q]]) -> tuple[Q, Q]:
+    real, imaginary = (
         sum((factor * value[k] for factor, value in terms), Q(0)) for k in (0, 1)
     )
+    return real, imaginary
 
 
-def _pair_complex_i(value):
+def _pair_complex_i(value: Sequence[Q]) -> tuple[Q, Q]:
     return -value[1], value[0]
 
 
-def _global_pair_scalars(values, label, size):
+def _global_pair_scalars(
+    values: Iterable[RealInput], label: str, size: int
+) -> tuple[Q, ...]:
     raw = _ordered(values, label, limit=size + 1)
     if len(raw) != size:
         raise ValueError(f"{label} must contain exactly {size} values")
@@ -77,7 +83,9 @@ def _global_pair_scalars(values, label, size):
     )
 
 
-def _global_pair_complex_rows(values, label):
+def _global_pair_complex_rows(
+    values: Iterable[Iterable[RealInput]], label: str
+) -> tuple[tuple[Q, ...], ...]:
     rows = _ordered(values, label, limit=6)
     if len(rows) != 5:
         raise ValueError(f"{label} must contain exactly five Cartesian pairs")
@@ -86,7 +94,9 @@ def _global_pair_complex_rows(values, label):
     )
 
 
-def _global_pair_interfaces(form_means, resultants):
+def _global_pair_interfaces(
+    form_means: Sequence[Q], resultants: Sequence[Sequence[Q]]
+) -> tuple[tuple[Q, tuple[Q, Q]], ...]:
     """Derived h/B interfaces for the fixed unit doubled-C5 law."""
     return tuple(
         (
@@ -142,7 +152,7 @@ class SinePairCancellationObservation:
         "no_derivative_estimation_noise_admission_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -153,11 +163,11 @@ class SinePairCancellationObservation:
 
 def observe_sine_pair_cancellation(
     *,
-    form_means,
-    resultants,
-    pair_index,
-    resultant_first_tau_derivative,
-    resultant_second_tau_derivative,
+    form_means: Iterable[RealInput],
+    resultants: Iterable[Iterable[RealInput]],
+    pair_index: int,
+    resultant_first_tau_derivative: Iterable[RealInput],
+    resultant_second_tau_derivative: Iterable[RealInput],
 ) -> SinePairCancellationObservation:
     """Recover a pair's hidden invariants conditionally from exact Z derivatives.
 
@@ -227,10 +237,10 @@ def observe_sine_pair_cancellation(
             )
     return SinePairCancellationObservation(
         form_means=x,
-        resultants=z,
+        resultants=tuple(map(fixed_pair, z)),
         pair_index=pair_index,
-        resultant_first_tau_derivative=first,
-        resultant_second_tau_derivative=second,
+        resultant_first_tau_derivative=fixed_pair(first),
+        resultant_second_tau_derivative=fixed_pair(second),
         form_contrast=h,
         neighbor_resultant=neighbor,
         internal_form_squared=squared,
@@ -299,13 +309,15 @@ class SineGlobalPairState:
         "no_graph_capture_runtime_law_installation_trajectory_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-global-pair-state.v1", "report": _project(self)}
 
 
-def derive_sine_global_pair_state(forms, phasors) -> SineGlobalPairState:
+def derive_sine_global_pair_state(
+    forms: Iterable[RealInput], phasors: Iterable[Iterable[RealInput]]
+) -> SineGlobalPairState:
     """Project ten exact fine coordinates to their global unordered-pair state.
 
     Inputs follow consecutive pairs around the fixed five-cycle. Phasors are
@@ -339,7 +351,12 @@ def derive_sine_global_pair_state(forms, phasors) -> SineGlobalPairState:
 
 
 def evaluate_sine_global_pair_state(
-    *, form_means, resultants, phase_products, internal_form_squared, form_phase_moments
+    *,
+    form_means: Iterable[RealInput],
+    resultants: Iterable[Iterable[RealInput]],
+    phase_products: Iterable[Iterable[RealInput]],
+    internal_form_squared: Iterable[RealInput],
+    form_phase_moments: Iterable[Iterable[RealInput]],
 ) -> SineGlobalPairState:
     """Admit realizable global pairs and evaluate their exact complete-law rates.
 
@@ -457,10 +474,10 @@ def evaluate_sine_global_pair_state(
         )
     return SineGlobalPairState(
         form_means=x,
-        resultants=z,
+        resultants=tuple(map(fixed_pair, z)),
         phase_products=product,
         internal_form_squared=u2,
-        form_phase_moments=w,
+        form_phase_moments=tuple(map(fixed_pair, w)),
         pair_strata=tuple(strata),
         form_mean_rate_pi_numerators=tuple(mean_rates),
         resultant_rate_pi_numerators=tuple(resultant_rates),
@@ -540,13 +557,17 @@ class SinePairFiniteExchange:
         "no_formation_robustness_unique_law_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-pair-finite-exchange.v1", "report": _project(self)}
 
 
-def _sine_pair_exchange_phasors(q):
+_Phasor = tuple[Q, Q]
+_PairPhasors = tuple[tuple[_Phasor, ...], tuple[_Phasor, ...]]
+
+
+def _sine_pair_exchange_phasors(q: _Phasor) -> tuple[_PairPhasors, _PairPhasors]:
     """Build realizable comparison/control phasors from an admitted unit q."""
     one, imaginary = (Q(1), Q(0)), (Q(0), Q(1))
     negative_one = (-one[0], -one[1])
@@ -554,8 +575,8 @@ def _sine_pair_exchange_phasors(q):
     comparison_environment = (q, one, negative_one, negative_one)
     control_environment = (q, q, negative_q, negative_q)
 
-    def preparations(environment):
-        return tuple(
+    def preparations(environment: tuple[_Phasor, ...]) -> _PairPhasors:
+        return fixed_pair(
             (orientation, (-orientation[0], -orientation[1]))
             + tuple(phasor for phasor in environment for _ in range(2))
             for orientation in (one, imaginary)
@@ -566,30 +587,37 @@ def _sine_pair_exchange_phasors(q):
     return comparison_phasors, control_phasors
 
 
-def _sine_pair_exchange_preparations(q):
+def _sine_pair_exchange_preparations(
+    q: _Phasor,
+) -> tuple[
+    _PairPhasors,
+    _PairPhasors,
+    tuple[SineGlobalPairState, SineGlobalPairState],
+    tuple[SineGlobalPairState, SineGlobalPairState],
+]:
     """Admit the fixed broken-cancellation and stationary sine controls."""
     comparison_phasors, control_phasors = _sine_pair_exchange_phasors(q)
     forms = (Q(0),) * 10
-    comparison_states = tuple(
+    comparison_states = fixed_pair(
         derive_sine_global_pair_state(forms, phasors) for phasors in comparison_phasors
     )
-    control_states = tuple(
+    control_states = fixed_pair(
         derive_sine_global_pair_state(forms, phasors) for phasors in control_phasors
     )
     return comparison_phasors, control_phasors, comparison_states, control_states
 
 
-def _sine_pair_finite_remainder(horizon):
+def _sine_pair_finite_remainder(horizon: Q) -> Q:
     """Sum two integrated block-current Taylor remainder bounds."""
     return _sine_pair_cubic_receiver_remainder(horizon, Q(0))
 
 
-def _sine_pair_cubic_current_bounds(epsilon):
+def _sine_pair_cubic_current_bounds(epsilon: Q) -> tuple[Q, Q, Q, Q]:
     """Bounds for j_epsilon and its first three angular derivatives."""
-    return tuple(1 + multiplier * epsilon for multiplier in (1, 3, 9, 27))
+    return 1 + epsilon, 1 + 3 * epsilon, 1 + 9 * epsilon, 1 + 27 * epsilon
 
 
-def _sine_pair_cubic_receiver_remainder(horizon, epsilon):
+def _sine_pair_cubic_receiver_remainder(horizon: Q, epsilon: Q) -> Q:
     """Bound the complete cubic-law receiver remainder for zero initial forms."""
     value, first, second, third = _sine_pair_cubic_current_bounds(epsilon)
     fifth = (48 * second * value**2 + 16 * first**2 * value) / 120
@@ -597,14 +625,14 @@ def _sine_pair_cubic_receiver_remainder(horizon, epsilon):
     return fifth * horizon**5 + seventh * horizon**7
 
 
-def _sine_pair_cubic_receiver_a_coefficients(q, epsilon):
+def _sine_pair_cubic_receiver_a_coefficients(q: _Phasor, epsilon: Q) -> tuple[Q, Q]:
     """Absolute receiver linear/cubic coefficients for the real-antipodal A."""
     a, b = q
     current = b + epsilon * b**3
     return -current / 2, a * (1 + 3 * epsilon * b**2) * current / 6
 
 
-def _sine_pair_receiver_center_coefficients(q):
+def _sine_pair_receiver_center_coefficients(q: _Phasor) -> tuple[Q, tuple[Q, Q]]:
     """Shared absolute receiver coefficients for the two baseline sine states."""
     a, b = q
     linear, real_cubic = _sine_pair_cubic_receiver_a_coefficients(q, Q(0))
@@ -612,7 +640,7 @@ def _sine_pair_receiver_center_coefficients(q):
 
 
 def assess_sine_pair_finite_exchange(
-    *, phase_rotation, horizon_tau
+    *, phase_rotation: Iterable[RealInput], horizon_tau: RealInput
 ) -> SinePairFiniteExchange:
     """Bound a finite integrated current difference from declared preparations.
 
@@ -751,7 +779,7 @@ class SinePairReceiverReadout:
         "no_formation_universal_orientation_recovery_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -762,11 +790,11 @@ class SinePairReceiverReadout:
 
 def assess_sine_pair_receiver_readout(
     *,
-    phase_rotation,
-    horizon_tau,
-    form_error_bound,
-    phase_error_bound,
-    readout_error_bound,
+    phase_rotation: Iterable[RealInput],
+    horizon_tau: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    readout_error_bound: RealInput,
 ) -> SinePairReceiverReadout:
     """Bound pair 1's absolute mean-form readout for both selected orientations.
 
@@ -841,14 +869,14 @@ def assess_sine_pair_receiver_readout(
         control_initial_states=control_states,
         nominal_linear_coefficient=linear,
         nominal_cubic_coefficients=cubic,
-        nominal_readout_centers=centers,
+        nominal_readout_centers=fixed_pair(centers),
         nominal_remainder_upper_bound=remainder,
-        nominal_readout_bounds=nominal,
+        nominal_readout_bounds=fixed_pair(nominal),
         form_error_amplification_upper_bound=form_amplification,
         phase_error_amplification_upper_bound=phase_amplification,
         propagated_preparation_error_upper_bound=preparation_error,
         readout_uncertainty_radius=uncertainty,
-        expanded_readout_bounds=expanded,
+        expanded_readout_bounds=fixed_pair(expanded),
         readout_gap_lower_bound=gap,
         status="certified_disjoint" if gap > 0 else "unavailable",
         unavailable_reason=(
@@ -936,7 +964,7 @@ class SinePairReceiverConfounding:
         "no_runtime_installation_trajectory_evaluation_or_physical_law_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -946,7 +974,10 @@ class SinePairReceiverConfounding:
 
 
 def assess_sine_pair_receiver_confounding(
-    *, phase_rotation, horizon_tau, epsilon_upper
+    *,
+    phase_rotation: Iterable[RealInput],
+    horizon_tau: RealInput,
+    epsilon_upper: RealInput,
 ) -> SinePairReceiverConfounding:
     """Certify an interior coefficient with the same scalar receiver response.
 
@@ -1002,27 +1033,27 @@ def assess_sine_pair_receiver_confounding(
         epsilon_upper=upper,
         coefficient_endpoints=endpoints,
         comparison_initial_phasors=comparison_phasors,
-        orientation_a_linear_coefficients=linear,
-        orientation_a_cubic_coefficients=cubic,
-        orientation_a_centers=centers,
-        orientation_a_remainder_bounds=remainders,
+        orientation_a_linear_coefficients=fixed_pair(linear),
+        orientation_a_cubic_coefficients=fixed_pair(cubic),
+        orientation_a_centers=fixed_pair(centers),
+        orientation_a_remainder_bounds=fixed_pair(remainders),
         orientation_b_reference_linear_coefficient=reference_linear,
         orientation_b_reference_cubic_coefficient=reference_cubic[1],
         orientation_b_reference_center=reference_center,
         orientation_b_reference_remainder=reference_remainder,
-        current_value_upper_bounds=tuple(row[0] for row in derivative_bounds),
-        current_first_derivative_upper_bounds=tuple(
+        current_value_upper_bounds=fixed_pair(row[0] for row in derivative_bounds),
+        current_first_derivative_upper_bounds=fixed_pair(
             row[1] for row in derivative_bounds
         ),
-        current_second_derivative_upper_bounds=tuple(
+        current_second_derivative_upper_bounds=fixed_pair(
             row[2] for row in derivative_bounds
         ),
-        current_third_derivative_upper_bounds=tuple(
+        current_third_derivative_upper_bounds=fixed_pair(
             row[3] for row in derivative_bounds
         ),
-        endpoint_difference_centers=differences,
-        endpoint_difference_bounds=bounds,
-        endpoint_difference_signs=signs,
+        endpoint_difference_centers=fixed_pair(differences),
+        endpoint_difference_bounds=fixed_pair(bounds),
+        endpoint_difference_signs=fixed_pair(signs),
         collision_parameter_open_interval=endpoints if certified else None,
         status="certified_collision_exists" if certified else "unavailable",
         unavailable_reason=(
@@ -1033,7 +1064,9 @@ def assess_sine_pair_receiver_confounding(
     )
 
 
-def _sine_pair_cubic_preparation_error(horizon, epsilon, form_error, phase_error):
+def _sine_pair_cubic_preparation_error(
+    horizon: Q, epsilon: Q, form_error: Q, phase_error: Q
+) -> Q:
     """Rational full-field form-error majorant in the declared structural clock."""
     first = _sine_pair_cubic_current_bounds(epsilon)[1]
     return (form_error + 2 * first * horizon * phase_error) / (
@@ -1136,7 +1169,7 @@ class SinePairReceiverTwoTime:
         "no_general_state_reconstruction_unique_physical_law_or_constituent_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -1147,12 +1180,12 @@ class SinePairReceiverTwoTime:
 
 def assess_sine_pair_receiver_two_time(
     *,
-    phase_rotation,
-    horizons_tau,
-    epsilon_upper,
-    form_error_bound,
-    phase_error_bound,
-    readout_error_bound,
+    phase_rotation: Iterable[RealInput],
+    horizons_tau: Iterable[RealInput],
+    epsilon_upper: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    readout_error_bound: RealInput,
 ) -> SinePairReceiverTwoTime:
     """Test two receiver records for the same constitutive/orientation ambiguity.
 
@@ -1247,9 +1280,9 @@ def assess_sine_pair_receiver_two_time(
     weights = None
     readout_gap = None
     status = "unavailable"
-    reason = "coefficient_interval_slope_not_positive"
+    reason: str | None = "coefficient_interval_slope_not_positive"
     if all(slope > 0 for slope in (*lower_slopes, *upper_slopes)):
-        bounds = tuple(
+        bounds = fixed_pair(
             I(lower / lower_slope, higher / upper_slope)
             for lower, higher, lower_slope, upper_slope in zip(
                 lower_intercepts, upper_intercepts, lower_slopes, upper_slopes
@@ -1262,7 +1295,7 @@ def assess_sine_pair_receiver_two_time(
             higher = 0 if directed_gaps[0] > 0 else 1
             lower = 1 - higher
             denominator = lower_slopes[higher] + upper_slopes[lower]
-            weights = tuple(
+            weights = fixed_pair(
                 (
                     upper_slopes[lower] / denominator
                     if index == higher
@@ -1280,7 +1313,7 @@ def assess_sine_pair_receiver_two_time(
 
     return SinePairReceiverTwoTime(
         phase_rotation=q,
-        horizons_tau=horizons,
+        horizons_tau=fixed_pair(horizons),
         epsilon_upper=upper,
         form_error_bound=form_error,
         phase_error_bound=phase_error,
@@ -1290,14 +1323,14 @@ def assess_sine_pair_receiver_two_time(
         control_initial_phasors=control_phasors,
         contrast_linear_epsilon_coefficient=linear,
         contrast_cubic_coefficients=cubic,
-        remainder_upper_bounds_by_time=remainders,
-        preparation_error_bounds_by_time=preparation,
-        reference_contrast_radii=radii,
-        uncertainty_chord_slopes=chord_slopes,
-        lower_affine_intercepts=lower_intercepts,
-        lower_affine_epsilon_slopes=lower_slopes,
-        upper_affine_intercepts=upper_intercepts,
-        upper_affine_epsilon_slopes=upper_slopes,
+        remainder_upper_bounds_by_time=tuple(map(fixed_pair, remainders)),
+        preparation_error_bounds_by_time=tuple(map(fixed_pair, preparation)),
+        reference_contrast_radii=fixed_pair(radii),
+        uncertainty_chord_slopes=fixed_pair(chord_slopes),
+        lower_affine_intercepts=fixed_pair(lower_intercepts),
+        lower_affine_epsilon_slopes=fixed_pair(lower_slopes),
+        upper_affine_intercepts=fixed_pair(upper_intercepts),
+        upper_affine_epsilon_slopes=fixed_pair(upper_slopes),
         necessary_coefficient_bounds=bounds,
         coefficient_gap_lower_bound=gap,
         joint_readout_weights=weights,
@@ -1307,7 +1340,9 @@ def assess_sine_pair_receiver_two_time(
     )
 
 
-def _sine_pair_cubic_initial_rate_remainder(horizon, epsilon, initial_rate):
+def _sine_pair_cubic_initial_rate_remainder(
+    horizon: Q, epsilon: Q, initial_rate: Q
+) -> tuple[Q, Q, Q]:
     """Bound nominal form growth, rate and cubic remainder from x(0)=0."""
     _, first, second, third = _sine_pair_cubic_current_bounds(epsilon)
     growth = initial_rate / (1 - Q(2, 3) * first * horizon**2)
@@ -1407,7 +1442,7 @@ class SinePairReceiverTwoLaw:
         "no_general_state_reconstruction_unique_physical_law_or_constituent_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -1418,12 +1453,12 @@ class SinePairReceiverTwoLaw:
 
 def assess_sine_pair_receiver_two_law(
     *,
-    phase_rotation,
-    horizons_tau,
-    epsilon_upper,
-    form_error_bound,
-    phase_error_bound,
-    readout_error_bound,
+    phase_rotation: Iterable[RealInput],
+    horizons_tau: Iterable[RealInput],
+    epsilon_upper: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    readout_error_bound: RealInput,
 ) -> SinePairReceiverTwoLaw:
     """Bound the fixed weighted readout for two independently unknown laws.
 
@@ -1529,7 +1564,7 @@ def assess_sine_pair_receiver_two_law(
     certified = bounds.lo > 0
     return SinePairReceiverTwoLaw(
         phase_rotation=q,
-        horizons_tau=horizons,
+        horizons_tau=fixed_pair(horizons),
         epsilon_upper=upper,
         form_error_bound=form_error,
         phase_error_bound=phase_error,
@@ -1542,11 +1577,11 @@ def assess_sine_pair_receiver_two_law(
         nominal_cubic_coefficients=cubic,
         nominal_cubic_coefficient_ranges=cubic_ranges,
         nominal_initial_rate_bounds=initial_rates,
-        form_growth_bounds_by_time=growth,
-        form_rate_bounds_by_time=rates,
-        remainder_upper_bounds_by_time=remainders,
-        preparation_error_bounds_by_time=preparation,
-        joint_error_radii=radii,
+        form_growth_bounds_by_time=tuple(map(fixed_pair, growth)),
+        form_rate_bounds_by_time=tuple(map(fixed_pair, rates)),
+        remainder_upper_bounds_by_time=tuple(map(fixed_pair, remainders)),
+        preparation_error_bounds_by_time=fixed_pair(preparation),
+        joint_error_radii=fixed_pair(radii),
         joint_difference_bounds=bounds,
         status="certified_disjoint" if certified else "unavailable",
         unavailable_reason=(
@@ -1616,7 +1651,7 @@ class SinePairReceiverDefect:
         "no_response_derived_tolerance_source_calibration_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -1627,14 +1662,14 @@ class SinePairReceiverDefect:
 
 def assess_sine_pair_receiver_defect(
     *,
-    phase_rotation,
-    horizons_tau,
-    epsilon_upper,
-    form_error_bound,
-    phase_error_bound,
-    readout_error_bound,
-    form_rate_defect_bound,
-    phase_rate_defect_bound,
+    phase_rotation: Iterable[RealInput],
+    horizons_tau: Iterable[RealInput],
+    epsilon_upper: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    readout_error_bound: RealInput,
+    form_rate_defect_bound: RealInput,
+    phase_rate_defect_bound: RealInput,
 ) -> SinePairReceiverDefect:
     """Expand the two-law certificate by independently supplied row defects.
 
@@ -1708,11 +1743,11 @@ def assess_sine_pair_receiver_defect(
         reference_certificate=reference,
         form_rate_defect_bound=form_defect,
         phase_rate_defect_bound=phase_defect,
-        form_defect_response_factors_by_time=form_factors,
-        phase_defect_response_factors_by_time=phase_factors,
-        defect_error_bounds_by_time=errors,
+        form_defect_response_factors_by_time=fixed_pair(form_factors),
+        phase_defect_response_factors_by_time=fixed_pair(phase_factors),
+        defect_error_bounds_by_time=fixed_pair(errors),
         joint_defect_radius=joint_defect,
-        joint_error_radii=radii,
+        joint_error_radii=fixed_pair(radii),
         joint_difference_bounds=bounds,
         status="certified_disjoint" if certified else "unavailable",
         unavailable_reason=(
@@ -1835,7 +1870,7 @@ class SinePairPersistentResponse:
         "no_autonomous_law_selection_physical_binding_or_constituent_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -1846,12 +1881,12 @@ class SinePairPersistentResponse:
 
 def assess_sine_pair_persistent_response(
     *,
-    delta_bounds,
-    horizon_tau,
-    form_error_bound,
-    phase_error_bound,
-    readout_error_bound,
-    radius,
+    delta_bounds: Iterable[RealInput],
+    horizon_tau: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    readout_error_bound: RealInput,
+    radius: RealInput,
 ) -> SinePairPersistentResponse:
     """Bound persistent geometric identity and an internal-allocation response.
 
@@ -1990,7 +2025,7 @@ def assess_sine_pair_persistent_response(
         for reason in failures
     ) + (() if separation else ("recorded_response_difference_not_strictly_positive",))
     return SinePairPersistentResponse(
-        delta_bounds=delta,
+        delta_bounds=fixed_pair(delta),
         horizon_tau=h,
         form_error_bound=rx,
         phase_error_bound=rt,
@@ -2000,7 +2035,7 @@ def assess_sine_pair_persistent_response(
         target_angle_bounds=alpha,
         target_cosine_bounds=c,
         target_sine_bounds=s,
-        one_minus_cosine_endpoint_bounds=one_minus_cosine,
+        one_minus_cosine_endpoint_bounds=fixed_pair(one_minus_cosine),
         nominal_internal_form_squared_bounds=p_squared,
         nominal_internal_form_amplitude_bounds=p,
         nominal_excess_storage_bounds=energy,
@@ -2020,9 +2055,11 @@ def assess_sine_pair_persistent_response(
         barrier_lower_bound=barrier,
         initial_norm_squared_upper_bounds=norm_bounds,
         initial_excess_storage_upper_bounds=energy_bounds,
-        initial_radius_margin_bounds=radius_margins,
-        storage_barrier_margin_bounds=energy_margins,
-        persistence_certified_by_preparation=persistence,
+        initial_radius_margin_bounds=fixed_pair(radius_margins),
+        storage_barrier_margin_bounds=(
+            fixed_pair(energy_margins) if energy_margins is not None else None
+        ),
+        persistence_certified_by_preparation=fixed_pair(persistence),
         persistence_unavailable_reasons_by_preparation=reasons,
         response_separation_certified=separation,
         status="certified_persistent_response" if not unavailable else "unavailable",

@@ -85,7 +85,12 @@ Public API
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
 from ..mathematics.unified_numerical import np
 from .dirichlet_l import DirichletCharacter
@@ -99,11 +104,11 @@ from .twisted_weil_explicit_formula import character_parity, find_dirichlet_l_ze
 
 
 def twisted_li_coefficients(
-    zeros_upper,
+    zeros_upper: Sequence[complex] | NDArray[np.complex128],
     n_max: int,
     *,
     dps: int = 50,
-):
+) -> np.ndarray:
     r"""Compute :math:`\lambda_n(\chi)` for :math:`n = 1, \ldots, n_{\max}`.
 
     Thin wrapper around

@@ -9,11 +9,13 @@ are needed for the two regional relative means; no trajectory is evaluated.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from typing import Any
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._exact_linear_algebra import exact_matrix_product
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, pi_interval
 from ..mathematics.linear_observation import (
@@ -99,11 +101,11 @@ class SineConsensusObservation:
     def nonlinear_response_bounds(
         self,
         *,
-        duration,
-        consensus_form,
-        consensus_phase,
-        form_amplitude_bounds,
-        phase_amplitude_bounds,
+        duration: RealInput,
+        consensus_form: RealInput,
+        consensus_phase: RealInput,
+        form_amplitude_bounds: Iterable[RealInput],
+        phase_amplitude_bounds: Iterable[RealInput],
     ) -> SineConsensusNonlinearResponse:
         """Bound finite sine response against its same-initial-state tangent.
 
@@ -128,7 +130,7 @@ class SineConsensusObservation:
             phase_amplitude_bounds=phase_amplitude_bounds,
         )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Rebuild the full tangent and realization before exporting."""
         if type(self) is not SineConsensusObservation:
             raise TypeError("a SineConsensusObservation is required")
@@ -211,7 +213,7 @@ class SineConsensusNonlinearResponse:
         "no_physical_identification_or_universal_complete_NFR_claim",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Re-admit the captured box and rebuild every consumed bound and row."""
         if type(self) is not SineConsensusNonlinearResponse:
             raise TypeError("a SineConsensusNonlinearResponse is required")
@@ -233,14 +235,14 @@ class SineConsensusNonlinearResponse:
 
 
 def _bound_consensus_nonlinear_response(
-    observation,
+    observation: SineConsensusObservation,
     *,
-    duration,
-    consensus_form,
-    consensus_phase,
-    form_amplitude_bounds,
-    phase_amplitude_bounds,
-):
+    duration: RealInput,
+    consensus_form: RealInput,
+    consensus_phase: RealInput,
+    form_amplitude_bounds: Iterable[RealInput],
+    phase_amplitude_bounds: Iterable[RealInput],
+) -> SineConsensusNonlinearResponse:
     if type(observation) is not SineConsensusObservation:
         raise TypeError("a SineConsensusObservation is required")
     observation = assess_sine_consensus_observation(
@@ -302,6 +304,7 @@ def _bound_consensus_nonlinear_response(
     selected_errors = output_errors = None
     if amplitude["status"] == "enclosed":
         phases = amplitude["whole_window_phase_error_bounds"]
+        assert phases is not None
         edges, _ = _support_topology(
             source.nodes, source.edges, require_connected=False
         )
@@ -333,9 +336,10 @@ def _bound_consensus_nonlinear_response(
         error_phase_supremum = errors["phase_error_supremum_upper_bound"]
         error_form = errors["whole_window_form_error_bounds"]
         error_phase = errors["whole_window_phase_error_bounds"]
+        assert error_form is not None and error_phase is not None
         fine_errors = error_form + error_phase
 
-        def project(rows):
+        def project(rows: tuple[tuple[Q, ...], ...]) -> tuple[Q, ...]:
             return tuple(
                 sum(
                     (abs(value) * error for value, error in zip(row, fine_errors)), Q(0)
@@ -395,7 +399,7 @@ def _bound_consensus_nonlinear_response(
 
 
 def assess_sine_consensus_observation(
-    source, *, regions, max_rank_calls=4096
+    source: Source, *, regions: Iterable[Iterable[Hashable]], max_rank_calls: int = 4096
 ) -> SineConsensusObservation:
     """Derive a consensus tangent and its exact relative-mean realization.
 
@@ -516,11 +520,11 @@ def assess_sine_consensus_observation(
         raise ArithmeticError("the two relative regional outputs lost independence")
     return SineConsensusObservation(
         source=source,
-        regions=admitted_regions,
+        regions=(admitted_regions[0], admitted_regions[1]),
         region_indices=indices,
         mobility=mobility,
         inverse_capacity_weights=weights,
-        region_mean_weights=region_weights,
+        region_mean_weights=(region_weights[0], region_weights[1]),
         relative_mean_row=relative,
         bare_laplacian=bare,
         weighted_laplacian=weighted,

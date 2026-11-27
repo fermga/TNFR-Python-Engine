@@ -166,7 +166,7 @@ def _observe_organized_contact_preparation_sensitivity(
     bfactor = geometry.gamma_bounds / 4
     s = field_derivative(0)
     acceleration = _scaled(laplacian(_scaled(s, bfactor)), bfactor)
-    zero = (Interval(0),) * 54
+    zero: _Row = (Interval(0),) * 54
     urow, vrow = tuple(Interval(value) for value in u), tuple(
         Interval(value) for value in v
     )

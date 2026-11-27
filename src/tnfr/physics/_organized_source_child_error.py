@@ -8,9 +8,11 @@ mathematical incoming-law extensions without evaluating a trajectory or hit.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._comparison_flow import scalar_affine_upper
 from ..mathematics._rational_interval import I, cos
@@ -88,8 +90,13 @@ class _OrganizedSourceChildErrorBound:
 
 
 def _bound_organized_source_child_error(
-    *, form, phase_offsets, capacities, horizon, guard_level
-):
+    *,
+    form: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+    capacities: Iterable[RealInput],
+    horizon: RealInput,
+    guard_level: RealInput,
+) -> _OrganizedSourceChildErrorBound:
     """Bound departure from the child-swap core and a fixed incoming guard.
 
     Normalize every primitive before geometry or equality checks. Average
@@ -126,7 +133,7 @@ def _bound_organized_source_child_error(
     if lipschitz * duration > 1:
         raise ValueError("child error comparison requires L*horizon <= 1")
 
-    def average(row):
+    def average(row: tuple[Q, ...]) -> tuple[Q, ...]:
         coordinates = tuple(
             sum((row[node] for node in block), Q(0)) / len(block)
             for block in geometry.blocks
@@ -163,7 +170,7 @@ def _bound_organized_source_child_error(
     fine_excess = fine.joint_storage_bounds - carrier_storage
     core_excess = core.joint_storage_bounds - carrier_storage
 
-    def loss_floor(gradient):
+    def loss_floor(gradient: tuple[Q, ...]) -> Q:
         return sum((max(abs(q) - drift, Q(0)) ** 2 for q in gradient), Q(0)) / 4
 
     fine_floor = loss_floor(fine.form_gradient)

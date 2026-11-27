@@ -7,10 +7,13 @@ complete evolving state or an operational alignment selector.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_pair
 from ..mathematics._rational_interval import I, sin, sqrt
 from ._organized_external_interaction import _Q as _RECOVERED_PHASE_BOUND
 from ._organized_external_interaction import (
@@ -28,7 +31,7 @@ _OUTER_ONE_UPPER_THRESHOLD = Q(1, 10**8)
 _OUTER_ZERO_LOWER_THRESHOLD = Q(3, 10**7)
 
 
-def _quadrature_norm(cosine, sine):
+def _quadrature_norm(cosine: I, sine: I) -> I:
     """Enclose the norm of every correlated point inside a rectangle."""
     return sqrt(cosine**2 + sine**2)
 
@@ -49,8 +52,11 @@ class _OrganizedExternalRegistrationObservation:
 
 
 def _observe_organized_external_registration(
-    *, relative_phase_origin, form, phase_offsets
-):
+    *,
+    relative_phase_origin: RealInput,
+    form: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+) -> _OrganizedExternalRegistrationObservation:
     """Observe an explicitly prepared origin without a contact or source reset."""
     beta = _exact(relative_phase_origin, "relative_phase_origin")
     values = _vector(form, "form", 54)
@@ -139,7 +145,9 @@ class _OrganizedExternalRegistration:
     )
 
 
-def _assess_organized_external_registration(*, form_error_bounds, phase_error_bounds):
+def _assess_organized_external_registration(
+    *, form_error_bounds: Iterable[RealInput], phase_error_bounds: Iterable[RealInput]
+) -> _OrganizedExternalRegistration:
     """Rebuild actual sources once, then bound their entire prepared-origin family.
 
     The shared primitive-only assessor re-admits all twelve allowances and
@@ -215,9 +223,9 @@ def _assess_organized_external_registration(*, form_error_bounds, phase_error_bo
         phase_error_bounds=source.phase_error_bounds,
         external_interaction=source,
         boundary_cosine_bounds=cosines,
-        boundary_sine_bounds=sines,
-        boundary_amplitude_bounds=amplitudes,
-        observed_capability_bounds=capability,
+        boundary_sine_bounds=fixed_pair(sines),
+        boundary_amplitude_bounds=fixed_pair(amplitudes),
+        observed_capability_bounds=fixed_pair(capability),
         observation_remainder_upper_bound=error,
         outer_one_upper_margin=one_margin,
         outer_zero_lower_margin=zero_margin,

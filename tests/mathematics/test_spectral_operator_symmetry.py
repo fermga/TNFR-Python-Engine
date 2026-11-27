@@ -136,3 +136,102 @@ def test_tiny_represented_asymmetry_is_not_erased_by_solver_tolerance(monkeypatc
     values, basis = spectral.get_laplacian_spectrum(graph, operator="random_walk")
     assert solver_modes == [True]
     np.testing.assert_allclose(laplacian @ basis, basis * values, atol=2e-14)
+
+
+@pytest.mark.parametrize("operator", ["symmetric", "random_walk", "combinatorial"])
+def test_requested_partial_modes_on_zero_operator_are_coordinate_axes(operator):
+    graph = nx.Graph()
+    graph.add_nodes_from(["c", "a", "b"])
+    graph.add_edge("a", "a", weight=3.0)
+    eigenvalues, modes = spectral.get_laplacian_spectrum(graph, k=2, operator=operator)
+    np.testing.assert_array_equal(eigenvalues, np.zeros(2))
+    np.testing.assert_array_equal(modes, np.eye(3, 2))
+    signal = np.array([2.0, 3.0, 7.0])
+    reconstructed = spectral.igft(spectral.gft(signal, modes), modes)
+    np.testing.assert_array_equal(reconstructed, [2.0, 3.0, 0.0])
+    modes[:] = -2
+    _, repeated = spectral.get_laplacian_spectrum(graph, k=2, operator=operator)
+    np.testing.assert_array_equal(repeated, np.eye(3, 2))
+
+
+@pytest.mark.parametrize(
+    "graph_type", [nx.Graph, nx.MultiGraph, nx.DiGraph, nx.MultiDiGraph]
+)
+def test_large_loop_cancels_before_combinatorial_degree_is_rounded(graph_type):
+    graph = graph_type()
+    graph.add_edge(0, 1, conductance=1.0)
+    if graph.is_directed():
+        graph.add_edge(1, 0, conductance=1.0)
+    graph.add_edge(0, 0, conductance=np.finfo(float).max)
+    if graph.is_multigraph():
+        graph.add_edge(0, 0, conductance=np.finfo(float).max)
+    loop_count = nx.number_of_selfloops(graph)
+    eigenvalues, basis = spectral.get_laplacian_spectrum(
+        graph, weight="conductance", operator="combinatorial"
+    )
+    np.testing.assert_allclose(eigenvalues, [0.0, 2.0])
+    np.testing.assert_allclose((basis * eigenvalues) @ basis.T, [[1, -1], [-1, 1]])
+    assert nx.number_of_selfloops(graph) == loop_count
+
+
+@pytest.mark.parametrize("weight", [True, float("nan"), float("inf")])
+def test_cancelled_combinatorial_loop_weight_still_requires_admission(weight):
+    graph = nx.path_graph(2)
+    graph.add_edge(0, 0, weight=weight)
+    with pytest.raises((TypeError, ValueError)):
+        spectral.get_laplacian_spectrum(graph, operator="combinatorial")
+
+
+@pytest.mark.parametrize("operator", ["symmetric", "random_walk"])
+def test_structural_spectrum_and_stationary_modes_read_one_conductance_snapshot(
+    operator, monkeypatch
+):
+    from tnfr.physics import _conductance
+
+    graph = nx.cycle_graph(4)
+    build = _conductance.read_conductance
+    solver = spectral._get_laplacian_spectrum_cached
+    reads = []
+
+    def record(*args, **kwargs):
+        reads.append(1)
+        return build(*args, **kwargs)
+
+    def change_live_graph(*args):
+        graph.remove_edges_from(list(graph.edges))
+        return solver(*args)
+
+    monkeypatch.setattr(_conductance, "read_conductance", record)
+    monkeypatch.setattr(spectral, "_get_laplacian_spectrum_cached", change_live_graph)
+    values, _ = spectral.get_laplacian_spectrum(graph, operator=operator)
+    np.testing.assert_allclose(values, [0, 1, 1, 2])
+    assert reads == [1]
+    values, _ = spectral.get_laplacian_spectrum(graph, operator=operator)
+    np.testing.assert_array_equal(values, np.zeros(4))
+    assert reads == [1, 1]
+
+
+@pytest.mark.parametrize(
+    "operator,reader",
+    [
+        ("symmetric", symmetric_normalized_laplacian),
+        ("random_walk", structural_diffusion_operator),
+    ],
+)
+def test_slow_escape_from_dominant_loops_retains_the_normalized_laplacian(
+    operator, reader
+):
+    from fractions import Fraction
+
+    graph = nx.Graph()
+    graph.add_weighted_edges_from([(0, 0, 10**16), (1, 1, 10**16), (0, 1, 1)])
+    escape = float(Fraction(1, 10**16 + 1))
+    _, laplacian = reader(graph)
+    np.testing.assert_allclose(
+        laplacian, escape * np.array([[1.0, -1.0], [-1.0, 1.0]]), atol=0, rtol=5e-16
+    )
+    values, modes = spectral.get_laplacian_spectrum(graph, operator=operator)
+    np.testing.assert_allclose(values, [0.0, 2 * escape], atol=0, rtol=5e-16)
+    contrast = np.array([1.0, -1.0])
+    evolved = spectral.heat_diffusion(contrast, modes, values, 1e16)
+    np.testing.assert_allclose(evolved, np.exp(-2 * escape * 1e16) * contrast)

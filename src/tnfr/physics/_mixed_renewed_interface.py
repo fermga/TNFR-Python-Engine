@@ -5,9 +5,11 @@ A branch is a boundary-effect counterfactual, whereas the reduced scalar sees
 the same full-port input. Identity and conjugate work have their own budgets.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import I, cos, pi_interval
 from ._mixed_reciprocal_partner import _nonnegative, _nonnegative_pair
 from ._mixed_registered_phase_probe import _derive_registered_phase_probe_geometry
@@ -148,11 +150,11 @@ class _MixedRenewedInterface:
 
 def _assess_mixed_renewed_interface(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    full_observation_error_bound,
-    continued_observation_error_bound,
-):
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    full_observation_error_bound: "RealInput",
+    continued_observation_error_bound: "RealInput",
+) -> "_MixedRenewedInterface":
     """Admit one fixed A-to-full protocol without changing its reached state."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")

@@ -9,9 +9,11 @@ five nonadjacent branches are positive and five adjacent branches are absent.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, pi_interval
 from ._organized_electrical_identification import (
@@ -72,8 +74,12 @@ class _C5ElectricalDeparture:
 
 
 def _bound_c5_electrical_departure(
-    *, initial_hidden_form, initial_hidden_phase, duration, collective_form_upper
-):
+    *,
+    initial_hidden_form: RealInput,
+    initial_hidden_phase: RealInput,
+    duration: RealInput,
+    collective_form_upper: RealInput,
+) -> _C5ElectricalDeparture:
     """Bound fixed-support mean closure and signed hidden accounting.
 
     Form and phase primitives are Euclidean norms of the 45 fine residuals;
@@ -173,8 +179,11 @@ class _C5ElectricalCalibration:
 
 
 def _calibrate_c5_electrical_components(
-    *, capacitances, conductances, josephson_constant
-):
+    *,
+    capacitances: Iterable[RealInput | I],
+    conductances: Iterable[RealInput | I],
+    josephson_constant: RealInput | I,
+) -> _C5ElectricalCalibration:
     """Enclose scales for the stipulated passive C5 reference.
 
     Five positive capacitances use ``_C5_CAPACITOR_PAIRS``; the five ring
@@ -207,7 +216,7 @@ def _calibrate_c5_electrical_components(
         if missing
     )
     charge = clock = predicted = voltage = energy = None
-    if not exclusions:
+    if c is not None and g is not None:
         charge = _positive_interval(
             a0.lo * gamma.lo * g.lo / 9,
             a0.hi * gamma.hi * g.hi / 9,
@@ -261,8 +270,12 @@ class _C5ElectricalSineComparison:
 
 
 def _compare_c5_electrical_sine_amplitudes(
-    *, capacitances, conductances, josephson_constant, sine_amplitudes
-):
+    *,
+    capacitances: Iterable[RealInput | I],
+    conductances: Iterable[RealInput | I],
+    josephson_constant: RealInput | I,
+    sine_amplitudes: Iterable[RealInput | I],
+) -> _C5ElectricalSineComparison:
     """Check the unfitted five-ring amplitude consequence from primitives.
 
     Five positive amplitudes use ``_C5_RING_PAIRS`` and need independently
@@ -288,13 +301,16 @@ def _compare_c5_electrical_sine_amplitudes(
     else:
         c = calibration.capacitance_scale_bounds
         g = calibration.conductance_scale_bounds
+        assert c is not None and g is not None
         a0 = calibration.josephson_constant_bounds
         ratio = _positive_interval(
             c.lo * common.lo / (a0.hi * g.hi**2),
             c.hi * common.hi / (a0.lo * g.lo**2),
             "dimensionless_ratio",
         )
-        if _intersection((common, calibration.predicted_sine_amplitude_bounds)) is None:
+        prediction = calibration.predicted_sine_amplitude_bounds
+        assert prediction is not None
+        if _intersection((common, prediction)) is None:
             status = "sine_amplitude_relation_excluded"
             exclusions += ("predicted_sine_amplitude_intersection_empty",)
         else:

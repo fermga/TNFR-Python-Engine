@@ -12,10 +12,12 @@ mutation, runtime binding or REMESH identification is performed.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction
 from math import comb, factorial
 
+from .._exact_time import RealInput
 from .p5_reduction import _rational, _vector, reduce_p5_state
 from .reversible_eigenmode_reference import _negative_exp_bounds
 
@@ -135,7 +137,11 @@ def _correction_count(time: Fraction, window: Fraction) -> int:
 
 
 def bound_p5_memory_truncation(
-    initial_epi, *, memory_window, times, capacity=1
+    initial_epi: Iterable[RealInput],
+    *,
+    memory_window: RealInput,
+    times: Iterable[RealInput],
+    capacity: RealInput = 1,
 ) -> P5MemoryTruncationReference:
     """Bound history truncation for the abstract unit-weight P5 fixture.
 
@@ -182,7 +188,7 @@ def bound_p5_memory_truncation(
             cache[exponent] = _negative_exp_bounds(exponent)
         return cache[exponent]
 
-    def evaluate(terms) -> Interval:
+    def evaluate(terms: Iterable[tuple[Fraction, Fraction]]) -> Interval:
         # Combine equal exponents exactly, retaining cancellations at t=0.
         coefficients: dict[Fraction, Fraction] = {}
         for coefficient, exponent in terms:

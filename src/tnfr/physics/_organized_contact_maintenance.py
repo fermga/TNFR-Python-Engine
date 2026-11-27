@@ -10,10 +10,12 @@ No trajectory, origin scan or frozen producer is executed.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 from math import factorial
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, arg, cos, pi_interval, sin
 from ._organized_external_interaction import _Q as _RECOVERED_RADIUS
@@ -75,7 +77,7 @@ class _OrganizedContactMaintenanceGeometry:
     )
 
 
-def _derive_organized_contact_maintenance():
+def _derive_organized_contact_maintenance() -> _OrganizedContactMaintenanceGeometry:
     """Rebuild fixed full-state modes and a conditional defect threshold."""
     original = _derive_organized_external_interaction()
     geometry = replace(
@@ -220,7 +222,9 @@ class _OrganizedContactMaintenance:
     )
 
 
-def _assess_organized_contact_maintenance(*, form_error_bounds, phase_error_bounds):
+def _assess_organized_contact_maintenance(
+    *, form_error_bounds: Iterable[RealInput], phase_error_bounds: Iterable[RealInput]
+) -> _OrganizedContactMaintenance:
     """Rebuild actual sources once, then admit the separately prepared control.
 
     The shared primitive-only owner admits all twelve original allowances and
@@ -344,13 +348,13 @@ class _OrganizedWeakContactStrip:
 
 def _bound_organized_weak_contact_strip(
     *,
-    gamma_upper,
-    contact_strength,
-    shape_initial_upper,
-    fine_initial_upper,
-    inner_radius,
-    outer_radius,
-):
+    gamma_upper: RealInput,
+    contact_strength: RealInput,
+    shape_initial_upper: RealInput,
+    fine_initial_upper: RealInput,
+    inner_radius: RealInput,
+    outer_radius: RealInput,
+) -> _OrganizedWeakContactStrip:
     """Bound a whole inward strip under the section 8 comparison premises.
 
     All parameters are exact or represented reals. Invalid scalar domains reject;
@@ -384,7 +388,7 @@ def _bound_organized_weak_contact_strip(
         reasons.append("contact_strength_outside_proved_weak_domain")
     if g > Q(1, 3000):
         reasons.append("gamma_upper_outside_comparison_domain")
-    margins = (
+    margins: tuple[tuple[str, Q], ...] = (
         ("shape_decay", Q(9, 1600) - 30 * eta**2 - Q(1, 200)),
         ("relative_form_damping", eta - g**2 / 20),
         ("fine_forcing", 3 - Q(8, 3) - 8 * eta**2),
@@ -482,8 +486,11 @@ class _OrganizedWeakContactBasin:
 
 
 def _assess_organized_weak_contact_basin(
-    *, form_error_bounds, phase_error_bounds, donor_origin_bounds
-):
+    *,
+    form_error_bounds: Iterable[RealInput],
+    phase_error_bounds: Iterable[RealInput],
+    donor_origin_bounds: Iterable[RealInput],
+) -> _OrganizedWeakContactBasin:
     """Decide a registration under fixed eta and the frozen inward strip.
 
     The actual twelve source allowances are re-admitted before source rebuilding.
@@ -508,7 +515,12 @@ def _assess_organized_weak_contact_basin(
     return _decide_admitted_weak_contact_basin(rx, rt, (lower, upper), source)
 
 
-def _decide_admitted_weak_contact_basin(rx, rt, origin_bounds, source):
+def _decide_admitted_weak_contact_basin(
+    rx: tuple[Q, ...],
+    rt: tuple[Q, ...],
+    origin_bounds: tuple[Q, Q],
+    source: _OrganizedExternalInteraction | None,
+) -> _OrganizedWeakContactBasin:
     """Compose a source rebuilt in the current primitive-only reader call.
 
     This internal kernel is not a report-admission API. Its callers have admitted
@@ -518,7 +530,7 @@ def _decide_admitted_weak_contact_basin(rx, rt, origin_bounds, source):
     lower, upper = origin_bounds
     pi = pi_interval()
     chart = -pi.lo < lower <= upper < pi.lo
-    fields = dict(
+    basin = _OrganizedWeakContactBasin(
         form_error_bounds=rx,
         phase_error_bounds=rt,
         donor_origin_bounds=(lower, upper),
@@ -538,13 +550,11 @@ def _decide_admitted_weak_contact_basin(rx, rt, origin_bounds, source):
         strip_certified=False,
         registration_label=None,
         limiting_relative_origin_turns=None,
+        status="unavailable_chart",
+        unavailable_reasons=("origin_lift_not_certified_inside_minus_pi_pi",),
     )
     if not chart:
-        return _OrganizedWeakContactBasin(
-            **fields,
-            status="unavailable_chart",
-            unavailable_reasons=("origin_lift_not_certified_inside_minus_pi_pi",),
-        )
+        return basin
     assert source is not None
     host, observation, geometry = (
         source.host_acquisition,
@@ -626,7 +636,8 @@ def _decide_admitted_weak_contact_basin(rx, rt, origin_bounds, source):
         inner_radius=_BASIN_INNER,
         outer_radius=_BASIN_OUTER,
     )
-    fields.update(
+    basin = replace(
+        basin,
         source=source,
         strip=strip,
         weak_weighted_edges=weak_edges,
@@ -640,12 +651,12 @@ def _decide_admitted_weak_contact_basin(rx, rt, origin_bounds, source):
         strip_certified=strip.certified,
     )
     if not source_ok:
-        return _OrganizedWeakContactBasin(
-            **fields, status="unavailable_source", unavailable_reasons=tuple(reasons)
+        return replace(
+            basin, status="unavailable_source", unavailable_reasons=tuple(reasons)
         )
     if not strip.certified:
-        return _OrganizedWeakContactBasin(
-            **fields,
+        return replace(
+            basin,
             status="unavailable_strip",
             unavailable_reasons=strip.unavailable_reasons,
         )
@@ -671,23 +682,27 @@ def _decide_admitted_weak_contact_basin(rx, rt, origin_bounds, source):
                         limiting_relative_origin_turns=Q(-k, 5),
                     )
                 )
-    fields.update(candidate_offset_bounds=tuple(candidates), witnesses=tuple(witnesses))
+    basin = replace(
+        basin, candidate_offset_bounds=tuple(candidates), witnesses=tuple(witnesses)
+    )
     if len(containing) == 1:
         k = containing[0]
-        fields.update(registration_label=k % 5, limiting_relative_origin_turns=Q(-k, 5))
-        return _OrganizedWeakContactBasin(
-            **fields, status="certified_unique_registration", unavailable_reasons=()
+        basin = replace(
+            basin, registration_label=k % 5, limiting_relative_origin_turns=Q(-k, 5)
+        )
+        return replace(
+            basin, status="certified_unique_registration", unavailable_reasons=()
         )
     if len({w.registration_label for w in witnesses}) >= 2:
-        return _OrganizedWeakContactBasin(
-            **fields,
+        return replace(
+            basin,
             status="certified_mixed_registrations",
             unavailable_reasons=(
                 "different_certified_origins_have_different_destinations",
             ),
         )
-    return _OrganizedWeakContactBasin(
-        **fields,
+    return replace(
+        basin,
         status="unavailable_insufficient_certificate",
         unavailable_reasons=("interval_not_contained_in_one_certified_source_basin",),
     )
@@ -739,8 +754,11 @@ class _OrganizedWeakContactRecord:
 
 
 def _assess_organized_weak_contact_record(
-    *, form_error_bounds, phase_error_bounds, quadratures
-):
+    *,
+    form_error_bounds: Iterable[RealInput],
+    phase_error_bounds: Iterable[RealInput],
+    quadratures: Iterable[RealInput],
+) -> _OrganizedWeakContactRecord:
     """Decode one raw marked record and compose a fresh weak-basin decision.
 
     All fourteen primitive scalars are admitted before model checks or source
@@ -754,101 +772,109 @@ def _assess_organized_weak_contact_record(
     if min(*rx, *rt) < 0 or max(*rx, *rt) > Q(1, 10**10):
         raise ValueError("original errors must belong to frozen [0, 1e-10]")
     epsilon = _RELATIONAL_READOUT_ERROR
-    raw = tuple((value - epsilon, value + epsilon) for value in (real, imaginary))
+    raw = ((real - epsilon, real + epsilon), (imaginary - epsilon, imaginary + epsilon))
     # Exact bounds precede outward dyadic rounding. The squared norm is
     # continuous on the connected rectangle, so these extrema characterize
     # intersection with the unit circle, including a single tangent point.
     norm_lower = sum(
-        (Q(0) if lower <= 0 <= upper else min(lower**2, upper**2))
-        for lower, upper in raw
+        (
+            Q(0) if lower <= 0 <= upper else min(lower**2, upper**2)
+            for lower, upper in raw
+        ),
+        Q(0),
     )
-    norm_upper = sum(max(lower**2, upper**2) for lower, upper in raw)
+    norm_upper = sum((max(lower**2, upper**2) for lower, upper in raw), Q(0))
     compatible = norm_lower <= 1 <= norm_upper
-    fields = dict(
-        form_error_bounds=rx,
-        phase_error_bounds=rt,
-        quadratures=(real, imaginary),
-        raw_rectangle=raw,
-        unit_circle_norm_squared_bounds=(norm_lower, norm_upper),
-        unit_circle_compatible=compatible,
-        quadrature_bounds=None,
-        argument_bounds=None,
-        host_port_offset_bounds=None,
-        donor_port_residual_bounds=None,
-        donor_origin_bounds=None,
-        source=None,
-        basin=None,
-        source_certified=False,
-        argument_certified=False,
-        origin_lift_certified=False,
-        registration_label=None,
-        limiting_relative_origin_turns=None,
-    )
-    if not compatible:
+    boxes: tuple[I, I] | None = None
+    angle: I | None = None
+    host_port: I | None = None
+    donor_residual: I | None = None
+    origin: I | None = None
+    source: _OrganizedExternalInteraction | None = None
+    basin: _OrganizedWeakContactBasin | None = None
+
+    def record(
+        status: str,
+        unavailable_reasons: tuple[str, ...],
+        *,
+        registration_label: int | None = None,
+        limiting_relative_origin_turns: Q | None = None,
+    ) -> _OrganizedWeakContactRecord:
         return _OrganizedWeakContactRecord(
-            **fields,
+            form_error_bounds=rx,
+            phase_error_bounds=rt,
+            quadratures=(real, imaginary),
+            raw_rectangle=raw,
+            unit_circle_norm_squared_bounds=(norm_lower, norm_upper),
+            unit_circle_compatible=compatible,
+            quadrature_bounds=boxes,
+            argument_bounds=angle,
+            host_port_offset_bounds=host_port,
+            donor_port_residual_bounds=donor_residual,
+            donor_origin_bounds=origin,
+            source=source,
+            basin=basin,
+            source_certified=basin.source_certified if basin is not None else False,
+            argument_certified=angle is not None,
+            origin_lift_certified=basin.chart_certified if basin is not None else False,
+            registration_label=registration_label,
+            limiting_relative_origin_turns=limiting_relative_origin_turns,
+            status=status,
+            unavailable_reasons=unavailable_reasons,
+        )
+
+    if not compatible:
+        return record(
             status="incompatible_observation",
             unavailable_reasons=("readout_rectangle_misses_unit_circle",),
         )
-    boxes = tuple(I(max(Q(-1), lower), min(Q(1), upper)) for lower, upper in raw)
-    fields.update(quadrature_bounds=boxes)
+    real_bound, imaginary_bound = (
+        I(max(Q(-1), lower), min(Q(1), upper)) for lower, upper in raw
+    )
+    boxes = real_bound, imaginary_bound
     try:
         angle = arg(*boxes)
     except ValueError:
-        return _OrganizedWeakContactRecord(
-            **fields,
+        return record(
             status="unavailable_argument",
             unavailable_reasons=("readout_rectangle_has_no_certified_principal_arg",),
         )
-    fields.update(argument_bounds=angle, argument_certified=True)
     source = _assess_organized_external_interaction(
         form_error_bounds=rx, phase_error_bounds=rt
     )
     host = source.host_acquisition
     radius = host.full_phase_error_upper_bound + source.carried_phase_drift_upper_bound
-    host_port = host.primitive_entry.endpoint_phase_bounds[2] + I(-radius, radius)
+    host_phase = host.primitive_entry.endpoint_phase_bounds
+    if host_phase is None:
+        raise ValueError("weak contact readout requires the host endpoint phase bounds")
+    host_port = host_phase[2] + I(-radius, radius)
     donor_residual = I(-_RECOVERED_RADIUS, _RECOVERED_RADIUS)
     # theta45-theta18 = beta + donor residual - host child-two offset.
     # Both slot-zero carriers are the same exact angle and cancel identically.
     origin = angle + host_port - donor_residual
     basin = _decide_admitted_weak_contact_basin(rx, rt, (origin.lo, origin.hi), source)
-    fields.update(
-        source=source,
-        basin=basin,
-        host_port_offset_bounds=host_port,
-        donor_port_residual_bounds=donor_residual,
-        donor_origin_bounds=origin,
-        source_certified=basin.source_certified,
-        origin_lift_certified=basin.chart_certified,
-    )
     if not basin.chart_certified:
-        return _OrganizedWeakContactRecord(
-            **fields,
+        return record(
             status="unavailable_lift",
             unavailable_reasons=("inferred_origin_has_no_certified_principal_lift",),
         )
     if not basin.source_certified:
-        return _OrganizedWeakContactRecord(
-            **fields,
+        return record(
             status="unavailable_source",
             unavailable_reasons=basin.unavailable_reasons,
         )
     if basin.status != "certified_unique_registration":
-        return _OrganizedWeakContactRecord(
-            **fields,
+        return record(
             status="unavailable_registration",
             unavailable_reasons=(
                 "outer_inverse_interval_has_no_single_certified_registration",
             ),
         )
-    fields.update(
-        registration_label=basin.registration_label,
-        limiting_relative_origin_turns=basin.limiting_relative_origin_turns,
-    )
-    return _OrganizedWeakContactRecord(
-        **fields,
+    return record(
         status="certified_observed_registration",
         unavailable_reasons=(),
+        registration_label=basin.registration_label,
+        limiting_relative_origin_turns=basin.limiting_relative_origin_turns,
     )
 
 
@@ -903,8 +929,11 @@ class _OrganizedWeakContactTiming:
 
 
 def _assess_organized_weak_contact_timing(
-    *, form_error_bounds, phase_error_bounds, quadratures
-):
+    *,
+    form_error_bounds: Iterable[RealInput],
+    phase_error_bounds: Iterable[RealInput],
+    quadratures: Iterable[RealInput],
+) -> _OrganizedWeakContactTiming:
     """Predict conditional time windows from the unchanged primitive record.
 
     The shared record reader admits every primitive, checks compatibility and
@@ -920,43 +949,52 @@ def _assess_organized_weak_contact_timing(
     return _time_admitted_weak_contact_record(record)
 
 
-def _time_admitted_weak_contact_record(record):
+def _time_admitted_weak_contact_record(
+    record: _OrganizedWeakContactRecord,
+) -> _OrganizedWeakContactTiming:
     """Timing composition for the record rebuilt within the current call.
 
     This internal kernel is not an incoming-report admission API. The only
     runtime caller supplies its freshly rebuilt record; constructed controls
     may separately establish the same whole-interval premises.
     """
-    fields = dict(
-        record=record,
-        gamma_bounds=None,
-        selected_origin_center_bounds=None,
-        initial_distance_lower=None,
-        early_deadline=None,
-        early_displacement_upper=None,
-        early_margin=None,
-        late_deadline=None,
-        burn_time=None,
-        burn_exponent_lower=None,
-        decay_upper=None,
-        transient_torque_upper=None,
-        permanent_torque_upper=None,
-        relative_form_upper=None,
-        annulus_angle_bounds=None,
-        endpoint_sine_bounds=(),
-        normalized_inward_speed_lower=None,
-        travel_time_upper=None,
-        retained_distance_upper=None,
-        late_margins=(),
-        early_certified=False,
-        late_certified=False,
-    )
     if record.status != "certified_observed_registration":
         return _OrganizedWeakContactTiming(
-            **fields,
+            record=record,
+            gamma_bounds=None,
+            selected_origin_center_bounds=None,
+            initial_distance_lower=None,
+            early_deadline=None,
+            early_displacement_upper=None,
+            early_margin=None,
+            late_deadline=None,
+            burn_time=None,
+            burn_exponent_lower=None,
+            decay_upper=None,
+            transient_torque_upper=None,
+            permanent_torque_upper=None,
+            relative_form_upper=None,
+            annulus_angle_bounds=None,
+            endpoint_sine_bounds=(),
+            normalized_inward_speed_lower=None,
+            travel_time_upper=None,
+            retained_distance_upper=None,
+            late_margins=(),
+            early_certified=False,
+            late_certified=False,
             status="unavailable_record",
             unavailable_reasons=("upstream_record_not_certified", record.status)
             + record.unavailable_reasons,
+        )
+    if (
+        record.source is None
+        or record.basin is None
+        or record.basin.strip is None
+        or record.limiting_relative_origin_turns is None
+        or record.donor_origin_bounds is None
+    ):
+        raise ValueError(
+            "certified weak contact record lacks its source or registration bounds"
         )
     gamma = record.source.geometry.gamma_bounds
     g_lo, g_hi = gamma.lo, gamma.hi
@@ -996,7 +1034,7 @@ def _time_admitted_weak_contact_record(record):
     )
     lower_angle, upper_angle = 5 * (h - correction), 5 * (b + correction)
     angles = I(lower_angle, upper_angle)
-    endpoints = ()
+    endpoints: tuple[I, ...] = ()
     # Sine is concave on [0,pi], so the minimum over this full annulus is
     # attained at an endpoint. A midpoint-Lipschitz enclosure of the wide
     # interval would lose the needed positive lower bound.
@@ -1005,7 +1043,7 @@ def _time_admitted_weak_contact_record(record):
     inward = Q(3, 10) * (400 * sigma - permanent / eta5 - transient / eta5)
     travel = 5 * b / (g_lo**2 * eta5)
     retained = h + correction
-    margins = (
+    margins: tuple[tuple[str, Q], ...] = (
         ("persistent_correction_budget", Q(1, 10**6) - correction),
         ("restored_collective_tolerance", _REGISTRATION_TOLERANCE - retained),
         ("positive_annulus_angle", lower_angle),
@@ -1026,7 +1064,14 @@ def _time_admitted_weak_contact_record(record):
     early_ok = early_margin > 0
     if not early_ok:
         reasons.append("initial_interval_too_close_for_early_exclusion")
-    fields.update(
+    status = {
+        (True, True): "certified_early_exclusion_and_late_retention",
+        (False, True): "certified_late_retention_only",
+        (True, False): "certified_early_exclusion_only",
+        (False, False): "unavailable_timing_bounds",
+    }[early_ok, late_ok]
+    return _OrganizedWeakContactTiming(
+        record=record,
         gamma_bounds=gamma,
         selected_origin_center_bounds=center,
         initial_distance_lower=initial_distance,
@@ -1048,13 +1093,6 @@ def _time_admitted_weak_contact_record(record):
         late_margins=margins,
         early_certified=early_ok,
         late_certified=late_ok,
-    )
-    status = {
-        (True, True): "certified_early_exclusion_and_late_retention",
-        (False, True): "certified_late_retention_only",
-        (True, False): "certified_early_exclusion_only",
-        (False, False): "unavailable_timing_bounds",
-    }[early_ok, late_ok]
-    return _OrganizedWeakContactTiming(
-        **fields, status=status, unavailable_reasons=tuple(reasons)
+        status=status,
+        unavailable_reasons=tuple(reasons),
     )

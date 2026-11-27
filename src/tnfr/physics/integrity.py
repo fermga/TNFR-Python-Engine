@@ -54,7 +54,7 @@ import math
 import warnings
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any, Callable
 
 from ..alias import get_attr
 from ..constants.aliases import (
@@ -69,49 +69,11 @@ from ..constants.canonical import (
     U6_STRUCTURAL_POTENTIAL_LIMIT,
     ZHIR_THRESHOLD_XI_CANONICAL,
 )
-from ..types import TNFRGraph
+from ..types import NodeId, TNFRGraph
 from ..utils import angle_diff
 
-# ---------------------------------------------------------------------------
-# Lazy imports to avoid circular dependencies
-# ---------------------------------------------------------------------------
-_conservation_loaded = False
-_capture_conservation_snapshot = None
-_verify_conservation_balance = None
-_compute_lyapunov_derivative = None
-_detect_grammar_violations = None
-_compute_noether_charge = None
-_compute_energy_functional = None
-_compute_coherence = None
-
-
-def _ensure_imports() -> None:
-    """Lazy-load conservation and metrics modules on first use."""
-    global _conservation_loaded
-    global _capture_conservation_snapshot, _verify_conservation_balance
-    global _compute_lyapunov_derivative, _detect_grammar_violations
-    global _compute_noether_charge, _compute_energy_functional
-    global _compute_coherence
-
-    if _conservation_loaded:
-        return
-
-    from ..metrics.common import compute_coherence as _cc
-    from .conservation import capture_conservation_snapshot as _css
-    from .conservation import compute_energy_functional as _cef
-    from .conservation import compute_lyapunov_derivative as _cld
-    from .conservation import compute_noether_charge as _cnc
-    from .conservation import detect_grammar_violations_from_conservation as _dgv
-    from .conservation import verify_conservation_balance as _vcb
-
-    _capture_conservation_snapshot = _css
-    _verify_conservation_balance = _vcb
-    _compute_lyapunov_derivative = _cld
-    _detect_grammar_violations = _dgv
-    _compute_noether_charge = _cnc
-    _compute_energy_functional = _cef
-    _compute_coherence = _cc
-    _conservation_loaded = True
+if TYPE_CHECKING:
+    from .conservation import ConservationSnapshot
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -699,13 +661,14 @@ def _suggest_correction(report: IntegrityReport) -> str:
 
 def _capture_node_state(G: TNFRGraph, node: Any) -> dict[str, Any]:
     """Capture per-node scalar state for postcondition checking."""
-    _ensure_imports()
-    state = {
-        "epi": float(get_attr(G.nodes[node], ALIAS_EPI, 0.0)),
-        "vf": float(get_attr(G.nodes[node], ALIAS_VF, 0.0)),
-        "dnfr": float(get_attr(G.nodes[node], ALIAS_DNFR, 0.0)),
-        "depi": float(get_attr(G.nodes[node], ALIAS_DEPI, 0.0)),
-        "theta": float(get_attr(G.nodes[node], ALIAS_THETA, 0.0)),
+    from ..metrics.common import compute_coherence
+
+    state: dict[str, Any] = {
+        "epi": float(get_attr(G.nodes[node], ALIAS_EPI, 0)),
+        "vf": float(get_attr(G.nodes[node], ALIAS_VF, 0)),
+        "dnfr": float(get_attr(G.nodes[node], ALIAS_DNFR, 0)),
+        "depi": float(get_attr(G.nodes[node], ALIAS_DEPI, 0)),
+        "theta": float(get_attr(G.nodes[node], ALIAS_THETA, 0)),
         "epi_kind": get_attr(
             G.nodes[node],
             ALIAS_EPI_KIND,
@@ -715,7 +678,7 @@ def _capture_node_state(G: TNFRGraph, node: Any) -> dict[str, Any]:
         ),
     }
     try:
-        state["coherence"] = float(_compute_coherence(G))
+        state["coherence"] = float(compute_coherence(G))
     except Exception:
         state["coherence"] = 0.0
     # Legacy scalar capture is permissive. The endpoint-aware OZ, THOL and NAV
@@ -805,7 +768,7 @@ class StructuralIntegrityMonitor:
         self.lyapunov_tolerance = lyapunov_tolerance
         self.charge_drift_threshold = charge_drift_threshold
         self._summary = IntegritySummary()
-        self._snapshot_before = None
+        self._snapshot_before: ConservationSnapshot | None = None
         self._node_state_before: dict[str, Any] = {}
         self._charge_before: float = 0.0
 
@@ -847,12 +810,12 @@ class StructuralIntegrityMonitor:
         """
         if self.mode is MonitorMode.OFF:
             return
-        _ensure_imports()
+        from .conservation import capture_conservation_snapshot, compute_noether_charge
 
         # Save conservation snapshot (fields over all nodes)
         try:
-            self._snapshot_before = _capture_conservation_snapshot(G)
-            self._charge_before = _compute_noether_charge(G)
+            self._snapshot_before = capture_conservation_snapshot(G)
+            self._charge_before = compute_noether_charge(G)
         except Exception:
             self._snapshot_before = None
             self._charge_before = 0.0
@@ -895,14 +858,15 @@ class StructuralIntegrityMonitor:
         if self.mode is MonitorMode.OFF:
             return IntegrityReport(operator=operator_name, node=node)
 
-        _ensure_imports()
+        from . import conservation
+
         report = IntegrityReport(operator=operator_name, node=node)
 
         # 1. Finite-step structural-balance quality and alerts.
         if self._snapshot_before is not None:
             try:
-                snap_after = _capture_conservation_snapshot(G)
-                balance = _verify_conservation_balance(
+                snap_after = conservation.capture_conservation_snapshot(G)
+                balance = conservation.verify_conservation_balance(
                     self._snapshot_before, snap_after
                 )
                 report.balance_sample_available = True
@@ -912,7 +876,9 @@ class StructuralIntegrityMonitor:
                 )
 
                 # 2. Candidate-energy change on this observed step.
-                lyap = _compute_lyapunov_derivative(self._snapshot_before, snap_after)
+                lyap = conservation.compute_lyapunov_derivative(
+                    self._snapshot_before, snap_after
+                )
                 report.energy_derivative = lyap.energy_derivative
                 report.is_lyapunov_stable = lyap.is_stable
                 report.candidate_energy_within_alert = (
@@ -922,7 +888,9 @@ class StructuralIntegrityMonitor:
                 # 3. Residual alerts. The legacy helper explicitly performs
                 # no grammar validation and therefore cannot populate
                 # ``grammar_violations``.
-                alert_result = _detect_grammar_violations(balance)
+                alert_result = conservation.detect_grammar_violations_from_conservation(
+                    balance
+                )
                 report.balance_alerts = list(alert_result.get("alert_types", []))
                 report.residual_alerts_within_policy = not bool(
                     alert_result.get("alerts_detected", False)
@@ -933,7 +901,7 @@ class StructuralIntegrityMonitor:
                     )
 
                 # 4. Structural-charge drift on this observed step.
-                charge_after = _compute_noether_charge(G)
+                charge_after = conservation.compute_noether_charge(G)
                 report.noether_charge_drift = abs(charge_after - self._charge_before)
                 report.charge_drift_within_alert = (
                     report.noether_charge_drift <= self.charge_drift_threshold
@@ -1228,13 +1196,14 @@ def _audit_metrics(G: Any) -> dict[str, float]:
     """Network-level metrics for contract measurement."""
     import numpy as np
 
-    _ensure_imports()
+    from ..metrics.common import compute_coherence
+
     nodes = list(G.nodes())
-    epis = [abs(get_attr(G.nodes[n], ALIAS_EPI, 0.0)) for n in nodes]
-    dnfrs = [abs(get_attr(G.nodes[n], ALIAS_DNFR, 0.0)) for n in nodes]
-    vfs = [get_attr(G.nodes[n], ALIAS_VF, 0.0) for n in nodes]
+    epis = [abs(get_attr(G.nodes[n], ALIAS_EPI, 0)) for n in nodes]
+    dnfrs = [abs(get_attr(G.nodes[n], ALIAS_DNFR, 0)) for n in nodes]
+    vfs = [get_attr(G.nodes[n], ALIAS_VF, 0) for n in nodes]
     return {
-        "C": float(_compute_coherence(G)),
+        "C": float(compute_coherence(G)),
         "epi": float(np.mean(epis)) if epis else 0.0,
         "dnfr": float(np.mean(dnfrs)) if dnfrs else 0.0,
         "vf": float(np.mean(vfs)) if vfs else 0.0,
@@ -1326,7 +1295,7 @@ def audit_operator_contracts(
         op = cls()
         execution_errors = []
 
-        def apply_probe(node):
+        def apply_probe(node: NodeId) -> None:
             op(G, node)
             history = G.nodes[node].get("glyph_history", ())
             actual = history[-1] if history else None
@@ -1347,15 +1316,15 @@ def audit_operator_contracts(
                 # local destabiliser: single node, measure that node's |ΔNFR|
                 node = list(G.nodes())[0]
                 Coherence()(G, node)  # U4a handler in the execution context
-                d_before = abs(get_attr(G.nodes[node], ALIAS_DNFR, 0.0))
+                d_before = abs(get_attr(G.nodes[node], ALIAS_DNFR, 0))
                 apply_probe(node)
-                d_after = abs(get_attr(G.nodes[node], ALIAS_DNFR, 0.0))
+                d_after = abs(get_attr(G.nodes[node], ALIAS_DNFR, 0))
                 satisfied = d_after >= d_before - tol
                 detail = f"direct node |ΔNFR| {d_before:.4f}→{d_after:.4f}"
 
             elif context == "identity":
                 signs_before = {
-                    n: float(np.sign(get_attr(G.nodes[n], ALIAS_EPI, 0.0)))
+                    n: float(np.sign(get_attr(G.nodes[n], ALIAS_EPI, 0)))
                     for n in G.nodes()
                 }
                 for nd in list(G.nodes()):
@@ -1364,7 +1333,7 @@ def audit_operator_contracts(
                 preserved = sum(
                     1
                     for n in G.nodes()
-                    if float(np.sign(get_attr(G.nodes[n], ALIAS_EPI, 0.0)))
+                    if float(np.sign(get_attr(G.nodes[n], ALIAS_EPI, 0)))
                     == signs_before[n]
                 )
                 total = G.number_of_nodes()
@@ -1384,10 +1353,10 @@ def audit_operator_contracts(
                     # sample to the live EPI so the fixture remains coherent.
                     step = ZHIR_THRESHOLD_XI_CANONICAL + 1.0
                     for nd in list(G.nodes()):
-                        current = float(get_attr(G.nodes[nd], ALIAS_EPI, 0.0))
+                        current = float(get_attr(G.nodes[nd], ALIAS_EPI, 0))
                         G.nodes[nd]["epi_history"] = [current - step, current]
                 theta_before = {
-                    n: get_attr(G.nodes[n], ALIAS_THETA, 0.0) for n in G.nodes()
+                    n: get_attr(G.nodes[n], ALIAS_THETA, 0) for n in G.nodes()
                 }
                 for nd in list(G.nodes()):
                     apply_probe(nd)
@@ -1396,7 +1365,7 @@ def audit_operator_contracts(
                     for n in G.nodes()
                     if abs(
                         angle_diff(
-                            get_attr(G.nodes[n], ALIAS_THETA, 0.0), theta_before[n]
+                            get_attr(G.nodes[n], ALIAS_THETA, 0), theta_before[n]
                         )
                     )
                     > 1e-9
@@ -1408,7 +1377,7 @@ def audit_operator_contracts(
             elif context == "state":
                 before = _audit_metrics(G)
                 theta_before = {
-                    n: get_attr(G.nodes[n], ALIAS_THETA, 0.0) for n in G.nodes()
+                    n: get_attr(G.nodes[n], ALIAS_THETA, 0) for n in G.nodes()
                 }
                 for nd in list(G.nodes()):
                     apply_probe(nd)
@@ -1417,7 +1386,7 @@ def audit_operator_contracts(
                 theta_changed = any(
                     abs(
                         angle_diff(
-                            get_attr(G.nodes[n], ALIAS_THETA, 0.0), theta_before[n]
+                            get_attr(G.nodes[n], ALIAS_THETA, 0), theta_before[n]
                         )
                     )
                     > 1e-9

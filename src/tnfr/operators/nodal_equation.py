@@ -414,6 +414,7 @@ def compute_d2epi_dt2(G: "TNFRGraph", node: "NodeId", *, store: bool = True) -> 
     observation = observe_structural_acceleration(G, node)
     if not observation.available:
         return 0.0
+    assert observation.value is not None
     if store:
         set_attr(G.nodes[node], ALIAS_D2EPI, observation.value)
     return float(observation.value)
@@ -513,13 +514,14 @@ def observe_structural_acceleration(
                 "epi_time_history nonzero structural acceleration "
                 "must not underflow to zero."
             )
-        observed_samples = timed
+        observed_samples: tuple[float | tuple[float, float], ...] = timed
     else:
-        observed_samples = tuple(
+        scalar_samples = tuple(
             _finite_history_scalar(value, source, index)
             for index, value in enumerate(samples, start=length - 3)
         )
-        epi0, epi1, epi2 = observed_samples
+        observed_samples = scalar_samples
+        epi0, epi1, epi2 = scalar_samples
         d2epi = epi2 - 2.0 * epi1 + epi0
 
     if not math.isfinite(d2epi):

@@ -6,9 +6,11 @@ work and output bounds price the new relative mean without resetting it or
 placing it inside the previous small global phase chart.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import I, pi_interval
 from ._mixed_phase_sensitive_interface import (
     _assess_mixed_phase_sensitive_interface,
@@ -169,11 +171,11 @@ class _MixedRelativeRegistration:
 
 def _assess_mixed_relative_registration(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    registered_observation_error_bound,
-    aligned_observation_error_bound,
-):
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    registered_observation_error_bound: "RealInput",
+    aligned_observation_error_bound: "RealInput",
+) -> "_MixedRelativeRegistration":
     """Admit a fixed whole-history translation and its finite task bounds.
 
     The original source is rebuilt unchanged. Translation is an exact

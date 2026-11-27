@@ -7,9 +7,11 @@ assessment; no isolated acquisition or recovery verdict is consumed.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, pi_interval, sqrt
 from ._organized_network_capture import (
@@ -96,7 +98,10 @@ class _OrganizedJointAcquisition:
 
 
 def _assess_organized_joint_acquisition(
-    *, mixing, form_error_bound, phase_error_bound
+    *,
+    mixing: Iterable[RealInput],
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
 ) -> _OrganizedJointAcquisition:
     """Assess the frozen time and budget from primitive preparation allowances."""
     weights = _mixings(mixing)
@@ -118,7 +123,7 @@ def _assess_organized_joint_acquisition(
             internal += cost
         else:
             contact += cost
-    gradient_l1 = sum(abs(value) for value in gradient)
+    gradient_l1 = sum((abs(value) for value in gradient), Q(0))
     correction = gradient_l1 * rx + 108 * (rx**2 + rt**2)
     source_storage = internal + contact + correction
     source_margin = _BUDGET - source_storage

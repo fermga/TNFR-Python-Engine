@@ -14,7 +14,16 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from enum import Enum
 from queue import PriorityQueue
-from typing import Any, Callable
+from types import ModuleType
+from typing import TYPE_CHECKING, Any, Callable, Mapping, Protocol
+
+if TYPE_CHECKING:
+    from ..mathematics.backend import BackendFactory, MathematicsBackend
+
+
+class _GetBackend(Protocol):
+    def __call__(self, name: str | None = None) -> "MathematicsBackend": ...
+
 
 from ..errors import TNFRValueError
 from ..mathematics.unified_numerical import np
@@ -26,7 +35,9 @@ from .optimization_orchestrator import (
 )
 
 try:
-    import networkx as nx
+    import networkx as _networkx
+
+    nx: ModuleType | None = _networkx
 
     HAS_NETWORKX = True
 except ImportError:
@@ -35,66 +46,89 @@ except ImportError:
 
 # Import engines independently so one optional subsystem cannot disable the rest.
 try:
-    from .adelic import AdelicDynamics
+    from .adelic import AdelicDynamics as _AdelicDynamics
+
+    AdelicDynamics: type[_AdelicDynamics] | None = _AdelicDynamics
 
     HAS_ADELIC_ENGINE = True
 except ImportError:
     HAS_ADELIC_ENGINE = False
-    AdelicDynamics = None  # type: ignore[assignment]
+    AdelicDynamics = None
 
 try:
-    from .advanced_fft_arithmetic import TNFRAdvancedFFTEngine
+    from .advanced_fft_arithmetic import TNFRAdvancedFFTEngine as _TNFRAdvancedFFTEngine
+
+    TNFRAdvancedFFTEngine: type[_TNFRAdvancedFFTEngine] | None = _TNFRAdvancedFFTEngine
 
     HAS_ADVANCED_FFT_ENGINE = True
 except ImportError:
     HAS_ADVANCED_FFT_ENGINE = False
-    TNFRAdvancedFFTEngine = None  # type: ignore[assignment]
+    TNFRAdvancedFFTEngine = None
 
 try:
-    from .fft_engine import FFTDynamicsEngine
+    from .fft_engine import FFTDynamicsEngine as _FFTDynamicsEngine
+
+    FFTDynamicsEngine: type[_FFTDynamicsEngine] | None = _FFTDynamicsEngine
 
     HAS_FFT_ENGINE = True
 except ImportError:
     HAS_FFT_ENGINE = False
-    FFTDynamicsEngine = None  # type: ignore[assignment]
+    FFTDynamicsEngine = None
 
 try:
-    from .multi_modal_cache import TNFRUnifiedMultiModalCache
+    from .multi_modal_cache import (
+        TNFRUnifiedMultiModalCache as _TNFRUnifiedMultiModalCache,
+    )
+
+    TNFRUnifiedMultiModalCache: type[_TNFRUnifiedMultiModalCache] | None = (
+        _TNFRUnifiedMultiModalCache
+    )
 
     HAS_MULTI_MODAL_CACHE = True
 except ImportError:
     HAS_MULTI_MODAL_CACHE = False
-    TNFRUnifiedMultiModalCache = None  # type: ignore[assignment]
+    TNFRUnifiedMultiModalCache = None
 
 try:
-    from .nodal_optimizer import NodalEquationOptimizer
+    from .nodal_optimizer import NodalEquationOptimizer as _NodalEquationOptimizer
+
+    NodalEquationOptimizer: type[_NodalEquationOptimizer] | None = (
+        _NodalEquationOptimizer
+    )
 
     HAS_NODAL_OPTIMIZER = True
 except ImportError:
     HAS_NODAL_OPTIMIZER = False
-    NodalEquationOptimizer = None  # type: ignore[assignment]
+    NodalEquationOptimizer = None
 
 try:
-    from .structural_cache import StructuralCoherenceCache
+    from .structural_cache import StructuralCoherenceCache as _StructuralCoherenceCache
+
+    StructuralCoherenceCache: type[_StructuralCoherenceCache] | None = (
+        _StructuralCoherenceCache
+    )
 
     HAS_STRUCTURAL_CACHE = True
 except ImportError:
     HAS_STRUCTURAL_CACHE = False
-    StructuralCoherenceCache = None  # type: ignore[assignment]
+    StructuralCoherenceCache = None
 
 try:
-    from .unified_backend import (
-        ComputationType,
-        TNFRUnifiedBackend,
-        UnifiedComputationRequest,
-    )
+    from .unified_backend import ComputationType as _ComputationType
+    from .unified_backend import TNFRUnifiedBackend as _TNFRUnifiedBackend
+    from .unified_backend import UnifiedComputationRequest as _UnifiedComputationRequest
 
+    ComputationType: type[_ComputationType] | None = _ComputationType
+    TNFRUnifiedBackend: type[_TNFRUnifiedBackend] | None = _TNFRUnifiedBackend
+    UnifiedComputationRequest: type[_UnifiedComputationRequest] | None = (
+        _UnifiedComputationRequest
+    )
     HAS_UNIFIED_BACKEND = True
 except ImportError:
     HAS_UNIFIED_BACKEND = False
-    ComputationType = None  # type: ignore[assignment,misc]
-    TNFRUnifiedBackend = None  # type: ignore[assignment]
-    UnifiedComputationRequest = None  # type: ignore[assignment]
+    ComputationType = None
+    TNFRUnifiedBackend = None
+    UnifiedComputationRequest = None
 
 HAS_OPTIMIZATION_ORCHESTRATOR = True
 HAS_ALL_ENGINES = all(
@@ -112,7 +146,13 @@ HAS_ALL_ENGINES = all(
 
 # Import mathematical backends
 try:
-    from ..mathematics.backend import available_backends, get_backend
+    from ..mathematics.backend import available_backends as _available_backends
+    from ..mathematics.backend import get_backend as _get_backend
+
+    get_backend: _GetBackend | None = _get_backend
+    available_backends: Callable[[], Mapping[str, "BackendFactory"]] | None = (
+        _available_backends
+    )
 
     HAS_MATH_BACKENDS = True
 except ImportError:
@@ -171,7 +211,7 @@ UNIFIED_OPERATION_TO_COMPUTATION_TYPE = (
         "operator_sequence": ComputationType.OPERATOR_APPLICATION,
         "cross_scale_coupling": ComputationType.CROSS_SCALE_COUPLING,
     }
-    if HAS_UNIFIED_BACKEND
+    if HAS_UNIFIED_BACKEND and ComputationType is not None
     else {}
 )
 
@@ -248,42 +288,46 @@ class TNFRComputationalHub:
         # Initialize each available engine independently.
         self._engines: dict[EngineType, Any] = {}
         self._engine_initialization_errors: dict[EngineType, str] = {}
-        if HAS_UNIFIED_BACKEND:
+        if HAS_UNIFIED_BACKEND and TNFRUnifiedBackend is not None:
             self._register_engine(EngineType.UNIFIED_BACKEND, TNFRUnifiedBackend)
         self._register_engine(
             EngineType.OPTIMIZATION_ORCHESTRATOR,
             TNFROptimizationOrchestrator,
         )
-        if HAS_ADVANCED_FFT_ENGINE:
+        if HAS_ADVANCED_FFT_ENGINE and TNFRAdvancedFFTEngine is not None:
             self._register_engine(EngineType.ADVANCED_FFT, TNFRAdvancedFFTEngine)
-        if HAS_NODAL_OPTIMIZER:
+        if HAS_NODAL_OPTIMIZER and NodalEquationOptimizer is not None:
             self._register_engine(EngineType.NODAL_OPTIMIZER, NodalEquationOptimizer)
-        if HAS_FFT_ENGINE:
+        if HAS_FFT_ENGINE and FFTDynamicsEngine is not None:
             self._register_engine(EngineType.FFT_ENGINE, FFTDynamicsEngine)
-        if HAS_ADELIC_ENGINE:
+        if HAS_ADELIC_ENGINE and AdelicDynamics is not None:
             self._register_engine(EngineType.ADELIC_DYNAMICS, AdelicDynamics)
 
         # Computation coordination
-        self._request_queue = PriorityQueue()
-        self._result_cache = {}
-        self._active_requests = {}
+        self._request_queue: PriorityQueue[tuple[int, float, ComputationRequest]] = (
+            PriorityQueue()
+        )
+        self._result_cache: dict[str, ComputationResult] = {}
+        self._active_requests: dict[str, ComputationRequest] = {}
 
         # Thread pool for parallel execution
         self._executor = ThreadPoolExecutor(max_workers=max_workers)
-        self._queue_thread = None
+        self._queue_thread: threading.Thread | None = None
         self._shutdown = False
 
         # Resource management
         self._resource_monitor = SystemResources()
-        self._load_balancer = {}
+        self._load_balancer: dict[EngineType, float] = {}
 
         # Performance tracking
-        self._performance_history = []
-        self._engine_performance = {engine: [] for engine in EngineType}
+        self._performance_history: list[ComputationResult] = []
+        self._engine_performance: dict[EngineType, list[float]] = {
+            engine: [] for engine in EngineType
+        }
 
         # Cross-engine shared memory
-        self._shared_memory_pool = {}
-        self._memory_locks = {}
+        self._shared_memory_pool: dict[str, object] = {}
+        self._memory_locks: dict[str, threading.Lock] = {}
 
         # Start background processing
         self._start_queue_processor()
@@ -300,7 +344,7 @@ class TNFRComputationalHub:
     def _start_queue_processor(self) -> None:
         """Start background queue processing thread."""
 
-        def process_queue():
+        def process_queue() -> None:
             while not self._shutdown:
                 try:
                     if not self._request_queue.empty():
@@ -376,7 +420,7 @@ class TNFRComputationalHub:
     def _process_request_async(self, request: ComputationRequest) -> None:
         """Process computation request asynchronously."""
 
-        def process():
+        def process() -> None:
             try:
                 result = self._execute_computation(request)
                 self._result_cache[request.request_id] = result
@@ -552,6 +596,8 @@ class TNFRComputationalHub:
 
         engine = self._engines[EngineType.UNIFIED_BACKEND]
 
+        if UnifiedComputationRequest is None:
+            raise TNFRValueError("Unified computation backend is unavailable")
         unified_request = UnifiedComputationRequest(
             computation_type=computation_type,
             graph=request.graph,
@@ -803,7 +849,7 @@ def execute_unified_computation(
     operation: str,
     graph: Any,
     engine_type: EngineType = EngineType.UNIFIED_BACKEND,
-    **kwargs,
+    **kwargs: object,
 ) -> ComputationResult:
     """Convenience function for unified computation."""
     hub = get_computational_hub()

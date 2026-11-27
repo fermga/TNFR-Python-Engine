@@ -12,7 +12,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_pair
 from ._sine_class_constitutive_comparison import (
     _ConstitutiveOnset,
     _current_derivative_bound,
@@ -99,7 +101,10 @@ class _CarriedConstitutiveDiscrimination:
 
 
 def _assess_carried_constitutive_discrimination(
-    *, form_error_bound, phase_error_bound, per_reading_error_bound
+    *,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    per_reading_error_bound: RealInput,
 ) -> _CarriedConstitutiveDiscrimination:
     """Admit raw budgets before rebuilding the fixed two-law comparison."""
     rx = _exact(form_error_bound, "form_error_bound")
@@ -180,7 +185,7 @@ def _assess_carried_constitutive_discrimination(
                 current_fourth_derivative_upper_bound=fourth,
                 nominal_bound_margins=margins,
                 nominal_bound_admitted=admitted,
-                leading_response_bounds=leading,
+                leading_response_bounds=fixed_pair(leading),
                 nonlinear_remainder_upper_bound=tail,
                 carried_state_error_upper_bound=carried,
                 mixed_readout_error_upper_bound=reading,
@@ -198,7 +203,7 @@ def _assess_carried_constitutive_discrimination(
         form_error_bound=rx,
         phase_error_bound=rt,
         per_reading_error_bound=readout,
-        observations=tuple(rows),
+        observations=fixed_pair(rows),
         common_nominal_magnitude_lower_bound=_AMPLITUDE**3
         * _HORIZON**4
         / (3000 * 3300**4),

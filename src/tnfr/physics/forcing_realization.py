@@ -6,14 +6,16 @@ rational reference; pressure assembly error and stored operator pressure are
 reported separately. This is a read-out, not an execution or solver certificate.
 """
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import TypedDict
 
-from .._exact_time import exact_or_represented_real, finite_represented_real
+from .._exact_time import RealInput, exact_or_represented_real, finite_represented_real
 from ..alias import get_attr
 from ..constants.aliases import ALIAS_THETA
 from ..dynamics import dnfr, fused_dnfr
+from ..types import TNFRGraph
 from ._cycle_algebra import Vector, dot, ordered_vector
 from .support_transport import (
     SupportTransportSnapshot,
@@ -37,6 +39,29 @@ __all__ = [
 
 _CHANNELS = ("phase", "epi", "vf", "topo")
 _MAX_SUPPORT_ENTRIES = 100
+
+_ChannelVectors = tuple[tuple[str, Vector], ...]
+_PressureRealization = tuple[
+    SupportTransportSnapshot,
+    _ChannelVectors,
+    dict[str, Fraction],
+    Vector,
+    Vector,
+    Vector,
+    Vector,
+]
+
+
+class _PressureRates(TypedDict):
+    diffusion_rate: Fraction
+    channel_rates: tuple[tuple[str, Fraction], ...]
+    source_rate: Fraction
+    modeled_rate: Fraction
+    kernel_defect_rate: Fraction
+    fresh_rate: Fraction
+    stored_residual_rate: Fraction
+    stored_rate: Fraction
+    identity_residual: Fraction
 
 
 @dataclass(frozen=True)
@@ -124,14 +149,14 @@ class ForcingMeanBalance:
     )
 
 
-def _represented_vector(values, label):
+def _represented_vector(values: Iterable[RealInput], label: str) -> Vector:
     return tuple(
         finite_represented_real(value, f"{label}[{index}]")[1]
         for index, value in enumerate(values)
     )
 
 
-def _runtime_weights(graph):
+def _runtime_weights(graph: TNFRGraph) -> tuple[tuple[str, Fraction], ...]:
     # Read the same effective mix as the next engine refresh, without changing
     # its cache. Metadata's normalized proportions are not executed coefficients.
     configured = dnfr._resolve_dnfr_weights(graph)
@@ -149,7 +174,11 @@ def _runtime_weights(graph):
     return tuple(weights)
 
 
-def _forcing_components(snapshot, weights, phase_gradient):
+def _forcing_components(
+    snapshot: SupportTransportSnapshot,
+    weights: Mapping[str, Fraction],
+    phase_gradient: Vector,
+) -> _ChannelVectors:
     return tuple(
         (name, tuple(weights[name] * value for value in values))
         for name, values in (
@@ -160,7 +189,9 @@ def _forcing_components(snapshot, weights, phase_gradient):
     )
 
 
-def _validated_forcing_decomposition(observation):
+def _validated_forcing_decomposition(
+    observation: NonEpiForcingObservation,
+) -> tuple[SupportTransportSnapshot, _ChannelVectors, dict[str, Fraction]]:
     """Rebuild one shared structural reference and validate its channels."""
     if type(observation) is not NonEpiForcingObservation:
         raise TypeError("forcing decomposition requires a NonEpiForcingObservation")
@@ -195,7 +226,7 @@ def _validated_forcing_decomposition(observation):
     return source, components, weights
 
 
-def decompose_non_epi_forcing(observation) -> tuple:
+def decompose_non_epi_forcing(observation: NonEpiForcingObservation) -> _ChannelVectors:
     """Validate and split a detached capture's F without another kernel call.
 
     The phase gradient is a supplied represented coefficient. This arithmetic
@@ -206,7 +237,9 @@ def decompose_non_epi_forcing(observation) -> tuple:
     return _validated_forcing_decomposition(observation)[1]
 
 
-def _validated_pressure_realization(observation):
+def _validated_pressure_realization(
+    observation: NonEpiForcingObservation,
+) -> _PressureRealization:
     """Shared exact channel assembly and fresh/stored defect reconstruction."""
     source, channels, weights = _validated_forcing_decomposition(observation)
     full = ordered_vector(observation.full_kernel_pressure, "full pressure")
@@ -221,7 +254,9 @@ def _validated_pressure_realization(observation):
     return source, channels, weights, modeled, full, kernel, stored
 
 
-def _paired_pressure_rates(realization, score, stored_rate):
+def _paired_pressure_rates(
+    realization: _PressureRealization, score: Vector, stored_rate: Fraction
+) -> _PressureRates:
     """Contract one validated pressure decomposition with a declared covector."""
     source, channels, weights, _, full_pressure, kernel_defect, stored_residual = (
         realization
@@ -248,7 +283,9 @@ def _paired_pressure_rates(realization, score, stored_rate):
     }
 
 
-def observe_forcing_dirichlet_balance(observation) -> ForcingDirichletBalance:
+def observe_forcing_dirichlet_balance(
+    observation: "NonEpiForcingObservation",
+) -> ForcingDirichletBalance:
     """Pair existing pressure channels with the heterogeneous nodal mobility.
 
     Reuse the detached forcing decomposition without another graph or phase
@@ -276,7 +313,9 @@ def observe_forcing_dirichlet_balance(observation) -> ForcingDirichletBalance:
     )
 
 
-def observe_forcing_mean_balance(observation) -> ForcingMeanBalance:
+def observe_forcing_mean_balance(
+    observation: "NonEpiForcingObservation",
+) -> ForcingMeanBalance:
     """Read the actual-strength form mean and its instantaneous nodal balance.
 
     For fixed symmetric conductance, s_i=sum_j W_ij, S=sum_i s_i>0 and
@@ -345,7 +384,9 @@ class ForcingCapacityDifference:
     component_capacity_offsets: tuple[Fraction | None, ...]
 
 
-def observe_forcing_capacity_difference(before, after) -> ForcingCapacityDifference:
+def observe_forcing_capacity_difference(
+    before: "NonEpiForcingObservation", after: "NonEpiForcingObservation"
+) -> ForcingCapacityDifference:
     """Compare capacities with fixed support, weights and relative form/phase.
 
     Require positive capacities, reciprocal support, an exact common EPI
@@ -388,10 +429,10 @@ def observe_forcing_capacity_difference(before, after) -> ForcingCapacityDiffere
     if any(value <= 0 for value in left.capacity + right.capacity):
         raise ValueError("stationary capacity comparison requires positive capacities")
 
-    def difference(a, b):
+    def difference(a: Vector, b: Vector) -> Vector:
         return tuple(y - x for x, y in zip(a, b, strict=True))
 
-    def common_offset(a, b, label):
+    def common_offset(a: Vector, b: Vector, label: str) -> Fraction:
         delta = difference(a, b)
         if len(delta) != len(left.nodes) or any(value != delta[0] for value in delta):
             raise ValueError(f"{label} must differ by one exact common offset")
@@ -452,7 +493,7 @@ def observe_forcing_capacity_difference(before, after) -> ForcingCapacityDiffere
     )
 
 
-def capture_non_epi_forcing(G) -> NonEpiForcingObservation:
+def capture_non_epi_forcing(G: "TNFRGraph") -> NonEpiForcingObservation:
     """Read F = w_phase*g_phase + w_vf*g_vf + w_topo*g_topo without writes.
 
     Scope is effective symmetric conductance and the default NumPy, non-JIT

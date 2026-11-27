@@ -8,10 +8,27 @@ No continuous history is created or reinterpreted by this adapter.
 from __future__ import annotations
 
 import math
+from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Any
+from typing import TYPE_CHECKING, Any, TypeAlias
+
+from ..types import HistoryState, NodeId, TNFRGraph
+
+if TYPE_CHECKING:
+    from ..dynamics._mutation_occurrence import MutationOccurrenceAdmission
+    from .event_runtime import OperatorEventExecutionResult
+    from .event_timing import OperatorEventSchedule
+    from .native_emission_window import _PeerReceptionCrossing
+    from .native_positive_window import (
+        NativePositiveWindowGrowth,
+        NativePositiveWindowSource,
+    )
+    from .operator_growth import OperatorEPIGrowthObservation
+
+    _Source: TypeAlias = NativePositiveWindowSource | OperatorEventExecutionResult
+    _Observation: TypeAlias = NativePositiveWindowGrowth | OperatorEPIGrowthObservation
 
 from .._exact_time import finite_represented_real
 from ..alias import get_attr
@@ -121,9 +138,9 @@ def _validate_operator_growth_trigger_certificate(
         if type(value) is not float or not math.isfinite(value):
             raise ValueError("operator growth prediction fields must be finite floats")
     predicted = certificate.nu_f * certificate.delta_nfr
-    expected_gap = certificate.observed_depi_dt - predicted
-    if not math.isfinite(expected_gap):
-        expected_gap = None
+    assert certificate.observed_depi_dt is not None  # checked in expected_projection
+    gap = certificate.observed_depi_dt - predicted
+    expected_gap = gap if math.isfinite(gap) else None
     expected_prediction = predicted > certificate.xi
     if (
         certificate.nu_f <= 0
@@ -256,7 +273,7 @@ def _observation_signature(observation: Any) -> Any:
     )
 
 
-def _read_produced_growth(result):
+def _read_produced_growth(result: _Source) -> _Observation:
     """Accept only exact result families minted by live internal producers."""
     from .native_emission_window import (
         NativeEmissionWindowSource,
@@ -272,14 +289,19 @@ def _read_produced_growth(result):
         return _observe_native_positive_window(result)
     if type(result) is NativeEmissionWindowSource:
         return _observe_native_emission_window(result)
+    if isinstance(result, NativePositiveWindowSource):
+        raise TypeError("operator growth requires an OperatorEventExecutionResult")
     return observe_operator_epi_growth(result)
 
 
-def _native_source_stamp(result):
+def _native_source_stamp(result: _Source) -> object | None:
     from .native_emission_window import NativeEmissionWindowSource
     from .native_positive_window import NativePositiveWindowSource
 
-    if type(result) in (NativePositiveWindowSource, NativeEmissionWindowSource):
+    if (
+        type(result) is NativePositiveWindowSource
+        or type(result) is NativeEmissionWindowSource
+    ):
         return structural_proof_signature(
             (
                 type(result),
@@ -318,11 +340,19 @@ class _OperatorGrowthInput:
     exact_xi: Fraction
 
 
-def _read_operator_growth_input(snapshot: Any, node: Any, observation: Any) -> Any:
+def _read_operator_growth_input(
+    snapshot: TNFRGraph, node: NodeId, observation: _Observation
+) -> _OperatorGrowthInput:
     """One primitive owner shared by eligibility and strict live admission."""
 
     from ._mutation_gate import _read_mutation_capacity, _reject
 
+    if (
+        observation.exact_epi_before is None
+        or observation.exact_epi_after is None
+        or observation.exact_net_growth_rate is None
+    ):
+        raise ValueError("operator growth source lacks its EPI endpoints or rate")
     index = observation.nodes.index(node)
     previous = observation.exact_epi_before[index]
     current = observation.exact_epi_after[index]
@@ -457,7 +487,9 @@ class _OperatorGrowthContext:
         self._snapshot_signature = _graph_signature(snapshot, self._references)
 
     @contextmanager
-    def probe_candidates(self):
+    def probe_candidates(
+        self,
+    ) -> Iterator[tuple[TNFRGraph, tuple[_OperatorGrowthInput, ...]]]:
         """Read one source-bound candidate snapshot without authorizing a stage.
 
         The actual stage still owns its distinct, single snapshot binding and
@@ -606,7 +638,9 @@ class _OperatorGrowthContext:
             minimum_nu_f=minimum,
         )
 
-    def response_interval_for(self, graph, node):
+    def response_interval_for(
+        self, graph: TNFRGraph, node: NodeId
+    ) -> MutationOccurrenceAdmission | None:
         """New episode route alone shares the actual physical consumption owner."""
         from .native_emission_window import (
             NativeEmissionWindowSource,
@@ -626,8 +660,11 @@ def _requested_operator_growth_context(value: Any) -> _OperatorGrowthContext:
 
 @contextmanager
 def _operator_growth_source_context(
-    graph: Any, schedule: Any, targets: tuple[Any, ...], **schedule_kwargs: Any
-):
+    graph: TNFRGraph,
+    schedule: OperatorEventSchedule,
+    targets: tuple[NodeId, ...],
+    **schedule_kwargs: Any,
+) -> Iterator[_OperatorGrowthContext]:
     """Produce and retire admission around an actual captured schedule run."""
 
     from .event_runtime import execute_operator_event_schedule
@@ -646,8 +683,14 @@ def _operator_growth_source_context(
 
 @contextmanager
 def _native_positive_window_source_context(
-    graph, schedule, targets, history, *, method=None, n_jobs=None
-):
+    graph: TNFRGraph,
+    schedule: OperatorEventSchedule,
+    targets: tuple[NodeId, ...],
+    history: HistoryState,
+    *,
+    method: str | None = None,
+    n_jobs: int | None = None,
+) -> Iterator[_OperatorGrowthContext]:
     """Produce real elapsed native evidence, then retire its single live use."""
     from .native_positive_window import _produce_native_positive_window
 
@@ -672,17 +715,18 @@ def _native_positive_window_source_context(
 
 @contextmanager
 def _native_emission_window_source_context(
-    graph,
-    schedule,
-    emission_targets,
-    targets,
-    history,
+    graph: TNFRGraph,
+    schedule: OperatorEventSchedule,
+    emission_targets: tuple[NodeId, ...],
+    targets: tuple[NodeId, ...],
+    history: HistoryState,
     *,
-    method=None,
-    n_jobs=None,
-    episode_window=None,
-    selector_acceleration_source="solver_diagnostic",
-):
+    method: str | None = None,
+    n_jobs: int | None = None,
+    episode_window: int | None = None,
+    selector_acceleration_source: str = "solver_diagnostic",
+    reception_crossing: _PeerReceptionCrossing | None = None,
+) -> Iterator[_OperatorGrowthContext]:
     """Produce the distinct AL-episode source and retire its one live authority."""
     from .native_emission_window import _produce_native_emission_window
 
@@ -695,6 +739,7 @@ def _native_emission_window_source_context(
         n_jobs=n_jobs,
         episode_window=episode_window,
         selector_acceleration_source=selector_acceleration_source,
+        reception_crossing=reception_crossing,
     )
     context = _OperatorGrowthContext(
         graph,

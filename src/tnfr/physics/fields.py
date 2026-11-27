@@ -62,15 +62,17 @@ from __future__ import annotations
 
 import math
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from numbers import Real
-from typing import Any
+from typing import Any, TypedDict
 
 import networkx as nx
+from numpy.typing import NDArray
 
 # Import config defaults for field constants
 from ..config import defaults_core as defaults
 from ..mathematics.unified_numerical import compute_circular_mean, np
+from ..types import NodeId
 from ._helpers import get_phase
 
 # ---------------------------------------------------------------------------
@@ -127,11 +129,11 @@ from .telemetry import compute_structural_telemetry
 
 # Import self-optimizing engine for mathematical analysis
 try:
-    from ..dynamics.self_optimizing_engine import (
-        OptimizationObjective,
-        TNFRSelfOptimizingEngine,
-    )
+    from ..dynamics.self_optimizing_engine import OptimizationObjective as _Objective
+    from ..dynamics.self_optimizing_engine import TNFRSelfOptimizingEngine as _Engine
 
+    TNFRSelfOptimizingEngine: type[_Engine] | None = _Engine
+    OptimizationObjective: type[_Objective] | None = _Objective
     _SELF_OPTIMIZING_AVAILABLE = True
 except ImportError:
     _SELF_OPTIMIZING_AVAILABLE = False
@@ -665,6 +667,16 @@ def k_phi_multiscale_safety(
     }
 
 
+class _CorrelationExponentFit(TypedDict):
+    nu_below: float
+    nu_above: float
+    r_squared_below: float
+    r_squared_above: float
+    universality_class: str
+    n_points_below: int
+    n_points_above: int
+
+
 def fit_correlation_length_exponent(
     intensities: np.ndarray,
     xi_c_values: np.ndarray,
@@ -713,7 +725,7 @@ def fit_correlation_length_exponent(
     - 3D Ising: nu = ISING_3D_EXPONENT
     - 2D Ising: nu = ISING_2D_EXPONENT
     """
-    results = {
+    results: _CorrelationExponentFit = {
         "nu_below": 0.0,
         "nu_above": 0.0,
         "r_squared_below": 0.0,
@@ -778,7 +790,7 @@ def fit_correlation_length_exponent(
         elif abs(nu_avg - 1.0) < _ISING_2D_EXPONENT_TOLERANCE:
             results["universality_class"] = "ising-2d"
 
-    return results
+    return dict(results)
 
 
 # ============================================================================
@@ -786,14 +798,18 @@ def fit_correlation_length_exponent(
 # ============================================================================
 
 
-def _aligned_field_arrays(nodes, *field_maps):
+def _aligned_field_arrays(
+    nodes: tuple[NodeId, ...], *field_maps: Mapping[NodeId, float]
+) -> tuple[NDArray, ...]:
     """Align complete field maps with the declared graph iteration order."""
     return tuple(
         np.asarray([field[node] for node in nodes], dtype=float) for field in field_maps
     )
 
 
-def _complex_field_array_view(nodes, psi):
+def _complex_field_array_view(
+    nodes: tuple[NodeId, ...], psi: Mapping[NodeId, complex]
+) -> dict[str, tuple[NodeId, ...] | NDArray | float | str | None]:
     k_phi = np.asarray([psi[node].real for node in nodes], dtype=float)
     j_phi = np.asarray([psi[node].imag for node in nodes], dtype=float)
     psi_complex = k_phi + 1j * j_phi
@@ -829,7 +845,9 @@ def compute_complex_geometric_field_arrays(G: Any) -> dict[str, Any]:
 compute_complex_geometric_field = compute_complex_geometric_field_arrays
 
 
-def _emergent_field_array_view(nodes, derived):
+def _emergent_field_array_view(
+    nodes: tuple[NodeId, ...], derived: Mapping[str, Mapping[NodeId, float]]
+) -> dict[str, tuple[NodeId, ...] | NDArray | float | str | None]:
     names = ("chirality", "symmetry_breaking", "coherence_coupling")
     arrays = _aligned_field_arrays(nodes, *(derived[name] for name in names))
     return {"nodes": nodes, "num_nodes": len(nodes), **dict(zip(names, arrays))}
@@ -865,7 +883,9 @@ def compute_emergent_fields(G: Any) -> dict[str, Any]:
     )
 
 
-def _tensor_field_array_view(nodes, derived):
+def _tensor_field_array_view(
+    nodes: tuple[NodeId, ...], derived: Mapping[str, Mapping[NodeId, float]]
+) -> dict[str, tuple[NodeId, ...] | NDArray | float | str | None]:
     energy, charge, density = _aligned_field_arrays(
         nodes,
         derived["energy_density"],
@@ -1117,7 +1137,11 @@ def analyze_optimization_potential(G: Any) -> dict[str, Any]:
         - optimization_recommendations: Specific optimization strategies
         - predicted_improvements: Compatibility keys, ``None`` until measured
     """
-    if not _SELF_OPTIMIZING_AVAILABLE:
+    if (
+        not _SELF_OPTIMIZING_AVAILABLE
+        or TNFRSelfOptimizingEngine is None
+        or OptimizationObjective is None
+    ):
         return {
             "error": "Self-optimizing engine not available",
             "field_analysis": {},
@@ -1197,7 +1221,7 @@ def recommend_field_optimization_strategy(
     Returns:
         Optimization strategy recommendations with mathematical justification
     """
-    if not _SELF_OPTIMIZING_AVAILABLE:
+    if not _SELF_OPTIMIZING_AVAILABLE or TNFRSelfOptimizingEngine is None:
         return {
             "error": "Self-optimizing engine not available",
             "recommendations": [],
@@ -1246,7 +1270,7 @@ def recommend_field_optimization_strategy(
     }
 
 
-def auto_optimize_field_computation(G: Any, **kwargs) -> dict[str, Any]:
+def auto_optimize_field_computation(G: Any, **kwargs: object) -> dict[str, Any]:
     """
     Analyze field computation and execute the available advisory path.
 

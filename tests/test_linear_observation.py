@@ -123,6 +123,33 @@ def test_unobservable_unstable_direction_does_not_enter_the_minimal_output_state
     assert result.right_inverse == ((1,), (0,))
 
 
+def test_dependent_outputs_and_out_of_order_pivots_retain_first_witnesses():
+    # The independent rows first pivot at 3, 0 and 1. Column 2 vanishes.
+    # The transfer map below independently specifies every dependency.
+    basis = ((0, 0, 0, 2, 1), (3, 3, 0, 5, 4), (0, 7, 0, -3, 2))
+    coefficients = (
+        (0, 0, 0),
+        (1, 0, 0),
+        (Q(-2, 3), 0, 0),
+        (0, 1, 0),
+        (1, 1, 0),
+        (0, 0, 1),
+        (2, -1, Q(3, 5)),
+    )
+    outputs = tuple(
+        tuple(sum(c * value for c, value in zip(row, column)) for column in zip(*basis))
+        for row in coefficients
+    )
+    identity = tuple(tuple(int(i == j) for j in range(5)) for i in range(5))
+    result = derive_linear_observation(identity, outputs)
+    assert result.selected_row_labels == ((0, 1), (0, 3), (0, 5))
+    assert result.pivot_columns == (0, 1, 3)
+    assert result.observation == basis
+    assert result.output_map == coefficients
+    assert result.rank_progression == (3, 3)
+    assert result.rank_calls == 2 * len(outputs) + 4 + 1
+
+
 def test_all_zero_output_has_empty_state_and_no_inverse():
     result = derive_linear_observation(((1, 2), (3, 4)), ((0, 0),))
     assert result.dimension == result.output_rank == 0

@@ -8,17 +8,22 @@ The existing mixed unit-contact reader supplies only precontact evidence.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import overload
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..dynamics.relational import RelationalExchangeModel
-from ..mathematics._rational_interval import I, cos, sqrt
-from ._sine_flow import _held_sine_neighbor_field
+from ..mathematics._interval_taylor import Jet
+from ..mathematics._rational_interval import I, IntervalValue, cos, sqrt
+from ._sine_flow import _held_sine_neighbor_field, _HeldSineField
 from ._sine_lyapunov import _sine_common_quadratic_coefficients
 from ._sine_mixed_capture import (
     _assess_sine_mixed_capture,
     _derive_mixed_constitutive_pair,
+    _MixedConstitutivePair,
     _SineMixedCapture,
 )
 from .relational_observations import _ordered
@@ -38,7 +43,7 @@ _SCALED_GAMMA = (Q(1, 2750), Q(1, 2500))
 _GAMMA_UPPER = Q(1, 3000)
 
 
-def _contact_conductances(values):
+def _contact_conductances(values: Iterable[RealInput]) -> tuple[Q, ...]:
     """Normalize nine nonnegative primitive weights before numerical work."""
     raw = _ordered(values, "contact_conductances", limit=10)
     if len(raw) != 9:
@@ -51,17 +56,21 @@ def _contact_conductances(values):
     return weights
 
 
-def _within_contact_box(weights):
+def _within_contact_box(weights: tuple[Q, ...]) -> bool:
     return all(_CONTACT_RANGE[0] <= value <= _CONTACT_RANGE[1] for value in weights)
 
 
-def _weighted_edges(geometry, weights):
+def _weighted_edges(
+    geometry: _MixedConstitutivePair, weights: tuple[Q, ...]
+) -> tuple[tuple[int, int, Q], ...]:
     return geometry.internal_edges + tuple(
         (a, b, weight) for (a, b, _), weight in zip(geometry.contact_edges, weights)
     )
 
 
-def _mixed_conductance_field(*, contact_conductances):
+def _mixed_conductance_field(
+    *, contact_conductances: Iterable[RealInput]
+) -> _HeldSineField:
     """Compile the complete selected law in tau, only on its protocol box.
 
     The callable consumes all 18 forms followed by all 18 lifted phases,
@@ -86,7 +95,13 @@ def _mixed_conductance_field(*, contact_conductances):
         model, geometry.degrees, geometry.held_capacities, rows
     )
 
-    def flow(values):
+    @overload
+    def flow(values: Iterable[IntervalValue], /) -> tuple[I, ...]: ...
+
+    @overload
+    def flow(values: Iterable[Jet], /) -> tuple[Jet, ...]: ...
+
+    def flow(values: Iterable[IntervalValue] | Iterable[Jet], /) -> tuple[I | Jet, ...]:
         return tuple(value / _LOSS for value in evaluate(values))
 
     return flow
@@ -199,11 +214,11 @@ class _SineMixedConductance:
 
 def _assess_sine_mixed_conductance(
     *,
-    contact_conductances,
-    form_error_bound,
-    phase_error_bound,
-    observation_error_bound,
-):
+    contact_conductances: Iterable[RealInput],
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    observation_error_bound: RealInput,
+) -> _SineMixedConductance:
     """Rebuild source and weighted capture after admitting every raw primitive.
 
     Nonnegative conductances outside the fixed box, including zero, retain

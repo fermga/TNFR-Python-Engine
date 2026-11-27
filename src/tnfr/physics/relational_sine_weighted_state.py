@@ -8,9 +8,12 @@ This detached exact-chart analysis installs no graph, law, solver or event.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, pi_interval, sqrt
 from ._sine_weighted_star import (
     BARE_DEGREES,
@@ -42,15 +45,15 @@ __all__ = (
 )
 
 
-def _scale(expression, coefficient):
+def _scale(expression: Expression, coefficient: int | Q) -> Expression:
     return _sine_expression((turn, coefficient * value) for turn, value in expression)
 
 
-def _combine(*expressions):
+def _combine(*expressions: Expression) -> Expression:
     return _sine_expression(term for expression in expressions for term in expression)
 
 
-def _phase_cost(differences):
+def _phase_cost(differences: Iterable[Q]) -> Expression:
     differences = tuple(differences)
     return _sine_expression(
         ((Q(1, 4), Q(len(differences))),)
@@ -139,7 +142,7 @@ class SineWeightedStarState:
         "no_nonlinear_stability_formation_minimality_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         if type(self) is not SineWeightedStarState:
             raise TypeError("a SineWeightedStarState is required")
         fresh = assess_sine_weighted_star_state(
@@ -153,7 +156,10 @@ class SineWeightedStarState:
 
 
 def assess_sine_weighted_star_state(
-    *, form, phase_turns, capacity_scale=1
+    *,
+    form: tuple[Q, ...],
+    phase_turns: Iterable[int | Q],
+    capacity_scale: RealInput = 1,
 ) -> SineWeightedStarState:
     """Read one supplied full state of the fixed weighted-star model.
 
@@ -175,14 +181,16 @@ def assess_sine_weighted_star_state(
     xi = tuple(value - mean_form for value in form[:4])
     eta = tuple(value - mean_turn for value in turns[:4])
     gap, delta = mean_form - form[4], turns[4] - mean_turn
-    pi, cache = pi_interval(), {}
+    pi = pi_interval()
+    cache: dict[Q, I] = {}
 
-    def bound(expression):
+    def bound(expression: Expression) -> I:
         return _expression_bound(expression, cache)
 
     # Independently assemble the primitive pressure and both fine rows from
     # actual incidence. Conductance enters the form gradient, not the sine sum.
-    currents, gradient = [[] for _ in NODES], [Q(0) for _ in NODES]
+    currents: list[list[tuple[Q, Q]]] = [[] for _ in NODES]
+    gradient = [Q(0) for _ in NODES]
     form_storage = Q(0)
     for (i, j), weight in zip(EDGES, CONDUCTANCES):
         difference = form[i] - form[j]
@@ -202,7 +210,7 @@ def assess_sine_weighted_star_state(
     contact = _sine_expression((delta - value, Q(1, 4)) for value in eta)
     collective_form_rows = (_scale(contact, scale), _scale(contact, -8))
     collective_phase_rows = (2 * scale * gap, -16 * gap)
-    internal_terms = [[] for _ in BLOCKS[0]]
+    internal_terms: list[list[tuple[Q, Q]]] = [[] for _ in BLOCKS[0]]
     for i, j in INTERNAL_EDGES:
         internal_terms[i].append((eta[j] - eta[i], Q(1)))
         internal_terms[j].append((eta[i] - eta[j], Q(1)))
@@ -336,11 +344,11 @@ def assess_sine_weighted_star_state(
 
 def reconstruct_sine_weighted_star_state(
     *,
-    collective_form,
-    collective_phase_turns,
-    internal_form,
-    internal_phase_turns,
-    capacity_scale=1,
+    collective_form: Iterable[RealInput],
+    collective_phase_turns: Iterable[int | Q],
+    internal_form: Iterable[RealInput],
+    internal_phase_turns: Iterable[int | Q],
+    capacity_scale: RealInput = 1,
 ) -> SineWeightedStarState:
     """Invert the sufficient chart; reject nonzero sums rather than recenter.
 
@@ -399,7 +407,7 @@ class SineWeightedStarRetention:
         "no_new_trajectory_event_support_change_or_operator_admission",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         if type(self) is not SineWeightedStarRetention:
             raise TypeError("a SineWeightedStarRetention is required")
         fresh = assess_sine_weighted_star_retention(self.state)
@@ -411,7 +419,9 @@ class SineWeightedStarRetention:
         }
 
 
-def assess_sine_weighted_star_retention(state) -> SineWeightedStarRetention:
+def assess_sine_weighted_star_retention(
+    state: SineWeightedStarState,
+) -> SineWeightedStarRetention:
     """Re-admit full primitive state and apply the fixed identity boundary.
 
     The Dirichlet form-energy minimum at one contrast d is 35*d**2/16.

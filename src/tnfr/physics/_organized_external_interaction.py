@@ -7,9 +7,13 @@ work remain live premises. No trajectory, event selector or source reset runs.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypeVar
 
+from .._exact_time import RealInput
+from .._fixed_rows import fixed_pair
 from ..mathematics._rational_interval import I, cos, pi_interval
 from ._organized_outer_observation import (
     _FINE_PHASE_BOUND,
@@ -32,6 +36,9 @@ from ._sine_constitutive_recovery import (
 )
 from ._sine_preparation import _prepared_coordinate_vector as _vector
 from ._sine_preparation import _prepared_form_costs
+
+_MeanValue = TypeVar("_MeanValue", Q, I)
+
 
 _SIZE = 54
 _ALLOWANCE = Q(1, 10**10)
@@ -76,7 +83,7 @@ class _OrganizedExternalInteractionGeometry:
     )
 
 
-def _derive_organized_external_interaction():
+def _derive_organized_external_interaction() -> _OrganizedExternalInteractionGeometry:
     """Build the fixed contact support without a source or execution verdict."""
     host = _derive_organized_outer_winding()
     internal = host.internal_edges + tuple(
@@ -135,7 +142,9 @@ class _OrganizedExternalInteractionObservation:
     )
 
 
-def _observe_organized_external_interaction(*, form, phase_offsets):
+def _observe_organized_external_interaction(
+    *, form: Iterable[RealInput], phase_offsets: Iterable[RealInput]
+) -> _OrganizedExternalInteractionObservation:
     """Observe the full joined law after admitting all 108 primitive scalars."""
     values = _vector(form, "form", _SIZE)
     offsets = _vector(phase_offsets, "phase_offsets", _SIZE)
@@ -143,7 +152,11 @@ def _observe_organized_external_interaction(*, form, phase_offsets):
     return _observe_admitted_external_interaction(values, offsets, geometry)
 
 
-def _observe_admitted_external_interaction(values, offsets, geometry):
+def _observe_admitted_external_interaction(
+    values: tuple[Q, ...],
+    offsets: tuple[Q, ...],
+    geometry: _OrganizedExternalInteractionGeometry,
+) -> _OrganizedExternalInteractionObservation:
     """Shared full-state field kernel for caller-admitted contact preparations.
 
     The calling observer owns primitive admission and freshly derived support
@@ -177,13 +190,15 @@ def _observe_admitted_external_interaction(values, offsets, geometry):
     boundary_current = tuple(boundary_current)
     gamma, k = geometry.gamma_bounds, geometry.clock_factor
 
-    def rows(gradients, currents):
+    def rows(
+        gradients: tuple[Q, ...], currents: tuple[I, ...]
+    ) -> tuple[tuple[I, ...], ...]:
         return (
             tuple(k * (-g + gamma * s) for g, s in zip(gradients, currents)),
             tuple(k * gamma * g for g in gradients),
         )
 
-    def means(row, zero):
+    def means(row: Sequence[_MeanValue], zero: _MeanValue) -> tuple[_MeanValue, ...]:
         return tuple(sum(row[9 * c : 9 * c + 9], zero) / 9 for c in range(6))
 
     dx, dt = rows(gradient, current)
@@ -287,7 +302,9 @@ class _OrganizedExternalInteraction:
     )
 
 
-def _assess_organized_external_interaction(*, form_error_bounds, phase_error_bounds):
+def _assess_organized_external_interaction(
+    *, form_error_bounds: Iterable[RealInput], phase_error_bounds: Iterable[RealInput]
+) -> _OrganizedExternalInteraction:
     """Rebuild the fixed contact proof from twelve original source allowances."""
     rx = _vector(form_error_bounds, "form_error_bounds", 6)
     rt = _vector(phase_error_bounds, "phase_error_bounds", 6)
@@ -308,6 +325,7 @@ def _assess_organized_external_interaction(*, form_error_bounds, phase_error_bou
         host.full_form_error_upper_bound,
         host.full_phase_error_upper_bound,
     )
+    assert host.primitive_entry.endpoint_form_bounds is not None
     one_form = max(box.abs_max for box in host.primitive_entry.endpoint_form_bounds) + r
     one_gap = (
         max(box.abs_max for box in host.endpoint_oriented_outer_phase_gap_bounds)
@@ -337,6 +355,7 @@ def _assess_organized_external_interaction(*, form_error_bounds, phase_error_bou
     source_ok = all(flags)
     b_obs = observation.observation_form_upper_bound
     carried = 2 * g * b_obs * observation.total_elapsed_scaled_time
+    assert host.primitive_entry.endpoint_phase_bounds is not None
     one_phase = tuple(
         box + I(-z - carried, z + carried)
         for box in host.primitive_entry.endpoint_phase_bounds
@@ -429,13 +448,13 @@ def _assess_organized_external_interaction(*, form_error_bounds, phase_error_bou
         joined_form_upper_bound=b,
         contact_edge_drift_upper_bound=contact_drift,
         finite_response_remainder_upper_bound=remainder,
-        finite_increment_bounds=increments,
-        observed_increment_bounds=observed,
+        finite_increment_bounds=fixed_pair(increments),
+        observed_increment_bounds=fixed_pair(observed),
         contrast_bounds=contrast,
         observed_contrast_bounds=observed_contrast,
         resolution_margin=resolution,
         contact_work_upper_bound=work,
-        joined_initial_storage_upper_bounds=joined_storage,
+        joined_initial_storage_upper_bounds=fixed_pair(joined_storage),
         identity_margins=identity,
         sufficient_margins=margins,
         source_certified=source_ok,

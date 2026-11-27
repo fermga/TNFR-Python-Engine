@@ -206,10 +206,10 @@ def _organized_law_carrier_field(
                 raise ValueError(
                     "carrier jets require one common order in all coordinates"
                 )
-            sine, cosine = jet_sin, jet_cos
+
         else:
             values = tuple(I.coerce(value) for value in values)
-            sine, cosine = sin, cos
+
         zero = values[0] * 0
         if stage is None:
             command = (zero,) * 5
@@ -236,7 +236,11 @@ def _organized_law_carrier_field(
         currents = [zero for _ in range(5)]
         for tail, head in edges:
             angle = phase[head] - phase[tail]
-            current = _edge_law(cosine(angle), sine(angle), coefficient)[1][0]
+            current: Jet | I
+            if isinstance(angle, Jet):
+                current = _edge_law(jet_cos(angle), jet_sin(angle), coefficient)[1][0]
+            else:
+                current = _edge_law(cos(angle), sin(angle), coefficient)[1][0]
             currents[tail] += current
             currents[head] -= current
         return tuple(
@@ -431,7 +435,7 @@ def _certify_organized_phase_circle(
         2 * error / (radius.lo * min(abs(coefficient.lo), abs(coefficient.hi)))
         for error, coefficient in zip(errors, (odd[1], even[1]))
     )
-    error_square = sum(error**2 for error in normalized)
+    error_square = sum((error**2 for error in normalized), Q(0))
     excluded = error_square < margin**2
     return _OrganizedPhaseCircleCertificate(
         odd,

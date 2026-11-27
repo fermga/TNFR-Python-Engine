@@ -7,9 +7,11 @@ unobserved and is carried under the same supplied input by analytic bounds.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, pi_interval, sin
 from ._organized_parent_acquisition import _OrganizedParentAcquisition
@@ -71,8 +73,11 @@ class _CollectiveParentInput:
 
 
 def _evaluate_collective_parent_input(
-    *, child_form_means, child_phase_offset_means, path_fraction
-):
+    *,
+    child_form_means: Iterable[RealInput],
+    child_phase_offset_means: Iterable[RealInput],
+    path_fraction: RealInput,
+) -> _CollectiveParentInput:
     """Evaluate the fixed input from four form and four phase-offset means."""
     forms = _vector(child_form_means, "child_form_means", 4)
     phases = _vector(child_phase_offset_means, "child_phase_offset_means", 4)
@@ -202,7 +207,7 @@ class _OrganizedParentCollectiveActuation:
 
 
 def _assess_organized_parent_collective_actuation(
-    *, form_error_bounds, phase_error_bounds
+    *, form_error_bounds: Iterable[RealInput], phase_error_bounds: Iterable[RealInput]
 ) -> _OrganizedParentCollectiveActuation:
     """Rebuild original sources and assess only the frozen collective recipe.
 
@@ -223,7 +228,7 @@ def _assess_organized_parent_collective_actuation(
     initial_form = acquisition.full_form_error_upper_bound
     initial_phase = acquisition.full_phase_error_upper_bound
 
-    def comparison(elapsed):
+    def comparison(elapsed: int) -> tuple[Q, Q]:
         return _prepared_heat_error_radii(
             initial_form_error=initial_form,
             initial_phase_error=initial_phase,

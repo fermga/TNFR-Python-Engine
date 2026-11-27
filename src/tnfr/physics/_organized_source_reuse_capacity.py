@@ -17,6 +17,7 @@ from fractions import Fraction as Q
 from numbers import Integral
 
 from .._exact_time import (
+    RealInput,
     bounded_represented_real,
     represented_fraction,
     represented_fraction_as_float,
@@ -73,14 +74,16 @@ class _OrganizedSourceReuseCapacity:
     )
 
 
-def _positive_represented(value, label):
+def _positive_represented(value: RealInput, label: str) -> Q:
     _, exact = bounded_represented_real(value, label, minimum=0)
     if exact <= 0:
         raise ValueError(f"{label} must be strictly positive")
     return exact
 
 
-def _capacity_branch(*, initial, factor, floor, budget, rounded):
+def _capacity_branch(
+    *, initial: Q, factor: Q, floor: Q, budget: int, rounded: bool
+) -> tuple[_SilenceCapacityLimit, tuple[Q, ...], Q]:
     """Evaluate a finite conditional scalar recurrence from admitted values."""
     current, last_pre, count = initial, None, 0
     path = [current]
@@ -146,11 +149,11 @@ def _capacity_branch(*, initial, factor, floor, budget, rounded):
 
 def _assess_organized_source_reuse_capacity(
     *,
-    minimum_capacity,
-    maximum_calls,
-    initial_capacity=1.0,
-    silence_capacity_factor=None,
-):
+    minimum_capacity: RealInput,
+    maximum_calls: int | Integral,
+    initial_capacity: RealInput = 1.0,
+    silence_capacity_factor: RealInput | None = None,
+) -> _OrganizedSourceReuseCapacity:
     """Bound repeated SHA capacity admission under the supplied held model.
 
     ``maximum_calls`` is an explicit work budget in ``[1, 4096]``. A branch
@@ -178,14 +181,12 @@ def _assess_organized_source_reuse_capacity(
         overrides, "SHA", active_keys=("SHA_vf_factor",)
     )
     factor = _positive_represented(resolved["SHA_vf_factor"], "silence_capacity_factor")
-    arguments = {
-        "initial": initial,
-        "factor": factor,
-        "floor": floor,
-        "budget": budget,
-    }
-    exact, _, _ = _capacity_branch(**arguments, rounded=False)
-    represented, path, exact_at_count = _capacity_branch(**arguments, rounded=True)
+    exact, _, _ = _capacity_branch(
+        initial=initial, factor=factor, floor=floor, budget=budget, rounded=False
+    )
+    represented, path, exact_at_count = _capacity_branch(
+        initial=initial, factor=factor, floor=floor, budget=budget, rounded=True
+    )
     return _OrganizedSourceReuseCapacity(
         initial_capacity=initial,
         silence_capacity_factor=factor,

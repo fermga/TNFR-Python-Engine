@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import networkx as nx
+from typing_extensions import NotRequired, TypedDict
 
 from ..constants.operational import (
     PHYSICS_EXPECTED_CORRELATION_WS_CANONICAL,
@@ -88,9 +89,22 @@ def create_topology_calibration_profiles() -> dict[str, CalibrationProfile]:
     return profiles
 
 
+class _CalibrationResult(TypedDict):
+    expected_correlation: float
+    lower_bound: float
+    upper_bound: float
+    confidence: float
+    calibration_status: str
+    topology_type: str
+    base_correlation: NotRequired[float]
+    adjustment: NotRequired[float]
+    sample_size: NotRequired[int]
+    parameter_coverage: NotRequired[float]
+
+
 def calibrate_tc_xi_correlation(
     G: nx.Graph, topology_type: str, network_params: dict[str, Any]
-) -> dict[str, float]:
+) -> _CalibrationResult:
     """
     Provide calibrated expectation for T_C ↔ ξ_C(local) correlation.
 
@@ -191,7 +205,7 @@ def calibrate_tc_xi_correlation(
 
 def validate_calibration_accuracy(
     actual_correlation: float,
-    calibration_result: dict[str, float],
+    calibration_result: _CalibrationResult | dict[str, float],
     tolerance: float = 0.1,
 ) -> dict[str, Any]:
     """

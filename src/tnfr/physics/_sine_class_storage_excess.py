@@ -12,7 +12,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_triple
 from ..mathematics._rational_interval import I
 from ._sine_class_collective_interface import (
     _GAMMA_UPPER,
@@ -44,7 +46,7 @@ class _StorageExcessOnset:
     amplitude_degree: int = 4
 
 
-def _derive_storage_excess_onset(mediator_class) -> _StorageExcessOnset:
+def _derive_storage_excess_onset(mediator_class: int) -> _StorageExcessOnset:
     """Rebuild quartic mixed edge factors from A*e and A**2*e columns."""
     geometry = _derive_neighbor_onset(mediator_class)
     channels = [[Q(0)] * 3 for _ in range(4)]
@@ -62,7 +64,7 @@ def _derive_storage_excess_onset(mediator_class) -> _StorageExcessOnset:
         row[0] += 3 * r * u**2 * v + s * u**3
         row[1] += 3 * r * u * v**2 + 3 * s * u**2 * v
         row[2] += r * v**3 + 3 * s * u * v**2
-    return _StorageExcessOnset(geometry, tuple(map(tuple, channels)))
+    return _StorageExcessOnset(geometry, tuple(map(fixed_triple, channels)))
 
 
 @dataclass(frozen=True)
@@ -86,13 +88,17 @@ class _DirectStorageExcess:
     direct_quartic_storage_bounds: tuple[Q, Q]
 
 
-def _direct_storage_excess(onset, amplitude, horizon):
+def _direct_storage_excess(
+    onset: _StorageExcessOnset, amplitude: Q, horizon: Q
+) -> _DirectStorageExcess:
     """Consume locally derived geometry and already admitted positive budgets."""
     geometry = onset.geometry
     phase = _neighbor_static_cone(geometry, amplitude, horizon)
     matrix = _normalized_laplacian(_EDGES, geometry.degrees)
 
-    def powers(first, second):
+    def powers(
+        first: tuple[Q, ...], second: tuple[Q, ...]
+    ) -> tuple[tuple[Q, ...], ...]:
         columns = [first, second]
         for _ in range(3):
             columns.append(
@@ -112,7 +118,7 @@ def _direct_storage_excess(onset, amplitude, horizon):
         geometry.receiver_phase_curvature_column,
     )
 
-    def adjoint(columns):
+    def adjoint(columns: tuple[tuple[Q, ...], ...]) -> tuple[Q, tuple[I, ...]]:
         error = (2 * horizon) ** 3 * max(map(abs, columns[4])) / 3
         bounds = tuple(
             I(columns[1][j] - columns[1][i])
@@ -214,7 +220,11 @@ class _StorageExcessBound:
 
 
 def _bound_storage_excess(
-    *, mediator_class, amplitude, horizon, endpoint_radius
+    *,
+    mediator_class: int,
+    amplitude: RealInput,
+    horizon: RealInput,
+    endpoint_radius: RealInput,
 ) -> _StorageExcessBound:
     """Bound equal nonnegative impulses with 2m<=7/5000 and 0<=H<=1/8.
 
@@ -273,7 +283,7 @@ def _bound_storage_excess(
     )
     tail = sum((row.higher_amplitude_storage_error_upper_bound for row in errors), Q(0))
     source = sum((row.storage_source_error_upper_bound for row in errors), Q(0))
-    if zero:
+    if direct is None:
         correction = tail = source = Q(0)
         nominal = full = (Q(0), Q(0))
     else:
@@ -301,7 +311,11 @@ def _bound_storage_excess(
 
 
 def _bound_storage_observation_error(
-    *, form_bound, phase_bound, form_error_bound, phase_error_bound
+    *,
+    form_bound: RealInput,
+    phase_bound: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
 ) -> Q:
     """Eight-storage allowance from explicitly supplied coordinate errors.
 

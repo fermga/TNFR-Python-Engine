@@ -130,8 +130,8 @@ class NulCapacityResetEnclosure:
         )
 
 
-def _coordinate_bounds(values, label):
-    if type(values) not in (tuple, list) or len(values) != 3:
+def _coordinate_bounds(values: object, label: str) -> NulCoordinateBounds:
+    if (type(values) is not tuple and type(values) is not list) or len(values) != 3:
         raise TypeError(f"{label} requires three ordered binary64 endpoints")
     exact = tuple(
         represented_fraction(value, f"{label}[{index}]")

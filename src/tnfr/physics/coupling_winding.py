@@ -24,12 +24,13 @@ or certify a binary64 trajectory. See ``COUPLING_WINDING_PERSISTENCE.md``.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Set
+from collections.abc import Iterable, Mapping, Sequence, Set
 from dataclasses import dataclass
 from fractions import Fraction
 from numbers import Integral
 from typing import TYPE_CHECKING
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _rational
 from ..constants.canonical import DELTA_PHI_MAX, UM_THETA_PUSH
 from ._cycle_algebra import (
@@ -73,7 +74,7 @@ __all__ = [
 ]
 
 
-def _gap_vector(gaps) -> Vector:
+def _gap_vector(gaps: Iterable[RealInput]) -> Vector:
     values = ordered_vector(gaps, "gap")
     if len(values) < 3:
         raise ValueError("a simple cycle requires at least three gaps")
@@ -124,11 +125,11 @@ class CouplingGapStep:
 
 
 def observe_coupling_gap_step(
-    gaps,
+    gaps: Iterable[RealInput],
     *,
-    target=None,
-    eta=UM_THETA_PUSH,
-    phase_gate=DELTA_PHI_MAX,
+    target: int | None = None,
+    eta: RealInput = UM_THETA_PUSH,
+    phase_gate: RealInput = DELTA_PHI_MAX,
 ) -> CouplingGapStep:
     """Observe one exact target-only UM gap map, without graph mutation.
 
@@ -245,8 +246,8 @@ class C6WindingPhaseReference:
 
 def derive_c6_winding_phase_response(
     *,
-    coupling_phase_factor,
-    coherence_phase_factor,
+    coupling_phase_factor: RealInput,
+    coherence_phase_factor: RealInput,
 ) -> C6WindingPhaseReference:
     """Derive exact C6 Jacobians through the shared phasor-response kernel.
 
@@ -354,9 +355,9 @@ class C6WindingPhaseObservation:
 
 
 def observe_c6_winding_phase_response(
-    reference,
+    reference: C6WindingPhaseReference,
     *,
-    direction,
+    direction: Iterable[RealInput],
 ) -> C6WindingPhaseObservation:
     """Apply the rebuilt C6 reference to six ordered tangent coordinates.
 
@@ -439,14 +440,14 @@ class C6WindingJointDomain:
 
 def derive_c6_winding_joint_domain(
     *,
-    coupling_phase_factor,
-    coherence_phase_factor,
-    capacity,
-    epi_weight,
-    phase_weight,
-    timestep,
-    epi_lower,
-    epi_upper,
+    coupling_phase_factor: RealInput,
+    coherence_phase_factor: RealInput,
+    capacity: RealInput,
+    epi_weight: RealInput,
+    phase_weight: RealInput,
+    timestep: RealInput,
+    epi_lower: RealInput,
+    epi_upper: RealInput,
 ) -> C6WindingJointDomain:
     """Derive an exact nonlinear phase bound and positive EPI reserve.
 
@@ -584,7 +585,9 @@ class C6WindingJointStep:
     mean_identity_residual: Fraction
 
 
-def _rebuild_c6_winding_joint_domain(reference):
+def _rebuild_c6_winding_joint_domain(
+    reference: C6WindingJointDomain,
+) -> C6WindingJointDomain:
     if not isinstance(reference, C6WindingJointDomain):
         raise TypeError("reference must be a C6WindingJointDomain")
     return derive_c6_winding_joint_domain(
@@ -599,14 +602,18 @@ def _rebuild_c6_winding_joint_domain(reference):
     )
 
 
-def _c6_joint_vector(values, label):
+def _c6_joint_vector(
+    values: Iterable[RealInput], label: str
+) -> tuple[Fraction, Fraction, Fraction, Fraction, Fraction, Fraction]:
     result = ordered_vector(values, label)
     if len(result) != 6:
         raise ValueError("C6 joint observation requires six coordinates per vector")
     return result
 
 
-def _c6_joint_nodal_model(reference, phase, epi):
+def _c6_joint_nodal_model(
+    reference: C6WindingJointDomain, phase: Vector, epi: Vector
+) -> tuple[Vector, Vector, Vector, Vector]:
     laplacian = laplacian_matrix(6)
     phase_pressure = tuple(-dot(row, phase) for row in laplacian)
     epi_pressure = tuple(-reference.epi_weight * dot(row, epi) for row in laplacian)
@@ -630,11 +637,11 @@ def _c6_joint_nodal_model(reference, phase, epi):
 
 
 def observe_c6_winding_joint_domain(
-    reference,
+    reference: C6WindingJointDomain,
     *,
-    phase_before_pi,
-    phase_after_pi,
-    epi,
+    phase_before_pi: Iterable[RealInput],
+    phase_after_pi: Iterable[RealInput],
+    epi: Iterable[RealInput],
 ) -> C6WindingJointStep:
     """Check supplied phase-step inequalities and apply the exact nodal law.
 
@@ -706,7 +713,7 @@ def observe_c6_winding_joint_domain(
     )
 
 
-def _oscillation(values):
+def _oscillation(values: Sequence[Fraction]) -> Fraction:
     return max(values) - min(values)
 
 
@@ -753,12 +760,12 @@ class C6WindingDefect:
 
 
 def observe_c6_winding_defect(
-    reference,
+    reference: C6WindingJointDomain,
     *,
-    phase_before_pi,
-    phase_after_pi,
-    epi_before,
-    epi_after,
+    phase_before_pi: Iterable[RealInput],
+    phase_after_pi: Iterable[RealInput],
+    epi_before: Iterable[RealInput],
+    epi_after: Iterable[RealInput],
 ) -> C6WindingDefect:
     """Measure additive phase/EPI defects against the rebuilt exact owner.
 
@@ -864,7 +871,9 @@ class C6WindingDefectPrefix:
     epi_reserve_preserved: bool
 
 
-def bound_c6_winding_defect_prefix(reference, *, observations) -> C6WindingDefectPrefix:
+def bound_c6_winding_defect_prefix(
+    reference: C6WindingJointDomain, *, observations: Iterable[C6WindingDefect]
+) -> C6WindingDefectPrefix:
     """Rebuild a nonempty finite endpoint chain and telescope signed losses.
 
     The returned sufficient phase/reserve flags apply only to this supplied
@@ -877,7 +886,7 @@ def bound_c6_winding_defect_prefix(reference, *, observations) -> C6WindingDefec
     items = tuple(observations)
     if not items:
         raise ValueError("a finite defect prefix requires at least one observation")
-    rebuilt = []
+    rebuilt: list[C6WindingDefect] = []
     for item in items:
         if not isinstance(item, C6WindingDefect):
             raise TypeError("every observation must be a C6WindingDefect")
@@ -977,13 +986,13 @@ class C6WindingUniformDefectBound:
 
 
 def bound_c6_winding_uniform_defects(
-    reference,
+    reference: C6WindingJointDomain,
     *,
-    initial_epi,
-    initial_phase_oscillation,
-    phase_defect_bound,
-    centered_epi_defect_bound,
-    mean_prefix_bound,
+    initial_epi: Iterable[RealInput],
+    initial_phase_oscillation: RealInput,
+    phase_defect_bound: RealInput,
+    centered_epi_defect_bound: RealInput,
+    mean_prefix_bound: RealInput,
 ) -> C6WindingUniformDefectBound:
     """Derive a conditional phase/range tube without square-root estimates.
 
@@ -1071,7 +1080,7 @@ def bound_c6_winding_uniform_defects(
     )
 
 
-def c6_centered_opposite_pairs(values) -> Vector:
+def c6_centered_opposite_pairs(values: Vector) -> Vector:
     """Read three opposite-pair sums after removing the common rotation.
 
     Six ordered exact or represented real coordinates are required. This
@@ -1106,7 +1115,9 @@ class C6WindingPairingReference:
     strict_quotient_decay: bool
 
 
-def derive_c6_winding_pairing(reference) -> C6WindingPairingReference:
+def derive_c6_winding_pairing(
+    reference: C6WindingJointDomain,
+) -> C6WindingPairingReference:
     """Derive the nonlinear opposite-pair quotient from the existing owner.
 
     Let Pz=(z_i+z_(i+3)-2*mean(z)) for i=0,1,2, K=(I+Adj)/3 and
@@ -1246,11 +1257,11 @@ class C6WindingPairingObservation:
 
 
 def observe_c6_winding_pairing(
-    reference,
+    reference: C6WindingJointDomain,
     *,
-    phase_before_pi,
-    closed_mean_errors_pi,
-    epi,
+    phase_before_pi: Iterable[RealInput],
+    closed_mean_errors_pi: Iterable[RealInput],
+    epi: Iterable[RealInput],
 ) -> C6WindingPairingObservation:
     """Evaluate supplied finite phase means and the exact nodal quotient.
 

@@ -7,10 +7,12 @@ search protocol, marked winding branches, complete temporal law and source.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypeVar
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
 from ..mathematics._exact_linear_algebra import (
     exact_matrix_product,
     exact_symmetric_semidefinite,
@@ -20,16 +22,19 @@ from ._repeated_organized_composition import _bounded_sine_edge_fields
 from ._sine_preparation import _prepared_coordinate_vector
 from .relational_observations import _ordered
 
+_Weight = TypeVar("_Weight", Q, I)
 _MAX_NODES = 54
 _LOWER_WEIGHT_BITS = 32
 
 
-def _admit_support(edges, size):
+def _admit_support(
+    edges: Iterable[Iterable[int]], size: int
+) -> tuple[tuple[tuple[int, int], ...], int]:
     raw = _ordered(edges, "unit edges", limit=size * (size - 1) // 2 + 1)
     if len(raw) > size * (size - 1) // 2:
         raise ValueError("unit support exceeds the simple graph edge budget")
     normalized, seen = [], set()
-    neighbors = [set() for _ in range(size)]
+    neighbors: list[set[int]] = [set() for _ in range(size)]
     for raw_edge in raw:
         edge = _ordered(raw_edge, "unit edge", limit=3)
         if len(edge) != 2:
@@ -43,7 +48,7 @@ def _admit_support(edges, size):
         if identity in seen:
             raise ValueError("unit support cannot repeat an undirected edge")
         seen.add(identity)
-        normalized.append(edge)
+        normalized.append((left, right))
         neighbors[left].add(right)
         neighbors[right].add(left)
     reached, pending = {0}, [0]
@@ -56,7 +61,12 @@ def _admit_support(edges, size):
     return tuple(normalized), max(map(len, neighbors))
 
 
-def _grounded_laplacian(edges, weights, size, zero):
+def _grounded_laplacian(
+    edges: Iterable[tuple[int, int]],
+    weights: Iterable[_Weight],
+    size: int,
+    zero: _Weight,
+) -> tuple[tuple[_Weight, ...], ...]:
     """Assemble the phase Hessian with the first-node gauge removed."""
     rows = [[zero for _ in range(size - 1)] for _ in range(size - 1)]
     for (left, right), weight in zip(edges, weights):
@@ -104,7 +114,13 @@ class _OrganizedStationaryCertificate:
     )
 
 
-def _certify_organized_stationary(*, phase_center, edges, radius, inverse):
+def _certify_organized_stationary(
+    *,
+    phase_center: Iterable[RealInput],
+    edges: Iterable[Iterable[int]],
+    radius: RealInput,
+    inverse: Iterable[Iterable[RealInput]],
+) -> _OrganizedStationaryCertificate:
     """Certify a proposed root box without searching or trusting its inverse.
 
     Support has 2..54 nodes and unique undirected unit edges. The first phase
@@ -145,18 +161,29 @@ def _certify_organized_stationary(*, phase_center, edges, radius, inverse):
     midpoint = tuple(tuple(value.midpoint for value in row) for row in hessian)
     hessian_row_radii = tuple(sum(value.radius for value in row) for row in hessian)
     residuals = tuple(-value for value in currents[1:])
-    norm = max(sum(abs(value) for value in row) for row in proposed_inverse)
+    norm = max(sum((abs(value) for value in row), Q(0)) for row in proposed_inverse)
     eta = max(
-        abs(sum(value * residual.midpoint for value, residual in zip(row, residuals)))
-        + sum(abs(value) * residual.radius for value, residual in zip(row, residuals))
+        abs(
+            sum(
+                (value * residual.midpoint for value, residual in zip(row, residuals)),
+                Q(0),
+            )
+        )
+        + sum(
+            (abs(value) * residual.radius for value, residual in zip(row, residuals)),
+            Q(0),
+        )
         for row in proposed_inverse
     )
     product = exact_matrix_product(proposed_inverse, midpoint)
     q0 = max(
-        sum(abs(Q(i == j) - value) for j, value in enumerate(row))
+        sum((abs(Q(i == j) - value) for j, value in enumerate(row)), Q(0))
         + sum(
-            abs(value) * row_radius
-            for value, row_radius in zip(proposed_inverse[i], hessian_row_radii)
+            (
+                abs(value) * row_radius
+                for value, row_radius in zip(proposed_inverse[i], hessian_row_radii)
+            ),
+            Q(0),
         )
         for i, row in enumerate(product)
     )
@@ -168,13 +195,13 @@ def _certify_organized_stationary(*, phase_center, edges, radius, inverse):
     inclusion = contraction and image_radius < admitted_radius
 
     scale = 1 << _LOWER_WEIGHT_BITS
-    lower_weights = []
+    lower_entries = []
     for (left, right), value in zip(support, edge_hessian):
         moving_endpoints = int(left != 0) + int(right != 0)
         lower = max(Q(-1), value.lo - moving_endpoints * admitted_radius)
         scaled = lower * scale
-        lower_weights.append(Q(scaled.numerator // scaled.denominator, scale))
-    lower_weights = tuple(lower_weights)
+        lower_entries.append(Q(scaled.numerator // scaled.denominator, scale))
+    lower_weights = tuple(lower_entries)
     lower_hessian = _grounded_laplacian(support, lower_weights, size, Q(0))
     positive = exact_symmetric_semidefinite(lower_hessian, strict=True)
     return _OrganizedStationaryCertificate(

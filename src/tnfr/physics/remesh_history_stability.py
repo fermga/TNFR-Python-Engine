@@ -600,8 +600,8 @@ class UniformRemeshHistoryTransitionObservation:
 def certify_uniform_remesh_history_stability(
     *,
     alpha: Real,
-    tau_local: Integral,
-    tau_global: Integral,
+    tau_local: int | Integral,
+    tau_global: int | Integral,
 ) -> UniformRemeshHistoryStabilityCertificate:
     """Build the exact companion/stationary-measure stability certificate."""
 

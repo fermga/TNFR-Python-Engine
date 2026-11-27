@@ -5,11 +5,11 @@ pressure. Phase/capacity/support realization and causal execution remain
 separate obligations. All operations below act on detached rational data.
 """
 
-from collections.abc import Mapping, Set
+from collections.abc import Hashable, Iterable, Mapping, Set
 from dataclasses import dataclass, replace
 from fractions import Fraction
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
 from ._cycle_algebra import Vector, dot, ordered_vector
 from ._exact_linear_algebra import exact_matrix_inverse
 from .support_transport import (
@@ -64,10 +64,10 @@ class ForcedSupportBalance:
 
 
 def derive_forced_support_balance(
-    snapshot,
+    snapshot: "SupportTransportSnapshot",
     *,
-    epi_weight,
-    forcing,
+    epi_weight: "RealInput",
+    forcing: "Iterable[RealInput]",
 ) -> ForcedSupportBalance:
     """Solve e*B*z=D*F-vbar*(d/nu), fixing the gauge sum(d*z/nu)=0.
 
@@ -92,7 +92,7 @@ def derive_forced_support_balance(
         raise ValueError("EPI weight and every capacity must be positive")
     strengths = [Fraction(0) for _ in range(size)]
     matrix = [[Fraction(0) for _ in range(size)] for _ in range(size)]
-    neighbors = [set() for _ in range(size)]
+    neighbors: list[set[int]] = [set() for _ in range(size)]
     for i, j, w in source.conductance:
         strengths[i] += w
         matrix[i][i] += w
@@ -143,7 +143,7 @@ def derive_forced_support_balance(
     )
 
 
-def _reference(value):
+def _reference(value: "ForcedSupportBalance") -> "ForcedSupportBalance":
     if type(value) is not ForcedSupportBalance:
         raise TypeError("reference must be a ForcedSupportBalance")
     # Public cached fields are not provenance or trusted mathematical results.
@@ -166,7 +166,7 @@ class ForcedSupportPattern:
     error_dirichlet_energy: Fraction
 
 
-def _pattern(reference, epi):
+def _pattern(reference: ForcedSupportBalance, epi: Vector) -> ForcedSupportPattern:
     mean = dot(reference.metric_weights, epi) / sum(reference.metric_weights)
     error = tuple(x - mean - z for x, z in zip(epi, reference.relative_profile))
     return ForcedSupportPattern(
@@ -179,7 +179,12 @@ def _pattern(reference, epi):
     )
 
 
-def observe_forced_support_pattern(reference, *, nodes, epi) -> ForcedSupportPattern:
+def observe_forced_support_pattern(
+    reference: ForcedSupportBalance,
+    *,
+    nodes: Iterable[Hashable],
+    epi: Iterable[RealInput],
+) -> ForcedSupportPattern:
     """Retain an original pattern readout when the actual dynamics changes.
 
     Only the ordered node IDs and EPI are supplied. The original H, B and z
@@ -211,7 +216,9 @@ class ForcedSupportState:
     pressure_defect: Vector
 
 
-def _state(reference, snapshot):
+def _state(
+    reference: "ForcedSupportBalance", snapshot: "SupportTransportSnapshot"
+) -> "ForcedSupportState":
     value = _rebuild(snapshot)
     source = reference.source
     if any(
@@ -241,7 +248,9 @@ def _state(reference, snapshot):
     )
 
 
-def observe_forced_support_state(reference, snapshot) -> ForcedSupportState:
+def observe_forced_support_state(
+    reference: "ForcedSupportBalance", snapshot: "SupportTransportSnapshot"
+) -> ForcedSupportState:
     """Compare a state with a rebuilt exact reference without graph writes.
 
     The phase and forcing constancy are caller assumptions. A pressure defect
@@ -289,7 +298,9 @@ class ForcedSupportShape:
         return None if self.spectral_variance is None else self.spectral_variance == 0
 
 
-def observe_forced_support_shape(reference, snapshot) -> ForcedSupportShape:
+def observe_forced_support_shape(
+    reference: "ForcedSupportBalance", snapshot: "SupportTransportSnapshot"
+) -> ForcedSupportShape:
     """Derive normalized shape and Rayleigh-rate evolution without feedback.
 
     For the reference's centered error y, the held model gives y'=-A*y,
@@ -314,10 +325,10 @@ def observe_forced_support_shape(reference, snapshot) -> ForcedSupportShape:
     y = state.relative_error
     h = ref.metric_weights
 
-    def inner(left, right):
+    def inner(left: Vector, right: Vector) -> Fraction:
         return dot(h, tuple(a * b for a, b in zip(left, right, strict=True)))
 
-    def generator(values):
+    def generator(values: Vector) -> Vector:
         return tuple(
             ref.epi_weight * nu * value / d
             for nu, value, d in zip(
@@ -395,10 +406,10 @@ class ForcedSupportStep:
 
 
 def observe_forced_support_step(
-    reference,
-    before,
-    after,
-    dt,
+    reference: "ForcedSupportBalance",
+    before: "SupportTransportSnapshot",
+    after: "SupportTransportSnapshot",
+    dt: "RealInput",
 ) -> ForcedSupportStep:
     """Separate frozen-model drift, pressure realization and endpoint defects.
 
@@ -480,7 +491,9 @@ class ForcedSupportResetEnergy:
     identity_residual: Fraction
 
 
-def _reset_energy(metric, cross, quadratic, change):
+def _reset_energy(
+    metric: "Fraction", cross: "Fraction", quadratic: "Fraction", change: "Fraction"
+) -> "ForcedSupportResetEnergy":
     residual = change - metric - cross - quadratic
     if residual:
         raise RuntimeError("exact change-of-reference energy identity was lost")
@@ -506,10 +519,10 @@ class ForcedSupportReset:
 
 
 def observe_forced_support_reset(
-    before_reference,
-    after_reference,
-    before,
-    after,
+    before_reference: "ForcedSupportBalance",
+    after_reference: "ForcedSupportBalance",
+    before: "SupportTransportSnapshot",
+    after: "SupportTransportSnapshot",
 ) -> ForcedSupportReset:
     """Account for a new profile/metric without mistaking it for EPI recovery.
 
@@ -530,7 +543,12 @@ def observe_forced_support_reset(
     return _reset_from_validated(ref0, ref1, state0, state1)
 
 
-def _reset_from_validated(ref0, ref1, state0, state1) -> ForcedSupportReset:
+def _reset_from_validated(
+    ref0: "ForcedSupportBalance",
+    ref1: "ForcedSupportBalance",
+    state0: "ForcedSupportState",
+    state1: "ForcedSupportState",
+) -> ForcedSupportReset:
     """Account for a reset using references rebuilt in the current public call."""
     raw_reset = observe_support_transport_reset(state0.snapshot, state1.snapshot)
     u0, u1 = state0.relative_error, state1.relative_error
@@ -588,7 +606,9 @@ class ForcedSupportJumpEnergy:
     identity_residual: Fraction
 
 
-def _jump_energy(cross, quadratic, change):
+def _jump_energy(
+    cross: "Fraction", quadratic: "Fraction", change: "Fraction"
+) -> "ForcedSupportJumpEnergy":
     residual = change - cross - quadratic
     if residual:
         raise RuntimeError("exact fixed-coordinate EPI jump identity was lost")
@@ -629,10 +649,10 @@ class ForcedSupportEvent:
 
 
 def observe_forced_support_event(
-    before_reference,
-    after_reference,
-    before,
-    after,
+    before_reference: "ForcedSupportBalance",
+    after_reference: "ForcedSupportBalance",
+    before: "SupportTransportSnapshot",
+    after: "SupportTransportSnapshot",
 ) -> ForcedSupportEvent:
     """Account for an EPI jump and changing profile/metric on the same nodes.
 
@@ -780,11 +800,11 @@ class ForcedSupportTarget:
 
 
 def observe_forced_support_target(
-    target_reference,
-    reference,
-    snapshot,
+    target_reference: ForcedSupportBalance,
+    reference: ForcedSupportBalance,
+    snapshot: SupportTransportSnapshot,
     *,
-    forcing_components=None,
+    forcing_components: Iterable[tuple[str, Iterable[RealInput]]] | None = None,
 ) -> ForcedSupportTarget:
     """Resolve r=P0*(nu*F-A*z0), its channels and the old-target energy rate.
 
@@ -810,11 +830,11 @@ def observe_forced_support_target(
     metric = target.metric_weights
     mass = sum(metric)
 
-    def project(values):
+    def project(values: Vector) -> Vector:
         mean = dot(metric, values) / mass
         return tuple(value - mean for value in values)
 
-    def action(values):
+    def action(values: Vector) -> Vector:
         return tuple(
             ref.epi_weight * nu * value / degree
             for nu, value, degree in zip(
@@ -825,12 +845,14 @@ def observe_forced_support_target(
             )
         )
 
+    components: tuple[tuple[str, Vector], ...]
     if forcing_components is None:
         components = (("forcing", ref.forcing),)
     else:
         if isinstance(forcing_components, (str, bytes, bytearray, Mapping, Set)):
             raise TypeError("forcing components must be an ordered sequence")
-        components, names = [], set()
+        rows: list[tuple[str, Vector]] = []
+        names: set[str] = set()
         for name, values in forcing_components:
             if not isinstance(name, str) or not name or name == "epi" or name in names:
                 raise ValueError(
@@ -839,9 +861,9 @@ def observe_forced_support_target(
             vector = ordered_vector(values, f"forcing component {name}")
             if len(vector) != size:
                 raise ValueError("forcing components must match the node order")
-            components.append((name, vector))
+            rows.append((name, vector))
             names.add(name)
-        components = tuple(components)
+        components = tuple(rows)
         total = tuple(
             sum((vector[i] for _, vector in components), Fraction(0))
             for i in range(size)
@@ -901,7 +923,9 @@ def observe_forced_support_target(
         for _, left in projected
     )
     energy = dot(metric, tuple(value**2 for value in residual)) / 2
-    channel_identity = energy - sum((sum(row) for row in gram), Fraction(0)) / 2
+    channel_identity = (
+        energy - sum((sum(row, Fraction(0)) for row in gram), Fraction(0)) / 2
+    )
 
     pattern = _pattern(target, state.snapshot.epi)
     u = pattern.relative_error

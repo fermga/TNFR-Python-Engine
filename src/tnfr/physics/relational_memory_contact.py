@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real, exp_unit_bounds
+from .._exact_time import RealInput, exact_or_represented_real, exp_unit_bounds
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval, sin
 from .relational_cycle_memory import (
     RelationalMemoryReadoutCertificate,
@@ -117,7 +117,7 @@ class RelationalMemoryContactCertificate:
 
 
 def certify_relational_memory_contact(
-    *, duration=Q(1, 4096)
+    *, duration: RealInput = Q(1, 4096)
 ) -> RelationalMemoryContactCertificate:
     """Enclose a finite supplied contact without executing a trajectory.
 
@@ -249,7 +249,7 @@ def certify_relational_memory_contact(
         required_event_work_upper_bound=max(
             case.contact_storage_bounds[1] for case in cases
         ),
-        cases=tuple(cases),
+        cases=(cases[0], cases[1]),
         contact_signs_separated=contact_separated,
         contact_induced_signs_separated=induced_separated,
         windings_preserved=windings,
@@ -435,7 +435,7 @@ def certify_relational_memory_retention() -> RelationalMemoryRetentionCertificat
         contact=contact,
         cycle_reference_storage_bounds=reference,
         cycle_capture_barrier_bounds=barrier,
-        cases=tuple(cases),
+        cases=(cases[0], cases[1]),
         receiver_mean_signs_separated=mean_separated,
         both_rings_captured=captured,
         removal_storage_nonincrease_certified=nonincrease,

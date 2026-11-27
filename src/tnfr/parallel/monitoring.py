@@ -115,7 +115,7 @@ class ParallelExecutionMonitor:
     True
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._metrics_history: list[PerformanceMetrics] = []
         self._current_metrics: dict[str, Any] | None = None
         self._process = None

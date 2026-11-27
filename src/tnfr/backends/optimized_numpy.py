@@ -21,7 +21,7 @@ class OptimizedNumPyBackend(NumPyBackend):
     No separate speedup over ``NumPyBackend`` is implied by this legacy name.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._np = np
         if self._np is None:
             raise RuntimeError("OptimizedNumPy backend requires numpy to be installed.")

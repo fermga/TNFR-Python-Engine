@@ -13,9 +13,12 @@ context or energy guard merely by encoding a state.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypeVar
 
+from .._exact_time import RealInput
 from ..mathematics._exact_linear_algebra import (
     ExactSquareMatrix,
     exact_rank_one_rational_lift,
@@ -32,20 +35,24 @@ from ._organized_source_port import (
 )
 from ._repeated_organized_composition import _vector
 
+_OrbitValue = TypeVar("_OrbitValue", Q, I)
 
-def _project(row, blocks):
+
+def _project(
+    row: Sequence[_OrbitValue], blocks: Sequence[Sequence[int]]
+) -> tuple[_OrbitValue, ...]:
     """Average every orbit, including off-sector fine rows."""
     return tuple(
         (
             row[block[0]]
             if len(block) == 1
-            else sum((row[node] for node in block), Q(0)) / len(block)
+            else sum((row[node] for node in block), row[block[0]] * 0) / len(block)
         )
         for block in blocks
     )
 
 
-def _gram(vector):
+def _gram(vector: tuple[Q, ...]) -> tuple[tuple[Q, ...], ...]:
     return tuple(tuple(left * right for right in vector) for left in vector)
 
 
@@ -83,11 +90,11 @@ class _OrganizedSourceChildOrbitState:
 
 def _decode_organized_source_child_orbit(
     *,
-    form_coordinates,
-    phase_offset_coordinates,
-    capacity_coordinates,
-    hidden_gram,
-):
+    form_coordinates: Iterable[RealInput],
+    phase_offset_coordinates: Iterable[RealInput],
+    capacity_coordinates: Iterable[RealInput],
+    hidden_gram: Iterable[Iterable[RealInput]],
+) -> _OrganizedSourceChildOrbitState:
     """Admit a realized joint Gram and recover its canonical rational lift.
 
     All supplied entries pass shared scalar admission before geometry or
@@ -126,7 +133,12 @@ def _decode_organized_source_child_orbit(
     )
 
 
-def _encode_organized_source_child_orbit(*, form, phase_offsets, capacities):
+def _encode_organized_source_child_orbit(
+    *,
+    form: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+    capacities: Iterable[RealInput],
+) -> _OrganizedSourceChildOrbitState:
     """Encode fine primitives, retaining unequal children through their Gram.
 
     Only corresponding capacities must agree exactly. Forms and raw phase
@@ -203,11 +215,11 @@ class _OrganizedSourceChildOrbitObservation:
 
 def _observe_organized_source_child_orbit(
     *,
-    form_coordinates,
-    phase_offset_coordinates,
-    capacity_coordinates,
-    hidden_gram,
-):
+    form_coordinates: Iterable[RealInput],
+    phase_offset_coordinates: Iterable[RealInput],
+    capacity_coordinates: Iterable[RealInput],
+    hidden_gram: tuple[tuple[Q, ...], ...],
+) -> _OrganizedSourceChildOrbitObservation:
     """Decode primitives and project the shared complete-law fine observation.
 
     With H=L_C9+2I and V the exchanged children's held capacity diagonal,
@@ -255,6 +267,7 @@ def _observe_organized_source_child_orbit(
     )
     form_total = fine.inverse_capacity_weighted_form_total
     phase_total = fine.inverse_capacity_weighted_phase_offset_total
+    assert form_total is not None and phase_total is not None
     return _OrganizedSourceChildOrbitObservation(
         state=state,
         fine=fine,

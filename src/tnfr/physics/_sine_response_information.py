@@ -7,9 +7,11 @@ future response is used as a measured input. No trajectory is evaluated.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._comparison_flow import (
     MetzlerExponentialBounds,
     _admit_metzler_exponential,
@@ -96,23 +98,23 @@ class _PreparedSineResponseInformation:
 
 def _prepared_sine_response_information(
     *,
-    nodes,
-    old_edges,
-    old_conductances,
-    capacity,
-    contact,
-    contact_weight,
-    retained_nodes,
-    observation_nodes,
-    retained_initial_form,
-    hidden_prior_form_bounds,
-    measured_nodes,
-    measurement_values,
-    measurement_error_bounds,
-    elapsed_time,
-    mean_kind,
-    reading_error_bound,
-    tolerance,
+    nodes: Iterable[Hashable],
+    old_edges: Iterable[Iterable[Hashable]],
+    old_conductances: Iterable[RealInput],
+    capacity: Iterable[RealInput],
+    contact: Iterable[Hashable],
+    contact_weight: RealInput,
+    retained_nodes: Iterable[Hashable],
+    observation_nodes: Iterable[Hashable],
+    retained_initial_form: Iterable[RealInput],
+    hidden_prior_form_bounds: Iterable[Iterable[RealInput]],
+    measured_nodes: Iterable[Hashable],
+    measurement_values: Iterable[RealInput],
+    measurement_error_bounds: Iterable[RealInput],
+    elapsed_time: RealInput,
+    mean_kind: str,
+    reading_error_bound: RealInput,
+    tolerance: RealInput,
 ) -> _PreparedSineResponseInformation:
     """Forecast one contact response from a declared initial information budget.
 

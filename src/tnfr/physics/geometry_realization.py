@@ -6,12 +6,14 @@ The common affine realization owner derives the coordinates and decoder;
 no additional state law, pressure fit, solver or graph evolution is introduced.
 """
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction
 
 import networkx as nx
 
 from .._exact_time import finite_represented_real
+from ..types import TNFRGraph
 from ._cycle_algebra import Matrix, Vector, dot
 from ._edge_semantics import structural_path_weight
 from .canonical import (
@@ -125,7 +127,9 @@ class ForcedSupportTetradDependencies:
     scope: str
 
 
-def _pressure_rows(closure):
+def _pressure_rows(
+    closure: "ForcedSupportClosure",
+) -> "tuple[tuple[Fraction, ...], ...]":
     """Convert the held EPI-rate generator to its fine pressure observation."""
     return tuple(
         tuple(-value / nu for value in row)
@@ -135,7 +139,9 @@ def _pressure_rows(closure):
     )
 
 
-def _potential_geometry(graph, nodes):
+def _potential_geometry(
+    graph: TNFRGraph, nodes: tuple[Hashable, ...]
+) -> ExactPotentialGeometry:
     """Reuse edge-channel semantics and NetworkX shortest paths exactly."""
     if tuple(graph.nodes) != nodes:
         raise ValueError("geometry node order differs from the nodal capture")
@@ -147,7 +153,7 @@ def _potential_geometry(graph, nodes):
         for right, data in graph.adj[left].items()
     )
     directed = bool(graph.is_directed())
-    metric_graph = nx.DiGraph() if directed else nx.Graph()
+    metric_graph: nx.Graph[int] = nx.DiGraph() if directed else nx.Graph()
     metric_graph.add_nodes_from(range(len(nodes)))
     metric_graph.add_weighted_edges_from(edges, weight="length")
     paths = dict(nx.all_pairs_dijkstra_path_length(metric_graph, weight="length"))
@@ -180,10 +186,10 @@ def _potential_geometry(graph, nodes):
 
 
 def observe_forced_support_geometry(
-    graph,
-    blocks,
+    graph: "TNFRGraph",
+    blocks: "Iterable[Iterable[Hashable]]",
     *,
-    max_rank_calls=4096,
+    max_rank_calls: int = 4096,
 ) -> ForcedSupportGeometry:
     """Derive one minimal joint EPI/potential realization without evolving G.
 
@@ -227,7 +233,7 @@ def observe_forced_support_geometry(
     model_potential = tuple(dot(row, model_pressure) for row in geometry.kernel)
     model_output = tuple(dot(row, model_potential) for row in closure.projection)
 
-    def field_defect(pressure):
+    def field_defect(pressure: "Vector") -> "tuple[Fraction, ...]":
         return tuple(dot(row, pressure) for row in rk)
 
     kernel_defect = field_defect(capture.kernel_pressure_defect)
@@ -292,10 +298,10 @@ def observe_forced_support_geometry(
 
 
 def observe_forced_support_tetrad_dependencies(
-    graph,
-    blocks,
+    graph: "TNFRGraph",
+    blocks: "Iterable[Iterable[Hashable]]",
     *,
-    max_rank_calls=4096,
+    max_rank_calls: int = 4096,
 ) -> ForcedSupportTetradDependencies:
     """Audit the remaining read-outs of one held EPI/potential realization.
 
@@ -353,7 +359,7 @@ def observe_forced_support_tetrad_dependencies(
                 (
                     weight * value
                     for weight, value in zip(row, curvatures, strict=True)
-                    if weight
+                    if weight and value is not None
                 ),
                 Fraction(0),
             )

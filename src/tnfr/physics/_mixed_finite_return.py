@@ -6,9 +6,11 @@ previous half-unit endpoint. Two independently noisy aggregate records refer
 to the same actual history. No trajectory or measured return time is supplied.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import cos, pi_interval
 from ._mixed_persistent_contact import (
     _assess_mixed_persistent_contact,
@@ -128,11 +130,11 @@ class _MixedFiniteReturn:
 
 def _assess_mixed_finite_return(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    early_observation_error_bound,
-    late_observation_error_bound,
-):
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    early_observation_error_bound: "RealInput",
+    late_observation_error_bound: "RealInput",
+) -> "_MixedFiniteReturn":
     """Rebuild strict decay and independently priced early/late record bands."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")

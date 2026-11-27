@@ -39,7 +39,7 @@ import time
 from dataclasses import dataclass, field
 from enum import Enum
 from numbers import Real
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ..mathematics.unified_numerical import np
 
@@ -49,7 +49,8 @@ try:
     HAS_NETWORKX = True
 except ImportError:
     HAS_NETWORKX = False
-    nx = None
+    if not TYPE_CHECKING:
+        nx = None
 
 # Operational engine-tuning knobs (not TNFR physics) → tnfr.constants.operational
 from ..constants.operational import (
@@ -67,12 +68,12 @@ from ..utils.cache import _compute_dependency_hash
 # Import all TNFR engines for integration analysis
 try:
     from .emergent_centralization import TNFREmergentCentralizationEngine
-    from .fft_cache_coordinator import get_fft_cache_coordinator
-    from .nodal_optimizer import create_nodal_optimizer
+    from .fft_cache_coordinator import FFTCacheCoordinator, get_fft_cache_coordinator
+    from .nodal_optimizer import NodalEquationOptimizer, create_nodal_optimizer
     from .optimization_orchestrator import TNFROptimizationOrchestrator
-    from .self_optimizing_engine import TNFRSelfOptimizingMathematicalEngine
+    from .self_optimizing_engine import TNFRSelfOptimizingEngine
     from .spectral_structural_fusion import TNFRSpectralStructuralFusionEngine
-    from .structural_cache import get_structural_cache
+    from .structural_cache import StructuralCoherenceCache, get_structural_cache
     from .unified_mathematical_cache_orchestrator import (
         TNFRUnifiedMathematicalCacheOrchestrator,
     )
@@ -158,20 +159,34 @@ class TNFREmergentIntegrationEngine:
     does not establish an optimization or a speedup.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         # Engine instances
         if HAS_ALL_ENGINES:
-            self.cache_orchestrator = TNFRUnifiedMathematicalCacheOrchestrator()
-            self.optimization_orchestrator = TNFROptimizationOrchestrator()
+            self.cache_orchestrator: (
+                "TNFRUnifiedMathematicalCacheOrchestrator | None"
+            ) = TNFRUnifiedMathematicalCacheOrchestrator()
+            self.optimization_orchestrator: "TNFROptimizationOrchestrator | None" = (
+                TNFROptimizationOrchestrator()
+            )
             try:
-                self.self_optimizer = TNFRSelfOptimizingMathematicalEngine()
+                self.self_optimizer: "TNFRSelfOptimizingEngine | None" = (
+                    TNFRSelfOptimizingEngine()
+                )
             except Exception:
                 self.self_optimizer = None
-            self.spectral_fusion = TNFRSpectralStructuralFusionEngine()
-            self.centralization = TNFREmergentCentralizationEngine()
-            self.nodal_optimizer = create_nodal_optimizer()
-            self.structural_cache = get_structural_cache()
-            self.fft_cache = get_fft_cache_coordinator()
+            self.spectral_fusion: "TNFRSpectralStructuralFusionEngine | None" = (
+                TNFRSpectralStructuralFusionEngine()
+            )
+            self.centralization: "TNFREmergentCentralizationEngine | None" = (
+                TNFREmergentCentralizationEngine()
+            )
+            self.nodal_optimizer: "NodalEquationOptimizer | None" = (
+                create_nodal_optimizer()
+            )
+            self.structural_cache: "StructuralCoherenceCache | None" = (
+                get_structural_cache()
+            )
+            self.fft_cache: "FFTCacheCoordinator | None" = get_fft_cache_coordinator()
         else:
             # Create placeholders
             self.cache_orchestrator = None
@@ -826,6 +841,7 @@ def discover_and_apply_integrations(
     # Discover opportunities
     opportunities = engine.discover_integration_opportunities(G)
 
+    integration_results: list[dict[str, object]] = []
     results = {
         "opportunities_discovered": len(opportunities),
         "opportunity_details": [
@@ -840,7 +856,7 @@ def discover_and_apply_integrations(
             }
             for opp in opportunities
         ],
-        "integration_results": [],
+        "integration_results": integration_results,
     }
 
     # Auto-apply high-confidence opportunities
@@ -853,7 +869,7 @@ def discover_and_apply_integrations(
                 integration_result = engine.apply_integration_pattern(
                     opportunity, G, validate_mathematics
                 )
-                results["integration_results"].append(
+                integration_results.append(
                     {
                         "pattern_id": integration_result.pattern_applied,
                         "success": integration_result.success,

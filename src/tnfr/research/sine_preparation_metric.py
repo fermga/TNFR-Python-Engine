@@ -18,8 +18,10 @@ proof; an external monitored budget is required for a measured application.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypeVar, overload
 from weakref import WeakValueDictionary
 
 from ..mathematics._comparison_flow import _exact, scalar_affine_upper
@@ -37,23 +39,33 @@ MAX_INPUT_BITS = 4096
 MAX_INTERMEDIATE_BITS = 65536
 METRIC_METHOD = "bare_graph_signed_secant_trace_degree_scaled_scalar_v1"
 
-_CONTEXTS = WeakValueDictionary()
-_FAMILIES = WeakValueDictionary()
+_T = TypeVar("_T")
+_Pair = tuple[Q, Q]
+_Pairs = tuple[_Pair, ...]
+_Vector = tuple[Q, ...]
+_Matrix = tuple[_Vector, ...]
+_Edge = tuple[int, int]
+_PairInput = Iterable[Q | int]
+_CellInput = Iterable[_PairInput]
+
+_CONTEXTS: WeakValueDictionary[int, MetricContext] = WeakValueDictionary()
+_FAMILIES: WeakValueDictionary[int, MetricFamily] = WeakValueDictionary()
 
 
 class MetricBudgetError(ValueError):
     """An explicit rational-work boundary was exceeded."""
 
-    def __init__(self, message, *, maximum_bits=0):
+    def __init__(self, message: str, *, maximum_bits: int = 0) -> None:
         super().__init__(message)
         self.maximum_bits = maximum_bits
 
 
 class _Budget:
-    def __init__(self, initial=0):
+
+    def __init__(self, initial: int = 0) -> None:
         self.maximum = initial
 
-    def check(self, value):
+    def check(self, value: _T) -> _T:
         if isinstance(value, Q):
             bits = max(
                 abs(value.numerator).bit_length(), value.denominator.bit_length()
@@ -72,7 +84,7 @@ class _Budget:
         return value
 
 
-def _input(value, label, budget):
+def _input(value: object, label: str, budget: _Budget) -> Q:
     result = _exact(value)
     bits = max(abs(result.numerator).bit_length(), result.denominator.bit_length())
     if bits > MAX_INPUT_BITS:
@@ -80,14 +92,22 @@ def _input(value, label, budget):
     return budget.check(result)
 
 
-def _items(values, label, maximum):
+@overload
+def _items(values: Iterable[_T], label: str, maximum: int) -> tuple[_T, ...]: ...
+
+
+@overload
+def _items(values: object, label: str, maximum: int) -> tuple[object, ...]: ...
+
+
+def _items(values: object, label: str, maximum: int) -> tuple[object, ...]:
     result = _ordered(values, label, limit=maximum + 1)
     if len(result) > maximum:
         raise ValueError(f"{label} exceeds its declared work limit")
     return result
 
 
-def _index(value, size, label):
+def _index(value: object, size: int, label: str) -> int:
     if type(value) is not int:
         raise TypeError(f"{label} requires an ordinary integer")
     if not 0 <= value < size:
@@ -95,11 +115,13 @@ def _index(value, size, label):
     return value
 
 
-def _pair(values, label, budget, *, errors=False):
-    values = _items(values, label, 2)
-    if len(values) != 2:
+def _pair(
+    values: object, label: str, budget: _Budget, *, errors: bool = False
+) -> _Pair:
+    endpoints = _items(values, label, 2)
+    if len(endpoints) != 2:
         raise ValueError(f"{label} requires two endpoints")
-    pair = tuple(_input(value, label, budget) for value in values)
+    pair = _input(endpoints[0], label, budget), _input(endpoints[1], label, budget)
     if errors:
         if min(pair) < 0:
             raise ValueError(f"{label} requires nonnegative error magnitudes")
@@ -108,14 +130,18 @@ def _pair(values, label, budget, *, errors=False):
     return pair
 
 
-def _pairs(values, size, label, budget, *, errors=False):
-    values = _items(values, label, size)
-    if len(values) != size:
+def _pairs(
+    values: object, size: int, label: str, budget: _Budget, *, errors: bool = False
+) -> _Pairs:
+    pairs = _items(values, label, size)
+    if len(pairs) != size:
         raise ValueError(f"{label} has the wrong component dimension")
-    return tuple(_pair(value, label, budget, errors=errors) for value in values)
+    return tuple(_pair(value, label, budget, errors=errors) for value in pairs)
 
 
-def _laplacian(size, edges, weights, budget):
+def _laplacian(
+    size: int, edges: tuple[_Edge, ...], weights: _Vector, budget: _Budget
+) -> _Matrix:
     matrix = [[Q(0) for _ in range(size)] for _ in range(size)]
     for (i, j), weight in zip(edges, weights):
         matrix[i][i] += weight
@@ -125,7 +151,7 @@ def _laplacian(size, edges, weights, budget):
     return budget.check(tuple(tuple(row) for row in matrix))
 
 
-def _quadratic(matrix, vector, budget):
+def _quadratic(matrix: _Matrix, vector: _Vector, budget: _Budget) -> Q:
     return budget.check(
         sum(
             (
@@ -138,12 +164,12 @@ def _quadratic(matrix, vector, budget):
     )
 
 
-def _edge_quadratic(matrix, edge, budget):
+def _edge_quadratic(matrix: _Matrix, edge: _Edge, budget: _Budget) -> Q:
     i, j = edge
     return budget.check(matrix[i][i] + matrix[j][j] - 2 * matrix[i][j])
 
 
-def _sqrt_scaled(square, budget):
+def _sqrt_scaled(square: Q, budget: _Budget) -> _Pair:
     """Return exact scale and a shared outward root of the normalized square."""
     budget.check(square)
     if square < 0:
@@ -160,7 +186,7 @@ def _sqrt_scaled(square, budget):
     return scale, upper
 
 
-def _sqrt_upper(square, budget):
+def _sqrt_upper(square: Q, budget: _Budget) -> Q:
     scale, normalized = _sqrt_scaled(square, budget)
     return budget.check(scale * normalized)
 
@@ -169,37 +195,43 @@ def _sqrt_upper(square, budget):
 class MetricContext:
     """Builder-admitted component; field copies are not admitted capabilities."""
 
-    capacities: tuple
-    edges: tuple
-    conductances: tuple
-    degrees: tuple
-    beta: tuple
-    rho: tuple
-    alpha: tuple
-    laplacian_weighted: tuple
-    laplacian_bare: tuple
-    form_metric: tuple
-    phase_metric: tuple
-    form_inverse: tuple
-    phase_inverse: tuple
-    form_sandwich: tuple
-    edge_phase_duals: tuple
-    edge_form_duals: tuple
-    edge_sandwich: tuple
-    edge_norm_uppers: tuple
+    capacities: _Vector
+    edges: tuple[_Edge, ...]
+    conductances: _Vector
+    degrees: tuple[int, ...]
+    beta: _Vector
+    rho: _Vector
+    alpha: _Vector
+    laplacian_weighted: _Matrix
+    laplacian_bare: _Matrix
+    form_metric: _Matrix
+    phase_metric: _Matrix
+    form_inverse: _Matrix
+    phase_inverse: _Matrix
+    form_sandwich: _Matrix
+    edge_phase_duals: _Vector
+    edge_form_duals: _Vector
+    edge_sandwich: _Vector
+    edge_norm_uppers: _Vector
     a0: Q
     b0: Q
     degree_norm_upper: Q
     maximum_bits: int
 
 
-def _require_context(context):
+def _require_context(context: object) -> MetricContext:
     if type(context) is not MetricContext or _CONTEXTS.get(id(context)) is not context:
         raise ValueError("context must be the live result of prepare_metric_context")
     return context
 
 
-def prepare_metric_context(*, capacities, edges, conductances, degrees):
+def prepare_metric_context(
+    *,
+    capacities: Iterable[Q | int],
+    edges: Iterable[Iterable[int]],
+    conductances: Iterable[Q | int],
+    degrees: Iterable[int],
+) -> MetricContext:
     """Admit a connected component and build its two exact quotient inverses.
 
     Scalars require ordinary ``int`` or normalized ``Fraction``. Indices and
@@ -328,8 +360,8 @@ class MetricFamily:
     """Whole coordinate-error box, including its conserved mean offsets."""
 
     context: MetricContext
-    form_errors: tuple
-    phase_errors: tuple
+    form_errors: _Pairs
+    phase_errors: _Pairs
     parent: int
     child: int | None
     reference_weight: Q
@@ -337,10 +369,10 @@ class MetricFamily:
     radius_scale: Q
     initial_normalized_radius: Q
     initial_radius_upper: Q
-    form_mean_error: tuple
-    phase_mean_error: tuple
-    form_offset: tuple
-    phase_offset: tuple
+    form_mean_error: _Pair
+    phase_mean_error: _Pair
+    form_offset: _Pair
+    phase_offset: _Pair
     offset_norm_upper: Q
     observation_form_dual: Q
     observation_phase_dual: Q
@@ -349,7 +381,7 @@ class MetricFamily:
     maximum_bits: int
 
 
-def _require_family(family):
+def _require_family(family: object) -> MetricFamily:
     if type(family) is not MetricFamily or _FAMILIES.get(id(family)) is not family:
         raise ValueError("family must be the live result of prepare_metric_family")
     _require_context(family.context)
@@ -357,16 +389,16 @@ def _require_family(family):
 
 
 def prepare_metric_family(
-    context,
+    context: MetricContext,
     *,
-    form_errors,
-    phase_errors,
-    parent,
-    reference_weight,
-    child=None,
-    child_form_error=None,
-    child_phase_error=None,
-):
+    form_errors: _CellInput,
+    phase_errors: _CellInput,
+    parent: int,
+    reference_weight: Q | int,
+    child: int | None = None,
+    child_form_error: _PairInput | None = None,
+    child_phase_error: _PairInput | None = None,
+) -> MetricFamily:
     """Map a whole initial box into a scaled norm and the original portrait.
 
     Each error pair is ``(lower_magnitude, upper_magnitude)`` for the signed
@@ -468,9 +500,9 @@ def prepare_metric_family(
 class MetricCoefficientBound:
     """Two proved norm upper bounds for the same signed secant intervals."""
 
-    secant_intervals: tuple
-    midpoints: tuple
-    radii: tuple
+    secant_intervals: _Pairs
+    midpoints: _Vector
+    radii: _Vector
     trace_square: Q
     trace_residual_upper: Q
     trace_upper: Q
@@ -480,7 +512,9 @@ class MetricCoefficientBound:
     maximum_bits: int
 
 
-def _coefficient_bound(context, secant_intervals, budget):
+def _coefficient_bound(
+    context: MetricContext, secant_intervals: _Pairs, budget: _Budget
+) -> MetricCoefficientBound:
     midpoints = budget.check(tuple((lo + hi) / 2 for lo, hi in secant_intervals))
     radii = budget.check(tuple((hi - lo) / 2 for lo, hi in secant_intervals))
     difference = _laplacian(
@@ -529,7 +563,9 @@ def _coefficient_bound(context, secant_intervals, budget):
     )
 
 
-def bound_secant_metric(context, *, secant_intervals):
+def bound_secant_metric(
+    context: MetricContext, *, secant_intervals: _CellInput
+) -> MetricCoefficientBound:
     """Bound supplied finite secants; their dynamical association is external.
 
     This constructed/arithmetic entry point accepts exact endpoint pairs in
@@ -551,31 +587,34 @@ class MetricStep:
     index: int
     time: Q
     duration: Q
-    inflated_edges: tuple
+    inflated_edges: _Pairs
     coefficient: MetricCoefficientBound
     normalized_radius_before: Q
     normalized_radius_after: Q
     radius_upper: Q
-    edge_margins: tuple
+    edge_margins: _Vector
     portrait_error_upper: Q
     domain_passed: bool
     maximum_bits: int
 
 
 class _ScalarWorkError(ValueError):
-    def __init__(self, coefficient, maximum_bits):
+
+    def __init__(self, coefficient: MetricCoefficientBound, maximum_bits: int) -> None:
         super().__init__("the fixed scalar cell exceeds gamma*duration <= 1")
         self.coefficient = coefficient
         self.maximum_bits = maximum_bits
 
 
-def _portrait_upper(family, radius, budget):
+def _portrait_upper(family: MetricFamily, radius: Q, budget: _Budget) -> Q:
     return budget.check(
         family.offset_norm_upper + family.observation_root_upper * radius
     )
 
 
-def _edge_margins(context, allowances, radius, budget):
+def _edge_margins(
+    context: MetricContext, allowances: _Vector, radius: Q, budget: _Budget
+) -> _Vector:
     return budget.check(
         tuple(
             h**2 - q * radius**2 for h, q in zip(allowances, context.edge_phase_duals)
@@ -584,15 +623,15 @@ def _edge_margins(context, allowances, radius, budget):
 
 
 def _bound_metric_cell(
-    family,
-    phase_intervals,
-    edge_allowances,
+    family: MetricFamily,
+    phase_intervals: _Pairs,
+    edge_allowances: _Vector,
     *,
-    index,
-    time,
-    duration,
-    normalized_radius,
-):
+    index: int,
+    time: Q,
+    duration: Q,
+    normalized_radius: Q,
+) -> MetricStep:
     """Private cell arithmetic; caller has admitted the complete input batch."""
     budget = _Budget(family.maximum_bits)
     context = family.context
@@ -648,8 +687,8 @@ class MetricRun:
 
     status: str
     reason: str | None
-    steps: tuple
-    initial_edge_margins: tuple
+    steps: tuple[MetricStep, ...]
+    initial_edge_margins: _Vector
     final_normalized_radius: Q
     final_radius_upper: Q
     final_portrait_error_upper: Q
@@ -659,7 +698,13 @@ class MetricRun:
     failed_coefficient: MetricCoefficientBound | None
 
 
-def bound_metric_cells(family, *, phase_cells, edge_allowances, durations):
+def bound_metric_cells(
+    family: MetricFamily,
+    *,
+    phase_cells: Iterable[_CellInput],
+    edge_allowances: Iterable[Q | int],
+    durations: Iterable[Q | int],
+) -> MetricRun:
     """Attempt a declared, nonadaptive sequence of at most 256 nominal cells.
 
     Each cell is the full node-ordered phase box; endpoints are exact signed

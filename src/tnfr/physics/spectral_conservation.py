@@ -73,7 +73,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Sequence
+from typing import Any, Literal, Sequence
 
 from ..mathematics import spectral as _spectral_math
 from ..mathematics._complex_arrays import nonnegative_tolerance
@@ -260,7 +260,7 @@ class SpectralSectorDecomposition:
     k_phi_spectrum: Any  # np.ndarray
     potential_sector_energy: float
     geometric_sector_energy: float
-    cross_sector_correlation: float
+    cross_sector_correlation: float | None
     sector_coupling_by_mode: Any  # np.ndarray
     dominant_sector: str
     sector_ratio: float
@@ -293,7 +293,7 @@ def _observation_spectrum(
     )
     if raw.shape != (len(nodes), len(nodes)):
         raise ValueError("spectral observations require a complete square eigenbasis")
-    order = "F" if raw.flags.f_contiguous else "C"
+    order: Literal["F", "C"] = "F" if raw.flags.f_contiguous else "C"
     basis = finite_real_series(
         raw.reshape(-1, order=order), "spectral eigenbasis"
     ).reshape(raw.shape, order=order)
@@ -614,7 +614,7 @@ def verify_spectral_conservation_balance(
     band_quality = _band_quality(mode_residuals, n)
 
     # Overall quality: 1/(1 + RMS residual)
-    rms = _rms(mode_residuals)
+    rms = _rms(tuple(mode_residuals))
     overall_quality = 1.0 / (1.0 + rms)
 
     return SpectralConservationBalance(
@@ -1014,7 +1014,9 @@ def classify_spectral_modes(
         threshold = (
             float(magnitudes[middle])
             if n % 2
-            else mean_neighbor_difference(0.0, magnitudes[middle - 1 : middle + 1])
+            else mean_neighbor_difference(
+                0.0, tuple(magnitudes[middle - 1 : middle + 1])
+            )
         )
 
     labels = []

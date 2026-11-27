@@ -36,6 +36,7 @@ from ..mathematics._exact_linear_algebra import exact_matrix_inverse
 from ._native_mutation_feasibility import (
     _PI,
     _SOURCE_PEAKS,
+    AffineExpression,
     CellKey,
     ControllerObligation,
     ExecutionPremises,
@@ -209,7 +210,10 @@ def derive_native_mutation_zero_obstruction() -> ZeroPressureObstruction:
         inverse = exact_matrix_inverse(matrix)
         forcing = tuple(
             tuple(
-                sum((inverse[i][n] - Q(i == n)) * laplacian[n][j] for n in range(5))
+                sum(
+                    ((inverse[i][n] - Q(i == n)) * laplacian[n][j] for n in range(5)),
+                    Q(0),
+                )
                 for j in range(5)
             )
             for i in range(5)
@@ -218,7 +222,7 @@ def derive_native_mutation_zero_obstruction() -> ZeroPressureObstruction:
             forcing[i][j] != forcing[0][(j - i) % 5] for i in range(5) for j in range(5)
         ):
             raise RuntimeError("the exact phase forcing lost its circulant identity")
-        norm = sum(max(value, Q(0)) for value in forcing[0])
+        norm = sum((max(value, Q(0)) for value in forcing[0]), Q(0))
         gap = min(a2 * shift / (g2 + local2), 2 * k / d)
         ratio = intercept + slope * gap
         if not floor > ratio:
@@ -291,7 +295,9 @@ def derive_native_mutation_zero_obstruction() -> ZeroPressureObstruction:
     )
 
 
-def _invertibility(law, premises):
+def _invertibility(
+    law: NativeMutationLaw, premises: ExecutionPremises
+) -> ZeroPressureInvertibility:
     maximum = law.capacity_rails[1] * max(law.oz_factor, law.il_factor)
     step = premises.dt * law.pressure[0] * maximum
     margin = 1 - 2 * step
@@ -306,7 +312,7 @@ def derive_native_mutation_zero_invertibility() -> ZeroPressureInvertibility:
     return _invertibility(law, premises)
 
 
-def _common_offset_interval(offsets, rails):
+def _common_offset_interval(offsets: tuple[Q, ...], rails: tuple[Q, Q]) -> tuple[Q, Q]:
     """Intersect common-offset rails on already normalized coefficients."""
     return rails[0] - min(offsets), rails[1] - max(offsets)
 
@@ -352,10 +358,12 @@ def reduce_native_mutation_zero_pressure(
     )
     inverse = exact_matrix_inverse(matrix)
     forcing = tuple(expression.constant for expression in successor)
-    pressure = tuple(-sum(a * b for a, b in zip(row, forcing)) for row in inverse)
+    pressure = tuple(
+        -sum((a * b for a, b in zip(row, forcing)), Q(0)) for row in inverse
+    )
     coordinates = (*pressure[:4], Q(0))
 
-    def substitute(expression):
+    def substitute(expression: AffineExpression) -> Q:
         return expression.constant + sum(
             a * b for a, b in zip(expression.coefficients, coordinates)
         )

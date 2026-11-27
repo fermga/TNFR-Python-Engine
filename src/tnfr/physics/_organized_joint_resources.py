@@ -7,10 +7,13 @@ Proof and prospective corner: ORGANIZED_JOINT_RESOURCES.md.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_pair
 from ..mathematics._rational_interval import I, cos, pi_interval, sin
 from ._organized_external_registration import _quadrature_norm
 from ._organized_outer_observation import (
@@ -100,13 +103,13 @@ class _OrganizedJointResources:
 
 def _assess_organized_joint_resources(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    quarter_dwell,
-    recovered_radius,
-    decay_power,
-    sequential_readout_error,
-    contact_readout_error,
+    form_error_bounds: Iterable[RealInput],
+    phase_error_bounds: Iterable[RealInput],
+    quarter_dwell: RealInput,
+    recovered_radius: RealInput,
+    decay_power: int,
+    sequential_readout_error: RealInput,
+    contact_readout_error: RealInput,
 ) -> _OrganizedJointResources:
     """Rebuild the coupled sufficient domain from all twelve source allowances."""
     rx = _vector(form_error_bounds, "form_error_bounds", 6)
@@ -147,6 +150,7 @@ def _assess_organized_joint_resources(
     g, h = gamma.hi, _CONTACT_HORIZON
     r, z = outer.full_form_error_upper_bound, outer.full_phase_error_upper_bound
     primitive = outer.primitive_entry
+    assert primitive.endpoint_form_bounds is not None
     origin_gap = max(box.abs_max for box in primitive.capture.phase_edge_gap_bounds)
     inclusion = (
         (
@@ -160,6 +164,7 @@ def _assess_organized_joint_resources(
     )
     b_obs = observation.observation_form_upper_bound
     carried = 2 * g * b_obs * observation.total_elapsed_scaled_time
+    assert primitive.endpoint_phase_bounds is not None
     error_box = I(-z - carried - q, z + carried + q)
     phase_families = (
         tuple(box + error_box for box in primitive.endpoint_phase_bounds),
@@ -269,13 +274,13 @@ def _assess_organized_joint_resources(
         observation_phase_drift_upper_bound=carried,
         contact_edge_drift_upper_bound=contact_drift,
         response_remainder_upper_bound=remainder,
-        boundary_cosine_bounds=cosines,
-        boundary_sine_bounds=sines,
-        boundary_amplitude_bounds=amplitudes,
-        capability_bounds=capability,
+        boundary_cosine_bounds=fixed_pair(cosines),
+        boundary_sine_bounds=fixed_pair(sines),
+        boundary_amplitude_bounds=fixed_pair(amplitudes),
+        capability_bounds=fixed_pair(capability),
         fixed_origin_contrast_bounds=contrast,
         contact_work_upper_bound=work,
-        joined_storage_upper_bounds=joined,
+        joined_storage_upper_bounds=fixed_pair(joined),
         primitive_storage_upper_bound=storage,
         historical_resource_upper_bound=storage
         + outer.attachment_work_upper_bound

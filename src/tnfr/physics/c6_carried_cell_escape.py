@@ -82,7 +82,7 @@ class C6CarriedCompleteCellObstruction:
         return False
 
 
-def _closure(value):
+def _closure(value: "C6CarriedClosure") -> "C6CarriedClosure":
     if type(value) is not C6CarriedClosure:
         raise TypeError("closure must be a C6CarriedClosure")
     tube = value.base_tube
@@ -94,7 +94,7 @@ def _closure(value):
 
 
 def derive_c6_carried_complete_cell_obstruction(
-    closure,
+    closure: "C6CarriedClosure",
 ) -> C6CarriedCompleteCellObstruction:
     """Derive uniform sign and held-negative-cell bounds from existing owners.
 
@@ -183,7 +183,7 @@ class C6CarriedCompleteCellEscape:
 
 
 def observe_c6_carried_complete_cell_escape(
-    obstruction,
+    obstruction: "C6CarriedCompleteCellObstruction",
     *,
     epi_states: tuple[tuple[float, ...], ...],
 ) -> C6CarriedCompleteCellEscape:

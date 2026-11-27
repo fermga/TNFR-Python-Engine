@@ -11,10 +11,13 @@ No trajectory, parameter sweep, equilibrium fit or old verdict is consumed.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_pair
 from ..mathematics._exact_linear_algebra import exact_matrix_product
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval, sqrt
 from ._cycle_algebra import dot
@@ -94,7 +97,7 @@ def _path_construction() -> _CayleyPath:
     return _CayleyPath(source, generator, squared, norm, kappa, p_zero, p_linear, True)
 
 
-def _path_coefficients(path, parameter):
+def _path_coefficients(path: _CayleyPath, parameter: Q) -> tuple[Q, Q, Q, Q]:
     """Exact p,q,f,g at an already admitted rational parameter in [0,1]."""
     denominator = 1 + path.kappa * parameter**2
     p = (
@@ -106,7 +109,7 @@ def _path_coefficients(path, parameter):
     return p, q, 2 * parameter / denominator, 2 * parameter**2 / denominator
 
 
-def _correlated_ramp_storage_bounds(angle):
+def _correlated_ramp_storage_bounds(angle: I) -> tuple[I, tuple[I, ...], tuple[I, ...]]:
     """Enclose U0(t)=9-8cos(t)-cos(8t) from its finite analytic extrema.
 
     On [0,pi/2], U0'=16sin(9t/2)cos(7t/2). Endpoints and the listed
@@ -164,7 +167,11 @@ class _PreparationPathSource:
 
 
 def _prepare_path_source(
-    *, parameter_interval, scaled_time, form_error_bound, phase_error_bound
+    *,
+    parameter_interval: Iterable[RealInput],
+    scaled_time: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
 ) -> _PreparationPathSource:
     """Admit primitives and rebuild the original source without a flow law."""
     raw = _ordered(parameter_interval, "parameter_interval", limit=3)
@@ -357,7 +364,11 @@ class _PreparationPathSelection:
 
 
 def _assess_preparation_path_selection(
-    *, parameter_interval, scaled_time, form_error_bound, phase_error_bound
+    *,
+    parameter_interval: Iterable[RealInput],
+    scaled_time: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
 ) -> _PreparationPathSelection:
     """Admit a closed preparation interval and prove only sufficient selectors.
 
@@ -558,9 +569,9 @@ def _assess_preparation_path_selection(
         acute_margin_bounds_by_winding=tuple(acute_margins),
         sector_cycle_periods_by_winding=tuple(periods),
         sector_boundary_face_lower_bounds=tuple(faces),
-        sector_barrier_lower_bounds=tuple(barriers),
-        capture_margin_bounds=capture_margins,
-        acute_capture_certified_by_winding=capture_flags,
+        sector_barrier_lower_bounds=fixed_pair(barriers),
+        capture_margin_bounds=fixed_pair(capture_margins),
+        acute_capture_certified_by_winding=fixed_pair(capture_flags),
         winding_at_time=winding,
         acute_capture_certified=captured is not None,
         captured_winding=captured,

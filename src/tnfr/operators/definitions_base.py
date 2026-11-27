@@ -203,6 +203,8 @@ class Operator(metaclass=OperatorMetaAuto):
                 # boundary and replace the earlier generic metrics snapshot.
                 state_before = capture_state(G, node)
                 state_before[_PREPARED_OPERATOR_STATE_KEY] = prepared_state
+            if self.glyph is None:
+                raise NotImplementedError("Operator without assigned glyph")
             _apply_selected_glyph(
                 G,
                 node,
@@ -232,7 +234,7 @@ class Operator(metaclass=OperatorMetaAuto):
 
             dt = kw.get("dt", 1.0)  # Preserve raw input for shared validation.
             strict = G.graph.get("NODAL_EQUATION_STRICT", False)
-            epi_after = float(get_attr(G.nodes[node], ALIAS_EPI, 0.0))
+            epi_after = float(get_attr(G.nodes[node], ALIAS_EPI, 0))
 
             validate_nodal_equation(
                 G,
@@ -323,7 +325,7 @@ class Operator(metaclass=OperatorMetaAuto):
         }
 
         aliases = alias_map.get(attr_name, (attr_name,))
-        return float(get_attr(G.nodes[node], aliases, 0.0))
+        return float(get_attr(G.nodes[node], aliases, 0))
 
     def _capture_state(self, G: TNFRGraph, node: Any) -> dict[str, Any]:
         """Capture node state before operator application.
@@ -331,10 +333,10 @@ class Operator(metaclass=OperatorMetaAuto):
         Returns dict with relevant state for metrics computation.
         """
         return {
-            "epi": float(get_attr(G.nodes[node], ALIAS_EPI, 0.0)),
-            "vf": float(get_attr(G.nodes[node], ALIAS_VF, 0.0)),
-            "dnfr": float(get_attr(G.nodes[node], ALIAS_DNFR, 0.0)),
-            "theta": float(get_attr(G.nodes[node], ALIAS_THETA, 0.0)),
+            "epi": float(get_attr(G.nodes[node], ALIAS_EPI, 0)),
+            "vf": float(get_attr(G.nodes[node], ALIAS_VF, 0)),
+            "dnfr": float(get_attr(G.nodes[node], ALIAS_DNFR, 0)),
+            "theta": float(get_attr(G.nodes[node], ALIAS_THETA, 0)),
         }
 
     def _capture_metrics_state(self, G: TNFRGraph, node: Any) -> dict[str, Any]:
@@ -364,12 +366,12 @@ class Operator(metaclass=OperatorMetaAuto):
         return {
             "operator": self.name,
             "glyph": glyph_value,
-            "delta_epi": float(get_attr(G.nodes[node], ALIAS_EPI, 0.0))
+            "delta_epi": float(get_attr(G.nodes[node], ALIAS_EPI, 0))
             - state_before["epi"],
-            "delta_vf": float(get_attr(G.nodes[node], ALIAS_VF, 0.0))
+            "delta_vf": float(get_attr(G.nodes[node], ALIAS_VF, 0))
             - state_before["vf"],
-            "delta_dnfr": float(get_attr(G.nodes[node], ALIAS_DNFR, 0.0))
+            "delta_dnfr": float(get_attr(G.nodes[node], ALIAS_DNFR, 0))
             - state_before["dnfr"],
-            "delta_theta": float(get_attr(G.nodes[node], ALIAS_THETA, 0.0))
+            "delta_theta": float(get_attr(G.nodes[node], ALIAS_THETA, 0))
             - state_before["theta"],
         }

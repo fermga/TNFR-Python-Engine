@@ -8,13 +8,14 @@ they add no couplings and execute no phase law.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Set
+from collections.abc import Hashable, Iterable, Mapping, Set
 from dataclasses import dataclass
 from fractions import Fraction
 from numbers import Rational
 from typing import Any
 
 from .._exact_time import exact_or_represented_real
+from ..types import TNFRGraph
 from .phase_cycle_geometry import PhaseCycleGeometry, derive_phase_cycle_geometry
 
 __all__ = ("CycleResultantSector", "derive_cycle_resultant_sector")
@@ -87,7 +88,9 @@ def _winding(turns: tuple[Fraction, ...]) -> int | None:
     return total.numerator
 
 
-def _cycle_order(geometry: PhaseCycleGeometry, cycle_nodes) -> tuple[Any, ...]:
+def _cycle_order(
+    geometry: PhaseCycleGeometry, cycle_nodes: Iterable[Hashable]
+) -> tuple[Any, ...]:
     if isinstance(cycle_nodes, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError("cycle_nodes must be an ordered iterable")
     try:
@@ -113,7 +116,10 @@ def _cycle_order(geometry: PhaseCycleGeometry, cycle_nodes) -> tuple[Any, ...]:
 
 
 def derive_cycle_resultant_sector(
-    graph, *, cycle_nodes, phase_turns: Mapping
+    graph: TNFRGraph,
+    *,
+    cycle_nodes: Iterable[Hashable],
+    phase_turns: Mapping[Hashable, int | Fraction],
 ) -> CycleResultantSector:
     """Classify a pure cycle's exact resultant chart and two winding read-outs.
 

@@ -7,10 +7,13 @@ no cached report, trajectory, observed history or event supplies a premise.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from ..mathematics._rational_interval import I, cos, pi_interval, sin
+from .._exact_time import RealInput
+from ..mathematics._rational_interval import I as Interval
+from ..mathematics._rational_interval import IntervalValue, cos, pi_interval, sin
 from .maintained_parent_um_work import StateBounds, _bound_state
 from .maintained_successor_chamber import _admit_edges
 from .maintained_successor_motion import MotionBounds, _bound_motion, _horizon
@@ -31,12 +34,12 @@ class NodeHistoryWindow:
     motion: MotionBounds
     target_index: int
     horizon: Q
-    edge_phase_differences: tuple[I, ...]
-    edge_phase_velocities: tuple[I, ...]
-    pressure: I
-    form_rate: I
-    form_acceleration: I
-    form: I
+    edge_phase_differences: tuple[Interval, ...]
+    edge_phase_velocities: tuple[Interval, ...]
+    pressure: Interval
+    form_rate: Interval
+    form_acceleration: Interval
+    form: Interval
     principal_margins: tuple[Q, ...]
     retained_edge_indices: tuple[int, ...]
     third_form_derivative_bound: Q
@@ -56,20 +59,26 @@ class NodeHistoryBox:
 
     state: StateBounds
     target_index: int
-    edge_phase_differences: tuple[I, ...]
-    edge_phase_velocities: tuple[I, ...]
-    form: I
-    pressure: I
-    form_rate: I
-    form_acceleration: I
+    edge_phase_differences: tuple[Interval, ...]
+    edge_phase_velocities: tuple[Interval, ...]
+    form: Interval
+    pressure: Interval
+    form_rate: Interval
+    form_acceleration: Interval
     principal_margins: tuple[Q, ...]
 
 
 def _target_rows(
-    capacities, degrees, mobility, edges, differences, velocities, target_index
-):
+    capacities: Sequence[Interval],
+    degrees: Sequence[int],
+    mobility: Sequence[Interval],
+    edges: Iterable[tuple[int, int]],
+    differences: Sequence[Interval],
+    velocities: Sequence[Interval],
+    target_index: int,
+) -> tuple[Interval, Interval, Interval]:
     """Evaluate target rows only from freshly admitted constituent bounds."""
-    current, acceleration = I(0), I(0)
+    current, acceleration = Interval(0), Interval(0)
     for (left, right), gap, velocity in zip(
         edges, differences, velocities, strict=True
     ):
@@ -89,14 +98,14 @@ def _target_rows(
 
 def bound_node_history_box(
     *,
-    epi,
-    phases,
-    capacities,
-    edges,
-    conductances,
-    shifts,
-    target_index,
-):
+    epi: Iterable[IntervalValue],
+    phases: Iterable[IntervalValue],
+    capacities: Iterable[IntervalValue],
+    edges: Iterable[tuple[int, int]],
+    conductances: Iterable[IntervalValue],
+    shifts: Iterable[int],
+    target_index: int,
+) -> NodeHistoryBox:
     """Bound direct form, pressure and acceleration on a primitive state box.
 
     All form and phase coordinates are retained as exact rational scalars or
@@ -117,7 +126,7 @@ def bound_node_history_box(
     if type(target_index) is not int:
         raise TypeError("target_index requires an exact integer node index")
     epi, phases, capacities, conductances = (
-        tuple(I.coerce(value) for value in values)
+        tuple(Interval.coerce(value) for value in values)
         for values in (epi, phases, capacities, conductances)
     )
     edges, shifts = _admit_edges(len(epi), edges), tuple(shifts)
@@ -168,15 +177,15 @@ def bound_node_history_box(
 
 def bound_node_history_window(
     *,
-    epi,
-    phases,
-    capacities,
-    edges,
-    conductances,
-    shifts,
-    horizon,
-    target_index,
-):
+    epi: Iterable[IntervalValue],
+    phases: Iterable[IntervalValue],
+    capacities: Iterable[IntervalValue],
+    edges: Iterable[tuple[int, int]],
+    conductances: Iterable[IntervalValue],
+    shifts: Iterable[int],
+    horizon: RealInput,
+    target_index: int,
+) -> NodeHistoryWindow:
     """Enclose a target's true history from admitted primitive coordinates.
 
     Coordinates and held coefficients are exact rational scalars or outward
@@ -209,9 +218,9 @@ def bound_node_history_window(
         horizon=horizon,
     )
     pi = pi_interval()
-    elapsed = I(0, horizon)
+    elapsed = Interval(0, horizon)
     differences, velocities, margins = [], [], []
-    jerk_sum = I(0)
+    jerk_sum = Interval(0)
     for index, ((left, right), shift) in enumerate(zip(edges, shifts, strict=True)):
         initial_gap = motion.phases[right] - motion.phases[left] - 2 * shift * pi
         initial_velocity = motion.edge_phase_velocity[index]
@@ -219,9 +228,9 @@ def bound_node_history_window(
         gap = (
             initial_gap
             + initial_velocity * elapsed
-            + I(-acceleration_bound, acceleration_bound) * horizon**2 / 2
+            + Interval(-acceleration_bound, acceleration_bound) * horizon**2 / 2
         )
-        velocity = initial_velocity + I(
+        velocity = initial_velocity + Interval(
             -acceleration_bound * horizon, acceleration_bound * horizon
         )
         differences.append(gap)
@@ -253,7 +262,7 @@ def bound_node_history_window(
     form = (
         motion.epi[target_index]
         + motion.form_rate[target_index] * elapsed
-        + acceleration * I(0, horizon**2 / 2)
+        + acceleration * Interval(0, horizon**2 / 2)
     )
     return NodeHistoryWindow(
         motion=motion,

@@ -12,6 +12,9 @@ from fractions import Fraction as Q
 from functools import lru_cache
 from math import comb, factorial
 
+from .._exact_time import RealInput
+from .._fixed_rows import fixed_triple
+from .._report_types import RelationalReportProjection
 from ..mathematics._exact_linear_algebra import exact_matrix_product
 from ..mathematics._rational_interval import INTERVAL_METHOD, I
 from .relational_sine_class_mediation import _CONTACTS, _EDGES, _NODES
@@ -28,7 +31,7 @@ __all__ = ("SineClassNonlinearProtocol", "bound_sine_class_nonlinear_protocol")
 _HEAT_ORDER = 32
 
 
-def _multiply(left, right):
+def _multiply(left: tuple[Q, ...], right: tuple[Q, ...]) -> tuple[Q, ...]:
     result = [Q(0)] * (len(left) + len(right) - 1)
     for i, a in enumerate(left):
         if a:
@@ -38,7 +41,9 @@ def _multiply(left, right):
     return tuple(result)
 
 
-def _affine_compose(coefficients, constant, slope):
+def _affine_compose(
+    coefficients: tuple[Q, ...], constant: Q, slope: Q
+) -> tuple[Q, ...]:
     """Exact coefficients of p(constant+slope*u), not sampled interpolation."""
     return tuple(
         sum(
@@ -53,7 +58,9 @@ def _affine_compose(coefficients, constant, slope):
 
 
 @lru_cache(maxsize=1)
-def _heat_geometry():
+def _heat_geometry() -> (
+    tuple[tuple[int, ...], tuple[tuple[Q, ...], ...], tuple[tuple[Q, ...], ...]]
+):
     """Rebuild the fixed Markov generator and its two exact coefficient rows."""
     degrees = tuple(sum(node in edge for edge in _EDGES) for node in _NODES)
     matrix = _normalized_laplacian(_EDGES, degrees)
@@ -64,7 +71,9 @@ def _heat_geometry():
     ):
         raise ArithmeticError("fixed heat contraction geometry failed")
 
-    def vectors(operator, node):
+    def vectors(
+        operator: tuple[tuple[Q, ...], ...], node: int
+    ) -> tuple[tuple[Q, ...], ...]:
         terms = [tuple(Q(i == node) for i in _NODES)]
         for n in range(1, _HEAT_ORDER + 1):
             product = exact_matrix_product(operator, tuple((x,) for x in terms[-1]))
@@ -75,7 +84,7 @@ def _heat_geometry():
     return degrees, vectors(matrix, 4), vectors(transpose, 22)
 
 
-def _heat_cubic_channels(a, b, delay, total):
+def _heat_cubic_channels(a: Q, b: Q, delay: Q, total: Q) -> tuple[Q, Q, Q]:
     """Integrate three rational cosine channels after exact history cancellation."""
     if a == 0 or b == 0 or delay == total:
         return (Q(0),) * 3
@@ -110,10 +119,10 @@ def _heat_cubic_channels(a, b, delay, total):
         )
         channel = 2 if edge_index >= 27 else 1 if 9 <= edge_index < 18 else 0
         channels[channel] += integral
-    return tuple(channels)
+    return fixed_triple(channels)
 
 
-def _ideal_heat_remainder(amplitude, total, g):
+def _ideal_heat_remainder(amplitude: Q, total: Q, g: Q) -> Q:
     """Parity-preserving full-law remainder with all gamma powers retained."""
     d, ell = 1 - 2 * g**2 * total**2, 1 - 2 * g * total
     return (
@@ -123,7 +132,7 @@ def _ideal_heat_remainder(amplitude, total, g):
     )
 
 
-def _heat_truncation_bounds(a, b, delay, total):
+def _heat_truncation_bounds(a: Q, b: Q, delay: Q, total: Q) -> tuple[Q, Q]:
     """Shared heat-polynomial and mixed cubic contraction error bounds.
 
     Restricting the cubic operator to an edge subset retains this bound when
@@ -228,7 +237,7 @@ class SineClassNonlinearProtocol:
         "no_source_acquisition_reserved_response_fit_or_physical_scattering_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -239,17 +248,17 @@ class SineClassNonlinearProtocol:
 
 def bound_sine_class_nonlinear_protocol(
     *,
-    mediator_class,
-    first_probe_amplitude,
-    second_probe_amplitude,
-    delay,
-    total_duration,
-    endpoint_radius,
-    readout_error_bound,
-    radius,
-    contact_work_allowance,
-    first_probe_work_allowance,
-    second_probe_work_allowance,
+    mediator_class: int,
+    first_probe_amplitude: RealInput,
+    second_probe_amplitude: RealInput,
+    delay: RealInput,
+    total_duration: RealInput,
+    endpoint_radius: RealInput,
+    readout_error_bound: RealInput,
+    radius: RealInput,
+    contact_work_allowance: RealInput,
+    first_probe_work_allowance: RealInput,
+    second_probe_work_allowance: RealInput,
 ) -> SineClassNonlinearProtocol:
     """Bound a declared protocol from eleven primitives, without evaluated data.
 
@@ -273,15 +282,12 @@ def bound_sine_class_nonlinear_protocol(
     )
     v = _admit_probe_primitives(mediator_class, raw, Q(2))
     a, b, s, t, eps, delta = (
-        v[key]
-        for key in (
-            "first_probe_amplitude",
-            "second_probe_amplitude",
-            "delay",
-            "total_duration",
-            "endpoint_radius",
-            "readout_error_bound",
-        )
+        v["first_probe_amplitude"],
+        v["second_probe_amplitude"],
+        v["delay"],
+        v["total_duration"],
+        v["endpoint_radius"],
+        v["readout_error_bound"],
     )
     classes = (1, mediator_class, 1)
     gamma, cosines = _parameters(classes)
@@ -295,12 +301,12 @@ def bound_sine_class_nonlinear_protocol(
         upper += max(products)
     heat_tail, cubic_tail = _heat_truncation_bounds(a, b, s, t)
     coefficient_bounds = (lower - cubic_tail, upper + cubic_tail)
-    products = tuple(
+    heat_products = tuple(
         value**4 * coefficient
         for value in (gamma.lo, gamma.hi)
         for coefficient in coefficient_bounds
     )
-    heat_bounds = min(products), max(products)
+    heat_bounds = min(heat_products), max(heat_products)
     remainders = tuple(
         _ideal_heat_remainder(amplitude, t, g)
         for amplitude in (Q(0), abs(a), abs(b), abs(a) + abs(b))
@@ -353,7 +359,9 @@ def bound_sine_class_nonlinear_protocol(
         oriented_true_mixed_lower_bound=oriented,
         recorded_sign_margin=sign_margin,
         disjoint_record_margin=separation_margin,
-        strict_disjoint_noise_ceiling=oriented / 8 if true_sign else None,
+        strict_disjoint_noise_ceiling=(
+            oriented / 8 if true_sign and oriented is not None else None
+        ),
         true_mixed_sign_certified=true_sign,
         recorded_mixed_sign_certified=recorded_sign,
         four_record_sets_disjoint=disjoint,

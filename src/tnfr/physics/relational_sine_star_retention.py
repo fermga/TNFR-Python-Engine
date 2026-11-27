@@ -7,10 +7,12 @@ and positive held capacities; no ideal contact footprint is substituted.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 from typing import Any
 
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, sqrt
 from ._sine_admission import _sine_model_coefficients
@@ -76,7 +78,7 @@ class SineWeightedStarSupportRetention:
         "no_word_admission_event_execution_trajectory_acquisition_or_physical_identity",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         if type(self) is not SineWeightedStarSupportRetention:
             raise TypeError("a SineWeightedStarSupportRetention is required")
         fresh = assess_sine_weighted_star_support_retention(
@@ -91,7 +93,12 @@ class SineWeightedStarSupportRetention:
         }
 
 
-def _marked_stars(nodes, stars):
+def _marked_stars(
+    nodes: tuple[Hashable, ...], stars: Iterable[Iterable[Hashable]]
+) -> tuple[
+    tuple[tuple[Hashable, ...], tuple[Hashable, ...]],
+    tuple[tuple[int, ...], tuple[int, ...]],
+]:
     if len(nodes) != 10:
         raise ValueError("star retention requires exactly ten source nodes")
     raw = _ordered(stars, "stars", limit=3)
@@ -112,11 +119,15 @@ def _marked_stars(nodes, stars):
     if len({index for star in indices for index in star}) != 10:
         raise ValueError("marked stars must partition all ten source nodes")
     # Retain the admitted source labels after resolving equivalent graph keys.
-    return tuple(tuple(nodes[index] for index in star) for star in indices), indices
+    first, second = indices
+    return (tuple(nodes[i] for i in first), tuple(nodes[i] for i in second)), (
+        first,
+        second,
+    )
 
 
 def assess_sine_weighted_star_support_retention(
-    source, *, stars
+    source: SineSupportExchangeComparison, *, stars: Iterable[Iterable[Hashable]]
 ) -> SineWeightedStarSupportRetention:
     """Rebuild a complete actual support and apply the protected-star barrier.
 
@@ -194,8 +205,8 @@ def assess_sine_weighted_star_support_retention(
         protected_weight_minima=minima,
         protected_weights=actual_weights,
         protected_edge_checks=checks,
-        internal_form_gaps=form_gaps,
-        internal_phase_cosine_bounds=phase_cosines,
+        internal_form_gaps=(form_gaps[0], form_gaps[1]),
+        internal_phase_cosine_bounds=(phase_cosines[0], phase_cosines[1]),
         source_identity_status=identity_status,
         source_identity_admitted=identity,
         full_storage_bounds=admitted.storage,

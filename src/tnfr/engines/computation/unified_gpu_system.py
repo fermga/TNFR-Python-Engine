@@ -15,7 +15,7 @@ from __future__ import annotations
 import gc
 import logging
 from dataclasses import dataclass, field, replace
-from typing import Any, Callable
+from typing import Any, Callable, Mapping
 
 from ...config import get_config
 from ...mathematics._neighbor_differences import edge_mean_differences
@@ -250,7 +250,9 @@ class TNFRUnifiedGPUSystem:
             logger.error(f"Failed to initialize GPU backends: {e}")
 
     @staticmethod
-    def _read_gpu_memory_mb(backend_info: dict[str, Any], field: str) -> float | None:
+    def _read_gpu_memory_mb(
+        backend_info: Mapping[str, Any], field: str
+    ) -> float | None:
         """Return an observed finite nonnegative memory value, if present."""
 
         value = backend_info.get(field)
@@ -265,7 +267,7 @@ class TNFRUnifiedGPUSystem:
         return memory_mb
 
     @staticmethod
-    def _read_gpu_utilization(backend_info: dict[str, Any]) -> float | None:
+    def _read_gpu_utilization(backend_info: Mapping[str, Any]) -> float | None:
         """Return a validated observed percentage or None when unavailable."""
 
         value = backend_info.get("utilization_percent")

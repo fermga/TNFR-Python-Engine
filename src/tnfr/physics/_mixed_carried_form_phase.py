@@ -6,9 +6,11 @@ closure. Existing source and metric owners price the discarded microscopic
 information; no new field, endpoint reading or trajectory is constructed.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ._mixed_recipient_phase_response import (
     _assess_mixed_recipient_phase_response,
     _MixedRecipientPhaseResponse,
@@ -123,8 +125,11 @@ class _MixedCarriedFormPhase:
 
 
 def _assess_mixed_carried_form_phase(
-    *, form_error_bounds, phase_error_bounds, observation_error_bound
-):
+    *,
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    observation_error_bound: "RealInput",
+) -> "_MixedCarriedFormPhase":
     """Rebuild the original premises and assess the fixed two-piece protocol."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")

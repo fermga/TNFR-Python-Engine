@@ -10,6 +10,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
+from .._fixed_rows import fixed_pair
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import INTERVAL_METHOD, I
 from ._sine_class_contrast import _contrast_decision, _ContrastDecision
 from .relational_sine_class_cubic_response import (
@@ -36,7 +39,7 @@ _OBSERVATION = ((23, 1), (21, -1))
 _READING_COUNT = 16
 
 
-def _higher_even_contrast_remainder(amplitude, total):
+def _higher_even_contrast_remainder(amplitude: Q, total: Q) -> Q:
     """One history's already cross-class, degree-four-and-higher allowance."""
     if amplitude == 0:
         return Q(0)
@@ -117,7 +120,7 @@ class SineClassSpatialObservation:
         "shared_full_coordinate_coefficients_can_be_prior_information_not_unseen_evidence",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -128,16 +131,16 @@ class SineClassSpatialObservation:
 
 def bound_sine_class_spatial_observation(
     *,
-    first_probe_amplitude,
-    second_probe_amplitude,
-    delay,
-    total_duration,
-    endpoint_radius,
-    readout_error_bound,
-    radius,
-    contact_work_allowance,
-    first_probe_work_allowance,
-    second_probe_work_allowance,
+    first_probe_amplitude: RealInput,
+    second_probe_amplitude: RealInput,
+    delay: RealInput,
+    total_duration: RealInput,
+    endpoint_radius: RealInput,
+    readout_error_bound: RealInput,
+    radius: RealInput,
+    contact_work_allowance: RealInput,
+    first_probe_work_allowance: RealInput,
+    second_probe_work_allowance: RealInput,
 ) -> SineClassSpatialObservation:
     """Bound the receiver spatial statistic from ten freshly admitted primitives.
 
@@ -160,15 +163,12 @@ def bound_sine_class_spatial_observation(
     )
     values = _admit_probe_primitives(1, raw, Q(2))
     a, b, s, t, eps, delta = (
-        values[key]
-        for key in (
-            "first_probe_amplitude",
-            "second_probe_amplitude",
-            "delay",
-            "total_duration",
-            "endpoint_radius",
-            "readout_error_bound",
-        )
+        values["first_probe_amplitude"],
+        values["second_probe_amplitude"],
+        values["delay"],
+        values["total_duration"],
+        values["endpoint_radius"],
+        values["readout_error_bound"],
     )
     gamma, _ = _parameters((1, 2, 1))
     amplitude = abs(a) + abs(b)
@@ -192,7 +192,7 @@ def bound_sine_class_spatial_observation(
             parameters.append(params)
             segments.append(history)
             coefficients.append(_mixed_form_projection(history, 1, _OBSERVATION))
-        class_bounds = tuple(
+        class_bounds = fixed_pair(
             _scale_by_shared_gamma(value, gamma, 3) for value in coefficients
         )
         contrast = _scale_by_shared_gamma(coefficients[0] - coefficients[1], gamma, 3)

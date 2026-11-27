@@ -11,6 +11,9 @@ from .event_runtime import OperatorEventExecutionResult
 from .event_timing import OperatorEventSchedule, PhysicalFlowPartition
 from .remesh import DelayedRemeshResult
 
+_HISTORY_CONVENTION: str
+_SCOPE: str
+
 @dataclass(frozen=True, slots=True)
 class RemeshHistoryTransitionObservation:
     nodes: tuple[Hashable, ...]
@@ -85,15 +88,15 @@ class EventRemeshCycleResult:
     committed_hybrid_event_log_length: int
     post_remesh_epi_time_boundary_recorded: bool
     _proof_stamp: tuple[Any, ...] = field(repr=False, compare=False)
-    history_convention: str = field(default=..., init=False)
-    schedule_left_history_unchanged: bool = field(default=..., init=False)
-    whole_cycle_graph_state_atomic: bool = field(default=..., init=False)
-    common_metric_is_frozen: bool = field(default=..., init=False)
-    schedule_endpoint_clock_preserved: bool = field(default=..., init=False)
-    hybrid_event_log_preserved: bool = field(default=..., init=False)
-    pressure_hook_identity_preserved: bool = field(default=..., init=False)
-    remesh_configuration_frozen: bool = field(default=..., init=False)
-    scope: str = field(default=..., init=False)
+    history_convention: str = field(default=_HISTORY_CONVENTION, init=False)
+    schedule_left_history_unchanged: bool = field(default=True, init=False)
+    whole_cycle_graph_state_atomic: bool = field(default=True, init=False)
+    common_metric_is_frozen: bool = field(default=True, init=False)
+    schedule_endpoint_clock_preserved: bool = field(default=True, init=False)
+    hybrid_event_log_preserved: bool = field(default=True, init=False)
+    pressure_hook_identity_preserved: bool = field(default=True, init=False)
+    remesh_configuration_frozen: bool = field(default=True, init=False)
+    scope: str = field(default=_SCOPE, init=False)
 
     def _proof_fields_are_intact(self) -> bool: ...
     @property

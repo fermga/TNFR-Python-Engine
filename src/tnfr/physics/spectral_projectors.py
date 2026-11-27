@@ -32,6 +32,7 @@ import math
 from dataclasses import dataclass
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 try:  # Retained availability guard; SciPy is a declared core package dependency.
     from scipy.linalg import schur as _scipy_schur
@@ -68,12 +69,12 @@ class NonNormalOperatorError(ValueError):
     """
 
 
-def operator_norm(matrix) -> float:
+def operator_norm(matrix: ArrayLike) -> float:
     """Spectral norm ``‖L‖₂`` (the largest singular value)."""
     return float(np.linalg.norm(np.asarray(matrix), 2))
 
 
-def derived_tolerance(matrix) -> float:
+def derived_tolerance(matrix: ArrayLike) -> float:
     r"""Backward-error-scaled tolerance ``τ = √ε · ‖L‖₂``.
 
     Not a magic constant: ``√ε`` is the square root of machine epsilon and
@@ -83,13 +84,13 @@ def derived_tolerance(matrix) -> float:
     return math.sqrt(np.finfo(float).eps) * operator_norm(matrix)
 
 
-def commutator_norm(matrix) -> float:
+def commutator_norm(matrix: ArrayLike) -> float:
     r"""``‖L Lᴴ − Lᴴ L‖₂``; zero iff ``L`` is normal."""
     a = np.asarray(matrix, dtype=complex)
     return float(np.linalg.norm(a @ a.conj().T - a.conj().T @ a, 2))
 
 
-def is_normal(matrix, *, tol: float | None = None) -> bool:
+def is_normal(matrix: ArrayLike, *, tol: float | None = None) -> bool:
     r"""Whether ``L`` is normal (``L Lᴴ = Lᴴ L``) within ``tol``."""
     a = np.asarray(matrix, dtype=complex)
     if tol is None:
@@ -97,7 +98,7 @@ def is_normal(matrix, *, tol: float | None = None) -> bool:
     return commutator_norm(a) <= tol
 
 
-def orthonormal_basis(basis, *, tol: float | None = None) -> np.ndarray:
+def orthonormal_basis(basis: ArrayLike, *, tol: float | None = None) -> np.ndarray:
     r"""Return a rank-aware orthonormal basis for the supplied columns."""
     b = np.asarray(basis, dtype=complex)
     if b.ndim == 1:
@@ -115,7 +116,7 @@ def orthonormal_basis(basis, *, tol: float | None = None) -> np.ndarray:
     return u[:, :rank]
 
 
-def subspace_projector(basis) -> np.ndarray:
+def subspace_projector(basis: ArrayLike) -> np.ndarray:
     r"""Orthogonal projector ``Q Qᴴ`` onto ``span(basis)``.
 
     The columns of ``basis`` are orthonormalised first, so the result depends
@@ -152,7 +153,7 @@ class EigenspaceCluster:
 
 
 def spectral_clusters(
-    matrix,
+    matrix: ArrayLike,
     *,
     tol: float | None = None,
     assume_normal: bool | None = None,
@@ -219,7 +220,7 @@ def scipy_available() -> bool:
     return _HAS_SCIPY
 
 
-def matrix_exponential(matrix, *, terms: int = 18) -> np.ndarray:
+def matrix_exponential(matrix: ArrayLike, *, terms: int = 18) -> np.ndarray:
     r"""``e^{A}`` via scaling-and-squaring with a Taylor inner series (numpy-only).
 
     Self-contained so the non-normal certificates need no SciPy: ``A`` is scaled
@@ -248,7 +249,7 @@ def matrix_exponential(matrix, *, terms: int = 18) -> np.ndarray:
     return result
 
 
-def spectral_abscissa(matrix) -> float:
+def spectral_abscissa(matrix: ArrayLike) -> float:
     r"""``α(A) = max_i Re λ_i(A)`` — the asymptotic growth rate.
 
     For a diffusion generator ``−L`` asymptotic stability is ``α(−L) ≤ 0``.  Uses
@@ -257,7 +258,9 @@ def spectral_abscissa(matrix) -> float:
     return float(np.max(np.linalg.eigvals(np.asarray(matrix)).real))
 
 
-def transient_gain(matrix, *, t_max: float = 10.0, samples: int = 200) -> float:
+def transient_gain(
+    matrix: ArrayLike, *, t_max: float = 10.0, samples: int = 200
+) -> float:
     r"""``max_{t∈[0, t_max]} ‖e^{tA}‖₂`` — the peak transient amplification.
 
     For a **normal** stable ``A`` the semigroup is a contraction (gain ``≤ 1``);
@@ -274,7 +277,7 @@ def transient_gain(matrix, *, t_max: float = 10.0, samples: int = 200) -> float:
     return gain
 
 
-def pseudospectral_bound(matrix, *, grid: int = 40) -> float:
+def pseudospectral_bound(matrix: ArrayLike, *, grid: int = 40) -> float:
     r"""Kreiss lower bound ``sup_{Re z>0} Re(z)·‖(zI − A)⁻¹‖₂`` on the transient
     gain (a pseudospectral certificate).
 
@@ -294,7 +297,7 @@ def pseudospectral_bound(matrix, *, grid: int = 40) -> float:
     return best
 
 
-def schur_residual(matrix) -> float:
+def schur_residual(matrix: ArrayLike) -> float:
     r"""``‖A − Q T Qᴴ‖₂`` for the Schur decomposition (the correct unitary
     factorisation for non-normal operators).
 

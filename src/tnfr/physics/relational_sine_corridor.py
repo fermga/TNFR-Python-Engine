@@ -8,11 +8,13 @@ a trajectory nor certifies acute acquisition or transverse uncertainty boxes.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from typing import TYPE_CHECKING, Any
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import (
     INTERVAL_METHOD,
     I,
@@ -51,12 +53,14 @@ __all__ = (
 )
 
 
-def _cycle_floor(value):
+def _cycle_floor(value: Q) -> I:
     """The minimum cycle potential at fixed u on this signed family."""
     return 5 - cos(2 * I(value)) - 4 * cos(I(value) / 2)
 
 
-def _signed_reduction(source, contacts):
+def _signed_reduction(
+    source: SineExchangeComparison, contacts: tuple[tuple[int, int], ...]
+) -> SineInvolutionReduction:
     permutation = list(range(len(source.nodes)))
     for position, (node, leaf) in enumerate(contacts):
         permutation[node] = contacts[4 - position][0]
@@ -129,7 +133,7 @@ class SineSaddleCorridor:
         "transverse_source_errors_require_a_separate_full_field_comparison",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label_groups
 
         _validate_comparison_labels(self.source)
@@ -139,7 +143,11 @@ class SineSaddleCorridor:
 
 
 def assess_sine_saddle_corridor(
-    source, *, cycle, lower_phase, upper_phase
+    source: SineExchangeComparison,
+    *,
+    cycle: Iterable[Hashable],
+    lower_phase: RealInput,
+    upper_phase: RealInput,
 ) -> SineSaddleCorridor:
     """Certify a sufficient nonlinear passage without evaluating a trajectory.
 
@@ -333,7 +341,7 @@ class SineSaddleRetentionBand:
         "no_actual_checkpoint_event_time_preparation_or_trajectory_is_evaluated",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label_groups
 
         _validate_comparison_labels(self.source)
@@ -345,7 +353,9 @@ class SineSaddleRetentionBand:
         }
 
 
-def assess_sine_saddle_retention_band(source, *, cycle) -> SineSaddleRetentionBand:
+def assess_sine_saddle_retention_band(
+    source: SineExchangeComparison, *, cycle: Iterable[Hashable]
+) -> SineSaddleRetentionBand:
     """Check a reusable conditional acute dwell band on the admitted support.
 
     The report concerns the implication from an actual deep hit, not
@@ -508,7 +518,7 @@ class SineSaddleFormation:
         "finite_retention_does_not_establish_permanent_identity_or_a_naturally_selected_law",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.source)
@@ -518,7 +528,9 @@ class SineSaddleFormation:
         return {"schema": "tnfr.sine-saddle-formation.v1", "report": _project(self)}
 
 
-def _local_connection_coefficients(momentum_lower, size, normalized_remainder):
+def _local_connection_coefficients(
+    momentum_lower: Q, size: Q, normalized_remainder: Q
+) -> tuple[Q, Q, Q, Q, Q, Q]:
     """Shared homogeneous local gates for the correlated recipe and its ball."""
     exponential_lower = sum(
         (Q(21, 25) ** k / divisor for k, divisor in enumerate((1, 1, 2, 6))), Q(0)
@@ -550,7 +562,10 @@ def _local_connection_coefficients(momentum_lower, size, normalized_remainder):
 
 
 def assess_sine_saddle_formation(
-    source, *, cycle, epsilon=Q(1, 2**32)
+    source: SineExchangeComparison,
+    *,
+    cycle: Iterable[Hashable],
+    epsilon: RealInput = Q(1, 2**32),
 ) -> SineSaddleFormation:
     """Verify the finite same-orbit formation recipe and its open-source bridge.
 
@@ -770,7 +785,7 @@ class SineSaddlePreparation:
         "unavailable_means_this_fixed_precision_cannot_certify_the_preparation",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.source)
@@ -780,7 +795,10 @@ class SineSaddlePreparation:
 
 
 def prepare_sine_saddle_state(
-    source, *, cycle, epsilon=Q(1, 2**32)
+    source: SineExchangeComparison,
+    *,
+    cycle: Iterable[Hashable],
+    epsilon: RealInput = Q(1, 2**32),
 ) -> SineSaddlePreparation:
     """Materialize and statically admit a rational near-saddle preparation.
 

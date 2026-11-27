@@ -20,6 +20,8 @@ from dataclasses import dataclass
 from numbers import Integral
 from typing import TYPE_CHECKING, Any
 
+from typing_extensions import TypedDict, Unpack
+
 from .._exact_time import finite_represented_real
 from ..alias import get_attr, set_attr, set_dnfr, set_theta
 from ..config.operator_names import BIFURCATION_WINDOW
@@ -46,7 +48,8 @@ try:
     HAS_NETWORKX = True
 except ImportError:
     HAS_NETWORKX = False
-    nx = None
+    if not TYPE_CHECKING:
+        nx = None
 
 # Import existing modules
 try:
@@ -265,7 +268,7 @@ class FFTDynamicsEngine:
             )
             eigenvals = spectral_basis.eigenvalues
             eigenvecs = spectral_basis.eigenvectors
-            if before_hits is not None:
+            if before_hits is not None and callable(get_stats):
                 after_hits = int(get_stats().get("spectral_hits", before_hits))
                 self.cache_hits += max(0, after_hits - before_hits)
         else:
@@ -877,13 +880,22 @@ class FFTDynamicsEngine:
 
 
 # Factory functions for easy access
-def create_fft_engine(**kwargs) -> FFTDynamicsEngine:
+class _FFTEngineOptions(TypedDict, total=False):
+    enable_caching: bool
+    cache_coordinator: "FFTCacheCoordinator | None"
+
+
+def create_fft_engine(**kwargs: Unpack[_FFTEngineOptions]) -> FFTDynamicsEngine:
     """Create FFT dynamics engine."""
     return FFTDynamicsEngine(**kwargs)
 
 
+class _SimulationOptions(TypedDict, total=False):
+    return_trajectory: bool
+
+
 def run_fft_optimized_simulation(
-    G: Any, num_steps: int, dt: float = 0.01, **kwargs
+    G: Any, num_steps: int, dt: float = 0.01, **kwargs: Unpack[_SimulationOptions]
 ) -> dict[str, Any]:
     """Convenience function for FFT-optimized simulation."""
     engine = create_fft_engine()

@@ -11,9 +11,14 @@ increments. No live graph is evolved or assigned a state by this module.
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
 from fractions import Fraction
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import networkx as nx
 
 from .._exact_time import exact_or_represented_real as _rational
 from .._exact_time import fraction_lower_float, fraction_upper_float
@@ -38,13 +43,16 @@ __all__ = [
 ]
 
 
-def _text(value, name):
+_Pair = tuple[Fraction, Fraction]
+
+
+def _text(value: object, name: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"{name} must be nonempty text")
     return value
 
 
-def _pair(values, name):
+def _pair(values: Iterable[object], name: str) -> _Pair:
     if isinstance(values, (str, bytes)):
         raise TypeError(f"{name} must be a pair")
     result = tuple(_rational(value, name) for value in values)
@@ -53,14 +61,14 @@ def _pair(values, name):
     return result
 
 
-def _positive_interval(values, name):
+def _positive_interval(values: Iterable[object], name: str) -> _Pair:
     result = _pair(values, name)
     if not 0 < result[0] <= result[1]:
         raise ValueError(f"{name} requires ordered strictly positive bounds")
     return result
 
 
-def _payload(value):
+def _payload(value: object) -> object:
     """Encode exact endpoints without float conversion or integer digit limits."""
     if isinstance(value, Fraction):
         return {
@@ -74,7 +82,7 @@ def _payload(value):
     return value
 
 
-def _hash(value):
+def _hash(value: P2IntervalForecast | P2IntervalCalibration) -> str:
     return _digest(_payload(asdict(value)))
 
 
@@ -100,7 +108,7 @@ class P2MeasurementBounds:
     structural_time_per_unit: tuple[Fraction, Fraction]
     provenance: str
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         for name in ("offsets", "scales", "epi_error"):
             object.__setattr__(self, name, _pair(getattr(self, name), name))
         if min(self.scales) <= 0 or min(self.epi_error) < 0:
@@ -119,7 +127,9 @@ class P2MeasurementBounds:
         _text(self.provenance, "provenance")
 
 
-def _coordinates(pair, measurement):
+def _coordinates(
+    pair: Iterable[object], measurement: P2MeasurementBounds
+) -> tuple[_Pair, ...]:
     values = _pair(pair, "measurement")
     return tuple(
         ((value - offset) / scale - error, (value - offset) / scale + error)
@@ -133,7 +143,9 @@ def _coordinates(pair, measurement):
     )
 
 
-def _elapsed(timestamps, measurement):
+def _elapsed(
+    timestamps: Sequence[object], measurement: P2MeasurementBounds
+) -> tuple[_Pair, ...]:
     origin = _rational(timestamps[0], "origin")
     result = [(Fraction(0), Fraction(0))]
     for time in timestamps[1:]:
@@ -151,7 +163,7 @@ def _elapsed(timestamps, measurement):
     return tuple(result)
 
 
-def _identity_sequence(values, name):
+def _identity_sequence(values: Iterable[object], name: str) -> tuple[str, ...]:
     if isinstance(values, (str, bytes)):
         raise TypeError(f"{name} must be a sequence")
     result = tuple(_text(value, name) for value in values)
@@ -174,7 +186,7 @@ class P2IntervalCalibration:
     time_unit: str
     support_provenance: str
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         labels = _labels(self.channel_ids)
         if len(labels) != 2:
             raise ValueError("P2 requires exactly two channels")
@@ -204,11 +216,17 @@ class P2IntervalCalibration:
             _text(getattr(self, name), name)
 
     @property
-    def content_hash(self):
+    def content_hash(self) -> str:
         return _hash(self)
 
 
-def calibrate_p2_transport(runs, *, graph, measurement, support_provenance):
+def calibrate_p2_transport(
+    runs: Iterable[NodalMeasurementRun],
+    *,
+    graph: nx.Graph,
+    measurement: P2MeasurementBounds,
+    support_provenance: str,
+) -> P2IntervalCalibration:
     """Enclose common continuous capacity from fixed first/last observations.
 
     Selection of run duration and endpoints must precede held-out evaluation.
@@ -260,7 +278,7 @@ def calibrate_p2_transport(runs, *, graph, measurement, support_provenance):
     if lo <= 0 or not math.isfinite(hi):
         raise ValueError("capacity bounds have no finite positive representation")
     return P2IntervalCalibration(
-        first.channel_ids,
+        (first.channel_ids[0], first.channel_ids[1]),
         measurement,
         (Fraction(lo), Fraction(hi)),
         tuple(run.run_id for run in runs),
@@ -283,7 +301,7 @@ class P2IntervalForecast:
     timestamps: tuple[float, ...]
     tube: P2TransportTube
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         for name in (
             "calibration_hash",
             "evaluation_run_id",
@@ -301,18 +319,18 @@ class P2IntervalForecast:
             raise ValueError("tube must cover all declared timestamps")
 
     @property
-    def content_hash(self):
+    def content_hash(self) -> str:
         return _hash(self)
 
 
 def forecast_p2_transport(
-    calibration,
+    calibration: P2IntervalCalibration,
     *,
-    evaluation_run_id,
-    evaluation_acquisition_id,
-    initial_measurement,
-    timestamps,
-):
+    evaluation_run_id: str,
+    evaluation_acquisition_id: str,
+    initial_measurement: Iterable[float],
+    timestamps: Iterable[float],
+) -> P2IntervalForecast:
     """Issue the conditional continuous tube before reading reserved values."""
     if (
         evaluation_run_id in calibration.calibration_run_ids
@@ -330,7 +348,7 @@ def forecast_p2_transport(
         calibration.content_hash,
         evaluation_run_id,
         evaluation_acquisition_id,
-        initial,
+        (initial[0], initial[1]),
         times,
         tube,
     )
@@ -349,7 +367,13 @@ class P2IntervalComparison:
     physical_status: str = "not_admitted_by_this_score"
 
 
-def score_p2_transport(forecast, calibration, observation, *, expected_forecast_hash):
+def score_p2_transport(
+    forecast: P2IntervalForecast,
+    calibration: P2IntervalCalibration,
+    observation: NodalMeasurementRun,
+    *,
+    expected_forecast_hash: str,
+) -> P2IntervalComparison:
     """Reject disjoint boxes; overlapping outer boxes do not prove model fit."""
     if forecast.content_hash != expected_forecast_hash:
         raise ValueError("issued forecast hash mismatch")
@@ -374,7 +398,7 @@ def score_p2_transport(forecast, calibration, observation, *, expected_forecast_
         raise ValueError("reserved initialization differs from issued forecast")
     nodes, means, contrasts = [], [], []
 
-    def disjoint(a, b):
+    def disjoint(a: _Pair, b: _Pair) -> bool:
         return max(a[0], b[0]) > min(a[1], b[1])
 
     for k, sample in enumerate(forecast.tube.samples[1:], 1):
@@ -405,7 +429,7 @@ def score_p2_transport(forecast, calibration, observation, *, expected_forecast_
     )
 
 
-def write_p2_transport_forecast(forecast, path):
+def write_p2_transport_forecast(forecast: P2IntervalForecast, path: str | Path) -> Path:
     """Save exact endpoints without overwriting a previously issued record."""
     destination = Path(path)
     if destination.exists():

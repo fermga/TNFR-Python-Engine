@@ -8,10 +8,17 @@ hidden source and kernel without evaluating a trajectory or exponential.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .relational_sine_comparison import SineExchangeComparison
+
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from typing import Any
 
+from .._report_types import RelationalReportProjection
 from ..mathematics._exact_linear_algebra import (
     exact_matrix_inverse,
     exact_matrix_product,
@@ -78,7 +85,7 @@ class SineBridgeMemoryAssessment:
         "no_trajectory_fit_exponential_evaluation_nonlinear_or_physical_claim",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Project exact matrices and premises without authenticating observations."""
         from ..sdk.relational_reports import _project
 
@@ -89,25 +96,31 @@ class SineBridgeMemoryAssessment:
         }
 
 
-def _two_channels(matrix):
+def _two_channels(matrix: tuple[tuple[Q, ...], ...]) -> tuple[tuple[Q, ...], ...]:
     """Place one rectangular rational map on both channel diagonals."""
     columns = len(matrix[0])
     zero = (Q(0),) * columns
     return tuple(row + zero for row in matrix) + tuple(zero + row for row in matrix)
 
 
-def _transpose(matrix):
+def _transpose(matrix: tuple[tuple[Q, ...], ...]) -> tuple[tuple[Q, ...], ...]:
     return tuple(zip(*matrix))
 
 
-def _subtract(left, right):
+def _subtract(
+    left: tuple[tuple[Q, ...], ...], right: tuple[tuple[Q, ...], ...]
+) -> tuple[tuple[Q, ...], ...]:
     return tuple(
         tuple(a - b for a, b in zip(row, other)) for row, other in zip(left, right)
     )
 
 
 def assess_sine_bridge_memory(
-    source, *, left_cycle, right_cycle, target_phase_turns
+    source: SineExchangeComparison,
+    *,
+    left_cycle: Iterable[Hashable],
+    right_cycle: Iterable[Hashable],
+    target_phase_turns: Iterable[int | Q],
 ) -> SineBridgeMemoryAssessment:
     """Derive exact two-C6 bridge memory from full nodal tangent coordinates.
 

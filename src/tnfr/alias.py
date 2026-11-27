@@ -124,7 +124,7 @@ class AliasAccessor(Generic[T]):
 
     def get(
         self,
-        d: dict[str, Any],
+        d: Mapping[str, Any],
         aliases: Iterable[str],
         default: T | None = None,
         *,
@@ -161,7 +161,7 @@ class AliasAccessor(Generic[T]):
 
     def set(
         self,
-        d: dict[str, Any],
+        d: MutableMapping[str, Any],
         aliases: Iterable[str],
         value: Any,
         conv: Callable[[Any], T] | None = None,
@@ -192,7 +192,7 @@ def get_theta_attr(
 ) -> T | None:
     """Return ``theta``/``phase`` using the English alias set."""
     return _generic_accessor.get(
-        cast(dict[str, Any], d),
+        d,
         ALIAS_THETA,
         default,
         strict=strict,
@@ -202,7 +202,7 @@ def get_theta_attr(
 
 
 def get_attr(
-    d: dict[str, Any],
+    d: Mapping[str, Any],
     aliases: Iterable[str],
     default: T | None = None,
     *,
@@ -226,6 +226,13 @@ def get_attr(
         log_level=log_level,
         conv=conv,
     )
+
+
+def _node_scalar_epi(G: "networkx.Graph", node: NodeId) -> float:
+    """Read one finite signed scalar EPI through canonical alias precedence."""
+
+    raw = get_attr(G.nodes[node], ALIAS_EPI, 0.0, strict=True, conv=lambda value: value)
+    return require_finite_real_scalar_epi(raw, f"node {node!r} EPI")
 
 
 def _nodes_iter_and_size(
@@ -303,7 +310,7 @@ def collect_theta_attr(
 
 
 def set_attr_generic(
-    d: dict[str, Any],
+    d: MutableMapping[str, Any],
     aliases: Iterable[str],
     value: Any,
     *,

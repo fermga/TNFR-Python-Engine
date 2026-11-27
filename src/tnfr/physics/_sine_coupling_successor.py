@@ -5,18 +5,25 @@ coefficient inclusion proves the following two complete laws retain that image;
 it does not authenticate represented endpoints or execute an operator word.
 """
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..dynamics.relational import RelationalExchangeModel
-from ..mathematics._interval_taylor import Jet
 from ..mathematics._rational_interval import I, cos, pi_interval
 from ..operators import _coupling_stage_kernel as coupling_policy
-from ._sine_flow import _held_sine_neighbor_field
+from ._sine_flow import (
+    _FieldValue,
+    _held_sine_neighbor_field,
+    _HeldSineField,
+    _ordered_sine_field,
+)
 from ._sine_mixed_capture import (
     _assess_sine_mixed_capture,
     _derive_mixed_constitutive_pair,
+    _MixedConstitutivePair,
     _SineMixedCapture,
 )
 from .relational_observations import _ordered
@@ -34,7 +41,7 @@ _NEW_WEIGHT_RANGE = (Q(3, 4), Q(1))
 _GAMMA_RANGE = (Q(1, 3300), Q(1, 3000))
 
 
-def _choice(value, name, choices):
+def _choice(value: str, name: str, choices: Iterable[str]) -> str:
     if not isinstance(value, str):
         raise TypeError(f"{name} must be a string")
     if value not in choices:
@@ -66,13 +73,15 @@ class _CouplingSuccessorGeometry:
     held_capacities: tuple[Q, ...] = (Q(1),) * 18
 
 
-def _successor_geometry(base, completion):
+def _successor_geometry(
+    base: _MixedConstitutivePair, completion: str
+) -> _CouplingSuccessorGeometry:
     """Build support from a freshly derived source geometry, not an input report."""
     internal = tuple(
         sorted((min(a, b), max(a, b), weight) for a, b, weight in base.internal_edges)
     )
-    new_pairs = {
-        tuple(sorted((9 * ring + j, 9 * ring + (j + step) % 9)))
+    new_pair_set = {
+        (9 * ring + min(j, (j + step) % 9), 9 * ring + max(j, (j + step) % 9))
         for ring, step in ((0, 2), (1, 4))
         for j in range(9)
     }
@@ -84,8 +93,8 @@ def _successor_geometry(base, completion):
                     base.target_phase_turns[b] - base.target_phase_turns[a] + Q(1, 2)
                 ) % 1 - Q(1, 2)
                 if abs(gap) <= Q(2, 9):
-                    new_pairs.add((a, b))
-    new_pairs = tuple(sorted(new_pairs))
+                    new_pair_set.add((a, b))
+    new_pairs = tuple(sorted(new_pair_set))
     pairs = tuple((a, b) for a, b, _ in internal) + new_pairs
     degrees = tuple(sum(i in edge for edge in pairs) for i in base.nodes)
     degree = 9 if common else 4
@@ -150,15 +159,20 @@ def _successor_geometry(base, completion):
     )
 
 
-def _derive_coupling_successor_geometry(*, completion):
+def _derive_coupling_successor_geometry(
+    *, completion: str
+) -> "_CouplingSuccessorGeometry":
     """Return fixed bare support and its phase-index spectral certificate."""
     completion = _choice(completion, "completion", _COMPLETIONS)
     return _successor_geometry(_derive_mixed_constitutive_pair(), completion)
 
 
 def _coupling_successor_field(
-    *, completion, new_edge_conductances, loss_normalization="bare_degree"
-):
+    *,
+    completion: str,
+    new_edge_conductances: Iterable[RealInput],
+    loss_normalization: str = "bare_degree",
+) -> _HeldSineField:
     """Compile all 36 rows with held weights and refreshed constitutive pressure.
 
     New weights follow ``geometry.new_edge_pairs`` and are exact/represented
@@ -207,14 +221,13 @@ def _coupling_successor_field(
     )
     correction = tuple(Q(1, geometry.degree) - 1 / strength for strength in strengths)
 
-    def flow(values):
-        state = _ordered(values, "state", limit=37)
+    def compute(
+        state: tuple[_FieldValue, ...], _sine: Callable[[_FieldValue], _FieldValue], /
+    ) -> tuple[_FieldValue, ...]:
         rates = tuple(value / _LOSS for value in evaluate(state))
         if loss_normalization == "bare_degree":
             return rates
         forms = state[:18]
-        if not isinstance(forms[0], Jet):
-            forms = tuple(I.coerce(value) for value in forms)
         gradient = _laplacian(directed, forms)
         return (
             tuple(
@@ -224,7 +237,9 @@ def _coupling_successor_field(
             + rates[18:]
         )
 
-    return flow
+    return _ordered_sine_field(
+        36, "state must retain every reduced/full form and phase coordinate", compute
+    )
 
 
 @dataclass(frozen=True)
@@ -321,7 +336,9 @@ class _SineCouplingSuccessor:
     )
 
 
-def _assess_sine_coupling_successor(*, form_error_bound, phase_error_bound):
+def _assess_sine_coupling_successor(
+    *, form_error_bound: "RealInput", phase_error_bound: "RealInput"
+) -> "_SineCouplingSuccessor":
     """Rebuild the source and prove uniform continuation of its ideal image."""
     rx = _exact(form_error_bound, "form_error_bound")
     rt = _exact(phase_error_bound, "phase_error_bound")

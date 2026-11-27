@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import math
+import sys
 from fractions import Fraction
 from types import SimpleNamespace
 
@@ -212,6 +214,86 @@ def test_extreme_finite_epi_reductions_do_not_overflow_or_fabricate_values(
     assert signature["mean_edge_epi_contrast"] is None
     assert signature["squared_epi_norm"] is None
     assert landscape["nodal_equation_analysis"]["epi_variance"] is None
+
+
+def test_representable_maximum_mean_contrast_in_both_diagnostics(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    maximum = sys.float_info.max
+    graph = _scalar_graph([0.0, maximum, 0.0])
+    monkeypatch.setattr(pattern_module, "PATTERNS_ENTROPY_THRESHOLD_CANONICAL", -1.0)
+    monkeypatch.setattr(pattern_module, "PATTERNS_DIVERGENCE_THRESHOLD_CANONICAL", -1.0)
+    monkeypatch.setattr(pattern_module, "_field_snapshot", lambda graph: {})
+
+    (pattern,) = TNFREmergentPatternEngine().discover_entropy_flow_patterns(graph)
+    assert pattern.mathematical_signature["mean_edge_epi_contrast"] == maximum
+
+    engine = TNFREmergentCentralizationEngine()
+    (candidate,) = engine.analyze_information_flow_centralization(graph)
+    assert candidate.mathematical_signature["information_gradient"] == maximum
+    graph.nodes[0]["psi"] = -maximum
+    with pytest.raises(TNFRValueError, match="neighbor EPI contrasts"):
+        engine.analyze_information_flow_centralization(graph)
+
+
+@pytest.mark.parametrize(
+    ("values", "entropy", "divergence"),
+    [([1.0, 0.0], 0.0, math.log(2.0)), ([1.0, 1.0], math.log(2.0), 0.0)],
+)
+def test_entropy_and_uniform_divergence_at_probability_boundaries(
+    values: list[float],
+    entropy: float,
+    divergence: float,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(pattern_module, "PATTERNS_ENTROPY_THRESHOLD_CANONICAL", -1.0)
+    monkeypatch.setattr(pattern_module, "PATTERNS_DIVERGENCE_THRESHOLD_CANONICAL", -1.0)
+    monkeypatch.setattr(pattern_module, "_field_snapshot", lambda graph: {})
+    graph = _scalar_graph(values)
+
+    (pattern,) = TNFREmergentPatternEngine().discover_entropy_flow_patterns(graph)
+
+    signature = pattern.mathematical_signature
+    assert signature["shannon_entropy"] == pytest.approx(entropy, rel=1e-15, abs=0.0)
+    assert signature["kl_divergence"] == pytest.approx(divergence, rel=1e-15, abs=0.0)
+
+
+@pytest.mark.parametrize("emit", [False, True])
+def test_entropy_admits_nodes_once_and_visits_edges_only_for_a_report(
+    emit: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    graph = _scalar_graph([1.0, -3.0, 2.0])
+    original_read = pattern_module._node_scalar_epi
+    reads = []
+
+    def read(sought_graph, node):
+        reads.append(node)
+        return original_read(sought_graph, node)
+
+    original_edges = graph.edges
+    edge_visits = []
+
+    def edges():
+        edge_visits.append(True)
+        return original_edges()
+
+    monkeypatch.setattr(pattern_module, "_node_scalar_epi", read)
+    monkeypatch.setattr(graph, "edges", edges)
+    monkeypatch.setattr(pattern_module, "_field_snapshot", lambda graph: {})
+    monkeypatch.setattr(pattern_module, "PATTERNS_ENTROPY_THRESHOLD_CANONICAL", -1.0)
+    monkeypatch.setattr(
+        pattern_module,
+        "PATTERNS_DIVERGENCE_THRESHOLD_CANONICAL",
+        -1.0 if emit else math.inf,
+    )
+
+    patterns = TNFREmergentPatternEngine().discover_entropy_flow_patterns(graph)
+
+    assert reads == list(graph)
+    assert len(edge_visits) == int(emit)
+    assert bool(patterns) == emit
+    if emit:
+        assert patterns[0].mathematical_signature["mean_edge_epi_contrast"] == 4.5
 
 
 def test_self_optimization_uses_signed_alias_epi_for_variance() -> None:

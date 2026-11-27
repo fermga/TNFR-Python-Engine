@@ -5,6 +5,8 @@ centered shape into a first-passage theorem. This is a conditional result
 for the fixed numerical map; no future live operator admission is inferred.
 """
 
+from __future__ import annotations
+
 import math
 import sys
 from dataclasses import dataclass
@@ -80,7 +82,7 @@ class C6CarriedPositivePressurePassage:
 
 
 def derive_c6_carried_positive_pressure_passage(
-    tube, *, node: int
+    tube: "C6CarriedTube", *, node: int
 ) -> C6CarriedPositivePressurePassage:
     """Force a nonpositive pressure readout using an exact finite budget.
 
@@ -159,7 +161,7 @@ def derive_c6_carried_positive_pressure_passage(
     else:
         y0 = bound.initial_error[node]
 
-        def contradicts(n):
+        def contradicts(n: int) -> bool:
             value = y0 + n * increment
             return value > 0 and value * value > squared
 

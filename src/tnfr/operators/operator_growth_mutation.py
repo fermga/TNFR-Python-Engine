@@ -11,21 +11,25 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Any, Iterable
+from typing import Any, Iterable, TypedDict, cast
 
 from .._exact_time import represented_fraction
 from ..alias import get_attr
 from ..config.operator_names import BIFURCATION_WINDOW
 from ..constants.aliases import ALIAS_THETA
-from ..types import Glyph
+from ..types import Glyph, NodeId, TNFRGraph
 from ..utils._structural_signature import proof_stamps_are_identical
 from ._argument_validation import validate_common_execution_arguments
-from ._operator_growth_trigger import _operator_growth_source_context
+from ._operator_growth_trigger import (
+    _operator_growth_source_context,
+    _OperatorGrowthContext,
+)
 from .event_runtime import OperatorEventExecutionResult
 from .event_timing import OperatorEventSchedule, PhysicalFlowPartition
 from .grammar_debt import advance_debt, advance_prior_coherence, read_grammar_state
 from .grammar_dynamics import _check_violations
 from .grammar_types import glyph_function_name
+from .mutation import Mutation
 from .network_stage import (
     GraphTransactionSnapshot,
     NetworkStageResult,
@@ -108,7 +112,7 @@ class EligibleOperatorGrowthMutationDispatch:
 
 
 def _watermarks(graph: Any, targets: tuple[Any, ...]) -> tuple[Fraction | None, ...]:
-    values = []
+    values: list[Fraction | None] = []
     for node in targets:
         data = graph.nodes[node]
         if _WATERMARK not in data:
@@ -140,7 +144,26 @@ def _temporal_state(graph: Any, targets: tuple[Any, ...]) -> Any:
     )
 
 
-def _prepare_growth_request(graph, schedule, targets, mutation_kwargs, transaction):
+class _GrowthOptionFields(TypedDict, total=False):
+    validate_preconditions: object
+    collect_metrics: object
+    validate_nodal_equation: object
+    dt: object
+    tau: object
+    validate_postconditions: object
+
+
+class _GrowthOptions(_GrowthOptionFields):
+    window: int
+
+
+def _prepare_growth_request(
+    graph: TNFRGraph,
+    schedule: OperatorEventSchedule,
+    targets: tuple[NodeId, ...],
+    mutation_kwargs: Mapping[str, object] | None,
+    transaction: GraphTransactionSnapshot,
+) -> tuple[Mutation, _GrowthOptions, tuple[Fraction | None, ...]]:
     """Admit the shared strict/conditional request without running a source."""
 
     from . import _validated_execution_window
@@ -168,10 +191,17 @@ def _prepare_growth_request(graph, schedule, targets, mutation_kwargs, transacti
     history_window = _validated_execution_window(graph, options.get("window"))
     options["window"] = history_window
     before_watermarks = _watermarks(graph, targets)
-    return operator, options, before_watermarks
+    return operator, cast(_GrowthOptions, options), before_watermarks
 
 
-def _execute_growth_stage(graph, source, operator, targets, options, before_watermarks):
+def _execute_growth_stage(
+    graph: TNFRGraph,
+    source: _OperatorGrowthContext,
+    operator: Mutation,
+    targets: tuple[NodeId, ...],
+    options: _GrowthOptions,
+    before_watermarks: tuple[Fraction | None, ...],
+) -> NetworkStageResult:
     """One protected canonical phase commit shared by both public consumers."""
 
     current_watermarks = _watermarks(graph, targets)
@@ -323,8 +353,12 @@ def execute_operator_growth_mutation(
 
 
 def _select_growth_candidates(
-    source, candidates, before_watermarks, *, native_mutated=()
-):
+    source: _OperatorGrowthContext,
+    candidates: tuple[NodeId, ...],
+    before_watermarks: tuple[Fraction | None, ...],
+    *,
+    native_mutated: tuple[NodeId, ...] = (),
+) -> tuple[OperatorGrowthMutationCandidate, ...]:
     """Observe all predicates once without a fallback or an action attempt."""
 
     decisions = []

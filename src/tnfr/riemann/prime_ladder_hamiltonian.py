@@ -79,7 +79,7 @@ def build_prime_ladder_graph(
     else:
         prime_list = list(primes)
 
-    G = nx.Graph()
+    G: nx.Graph[tuple[int, int]] = nx.Graph()
     # Disable coherence potential (irrelevant for prime-ladder spectrum)
     # and set ladder coupling strength.
     G.graph["H_COH_STRENGTH"] = 0.0

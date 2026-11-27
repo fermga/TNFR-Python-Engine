@@ -8,19 +8,22 @@ coupling remain independent premises; no historical packet is decoded here.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import cast, overload
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
 from ..mathematics._comparison_flow import scalar_affine_upper
 from ..mathematics._exact_linear_algebra import exact_matrix_product
 from ..mathematics._interval_taylor import Jet
+from ..mathematics._rational_interval import I
 from ..mathematics.linear_observation import (
     LinearObservation,
     derive_linear_observation,
 )
 from ._sine_contact_information import _admit_contact_support_information
-from ._sine_flow import _held_quarter_sine_field
+from ._sine_flow import _FieldValue, _held_quarter_sine_field, _QuarterSineField
 from ._sine_history_interface import _INTERFACE_GAMMA_BOUNDS
 from .relational_observations import _ordered
 
@@ -118,7 +121,7 @@ class _SinePresentInitializationBound:
     )
 
 
-def _prepared_present_support_matrices():
+def _prepared_present_support_matrices() -> tuple[tuple[tuple[Q, ...], ...], ...]:
     """Obtain the three actual nodal generators from shared support admission."""
     contacts = []
     for contact in _PRESENT_SUPPORTS[1:]:
@@ -141,7 +144,9 @@ def _prepared_present_support_matrices():
     return (contacts[0].off_generator,) + tuple(p.on_generator for p in contacts)
 
 
-def _prepared_present_joint_tangent(generator, gamma):
+def _prepared_present_joint_tangent(
+    generator: tuple[tuple[Q, ...], ...], gamma: Q
+) -> tuple[tuple[Q, ...], ...]:
     """The full quarter-law blocks [[G,gamma*G],[-gamma*G,0]]."""
     size = len(generator)
     return tuple(
@@ -162,7 +167,7 @@ def _prepared_present_joint_tangent(generator, gamma):
 
 
 def _prepared_sine_present_observation(
-    *, max_rank_calls=4096
+    *, max_rank_calls: int = 4096
 ) -> _PreparedSinePresentObservation:
     """Derive one existing anchor closure and verify the common family.
 
@@ -243,7 +248,9 @@ def _prepared_sine_present_observation(
     )
 
 
-def _held_sine_present_field(*, contact=None, gamma):
+def _held_sine_present_field(
+    *, contact: Iterable[int] | None = None, gamma: RealInput
+) -> _QuarterSineField:
     """Compile six inherited relative rates for one supplied coupling member.
 
     contact is None, (0,1) or (0,3). Gamma is required and belongs to the
@@ -264,26 +271,38 @@ def _held_sine_present_field(*, contact=None, gamma):
     gamma = exact_or_represented_real(gamma, "gamma")
     if not _INTERFACE_GAMMA_BOUNDS[0] <= gamma <= _INTERFACE_GAMMA_BOUNDS[1]:
         raise ValueError("gamma must lie in [49/100,51/100]")
-    edges = ((1, 2, Q(1)), (2, 3, Q(1)))
+    edges: tuple[tuple[int, int, Q], ...] = ((1, 2, Q(1)), (2, 3, Q(1)))
     if contact is not None:
-        edges += ((*contact, Q(1)),)
+        left, right = contact
+        edges += ((left, right, Q(1)),)
     full_field = _held_quarter_sine_field(
         capacity=(Q(1),) * 4, gamma=gamma, weighted_edges=edges
     )
 
-    def field(state):
+    @overload
+    def field(state: Iterable[RealInput | I], /) -> tuple[I, ...]: ...
+
+    @overload
+    def field(state: Iterable[Jet], /) -> tuple[Jet, ...]: ...
+
+    def field(state: Iterable[RealInput | I] | Iterable[Jet], /) -> tuple[I | Jet, ...]:
         values = _ordered(state, "relative state", limit=7)
         if len(values) != 6:
             raise ValueError("relative state must contain exactly six coordinates")
-        jets = tuple(isinstance(value, Jet) for value in values)
-        if any(jets):
-            if not all(jets) or len({value.order for value in values}) != 1:
+        first = values[0]
+        if any(isinstance(value, Jet) for value in values):
+            if not isinstance(first, Jet) or not all(
+                isinstance(value, Jet) and value.order == first.order
+                for value in values
+            ):
                 raise ValueError("relative jets must have one common order")
-            zero = Jet.constant(0, values[0].order)
-        else:
-            zero = Q(0)
-        lifted = (zero, *values[:3], zero, *values[3:])
-        rates = full_field(lifted)
+            jets = cast(tuple[Jet, ...], values)
+            zero = Jet.constant(0, first.order)
+            return differences(full_field((zero, *jets[:3], zero, *jets[3:])))
+        scalars = cast(tuple[RealInput | I, ...], values)
+        return differences(full_field((Q(0), *scalars[:3], Q(0), *scalars[3:])))
+
+    def differences(rates: tuple[_FieldValue, ...]) -> tuple[_FieldValue, ...]:
         return tuple(rates[i] - rates[0] for i in (1, 2, 3)) + tuple(
             rates[i] - rates[4] for i in (5, 6, 7)
         )
@@ -292,7 +311,7 @@ def _held_sine_present_field(*, contact=None, gamma):
 
 
 def _bound_sine_present_initialization(
-    *, initial_error_bound, elapsed_time
+    *, initial_error_bound: RealInput, elapsed_time: RealInput
 ) -> _SinePresentInitializationBound:
     """Bound same-member initialization error without selecting unknown gamma.
 

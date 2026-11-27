@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from fractions import Fraction
 from numbers import Real
-from typing import Any
+from typing import Any, Literal
 
 from ..alias import get_attr
 from ..constants.aliases import ALIAS_EPI
@@ -95,7 +95,7 @@ def fraction_float_or_infinity(value: Fraction) -> float:
         return float("-inf") if value < 0 else float("inf")
 
 
-def resolve_epi_bounds(G: Any) -> tuple[float, float, str]:
+def resolve_epi_bounds(G: Any) -> tuple[float, float, Literal["hard", "soft"]]:
     from ..operators import _operator_epi_clip_policy
 
     lower, upper, mode, _steepness = _operator_epi_clip_policy(G.graph)

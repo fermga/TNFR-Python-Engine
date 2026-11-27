@@ -5,8 +5,10 @@ Physics: later nodal flow vanishes only when νf·ΔNFR=0.
 Grammar: closure (U1b); used after IL for structural latency.
 Effects at the event: epi, dnfr and theta unchanged; vf attenuated.
 Optional strict precondition: capacity at or above the configured minimum.
-Typical: IL->SHA; SHA->IL->AL; OZ->SHA (containment); SHA->NAV.
-Avoid: SHA->AL direct; SHA->OZ; redundant SHA->SHA.
+The incremental grammar and live preconditions govern each stage.
+The Coherence pattern monitor flags SHA followed directly by IL and treats
+IL followed by SHA as informational. The optional legacy whole-word profile
+excludes consecutive SHA. An admitted AL can reactivate the stored form.
 """
 
 from __future__ import annotations
@@ -23,8 +25,8 @@ class Silence(Operator):
 
     Event invariants: epi, dnfr and theta unchanged; vf attenuated.
     Latency tracking alone does not guarantee zero subsequent nodal flow.
-    Typical: IL->SHA; SHA->IL->AL; OZ->SHA containment; SHA->NAV.
-    Latency attrs: latent, latency_start_time, preserved_epi, silence_duration.
+    Each admitted application attenuates the current capacity and records
+    its current form in the latency metadata used during reactivation.
     """
 
     __slots__ = ()

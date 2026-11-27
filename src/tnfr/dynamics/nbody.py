@@ -462,7 +462,7 @@ class NBodySystem:
         """
         if (
             isinstance(n_bodies, bool)
-            or not isinstance(n_bodies, Integral)
+            or not isinstance(n_bodies, (int, Integral))
             or n_bodies < 1
         ):
             raise ValueError(f"n_bodies must be >= 1, got {n_bodies}")

@@ -14,6 +14,7 @@ False
 
 from __future__ import annotations
 
+from importlib import import_module
 from typing import Any, MutableMapping
 
 from ..types import TNFRGraph
@@ -40,11 +41,8 @@ class JAXBackend(TNFRBackend):
     def __init__(self) -> None:
         """Initialize JAX backend."""
         try:
-            import jax
-            import jax.numpy as jnp
-
-            self._jax = jax
-            self._jnp = jnp
+            self._jax = import_module("jax")
+            self._jnp = import_module("jax.numpy")
         except ImportError as exc:
             raise RuntimeError(
                 "JAX backend requires jax to be installed. "

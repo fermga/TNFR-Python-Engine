@@ -7,9 +7,11 @@ bounds their mathematical difference without evaluating either trajectory.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._comparison_flow import decay_convolution_upper
 from ..mathematics._rational_interval import I
@@ -99,8 +101,12 @@ class _OrganizedSourceChildTrackingBound:
 
 
 def _bound_organized_source_child_tracking(
-    *, form, phase_offsets, capacities, elapsed_time
-):
+    *,
+    form: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+    capacities: Iterable[RealInput],
+    elapsed_time: RealInput,
+) -> _OrganizedSourceChildTrackingBound:
     """Bound Pi*z(t)-w(t) with w(0)=Pi*z(0) and no subsequent events.
 
     The shared hidden estimate gives ||(a,b)||^2 <= C0 exp(-r_h*t).
@@ -163,7 +169,8 @@ def _bound_organized_source_child_tracking(
     hidden_rate = initial.decay_rate_lower
     lower = upper = error_rate = forcing_rate = separation = None
     hidden_coefficient = forcing_coefficient = None
-    if geometry_ok and hidden_rate is not None:
+    if gap is not None and hidden_rate is not None:
+        assert initial.initial_metric_upper is not None
         lower, upper, homogeneous_rate = _sine_common_quadratic_coefficients(
             gamma_lower=gamma.lo,
             gamma_upper=gamma.hi,
@@ -198,6 +205,11 @@ def _bound_organized_source_child_tracking(
     domain = initial.domain_certified and not reasons
     uniform_metric = uniform_squared = None
     if domain:
+        assert (
+            forcing_coefficient is not None
+            and separation is not None
+            and lower is not None
+        )
         uniform_metric = forcing_coefficient / separation
         uniform_squared = uniform_metric / lower
     error_exponent = error_rate * duration if error_rate is not None else None
@@ -212,6 +224,9 @@ def _bound_organized_source_child_tracking(
     certified = domain and work_ok
     error_decay = forcing_decay = convolution = point_metric = point_squared = None
     if certified:
+        assert error_exponent is not None and forcing_exponent is not None
+        assert error_rate is not None and forcing_rate is not None
+        assert forcing_coefficient is not None and lower is not None
         error_decay = _negative_exp_bounds(error_exponent)
         forcing_decay = _negative_exp_bounds(forcing_exponent)
         convolution = decay_convolution_upper(

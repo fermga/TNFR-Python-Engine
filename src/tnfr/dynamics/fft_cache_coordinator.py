@@ -26,7 +26,7 @@ import hashlib
 import time
 from copy import deepcopy
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any, Callable, TypeVar
 
 from ..errors import TNFRValueError
 from ..mathematics.unified_numerical import np
@@ -46,11 +46,8 @@ except ImportError:  # pragma: no cover - handled upstream
     HAS_SPECTRAL = False
 
 try:
-    from ..utils.cache import (
-        CacheLevel,
-        _compute_dependency_hash,
-        cache_tnfr_computation,
-    )
+    from ..types import CacheLevel
+    from ..utils.cache import _compute_dependency_hash, cache_tnfr_computation
 
     _CORE_CACHE_AVAILABLE = True
 except ImportError:  # pragma: no cover - cache infra optional in some builds
@@ -104,6 +101,18 @@ class FFTCacheStats:
     kernel_hits: int = 0
     kernel_misses: int = 0
     registered_results: int = 0
+
+
+_Function = TypeVar("_Function", bound=Callable[..., object])
+
+
+def _cache_repository_spectrum(func: _Function) -> _Function:
+    if not _CORE_CACHE_AVAILABLE:
+        return func
+    return cache_tnfr_computation(
+        level=CacheLevel.GRAPH_STRUCTURE,
+        dependencies={"graph_topology"},
+    )(func)
 
 
 class FFTCacheCoordinator:
@@ -345,6 +354,7 @@ class FFTCacheCoordinator:
             raise RuntimeError("Spectral backends unavailable")
         return self._compute_spectrum_repo_cached(G, graph_signature=signature)
 
+    @_cache_repository_spectrum
     def _compute_spectrum_repo_cached(
         self,
         G: Any,
@@ -364,12 +374,3 @@ def get_fft_cache_coordinator() -> FFTCacheCoordinator:
     if _global_fft_cache is None:
         _global_fft_cache = FFTCacheCoordinator()
     return _global_fft_cache
-
-
-if _CORE_CACHE_AVAILABLE:
-    FFTCacheCoordinator._compute_spectrum_repo_cached = cache_tnfr_computation(  # type: ignore[attr-defined]
-        level=CacheLevel.GRAPH_STRUCTURE,
-        dependencies={"graph_topology"},
-    )(
-        FFTCacheCoordinator._compute_spectrum_repo_cached
-    )  # type: ignore[attr-defined]

@@ -29,7 +29,9 @@ import time
 from collections import defaultdict
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+from typing_extensions import TypedDict, Unpack
 
 try:
     import networkx as nx
@@ -37,15 +39,20 @@ try:
     HAS_NETWORKX = True
 except ImportError:
     HAS_NETWORKX = False
-    nx = None
+    if not TYPE_CHECKING:
+        nx = None
 
 # Import all cache systems
 try:
-    from ..utils.cache import get_global_cache
-    from .advanced_cache_optimizer import CacheOptimizationStrategy, get_cache_optimizer
-    from .fft_cache_coordinator import get_fft_cache_coordinator
-    from .multi_modal_cache import get_unified_cache
-    from .structural_cache import get_structural_cache
+    from ..utils.cache import TNFRHierarchicalCache, get_global_cache
+    from .advanced_cache_optimizer import (
+        CacheOptimizationStrategy,
+        TNFRAdvancedCacheOptimizer,
+        get_cache_optimizer,
+    )
+    from .fft_cache_coordinator import FFTCacheCoordinator, get_fft_cache_coordinator
+    from .multi_modal_cache import TNFRUnifiedMultiModalCache, get_unified_cache
+    from .structural_cache import StructuralCoherenceCache, get_structural_cache
 
     HAS_ALL_CACHES = True
 except ImportError:
@@ -128,11 +135,17 @@ class TNFRUnifiedMathematicalCacheOrchestrator:
 
         # Cache system instances
         if HAS_ALL_CACHES:
-            self.global_cache = get_global_cache()
-            self.unified_cache = get_unified_cache()
-            self.structural_cache = get_structural_cache()
-            self.fft_cache = get_fft_cache_coordinator()
-            self.cache_optimizer = get_cache_optimizer()
+            self.global_cache: "TNFRHierarchicalCache | None" = get_global_cache()
+            self.unified_cache: "TNFRUnifiedMultiModalCache | None" = (
+                get_unified_cache()
+            )
+            self.structural_cache: "StructuralCoherenceCache | None" = (
+                get_structural_cache()
+            )
+            self.fft_cache: "FFTCacheCoordinator | None" = get_fft_cache_coordinator()
+            self.cache_optimizer: "TNFRAdvancedCacheOptimizer | None" = (
+                get_cache_optimizer()
+            )
         else:
             self.global_cache = None
             self.unified_cache = None
@@ -142,8 +155,12 @@ class TNFRUnifiedMathematicalCacheOrchestrator:
 
         # Fusion engines
         if HAS_FUSION_ENGINES:
-            self.fusion_engine = TNFRSpectralStructuralFusionEngine()
-            self.centralization_engine = TNFREmergentCentralizationEngine()
+            self.fusion_engine: "TNFRSpectralStructuralFusionEngine | None" = (
+                TNFRSpectralStructuralFusionEngine()
+            )
+            self.centralization_engine: "TNFREmergentCentralizationEngine | None" = (
+                TNFREmergentCentralizationEngine()
+            )
         else:
             self.fusion_engine = None
             self.centralization_engine = None
@@ -409,8 +426,7 @@ class TNFRUnifiedMathematicalCacheOrchestrator:
                     pass
 
         # Fallback: create dummy result
-        result = f"computed_{computation_type}_{signature}"
-        return result, stats
+        return f"computed_{computation_type}_{signature}", stats
 
     def _update_mathematical_dependencies(
         self, signature: str, computation_type: str, result_data: Any
@@ -493,8 +509,15 @@ def get_unified_mathematical_cache_orchestrator() -> (
     return _global_orchestrator
 
 
+class _ComputationOptions(TypedDict, total=False):
+    force_recompute: bool
+
+
 def orchestrate_tnfr_computation(
-    G: Any, computation_type: str, parameters: dict[str, Any] | None = None, **kwargs
+    G: Any,
+    computation_type: str,
+    parameters: dict[str, Any] | None = None,
+    **kwargs: Unpack[_ComputationOptions],
 ) -> tuple[Any, dict[str, Any]]:
     """Convenience function for orchestrated TNFR computation."""
     orchestrator = get_unified_mathematical_cache_orchestrator()

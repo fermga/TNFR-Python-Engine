@@ -13,7 +13,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_pair
 from ._sine_constitutive_discrimination import (
     _assess_carried_constitutive_discrimination,
     _CarriedConstitutiveDiscrimination,
@@ -100,12 +102,12 @@ class _CalibratedConstitutiveObservation:
 
 def _assess_calibrated_constitutive_observation(
     *,
-    form_error_bound,
-    phase_error_bound,
-    calibration_radius,
-    gain_lower_bound,
-    curvature_upper_bound,
-    per_reading_error_bound,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    calibration_radius: RealInput,
+    gain_lower_bound: RealInput,
+    curvature_upper_bound: RealInput,
+    per_reading_error_bound: RealInput,
 ) -> _CalibratedConstitutiveObservation:
     """Rebuild one fixed comparison from raw source and calibration bounds.
 
@@ -176,7 +178,7 @@ def _assess_calibrated_constitutive_observation(
     b0, b1 = (row.recorded_signed_margin_lower_bound for row in rows)
     gap = b0 + b1 if b0 is not None and b1 is not None else None
     uniform = raw_ok and mixed_domain and gain > 0 and gap is not None and gap > 0
-    threshold = (b1 - b0) / 2 if uniform else None
+    threshold = (b1 - b0) / 2 if uniform and b0 is not None and b1 is not None else None
     # This different certificate compares each pair through the SAME h.
     raw_gap = raw.record_separation_lower_bound
     fixed_distance = gain * raw_gap / 4 - 2 * error if raw_gap >= 0 else None
@@ -214,7 +216,7 @@ def _assess_calibrated_constitutive_observation(
         mixed_domain_margin=radius - mixed_radius,
         curvature_error_upper_bound=curvature_error,
         mixed_reading_error_upper_bound=mixed_error,
-        observations=tuple(rows),
+        observations=fixed_pair(rows),
         raw_domain_admitted=raw_domain,
         mixed_domain_admitted=mixed_domain,
         uniform_mixed_separation_lower_bound=gap,

@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Literal, overload
 
 from _typeshed import Incomplete
 
@@ -28,10 +28,11 @@ class JsonDumpsParams:
     cls: type[json.JSONEncoder] | None = ...
     to_bytes: bool = ...
 
-DEFAULT_PARAMS: Incomplete
+DEFAULT_PARAMS: JsonDumpsParams
 
 def _reject_duplicate_json_keys(pairs: list[tuple[str, Any]]) -> None: ...
 def json_loads(text: str | bytes | bytearray) -> Any: ...
+@overload
 def json_dumps(
     obj: Any,
     *,
@@ -40,7 +41,31 @@ def json_dumps(
     ensure_ascii: bool = True,
     separators: tuple[str, str] = (",", ":"),
     cls: type[json.JSONEncoder] | None = None,
-    to_bytes: bool = False,
+    to_bytes: Literal[True],
+    **kwargs: Any,
+) -> bytes: ...
+@overload
+def json_dumps(
+    obj: Any,
+    *,
+    sort_keys: bool = False,
+    default: Callable[[Any], Any] | None = None,
+    ensure_ascii: bool = True,
+    separators: tuple[str, str] = (",", ":"),
+    cls: type[json.JSONEncoder] | None = None,
+    to_bytes: Literal[False] = False,
+    **kwargs: Any,
+) -> str: ...
+@overload
+def json_dumps(
+    obj: Any,
+    *,
+    sort_keys: bool = False,
+    default: Callable[[Any], Any] | None = None,
+    ensure_ascii: bool = True,
+    separators: tuple[str, str] = (",", ":"),
+    cls: type[json.JSONEncoder] | None = None,
+    to_bytes: bool,
     **kwargs: Any,
 ) -> bytes | str: ...
 

@@ -45,9 +45,9 @@ class ValidationResult:
     error_messages: list[str]
     warnings: list[str]
     validated_value: Any = None
-    validation_metadata: dict[str, Any] = None
+    validation_metadata: dict[str, Any] | None = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """Initialize default values."""
         if self.validation_metadata is None:
             self.validation_metadata = {}
@@ -76,13 +76,13 @@ class ValidationConfig:
     # Security validation
     enable_security_checks: bool = True
     max_string_length: int = 1000
-    forbidden_patterns: list[str] = None
+    forbidden_patterns: list[str] | None = None
 
     # Performance settings
     enable_caching: bool = True
     cache_validation_results: bool = True
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         """Initialize default forbidden patterns."""
         if self.forbidden_patterns is None:
             self.forbidden_patterns = [
@@ -182,6 +182,8 @@ class TNFRUnifiedValidationSystem:
 
     def _security_patterns(self) -> tuple[str, ...]:
         """Compile the current pattern policy without retaining stale rules."""
+        if self.config.forbidden_patterns is None:
+            raise TypeError("forbidden_patterns must be a sequence of strings")
         sources = tuple(self.config.forbidden_patterns)
         if any(not isinstance(pattern, str) for pattern in sources):
             raise TypeError("forbidden_patterns must contain strings")
@@ -241,7 +243,7 @@ class TNFRUnifiedValidationSystem:
             return cached
 
         errors = []
-        warnings = []
+        warnings: list[str] = []
         validated_value = vf
 
         try:
@@ -320,7 +322,7 @@ class TNFRUnifiedValidationSystem:
             return cached
 
         errors = []
-        warnings = []
+        warnings: list[str] = []
         validated_value = phase
 
         try:
@@ -380,7 +382,7 @@ class TNFRUnifiedValidationSystem:
             return cached
 
         errors = []
-        warnings = []
+        warnings: list[str] = []
         validated_value = coherence
 
         try:
@@ -459,7 +461,7 @@ class TNFRUnifiedValidationSystem:
             return cached
 
         errors = []
-        warnings = []
+        warnings: list[str] = []
         validated_value = input_string
 
         if (
@@ -536,7 +538,7 @@ class TNFRUnifiedValidationSystem:
             Validation result with array information
         """
         errors = []
-        warnings = []
+        warnings: list[str] = []
         validated_value = array
 
         # type validation
@@ -605,7 +607,7 @@ class TNFRUnifiedValidationSystem:
         results = {}
 
         # Default validation rules
-        default_rules = {
+        default_rules: dict[str, Callable[[Any, str], ValidationResult]] = {
             "vf": self.validate_structural_frequency,
             "phase": self.validate_phase_value,
             "coherence": self.validate_coherence,

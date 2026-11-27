@@ -52,7 +52,7 @@ from types import (
     MethodType,
     ModuleType,
 )
-from typing import Any, Literal
+from typing import Any, Final, Literal, Protocol, cast
 from weakref import ReferenceType, WeakValueDictionary
 from zoneinfo import ZoneInfo
 
@@ -121,8 +121,8 @@ from .factor_contracts import (
     resolve_runtime_operator_factors,
 )
 
-TWO_PHASE_JACOBI = "two_phase_jacobi"
-OPERATOR_MAJOR_GAUSS_SEIDEL = "operator_major_gauss_seidel"
+TWO_PHASE_JACOBI: Final = "two_phase_jacobi"
+OPERATOR_MAJOR_GAUSS_SEIDEL: Final = "operator_major_gauss_seidel"
 POINTWISE_TWO_PHASE_GLYPHS = frozenset(
     {Glyph.AL, Glyph.IL, Glyph.SHA, Glyph.VAL, Glyph.NUL, Glyph.ZHIR, Glyph.NAV}
 )
@@ -365,13 +365,15 @@ def _runtime_ndarray_dtype_and_flat(value: Any) -> tuple[Any, Any]:
                 "be snapshotted observationally"
             )
 
-    dtype = type(np.ndarray.dtype).__get__(
-        np.ndarray.dtype,
+    dtype_descriptor = vars(np.ndarray)["dtype"]
+    dtype = type(dtype_descriptor).__get__(
+        dtype_descriptor,
         value,
         type(value),
     )
-    flat = type(np.ndarray.flat).__get__(
-        np.ndarray.flat,
+    flat_descriptor = vars(np.ndarray)["flat"]
+    flat = type(flat_descriptor).__get__(
+        flat_descriptor,
         value,
         type(value),
     )
@@ -436,8 +438,9 @@ def _preflight_runtime_epi_history(
             continue
         if np is not None and np.ndarray in owners:
             dtype, flat = _runtime_ndarray_dtype_and_flat(history)
-            shape = type(np.ndarray.shape).__get__(
-                np.ndarray.shape,
+            shape_descriptor = vars(np.ndarray)["shape"]
+            shape = type(shape_descriptor).__get__(
+                shape_descriptor,
                 history,
                 type(history),
             )
@@ -522,9 +525,9 @@ class _RuntimeFunctionState:
     annotations: dict[str, Any]
     code: Any
     defaults: tuple[Any, ...] | None
-    documentation: str | None
+    documentation: object
     keyword_defaults: dict[str, Any] | None
-    module: str | None
+    module: object
     name: str
     qualified_name: str
     type_parameters: Any
@@ -808,13 +811,13 @@ def _validate_runtime_deepcopy_protocol(
         trusted_name = "Counter"
     if trusted_bindings is not None:
         trusted_namespace = _runtime_class_namespace(kind)
-        declared = frozenset(
+        declared_names = frozenset(
             name
             for name in _RUNTIME_DEEPCOPY_PROTOCOL_NAMES
             if name in trusted_namespace
         )
         expected = frozenset(name for name, _binding in trusted_bindings)
-        bindings_are_canonical = declared == expected and all(
+        bindings_are_canonical = declared_names == expected and all(
             trusted_namespace[name] is binding for name, binding in trusted_bindings
         )
         if not bindings_are_canonical:
@@ -831,15 +834,15 @@ def _validate_runtime_deepcopy_protocol(
         if not _runtime_type_is_heap_allocated(owner):
             continue
         owner_namespace = _runtime_class_namespace(owner)
-        declared = tuple(
+        custom_hooks = tuple(
             name
             for name in _RUNTIME_DEEPCOPY_PROTOCOL_NAMES
             if name in owner_namespace
             and not (manual_capture and name in _RUNTIME_ATTRIBUTE_PROTOCOL_NAMES)
         )
-        if not declared:
+        if not custom_hooks:
             continue
-        if "__deepcopy__" in declared:
+        if "__deepcopy__" in custom_hooks:
             raise TNFRValueError(
                 "runtime metadata with a custom __deepcopy__ hook cannot be "
                 "snapshotted observationally or restored atomically; runtime "
@@ -1146,19 +1149,23 @@ def _validate_runtime_identity_key(key: Any, *, label: str) -> None:
     )
 
 
-def _runtime_mapping_items(value: MutableMapping[Any, Any]) -> tuple[Any, ...]:
-    """Materialize a supported mapping without invoking subclass overrides."""
-
+def _runtime_mapping_base(
+    value: object,
+) -> type[MutableMapping[Any, Any]]:
+    """Select the trusted base implementation for reads and rollback writes."""
     owners = _runtime_class_mro(type(value))
-    if OrderedDict in owners:
-        return tuple(OrderedDict.items(value))
-    if dict in owners:
-        return tuple(dict.items(value))
-    if WeakValueDictionary in owners:
-        return tuple(WeakValueDictionary.items(value))
+    for base in (OrderedDict, dict, WeakValueDictionary):
+        if base in owners:
+            return base
     raise TNFRValueError(
         "runtime mapping implementation cannot be restored without user code"
     )
+
+
+def _runtime_mapping_items(value: object) -> tuple[Any, ...]:
+    """Materialize a supported mapping without invoking subclass overrides."""
+    base = _runtime_mapping_base(value)
+    return tuple(base.items(cast(MutableMapping, value)))
 
 
 def _replace_runtime_mapping(
@@ -1167,25 +1174,10 @@ def _replace_runtime_mapping(
 ) -> None:
     """Replace mapping entries through a known base implementation."""
 
-    owners = _runtime_class_mro(type(value))
-    if OrderedDict in owners:
-        OrderedDict.clear(value)
-        for key, item in items:
-            OrderedDict.__setitem__(value, key, item)
-        return
-    if dict in owners:
-        dict.clear(value)
-        for key, item in items:
-            dict.__setitem__(value, key, item)
-        return
-    if WeakValueDictionary in owners:
-        WeakValueDictionary.clear(value)
-        for key, item in items:
-            WeakValueDictionary.__setitem__(value, key, item)
-        return
-    raise TNFRValueError(
-        "runtime mapping implementation cannot be restored without user code"
-    )
+    base = _runtime_mapping_base(value)
+    base.clear(value)
+    for key, item in items:
+        base.__setitem__(value, key, item)
 
 
 def _set_runtime_mapping_item(
@@ -1195,19 +1187,7 @@ def _set_runtime_mapping_item(
 ) -> None:
     """Set one entry through a known mapping base implementation."""
 
-    owners = _runtime_class_mro(type(value))
-    if OrderedDict in owners:
-        OrderedDict.__setitem__(value, key, item)
-        return
-    if dict in owners:
-        dict.__setitem__(value, key, item)
-        return
-    if WeakValueDictionary in owners:
-        WeakValueDictionary.__setitem__(value, key, item)
-        return
-    raise TNFRValueError(
-        "runtime mapping implementation cannot be restored without user code"
-    )
+    _runtime_mapping_base(value).__setitem__(value, key, item)
 
 
 def _runtime_mapping_known_value(
@@ -1241,8 +1221,8 @@ def _write_runtime_stored_attribute(value: Any, name: str, state: Any) -> None:
 
     for owner in _runtime_class_mro(type(value)):
         descriptor = _runtime_class_namespace(owner).get(name)
-        if type(descriptor) in _IMMUTABLE_DESCRIPTOR_TYPES:
-            type(descriptor).__set__(descriptor, value, state)
+        if descriptor is not None and type(descriptor) in _IMMUTABLE_DESCRIPTOR_TYPES:
+            descriptor.__set__(value, state)
             return
     namespace = _runtime_instance_namespace(value)
     if namespace is None:
@@ -1255,9 +1235,9 @@ def _delete_runtime_stored_attribute(value: Any, name: str) -> None:
 
     for owner in _runtime_class_mro(type(value)):
         descriptor = _runtime_class_namespace(owner).get(name)
-        if type(descriptor) in _IMMUTABLE_DESCRIPTOR_TYPES:
+        if descriptor is not None and type(descriptor) in _IMMUTABLE_DESCRIPTOR_TYPES:
             try:
-                type(descriptor).__delete__(descriptor, value)
+                descriptor.__delete__(value)
             except AttributeError:
                 pass
             return
@@ -1740,7 +1720,7 @@ def _validate_runtime_deepcopy_value(
         members = deque.__iter__(value)
     else:
         supported_container = False
-        members = ()
+        members = iter(())
     for member in members:
         if isinstance(value, (set, frozenset)):
             _validate_runtime_identity_key(
@@ -2415,6 +2395,16 @@ def _runtime_callable_state_items(
             if keyword_defaults is not None:
                 walk(keyword_defaults, (*path, "keyword-defaults"))
             walk(value.__annotations__, (*path, "annotations"))
+            # Both writable bindings accept arbitrary values. An actual Python
+            # module is an external namespace, so preserve only its binding.
+            for name in ("__doc__", "__module__"):
+                metadata = getattr(value, name)
+                if (
+                    metadata is not None
+                    and type(metadata) is not str
+                    and not _runtime_derives_from(metadata, ModuleType)
+                ):
+                    walk(metadata, (*path, name))
             if _FUNCTION_TYPE_PARAMETERS_DESCRIPTOR is not None:
                 type_parameters = _runtime_descriptor_get(
                     _FUNCTION_TYPE_PARAMETERS_DESCRIPTOR,
@@ -2764,17 +2754,13 @@ def _restore_runtime_function_state(snapshot: _RuntimeFunctionState) -> None:
     function.__annotations__ = snapshot.annotations
     function.__code__ = snapshot.code
     function.__defaults__ = snapshot.defaults
-    function.__doc__ = snapshot.documentation
+    setattr(function, "__doc__", snapshot.documentation)
     function.__kwdefaults__ = snapshot.keyword_defaults
-    function.__module__ = snapshot.module
+    setattr(function, "__module__", snapshot.module)
     function.__name__ = snapshot.name
     function.__qualname__ = snapshot.qualified_name
-    if snapshot.type_parameters is not _MISSING_RUNTIME_BINDING:
-        type(_FUNCTION_TYPE_PARAMETERS_DESCRIPTOR).__set__(
-            _FUNCTION_TYPE_PARAMETERS_DESCRIPTOR,
-            function,
-            snapshot.type_parameters,
-        )
+    if _FUNCTION_TYPE_PARAMETERS_DESCRIPTOR is not None:
+        _FUNCTION_TYPE_PARAMETERS_DESCRIPTOR.__set__(function, snapshot.type_parameters)
     current_closure = function.__closure__
     if (
         (current_closure is None) is not (snapshot.closure is None)
@@ -2952,9 +2938,7 @@ class GraphTransactionSnapshot:
         )
         self._node_outer_mapping = node_outer_mapping
         self._adjacency_outer_mapping = adjacency_outer_mapping
-        self._predecessor_outer_mapping = (
-            predecessor_outer_mapping if self._directed else None
-        )
+        self._predecessor_outer_mapping = predecessor_outer_mapping
         self._adjacency_inner_mappings = layout.adjacency_inner
         self._predecessor_inner_mappings = layout.predecessor_inner
         self._adjacency_edge_key_mappings = layout.adjacency_edge_keys
@@ -3083,49 +3067,27 @@ class GraphTransactionSnapshot:
             )
             for node, mapping in layout.predecessor_inner
         }
-        self._adjacency_key_order = (
-            {
-                (node, neighbor): tuple(
-                    key for key, _value in _runtime_mapping_items(mapping)
-                )
-                for node, neighbor, mapping in layout.adjacency_edge_keys
-            }
-            if self._multigraph
-            else None
-        )
+        self._adjacency_key_order = {
+            (node, neighbor): tuple(
+                key for key, _value in _runtime_mapping_items(mapping)
+            )
+            for node, neighbor, mapping in layout.adjacency_edge_keys
+        }
         self._predecessor_key_order = {
             (node, neighbor): tuple(
                 key for key, _value in _runtime_mapping_items(mapping)
             )
             for node, neighbor, mapping in layout.predecessor_edge_keys
         }
-        if self._multigraph:
-            self._edges = tuple(
-                (
-                    left,
-                    right,
-                    key,
-                    _capture_runtime_value(
-                        ("edge-attribute-mapping", left, right, key),
-                        data,
-                        runtime_memo,
-                    ),
-                )
-                for left, right, key, data in raw_edges
+        self._edges = tuple(
+            (
+                *edge[:-1],
+                _capture_runtime_value(
+                    ("edge-attribute-mapping", *edge[:-1]), edge[-1], runtime_memo
+                ),
             )
-        else:
-            self._edges = tuple(
-                (
-                    left,
-                    right,
-                    _capture_runtime_value(
-                        ("edge-attribute-mapping", left, right),
-                        data,
-                        runtime_memo,
-                    ),
-                )
-                for left, right, data in raw_edges
-            )
+            for edge in raw_edges
+        )
 
         ordinary: list[tuple[Any, Any]] = []
         runtime: list[_RuntimeGraphValue] = []
@@ -3259,24 +3221,24 @@ class GraphTransactionSnapshot:
         clear_once(tuple(predecessor_edge_keys.values()))
 
         if self._multigraph:
-            edge_data: dict[tuple[Any, Any, Any], MutableMapping[Any, Any]] = {}
+            keyed_data: dict[tuple[Any, Any, Any], MutableMapping[Any, Any]] = {}
             for left, right, key, data in restored_edges:
-                edge_data[(left, right, key)] = data
+                keyed_data[(left, right, key)] = data
                 if not self._directed:
-                    edge_data[(right, left, key)] = data
+                    keyed_data[(right, left, key)] = data
             for (node, neighbor), edge_keys in adjacency_edge_keys.items():
                 for key in self._adjacency_key_order[(node, neighbor)]:
                     _set_runtime_mapping_item(
                         edge_keys,
                         key,
-                        edge_data[(node, neighbor, key)],
+                        keyed_data[(node, neighbor, key)],
                     )
             for (node, neighbor), edge_keys in predecessor_edge_keys.items():
                 for key in self._predecessor_key_order[(node, neighbor)]:
                     _set_runtime_mapping_item(
                         edge_keys,
                         key,
-                        edge_data[(neighbor, node, key)],
+                        keyed_data[(neighbor, node, key)],
                     )
             for node, neighbors in self._adjacency_order.items():
                 for neighbor in neighbors:
@@ -3318,7 +3280,7 @@ class GraphTransactionSnapshot:
             self._adjacency_outer_mapping,
             self._adjacency_inner_mappings,
         )
-        if self._directed:
+        if self._predecessor_outer_mapping is not None:
             _replace_runtime_mapping(
                 self._predecessor_outer_mapping,
                 self._predecessor_inner_mappings,
@@ -3488,25 +3450,10 @@ class GraphTransactionSnapshot:
             (node, _restore_runtime_value(snapshot, runtime_memo))
             for node, snapshot in self._node_data
         )
-        if self._multigraph:
-            restored_edges = tuple(
-                (
-                    left,
-                    right,
-                    key,
-                    _restore_runtime_value(snapshot, runtime_memo),
-                )
-                for left, right, key, snapshot in self._edges
-            )
-        else:
-            restored_edges = tuple(
-                (
-                    left,
-                    right,
-                    _restore_runtime_value(snapshot, runtime_memo),
-                )
-                for left, right, snapshot in self._edges
-            )
+        restored_edges = tuple(
+            (*edge[:-1], _restore_runtime_value(edge[-1], runtime_memo))
+            for edge in self._edges
+        )
         restored_graph_mapping = _restore_runtime_value(
             self._graph_mapping,
             runtime_memo,
@@ -3931,7 +3878,11 @@ def _observe_reception_proposal(
     """Detach one sealed public record from a frozen internal EN proposal."""
 
     read = proposal.reception_read_snapshot
-    if proposal.glyph is not Glyph.EN or type(read) is not ReceptionReadSnapshot:
+    if (
+        proposal.glyph is not Glyph.EN
+        or read is None
+        or type(read) is not ReceptionReadSnapshot
+    ):
         raise TypeError("Reception observation requires an EN proposal")
     if not read._proof_fields_are_intact():
         raise RuntimeError("Reception proposal read proof fields changed")
@@ -4436,12 +4387,12 @@ class NetworkStageResult:
                 raise ValueError(
                     "Reception evidence requires one observation per target"
                 )
-            for index, observation in enumerate(reception_observations):
+            for index, reception in enumerate(reception_observations):
                 if (
-                    type(observation) is not ReceptionStageObservation
-                    or observation.target_index != index
-                    or observation.glyph is not Glyph.EN
-                    or not observation._proof_fields_are_intact()
+                    type(reception) is not ReceptionStageObservation
+                    or reception.target_index != index
+                    or reception.glyph is not Glyph.EN
+                    or not reception._proof_fields_are_intact()
                 ):
                     raise ValueError(
                         "Reception stage observations are not intact or ordered"
@@ -4564,6 +4515,7 @@ def _detached_stage_graph(graph: Any) -> Any:
     from ..glyph_history import HistoryDict
 
     layout = _networkx_runtime_layout(graph)
+    snapshot: nx.Graph | nx.MultiGraph | nx.DiGraph | nx.MultiDiGraph
     if layout.directed:
         snapshot = nx.MultiDiGraph() if layout.multigraph else nx.DiGraph()
     else:
@@ -4641,10 +4593,10 @@ def _detached_stage_graph(graph: Any) -> Any:
         (node, deepcopy(dict(data), copy_memo)) for node, data in layout.node_data
     )
     if layout.multigraph:
-        snapshot.add_edges_from(
-            (left, right, key, deepcopy(dict(data), copy_memo))
-            for left, right, key, data in layout.edges
-        )
+        assert isinstance(snapshot, (nx.MultiGraph, nx.MultiDiGraph))
+        for left, right, key, data in layout.edges:
+            assigned_key = snapshot.add_edge(left, right, key=key)
+            snapshot[left][right][assigned_key].update(deepcopy(dict(data), copy_memo))
     else:
         snapshot.add_edges_from(
             (left, right, deepcopy(dict(data), copy_memo))
@@ -4934,7 +4886,9 @@ def _propose_pointwise(
 
         if timestamp is None:
             raise RuntimeError("Emission stage proposal lacks a stage timestamp")
-        payload = propose_emission_stage(snapshot, node, factors, timestamp=timestamp)
+        payload: object = propose_emission_stage(
+            snapshot, node, factors, timestamp=timestamp
+        )
     elif glyph is Glyph.SHA:
         from .al_sha_stage_proposals import propose_silence_stage
 
@@ -5398,7 +5352,10 @@ def _validate_proposals(
     for proposal in proposals:
         read_snapshot = proposal.reception_read_snapshot
         if glyph is Glyph.EN:
-            if type(read_snapshot) is not ReceptionReadSnapshot:
+            if (
+                read_snapshot is None
+                or type(read_snapshot) is not ReceptionReadSnapshot
+            ):
                 raise RuntimeError("Reception proposal lost its pre-state snapshot")
             if not read_snapshot._proof_fields_are_intact():
                 raise RuntimeError("Reception proposal read proof fields changed")
@@ -5514,8 +5471,8 @@ def _certify_neighbor_epi_jump_from_proposals(
     frontier = [0]
     while frontier:
         source = frontier.pop()
-        for target in np.flatnonzero(adjacency[source] > 0.0):
-            target = int(target)
+        for target_index in np.flatnonzero(adjacency[source] > 0.0):
+            target = int(target_index)
             if target != source and target not in reached:
                 reached.add(target)
                 frontier.append(target)
@@ -5659,6 +5616,14 @@ def _certify_neighbor_epi_jump_from_proposals(
                 and not proposal.write_theta
             )
         else:
+            from ..physics.resonance_realization import (
+                ResonanceEPIRealizationCertificate,
+            )
+
+            if not isinstance(local, ResonanceEPIRealizationCertificate):
+                raise RuntimeError(
+                    "Resonance stage lacks its local realization certificate"
+                )
             resolved_vf_amplification = float(factors["RA_vf_amplification"])
             resolved_phase_coupling = float(factors["RA_phase_coupling"])
             channel_matches = bool(
@@ -5705,6 +5670,14 @@ def _commit_structural_proposals(
             )
 
 
+def _observed_stage_scalar(graph: Any, node: Any, aliases: tuple[str, ...]) -> float:
+    """Read a committed scalar with the ordinary telemetry fallback."""
+    value = get_attr(graph.nodes[node], aliases, 0.0)
+    # The default scalar converter always accepts the supplied 0.0 fallback.
+    assert value is not None
+    return float(value)
+
+
 def _append_ra_telemetry(
     graph: Any,
     snapshot: Any,
@@ -5725,8 +5698,8 @@ def _append_ra_telemetry(
     if collect_metrics:
         sink = graph.graph.setdefault("ra_metrics", [])
         for proposal in proposals:
-            vf_after = float(get_attr(graph.nodes[proposal.node], ALIAS_VF, 0.0))
-            theta_after = float(get_attr(graph.nodes[proposal.node], ALIAS_THETA, 0.0))
+            vf_after = _observed_stage_scalar(graph, proposal.node, ALIAS_VF)
+            theta_after = _observed_stage_scalar(graph, proposal.node, ALIAS_THETA)
             sink.append(
                 {
                     "operator": "RA",
@@ -5737,8 +5710,8 @@ def _append_ra_telemetry(
                     "neighbors_influenced": len(proposal.neighbors),
                     "identity_preserved": True,
                     "epi_before": proposal.epi_before_payload,
-                    "epi_after": float(
-                        get_attr(graph.nodes[proposal.node], ALIAS_EPI, 0.0)
+                    "epi_after": _observed_stage_scalar(
+                        graph, proposal.node, ALIAS_EPI
                     ),
                     "vf_before": proposal.vf_before,
                     "vf_after": vf_after,
@@ -5769,9 +5742,16 @@ def _append_ra_telemetry(
             pass
 
 
+class _AppliedProposal(Protocol):
+    @property
+    def node(self) -> object: ...
+    @property
+    def glyph(self) -> Glyph: ...
+
+
 def _record_histories_and_patterns(
     graph: Any,
-    proposals: Sequence[NeighborStageProposal | PointwiseStageProposal],
+    proposals: Sequence[_AppliedProposal],
     *,
     window: int,
 ) -> None:
@@ -5789,7 +5769,7 @@ def _run_postcommit_checks(
     graph: Any,
     snapshot: Any,
     operator: Any,
-    proposals: Sequence[NeighborStageProposal | PointwiseStageProposal],
+    proposals: Sequence[_AppliedProposal],
     states_before: Mapping[Any, dict[str, Any]],
     execution_kwargs: Mapping[str, Any],
 ) -> None:
@@ -5815,7 +5795,7 @@ def _run_postcommit_checks(
                 graph,
                 node,
                 epi_before=states_before[node]["epi"],
-                epi_after=float(get_attr(graph.nodes[node], ALIAS_EPI, 0.0)),
+                epi_after=_observed_stage_scalar(graph, node, ALIAS_EPI),
                 dt=float(execution_kwargs.get("dt", 1.0)),
                 operator_name=operator.name,
                 strict=graph.graph.get("NODAL_EQUATION_STRICT", False),
@@ -6138,6 +6118,7 @@ def execute_dissonance_stage(
     sequence_context: Any = None,
     compute_delta_nfr: Any = None,
     transaction_snapshot: GraphTransactionSnapshot | None = None,
+    require_exact_operator: bool = False,
     **execution_kwargs: Any,
 ) -> NetworkStageResult:
     """Execute one atomic all-target OZ stage from an immutable snapshot.
@@ -6154,10 +6135,15 @@ def execute_dissonance_stage(
     positive pressure can partially cancel a negative local value, so the final
     signed accumulation is reported separately and is not reclassified as the
     local destabilizing action.
+
+    With ``require_exact_operator=True``, reject any replacement or override
+    before applying it to the live graph.
     """
 
     if operator.glyph is not Glyph.OZ:
         raise ValueError("Dissonance stage supports OZ only")
+    if type(require_exact_operator) is not bool:
+        raise TypeError("require_exact_operator must be a bool")
 
     targets_tuple = _unique_stage_targets(targets)
     transaction = _select_graph_transaction(graph, transaction_snapshot)
@@ -6190,7 +6176,10 @@ def execute_dissonance_stage(
         execution_kwargs = preflight.execution_kwargs
         states_before = preflight.states_before
         if not preflight.exact_stage:
-
+            if require_exact_operator:
+                raise TNFRValueError(
+                    "Dissonance request requires the exact two-phase OZ stage"
+                )
             _execute_gauss_seidel_targets(
                 graph,
                 operator,
@@ -7418,6 +7407,7 @@ def execute_neighbor_stage(
     compute_delta_nfr: Any = None,
     transaction_snapshot: GraphTransactionSnapshot | None = None,
     include_epi_jump_certificate: bool = False,
+    require_exact_operator: bool = False,
     **execution_kwargs: Any,
 ) -> NetworkStageResult:
     """Execute one atomic EN/RA stage from a shared immutable snapshot.
@@ -7430,12 +7420,16 @@ def execute_neighbor_stage(
     ``source_nodes`` supplies one nonempty ordered incoming-source tuple for
     every EN target. Explicit requests require canonical EN without grammar
     replacement. Source tracking remains independent telemetry.
+    With ``require_exact_operator=True``, reject an overridden or substituted
+    operator before it can execute through a sequential fallback.
     """
 
     if operator.glyph not in (Glyph.EN, Glyph.RA):
         raise ValueError("Two-phase network stages currently support EN and RA only")
     if type(include_epi_jump_certificate) is not bool:
         raise TypeError("include_epi_jump_certificate must be a bool")
+    if type(require_exact_operator) is not bool:
+        raise TypeError("require_exact_operator must be a bool")
 
     targets_tuple = _unique_stage_targets(targets)
     source_nodes = execution_kwargs.get("source_nodes")
@@ -7449,22 +7443,42 @@ def execute_neighbor_stage(
             "Reception compatibility requires one explicitly sourced EN target"
         )
     if source_nodes is not None:
+        if operator.glyph is not Glyph.EN:
+            raise ValueError("source_nodes is supported only for Reception")
+        if not targets_tuple:
+            raise ValueError("explicit Reception sources require nonempty targets")
+    if source_nodes is not None or (
+        require_exact_operator and operator.glyph is Glyph.EN
+    ):
         from .reception import (
             _CANONICAL_RECEPTION_CALL,
             _CANONICAL_RECEPTION_EXECUTE,
             Reception,
         )
 
-        if operator.glyph is not Glyph.EN:
-            raise ValueError("source_nodes is supported only for Reception")
-        if not targets_tuple:
-            raise ValueError("explicit Reception sources require nonempty targets")
         if (
             type(operator) is not Reception
             or type(operator).__call__ is not _CANONICAL_RECEPTION_CALL
             or type(operator)._execute is not _CANONICAL_RECEPTION_EXECUTE
         ):
-            raise ValueError("explicit Reception sources require canonical execution")
+            if source_nodes is not None:
+                raise ValueError(
+                    "explicit Reception sources require canonical execution"
+                )
+            raise ValueError("exact neighbor stage requires canonical Reception")
+    if require_exact_operator and operator.glyph is Glyph.RA:
+        from .resonance import (
+            _CANONICAL_RESONANCE_CALL,
+            _CANONICAL_RESONANCE_EXECUTE,
+            Resonance,
+        )
+
+        if (
+            type(operator) is not Resonance
+            or type(operator).__call__ is not _CANONICAL_RESONANCE_CALL
+            or type(operator)._execute is not _CANONICAL_RESONANCE_EXECUTE
+        ):
+            raise ValueError("exact neighbor stage requires canonical Resonance")
     transaction = _select_graph_transaction(graph, transaction_snapshot)
     try:
         if not targets_tuple:
@@ -7503,6 +7517,10 @@ def execute_neighbor_stage(
                 raise ValueError(
                     "explicit Reception sources require EN grammar admission; "
                     "a substituted operator cannot receive the requested sources"
+                )
+            if require_exact_operator:
+                raise ValueError(
+                    "exact neighbor stage requires an admitted canonical operator"
                 )
             # Standalone grammar selection may legally replace the request.
             # Preserve that compatibility under a complete transaction and

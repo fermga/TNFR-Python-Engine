@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
 from ._organized_c5_preparation import (
     IDENTITY_RADIUS,
     STORAGE_BARRIER,
@@ -49,12 +49,12 @@ class PreparedMatrixResponseBound:
 
 def bound_prepared_matrix_response(
     *,
-    response_lower=Q(1, 100),
-    response_upper=Q(1, 10),
-    amplitude=Q(1, 16),
-    horizon=Q(1, 1024),
-    preparation_radius=Q(1, 2**26),
-    observation_error=Q(1, 2**26),
+    response_lower: RealInput = Q(1, 100),
+    response_upper: RealInput = Q(1, 10),
+    amplitude: RealInput = Q(1, 16),
+    horizon: RealInput = Q(1, 1024),
+    preparation_radius: RealInput = Q(1, 2**26),
+    observation_error: RealInput = Q(1, 2**26),
 ) -> PreparedMatrixResponseBound:
     """Bound the declared C5 pulse for a positive-r family and its r=0 control.
 
@@ -119,7 +119,7 @@ def bound_prepared_matrix_response(
     state_norm = (delta + 2 * a * duration) / (1 - 2 * duration)
     remainder = 2 * delta + 2 * duration * state_norm
 
-    def gain(response):
+    def gain(response: Q) -> Q:
         # v^T M_r v decreases for r>=0; this rational C5 identity retains
         # the complete matrix input rather than treating M_r as a capacity.
         return 2 * (1 + 5 * response) / (1 + 15 * response + 25 * response**2)

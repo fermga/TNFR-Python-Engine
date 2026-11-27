@@ -6,10 +6,14 @@ or trajectory. They neither infer those premises nor close a noisy-state
 inverse or establish a physical measurement model.
 """
 
+from __future__ import annotations
+
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._rational_interval import INTERVAL_METHOD, pi_interval
 from ._sine_admission import _sine_model_coefficients
@@ -57,12 +61,12 @@ class SineSamplingSmoothness:
     def sample_budget(
         self,
         *,
-        sample_step,
-        form_sample_error_bounds,
-        phase_sample_error_bounds,
-        timestamp_error_bounds=(0, 0, 0),
-        observation_time=0,
-    ):
+        sample_step: "RealInput",
+        form_sample_error_bounds: Iterable[RealInput],
+        phase_sample_error_bounds: Iterable[RealInput],
+        timestamp_error_bounds: Iterable[RealInput] = (0, 0, 0),
+        observation_time: "RealInput" = 0,
+    ) -> "SineSamplingBudget":
         """Rebuild the declared class bounds, then compose temporal budgets."""
         window = _ordered(self.window, "smoothness.window", limit=3)
         if len(window) != 2:
@@ -74,27 +78,21 @@ class SineSamplingSmoothness:
             window_start=window[0],
             window_end=window[1],
         )
-        common = dict(
+        form = bound_relational_sample_jet_budget(
             sample_step=sample_step,
             timestamp_error_bounds=timestamp_error_bounds,
             observation_time=observation_time,
-        )
-        form = bound_relational_sample_jet_budget(
             sample_error_bounds=form_sample_error_bounds,
             first_derivative_bound=smoothness.form_speed_bound,
             third_derivative_bound=smoothness.form_third_derivative_bound,
-            **common,
         )
-        common = dict(
+        phase = bound_relational_sample_jet_budget(
             sample_step=form.sample_step,
             timestamp_error_bounds=form.timestamp_error_bounds,
             observation_time=form.observation_time,
-        )
-        phase = bound_relational_sample_jet_budget(
             sample_error_bounds=phase_sample_error_bounds,
             first_derivative_bound=smoothness.phase_speed_bound,
             third_derivative_bound=smoothness.phase_third_derivative_bound,
-            **common,
         )
         if not (
             smoothness.window[0] <= form.evidence_window[0]
@@ -116,9 +114,9 @@ class SineSamplingSmoothness:
             - phase.sample_error_bounds[j + 1]
             for j in range(2)
         )
-        return SineSamplingBudget(smoothness, form, phase, margins)
+        return SineSamplingBudget(smoothness, form, phase, (margins[0], margins[1]))
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-sampling-smoothness.v1", "report": _project(self)}
@@ -143,18 +141,23 @@ class SineSamplingBudget:
     )
 
     @property
-    def phase_increments_resolved(self):
+    def phase_increments_resolved(self) -> bool:
         return min(self.phase_increment_margins) > 0
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-sampling-budget.v1", "report": _project(self)}
 
 
 def bound_sine_sampling_smoothness(
-    *, reference_model, form_diameter_bound, capacity_ceiling, window_start, window_end
-):
+    *,
+    reference_model: "RelationalExchangeModel",
+    form_diameter_bound: "RealInput",
+    capacity_ceiling: "RealInput",
+    window_start: "RealInput",
+    window_end: "RealInput",
+) -> "SineSamplingSmoothness":
     """Derive uniform C3 bounds without knowing a particular hidden state.
 
     At a maximum of form, dissipative diffusion has nonpositive sign; sine

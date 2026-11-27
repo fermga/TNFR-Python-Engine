@@ -6,12 +6,14 @@ account for source differences and realization defects. This detached observer
 does not execute or authenticate an operator, predict a policy, or identify NFRs.
 """
 
-from collections.abc import Mapping, Set
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping, Sequence, Set
 from dataclasses import dataclass
 from fractions import Fraction as F
 
-from ..mathematics._exact_linear_algebra import exact_matrix_product
-from ..mathematics.krylov import exact_rank
+from .._exact_time import RealInput
+from ..mathematics._exact_linear_algebra import _ExactRowBasis, exact_matrix_product
 from ._cycle_algebra import Matrix, Vector, dot, ordered_vector
 from ._exact_linear_algebra import exact_matrix_inverse, exact_square_matrix_product
 
@@ -66,7 +68,18 @@ class RegionalResponseCriterion:
     nullspace_preserved: bool
 
 
-def _regional_geometry(transition, metric_weights, region_indices):
+def _regional_geometry(
+    transition: Iterable[Iterable[RealInput]],
+    metric_weights: Iterable[RealInput],
+    region_indices: Iterable[int],
+) -> tuple[
+    Matrix,
+    Vector,
+    tuple[int, ...],
+    tuple[int, ...],
+    Matrix,
+    tuple[tuple[str, Vector], ...],
+]:
     """One validated domain, centering and environmental basis for both owners."""
     metric = ordered_vector(metric_weights, "metric weights")
     size = len(metric)
@@ -96,7 +109,9 @@ def _regional_geometry(transition, metric_weights, region_indices):
         )
         for i in region
     )
-    basis = (("region_constant", tuple(F(i in region) for i in range(size))),)
+    basis: tuple[tuple[str, Vector], ...] = (
+        ("region_constant", tuple(F(i in region) for i in range(size))),
+    )
     basis += tuple(
         (f"outside_{j}", tuple(F(i == j) for i in range(size))) for j in outside
     )
@@ -104,13 +119,13 @@ def _regional_geometry(transition, metric_weights, region_indices):
 
 
 def observe_regional_response(
-    transition,
-    metric_weights,
-    region_indices,
-    difference,
+    transition: "Iterable[Iterable[RealInput]]",
+    metric_weights: "Iterable[RealInput]",
+    region_indices: "Iterable[int]",
+    difference: "Iterable[RealInput]",
     *,
-    residual=None,
-):
+    residual: "Iterable[RealInput] | None" = None,
+) -> "RegionalResponseCriterion":
     """Derive the response of ``delta_after = T delta_before + residual``.
 
     Restrict and center on a nonempty proper region B with the supplied positive
@@ -132,15 +147,15 @@ def observe_regional_response(
     if len(x) != size or len(r) != size:
         raise ValueError("difference and residual must match the full metric")
 
-    def mv(m, value):
+    def mv(m: Matrix, value: Vector) -> Vector:
         return tuple(dot(row, value) for row in m)
 
-    def inner(a, b):
+    def inner(a: "tuple[F, ...]", b: "tuple[F, ...]") -> "F":
         return sum(
             (metric[i] * u * v for i, u, v in zip(region, a, b, strict=True)), F(0)
         )
 
-    def mean(indices):
+    def mean(indices: Sequence[int]) -> F:
         return sum((metric[i] * x[i] for i in indices), F(0)) / sum(
             metric[i] for i in indices
         )
@@ -268,7 +283,11 @@ class RegionalInputGeometry:
     protected_readout_rows: Matrix
 
 
-def observe_regional_input_geometry(transition, metric_weights, region_indices):
+def observe_regional_input_geometry(
+    transition: "Iterable[Iterable[RealInput]]",
+    metric_weights: "Iterable[RealInput]",
+    region_indices: "Iterable[int]",
+) -> "RegionalInputGeometry":
     """Classify G=CTN and its H-orthogonal annihilator in centered shape space.
 
     N contains the regional indicator and outside coordinate vectors, spanning
@@ -283,17 +302,18 @@ def observe_regional_input_geometry(transition, metric_weights, region_indices):
     count = len(region)
     weights = tuple(metric[i] for i in region)
 
-    def mv(m, value):
+    def mv(m: Matrix, value: Vector) -> Vector:
         return tuple(dot(row, value) for row in m)
 
-    def inner(a, b):
+    def inner(a: "tuple[F, ...]", b: "tuple[F, ...]") -> "F":
         return sum((h * x * y for h, x, y in zip(weights, a, b, strict=True)), F(0))
 
-    def independent(vectors):
-        chosen, indices = [], []
+    def independent(vectors: Iterable[Vector]) -> tuple[tuple[int, ...], Matrix]:
+        span = _ExactRowBasis(count)
+        chosen: list[Vector] = []
+        indices: list[int] = []
         for index, value in enumerate(vectors):
-            rank = exact_rank((*chosen, value))
-            if rank > len(chosen):
+            if span.add(value):
                 chosen.append(value)
                 indices.append(index)
         return tuple(indices), tuple(chosen)

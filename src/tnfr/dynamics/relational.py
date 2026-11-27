@@ -29,7 +29,7 @@ from typing import Any
 
 import networkx as nx
 
-from .._exact_time import exact_or_represented_real, finite_represented_real
+from .._exact_time import RealInput, exact_or_represented_real, finite_represented_real
 from ..alias import get_attr, set_attr, set_dnfr, set_theta
 from ..constants.aliases import (
     ALIAS_D2EPI,
@@ -96,11 +96,11 @@ _REGULAR_SCOPE = (
 _MISSING = object()
 
 
-def _finite(value, label):
+def _finite(value: object, label: str) -> float:
     return finite_represented_real(value, label)[0]
 
 
-def _phase_edge_storage(gap):
+def _phase_edge_storage(gap: float | Q) -> Q:
     """Represented cosine cost after the caller admits its phase-gap chart."""
     half = _finite(Q(gap) / 2, "half phase gap")
     return 2 * Q(math.sin(half)) ** 2
@@ -128,7 +128,20 @@ class RelationalExchangeModel:
     phase_weight: float = 0.5
     phase_domain: str = "acute"
 
-    def __post_init__(self):
+    def __init__(
+        self,
+        storage_scale: RealInput,
+        epi_weight: RealInput = 0.5,
+        phase_weight: RealInput = 0.5,
+        phase_domain: str = "acute",
+    ) -> None:
+        object.__setattr__(self, "storage_scale", storage_scale)
+        object.__setattr__(self, "epi_weight", epi_weight)
+        object.__setattr__(self, "phase_weight", phase_weight)
+        object.__setattr__(self, "phase_domain", phase_domain)
+        self.__post_init__()
+
+    def __post_init__(self) -> None:
         if not isinstance(self.phase_domain, str) or self.phase_domain not in (
             "acute",
             "positive_resultant",
@@ -142,7 +155,7 @@ class RelationalExchangeModel:
         phase = _finite(self.phase_weight, "phase_weight")
         if beta <= 0 or epi < 0 or phase <= 0:
             raise ValueError("require storage_scale>0, epi_weight>=0, phase_weight>0")
-        graph = nx.Graph()
+        graph: nx.Graph = nx.Graph()
         graph.graph["DNFR_WEIGHTS"] = {
             "epi": epi,
             "phase": phase,
@@ -338,14 +351,14 @@ class RelationalExchangeStep:
     segment_resultant_regular_margin_lower_bounds: tuple[Q, ...] | None = None
 
 
-def _raw(data, aliases, label):
+def _raw(data: dict[str, object], aliases: tuple[str, ...], label: str) -> object:
     value = get_attr(data, aliases, _MISSING, strict=True, conv=lambda raw: raw)
     if value is _MISSING:
         raise ValueError(f"missing consumed {label}")
     return value
 
 
-def _epi(raw):
+def _epi(raw: object) -> float:
     if isinstance(raw, Real):
         return _finite(raw, "EPI")
     if not isinstance(raw, (BEPIElement, Mapping)):
@@ -353,7 +366,7 @@ def _epi(raw):
     return _finite(require_finite_real_scalar_epi(raw), "EPI")
 
 
-def _weights(model):
+def _weights(model: RelationalExchangeModel) -> dict[str, float]:
     return {
         "epi": model.epi_weight,
         "phase": model.phase_weight,
@@ -362,7 +375,7 @@ def _weights(model):
     }
 
 
-def _relational_model_coefficients(model):
+def _relational_model_coefficients(model: object) -> tuple[Q, Q, Q]:
     """Normalize scalar representations without rescaling the stored mix.
 
     Construction normalizes the supplied two-channel mix. Later consumers
@@ -391,7 +404,9 @@ def _relational_model_coefficients(model):
     return loss, exchange, beta
 
 
-def _admit_relational_graph_structure(graph, model, *, require_connected=True):
+def _admit_relational_graph_structure(
+    graph: nx.Graph, model: RelationalExchangeModel, *, require_connected: bool = True
+) -> None:
     """Share structural and absent-input admission without selecting edge weights."""
     _relational_model_coefficients(model)
     if not isinstance(graph, nx.Graph):
@@ -421,14 +436,18 @@ def _admit_relational_graph_structure(graph, model, *, require_connected=True):
         raise ValueError("the live Gamma 'none' entry is not the built-in zero source")
 
 
-def _admit_graph(graph, model, *, require_connected=True):
+def _admit_graph(
+    graph: nx.Graph, model: RelationalExchangeModel, *, require_connected: bool = True
+) -> None:
     _admit_relational_graph_structure(graph, model, require_connected=require_connected)
     for _, _, data in graph.edges(data=True):
         if _finite(data.get("weight", 1.0), "conductance") != 1.0:
             raise ValueError("relational exchange requires unit conductances")
 
 
-def _relational_node_coordinates(graph):
+def _relational_node_coordinates(
+    graph: nx.Graph,
+) -> tuple[tuple[object, ...], tuple[float, ...], tuple[float, ...], tuple[float, ...]]:
     """Capture consumed signed form, phase and capacity through their shared owners."""
     nodes = tuple(graph)
     forms, phases, capacities = [], [], []
@@ -445,10 +464,10 @@ def _relational_node_coordinates(graph):
     return nodes, tuple(forms), tuple(phases), tuple(capacities)
 
 
-def _stage(graph, model):
+def _stage(graph: nx.Graph, model: RelationalExchangeModel) -> nx.Graph:
     _admit_graph(graph, model)
     nodes, forms, phases, capacities = _relational_node_coordinates(graph)
-    staged = nx.Graph()
+    staged: nx.Graph = nx.Graph()
     for node, epi, phase, capacity in zip(nodes, forms, phases, capacities):
         staged.add_node(
             node, **{ALIAS_EPI[0]: epi, ALIAS_VF[0]: capacity, ALIAS_THETA[0]: phase}
@@ -461,7 +480,7 @@ def _stage(graph, model):
     return staged
 
 
-def _relative_phase_gap(left, right, *, wider):
+def _relative_phase_gap(left: float, right: float, *, wider: bool) -> float:
     """Shared represented phase chart for field and detached derivatives."""
     difference = _finite(Q(right) - Q(left), "phase difference")
     # Binary64 tau is not the period of sin/cos at large represented lifts.
@@ -469,7 +488,7 @@ def _relative_phase_gap(left, right, *, wider):
     return difference if wider else angle_diff(difference, 0.0)
 
 
-def _field(staged, model):
+def _field(staged: nx.Graph, model: RelationalExchangeModel) -> RelationalExchangeField:
     loss_weight, exchange_weight, storage_scale = _relational_model_coefficients(model)
     nodes = tuple(staged)
     edges = tuple(staged.edges())
@@ -531,7 +550,7 @@ def _field(staged, model):
             )
         displacement = math.atan2(sine, cosine)
         source = _finite(Q(displacement) / Q(math.pi), "phase source")
-        if regular:
+        if bounds is not None:
             real_bounds, imaginary_bounds = bounds[i]
             for value, interval in ((cosine, real_bounds), (sine, imaginary_bounds)):
                 if (interval[0] > 0 and value <= 0) or (interval[1] < 0 and value >= 0):
@@ -568,7 +587,7 @@ def _field(staged, model):
         phase_rate.append(rate)
         phase_mobility.append(mobility)
         phase_defects.append(Q(rate) - exact_rate)
-    profile = {}
+    profile: dict[str, object] = {}
     _compute_delta_nfr_from_relative_sources(
         staged,
         nodes=nodes,
@@ -664,14 +683,14 @@ def _field(staged, model):
 
 
 def evaluate_relational_exchange(
-    graph, *, model: RelationalExchangeModel
+    graph: nx.Graph, *, model: RelationalExchangeModel
 ) -> RelationalExchangeField:
     """Read a detached native-pressure field without changing the live graph."""
     return _field(_stage(graph, model), model)
 
 
 def evaluate_relational_uniform_tangent(
-    graph, *, model: RelationalExchangeModel
+    graph: nx.Graph, *, model: RelationalExchangeModel
 ) -> RelationalUniformTangent:
     """Materialize the ideal joint Jacobian at exactly uniform signed form.
 
@@ -696,7 +715,7 @@ def evaluate_relational_uniform_tangent(
 
 
 def evaluate_relational_consensus_tangent(
-    graph, *, model: RelationalExchangeModel
+    graph: nx.Graph, *, model: RelationalExchangeModel
 ) -> RelationalConsensusTangent:
     """Observe the ideal joint Jacobian at exact initial phase consensus.
 
@@ -723,7 +742,13 @@ def evaluate_relational_consensus_tangent(
     )
 
 
-def _joint_tangent_without_metric_derivative(field):
+def _joint_tangent_without_metric_derivative(
+    field: RelationalExchangeField,
+) -> tuple[
+    tuple[tuple[float, ...], ...],
+    tuple[tuple[float, ...], ...],
+    tuple[tuple[Q, Q], ...],
+]:
     """Materialize shared blocks after a public owner proves the zero block.
 
     Either uniform form makes q*D(H^-1) vanish, or exact phase consensus
@@ -735,7 +760,7 @@ def _joint_tangent_without_metric_derivative(field):
     loss_weight, exchange_weight, storage_scale = _relational_model_coefficients(model)
     size = len(field.nodes)
     indices = {node: i for i, node in enumerate(field.nodes)}
-    neighbors = [[] for _ in range(size)]
+    neighbors: list[list[int]] = [[] for _ in range(size)]
     for left, right in field.edges:
         i, j = indices[left], indices[right]
         neighbors[i].append(j)
@@ -790,7 +815,7 @@ def _joint_tangent_without_metric_derivative(field):
     return generator, tuple(source_rows), residuals
 
 
-def _advance(value, rate, dt, label):
+def _advance(value: float, rate: float, dt: float, label: str) -> tuple[float, Q]:
     increment = Q(dt) * Q(rate)
     _finite(increment, f"{label} increment")
     updated = _finite(euler_update(value, dt, rate), f"{label} endpoint")
@@ -800,7 +825,9 @@ def _advance(value, rate, dt, label):
     return updated, Q(updated) - exact
 
 
-def _admit_phase_segment(before, staged):
+def _admit_phase_segment(
+    before: RelationalExchangeField, staged: nx.Graph
+) -> tuple[Q, ...] | None:
     """Certify the proposal in the selected chamber without evolving it."""
     indices = {node: i for i, node in enumerate(before.nodes)}
     increments = tuple(
@@ -846,7 +873,11 @@ def _admit_phase_segment(before, staged):
 
 
 def step_relational_exchange(
-    graph, *, model: RelationalExchangeModel, dt, t=None
+    graph: nx.Graph,
+    *,
+    model: RelationalExchangeModel,
+    dt: float,
+    t: float | None = None,
 ) -> RelationalExchangeStep:
     """Atomically commit one unclipped simultaneous Euler step.
 
@@ -902,7 +933,7 @@ def step_relational_exchange(
     )
     # Execute cache hooks on detached ordinary mappings too, so even malformed
     # old metadata cannot cause a partially committed live graph.
-    commit = nx.Graph()
+    commit: nx.Graph = nx.Graph()
     commit.graph.update(graph.graph)
     commit.graph.pop("_dnfrmax", None)
     commit.graph.pop("_dnfrmax_node", None)

@@ -6,6 +6,9 @@ residence detector are fixed prospectively. Importing this module evaluates
 neither the source bounds nor a trajectory. No graph recapture is performed.
 """
 
+from __future__ import annotations
+
+from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
 from fractions import Fraction as Q
 from pathlib import Path
@@ -13,9 +16,15 @@ from time import monotonic
 
 from .._exact_time import exact_or_represented_real
 from ..dynamics.relational import RelationalExchangeModel
-from ..mathematics._rational_interval import INTERVAL_BITS, I, pi_interval, sin
+from ..mathematics._rational_interval import (
+    INTERVAL_BITS,
+    I,
+    IntervalValue,
+    pi_interval,
+    sin,
+)
 from ..mathematics._validated_taylor import validated_box_taylor_step
-from ..physics._sine_flow import _held_sine_neighbor_field
+from ..physics._sine_flow import _held_sine_neighbor_field, _HeldSineField
 from ..physics.relational_observations import _ordered
 from .artifact_io import write_json_once
 
@@ -37,13 +46,13 @@ EDGES = tuple(
 )
 
 
-def _exact(value, label):
+def _exact(value: object, label: str) -> Q:
     if type(value) is not int and not isinstance(value, Q):
         raise TypeError(f"{label} requires an exact integer or Fraction")
     return exact_or_represented_real(value, label)
 
 
-def _box(values):
+def _box(values: Iterable[IntervalValue]) -> tuple[I, ...]:
     """Normalize every coordinate before interval arithmetic or pi work."""
     rows = _ordered(values, "full state box", limit=21)
     if len(rows) != 20:
@@ -62,7 +71,7 @@ def _box(values):
     return tuple(I(lower, upper) for lower, upper in endpoints)
 
 
-def _source_center(*, redistributed):
+def _source_center(*, redistributed: bool) -> tuple[Q, ...]:
     forms = tuple(
         (COLLECTIVE_SCALE * PROFILE[index] if redistributed else Q(0))
         + sign * (INTERNAL_SCALE if redistributed else 1) * INTERNAL_FORMS[index]
@@ -73,7 +82,7 @@ def _source_center(*, redistributed):
     return forms + phases
 
 
-def _energy_upper(center, radius):
+def _energy_upper(center: tuple[Q, ...], radius: Q) -> Q:
     """Fine-edge quadratic upper bound, including independent fine errors."""
     return sum(
         (
@@ -118,7 +127,7 @@ class ReplicaPreparationSource:
     empirical_validation: bool = False
 
 
-def declared_source():
+def declared_source() -> ReplicaPreparationSource:
     """Rebuild the fixed source and its analytical bounds, without a flow call.
 
     Energy equality concerns the two nominal centers. The independent error
@@ -223,7 +232,7 @@ def declared_source():
     )
 
 
-def complete_field():
+def complete_field() -> _HeldSineField:
     """Compile the unchanged twenty-row conservative law in its original clock."""
     model = RelationalExchangeModel(
         1, epi_weight=0, phase_weight=1, phase_domain="regular"
@@ -239,7 +248,7 @@ def complete_field():
     return _held_sine_neighbor_field(model, (4,) * 10, (Q(1),) * 10, rows)
 
 
-def _smooth_domain(_tube):
+def _smooth_domain(_tube: tuple[I, ...]) -> tuple[Q]:
     # The complete sine field is smooth globally in these real coordinates.
     # Target admission must not become an artificial integration boundary.
     return (Q(1),)
@@ -260,7 +269,7 @@ class ReplicaTubeObservation:
     activity_inferred_for_arbitrary_box: bool = False
 
 
-def observe_tube(tube):
+def observe_tube(tube: Iterable[IntervalValue]) -> ReplicaTubeObservation:
     """Observe all twenty supplied intervals without assuming source membership.
 
     Midpoint geometry alone is not physical pair-phase geometry outside an
@@ -290,7 +299,9 @@ def observe_tube(tube):
         selected.append(index)
         shifted.append(interval)
     admitted = all(index is not None for index in selected)
-    winding_one = admitted and sum(selected) == 1
+    winding_one = (
+        admitted and sum(index for index in selected if index is not None) == 1
+    )
     chart = all(value.abs_max < 1 for value in deltas)
     return ReplicaTubeObservation(
         means,
@@ -305,7 +316,7 @@ def observe_tube(tube):
     )
 
 
-def residence_windows(flags):
+def residence_windows(flags: Iterable[bool]) -> tuple[tuple[Q, Q], ...]:
     """Bookkeep a contiguous validated prefix; Boolean flags are not evidence."""
     flags = _ordered(flags, "cell flags", limit=CELL_COUNT + 1)
     if len(flags) > CELL_COUNT or any(type(value) is not bool for value in flags):
@@ -317,7 +328,7 @@ def residence_windows(flags):
     )
 
 
-def _outcome(flags, reason):
+def _outcome(flags: Sequence[bool], reason: str | None) -> dict[str, object]:
     windows = residence_windows(flags)
     complete = len(flags) == CELL_COUNT and reason is None
     return dict(
@@ -336,7 +347,7 @@ def _outcome(flags, reason):
     )
 
 
-def run_trajectory(output):
+def run_trajectory(output: str | Path) -> dict[str, object]:
     """Execute the one fixed protocol, retaining every completed step once.
 
     The parent worker supplies the hard900s limit and live300s status notice.

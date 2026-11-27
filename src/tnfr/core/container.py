@@ -25,9 +25,20 @@ Register custom implementations:
 
 from __future__ import annotations
 
-from typing import Any, Callable, TypeVar
+from typing import Any, Callable, Protocol, TypeVar
 
 T = TypeVar("T")
+_T_co = TypeVar("_T_co", covariant=True)
+
+
+class _ServiceType(Protocol[_T_co]):
+    """Class used as a lookup key, including non-instantiable protocols."""
+
+    @property
+    def __mro__(self) -> tuple[type, ...]: ...
+
+    def __call__(self, *args: Any, **kwargs: Any) -> _T_co: ...
+
 
 __all__ = ("TNFRContainer",)
 
@@ -69,7 +80,7 @@ class TNFRContainer:
         self._factories: dict[Any, Callable[[], Any]] = {}
         self._is_singleton: dict[Any, bool] = {}  # Track singleton status
 
-    def register_singleton(self, interface: type[T], implementation: T) -> None:
+    def register_singleton(self, interface: _ServiceType[T], implementation: T) -> None:
         """Register an implementation as a singleton.
 
         The provided instance will be cached and returned for all subsequent
@@ -94,7 +105,7 @@ class TNFRContainer:
         self._instances.pop(interface, None)
 
     def register_factory(
-        self, interface: type[T], factory_func: Callable[[], T]
+        self, interface: _ServiceType[T], factory_func: Callable[[], T]
     ) -> None:
         """Register a factory function for creating instances.
 
@@ -119,7 +130,7 @@ class TNFRContainer:
         self._is_singleton[interface] = False
         self._instances.pop(interface, None)
 
-    def get(self, interface: type[T]) -> T:
+    def get(self, interface: _ServiceType[T]) -> T:
         """Retrieve an instance implementing the specified interface.
 
         For singleton registrations, returns the cached instance. For factory

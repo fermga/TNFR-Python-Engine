@@ -7,9 +7,12 @@ their instantaneous event and response theorems are not consumed here.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypeVar
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, pi_interval
 from ._organized_outer_observation import (
@@ -23,6 +26,9 @@ from ._organized_outer_observation import (
 )
 from ._sine_preparation import _prepared_coordinate_vector as _vector
 from .relational_observations import _ordered
+
+_RowValue = TypeVar("_RowValue")
+
 
 _PULSE_DURATION = Q(1)
 _PLATEAU_LEVELS = (0, 1, -1)
@@ -116,7 +122,9 @@ class _OrganizedFiniteObservationProtocol:
     )
 
 
-def _bound_organized_finite_observation(*, raw_readout_error):
+def _bound_organized_finite_observation(
+    *, raw_readout_error: RealInput
+) -> _OrganizedFiniteObservationProtocol:
     """Bound the declared word for an independently specified reading allowance.
 
     The unchanged state prior is X=0.01, zeta=1e-6, A=1.4. Fixed finite
@@ -243,7 +251,9 @@ class _OrganizedFiniteObservationWord:
     )
 
 
-def _evaluate_organized_finite_observation_word(*, elapsed):
+def _evaluate_organized_finite_observation_word(
+    *, elapsed: RealInput
+) -> _OrganizedFiniteObservationWord:
     """Evaluate the fixed finite-input word with right-continuous switching.
 
     Every block has plateaus at command levels 0,+epsilon,-epsilon, each
@@ -253,7 +263,7 @@ def _evaluate_organized_finite_observation_word(*, elapsed):
     time = _exact(elapsed, "elapsed")
     if not 0 <= time <= _WORD_DURATION:
         raise ValueError("elapsed requires 0 <= elapsed <= the complete word duration")
-    zero = (I(0),) * 5
+    zero: tuple[I, ...] = (I(0),) * 5
     if time == _WORD_DURATION:
         return _OrganizedFiniteObservationWord(
             elapsed=time,
@@ -336,14 +346,20 @@ class _FiniteObservationWindingInference:
     )
 
 
-def _fixed_rows(values, label, size):
+def _fixed_rows(
+    values: Iterable[_RowValue], label: str, size: int
+) -> tuple[_RowValue, ...]:
     rows = _ordered(values, label, limit=size + 1)
     if len(rows) != size:
         raise ValueError(f"{label} requires exactly {size} ordered rows")
     return rows
 
 
-def _infer_finite_observation_winding(*, readings, raw_readout_error):
+def _infer_finite_observation_winding(
+    *,
+    readings: Iterable[Iterable[Iterable[Iterable[RealInput]]]],
+    raw_readout_error: RealInput,
+) -> _FiniteObservationWindingInference:
     """Infer necessary initial windings from all 150 primitive mean readings.
 
     Each marked block has three plateaus in the fixed level order 0,+1,-1;

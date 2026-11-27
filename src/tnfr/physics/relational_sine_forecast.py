@@ -8,10 +8,21 @@ the complete initial uncertainty box used by the shared validated solver.
 
 from __future__ import annotations
 
+import builtins
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    # Keep the archived field syntax and its built-in runtime dispatch.
+    from ._flow_domain import jet_isinstance as isinstance
+
+from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 from functools import lru_cache
+from typing import TypeVar
 
+from .._exact_time import RealInput
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._comparison_flow import MAX_COMPARISON_DIMENSION, _exact, _ordered
 from ..mathematics._interval_taylor import Jet
@@ -26,6 +37,7 @@ from ._sine_admission import _sine_model_coefficients
 from .relational_sine_comparison import _sine_rates
 from .relational_sine_observation import (
     SineHiddenCapacityInference,
+    SineHiddenStateInference,
     _rebuild_sine_hidden_capacity,
     _validate_inference_labels,
 )
@@ -39,6 +51,9 @@ __all__ = (
 )
 
 MAX_FORECAST_STEPS = 256
+
+
+_Scalar = TypeVar("_Scalar", I, Jet)
 
 
 @dataclass(frozen=True)
@@ -74,10 +89,10 @@ class SinePriorAdmission:
     )
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         return self.status == "admitted"
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_prior_labels(self)
@@ -128,10 +143,10 @@ class SineForecast:
     )
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         return self.status == "admitted"
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         if self.prior_admission is not None:
@@ -142,7 +157,7 @@ class SineForecast:
         }
 
 
-def _validate_prior_labels(admission):
+def _validate_prior_labels(admission: SinePriorAdmission) -> None:
     from ..sdk.relational_reports import _validate_label
 
     source = admission.capacity_inference
@@ -152,6 +167,7 @@ def _validate_prior_labels(admission):
 
 
 def _sine_flow(state, *, neighbors, visible_capacity, model):
+    # type: (tuple[_Scalar, ...], tuple[tuple[int, ...], ...], tuple[Q, ...], RelationalExchangeModel) -> tuple[_Scalar, ...]
     """Shared sine rates for interval states or matched formal Taylor jets.
 
     Caller admission fixes support and dimensions. The added final capacity
@@ -180,7 +196,11 @@ def _sine_flow(state, *, neighbors, visible_capacity, model):
     return rates["form_rates"] + rates["phase_rates"] + (zero,)
 
 
-def _admit_support(neighbors, visible_capacity, model):
+def _admit_support(
+    neighbors: Iterable[Iterable[int]],
+    visible_capacity: Iterable[RealInput],
+    model: RelationalExchangeModel,
+) -> tuple[tuple[tuple[int, ...], ...], tuple[Q, ...]]:
     _sine_model_coefficients(model)
     neighbors = tuple(
         tuple(_ordered(row, "neighbor row")) for row in _ordered(neighbors, "neighbors")
@@ -214,10 +234,10 @@ def _admit_support(neighbors, visible_capacity, model):
     return neighbors, capacity
 
 
-def _prior_neighbors(state):
+def _prior_neighbors(state: SineHiddenStateInference) -> tuple[tuple[int, ...], ...]:
     positions = {node: i for i, node in enumerate(state.visible_nodes)}
     hidden = len(positions)
-    rows = [[] for _ in range(hidden + 1)]
+    rows: list[list[int]] = [[] for _ in range(hidden + 1)]
     for left, right in state.visible_edges:
         i, j = positions[left], positions[right]
         rows[i].append(j)
@@ -229,12 +249,14 @@ def _prior_neighbors(state):
     return tuple(tuple(row) for row in rows)
 
 
-def _round_witness(value):
+def _round_witness(value: Q) -> Q:
     """Choose an exact dyadic witness, independently of forecast uncertainty."""
     return Q(round(value * (1 << 20)), 1 << 20)
 
 
-def admit_sine_prior(capacity_inference):
+def admit_sine_prior(
+    capacity_inference: SineHiddenCapacityInference,
+) -> SinePriorAdmission:
     """Check one joint witness without treating necessary overlap as existence.
 
     This bounded method uses only a certified positive-real relative phase
@@ -252,9 +274,11 @@ def admit_sine_prior(capacity_inference):
     return admission
 
 
-def _rebuild_sine_prior(capacity_inference):
+def _rebuild_sine_prior(
+    capacity_inference: SineHiddenCapacityInference,
+) -> SinePriorAdmission:
     """Return normalized joint admission for calculation, before association."""
-    if not isinstance(capacity_inference, SineHiddenCapacityInference):
+    if not builtins.isinstance(capacity_inference, SineHiddenCapacityInference):
         raise TypeError("a hidden-capacity inference report is required")
     capacity_inference = _rebuild_sine_hidden_capacity(capacity_inference)
     state = capacity_inference.state_inference
@@ -273,6 +297,11 @@ def _rebuild_sine_prior(capacity_inference):
     elif phase[0].lo <= 0:
         reasons.append("positive_real_hidden_phase_chart_unresolved")
     if not reasons:
+        assert (
+            phase is not None
+            and state.hidden_form_bounds is not None
+            and capacity_inference.capacity_bounds is not None
+        )
         anchor = state.visible_phase[state.visible_nodes.index(state.phase_anchor)]
         angle = anchor + arg(*phase)
         initial = (
@@ -296,7 +325,7 @@ def _rebuild_sine_prior(capacity_inference):
             reasons.append("unit_phase_witness_not_contained_in_prior_rectangle")
         if not reasons:
 
-            def flow(values):
+            def flow(values: tuple[Jet, ...]) -> tuple[Jet, ...]:
                 return _sine_flow(
                     values,
                     neighbors=neighbors,
@@ -346,16 +375,16 @@ def _rebuild_sine_prior(capacity_inference):
 
 
 def bound_sine_flow(
-    initial,
+    initial: tuple[I, ...],
     *,
-    neighbors,
-    visible_capacity,
-    model,
-    observation_time,
-    end_time,
-    time_step,
-    order=6,
-):
+    neighbors: tuple[tuple[int, ...], ...],
+    visible_capacity: Iterable[RealInput],
+    model: RelationalExchangeModel,
+    observation_time: RealInput,
+    end_time: RealInput,
+    time_step: RealInput,
+    order: int = 6,
+) -> SineForecast:
     """Enclose a supplied full initial box with a fixed rational time budget.
 
     Initial values are exact integers, Fractions or rational intervals in
@@ -387,12 +416,12 @@ def bound_sine_flow(
         raise ValueError("Taylor order must be an integer from 1 to 16")
 
     @lru_cache(maxsize=32)
-    def flow(values):
+    def flow(values: tuple[_Scalar, ...]) -> tuple[_Scalar, ...]:
         return _sine_flow(
             values, neighbors=neighbors, visible_capacity=capacities, model=model
         )
 
-    def domain(values):
+    def domain(values: tuple[I, ...]) -> tuple[Q]:
         # A real lift of sine is globally smooth, including zero resultants.
         return (Q(1),)
 
@@ -400,7 +429,11 @@ def bound_sine_flow(
     size = len(neighbors)
     constant_indices = [2 * size]
     for index, capacity in enumerate(capacities + (initial[-1],)):
-        if capacity == 0 or isinstance(capacity, I) and capacity.lo == capacity.hi == 0:
+        if (
+            capacity == 0
+            or builtins.isinstance(capacity, I)
+            and capacity.lo == capacity.hi == 0
+        ):
             constant_indices.extend((index, size + index))
     while time < end:
         duration = min(step_size, end - time)
@@ -408,6 +441,7 @@ def bound_sine_flow(
             box, duration, flow, domain, order=order, time=time
         )
         if certificate is None:
+            assert reason is not None
             reasons.append(reason)
             break
         endpoint = list(certificate.endpoint)
@@ -442,8 +476,13 @@ def bound_sine_flow(
 
 
 def forecast_sine_prior(
-    admission, *, end_time, time_step, order=6, freeze_hidden=False
-):
+    admission: SinePriorAdmission,
+    *,
+    end_time: RealInput,
+    time_step: RealInput,
+    order: int = 6,
+    freeze_hidden: bool = False,
+) -> SineForecast:
     """Propagate the full admitted box from its actual prior observation time.
 
     ``freeze_hidden=True`` is an explicitly changed-capacity control: only
@@ -455,7 +494,7 @@ def forecast_sine_prior(
     evidence before propagation. An equivalent original report stays attached;
     stale derived fields are replaced without authenticating the observations.
     """
-    if not isinstance(admission, SinePriorAdmission):
+    if not builtins.isinstance(admission, SinePriorAdmission):
         raise TypeError("a sine prior admission report is required")
     if type(freeze_hidden) is not bool:
         raise TypeError("freeze_hidden must be a Boolean")

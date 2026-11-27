@@ -37,7 +37,7 @@ class ExecutedReversibleSingleEigenmodeEulerPartitionObservation:
     exact_runtime_continuous_h_energy_error_upper_bound: Fraction
     all_segment_exact_affine_maps_identified: bool
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
 
     def _proof_fields_are_intact(self) -> bool: ...
     @property
@@ -62,7 +62,7 @@ class ExecutedReversibleSingleEigenmodeEulerReferenceObservation:
     ]
     nodes: tuple[Any, ...]
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
 
     def _proof_fields_are_intact(self) -> bool: ...
     @property

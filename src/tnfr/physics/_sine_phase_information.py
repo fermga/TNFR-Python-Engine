@@ -7,9 +7,11 @@ retains the actual nonlinear sine law and the complete phase feedback.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._comparison_flow import (
     MetzlerExponentialBounds,
     _admit_metzler_exponential,
@@ -114,7 +116,12 @@ class _PreparedSinePhaseInformation:
     )
 
 
-def _signed_phase_to_form_bounds(generator, weights, heat_time, kernel):
+def _signed_phase_to_form_bounds(
+    generator: tuple[tuple[Q, ...], ...],
+    weights: tuple[Q, ...],
+    heat_time: Q,
+    kernel: MetzlerExponentialBounds,
+) -> tuple[tuple[Q, Q], ...]:
     """Project s*G*exp(s*G) with signed exact rows, after primitive admission."""
     row = tuple(
         heat_time * value for value in exact_matrix_product((weights,), generator)[0]
@@ -124,24 +131,24 @@ def _signed_phase_to_form_bounds(generator, weights, heat_time, kernel):
 
 def _prepared_sine_phase_information(
     *,
-    nodes,
-    old_edges,
-    old_conductances,
-    capacity,
-    contact,
-    contact_weight,
-    retained_nodes,
-    observation_nodes,
-    phase_anchor,
-    retained_relative_phase,
-    hidden_prior_relative_phase_bounds,
-    measured_nodes,
-    phase_measurement_values,
-    phase_measurement_error_bounds,
-    elapsed_time,
-    mean_kind,
-    reading_error_bound,
-    tolerance,
+    nodes: Iterable[Hashable],
+    old_edges: Iterable[Iterable[Hashable]],
+    old_conductances: Iterable[RealInput],
+    capacity: Iterable[RealInput],
+    contact: Iterable[Hashable],
+    contact_weight: RealInput,
+    retained_nodes: Iterable[Hashable],
+    observation_nodes: Iterable[Hashable],
+    phase_anchor: Hashable,
+    retained_relative_phase: Iterable[RealInput],
+    hidden_prior_relative_phase_bounds: Iterable[Iterable[RealInput]],
+    measured_nodes: Iterable[Hashable],
+    phase_measurement_values: Iterable[RealInput],
+    phase_measurement_error_bounds: Iterable[RealInput],
+    elapsed_time: RealInput,
+    mean_kind: str,
+    reading_error_bound: RealInput,
+    tolerance: RealInput,
 ) -> _PreparedSinePhaseInformation:
     """Predict a fixed finite nonlinear contact response from relative phases.
 

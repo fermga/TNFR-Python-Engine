@@ -9,8 +9,15 @@ separately assumed per-output allowance of the preceding reset admission.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TYPE_CHECKING
+
+from ..mathematics._rational_interval import IntervalValue
+
+if TYPE_CHECKING:
+    import networkx as nx
 
 from ..mathematics._rational_interval import I, pi_interval
 from .maintained_parent_um import UmResetPrediction, predict_parent_um
@@ -64,11 +71,13 @@ class SuccessorChamber:
     numerical_allowance: Q
 
     @property
-    def cycle_rank(self):
+    def cycle_rank(self) -> int:
         return len(self.cycles)
 
 
-def _admit_edges(count, edges):
+def _admit_edges(
+    count: int, edges: Iterable[tuple[int, int]]
+) -> tuple[tuple[int, int], ...]:
     """Require canonical simple support; do not normalize malformed labels."""
     if type(count) is not int or count < 2:
         raise ValueError("the chamber requires at least two nodes")
@@ -86,7 +95,9 @@ def _admit_edges(count, edges):
     return edges
 
 
-def _certify_chamber(phases, edges):
+def _certify_chamber(
+    phases: Iterable[IntervalValue], edges: Iterable[tuple[int, int]]
+) -> PhaseChamber:
     """Prove a unique acute branch from whole rational intervals.
 
     Candidate integer bounds use exact rational rounding, never a midpoint
@@ -124,7 +135,9 @@ def _certify_chamber(phases, edges):
     )
 
 
-def _cycle_inventory(count, edges, shifts):
+def _cycle_inventory(
+    count: int, edges: tuple[tuple[int, int], ...], shifts: Iterable[int]
+) -> tuple[tuple[int, ...], tuple[FundamentalCycle, ...]]:
     """Build a deterministic spanning tree and all fundamental integer rows."""
     edges = _admit_edges(count, edges)
     shifts = tuple(shifts)
@@ -132,13 +145,13 @@ def _cycle_inventory(count, edges, shifts):
         raise ValueError("one exact integer shift is required for every edge")
     components = list(range(count))
 
-    def component(node):
+    def component(node: int) -> int:
         while node != components[node]:
             node = components[node]
         return node
 
     tree, chords = [], []
-    adjacency = [[] for _ in range(count)]
+    adjacency: list[list[tuple[int, int, int]]] = [[] for _ in range(count)]
     for index, (left, right) in enumerate(edges):
         left_root, right_root = component(left), component(right)
         if left_root == right_root:
@@ -154,7 +167,7 @@ def _cycle_inventory(count, edges, shifts):
     for chord in chords:
         left, right = edges[chord]
         # Follow the chord left -> right and the unique tree path right -> left.
-        pending = [(right, ())]
+        pending: list[tuple[int, tuple[tuple[int, int], ...]]] = [(right, ())]
         visited = set()
         while pending:
             node, path = pending.pop()
@@ -178,7 +191,7 @@ def _cycle_inventory(count, edges, shifts):
     return tuple(tree), tuple(cycles)
 
 
-def predict_successor_chamber(graph):
+def predict_successor_chamber(graph: nx.Graph) -> SuccessorChamber:
     """Rebuild the default UM map and certify every hypothetical edge branch.
 
     Source provenance and preceding THOL admission belong to

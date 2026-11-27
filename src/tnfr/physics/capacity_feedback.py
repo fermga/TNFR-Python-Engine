@@ -14,10 +14,11 @@ it does not certify that premise for any supplied execution.
 """
 
 import math
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
 from ._cycle_algebra import Vector, ordered_vector
 
 __all__ = [
@@ -56,7 +57,7 @@ class CapacityIntervalRecoveryBound:
 
 
 def derive_capacity_interval_recovery_bound(
-    capacity, *, contraction
+    capacity: "Iterable[RealInput]", *, contraction: "RealInput"
 ) -> CapacityIntervalRecoveryBound:
     """Bound recovery error after contracting capacity toward its own mean.
 
@@ -124,14 +125,14 @@ class P2CapacityFeedbackReference:
 
 def derive_p2_capacity_feedback(
     *,
-    base_capacity,
-    epi_weight,
-    vf_weight,
-    coupling_factor,
-    timestep,
-    max_capacity_gap,
-    epi_lower,
-    epi_upper,
+    base_capacity: "RealInput",
+    epi_weight: "RealInput",
+    vf_weight: "RealInput",
+    coupling_factor: "RealInput",
+    timestep: "RealInput",
+    max_capacity_gap: "RealInput",
+    epi_lower: "RealInput",
+    epi_upper: "RealInput",
 ) -> P2CapacityFeedbackReference:
     """Validate an invariant box and a uniform lifted-disagreement envelope.
 
@@ -200,7 +201,7 @@ def derive_p2_capacity_feedback(
     )
 
 
-def _reference(value):
+def _reference(value: "P2CapacityFeedbackReference") -> "P2CapacityFeedbackReference":
     if type(value) is not P2CapacityFeedbackReference:
         raise TypeError("reference must be a P2CapacityFeedbackReference")
     return derive_p2_capacity_feedback(
@@ -220,7 +221,11 @@ def _reference(value):
     )
 
 
-def _inputs(reference, capacity_gap, epi):
+def _inputs(
+    reference: "P2CapacityFeedbackReference",
+    capacity_gap: "RealInput",
+    epi: "Iterable[RealInput]",
+) -> "tuple[P2CapacityFeedbackReference, Fraction, tuple[Fraction, Fraction]]":
     ref = _reference(reference)
     gap = exact_or_represented_real(capacity_gap, "capacity_gap")
     x = ordered_vector(epi, "epi")
@@ -233,7 +238,9 @@ def _inputs(reference, capacity_gap, epi):
     return ref, gap, x
 
 
-def _inside(ref, gap, epi):
+def _inside(
+    ref: "P2CapacityFeedbackReference", gap: "Fraction", epi: "tuple[Fraction, ...]"
+) -> bool:
     shift = ref.forcing_ratio * gap
     return (
         ref.epi_lower <= epi[0] <= ref.epi_upper - shift
@@ -241,7 +248,9 @@ def _inside(ref, gap, epi):
     )
 
 
-def _metric_mean(c, gap, epi):
+def _metric_mean(
+    c: "Fraction", gap: "Fraction", epi: "tuple[Fraction, ...]"
+) -> "Fraction":
     return (c * epi[0] + (c + gap) * epi[1]) / (2 * c + gap)
 
 
@@ -288,10 +297,10 @@ class P2CapacityFeedbackCycle:
 
 
 def observe_p2_capacity_feedback_cycle(
-    reference,
+    reference: "P2CapacityFeedbackReference",
     *,
-    capacity_gap,
-    epi,
+    capacity_gap: "RealInput",
+    epi: "Iterable[RealInput]",
 ) -> P2CapacityFeedbackCycle:
     """Evaluate Coupling then Euler, retaining both mean-coordinate balances.
 
@@ -321,7 +330,7 @@ def observe_p2_capacity_feedback_cycle(
         multiplier * difference - s * (2 * c + next_gap) * k * next_gap
     )
     q_identity = after_q - multiplier * (q - k * ref.coupling_factor * gap)
-    mean_before, mean_after = sum(x) / 2, sum(after) / 2
+    mean_before, mean_after = sum(x, Fraction(0)) / 2, sum(after, Fraction(0)) / 2
     mean_change = mean_after - mean_before
     mean_flow = -s * next_gap * event_q / 2
     metric_before = _metric_mean(c, gap, x)
@@ -409,11 +418,11 @@ class P2CapacityFeedbackBound:
 
 
 def bound_p2_capacity_feedback(
-    reference,
+    reference: "P2CapacityFeedbackReference",
     *,
-    capacity_gap,
-    epi,
-    cycles,
+    capacity_gap: "RealInput",
+    epi: "Iterable[RealInput]",
+    cycles: int,
 ) -> P2CapacityFeedbackBound:
     """Bound an arbitrary finite repetition in the proved exact-model box.
 
@@ -451,7 +460,7 @@ def bound_p2_capacity_feedback(
         / (2 * ref.coupling_factor)
     )
     mean_tail = initial_tail * rho_n
-    initial_mean = sum(x) / 2
+    initial_mean = sum(x, Fraction(0)) / 2
     mean_interval = (
         max(ref.epi_lower, initial_mean - initial_tail),
         min(ref.epi_upper, initial_mean + initial_tail),
@@ -491,7 +500,7 @@ class P2Binary64CouplingReference:
     uniform_horizon_verified: bool
 
 
-def _binary64_platform():
+def _binary64_platform() -> None:
     from .._binary64 import uses_ieee_binary64_rounding
 
     if not uses_ieee_binary64_rounding():
@@ -500,14 +509,14 @@ def _binary64_platform():
         )
 
 
-def _float_input(value, name):
+def _float_input(value: float, name: str) -> "Fraction":
     if type(value) is not float or not math.isfinite(value):
         raise ValueError(f"{name} must be a finite built-in binary64 float")
     return Fraction.from_float(value)
 
 
 def derive_p2_binary64_coupling_lattice(
-    *, coupling_factor
+    *, coupling_factor: float
 ) -> P2Binary64CouplingReference:
     """Prove the default-containing six-fixed-gap class without enumeration.
 
@@ -565,7 +574,9 @@ def derive_p2_binary64_coupling_lattice(
     )
 
 
-def _binary64_reference(value):
+def _binary64_reference(
+    value: "P2Binary64CouplingReference",
+) -> "P2Binary64CouplingReference":
     if type(value) is not P2Binary64CouplingReference:
         raise TypeError("reference must be a P2Binary64CouplingReference")
     return derive_p2_binary64_coupling_lattice(coupling_factor=value.coupling_factor)
@@ -591,10 +602,10 @@ class P2Binary64CouplingObservation:
 
 
 def observe_p2_binary64_coupling_lattice(
-    reference,
+    reference: "P2Binary64CouplingReference",
     *,
-    capacity_before,
-    capacity_after,
+    capacity_before: float,
+    capacity_after: float,
 ) -> P2Binary64CouplingObservation:
     """Match a supplied endpoint to the shared production capacity kernel.
 

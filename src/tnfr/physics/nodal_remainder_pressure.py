@@ -8,6 +8,7 @@ Periodic and finite-class budgets retain their separate source hypotheses;
 affine area crossings concern supplied held inputs and a declared prefix.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction
 from math import gcd, lcm
@@ -391,7 +392,7 @@ def observe_nodal_remainder_pressure_readout(
         if value
     )
 
-    def laplacian(values):
+    def laplacian(values: tuple[Fraction, ...]) -> tuple[Fraction, ...]:
         return tuple(
             value / degree
             for value, degree in zip(_laplacian(edges, values), strengths, strict=True)
@@ -769,6 +770,7 @@ def derive_nodal_area_crossings(
         stationary = d == 0 and a == 0
         crossing = before = after = None
         if d * a < 0:
+            assert root is not None
             crossing = -((-root.numerator) // root.denominator)
             before, after = d + (crossing - 1) * a, d + crossing * a
         coordinates.append(
@@ -801,7 +803,7 @@ def derive_nodal_area_crossings(
         }
         if len(roots) == 1:
             candidate = next(iter(roots))
-            if candidate > 0 and candidate.denominator == 1:
+            if candidate is not None and candidate > 0 and candidate.denominator == 1:
                 joint = candidate.numerator
     return NodalAreaCrossings(
         initial_area,
@@ -897,7 +899,9 @@ def derive_two_level_nodal_return(
     )
 
 
-def _integerized_pressure_levels(pressure_levels):
+def _integerized_pressure_levels(
+    pressure_levels: Iterable[float],
+) -> tuple[tuple[float, ...], int, tuple[int, ...]]:
     """Retain supplied binary64 levels on their least common exact denominator."""
     levels = _binary64_tuple(pressure_levels, "pressure_levels")
     exact = tuple(Fraction(value) for value in levels)
@@ -982,6 +986,7 @@ def derive_finite_level_nodal_return(
     anchor = integers[0]
     difference_divisor = gcd(*(value - anchor for value in integers))
     residue_divisor = gcd(difference_divisor, anchor)
+    length_multiple: int | None
     if difference_divisor:
         length_multiple = difference_divisor // residue_divisor
     else:

@@ -15,14 +15,18 @@ phase-storage family, keeping exact affine correlations apart from interval boxe
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from numbers import Integral
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypedDict
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._fixed_rows import fixed_pair, fixed_triple
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval, sin
 from ..mathematics.krylov import exact_rank
+from ..types import TNFRGraph
 from ._cycle_algebra import Vector, ordered_vector
 
 if TYPE_CHECKING:
@@ -167,7 +171,7 @@ class AcuteCyclePeriodAssessment:
         "public_dataclass_construction_and_projection_do_not_authenticate_provenance",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Project the assessment after validating its node labels."""
         from ..sdk.relational_reports import _project, _validate_label
 
@@ -179,8 +183,15 @@ class AcuteCyclePeriodAssessment:
         }
 
 
-def _adjacency(node_count, edges, selected=None):
-    adjacency = [[] for _ in range(node_count)]
+_Adjacency = tuple[tuple[tuple[int, int], ...], ...]
+
+
+def _adjacency(
+    node_count: int,
+    edges: tuple[tuple[int, int], ...],
+    selected: Iterable[int] | None = None,
+) -> _Adjacency:
+    adjacency: list[list[tuple[int, int]]] = [[] for _ in range(node_count)]
     indices = range(len(edges)) if selected is None else selected
     for index in indices:
         left, right = edges[index]
@@ -189,7 +200,7 @@ def _adjacency(node_count, edges, selected=None):
     return tuple(tuple(sorted(row)) for row in adjacency)
 
 
-def _tree_edges(adjacency):
+def _tree_edges(adjacency: _Adjacency) -> tuple[int, ...]:
     reached = {0}
     queue = deque([0])
     result = []
@@ -205,8 +216,8 @@ def _tree_edges(adjacency):
     return tuple(result)
 
 
-def _tree_path(adjacency, source, target):
-    parents = {source: None}
+def _tree_path(adjacency: _Adjacency, source: int, target: int) -> tuple[int, ...]:
+    parents = {source: source}
     queue = deque([source])
     while queue:
         node = queue.popleft()
@@ -222,7 +233,9 @@ def _tree_path(adjacency, source, target):
     return tuple(reversed(path))
 
 
-def _cycle_row(cycle, edge_indices):
+def _cycle_row(
+    cycle: tuple[int, ...], edge_indices: Mapping[tuple[int, int], int]
+) -> tuple[int, ...]:
     row = [0] * len(edge_indices)
     for left, right in zip(cycle, cycle[1:] + cycle[:1]):
         edge = (min(left, right), max(left, right))
@@ -230,13 +243,15 @@ def _cycle_row(cycle, edge_indices):
     return tuple(row)
 
 
-def _short_cycle_rank(adjacency, edge_indices):
+def _short_cycle_rank(
+    adjacency: _Adjacency, edge_indices: Mapping[tuple[int, int], int]
+) -> int:
     rows = []
     neighbor_sets = tuple({node for node, _ in row} for row in adjacency)
     for start in range(len(adjacency)):
         # Minimum vertex first, smaller of the two orientations second.
         # This enumerates all simple triangles/squares, including chords.
-        paths = [(start,)]
+        paths: list[tuple[int, ...]] = [(start,)]
         while paths:
             path = paths.pop()
             if len(path) >= 3 and start in neighbor_sets[path[-1]]:
@@ -254,7 +269,9 @@ def _short_cycle_rank(adjacency, edge_indices):
     return exact_rank(rows)
 
 
-def _derive(nodes, edges):
+def _derive(
+    nodes: tuple[Hashable, ...], edges: tuple[tuple[int, int], ...]
+) -> PhaseCycleGeometry:
     if type(nodes) is not tuple or not 2 <= len(nodes) <= _MAX_NODES:
         raise ValueError("phase support requires 2 to 32 ordered nodes")
     if len(set(nodes)) != len(nodes):
@@ -308,7 +325,7 @@ def _derive(nodes, edges):
     )
 
 
-def derive_phase_cycle_geometry(graph) -> PhaseCycleGeometry:
+def derive_phase_cycle_geometry(graph: TNFRGraph) -> PhaseCycleGeometry:
     """Read simple connected phase support without inspecting attributes.
 
     Zero/negative/missing transport weights have no role in this topology
@@ -329,7 +346,7 @@ def derive_phase_cycle_geometry(graph) -> PhaseCycleGeometry:
     return _derive(nodes, edges)
 
 
-def _rebuild(geometry):
+def _rebuild(geometry: PhaseCycleGeometry) -> PhaseCycleGeometry:
     if type(geometry) is not PhaseCycleGeometry:
         raise TypeError("geometry must be a PhaseCycleGeometry")
     rebuilt = _derive(geometry.nodes, geometry.edges)
@@ -339,7 +356,10 @@ def _rebuild(geometry):
 
 
 def assess_acute_cycle_periods(
-    geometry, *, cycle_periods, cycle_combination
+    geometry: PhaseCycleGeometry,
+    *,
+    cycle_periods: Iterable[int],
+    cycle_combination: Iterable[RealInput],
 ) -> AcuteCyclePeriodAssessment:
     """Test one exact joint necessary bound on declared integral cycle periods.
 
@@ -406,7 +426,17 @@ def assess_acute_cycle_periods(
     )
 
 
-def _integral_turn_reconstruction(reference, values):
+class _IntegralTurns(TypedDict):
+    geometry: PhaseCycleGeometry
+    edge_turns: tuple[Fraction, ...]
+    cycle_periods: tuple[int, ...]
+    nodal_turns: tuple[Fraction, ...]
+    edge_integer_offsets: tuple[int, ...]
+
+
+def _integral_turn_reconstruction(
+    reference: PhaseCycleGeometry, values: tuple[Fraction, ...]
+) -> _IntegralTurns:
     """Share exact traversal without choosing an acute or circular sine domain."""
     raw_periods = tuple(
         sum((sign * value for sign, value in zip(row, values)), Fraction(0))
@@ -442,7 +472,9 @@ def _integral_turn_reconstruction(reference, values):
     )
 
 
-def _sine_turn_term(value, *, fold_circle=False):
+def _sine_turn_term(
+    value: Fraction, *, fold_circle: bool = False
+) -> tuple[Fraction, int] | None:
     """Return the exact odd/reflection normal form of one admitted sine turn.
 
     ``None`` denotes an exact zero. This deliberately supplies only periodic,
@@ -461,9 +493,14 @@ def _sine_turn_term(value, *, fold_circle=False):
     return magnitude, 1 if value > 0 else -1
 
 
-def _sine_coefficients(reference, values, *, fold_circle=False):
+def _sine_coefficients(
+    reference: PhaseCycleGeometry,
+    values: tuple[Fraction, ...],
+    *,
+    fold_circle: bool = False,
+) -> tuple[tuple[tuple[Fraction, int], ...], ...]:
     """Collect sufficient exact sine identities without numerical zero tests."""
-    coefficients = [{} for _ in reference.nodes]
+    coefficients: list[dict[Fraction, int]] = [{} for _ in reference.nodes]
     for (left, right), value in zip(reference.edges, values):
         term = _sine_turn_term(value, fold_circle=fold_circle)
         if term is None:
@@ -483,7 +520,9 @@ def _sine_coefficients(reference, values, *, fold_circle=False):
     )
 
 
-def reconstruct_phase_cycle_state(geometry, *, edge_turns) -> PhaseCycleState:
+def reconstruct_phase_cycle_state(
+    geometry: PhaseCycleGeometry, *, edge_turns: Iterable[RealInput]
+) -> PhaseCycleState:
     """Reconstruct a strictly acute rational-turn field, rejecting bad periods.
 
     Exact rational inputs retain their values; other supported real inputs
@@ -542,7 +581,7 @@ class CircularPhaseState:
         "no_acute_U3_native_resultant_stability_or_evolution_admission",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Project exact circular coordinates after validating node labels."""
         from ..sdk.relational_reports import _project, _validate_label
 
@@ -551,7 +590,9 @@ class CircularPhaseState:
         return {"schema": "tnfr.circular-phase-state.v1", "report": _project(self)}
 
 
-def reconstruct_circular_phase_state(geometry, *, edge_turns) -> CircularPhaseState:
+def reconstruct_circular_phase_state(
+    geometry: PhaseCycleGeometry, *, edge_turns: Iterable[RealInput]
+) -> CircularPhaseState:
     """Reconstruct declared exact circular turns with a sufficient sine check.
 
     This separate reader admits nonacute and antipodal edges. The original
@@ -605,7 +646,7 @@ class BridgeTreeHessianInertia:
         "no_equilibrium_stability_basin_law_or_live_graph_admission",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Project the conditional inertia report to its declared schema."""
         from ..sdk.relational_reports import _project
 
@@ -616,7 +657,7 @@ class BridgeTreeHessianInertia:
 
 
 def compose_bridge_tree_hessian_inertia(
-    component_inertias, bridges
+    component_inertias: Iterable[Iterable[int]], bridges: Iterable[Iterable[int]]
 ) -> BridgeTreeHessianInertia:
     """Add relative component inertias and nonzero bridge signs on a tree.
 
@@ -646,7 +687,7 @@ def compose_bridge_tree_hessian_inertia(
             raise TypeError("component inertia counts must be non-Boolean integers")
         if any(value < 0 for value in counts):
             raise ValueError("component inertia counts must be nonnegative")
-        components.append(tuple(int(value) for value in counts))
+        components.append(fixed_triple(int(value) for value in counts))
     components = tuple(components)
     raw_bridges = _ordered(bridges, "bridges")
     if len(raw_bridges) != len(components) - 1:
@@ -720,7 +761,9 @@ class C5SineCriticalSet:
         "no_capacity_loss_law_stability_basin_or_convergence_admission",
     )
 
-    def reconstruct(self, *, cycle_choices, bridge_turns) -> CircularPhaseState:
+    def reconstruct(
+        self, *, cycle_choices: Iterable[int], bridge_turns: Iterable[RealInput]
+    ) -> CircularPhaseState:
         """Select one exact member without enumerating the product.
 
         ``bridge_turns`` follows the stored ``bridge_edge_indices`` order in
@@ -730,7 +773,7 @@ class C5SineCriticalSet:
         return _critical_member(self, cycle_choices, bridge_turns)[2]
 
     def phase_hessian_inertia(
-        self, *, cycle_choices, bridge_turns
+        self, *, cycle_choices: Iterable[int], bridge_turns: Iterable[RealInput]
     ) -> C5PhaseHessianInertia:
         """Count exact Hessian signs without applying a dynamical stability law."""
         choices, bridges, state = _critical_member(self, cycle_choices, bridge_turns)
@@ -759,8 +802,8 @@ class C5SineCriticalSet:
             cycles=self.cycles,
             cycle_choices=choices,
             bridge_turns=bridges,
-            cycle_negative_edge_counts=counts,
-            bridge_signs=bridge_signs,
+            cycle_negative_edge_counts=fixed_pair(counts),
+            bridge_signs=fixed_pair(bridge_signs),
             relative_inertia=composed.relative_inertia,
         )
 
@@ -780,7 +823,7 @@ class C5SineCriticalSet:
             counts = result
         return tuple(counts)
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Project the critical geometry after validating its labels."""
         from ..sdk.relational_reports import _project
 
@@ -818,7 +861,7 @@ class C5PhaseHessianInertia:
         "no_basin_selection_convergence_rate_or_finite_radius_claim",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Project the phase-Hessian report after validating its labels."""
         from ..sdk.relational_reports import _project
 
@@ -826,7 +869,7 @@ class C5PhaseHessianInertia:
         return {"schema": "tnfr.c5-phase-hessian-inertia.v1", "report": _project(self)}
 
 
-def _validate_phase_hessian_labels(report):
+def _validate_phase_hessian_labels(report: C5PhaseHessianInertia) -> None:
     from ..sdk.relational_reports import _validate_label
 
     for node in report.state.geometry.nodes:
@@ -836,11 +879,11 @@ def _validate_phase_hessian_labels(report):
             _validate_label(node)
 
 
-def _c5_negative_phase_modes(negative_edges):
+def _c5_negative_phase_modes(negative_edges: int) -> int:
     return _odd_cycle_negative_phase_modes(5, negative_edges)
 
 
-def _odd_cycle_negative_phase_modes(size, negative_edges):
+def _odd_cycle_negative_phase_modes(size: int, negative_edges: int) -> int:
     """Count relative negative signs of an odd cycle's critical Hessian.
 
     Critical sine edges share one strictly positive cosine magnitude and
@@ -858,21 +901,25 @@ def _odd_cycle_negative_phase_modes(size, negative_edges):
     return negative_edges - int(2 * negative_edges > size)
 
 
-def _admit_odd_cycle_size(size):
+def _admit_odd_cycle_size(size: int) -> None:
     if type(size) is not int:
         raise TypeError("cycle size must be a non-Boolean integer")
     if size < 3 or size % 2 == 0:
         raise ValueError("cycle size must be odd and at least three")
 
 
-def _rebuild_critical_set(critical):
+def _rebuild_critical_set(critical: C5SineCriticalSet) -> C5SineCriticalSet:
     rebuilt = classify_c5_sine_critical_set(critical.geometry, cycles=critical.cycles)
     if rebuilt != critical:
         raise ValueError("critical-set fields do not match their declared support")
     return rebuilt
 
 
-def _critical_member(critical, cycle_choices, bridge_turns):
+def _critical_member(
+    critical: C5SineCriticalSet,
+    cycle_choices: Iterable[int],
+    bridge_turns: Iterable[RealInput],
+) -> tuple[tuple[int, int], tuple[Fraction, Fraction], CircularPhaseState]:
     """Share exact option admission and one-member reconstruction with all readers."""
     from .relational_observations import _ordered
 
@@ -902,10 +949,10 @@ def _critical_member(critical, cycle_choices, bridge_turns):
     )
     if any(state.symbolic_sine_coefficients):
         raise ArithmeticError("critical branch reconstruction lost exact sine balance")
-    return choices, bridges, state
+    return fixed_pair(choices), fixed_pair(bridges), state
 
 
-def _validate_critical_set_labels(report):
+def _validate_critical_set_labels(report: C5SineCriticalSet) -> None:
     from ..sdk.relational_reports import _validate_label
 
     for node in report.geometry.nodes:
@@ -916,12 +963,16 @@ def _validate_critical_set_labels(report):
     _validate_label(report.mediator)
 
 
-def _c5_sine_templates():
+def _c5_sine_templates() -> (
+    tuple[tuple[tuple[Fraction, ...], ...], tuple[Fraction, ...], tuple[int, ...]]
+):
     """Retain the original C5 template order through the shared odd-cycle owner."""
     return _odd_cycle_sine_templates(5)
 
 
-def _odd_cycle_sine_templates(size):
+def _odd_cycle_sine_templates(
+    size: int,
+) -> tuple[tuple[tuple[Fraction, ...], ...], tuple[Fraction, ...], tuple[int, ...]]:
     """Solve every labeled unit-sine critical branch of an odd simple cycle.
 
     The principal sine branch is a in (-1/4,1/4) turns. Each edge is either
@@ -950,7 +1001,9 @@ def _odd_cycle_sine_templates(size):
     return tuple(options), tuple(currents), tuple(masks)
 
 
-def classify_c5_sine_critical_set(geometry, *, cycles) -> C5SineCriticalSet:
+def classify_c5_sine_critical_set(
+    geometry: PhaseCycleGeometry, *, cycles: Iterable[Iterable[Hashable]]
+) -> C5SineCriticalSet:
     """Classify exact unit-sine equilibria on a declared two-C5 support.
 
     ``cycles`` contains two ordered five-node cycles using the labels in
@@ -1001,9 +1054,9 @@ def classify_c5_sine_critical_set(geometry, *, cycles) -> C5SineCriticalSet:
     return C5SineCriticalSet(
         geometry=reference,
         cycles=rows,
-        cycle_indices=indices,
+        cycle_indices=fixed_pair(indices),
         mediator=mediator,
-        bridge_edge_indices=reference.bridge_edge_indices,
+        bridge_edge_indices=fixed_pair(reference.bridge_edge_indices),
         cycle_edge_turn_options=options,
         cycle_principal_sine_turns=currents,
         cycle_supplementary_masks=masks,
@@ -1078,14 +1131,18 @@ class PhaseChordReset:
     )
 
 
-def _row_combination(coefficients, rows, width):
+def _row_combination(
+    coefficients: Sequence[int], rows: Sequence[Sequence[int]], width: int
+) -> tuple[int, ...]:
     return tuple(
         sum(coefficient * row[column] for coefficient, row in zip(coefficients, rows))
         for column in range(width)
     )
 
 
-def derive_phase_chord_extension(before, after) -> PhaseChordExtension:
+def derive_phase_chord_extension(
+    before: PhaseCycleGeometry, after: PhaseCycleGeometry
+) -> PhaseChordExtension:
     """Rederive and compare supports, retaining their exact cycle lattice.
 
     Both supports must be connected and simple, with identical ordered nodes
@@ -1160,7 +1217,7 @@ def derive_phase_chord_extension(before, after) -> PhaseChordExtension:
     )
 
 
-def _rebuild_state(state):
+def _rebuild_state(state: PhaseCycleState) -> PhaseCycleState:
     if type(state) is not PhaseCycleState:
         raise TypeError("state must be a PhaseCycleState")
     rebuilt = reconstruct_phase_cycle_state(state.geometry, edge_turns=state.edge_turns)
@@ -1171,7 +1228,9 @@ def _rebuild_state(state):
     return rebuilt
 
 
-def observe_phase_chord_reset(before, after) -> PhaseChordReset:
+def observe_phase_chord_reset(
+    before: PhaseCycleState, after: PhaseCycleState
+) -> PhaseChordReset:
     """Compare exact states without inventing a path between their endpoints.
 
     Supplied states, geometry and derived fields are reconstructed before use.
@@ -1265,12 +1324,18 @@ class PhaseRootBracket:
     interval_method: str = INTERVAL_METHOD
 
     @property
-    def midpoint(self):
+    def midpoint(self) -> Fraction:
         """Return a rational representative inside the certified bracket."""
         return (self.lower + self.upper) / 2
 
 
-def _enclose_decreasing_phase_root(residual, *, lower, upper, refinements):
+def _enclose_decreasing_phase_root(
+    residual: Callable[[Fraction], I],
+    *,
+    lower: Fraction,
+    upper: Fraction,
+    refinements: int,
+) -> PhaseRootBracket:
     """Refine strict certified signs; the consumer owns the monotonicity proof."""
     if type(refinements) is not int or not 1 <= refinements <= 64:
         raise ValueError("refinements must be an integer from 1 through 64")
@@ -1289,14 +1354,14 @@ def _enclose_decreasing_phase_root(residual, *, lower, upper, refinements):
     return PhaseRootBracket(lower, upper, lower_value, upper_value, refinements)
 
 
-def _return_path_storage_terms(turns):
+def _return_path_storage_terms(turns: I | Fraction) -> tuple[I, I]:
     """Enclose the linear and cubic terms of the scalar balance equation."""
     angle = 2 * pi_interval() * turns
     bulk, special, connecting = cos(angle / 4), sin(angle), sin(2 * angle / 3)
     return bulk - special - connecting, bulk**3 - special**3 - connecting**3
 
 
-def _return_path_storage_residual(turns, epsilon):
+def _return_path_storage_residual(turns: Fraction, epsilon: Fraction) -> I:
     """Enclose F_epsilon(2*pi*turns)/(1+epsilon), without changing the law."""
     first, third = _return_path_storage_terms(turns)
     # Normalize exact coefficients before materializing intervals. This is a
@@ -1306,7 +1371,7 @@ def _return_path_storage_residual(turns, epsilon):
     return linear * first + cubic * third
 
 
-def _return_path_nodal_affine_coefficients():
+def _return_path_nodal_affine_coefficients() -> tuple[tuple[Fraction, Fraction], ...]:
     """Return the retained eleven-node phase lift as intercept/slope in turns."""
     q = Fraction
     return (
@@ -1324,7 +1389,23 @@ def _return_path_nodal_affine_coefficients():
     )
 
 
-def _return_path_geometry(source, left_cycle, right_cycle, mediator):
+def _return_path_geometry(
+    source: SineExchangeComparison,
+    left_cycle: Iterable[Hashable],
+    right_cycle: Iterable[Hashable],
+    mediator: Hashable,
+) -> tuple[
+    SineExchangeComparison,
+    PhaseCycleGeometry,
+    tuple[Hashable, ...],
+    tuple[Hashable, ...],
+    tuple[tuple[Hashable, ...], ...],
+    tuple[Fraction, ...],
+    tuple[tuple[Fraction, Fraction], ...],
+    tuple[tuple[Fraction, Fraction], ...],
+    tuple[int, ...],
+    tuple[Fraction, ...],
+]:
     """Rebuild source, exact support and correlated phase family without a root."""
     from ._sine_admission import _admit_sine_source, _sine_model_coefficients
     from .relational_observations import _ordered
@@ -1367,10 +1448,10 @@ def _return_path_geometry(source, left_cycle, right_cycle, mediator):
             "full support must contain exactly the two cycles, mediator path and return edge"
         )
     geometry = _derive(admitted.nodes, edges)
-    nodal_affine = [None] * 11
-    for position, pair in zip(ordered, _return_path_nodal_affine_coefficients()):
-        nodal_affine[position] = pair
-    nodal_affine = tuple(nodal_affine)
+    by_position = dict(
+        zip(ordered, _return_path_nodal_affine_coefficients(), strict=True)
+    )
+    nodal_affine = tuple(by_position[position] for position in range(11))
     edge_affine, offsets = [], []
     for i, j in geometry.edges:
         constant = nodal_affine[j][0] - nodal_affine[i][0]
@@ -1415,7 +1496,7 @@ def _return_path_geometry(source, left_cycle, right_cycle, mediator):
         currents_by_edge.append(signed)
     multipliers = []
     for incidence in geometry.incidence:
-        row = tuple(
+        current_row = tuple(
             sum(
                 (
                     -entry * symbols[k]
@@ -1425,11 +1506,11 @@ def _return_path_geometry(source, left_cycle, right_cycle, mediator):
             )
             for k in range(3)
         )
-        if row != (row[0], -row[0], -row[0]):
+        if current_row != (current_row[0], -current_row[0], -current_row[0]):
             raise ArithmeticError(
                 "full nodal currents do not reduce to the root equation"
             )
-        multipliers.append(row[0])
+        multipliers.append(current_row[0])
     return (
         admitted,
         geometry,
@@ -1498,7 +1579,7 @@ class ReturnPathStorageGeometryAssessment:
         "no_default_change_runtime_installation_support_birth_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Project declared labels, affine geometry and rigorous root evidence."""
         from ..sdk.relational_reports import _project, _validate_label_groups
         from .relational_sine_comparison import _validate_comparison_labels
@@ -1518,7 +1599,13 @@ class ReturnPathStorageGeometryAssessment:
 
 
 def assess_return_path_storage_geometry(
-    source, *, left_cycle, right_cycle, mediator, epsilon, refinements=40
+    source: SineExchangeComparison,
+    *,
+    left_cycle: Iterable[Hashable],
+    right_cycle: Iterable[Hashable],
+    mediator: Hashable,
+    epsilon: RealInput,
+    refinements: int = 40,
 ) -> ReturnPathStorageGeometryAssessment:
     """Enclose the unique acute opposite-winding target for a supplied storage.
 
@@ -1664,7 +1751,7 @@ class ReturnPathGeometryResponseAssessment:
         "no_runtime_installation_formation_event_selection_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Retain interval availability, declared labels and exact correlations."""
         from ..sdk.relational_reports import _project, _validate_label_groups
         from .relational_sine_comparison import _validate_comparison_labels
@@ -1683,7 +1770,9 @@ class ReturnPathGeometryResponseAssessment:
         }
 
 
-def _return_path_inverse_endpoint(turns):
+def _return_path_inverse_endpoint(
+    turns: Fraction,
+) -> tuple[str, I | None, I | None, I | None]:
     """Classify an exact observation endpoint without assuming rounded roots."""
     # Both limiting roots lie strictly within these analytic bounds. Avoid
     # evaluating trigonometry outside the domain of their monotonicity proof.
@@ -1701,7 +1790,14 @@ def _return_path_inverse_endpoint(turns):
     return "unresolved_interval_arithmetic", None, first, third
 
 
-def _return_path_form_response(geometry, degrees, edge_affine, turns, coefficient, h):
+def _return_path_form_response(
+    geometry: PhaseCycleGeometry,
+    degrees: Sequence[int],
+    edge_affine: tuple[tuple[Fraction, Fraction], ...],
+    turns: I | None,
+    coefficient: I | None,
+    h: tuple[Fraction, ...],
+) -> tuple[tuple[Fraction, ...], tuple[I, ...] | None, tuple[I, ...] | None]:
     """Enclose -K H K L h using the complete unweighted support incidence."""
     q = Fraction
     laplacian = [q(0)] * len(h)
@@ -1712,27 +1808,31 @@ def _return_path_form_response(geometry, degrees, edge_affine, turns, coefficien
     phase_velocity = tuple(value / degree for value, degree in zip(laplacian, degrees))
     if coefficient is None:
         return phase_velocity, None, None
+    if turns is None:
+        raise ValueError(
+            "finite constitutive response requires a geometric turn interval"
+        )
     angles = tuple(2 * pi_interval() * (I(a) + b * turns) for a, b in edge_affine)
     curvatures = tuple(
         cos(angle) * (1 + 3 * coefficient * sin(angle) ** 2) for angle in angles
     )
     response = [I(0)] * len(h)
     for (i, j), curvature in zip(geometry.edges, curvatures):
-        difference = curvature * (phase_velocity[j] - phase_velocity[i])
-        response[i] += difference / degrees[i]
-        response[j] -= difference / degrees[j]
+        weighted_difference = curvature * (phase_velocity[j] - phase_velocity[i])
+        response[i] += weighted_difference / degrees[i]
+        response[j] -= weighted_difference / degrees[j]
     return phase_velocity, curvatures, tuple(response)
 
 
 def assess_return_path_geometry_response(
-    source,
+    source: SineExchangeComparison,
     *,
-    left_cycle,
-    right_cycle,
-    mediator,
-    special_turn_bounds,
-    form_direction,
-    observation_origin,
+    left_cycle: Iterable[Hashable],
+    right_cycle: Iterable[Hashable],
+    mediator: Hashable,
+    special_turn_bounds: Iterable[RealInput],
+    form_direction: Iterable[RealInput],
+    observation_origin: str,
 ) -> ReturnPathGeometryResponseAssessment:
     """Infer a coefficient interval from geometry, then bound another response.
 
@@ -1794,21 +1894,28 @@ def assess_return_path_geometry_response(
     elif "unresolved_interval_arithmetic" in (lower_kind, upper_kind):
         status = "unresolved_interval_arithmetic"
     else:
-        lower = (
-            q(0) if lower_kind == "below_sine_root" else max(q(0), endpoints[0][1].lo)
-        )
+        if lower_kind == "below_sine_root":
+            lower = q(0)
+        else:
+            lower_interval = endpoints[0][1]
+            if lower_interval is None:
+                raise ArithmeticError("finite lower coefficient has no interval")
+            lower = max(q(0), lower_interval.lo)
         outer_turns = (max(bounds[0], q(1, 12)), min(bounds[1], q(1, 5)))
         if upper_kind == "above_cubic_limit":
             status = "unbounded_above"
         else:
-            upper = endpoints[1][1].hi
+            upper_interval = endpoints[1][1]
+            if upper_interval is None:
+                raise ArithmeticError("finite upper coefficient has no interval")
+            upper = upper_interval.hi
             status = "bounded"
     phase_velocity, curvatures, response = _return_path_form_response(
         geometry,
         admitted.degrees,
         edge_affine,
         I(*outer_turns) if outer_turns is not None else None,
-        I(lower, upper) if status == "bounded" else None,
+        I(lower, upper) if lower is not None and upper is not None else None,
         direction,
     )
     return ReturnPathGeometryResponseAssessment(
@@ -1821,14 +1928,14 @@ def assess_return_path_geometry_response(
         mediator=mediator,
         named_cycles=named_cycles,
         named_cycle_periods=periods,
-        special_turn_bounds=bounds,
+        special_turn_bounds=fixed_pair(bounds),
         observation_origin=observation_origin,
         coefficient_lower=lower,
         coefficient_upper=upper,
         coefficient_status=status,
         endpoint_classifications=(lower_kind, upper_kind),
-        endpoint_linear_residual_bounds=tuple(entry[2] for entry in endpoints),
-        endpoint_cubic_residual_bounds=tuple(entry[3] for entry in endpoints),
+        endpoint_linear_residual_bounds=fixed_pair(entry[2] for entry in endpoints),
+        endpoint_cubic_residual_bounds=fixed_pair(entry[3] for entry in endpoints),
         geometric_outer_turn_bounds=outer_turns,
         target_epi=(q(0),) * 11,
         nodal_turn_affine_coefficients=nodal_affine,

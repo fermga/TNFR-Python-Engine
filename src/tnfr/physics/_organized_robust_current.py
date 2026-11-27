@@ -8,9 +8,11 @@ failure of a sufficient bound does not exclude either physical model.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import (
     INTERVAL_METHOD,
@@ -93,15 +95,15 @@ class _OrganizedRobustCurrentBound:
 
 def _bound_organized_robust_current(
     *,
-    capacitance_ratio,
-    conductance_ratio,
-    josephson_ratio,
-    clock_ratio,
-    total_tracking,
-    plateau_tracking,
-    raw_readout_error,
-    aperture,
-):
+    capacitance_ratio: RealInput | I,
+    conductance_ratio: RealInput | I,
+    josephson_ratio: RealInput | I,
+    clock_ratio: RealInput | I,
+    total_tracking: RealInput,
+    plateau_tracking: RealInput,
+    raw_readout_error: RealInput,
+    aperture: RealInput,
+) -> _OrganizedRobustCurrentBound:
     """Bound both laws without consuming a cached protocol or response.
 
     C, G, A and D are strictly positive scalar/interval calibration ratios.
@@ -166,7 +168,7 @@ def _bound_organized_robust_current(
     one_minus_cosine = 1 - cos(I(_EPSILON))
     carrier_modulus = cos(I(2 * _FINE_PHASE_BOUND))
     models = []
-    unresolved = []
+    unresolved: list[str] = []
     for mu in (1, 2):
         form = _FORM_BOUND + mu * g * beta.hi * _WORD_DURATION + forcing_residual
         phase = 2 * g * eta.hi * form / lam.lo + phase_mismatch * 4 * _EPSILON / 5
@@ -279,7 +281,11 @@ class _OrganizedRawCurrentQuadratures:
     )
 
 
-def _organized_raw_current_quadratures(*, readings, nominal_current_scale):
+def _organized_raw_current_quadratures(
+    *,
+    readings: Iterable[Iterable[Iterable[Iterable[RealInput]]]],
+    nominal_current_scale: RealInput,
+) -> _OrganizedRawCurrentQuadratures:
     """Compute five raw physical-current quadratures from all 150 scalars.
 
     The input shape is (marked child, plateau, endpoint, child)=(5,3,2,5).

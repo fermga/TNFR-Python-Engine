@@ -10,6 +10,7 @@ additional waiting or as a successful preparation of a finite partner.
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import I, cos, pi_interval
 from ._mixed_circulation_readiness import (
     _assess_mixed_circulation_readiness,
@@ -148,7 +149,9 @@ class _MixedRegisteredResource:
     )
 
 
-def _assess_mixed_registered_resource(*, form_error_bound, phase_error_bound):
+def _assess_mixed_registered_resource(
+    *, form_error_bound: "RealInput", phase_error_bound: "RealInput"
+) -> "_MixedRegisteredResource":
     """Rebuild the original source and certify a registered resource section."""
     rx = _nonnegative(form_error_bound, "form_error_bound")
     rt = _nonnegative(phase_error_bound, "phase_error_bound")

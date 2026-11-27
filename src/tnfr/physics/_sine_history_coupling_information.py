@@ -7,10 +7,11 @@ before source absolute values, with separate truncation and nonlinear errors.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
 from ..mathematics._comparison_flow import (
     _admit_metzler_exponential,
     _prepared_exponential_series_tail_upper,
@@ -115,7 +116,9 @@ class _PreparedSineHistoryCouplingInformation:
     )
 
 
-def _prepared_divided_matrix_powers(matrix, duration, degree):
+def _prepared_divided_matrix_powers(
+    matrix: tuple[tuple[Q, ...], ...], duration: Q, degree: int
+) -> tuple[tuple[tuple[Q, ...], ...], ...]:
     """Build exact divided powers after complete consumer admission."""
     size = len(matrix)
     powers = [tuple(tuple(Q(i == j) for j in range(size)) for i in range(size))]
@@ -127,7 +130,9 @@ def _prepared_divided_matrix_powers(matrix, duration, degree):
     return tuple(powers)
 
 
-def _prepared_coupling_channel_rows(degree):
+def _prepared_coupling_channel_rows(
+    degree: int,
+) -> tuple[tuple[tuple[Q, ...], tuple[Q, ...]], ...]:
     """First rows of M_gamma powers, as exact polynomials in gamma-1/2."""
     zero = (Q(0),) * (degree + 1)
     first, second = (Q(1),) + zero[1:], zero
@@ -147,14 +152,14 @@ def _prepared_coupling_channel_rows(degree):
 
 def _prepared_matched_coupling_polynomials(
     *,
-    off_generator,
-    on_generator,
-    observation_weights,
-    preparation_time,
-    elapsed_time,
-    form_columns,
-    phase_columns,
-):
+    off_generator: tuple[tuple[Q, ...], ...],
+    on_generator: tuple[tuple[Q, ...], ...],
+    observation_weights: tuple[Q, ...],
+    preparation_time: Q,
+    elapsed_time: Q,
+    form_columns: tuple[tuple[Q, ...], ...],
+    phase_columns: tuple[tuple[Q, ...], ...],
+) -> tuple[tuple[Q, ...], ...]:
     """Contract the actual ordered two-stage tangent through total degree 16.
 
     For total degree p and response degree j, the spatial row is
@@ -198,26 +203,26 @@ def _prepared_matched_coupling_polynomials(
 
 def _prepared_sine_history_coupling_information(
     *,
-    nodes,
-    old_edges,
-    old_conductances,
-    capacity,
-    contact,
-    contact_weight,
-    retained_nodes,
-    observation_nodes,
-    phase_anchor,
-    coordinate_labels,
-    initial_center,
-    initial_generators,
-    uncertainty_labels,
-    preparation_relation_cost,
-    preparation_time,
-    elapsed_time,
-    mean_kind,
-    reading_error_bound,
-    tolerance,
-    gamma_bounds,
+    nodes: Iterable[Hashable],
+    old_edges: Iterable[Iterable[Hashable]],
+    old_conductances: Iterable[RealInput],
+    capacity: Iterable[RealInput],
+    contact: Iterable[Hashable],
+    contact_weight: RealInput,
+    retained_nodes: Iterable[Hashable],
+    observation_nodes: Iterable[Hashable],
+    phase_anchor: Hashable,
+    coordinate_labels: Iterable[Iterable[Hashable]],
+    initial_center: Iterable[RealInput],
+    initial_generators: Iterable[Iterable[RealInput]],
+    uncertainty_labels: Iterable[Hashable],
+    preparation_relation_cost: int,
+    preparation_time: RealInput,
+    elapsed_time: RealInput,
+    mean_kind: str,
+    reading_error_bound: RealInput,
+    tolerance: RealInput,
+    gamma_bounds: Iterable[RealInput],
 ) -> _PreparedSineHistoryCouplingInformation:
     """Certify one critical-center forecast for an unknown coupling interval.
 

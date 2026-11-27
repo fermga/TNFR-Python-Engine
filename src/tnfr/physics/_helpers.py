@@ -14,6 +14,8 @@ import math
 from numbers import Real
 from typing import Any, Iterable
 
+from numpy.typing import DTypeLike
+
 from .._exact_time import finite_represented_real
 from ..constants.aliases import ALIAS_DNFR, ALIAS_THETA
 from ..mathematics.unified_numerical import compute_phase_difference, kahan_sum_nd, np
@@ -164,14 +166,15 @@ def get_dnfr(G: Any, node: Any) -> float:
     return 0.0
 
 
-def compensated_sum(values: Iterable[float], *, dtype: type = float) -> float:
+def compensated_sum(values: Iterable[float], *, dtype: DTypeLike = float) -> float:
     """Accumulate signed field contributions, retaining an extended dtype.
 
     longdouble aliases float64 on some platforms, including Windows. In that
     case use fsum; otherwise the shared compensated accumulator keeps NumPy
     scalar precision until its final public float conversion.
     """
-    if np.finfo(dtype).eps < np.finfo(float).eps:
+    precision_dtype: np.dtype[Any] = np.dtype(dtype)
+    if np.finfo(precision_dtype).eps < np.finfo(float).eps:
         return kahan_sum_nd(((value,) for value in values), dims=1)[0]
     return math.fsum(values)
 
@@ -191,7 +194,7 @@ def neighborhood_arrays(
     node_to_idx = {node: index for index, node in enumerate(nodes)}
     neighbor_indices: list[int] = []
     center_indices: list[int] = []
-    counts = np.zeros(len(nodes), dtype=dtype)
+    counts: np.ndarray = np.zeros(len(nodes), dtype=dtype)
     for center_index, node in enumerate(nodes):
         for neighbor in G.neighbors(node):
             neighbor_indices.append(node_to_idx[neighbor])

@@ -7,9 +7,11 @@ it installs no electrical law, sensor, switching event or external controller.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import pi_interval
 from ._organized_joint_resources import (
@@ -56,12 +58,17 @@ _OLD_RESPONSE_MARGINS = frozenset(
 )
 
 
-def _integer_labels(values, expected):
+def _integer_labels(values: Iterable[object], expected: Sequence[int]) -> bool:
     """Compare discrete labels without identifying Booleans with integers."""
-    return tuple(values) == expected and all(type(value) is int for value in values)
+    actual = tuple(values)
+    return actual == tuple(expected) and all(type(value) is int for value in actual)
 
 
-def _same_undirected_edges(edges, expected, name):
+def _same_undirected_edges(
+    edges: tuple[tuple[int, int, Q], ...],
+    expected: tuple[tuple[int, int, Q], ...],
+    name: str,
+) -> bool:
     """Admit conductances before comparing the fixed undirected incidence."""
     normalized = []
     for index, (a, b, weight) in enumerate(edges):
@@ -88,8 +95,13 @@ class _HiddenDeviationBounds:
 
 
 def _transport_hidden_deviations(
-    *, initial_form, initial_phase, gamma_upper, laplacian_upper, duration
-):
+    *,
+    initial_form: RealInput,
+    initial_phase: RealInput,
+    gamma_upper: RealInput,
+    laplacian_upper: RealInput,
+    duration: RealInput,
+) -> _HiddenDeviationBounds:
     """Bound Euclidean hidden norms, conditional on the projected model.
 
     This exact rational majorant uses heat contraction and two integral
@@ -117,7 +129,11 @@ def _transport_hidden_deviations(
     if margin <= 0:
         raise ValueError("hidden-deviation comparison requires gamma*lambda*time/4 < 1")
     return _HiddenDeviationBounds(
-        *values,
+        a,
+        z,
+        g,
+        lam,
+        time,
         coupling,
         margin,
         (a + coupling * z) / margin,
@@ -209,12 +225,14 @@ def _assess_organized_electrical_source() -> _OrganizedElectricalSource:
     internal_cycles = tuple(tuple(9 * c + j for j in range(9)) for c in range(6))
     outer_cycles = tuple(tuple(9 * c + j for c in range(5)) for j in range(9))
 
-    def marked_cycles(actual, expected):
+    def marked_cycles(
+        actual: Sequence[Sequence[int]], expected: Sequence[Sequence[int]]
+    ) -> bool:
         return len(actual) == len(expected) and all(
             _integer_labels(row, wanted) for row, wanted in zip(actual, expected)
         )
 
-    flags = (
+    flags: tuple[tuple[str, bool], ...] = (
         (
             "six_actual_recoveries",
             len(source.recoveries) == 6

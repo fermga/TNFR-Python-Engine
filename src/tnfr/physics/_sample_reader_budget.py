@@ -8,11 +8,14 @@ the producer, the live endpoint or the association with a structural clock.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from math import isfinite
 from sys import float_info
 
+from .._exact_time import RealInput
+from .._fixed_rows import fixed_pair, fixed_triple
 from ..mathematics._rational_interval import I
 from .relational_observations import _sample_jet_clock, _sample_triple
 
@@ -44,7 +47,7 @@ class Binary64AccelerationReaderBudget:
     abstention_reason: str | None
 
 
-def _binary64_exact(value):
+def _binary64_exact(value: Q) -> bool:
     try:
         materialized = float(value)
     except (OverflowError, ValueError):
@@ -52,11 +55,11 @@ def _binary64_exact(value):
     return isfinite(materialized) and Q.from_float(materialized) == value
 
 
-def _normal_or_zero_scalar(value):
+def _normal_or_zero_scalar(value: Q) -> bool:
     return value == 0 or _MIN_NORMAL <= abs(value) <= _MAX_FINITE
 
 
-def _normal_or_zero_interval(value):
+def _normal_or_zero_interval(value: I) -> bool:
     if value.lo == value.hi == 0:
         return True
     return (
@@ -66,20 +69,20 @@ def _normal_or_zero_interval(value):
     )
 
 
-def _positive_sterbenz_pair(left, right):
+def _positive_sterbenz_pair(left: I, right: I) -> bool:
     lower = min(left.lo, right.lo)
     return lower > 0 and max(left.hi, right.hi) <= 2 * lower
 
 
 def bound_binary64_acceleration_reader(
     *,
-    form_bounds,
-    rate_bounds,
-    acceleration_bounds,
-    sample_step,
-    observation_time,
-    sample_error_bounds,
-):
+    form_bounds: I | Q | int,
+    rate_bounds: I | Q | int,
+    acceleration_bounds: I | Q | int,
+    sample_step: RealInput,
+    observation_time: RealInput,
+    sample_error_bounds: Iterable[RealInput],
+) -> Binary64AccelerationReaderBudget:
     """Bound the actual three-sample reader without generating observations.
 
     The reader computes two form differences, divides each by its time gap,
@@ -108,9 +111,9 @@ def bound_binary64_acceleration_reader(
     errors = _sample_triple(
         sample_error_bounds, "sample_error_bounds", nonnegative=True
     )
-    forms = tuple(I(form.lo - error, form.hi + error) for error in errors)
+    forms = fixed_triple(I(form.lo - error, form.hi + error) for error in errors)
     secant_errors = tuple((errors[i] + errors[i + 1]) / step for i in range(2))
-    secants = tuple(I(rate.lo - error, rate.hi + error) for error in secant_errors)
+    secants = fixed_pair(I(rate.lo - error, rate.hi + error) for error in secant_errors)
     sample_error = (errors[0] + 2 * errors[1] + errors[2]) / step**2
     stencil = I(acceleration.lo - sample_error, acceleration.hi + sample_error)
     # Multiply exact endpoints before interval materialization. Very small

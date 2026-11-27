@@ -8,9 +8,18 @@ record is realizable by the declared full-state model.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TYPE_CHECKING
 
+if TYPE_CHECKING:
+    from ._organized_sequential_observation import (
+        _OrganizedSequentialObservationProtocol,
+    )
+    from ._organized_finite_observation import _OrganizedFiniteObservationProtocol
+
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import (
     INTERVAL_BITS,
     I,
@@ -33,7 +42,13 @@ _ANGLE_ARITHMETIC_ALLOWANCE = Q(1, 10**20)
 _ORIGINAL_ALLOWANCE = Q(1, 10**10)
 
 
-def _apply_outer_observation_probe(*, form, phase_offsets, marked_child, sign):
+def _apply_outer_observation_probe(
+    *,
+    form: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+    marked_child: int,
+    sign: int,
+) -> tuple[tuple[Q, ...], tuple[Q, ...]]:
     """Apply one supplied child-uniform jump to admitted complete rows.
 
     This algebraic intervention selects no occurrence and certifies no state
@@ -123,7 +138,9 @@ class _OuterObservationInverseGeometry:
     winding_resolution_margin: Q
 
 
-def _outer_observation_inverse_geometry(*, gamma, odd_error, even_error):
+def _outer_observation_inverse_geometry(
+    *, gamma: I, odd_error: Q, even_error: Q
+) -> _OuterObservationInverseGeometry:
     """Common initial-class quadrature geometry for separately proved protocols.
 
     Callers supply their own complete-law finite and reading-error bounds;
@@ -165,7 +182,9 @@ def _outer_observation_inverse_geometry(*, gamma, odd_error, even_error):
     )
 
 
-def _assess_organized_outer_observation_protocol():
+def _assess_organized_outer_observation_protocol() -> (
+    _OrganizedOuterObservationProtocol
+):
     """Rebuild the fixed uniform information, work and finite-identity bounds."""
     pi = pi_interval()
     gamma = Q(1, 1023) / pi
@@ -233,7 +252,7 @@ def _assess_organized_outer_observation_protocol():
     )
 
 
-def _intersection(interval, lower, upper):
+def _intersection(interval: I, lower: Q, upper: Q) -> I | None:
     lo, hi = max(interval.lo, lower), min(interval.hi, upper)
     return I(lo, hi) if lo <= hi else None
 
@@ -281,8 +300,11 @@ class _OuterWindingQuadratureInference:
 
 
 def _infer_organized_outer_winding(
-    *, unprobed_means, positive_probe_means, negative_probe_means
-):
+    *,
+    unprobed_means: Iterable[RealInput],
+    positive_probe_means: Iterable[RealInput],
+    negative_probe_means: Iterable[RealInput],
+) -> _OrganizedOuterWindingInference:
     """Infer necessary sectors using primitive readings and the fixed protocol.
 
     Every raw scalar is admitted before interval construction. Exact primitive
@@ -310,7 +332,17 @@ def _infer_organized_outer_winding(
     )
 
 
-def _infer_outer_quadrature_cycle(*, odd, even, raw_compatible, protocol):
+def _infer_outer_quadrature_cycle(
+    *,
+    odd: tuple[Q, ...],
+    even: tuple[Q, ...],
+    raw_compatible: tuple[bool, ...],
+    protocol: (
+        _OrganizedOuterObservationProtocol
+        | _OrganizedSequentialObservationProtocol
+        | _OrganizedFiniteObservationProtocol
+    ),
+) -> _OuterWindingQuadratureInference:
     """Shared necessary inverse after each caller admits its primitive records.
 
     The protocol supplies freshly rebuilt complete-history errors. This kernel
@@ -352,7 +384,11 @@ def _infer_outer_quadrature_cycle(*, odd, even, raw_compatible, protocol):
         radial_compatible.append(radial_ok)
         arguments.append(a)
         angles.append(angle)
-    total = sum(angles, I(0)) if all(a is not None for a in angles) else None
+    total = (
+        sum((a for a in angles if a is not None), I(0))
+        if all(a is not None for a in angles)
+        else None
+    )
     pi = pi_interval()
     candidates = tuple(
         winding
@@ -424,8 +460,8 @@ class _OuterObservationSourceInclusion:
 
 
 def _assess_outer_observation_source_inclusion(
-    *, form_error_bounds, phase_error_bounds
-):
+    *, form_error_bounds: Iterable[RealInput], phase_error_bounds: Iterable[RealInput]
+) -> _OuterObservationSourceInclusion:
     """Rebuild prior acquisitions independently of the public-only inverse.
 
     Actual reached fine errors can have nonzero child means. Absorb those
@@ -445,6 +481,7 @@ def _assess_outer_observation_source_inclusion(
         acquisition.full_form_error_upper_bound,
         acquisition.full_phase_error_upper_bound,
     )
+    assert acquisition.primitive_entry.endpoint_form_bounds is not None
     one_x = (
         max(box.abs_max for box in acquisition.primitive_entry.endpoint_form_bounds) + r
     )

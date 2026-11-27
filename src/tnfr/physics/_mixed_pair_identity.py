@@ -5,9 +5,11 @@ existing effective law predicts only the admitted original source family;
 the larger membership class retains an explicit exact-closure obstruction.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import I, cos, pi_interval, sin
 from ._mixed_collective_sensitivity import (
     _assess_mixed_collective_sensitivity,
@@ -161,11 +163,11 @@ class _MixedPairIdentity:
 
 def _assess_mixed_pair_identity(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    registered_observation_error_bound,
-    aligned_observation_error_bound,
-):
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    registered_observation_error_bound: "RealInput",
+    aligned_observation_error_bound: "RealInput",
+) -> "_MixedPairIdentity":
     """Readmit the source, then price membership and the retained response."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")
@@ -450,7 +452,7 @@ def _assess_mixed_pair_identity(
     a = qstar = _DELTA / 10000
     offsets = (a, a, -2 * a) + (Q(0),) * 15
     witness_phase = (Q(0),) * 18 + offsets
-    witness_square = 4 * sum(value**2 for value in witness_phase)
+    witness_square = 4 * sum((value**2 for value in witness_phase), Q(0))
     witness_moment = 2 * sin(a) * (1 - cos(a))
     witness_q_rate = -gamma * witness_moment
     witness_u_rate = -2 * gamma * qstar * witness_moment

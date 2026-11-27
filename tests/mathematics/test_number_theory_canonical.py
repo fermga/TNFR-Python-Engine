@@ -108,6 +108,16 @@ def test_nfr_equilibrium_set_is_exactly_the_primes():
     assert r["n_nodes"] == 59
 
 
+@pytest.mark.parametrize(("size", "diameter", "mean"), [(1, 0, 0.0), (3, 2, 8 / 9)])
+def test_arithmetic_coherence_length_counts_ordered_hop_distances(size, diameter, mean):
+    net = ArithmeticTNFRNetwork(max_number=size + 1)
+    net.graph.remove_edges_from(list(net.graph.edges()))
+    net.graph.add_edges_from((node, node + 1) for node in range(2, size + 1))
+    result = net.estimate_coherence_length(distance_mode="topological")
+    assert result["system_diameter"] == diameter
+    assert result["mean_node_distance"] == pytest.approx(mean)
+
+
 def test_empty_arithmetic_nfr_reports_unavailable_instead_of_zero_coherence():
     net = ArithmeticTNFRNetwork(max_number=2)
     net.graph.clear()

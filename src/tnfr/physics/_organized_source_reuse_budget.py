@@ -11,11 +11,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, sqrt
 from ..operators.factor_contracts import validate_glyph_factor
 from ._organized_source_port import (
     _derive_organized_source_port,
+    _OrganizedSourceGeometry,
     _source_emission_geometry,
 )
 
@@ -63,9 +65,9 @@ class _OrganizedSourceReuseBudget:
     )
 
 
-def _support_diameter(geometry):
+def _support_diameter(geometry: _OrganizedSourceGeometry) -> int:
     """Derive distances from the shared support, without a second edge catalog."""
-    adjacency = {node: set() for node in geometry.node_order}
+    adjacency: dict[int, set[int]] = {node: set() for node in geometry.node_order}
     for left, right, _ in geometry.weighted_edges:
         adjacency[left].add(right)
         adjacency[right].add(left)
@@ -86,13 +88,13 @@ def _support_diameter(geometry):
 
 def _assess_organized_source_reuse_budget(
     *,
-    reception_mix,
-    silence_capacity_factor,
-    initial_mean_bound,
-    energy_budget,
-    word_count,
-    initial_pair_capacity=Q(1),
-):
+    reception_mix: RealInput,
+    silence_capacity_factor: RealInput,
+    initial_mean_bound: RealInput,
+    energy_budget: RealInput,
+    word_count: int,
+    initial_pair_capacity: RealInput = Q(1),
+) -> _OrganizedSourceReuseBudget:
     """Bound mean drift and form rails under the declared finite composition.
 
     All non-target capacities are one; the two targets start at ``v`` and have

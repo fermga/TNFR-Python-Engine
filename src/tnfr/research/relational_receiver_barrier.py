@@ -5,12 +5,16 @@ numerical parameter is fitted to its response. A failed enclosure or margin
 does not predict receiver passage. Evidence transport belongs to benchmarks.
 """
 
+from collections.abc import Sequence
 from fractions import Fraction as Q
 
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval
 from ..physics.relational_sine_forecast import SineForecast, bound_sine_flow
-from ..physics.relational_sine_formation import assess_sine_mediated_formation
+from ..physics.relational_sine_formation import (
+    SineMediatedFormation,
+    assess_sine_mediated_formation,
+)
 from ..sdk.relational_reports import _project
 from .relational_acquisition import _exact, _require
 
@@ -24,7 +28,7 @@ _HORIZON, _STEP, _ORDER = Q(32), Q(1, 8), 16
 _BARRIER = Q(7, 2)
 
 
-def _preparation():
+def _preparation() -> tuple[SineMediatedFormation, tuple[I, ...]]:
     model = RelationalExchangeModel(1, phase_domain="regular")
     source = assess_sine_mediated_formation(
         model=model, amplitude=2, capacity_contrast=Q(1, 2)
@@ -37,7 +41,7 @@ def _preparation():
     return source, initial
 
 
-def prepare_receiver_barrier():
+def prepare_receiver_barrier() -> dict[str, object]:
     """Declare the complete source and numerical verdict before propagation."""
     source, initial = _preparation()
     return {
@@ -86,7 +90,9 @@ def prepare_receiver_barrier():
     }
 
 
-def _storage(box, edges, *, phase_only=False):
+def _storage(
+    box: Sequence[I], edges: Sequence[tuple[int, int]], *, phase_only: bool = False
+) -> I:
     """Full-edge interval storage with beta=1 in the frozen coordinate layout."""
     _require(
         len(box) == 23 and all(isinstance(value, I) for value in box),
@@ -98,7 +104,7 @@ def _storage(box, edges, *, phase_only=False):
     return potential + sum(((box[j] - box[i]) ** 2 / 2 for i, j in edges), I(0))
 
 
-def assess_receiver_barrier_forecast(forecast):
+def assess_receiver_barrier_forecast(forecast: SineForecast) -> dict[str, object]:
     """Check coverage and margins of shared solver evidence, without replaying it.
 
     Public dataclass records do not authenticate their production. This reader
@@ -214,7 +220,7 @@ def assess_receiver_barrier_forecast(forecast):
     }
 
 
-def evaluate_receiver_barrier():
+def evaluate_receiver_barrier() -> dict[str, object]:
     """Evaluate exactly one predeclared source, retaining failed solver evidence."""
     source, initial = _preparation()
     forecast = bound_sine_flow(

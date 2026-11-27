@@ -102,13 +102,39 @@ class ConductanceSnapshot:
         would round to zero.
         """
         _, scale, total = self.normalization()
+        return self._symmetric_coefficients(scale, total), scale > 0.0
+
+    def _symmetric_coefficients(self, scale: Any, total: Any) -> Any:
         root_weight = np.sqrt(self.weight)
         root_scale, root_total = np.sqrt(scale), np.sqrt(total)
         with np.errstate(under="ignore"):
             left = root_weight / root_scale[self.source] / root_total[self.source]
             right = root_weight / root_scale[self.target] / root_total[self.target]
             normalized = left * right
-        return normalized, scale > 0.0
+        return normalized
+
+    def normalized_laplacian(self, *, symmetric: bool) -> tuple[Any, Any, Any]:
+        """Return the Laplacian and the two finite factors of its row strengths."""
+        probability, scale, total = self.normalization()
+        coefficients = (
+            self._symmetric_coefficients(scale, total) if symmetric else probability
+        )
+        matrix = self.dense(-coefficients)
+        diagonal = np.asarray(scale > 0.0, dtype=float)
+        loops = self.source == self.target
+        if np.any(loops):
+            # 1 - W_ii/d_i can round to zero while transport to neighbors is
+            # representable. Both normalized charts have the same diagonal.
+            nonloops = ~loops
+            escape = np.bincount(
+                self.source[nonloops],
+                weights=probability[nonloops],
+                minlength=len(self.nodes),
+            )
+            loop_nodes = self.source[loops]
+            diagonal[loop_nodes] = escape[loop_nodes]
+        np.fill_diagonal(matrix, diagonal)
+        return matrix, scale, total
 
     def relative_strength(self) -> Any:
         """Return strengths in a common finite scale for a stationary measure."""
@@ -235,11 +261,11 @@ def read_conductance(
         for (source, target), weight in entries.items()
     ):
         raise ValueError("This transport formula requires symmetric adjacency")
-    source = np.fromiter(
+    sources = np.fromiter(
         (pair[0] for pair in entries), dtype=np.intp, count=len(entries)
     )
-    target = np.fromiter(
+    targets = np.fromiter(
         (pair[1] for pair in entries), dtype=np.intp, count=len(entries)
     )
-    weight = np.fromiter(entries.values(), dtype=float, count=len(entries))
-    return ConductanceSnapshot(nodes, source, target, weight)
+    weights = np.fromiter(entries.values(), dtype=float, count=len(entries))
+    return ConductanceSnapshot(nodes, sources, targets, weights)

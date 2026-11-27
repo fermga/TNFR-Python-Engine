@@ -14,8 +14,12 @@ of exact permutations; closure is checked before its state stabilizer is used.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import TypeVar
+
+_T = TypeVar("_T")
 
 __all__ = ["SelectorSymmetryObstruction", "derive_selector_symmetry"]
 
@@ -52,30 +56,32 @@ class SelectorSymmetryObstruction:
 
 
 class _Work:
-    def __init__(self, maximum):
+    def __init__(self, maximum: int) -> None:
         self.maximum = maximum
         self.used = 0
 
-    def charge(self, amount=1):
+    def charge(self, amount: int = 1) -> None:
         if self.used + amount > self.maximum:
             raise ValueError("selector symmetry validation exceeds max_validation_work")
         self.used += amount
 
 
-def _positive_integer(value, name):
+def _positive_integer(value: object, name: str) -> int:
     if type(value) is not int or value <= 0:
         raise ValueError(f"{name} must be a positive integer")
     return value
 
 
-def _bounded_tuple(values, maximum, name, work):
+def _bounded_tuple(
+    values: Iterable[_T], maximum: int, name: str, work: _Work
+) -> tuple[_T, ...]:
     if isinstance(values, (str, bytes, dict, set, frozenset)):
         raise ValueError(f"{name} must be an ordered finite iterable")
     try:
         iterator = iter(values)
     except TypeError as exc:
         raise ValueError(f"{name} must be an ordered finite iterable") from exc
-    result = []
+    result: list[_T] = []
     for _ in range(maximum + 1):
         try:
             value = next(iterator)
@@ -86,7 +92,7 @@ def _bounded_tuple(values, maximum, name, work):
     raise ValueError(f"{name} exceeds its declared size limit")
 
 
-def _label(value, work, depth=0):
+def _label(value: object, work: _Work, depth: int = 0) -> object:
     work.charge()
     if depth > 16:
         raise ValueError("state label nesting exceeds 16 levels")
@@ -110,13 +116,13 @@ def _label(value, work, depth=0):
 
 def derive_selector_symmetry(
     *,
-    state_labels,
-    permutations,
-    candidates,
-    relation_labels=None,
-    max_nodes=64,
-    max_permutations=256,
-    max_validation_work=5_000_000,
+    state_labels: Iterable[object],
+    permutations: Iterable[Iterable[int]],
+    candidates: Iterable[int],
+    relation_labels: Iterable[Iterable[object]] | None = None,
+    max_nodes: int = 64,
+    max_permutations: int = 256,
+    max_validation_work: int = 5_000_000,
 ) -> SelectorSymmetryObstruction:
     """Validate a finite action and derive its fixed-candidate obstruction.
 
@@ -185,7 +191,7 @@ def derive_selector_symmetry(
             detached_rows.append(tuple(_label(value, work) for value in entries))
         relations = tuple(detached_rows)
     raw_group = _bounded_tuple(permutations, max_permutations, "permutations", work)
-    group = []
+    admitted_group = []
     for raw in raw_group:
         permutation = _bounded_tuple(raw, size, "permutation", work)
         work.charge(size)
@@ -197,11 +203,11 @@ def derive_selector_symmetry(
             raise ValueError(
                 "each permutation must be a bijection of the vertex indices"
             )
-        group.append(permutation)
-    group_set = set(group)
-    if not group or identity not in group_set:
+        admitted_group.append(permutation)
+    group_set = set(admitted_group)
+    if not admitted_group or identity not in group_set:
         raise ValueError("permutations must contain identity")
-    if len(group_set) != len(group):
+    if len(group_set) != len(admitted_group):
         raise ValueError("duplicate permutations are not admitted")
     group = tuple(sorted(group_set))
     for left in group:

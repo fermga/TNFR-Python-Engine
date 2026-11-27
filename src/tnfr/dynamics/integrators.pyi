@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+def _validate_clock_grid(
+    t0: float, dt_step: float, steps: int, method: str
+) -> float: ...
+
 from collections.abc import Callable
-from typing import Literal
+from typing import Any, Literal
 
 from tnfr.types import TNFRGraph
 
@@ -21,6 +25,7 @@ class AbstractIntegrator:
 class DefaultIntegrator(AbstractIntegrator):
     def __init__(self) -> None: ...
 
+def _node_state(nd: dict[str, Any]) -> tuple[float, float, float, float]: ...
 def prepare_integration_params(
     G: TNFRGraph,
     dt: float | None = ...,
@@ -42,3 +47,6 @@ def update_epi_via_nodal_equation(
     method: Literal["euler", "rk4"] | None = ...,
     n_jobs: int | None = ...,
 ) -> None: ...
+def _integration_clip_policy(
+    graph: TNFRGraph,
+) -> tuple[float, float, Literal["hard", "soft"], float]: ...

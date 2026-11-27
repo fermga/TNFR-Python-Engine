@@ -8,7 +8,7 @@ import numpy.typing as npt
 
 __all__ = ["StateProjector", "BasicStateProjector"]
 
-ComplexVector = npt.NDArray[np.complexfloating[np.float64, np.float64]]
+ComplexVector = npt.NDArray[np.complex128]
 
 class StateProjector(Protocol):
     def __call__(
@@ -22,7 +22,7 @@ class StateProjector(Protocol):
 
 @dataclass
 class BasicStateProjector:
-    dtype: np.dtype[np.complexfloating[np.float64, np.float64]] = ...
+    dtype: np.dtype[np.complex128] = ...
     atol: float = ...
     def __call__(
         self,

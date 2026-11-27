@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import (
     Hashable,
     Iterable,
+    Iterator,
     Mapping,
     MutableMapping,
     MutableSequence,
@@ -14,11 +15,14 @@ from typing import (
     Any,
     Callable,
     ContextManager,
+    Literal,
     Protocol,
     TypeAlias,
     TypedDict,
     Union,
     cast,
+    overload,
+    runtime_checkable,
 )
 
 try:
@@ -157,6 +161,7 @@ NodeInitAttrMap: TypeAlias = MutableMapping[str, float]
 NodeAttrMap: TypeAlias = Mapping[str, Any]
 GammaSpec: TypeAlias = Mapping[str, Any]
 
+@runtime_checkable
 class BEPIProtocol(Protocol):
     def real_scalar_embedding(self) -> float | None: ...
     def scalar_projection(self) -> float: ...
@@ -236,30 +241,48 @@ class SelectorWeights(TypedDict):
 SelectorMetrics: TypeAlias = tuple[float, float, float]
 SelectorNorms: TypeAlias = Mapping[str, float]
 
+@runtime_checkable
 class _DeltaNFRHookProtocol(Protocol):
     def __call__(self, graph: TNFRGraph, /, *args: Any, **kwargs: Any) -> None: ...
 
 DeltaNFRHook: TypeAlias = _DeltaNFRHookProtocol
 
+class _NodeDataRows(Protocol):
+    def __iter__(self) -> Iterator[tuple[Any, Mapping[str, Any]]]: ...
+
+@runtime_checkable
 class _NodeViewLike(Protocol):
-    def __iter__(self) -> Iterable[Any]: ...
-    def __call__(self, data: bool = ...) -> Iterable[Any]: ...
-    def __getitem__(self, node: Any) -> Mapping[str, Any]: ...
+    def __iter__(self) -> Iterator[Any]: ...
+    @overload
+    def __call__(self, data: Literal[False] = ...) -> Iterable[Any]: ...
+    @overload
+    def __call__(self, data: Literal[True]) -> _NodeDataRows: ...
+    def __getitem__(self, node: Any, /) -> Mapping[str, Any]: ...
 
+@runtime_checkable
 class _EdgeViewLike(Protocol):
-    def __iter__(self) -> Iterable[Any]: ...
-    def __call__(self, data: bool = ...) -> Iterable[Any]: ...
+    def __iter__(self) -> Iterator[Any]: ...
+    @overload
+    def __call__(self, *, data: Literal[False] = ...) -> Iterable[tuple[Any, Any]]: ...
+    @overload
+    def __call__(
+        self, *, data: Literal[True]
+    ) -> Iterable[tuple[Any, Any, Mapping[str, Any]]]: ...
 
+@runtime_checkable
 class GraphLike(Protocol):
-    graph: MutableMapping[str, Any]
-    nodes: _NodeViewLike
-    edges: _EdgeViewLike
-
+    @property
+    def graph(self) -> MutableMapping[str, Any]: ...
+    @property
+    def nodes(self) -> _NodeViewLike: ...
+    @property
+    def edges(self) -> _EdgeViewLike: ...
     def number_of_nodes(self) -> int: ...
     def neighbors(self, n: Any) -> Iterable[Any]: ...
-    def __getitem__(self, node: Any) -> MutableMapping[Any, Any]: ...
-    def __iter__(self) -> Iterable[Any]: ...
+    def __getitem__(self, node: Any, /) -> Mapping[Any, MutableMapping[str, Any]]: ...
+    def __iter__(self) -> Iterator[Any]: ...
 
+@runtime_checkable
 class IntegratorProtocol(Protocol):
     def integrate(
         self,
@@ -289,6 +312,7 @@ class Glyph(str, Enum):
 GlyphCode: TypeAlias = Union[Glyph, str]
 GlyphLoadDistribution: TypeAlias = dict[Union[Glyph, str], float]
 
+@runtime_checkable
 class _SelectorLifecycle(Protocol):
     def __call__(self, graph: TNFRGraph, node: NodeId) -> GlyphCode: ...
     def prepare(self, graph: TNFRGraph, nodes: Sequence[NodeId]) -> None: ...
@@ -380,6 +404,9 @@ class RemeshMeta(TypedDict, total=False):
     topo_hash: str | None
     epi_mean_before: float
     epi_mean_after: float
+    epi_raw_mean_after: float
+    clip_mode: str
+    clipped_node_count: int
     epi_checksum_before: str
     epi_checksum_after: str
     stable_frac_last: float

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from fractions import Fraction
-from typing import Any
+from typing import Any, TypedDict
 
 from ..utils._structural_signature import (
     proof_stamps_are_identical,
@@ -40,6 +40,16 @@ class OperatorEPIContribution:
     exact_epi_before: ExactVector
     exact_epi_after: ExactVector
     exact_increment: ExactVector
+
+
+class _GrowthWindowFields(TypedDict):
+    nodes: tuple[Any, ...]
+    exact_start_time: Fraction
+    exact_end_time: Fraction
+    exact_duration: Fraction
+    included_event_indices: tuple[int, ...]
+    excluded_initial_event_indices: tuple[int, ...]
+    contributions: tuple[OperatorEPIContribution, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -194,7 +204,7 @@ def observe_operator_epi_growth(
         if not included_count:
             reasons.append("included_operation_trace_empty")
 
-    common = dict(
+    common: _GrowthWindowFields = dict(
         nodes=result.target_nodes,
         exact_start_time=start,
         exact_end_time=end,

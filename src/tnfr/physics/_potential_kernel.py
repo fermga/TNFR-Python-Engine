@@ -1,13 +1,40 @@
 """Shared distance-power row reduction for structural potential observers."""
 
 import math
+from collections.abc import Iterable, Mapping, Sequence
 from fractions import Fraction
+from typing import Any
+
+from numpy.typing import DTypeLike
 
 from ..mathematics.unified_numerical import np
+from ..types import NodeId, TNFRGraph
+from ._edge_semantics import structural_distance_rows
 from ._helpers import compensated_sum
 
 
-def potential_row_sum(pairs, alpha, *, dtype=float):
+def streamed_potential(
+    G: TNFRGraph,
+    nodes: Sequence[NodeId],
+    delta_nfr: Mapping[NodeId, float],
+    alpha: float,
+    dtype: DTypeLike,
+) -> dict[NodeId, float]:
+    """Sum admitted pressure over positive outgoing distances, one row at a time."""
+    potential = {}
+    for source, lengths in structural_distance_rows(G, nodes, fixed_metric=True):
+        pairs = (
+            (delta_nfr[target], distance)
+            for target, distance in lengths.items()
+            if target != source and distance > 0.0
+        )
+        potential[source] = potential_row_sum(pairs, alpha, dtype=dtype)
+    return potential
+
+
+def potential_row_sum(
+    pairs: Iterable[tuple[float, float]], alpha: float, *, dtype: DTypeLike = float
+) -> float:
     """Sum pressure/distance**alpha over admitted positive finite distances.
 
     Ordinary rows retain the selected floating dtype and compensated sum.
@@ -25,10 +52,11 @@ def potential_row_sum(pairs, alpha, *, dtype=float):
     with np.errstate(over="ignore", under="ignore", invalid="ignore", divide="ignore"):
         powers = distances**alpha
         contributions = pressure / powers
+    precision_dtype: np.dtype[Any] = np.dtype(dtype)
     unsafe = (
         np.any(~np.isfinite(powers))
         or np.any(powers == 0)
-        or np.any(np.abs(powers) < np.finfo(dtype).tiny)
+        or np.any(np.abs(powers) < np.finfo(precision_dtype).tiny)
         or np.any(~np.isfinite(contributions))
         or np.any((pressure != 0) & (contributions == 0))
     )

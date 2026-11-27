@@ -14,9 +14,13 @@ from __future__ import annotations
 import math
 from fractions import Fraction
 from numbers import Rational, Real
-from typing import Any, Iterable
+from typing import Any, Iterable, TypeAlias
+
+# Builtin float and int participate in numbers.Real through ABC registration.
+RealInput: TypeAlias = float | Fraction | Real
 
 __all__ = (
+    "RealInput",
     "atanh_log_bounds",
     "bounded_represented_real",
     "exact_log_bounds",
@@ -158,7 +162,7 @@ def materialize_nonnegative_time_sequence(
     )
 
 
-def represented_fraction(value: float, label: str) -> Fraction:
+def represented_fraction(value: object, label: str) -> Fraction:
     """Require an exact float payload and return its represented rational."""
 
     if type(value) is not float:

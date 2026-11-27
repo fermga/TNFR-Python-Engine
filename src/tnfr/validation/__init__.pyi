@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
-from typing import Any, Generic, Protocol, TypeVar
+from typing import Any
 
 from ..operators.grammar import (
     GrammarContext,
@@ -17,6 +16,9 @@ from ..operators.grammar import (
     record_grammar_violation,
     validate_sequence,
 )
+from .base import SubjectT as SubjectT
+from .base import ValidationOutcome as ValidationOutcome
+from .base import Validator as Validator
 from .compatibility import CANON_COMPAT as CANON_COMPAT
 from .compatibility import CANON_FALLBACK as CANON_FALLBACK
 from .config import ValidationConfig as StructuralValidationConfig
@@ -92,20 +94,6 @@ from .temporal_interface import (
 )
 from .unified_validation_system import ValidationConfig as ValidationConfig
 from .window import validate_window
-
-SubjectT = TypeVar("SubjectT")
-
-class ValidationOutcome(Generic[SubjectT]):
-    subject: SubjectT
-    passed: bool
-    summary: Mapping[str, Any]
-    artifacts: Mapping[str, Any] | None
-
-class Validator(Protocol[SubjectT]):
-    def validate(
-        self, subject: SubjectT, /, **kwargs: Any
-    ) -> ValidationOutcome[SubjectT]: ...
-    def report(self, outcome: ValidationOutcome[SubjectT]) -> str: ...
 
 __all__ = (
     "validate_sequence",

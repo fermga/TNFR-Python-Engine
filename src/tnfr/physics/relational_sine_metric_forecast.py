@@ -7,11 +7,20 @@ project observations; only the metric radius is carried between steps.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    # Keep the archived field syntax and its built-in runtime dispatch.
+    from ._flow_domain import jet_isinstance as isinstance
+
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from functools import lru_cache
+from typing import TypeVar
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._interval_taylor import MAX_ORDER, Jet
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, pi_interval
 from ..mathematics._validated_metric import (
@@ -31,6 +40,9 @@ from .relational_sine_sensitivity import (
 )
 
 __all__ = ("SineSaddleMetricForecast", "forecast_sine_saddle_metric")
+
+
+_Scalar = TypeVar("_Scalar", I, Jet)
 
 
 @dataclass(frozen=True)
@@ -84,10 +96,10 @@ class SineSaddleMetricForecast:
     )
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         return self.status == "admitted"
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.source)
@@ -99,6 +111,7 @@ class SineSaddleMetricForecast:
 
 
 def _saddle_flow(values, *, source, neighbors, direction):
+    # type: (tuple[_Scalar, ...], SineExchangeComparison, tuple[tuple[int, ...], ...], int) -> tuple[_Scalar, ...]
     """Reuse the original-clock sine field with an exact held capacity row."""
     one = Jet.constant(1, values[0].order) if isinstance(values[0], Jet) else I(1)
     rows = _sine_flow(
@@ -111,18 +124,18 @@ def _saddle_flow(values, *, source, neighbors, direction):
 
 
 def forecast_sine_saddle_metric(
-    source,
+    source: SineExchangeComparison,
     *,
-    cycle,
-    duration,
-    time_step,
-    initial_coordinate_radius=Q(0),
-    phase_radius=Q(1, 1000),
-    growth_rate_bounds=None,
-    growth_bisections=8,
-    direction=1,
-    order=12,
-    max_steps=MAX_FORECAST_STEPS,
+    cycle: Iterable[Hashable],
+    duration: RealInput,
+    time_step: RealInput,
+    initial_coordinate_radius: RealInput = Q(0),
+    phase_radius: RealInput | None = Q(1, 1000),
+    growth_rate_bounds: tuple[Q, Q] | None = None,
+    growth_bisections: int = 8,
+    direction: int = 1,
+    order: int = 12,
+    max_steps: int = MAX_FORECAST_STEPS,
 ) -> SineSaddleMetricForecast:
     """Validate a finite full-state response with declared growth admission.
 
@@ -160,7 +173,7 @@ def forecast_sine_saddle_metric(
     elif type(growth_bisections) is not int or growth_bisections != 8:
         raise ValueError("growth_bisections applies only to computed growth")
     sensitivity = assess_sine_saddle_sensitivity(
-        source, cycle=cycle, phase_radius=Q(0) if dynamic else phase_radius
+        source, cycle=cycle, phase_radius=Q(0) if phase_radius is None else phase_radius
     )
     source = sensitivity.source
     center = source.epi + source.phase
@@ -181,12 +194,12 @@ def forecast_sine_saddle_metric(
     size = len(source.nodes)
 
     @lru_cache(maxsize=32)
-    def flow(values):
+    def flow(values: tuple[_Scalar, ...]) -> tuple[_Scalar, ...]:
         return _saddle_flow(
             values, source=source, neighbors=neighbors, direction=direction
         )
 
-    def domain(values):
+    def domain(values: tuple[I, ...]) -> tuple[Q, ...]:
         if dynamic:
             # The complete sine field is smooth on every retained real phase
             # lift. Its actual whole-tube Jacobian supplies the growth proof.
@@ -216,6 +229,7 @@ def forecast_sine_saddle_metric(
             domain_failure="whole_time_saddle_phase_tube_not_admitted",
         )
         if certificate is None:
+            assert reason is not None
             reasons.append(reason)
             break
         steps.append(certificate)

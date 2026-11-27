@@ -7,9 +7,11 @@ it selects neither a guard nor an event and computes no trajectory or hit time.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import I
 from ._organized_source_timing import (
     _assess_organized_source_carrier_timing,
@@ -78,8 +80,12 @@ class _OrganizedSourceCarrierGuardSensitivity:
 
 
 def _assess_organized_source_carrier_guard_sensitivity(
-    form, *, reception_mix, phase_coefficient, silence_capacity_factor
-):
+    form: Iterable[RealInput],
+    *,
+    reception_mix: RealInput,
+    phase_coefficient: RealInput,
+    silence_capacity_factor: RealInput,
+) -> _OrganizedSourceCarrierGuardSensitivity:
     """Rebuild transverse carrier event-time, level and energy derivatives.
 
     At the exact winding-one carrier, the energy differential is ``(Lx,0)``

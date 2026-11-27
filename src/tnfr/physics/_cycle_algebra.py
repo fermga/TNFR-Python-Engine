@@ -5,16 +5,16 @@ graph, phase chart or operator execution. Public observers validate their
 coefficients and dimensions before using the kernels.
 """
 
-from collections.abc import Mapping, Set
+from collections.abc import Iterable, Mapping, Sequence, Set
 from fractions import Fraction
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
 
 Vector = tuple[Fraction, ...]
 Matrix = tuple[Vector, ...]
 
 
-def ordered_vector(values, label: str) -> Vector:
+def ordered_vector(values: Iterable[RealInput], label: str) -> Vector:
     """Retain exact rationals and materialize other supported real values."""
     if isinstance(values, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError(f"{label} must be an ordered sequence")
@@ -25,8 +25,11 @@ def ordered_vector(values, label: str) -> Vector:
     return tuple(exact_or_represented_real(value, label) for value in items)
 
 
-def dot(left: Vector, right: Vector) -> Fraction:
-    return sum((a * b for a, b in zip(left, right, strict=True)), Fraction(0))
+def dot(left: Sequence[int | Fraction], right: Sequence[int | Fraction]) -> Fraction:
+    total = Fraction(0)
+    for a, b in zip(left, right, strict=True):
+        total += a * b
+    return total
 
 
 def c6_pair_sums(values: Vector) -> Vector:

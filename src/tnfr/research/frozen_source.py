@@ -219,7 +219,7 @@ def _snapshot(root: Path, receipt_path: str) -> _Snapshot:
     # Check portable path aliases across all overlays, not just the ZIP.
     if len({name.casefold() for name in retained}) != len(retained):
         raise ValueError("retained paths collide on a case-insensitive filesystem")
-    outcome_paths = (stem + ".attempt.json", stem + ".json")
+    outcome_paths: tuple[str, ...] = (stem + ".attempt.json", stem + ".json")
     if receipt["schema"] in {
         "tnfr.sine-class-comparison-freeze.v1",
         "tnfr.sine-class-collective-forward-freeze.v1",

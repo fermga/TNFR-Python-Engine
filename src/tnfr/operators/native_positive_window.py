@@ -7,10 +7,22 @@ is transactional. Returned records are observations, never activation inputs.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field, fields
 from fractions import Fraction
 from numbers import Integral
-from typing import Any
+from typing import TYPE_CHECKING, Any, TypeVar
+
+from ..types import HistoryState, TNFRGraph
+
+if TYPE_CHECKING:
+    from ..dynamics.native_epi_source import (
+        NativeEPIEndpoint,
+        NativeEPIBatchObservation,
+    )
+    from ..dynamics.native_operator_observation import NativeOperatorDecision
+    from ..types import GlyphSelector
+    from .native_emission_window import _PeerReceptionCrossing
 
 from .._exact_time import finite_represented_real
 from ..alias import get_attr
@@ -52,10 +64,10 @@ class NativePositiveWindowSource:
     """Actual separate flow and native records; construction grants no authority."""
 
     flow_result: OperatorEventExecutionResult
-    native_batch: Any
-    native_decisions: tuple[Any, ...]
-    initial: Any
-    flow_endpoint: Any
+    native_batch: NativeEPIBatchObservation
+    native_decisions: tuple[NativeOperatorDecision, ...]
+    initial: NativeEPIEndpoint
+    flow_endpoint: NativeEPIEndpoint
 
     @property
     def final_time(self) -> float:
@@ -98,17 +110,21 @@ class NativePositiveWindowDispatch:
         return self.stage_result is not None
 
 
+_Growth = TypeVar("_Growth", bound=NativePositiveWindowGrowth)
+
+
 class _NativeSourceBinding:
     """Call-local binding to the unchanged native execution family and owner."""
 
-    def __init__(self, graph, history):
+    def __init__(self, graph: TNFRGraph, history: HistoryState) -> None:
         self.graph = graph
         self.history = history
         self.history_bound = graph.graph.get("history", _MISSING) is history
         self.nodes = tuple(graph.nodes)
         self.storage = tuple(graph.nodes[node] for node in self.nodes)
+        self.reception_crossing: _PeerReceptionCrossing | None = None
 
-    def require_bindings(self, selector=None):
+    def require_bindings(self, selector: GlyphSelector | None = None) -> None:
         from .. import operators
         from ..dynamics import selectors
 
@@ -159,7 +175,7 @@ class _NativeSourceBinding:
             )
         self._require_owner()
 
-    def _require_owner(self):
+    def _require_owner(self) -> None:
         actual = tuple(self.graph.nodes)
         if len(actual) != len(self.nodes) or any(
             node is not old or self.graph.nodes[node] is not data
@@ -175,7 +191,9 @@ class _NativeSourceBinding:
             raise ValueError("native positive-window history binding changed")
 
 
-def _require_canonical_held_flow(graph, schedule, *, method):
+def _require_canonical_held_flow(
+    graph: TNFRGraph, schedule: OperatorEventSchedule, *, method: str | None
+) -> None:
     """Admit shared held rows without imposing a form-rate constitutive law."""
     from .. import gamma
     from ..dynamics import integrators
@@ -238,7 +256,9 @@ def _require_canonical_held_flow(graph, schedule, *, method):
         raise ValueError("native positive-window initial EPI capture is unavailable")
 
 
-def _require_held_form_flow(graph, schedule, *, method):
+def _require_held_form_flow(
+    graph: TNFRGraph, schedule: OperatorEventSchedule, *, method: str | None
+) -> None:
     """The original source retains its strictly zero-pressure domain."""
     _require_canonical_held_flow(graph, schedule, method=method)
     for node in graph:
@@ -250,7 +270,9 @@ def _require_held_form_flow(graph, schedule, *, method):
             raise ValueError("native positive-window requires zero held pressure")
 
 
-def _observe_native_positive_window(result):
+def _observe_native_positive_window(
+    result: NativePositiveWindowSource,
+) -> NativePositiveWindowGrowth:
     """Rebuild owned arithmetic, never issue a live action gate."""
     return _observe_native_window_accounting(
         result,
@@ -261,8 +283,12 @@ def _observe_native_positive_window(result):
 
 
 def _observe_native_window_accounting(
-    result, source_type, growth_type, *, require_zero_flow
-):
+    result: NativePositiveWindowSource,
+    source_type: type[NativePositiveWindowSource],
+    growth_type: type[_Growth],
+    *,
+    require_zero_flow: bool,
+) -> _Growth:
     """Shared endpoint balance after each producer admits its own flow law."""
     from ..dynamics.native_epi_source import (
         NativeEPIBatchObservation,
@@ -277,6 +303,8 @@ def _observe_native_window_accounting(
     flow = observe_operator_epi_growth(result.flow_result)
     if (
         not flow.available
+        or flow.exact_net_increment is None
+        or flow.exact_epi_before is None
         or result.flow_result.schedule.event_count != 0
         or len(flow.contributions) != 1
     ):
@@ -300,7 +328,7 @@ def _observe_native_window_accounting(
         batch.initial, batch.final, batch.dispatches, True, None, False
     )
 
-    def batch_values(value):
+    def batch_values(value: NativeEPIBatchObservation) -> tuple[object, ...]:
         return tuple(
             object.__getattribute__(value, item.name)
             for item in fields(NativeEPIBatchObservation)
@@ -316,9 +344,19 @@ def _observe_native_window_accounting(
         type(item) is not NativeEPIEndpoint or not item.available for item in endpoints
     ):
         raise ValueError("native positive-window endpoint is unavailable")
-    if any(not _same_population(result.initial, item) for item in endpoints):
+    if (
+        result.initial.nodes is None
+        or batch.final.exact_epi is None
+        or any(not _same_population(result.initial, item) for item in endpoints)
+    ):
         raise ValueError("native positive-window node population or storage changed")
-    if not rebuilt.available or rebuilt.clock_preserved is not True:
+    if (
+        not rebuilt.available
+        or rebuilt.clock_preserved is not True
+        or rebuilt.exact_dispatch_increment is None
+        or rebuilt.exact_dispatch_variation is None
+        or rebuilt.exact_outside_dispatch_variation is None
+    ):
         raise ValueError(
             "native positive-window batch coverage or clock is unavailable"
         )
@@ -363,7 +401,14 @@ def _observe_native_window_accounting(
     )
 
 
-def _admit_native_batch_domain(graph, schedule, history, *, method, n_jobs):
+def _admit_native_batch_domain(
+    graph: TNFRGraph,
+    schedule: OperatorEventSchedule,
+    history: HistoryState,
+    *,
+    method: str | None,
+    n_jobs: int | None,
+) -> _NativeSourceBinding:
     """Admit the shared native batch owner independently of its flow law."""
     from ..dynamics.selectors import _preflight_glyph_batch
 
@@ -381,7 +426,7 @@ def _admit_native_batch_domain(graph, schedule, history, *, method, n_jobs):
     if method is not None and type(method) is not str:
         raise TypeError("method must be a string or None")
     if n_jobs is not None and (
-        isinstance(n_jobs, bool) or not isinstance(n_jobs, Integral)
+        isinstance(n_jobs, bool) or not isinstance(n_jobs, (int, Integral))
     ):
         raise TypeError("n_jobs must be an integer or None")
     if type(history) is not dict:
@@ -401,7 +446,14 @@ def _admit_native_batch_domain(graph, schedule, history, *, method, n_jobs):
     return guard
 
 
-def _admit_native_source_domain(graph, schedule, history, *, method, n_jobs):
+def _admit_native_source_domain(
+    graph: TNFRGraph,
+    schedule: OperatorEventSchedule,
+    history: HistoryState,
+    *,
+    method: str | None,
+    n_jobs: int | None,
+) -> _NativeSourceBinding:
     """The zero-pressure producer independently owns its constitutive premise."""
     guard = _admit_native_batch_domain(
         graph, schedule, history, method=method, n_jobs=n_jobs
@@ -410,14 +462,21 @@ def _admit_native_source_domain(graph, schedule, history, *, method, n_jobs):
     return guard
 
 
-def _produce_native_positive_window(graph, schedule, history, *, method, n_jobs):
+def _produce_native_positive_window(
+    graph: TNFRGraph,
+    schedule: OperatorEventSchedule,
+    history: HistoryState,
+    *,
+    method: str | None,
+    n_jobs: int | None,
+) -> NativePositiveWindowSource:
     from ..dynamics import selectors
     from ..dynamics.native_epi_source import _capture_endpoint
 
     guard = _admit_native_source_domain(
         graph, schedule, history, method=method, n_jobs=n_jobs
     )
-    retained = []
+    retained: list[object] = []
     initial = _capture_endpoint(graph, retained)
     if not initial.available:
         raise ValueError("native positive-window initial EPI capture is unavailable")
@@ -433,7 +492,8 @@ def _produce_native_positive_window(graph, schedule, history, *, method, n_jobs)
     )
     guard.require_bindings()
     flow_endpoint = _capture_endpoint(graph, retained)
-    decisions, captures = [], []
+    decisions: list[NativeOperatorDecision] = []
+    captures: list[NativeEPIBatchObservation] = []
     selectors._apply_native_operator_batch(
         graph,
         history,
@@ -458,7 +518,7 @@ def execute_native_positive_window(
     candidates: tuple[Any, ...] | None = None,
     method: str | None = None,
     n_jobs: int | None = None,
-    mutation_kwargs=None,
+    mutation_kwargs: Mapping[str, object] | None = None,
 ) -> NativePositiveWindowDispatch:
     """Execute real held-form time, native source, then selected canonical ZHIR.
 
@@ -475,7 +535,7 @@ def execute_native_positive_window(
         if method is not None and type(method) is not str:
             raise TypeError("method must be a string or None")
         if n_jobs is not None and (
-            isinstance(n_jobs, bool) or not isinstance(n_jobs, Integral)
+            isinstance(n_jobs, bool) or not isinstance(n_jobs, (int, Integral))
         ):
             raise TypeError("n_jobs must be an integer or None")
         _, exact_duration = finite_represented_real(duration, "native window duration")

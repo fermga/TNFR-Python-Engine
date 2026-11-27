@@ -11,10 +11,14 @@ from tnfr.physics.runtime_remesh_schedule_stability import (
 
 @dataclass(frozen=True, slots=True)
 class RuntimeRemeshScheduleBlockMarginObservation:
-    source_execution: ExecutedEventRemeshCycleSequence = field(...)
+    source_execution: ExecutedEventRemeshCycleSequence = field(
+        repr=False, compare=False
+    )
     start_boundary: int
     boundary_count: int
-    boundaries: tuple[RuntimeRemeshScheduleBoundaryObservation, ...] = field(...)
+    boundaries: tuple[RuntimeRemeshScheduleBoundaryObservation, ...] = field(
+        repr=False, compare=False
+    )
     exact_augmented_energy_before: Fraction
     exact_augmented_energy_after: Fraction
     exact_gain_based_energy_drop_lower_bound: Fraction
@@ -24,7 +28,7 @@ class RuntimeRemeshScheduleBlockMarginObservation:
     exact_observed_energy_drop_fraction: Fraction | None
     exact_endpoint_energy_gain_upper_bound: Fraction | None
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(repr=False, compare=False)
     def _proof_fields_are_intact(self) -> bool: ...
     @property
     def scope(self) -> str: ...

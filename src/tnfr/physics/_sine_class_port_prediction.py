@@ -8,11 +8,12 @@ recurrence or a nonlinear integrator. Source phase intervals are deviations
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from math import comb
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
 from ..mathematics._exact_linear_algebra import exact_matrix_product
 from ..mathematics._rational_interval import INTERVAL_METHOD, I
 from ._sine_class_collective_interface import (
@@ -30,26 +31,30 @@ _LINEAR_NORM = Q(201, 100)
 _GAMMA_UPPER = Q(1, 3000)
 _ZERO = I(0)
 
+_IntervalVector = tuple[I, ...]
+_IntervalMatrix = tuple[_IntervalVector, ...]
+_SparseMatrix = tuple[tuple[tuple[int, I], ...], ...]
 
-def _nonzero(value):
+
+def _nonzero(value: I) -> bool:
     return value.lo != 0 or value.hi != 0
 
 
-def _sparse(matrix):
+def _sparse(matrix: _IntervalMatrix) -> _SparseMatrix:
     return tuple(
         tuple((j, value) for j, value in enumerate(row) if _nonzero(value))
         for row in matrix
     )
 
 
-def _apply(rows, vector):
+def _apply(rows: _SparseMatrix, vector: Sequence[I]) -> _IntervalVector:
     return tuple(
         sum((value * vector[j] for j, value in row if _nonzero(vector[j])), _ZERO)
         for row in rows
     )
 
 
-def _product(left, right):
+def _product(left: _IntervalMatrix, right: _IntervalMatrix) -> _IntervalMatrix:
     columns = tuple(zip(*right))
     return tuple(
         tuple(
@@ -63,7 +68,7 @@ def _product(left, right):
     )
 
 
-def _beta(i, j):
+def _beta(i: int, j: int) -> Q:
     """Exact integral coefficient for (t-s)**i * s**j."""
     return Q(1, (i + j + 1) * comb(i + j, i))
 
@@ -83,7 +88,9 @@ class _PortKernelCoefficients:
     order: int
 
 
-def _kernel_coefficients(descriptor, *, order):
+def _kernel_coefficients(
+    descriptor: _CollectiveInterface, *, order: int
+) -> _PortKernelCoefficients:
     """Build G_n=T**n tensor(P**n/n!) and K_n=B G_n C.
 
     The rational spatial factor is divided before interval materialization.
@@ -98,7 +105,7 @@ def _kernel_coefficients(descriptor, *, order):
     phase_components = tuple(p.generator for p in descriptor.phase_component_partitions)
     cosines = tuple(parameters.edge_cosines[9 * j] for j in range(3)) + (I(1),)
 
-    def entry(i, j):
+    def entry(i: int, j: int) -> I:
         if i < 27 and j < 27:
             return I(-form[i][j])
         if i >= 27 and j < 27:
@@ -136,7 +143,7 @@ def _kernel_coefficients(descriptor, *, order):
     memory = [[[_ZERO] * 6 for _ in range(6)] for _ in range(order + 1)]
     for component in range(3):
         channel = ((I(-1), -gamma * cosines[component]), (gamma, _ZERO))
-        power = ((I(1), _ZERO), (_ZERO, I(1)))
+        power: _IntervalMatrix = ((I(1), _ZERO), (_ZERO, I(1)))
         gs, us = [], []
         for n, spatial_n in enumerate(spatial):
             matrix = tuple(
@@ -174,7 +181,9 @@ def _kernel_coefficients(descriptor, *, order):
     )
 
 
-def _kernel_integral(kernel, forcing, order):
+def _kernel_integral(
+    kernel: tuple[_IntervalMatrix, ...], forcing: Sequence[_IntervalVector], order: int
+) -> _IntervalMatrix:
     """A finite exact-beta convolution, with no coefficient outside the budget."""
     size = len(kernel[0])
     result = [[_ZERO] * size for _ in range(order + 1)]
@@ -191,7 +200,9 @@ def _kernel_integral(kernel, forcing, order):
     return tuple(tuple(row) for row in result)
 
 
-def _join_state(ports, hidden, kernels):
+def _join_state(
+    ports: _IntervalVector, hidden: _IntervalMatrix, kernels: _PortKernelCoefficients
+) -> _IntervalVector:
     state = [_ZERO] * 54
     for i, value in zip(kernels.port_indices, ports):
         state[i] = value
@@ -201,14 +212,19 @@ def _join_state(ports, hidden, kernels):
     return tuple(state)
 
 
-def _causal_linear_series(kernels, initial, forcing=None):
+def _causal_linear_series(
+    kernels: _PortKernelCoefficients,
+    initial: _IntervalVector,
+    forcing: _IntervalMatrix | None = None,
+) -> tuple[_IntervalMatrix, _IntervalMatrix]:
     """Solve the six-port Volterra coefficient identity and reconstruct hidden rows."""
     order = kernels.order
     visible_initial = tuple(initial[i] for i in kernels.port_indices)
     hidden_initial = tuple(
         tuple(initial[i] for i in group) for group in kernels.hidden_component_indices
     )
-    free_hidden, forced_hidden = [], []
+    free_hidden: list[_IntervalMatrix] = []
+    forced_hidden: list[_IntervalMatrix] = []
     for part, group in enumerate(kernels.hidden_component_indices):
         free_hidden.append(
             tuple(
@@ -273,7 +289,13 @@ def _causal_linear_series(kernels, initial, forcing=None):
     return full, tuple(source)
 
 
-def _nonlinear_forcing(first, second, descriptor, *, order):
+def _nonlinear_forcing(
+    first: _IntervalMatrix,
+    second: _IntervalMatrix | None,
+    descriptor: _CollectiveInterface,
+    *,
+    order: int,
+) -> _IntervalMatrix:
     """Original edge Q or 2Q+T force, using reconstructed hidden histories."""
     force = [[_ZERO] * 54 for _ in range(order)]
     for index, (left, right) in enumerate(_EDGES):
@@ -299,7 +321,9 @@ def _nonlinear_forcing(first, second, descriptor, *, order):
     return tuple(tuple(row) for row in force)
 
 
-def _grounded_series(generator, initial, order):
+def _grounded_series(
+    generator: _IntervalMatrix, initial: _IntervalVector, order: int
+) -> _IntervalMatrix:
     rows = [initial]
     matrix = _sparse(generator)
     for n in range(order):
@@ -320,8 +344,13 @@ class _CausalPortCoefficients:
 
 
 def _causal_coefficients(
-    descriptor, port_impulse, initial_state, comparator_initial, *, order
-):
+    descriptor: _CollectiveInterface,
+    port_impulse: Sequence[Q],
+    initial_state: _IntervalVector,
+    comparator_initial: _IntervalVector,
+    *,
+    order: int,
+) -> _CausalPortCoefficients:
     """Finite causal algebra; lower orders are for independent implementation controls."""
     kernels = _kernel_coefficients(descriptor, order=order)
     impulse = tuple(I(port_impulse[i]) if i < 3 else _ZERO for i in range(6))
@@ -356,7 +385,9 @@ def _causal_coefficients(
     )
 
 
-def _port_time_tails(amplitude, horizon, *, order=_ORDER):
+def _port_time_tails(
+    amplitude: Q, horizon: Q, *, order: int = _ORDER
+) -> tuple[Q, Q, Q]:
     g, h, rate = _GAMMA_UPPER, horizon, _LINEAR_NORM
     return (
         amplitude * _exponential_tail(rate * h, order + 1),
@@ -366,14 +397,18 @@ def _port_time_tails(amplitude, horizon, *, order=_ORDER):
     )
 
 
-def _endpoint(series, horizon, indices):
+def _endpoint(
+    series: _IntervalMatrix, horizon: Q, indices: Sequence[int]
+) -> _IntervalVector:
     state = tuple(series[-1][i] for i in indices)
     for row in reversed(series[:-1]):
         state = tuple(value * horizon + row[i] for value, i in zip(state, indices))
     return state
 
 
-def _admit_box(raw, size, label):
+def _admit_box(
+    raw: Iterable[Iterable[RealInput]], size: int, label: str
+) -> tuple[tuple[Q, Q], ...]:
     rows = _ordered(raw, label, limit=size + 1)
     if len(rows) != size:
         raise ValueError(f"{label} must have {size} coordinate pairs")
@@ -456,12 +491,12 @@ class _CollectivePortPrediction:
 
 def _predict_collective_port_response(
     *,
-    mediator_class,
-    initial_form_bounds,
-    initial_phase_bounds,
-    comparator_initial_bounds,
-    port_impulse,
-    horizon,
+    mediator_class: int,
+    initial_form_bounds: Iterable[Iterable[RealInput]],
+    initial_phase_bounds: Iterable[Iterable[RealInput]],
+    comparator_initial_bounds: Iterable[Iterable[RealInput]],
+    port_impulse: Iterable[RealInput],
+    horizon: RealInput,
 ) -> _CollectivePortPrediction:
     """Evaluate the fixed degree-32 causal interface for one central form event.
 
@@ -481,7 +516,7 @@ def _predict_collective_port_response(
         exact_or_represented_real(value, "port_impulse") for value in impulses
     )
     duration = exact_or_represented_real(horizon, "horizon")
-    amplitude = sum(abs(value) for value in impulses)
+    amplitude = sum((abs(value) for value in impulses), Q(0))
     eps = max(abs(value) for pair in form + phase for value in pair)
     comparator_eps = max(abs(value) for pair in comparator for value in pair)
     fidelity = _bound_collective_interface(

@@ -323,6 +323,8 @@ def propose_candidate(
         def jacobian(point: Any) -> Any:
             return response(point)[1] / _RESIDUAL_SCALE
 
+        if not callable(least_squares):
+            raise TypeError("SciPy optimize.least_squares must be callable")
         optimum = least_squares(
             residual,
             parameters,

@@ -14,7 +14,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_pair
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval, sqrt
 from ._sine_class_constitutive_comparison import _current_derivative_bound, _deformation
 from ._sine_preparation import _prepared_transit_radii
@@ -146,7 +148,12 @@ class _ConstitutiveFormedClassPair:
 
 
 def _assess_constitutive_class_pair(
-    *, deformation, scaled_time, form_error_bound, phase_error_bound, radius
+    *,
+    deformation: Q,
+    scaled_time: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    radius: RealInput,
 ) -> _ConstitutiveFormedClassPair:
     """Bound the original two source families under their declared own law.
 
@@ -240,7 +247,9 @@ def _assess_constitutive_class_pair(
     radius_margins = tuple(I(r**2 - value) for value in norms)
     radius_flags = tuple(value.lo > 0 for value in radius_margins)
     energy_margins = (
-        tuple(I(barrier - value) for value in energies) if barrier is not None else None
+        fixed_pair(I(barrier - value) for value in energies)
+        if barrier is not None
+        else None
     )
     energy_flags = tuple(
         energy_margins is not None and energy_margins[i].lo > 0 for i in (0, 1)
@@ -283,11 +292,11 @@ def _assess_constitutive_class_pair(
         preparation_dimension=8 * int(rx > 0) + 8 * int(rt > 0),
         full_relative_preparation=rx > 0 and rt > 0,
         initial_forms_by_class=forms,
-        initial_form_storage_by_class=nominal_costs,
+        initial_form_storage_by_class=fixed_pair(nominal_costs),
         initial_potential_deformation_upper_bound=source_correction,
-        initial_storage_upper_bounds=source_costs,
-        source_budget_margin_bounds=budget_margins,
-        source_budget_certified_by_class=budget_flags,
+        initial_storage_upper_bounds=fixed_pair(source_costs),
+        source_budget_margin_bounds=fixed_pair(budget_margins),
+        source_budget_certified_by_class=fixed_pair(budget_flags),
         gamma_bounds=gamma,
         inverse_gamma_bounds=inverse_gamma,
         eta_bounds=eta,
@@ -295,23 +304,23 @@ def _assess_constitutive_class_pair(
         current_absolute_upper_bound=current_upper,
         phase_hessian_upper_bound=hessian_upper,
         forcing_norm_bounds=forcing,
-        nominal_scaled_initial_norm_upper_bounds=tuple(
+        nominal_scaled_initial_norm_upper_bounds=fixed_pair(
             value.hi for value in nominal_norms
         ),
         scaled_initial_error_norm_upper_bounds=(form_error_initial,) * 2,
-        scaled_initial_norm_upper_bounds=initial_norms,
+        scaled_initial_norm_upper_bounds=fixed_pair(initial_norms),
         initial_phase_error_norm_upper_bound=phase_error_initial,
         exponential_decay_bounds=decay,
-        scaled_form_radius_upper_bounds=tuple(scaled_radii),
-        endpoint_form_norm_upper_bounds=tuple(form_norms),
-        endpoint_phase_error_norm_upper_bounds=tuple(phase_errors),
-        proxy_target_distance_bounds=distances,
-        endpoint_target_phase_norm_upper_bounds=tuple(phase_norms),
-        endpoint_relative_norm_squared_upper_bounds=tuple(norms),
-        endpoint_form_storage_upper_bounds=tuple(form_energies),
-        endpoint_phase_excess_storage_upper_bounds=tuple(phase_energies),
-        endpoint_excess_storage_upper_bounds=tuple(energies),
-        target_phase_storage_bounds_by_class=tuple(
+        scaled_form_radius_upper_bounds=fixed_pair(scaled_radii),
+        endpoint_form_norm_upper_bounds=fixed_pair(form_norms),
+        endpoint_phase_error_norm_upper_bounds=fixed_pair(phase_errors),
+        proxy_target_distance_bounds=fixed_pair(distances),
+        endpoint_target_phase_norm_upper_bounds=fixed_pair(phase_norms),
+        endpoint_relative_norm_squared_upper_bounds=fixed_pair(norms),
+        endpoint_form_storage_upper_bounds=fixed_pair(form_energies),
+        endpoint_phase_excess_storage_upper_bounds=fixed_pair(phase_energies),
+        endpoint_excess_storage_upper_bounds=fixed_pair(energies),
+        target_phase_storage_bounds_by_class=fixed_pair(
             9 * (1 - cos(2 * k * pi / 9)) for k in _WINDINGS
         ),
         initial_zero_winding_margin_bounds=initial_margin,
@@ -324,11 +333,11 @@ def _assess_constitutive_class_pair(
         positive_phase_hessian_certified=positive_hessian,
         coercivity_lower_bound=coercivity,
         barrier_lower_bound=barrier,
-        endpoint_radius_margin_bounds=radius_margins,
-        endpoint_radius_certified_by_class=radius_flags,
+        endpoint_radius_margin_bounds=fixed_pair(radius_margins),
+        endpoint_radius_certified_by_class=fixed_pair(radius_flags),
         storage_barrier_margin_bounds=energy_margins,
-        storage_barrier_certified_by_class=energy_flags,
-        formation_certified_by_class=formation,
+        storage_barrier_certified_by_class=fixed_pair(energy_flags),
+        formation_certified_by_class=fixed_pair(formation),
         symmetry_inequivalent=inequivalent,
         status="certified_two_formed_classes" if not reasons else "unavailable",
         unavailable_reasons=reasons,

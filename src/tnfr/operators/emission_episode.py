@@ -14,7 +14,7 @@ from fractions import Fraction
 from numbers import Integral
 from typing import Any
 
-from .._exact_time import finite_represented_real, represented_fraction
+from .._exact_time import RealInput, finite_represented_real, represented_fraction
 from ..alias import get_attr
 from ..config.parsing import parse_bool
 from ..constants import get_param
@@ -25,7 +25,8 @@ from ..constants.aliases import (
     ALIAS_EMISSION_TIMESTAMP,
     ALIAS_VF,
 )
-from ..types import Glyph
+from ..dynamics.native_epi_source import NativeEPIEndpoint
+from ..types import Glyph, NodeId, TNFRGraph
 from ..utils._structural_signature import (
     proof_stamps_are_identical,
     structural_proof_signature,
@@ -38,8 +39,8 @@ from .al_sha_stage_proposals import (
     propose_emission_stage,
 )
 from .emission import Emission
-from .event_runtime import execute_operator_event_schedule
-from .event_timing import build_operator_event_schedule
+from .event_runtime import OperatorEventExecutionResult, execute_operator_event_schedule
+from .event_timing import OperatorEventSchedule, build_operator_event_schedule
 from .grammar_debt import advance_debt, advance_prior_coherence, read_grammar_state
 from .native_positive_window import _require_canonical_held_flow
 from .network_stage import (
@@ -49,6 +50,7 @@ from .network_stage import (
     _preflight_two_phase_stage,
     _record_histories_and_patterns,
     _run_postcommit_checks,
+    _TwoPhasePreflight,
 )
 from .operator_growth import observe_operator_epi_growth
 from .preconditions.emission import validate_emission_strict
@@ -70,7 +72,7 @@ _EMISSION_BINDINGS = tuple(
 )
 
 
-def _episode_values(result):
+def _episode_values(result: EmissionEpisodeResult) -> tuple[object, ...]:
     return (
         id(result.flow_result),
         result.nodes,
@@ -90,7 +92,7 @@ class EmissionEpisodeResult:
 
     nodes: tuple[Any, ...]
     targets: tuple[Any, ...]
-    flow_result: Any
+    flow_result: OperatorEventExecutionResult
     exact_rates: tuple[Fraction, ...]
     effective_boosts: tuple[float, ...]
     exact_epi_before: tuple[Fraction, ...]
@@ -100,14 +102,14 @@ class EmissionEpisodeResult:
     _proof_stamp: Any = field(default=None, init=False, repr=False, compare=False)
 
     @property
-    def start_time(self):
+    def start_time(self) -> float:
         return self.flow_result.schedule.start_time
 
     @property
-    def final_time(self):
+    def final_time(self) -> float:
         return self.flow_result.final_time
 
-    def _proof_fields_are_intact(self):
+    def _proof_fields_are_intact(self) -> bool:
         return (
             self._proof_stamp is not None
             and self.flow_result._proof_fields_are_intact()
@@ -117,7 +119,23 @@ class EmissionEpisodeResult:
         )
 
 
-def _admit_emission_episode(graph, targets, *, duration, method, n_jobs, window):
+def _admit_emission_episode(
+    graph: TNFRGraph,
+    targets: tuple[NodeId, ...],
+    *,
+    duration: RealInput,
+    method: str | None,
+    n_jobs: int | None,
+    window: int | None,
+) -> tuple[
+    OperatorEventSchedule,
+    Emission,
+    _TwoPhasePreflight,
+    tuple[PointwiseStageProposal, ...],
+    tuple[Fraction, ...],
+    tuple[float, ...],
+    NativeEPIEndpoint,
+]:
     """Admit the complete monotone latent chart before actual flow."""
     from ..dynamics.integrators import _node_state
     from ..dynamics.native_epi_source import _capture_endpoint
@@ -130,7 +148,7 @@ def _admit_emission_episode(graph, targets, *, duration, method, n_jobs, window)
     if method is not None and type(method) is not str:
         raise TypeError("method must be a string or None")
     if n_jobs is not None and (
-        isinstance(n_jobs, bool) or not isinstance(n_jobs, Integral)
+        isinstance(n_jobs, bool) or not isinstance(n_jobs, (int, Integral))
     ):
         raise TypeError("n_jobs must be an integer or None")
     duration_value, exact_duration = finite_represented_real(
@@ -213,7 +231,7 @@ def _admit_emission_episode(graph, targets, *, duration, method, n_jobs, window)
     return schedule, operator, preflight, ordered, tuple(rates), ordered_boosts, initial
 
 
-def _episode_temporal_state(graph, nodes):
+def _episode_temporal_state(graph: TNFRGraph, nodes: tuple[NodeId, ...]) -> object:
     keys = (
         "epi_time_history",
         "epi_history",
@@ -237,7 +255,7 @@ def _episode_temporal_state(graph, nodes):
     )
 
 
-def _episode_lifecycle_state(graph, targets):
+def _episode_lifecycle_state(graph: TNFRGraph, targets: tuple[NodeId, ...]) -> object:
     keys = (
         *_LATENCY_KEYS,
         *ALIAS_EMISSION_TIMESTAMP,
@@ -290,6 +308,8 @@ def execute_emission_episode(
                 window=window,
             )
         )
+        if not initial.available or initial.nodes is None or initial.exact_epi is None:
+            raise ValueError("Emission episode initial EPI capture is unavailable")
         nodes = initial.nodes
         retained = [graph.nodes[node] for node in nodes]
         protected = _protected_state(graph, nodes)

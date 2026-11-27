@@ -47,7 +47,7 @@ from __future__ import annotations
 import hashlib
 import math
 from dataclasses import asdict, dataclass, field
-from typing import Any, Mapping, Sequence
+from typing import Any, Mapping, Sequence, TypedDict
 
 try:
     import numpy as np
@@ -210,7 +210,30 @@ def _coherence_window_metadata(estimate: CoherenceLengthEstimate) -> dict[str, A
     return metadata
 
 
-def _coherence_comparison(values, provenance, mask=None):
+class _CoherenceFitMetadata(TypedDict, total=False):
+    fit_policy: str
+    positive_mode_selection: str
+
+
+class _CoherenceComparison(_CoherenceFitMetadata):
+    available: bool
+    reason: str | None
+    method: str | None
+    units: str | None
+    distance_weighting: str | None
+    window_count: int
+    available_windows: int
+    omitted_windows: int
+    observed_methods: list[str]
+    sample_selection: list[str]
+    graph_regimes: list[str]
+
+
+def _coherence_comparison(
+    values: Sequence[float] | np.ndarray,
+    provenance: Sequence[CoherenceLengthEstimate],
+    mask: Sequence[bool] | np.ndarray | None = None,
+) -> tuple[np.ndarray, _CoherenceComparison]:
     """Retain one estimator/geometry per comparison; abstain from mixed units.
 
     Legacy numeric-only series remain constructible but cannot establish an
@@ -226,7 +249,7 @@ def _coherence_comparison(values, provenance, mask=None):
     if selected.shape != raw_values.shape or selected.dtype.kind != "b":
         raise ValueError("coherence comparison mask must be an aligned boolean vector")
 
-    def admitted(value):
+    def admitted(value: object) -> float:
         if isinstance(value, (float, np.floating)) and math.isnan(value):
             return float("nan")
         return finite_represented_real(value, "coherence window")[0]
@@ -240,7 +263,7 @@ def _coherence_comparison(values, provenance, mask=None):
         invalid_values = True
     else:
         invalid_values = False
-    metadata = {
+    metadata: _CoherenceComparison = {
         "available": False,
         "reason": "missing_or_misaligned_estimator_provenance",
         "method": None,
@@ -306,13 +329,15 @@ def _coherence_comparison(values, provenance, mask=None):
             metadata["reason"] = "unknown_estimator_units"
         else:
             metadata.update(
-                available=True,
-                reason=None,
-                method=method,
-                units=units,
-                distance_weighting=distance,
-                fit_policy=fit_policy,
-                positive_mode_selection=mode_policy,
+                {
+                    "available": True,
+                    "reason": None,
+                    "method": method,
+                    "units": units,
+                    "distance_weighting": distance,
+                    "fit_policy": fit_policy,
+                    "positive_mode_selection": mode_policy,
+                }
             )
             return np.where(usable, observed, np.nan), metadata
     return unavailable, metadata
@@ -352,7 +377,7 @@ class EarlyWarningComparison:
 # ---------------------------------------------------------------------------
 
 
-def hilbert_instantaneous_phase(signal: Sequence[float]) -> "np.ndarray":
+def hilbert_instantaneous_phase(signal: Sequence[float] | np.ndarray) -> "np.ndarray":
     """Return the measured instantaneous phase φ(t) of ``signal``.
 
     Uses the analytic signal from the discrete Hilbert transform (FFT-based,
@@ -381,7 +406,9 @@ def hilbert_instantaneous_phase(signal: Sequence[float]) -> "np.ndarray":
     return np.angle(analytic)
 
 
-def delay_embedding(signal: Sequence[float], *, dim: int, tau: int) -> "np.ndarray":
+def delay_embedding(
+    signal: Sequence[float] | np.ndarray, *, dim: int, tau: int
+) -> "np.ndarray":
     """Takens delay embedding of a scalar series.
 
     Row ``i`` is ``[x[i], x[i+tau], ..., x[i+(dim-1)*tau]]``.  The most-recent
@@ -400,7 +427,7 @@ def delay_embedding(signal: Sequence[float], *, dim: int, tau: int) -> "np.ndarr
 
 
 def local_structural_pressure(
-    signal: Sequence[float], *, smoothing: int = 5
+    signal: Sequence[float] | np.ndarray, *, smoothing: int = 5
 ) -> "np.ndarray":
     """Phase-independent ΔNFR proxy: deviation from the local smooth trend.
 
@@ -426,10 +453,10 @@ def local_structural_pressure(
 
 
 def build_temporal_proximity_graph(
-    window_signal: Sequence[float],
+    window_signal: Sequence[float] | np.ndarray,
     *,
-    phase: Sequence[float],
-    pressure: Sequence[float],
+    phase: Sequence[float] | np.ndarray,
+    pressure: Sequence[float] | np.ndarray,
     config: TemporalInterfaceConfig,
 ) -> Any:
     """Build a delay-embedding proximity graph for one analysis window.
@@ -493,7 +520,7 @@ def _mean_abs(values: Mapping[Any, float]) -> float:
 
 
 def window_tetrad_series(
-    signal: Sequence[float],
+    signal: Sequence[float] | np.ndarray,
     *,
     config: TemporalInterfaceConfig | None = None,
     mode: str = "retrospective",
@@ -612,7 +639,7 @@ def _lag1_autocorr(segment: "np.ndarray") -> float:
 
 
 def rolling_variance(
-    signal: Sequence[float], *, window: int, step: int
+    signal: Sequence[float] | np.ndarray, *, window: int, step: int
 ) -> "np.ndarray":
     """Rolling variance — the canonical critical-slowing-down indicator."""
     _require_numpy()
@@ -626,7 +653,7 @@ def rolling_variance(
 
 
 def rolling_lag1_autocorrelation(
-    signal: Sequence[float], *, window: int, step: int
+    signal: Sequence[float] | np.ndarray, *, window: int, step: int
 ) -> "np.ndarray":
     """Rolling lag-1 autocorrelation — the second canonical CSD indicator."""
     _require_numpy()
@@ -639,7 +666,7 @@ def rolling_lag1_autocorrelation(
     return np.asarray(out, dtype=float)
 
 
-def kendall_tau(series: Sequence[float]) -> float:
+def kendall_tau(series: Sequence[float] | np.ndarray) -> float:
     """Kendall-τ trend strength of ``series`` against its index.
 
     This is the standard scalar used in the EWS literature to quantify whether
@@ -678,7 +705,7 @@ _BASELINE_CHANNELS = ("variance", "lag1_autocorr")
 
 
 def evaluate_early_warning(
-    signal: Sequence[float],
+    signal: Sequence[float] | np.ndarray,
     *,
     transition_index: int | None = None,
     config: TemporalInterfaceConfig | None = None,
@@ -856,7 +883,7 @@ def _resolved_trend(values: "np.ndarray") -> tuple[float | None, int]:
 
 
 def calibrate_temporal_warning(
-    signal: Sequence[float],
+    signal: Sequence[float] | np.ndarray,
     *,
     calibration_run_id: str,
     config: TemporalInterfaceConfig | None = None,
@@ -917,7 +944,7 @@ def calibrate_temporal_warning(
 
 
 def evaluate_prospective_warning(
-    signal: Sequence[float],
+    signal: Sequence[float] | np.ndarray,
     *,
     calibration: TemporalWarningCalibration,
     evaluation_run_id: str,
@@ -981,11 +1008,10 @@ def evaluate_prospective_warning(
             or calibration.xi_c_positive_mode_selection
             != xi_comparison["positive_mode_selection"]
         ):
-            xi_comparison.update(
-                available=False, reason="estimator_differs_from_calibration"
-            )
+            xi_comparison["available"] = False
+            xi_comparison["reason"] = "estimator_differs_from_calibration"
             tnfr_values = np.full(tnfr_values.shape, np.nan)
-    tnfr, n_tnfr = (None, 0) if series is None else _resolved_trend(tnfr_values)
+    tnfr, n_tnfr = (None, 0) if tnfr_values is None else _resolved_trend(tnfr_values)
     baseline, n_baseline = (
         (None, 0)
         if series is None
@@ -1007,7 +1033,9 @@ def evaluate_prospective_warning(
         tnfr_valid_windows=n_tnfr,
         baseline_valid_windows=n_baseline,
         available_at=(
-            () if series is None else tuple(int(x) for x in series.available_at)
+            ()
+            if series is None or series.available_at is None
+            else tuple(int(x) for x in series.available_at)
         ),
         status="descriptive_evaluation" if resolved else "unavailable",
         reason=reason,

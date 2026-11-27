@@ -95,7 +95,9 @@ def test_admissible_nominal_capacity_does_not_hide_lower_member_underflow():
         ).capacity_after
         > 0
     )
-    with pytest.raises(ValueError, match="positive represented successor"):
+    with pytest.raises(
+        ValueError, match="capacity product.*underflows to represented zero"
+    ):
         _image(capacity_bounds=(unit, 2 * unit, 3 * unit))
 
 

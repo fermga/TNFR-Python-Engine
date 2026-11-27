@@ -96,7 +96,7 @@ def retained_input_ports(record: RetainedOrganization) -> tuple[RetainedInputPor
     """
     _admit_record(record)
     members = set(record.members)
-    ports = []
+    ports: list[RetainedInputPort] = []
     for member, incoming in zip(record.members, record.incoming_ports, strict=True):
         for source in incoming:
             if source not in members:
@@ -340,7 +340,7 @@ def retained_output_ports(
     _admit_record(record, label="retained output ports")
     members = set(record.members)
     remaining = tuple(set(neighbors) for neighbors in record.outgoing_ports[1:])
-    ports = []
+    ports: list[RetainedOutputPort] = []
     for receiver in record.outgoing_ports[0]:
         if receiver not in members and all(receiver in nodes for nodes in remaining):
             ports.append(RetainedOutputPort(len(ports), receiver, record.members))

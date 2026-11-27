@@ -321,10 +321,8 @@ def load_archived_prediction_gain(root: Path) -> ForecastGainEvidence:
         _coordinates(row, 150) for row in _sequence(saved["future_weights"], 5)
     )
     certificate = _certify_dual(design, phase, future)
-    _require(
-        certificate.admitted and certificate.carrier_future_gain is not None,
-        "rebuilt gain is unavailable",
-    )
+    if not certificate.admitted or certificate.carrier_future_gain is None:
+        raise ValueError("rebuilt gain is unavailable")
     budget = _observation_budget()
     return ForecastGainEvidence(
         certificate.carrier_future_gain,

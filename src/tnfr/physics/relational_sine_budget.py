@@ -11,7 +11,8 @@ from dataclasses import dataclass
 from fractions import Fraction as Q
 from typing import Any
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, sqrt
 from ._sine_preparation import _sine_domain
@@ -106,7 +107,7 @@ class SineBudgetConsensus:
         "public_dataclass_construction_and_export_do_not_authenticate_provenance",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.family)
@@ -117,7 +118,11 @@ class SineBudgetConsensus:
 
 
 def certify_sine_budget_consensus(
-    geometry, *, reference_model, capacity, form_storage_budget
+    geometry: PhaseCycleGeometry,
+    *,
+    reference_model: RelationalExchangeModel,
+    capacity: tuple[Q, ...],
+    form_storage_budget: RealInput,
 ) -> SineBudgetConsensus:
     """Certify full consensus for every member of a bounded phase-flat family.
 

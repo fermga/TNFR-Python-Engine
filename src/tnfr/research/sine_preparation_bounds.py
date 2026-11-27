@@ -8,6 +8,7 @@ ideal real states is not rematerialized to its displayed binary64 center.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
@@ -76,7 +77,9 @@ def adjacent_coordinate_hull(value: float) -> AdjacentCoordinateHull:
     )
 
 
-def adjacent_coordinate_hulls(values) -> tuple[AdjacentCoordinateHull, ...]:
+def adjacent_coordinate_hulls(
+    values: Iterable[float],
+) -> tuple[AdjacentCoordinateHull, ...]:
     """Capture a nonempty ordered coordinate row without a model-specific cap.
 
     The caller owns complete state dimension, coordinate order and work budget.
@@ -88,7 +91,7 @@ def adjacent_coordinate_hulls(values) -> tuple[AdjacentCoordinateHull, ...]:
     return tuple(adjacent_coordinate_hull(value) for value in values)
 
 
-def _nonnegative(value, label):
+def _nonnegative(value: Q | int, label: str) -> Q:
     value = _exact(value)
     if value < 0:
         raise ValueError(f"{label} must be nonnegative")
@@ -122,7 +125,9 @@ class TwoBlockErrorBound:
         return self.endpoints[-1]
 
 
-def bound_two_block_errors(A, B, U0, V0, T, *, steps: int) -> TwoBlockErrorBound:
+def bound_two_block_errors(
+    A: Q | int, B: Q | int, U0: Q | int, V0: Q | int, T: Q | int, *, steps: int
+) -> TwoBlockErrorBound:
     """Propagate the supplied exact nonnegative two-block comparison only.
 
     Exactly ``steps`` equal substeps are requested from the shared comparison
@@ -145,18 +150,19 @@ def bound_two_block_errors(A, B, U0, V0, T, *, steps: int) -> TwoBlockErrorBound
     matrix = ((Q(0), A), (B, Q(0)))
     endpoints = [(U0, V0)]
     for _ in range(steps):
-        endpoints.append(comparison_flow_upper(matrix, endpoints[-1], h))
+        next_u, next_v = comparison_flow_upper(matrix, endpoints[-1], h)
+        endpoints.append((next_u, next_v))
     return TwoBlockErrorBound(A, B, T, steps, tuple(endpoints))
 
 
-def _positive_weight(value):
+def _positive_weight(value: Q | int) -> Q:
     value = _exact(value)
     if value <= 0:
         raise ValueError("observation weight must be positive")
     return value
 
 
-def connected_marked_error_squared(U, V, w) -> Q:
+def connected_marked_error_squared(U: Q | int, V: Q | int, w: Q | int) -> Q:
     """Bound squared error in (delta, sqrt(w)*r) from full nodal sup errors.
 
     Both marked endpoints may move, hence each difference error is at most
@@ -168,7 +174,13 @@ def connected_marked_error_squared(U, V, w) -> Q:
     return 4 * (V * V + w * U * U)
 
 
-def cut_marked_error_squared(Uhost, Vhost, form_child, phase_child, w) -> Q:
+def cut_marked_error_squared(
+    Uhost: Q | int,
+    Vhost: Q | int,
+    form_child: Q | int,
+    phase_child: Q | int,
+    w: Q | int,
+) -> Q:
     """Retain host errors and both uncertain frozen-child coordinates.
 
     The isolated child is constant along each supplied member's cut flow;

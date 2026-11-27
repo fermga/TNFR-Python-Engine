@@ -56,3 +56,7 @@ class Resonance(Operator):
             state_before["epi"],
             vf_before=state_before["vf"],  # vf for amplification tracking
         )
+
+
+_CANONICAL_RESONANCE_CALL = Resonance.__call__
+_CANONICAL_RESONANCE_EXECUTE = Resonance._execute

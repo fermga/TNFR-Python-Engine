@@ -6,9 +6,11 @@ or a phase observation. The existing common metric prices its correlated
 transport forcing without discarding the original phase/form correlations.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import I, cos, pi_interval
 from ._mixed_reciprocal_partner import _nonnegative, _nonnegative_pair
 from ._mixed_registered_phase_probe import _derive_registered_phase_probe_geometry
@@ -195,11 +197,11 @@ class _MixedMarkedIdentity:
 
 def _assess_mixed_marked_identity(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    registered_observation_error_bound,
-    aligned_observation_error_bound,
-):
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    registered_observation_error_bound: "RealInput",
+    aligned_observation_error_bound: "RealInput",
+) -> "_MixedMarkedIdentity":
     """Rebuild the actual sector, correlated reference and strict marked tube."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")

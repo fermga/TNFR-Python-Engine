@@ -17,10 +17,11 @@ state closure. Proof and scope: ``theory/DERIVED_EPI_MEMORY.md`` section 9.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Set
+from collections.abc import Iterable, Mapping, Set
 from dataclasses import dataclass
 from fractions import Fraction
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _rational
 from ..mathematics._exact_linear_algebra import exact_rank_one_rational_lift
 from ..mathematics.krylov import exact_rank
@@ -49,7 +50,7 @@ Vector = tuple[Fraction, ...]
 Matrix = tuple[Vector, ...]
 
 
-def _vector(values, name: str) -> Vector:
+def _vector(values: Iterable[RealInput], name: str) -> Vector:
     if isinstance(values, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError(f"{name} must be an ordered sequence")
     try:
@@ -61,7 +62,7 @@ def _vector(values, name: str) -> Vector:
     return tuple(_rational(item, name) for item in items)
 
 
-def _matrix(rows) -> Matrix:
+def _matrix(rows: Iterable[Iterable[int | Fraction]]) -> Matrix:
     return tuple(tuple(Fraction(value) for value in row) for row in rows)
 
 
@@ -89,7 +90,7 @@ class P5ReducedState:
     max_reference_contrast: Fraction
 
 
-def reduce_p5_state(epi) -> P5ReducedState:
+def reduce_p5_state(epi: Iterable[RealInput]) -> P5ReducedState:
     """Observe the fixed P5 coordinates, without evolving or reading a graph.
 
     ``orbit_epi=(a,p,c)`` are three genuine quotient EPI coordinates.
@@ -139,7 +140,7 @@ class P5ReductionGeometry:
     minimal_linear_dimension: int
 
 
-def p5_reduction_geometry(capacity=1) -> P5ReductionGeometry:
+def p5_reduction_geometry(capacity: RealInput = 1) -> P5ReductionGeometry:
     """Derive the reflection quotient and memory chart from fixed P5 support.
 
     Minimality concerns autonomous linear states containing both original
@@ -170,7 +171,9 @@ def p5_reduction_geometry(capacity=1) -> P5ReductionGeometry:
     memory_projection = product(chart, projection)
     memory_lift = product(lift, inverse)
     metric = tuple(Fraction(degree) / nu for degree in degrees)
-    orbit_metric = tuple(sum(metric[i] for i in block) for block in blocks)
+    orbit_metric = tuple(
+        sum((metric[i] for i in block), Fraction(0)) for block in blocks
+    )
     memory_metric_matrix = product(
         product(_transpose(memory_lift), _diagonal(metric)), memory_lift
     )
@@ -232,7 +235,9 @@ class P5ReflectionInvariants:
     scope: str
 
 
-def decode_p5_reflection_invariants(orbit_epi, quadratic_invariants) -> Vector:
+def decode_p5_reflection_invariants(
+    orbit_epi: Iterable[RealInput], quadratic_invariants: Iterable[RealInput]
+) -> Vector:
     """Decode the canonical rational representative of one reflection orbit.
 
     Both ordered inputs have three finite exact/represented real coordinates.
@@ -265,7 +270,9 @@ def decode_p5_reflection_invariants(orbit_epi, quadratic_invariants) -> Vector:
     return a + r, p + s, c, p - s, a - r
 
 
-def observe_p5_reflection_invariants(epi, capacity=1) -> P5ReflectionInvariants:
+def observe_p5_reflection_invariants(
+    epi: Iterable[RealInput], capacity: RealInput = 1
+) -> P5ReflectionInvariants:
     """Observe a closed nonlinear reflection quotient of fixed P5 diffusion.
 
     The declared fine model has fixed unit-conductance, unit-length P5 support,
@@ -387,7 +394,12 @@ class P5RemeshReduction:
 
 
 def observe_p5_remesh_reduction(
-    history, *, alpha, tau_local=1, tau_global=2, capacity=1
+    history: Iterable[Iterable[RealInput]],
+    *,
+    alpha: RealInput,
+    tau_local: int = 1,
+    tau_global: int = 2,
+    capacity: RealInput = 1,
 ) -> P5RemeshReduction:
     """Compare one exact REMESH recurrence on fine and quotient histories.
 

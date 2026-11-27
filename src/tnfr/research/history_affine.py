@@ -11,9 +11,11 @@ import hashlib
 import json
 import math
 import re
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from fractions import Fraction
 from types import MappingProxyType
+from typing import cast
 from weakref import WeakKeyDictionary
 
 __all__ = [
@@ -32,23 +34,31 @@ __all__ = [
     "verify_candidate",
 ]
 
+_Bounds = tuple[tuple[int, ...], ...]
+_Point = tuple[int, ...]
+_Linear = tuple[Fraction, ...]
+_Terms = tuple[tuple[int, int, _Point], ...]
+_Row = tuple[tuple[int, Fraction], ...]
+_Multipliers = tuple[tuple[int, int, Fraction], ...]
+_Ratio = tuple[int, int]
+
 _MAX_BITS = 16384
 _RATIO = re.compile(r"([+-]?[0-9]+)/([0-9]+)\Z")
 _DECIMAL = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE]([+-]?[0-9]+))?\Z")
 _DIGEST = re.compile(r"[0-9a-f]{64}\Z")
 
 
-def _limit(value, label, ceiling=1_000_000):
+def _limit(value: object, label: str, ceiling: int = 1_000_000) -> int:
     if type(value) is not int or not 1 <= value <= ceiling:
         raise ValueError(f"{label} must be a positive integer at most {ceiling}")
     return value
 
 
-def _bits(value):
+def _bits(value: Fraction) -> int:
     return max(abs(value.numerator).bit_length(), value.denominator.bit_length())
 
 
-def parse_rational(value, *, max_bits=4096):
+def parse_rational(value: object, *, max_bits: int = 4096) -> Fraction:
     """Read bounded exact input; reject floats and oversized text before parsing.
 
     Decimal/exponent strings denote exact rationals. Conservative textual,
@@ -102,7 +112,9 @@ def parse_rational(value, *, max_bits=4096):
     return result
 
 
-def _integer(value, label, max_bits=4096, nonnegative=False):
+def _integer(
+    value: object, label: str, max_bits: int = 4096, nonnegative: bool = False
+) -> int:
     if (
         type(value) is not int
         or abs(value).bit_length() > max_bits
@@ -114,23 +126,23 @@ def _integer(value, label, max_bits=4096, nonnegative=False):
     return value
 
 
-def _sequence(value, length, label):
-    if type(value) not in (tuple, list) or len(value) != length:
+def _sequence(value: object, length: int, label: str) -> Sequence[object]:
+    if (type(value) is not tuple and type(value) is not list) or len(value) != length:
         raise ValueError(f"{label} must contain exactly {length} entries")
     return value
 
 
-def _mapping(value, keys, label):
+def _mapping(value: object, keys: Sequence[str], label: str) -> dict[str, object]:
     if (
         type(value) is not dict
         or any(type(key) is not str for key in value)
         or set(value) != set(keys)
     ):
         raise ValueError(f"Malformed {label} fields")
-    return value
+    return cast(dict[str, object], value)
 
 
-def _json_preflight(raw):
+def _json_preflight(raw: object) -> None:
     """Bound canonicalization before allocating its complete JSON encoding."""
     pending, nodes, characters = [(raw, 0)], 0, 0
     while pending:
@@ -145,7 +157,7 @@ def _json_preflight(raw):
                 )
             pending.extend((key, depth + 1) for key in value)
             pending.extend((item, depth + 1) for item in value.values())
-        elif type(value) in (list, tuple):
+        elif type(value) is list or type(value) is tuple:
             if len(value) > 1_000_000:
                 raise ValueError("Specification JSON sequence budget exceeded")
             pending.extend((item, depth + 1) for item in value)
@@ -162,7 +174,7 @@ def _json_preflight(raw):
             raise ValueError("Unsupported specification JSON value")
 
 
-def _canonical_bytes(raw):
+def _canonical_bytes(raw: object) -> bytes:
     if type(raw) is not dict:
         raise ValueError("Specification must be a decoded JSON object")
     _json_preflight(raw)
@@ -171,12 +183,12 @@ def _canonical_bytes(raw):
     ).encode("utf8")
 
 
-def specification_digest(raw):
+def specification_digest(raw: object) -> str:
     """Hash canonical decoded JSON, including metadata outside the proof fields."""
     return hashlib.sha256(_canonical_bytes(raw)).hexdigest()
 
 
-def _bounds(raw, max_bits):
+def _bounds(raw: object, max_bits: int) -> _Bounds:
     rows = _sequence(raw, 7, "DBM")
     bounds = tuple(
         tuple(
@@ -188,7 +200,7 @@ def _bounds(raw, max_bits):
     return bounds
 
 
-def _closed(bounds):
+def _closed(bounds: _Bounds) -> None:
     if any(bounds[i][i] != 0 for i in range(7)):
         raise ValueError("A consistent closed DBM requires zero diagonal")
     if any(
@@ -231,10 +243,10 @@ class AdmittedSpecification(_WeakReferenceable):
     drift_obligations: tuple[Obligation, ...]
     target_obligations: tuple[Obligation, ...]
     obligations: tuple[Obligation, ...]
-    _columns: object = field(repr=False)
+    _columns: Mapping[int, int] = field(repr=False)
 
     @property
-    def coefficient_count(self):
+    def coefficient_count(self) -> int:
         return 7 * len(self.vertices)
 
 
@@ -248,14 +260,19 @@ class CoefficientBlocks(_WeakReferenceable):
     _spec: AdmittedSpecification = field(repr=False)
 
 
-_SPECIFICATIONS = WeakKeyDictionary()
-_COEFFICIENTS = WeakKeyDictionary()
+_SPECIFICATIONS: WeakKeyDictionary[
+    AdmittedSpecification,
+    tuple[tuple[object, ...], _Ratio, tuple[tuple[object, ...], ...]],
+] = WeakKeyDictionary()
+_COEFFICIENTS: WeakKeyDictionary[
+    CoefficientBlocks, tuple[tuple[object, ...], tuple[_Ratio, ...]]
+] = WeakKeyDictionary()
 _SPEC_FIELDS = tuple(AdmittedSpecification.__dataclass_fields__)
 _BLOCK_FIELDS = tuple(CoefficientBlocks.__dataclass_fields__)
 _OBLIGATION_FIELDS = tuple(Obligation.__dataclass_fields__)
 
 
-def _fraction_pair(value):
+def _fraction_pair(value: object) -> _Ratio:
     if (
         type(value) is not Fraction
         or type(value.numerator) is not int
@@ -265,7 +282,7 @@ def _fraction_pair(value):
     return value.numerator, value.denominator
 
 
-def _specification(spec):
+def _specification(spec: object) -> None:
     if type(spec) is not AdmittedSpecification or spec not in _SPECIFICATIONS:
         raise ValueError("Use the immutable result of admit_specification")
     fields, root_pair, _obligations = _SPECIFICATIONS[spec]
@@ -277,7 +294,7 @@ def _specification(spec):
         raise ValueError("Admitted root rational was mutated")
 
 
-def _coefficient_blocks(spec, blocks):
+def _coefficient_blocks(spec: AdmittedSpecification, blocks: CoefficientBlocks) -> None:
     _specification(spec)
     if (
         type(blocks) is not CoefficientBlocks
@@ -292,7 +309,7 @@ def _coefficient_blocks(spec, blocks):
         raise ValueError("Parsed coefficient fields were mutated")
 
 
-def _coefficient_value(blocks, index):
+def _coefficient_value(blocks: CoefficientBlocks, index: int) -> Fraction:
     """Use the private primitive snapshot, after detecting exposed mutation."""
     pair = _COEFFICIENTS[blocks][1][index]
     if _fraction_pair(blocks.flat[index]) != pair:
@@ -300,7 +317,7 @@ def _coefficient_value(blocks, index):
     return Fraction(*pair)
 
 
-def _obligation(spec, obligation):
+def _obligation(spec: AdmittedSpecification, obligation: Obligation) -> None:
     _specification(spec)
     if (
         type(obligation) is not Obligation
@@ -318,14 +335,14 @@ def _obligation(spec, obligation):
 
 
 def admit_specification(
-    raw,
-    expected_digest,
+    raw: object,
+    expected_digest: str,
     *,
-    max_vertices=10000,
-    max_obligations=100000,
-    max_guards=100000,
-    max_integer_bits=4096,
-):
+    max_vertices: int = 10000,
+    max_obligations: int = 100000,
+    max_guards: int = 100000,
+    max_integer_bits: int = 4096,
+) -> AdmittedSpecification:
     """Validate each pooled geometry once and freeze all complete identities.
 
     The expected digest binds caller-authenticated data. This pure algebraic
@@ -345,7 +362,7 @@ def admit_specification(
         raise ValueError("Specification content does not match its expected digest")
     # Hash and admission read the same private snapshot even if caller-owned
     # dict/list objects are modified after canonicalization.
-    raw = json.loads(encoded)
+    record_data: dict[str, object] = json.loads(encoded)
     required = {
         "normalization",
         "coefficient_vertices",
@@ -354,29 +371,33 @@ def admit_specification(
         "drift_obligations",
         "target_obligations",
     }
-    if not required <= raw.keys():
+    if not required <= record_data.keys():
         raise ValueError("Missing specification proof fields")
-    vertices = raw["coefficient_vertices"]
-    if type(vertices) not in (list, tuple) or not 0 < len(vertices) <= max_vertices:
+    vertex_values = record_data["coefficient_vertices"]
+    if (
+        type(vertex_values) is not list and type(vertex_values) is not tuple
+    ) or not 0 < len(vertex_values) <= max_vertices:
         raise ValueError("Coefficient domain size budget exceeded or empty")
-    vertices = tuple(_integer(v, "Vertex", max_integer_bits, True) for v in vertices)
+    vertices = tuple(
+        _integer(v, "Vertex", max_integer_bits, True) for v in vertex_values
+    )
     if vertices != tuple(sorted(set(vertices))):
         raise ValueError("Coefficient vertices must be distinct and sorted")
     columns = {v: 7 * i for i, v in enumerate(vertices)}
     normalization = _integer(
-        raw["normalization"], "Normalization", max_integer_bits, True
+        record_data["normalization"], "Normalization", max_integer_bits, True
     )
     if normalization == 0:
         raise ValueError("Normalization must be positive")
-    guard_records = raw["guards"]
+    guard_records = record_data["guards"]
     if (
-        type(guard_records) not in (list, tuple)
-        or not 0 < len(guard_records) <= max_guards
-    ):
+        type(guard_records) is not list and type(guard_records) is not tuple
+    ) or not 0 < len(guard_records) <= max_guards:
         raise ValueError("Guard pool size budget exceeded or empty")
-    guards, pool = [], {}
+    guards: list[_Bounds] = []
+    pool: dict[_Bounds, _Bounds] = {}
     for ordinal, record in enumerate(guard_records):
-        _mapping(record, ("guard_id", "bounds"), "pooled guard")
+        record = _mapping(record, ("guard_id", "bounds"), "pooled guard")
         if (
             _integer(record["guard_id"], "Guard identity", max_integer_bits, True)
             != ordinal
@@ -387,7 +408,7 @@ def admit_specification(
             _closed(bounds)
             pool[bounds] = bounds
         guards.append(pool[bounds])
-    root = _mapping(raw["root"], ("vertex", "point", "minimum"), "root")
+    root = _mapping(record_data["root"], ("vertex", "point", "minimum"), "root")
     root_vertex = _integer(root["vertex"], "Root vertex", max_integer_bits, True)
     if root_vertex not in columns:
         raise ValueError("Root lies outside the coefficient domain")
@@ -398,13 +419,13 @@ def admit_specification(
     root_minimum = parse_rational(root["minimum"], max_bits=max_integer_bits)
     if root_minimum <= 0:
         raise ValueError("Root minimum must be strictly positive")
-    obligations, families = [], []
+    obligations: list[Obligation] = []
+    families: list[tuple[Obligation, ...]] = []
     for kind, key in (("drift", "drift_obligations"), ("target", "target_obligations")):
-        records = raw[key]
-        if (
-            type(records) not in (list, tuple)
-            or len(records) + len(obligations) > max_obligations
-        ):
+        records = record_data[key]
+        if (type(records) is not list and type(records) is not tuple) or len(
+            records
+        ) + len(obligations) > max_obligations:
             raise ValueError("Obligation budget exceeded or malformed family")
         if kind == "target" and not records:
             raise ValueError("Target family must be complete and nonempty")
@@ -416,7 +437,7 @@ def admit_specification(
                 if kind == "drift"
                 else (identity, "vertex", "guard_id")
             )
-            _mapping(record, keys, kind + " obligation")
+            record = _mapping(record, keys, kind + " obligation")
             index = _integer(
                 record[identity], "Obligation identity", max_integer_bits, True
             )
@@ -476,14 +497,17 @@ def admit_specification(
     return spec
 
 
-def parse_coefficients(spec, records, *, max_bits=256):
+def parse_coefficients(
+    spec: AdmittedSpecification, records: object, *, max_bits: int = 256
+) -> CoefficientBlocks:
     """Parse every sorted seven-coefficient block without accepting a prefix."""
     _specification(spec)
     _limit(max_bits, "max_bits", _MAX_BITS)
-    _sequence(records, len(spec.vertices), "Coefficient records")
-    flat, parsed = [], []
+    records = _sequence(records, len(spec.vertices), "Coefficient records")
+    flat: list[Fraction] = []
+    parsed: list[tuple[int, _Linear, Fraction]] = []
     for vertex, record in zip(spec.vertices, records):
-        _mapping(record, ("vertex", "gradient", "offset"), "coefficient block")
+        record = _mapping(record, ("vertex", "gradient", "offset"), "coefficient block")
         if (
             _integer(
                 record["vertex"], "Coefficient vertex", _MAX_BITS, nonnegative=True
@@ -506,7 +530,7 @@ def parse_coefficients(spec, records, *, max_bits=256):
     return blocks
 
 
-def _terms(spec, obligation):
+def _terms(spec: AdmittedSpecification, obligation: Obligation) -> _Terms:
     """Single signed, translated potential expression shared by every adapter."""
     _obligation(spec, obligation)
     left = (spec._columns[obligation.source_vertex], -1, (0,) * 6)
@@ -515,7 +539,9 @@ def _terms(spec, obligation):
     return (left, (spec._columns[obligation.target_vertex], 1, obligation.shift))
 
 
-def affine_form(spec, blocks, obligation):
+def affine_form(
+    spec: AdmittedSpecification, blocks: CoefficientBlocks, obligation: Obligation
+) -> tuple[_Linear, Fraction]:
     """Return c,d for the shared obligation c dot k+d >= 0."""
     _coefficient_blocks(spec, blocks)
     linear, constant = [Fraction(0)] * 6, Fraction(0)
@@ -528,19 +554,19 @@ def affine_form(spec, blocks, obligation):
     return tuple(linear), constant
 
 
-def _point(raw, max_bits=_MAX_BITS):
+def _point(raw: object, max_bits: int = _MAX_BITS) -> _Point:
     return tuple(
         _integer(x, "Point coordinate", max_bits) for x in _sequence(raw, 6, "Point")
     )
 
 
-def _point_inside(bounds, point):
+def _point_inside(bounds: _Bounds, point: _Point) -> bool:
     full = point + (0,)
     return all(full[i] - full[j] <= bounds[i][j] for i in range(7) for j in range(7))
 
 
-def _point_row(spec, terms, point):
-    row = {}
+def _point_row(spec: AdmittedSpecification, terms: _Terms, point: _Point) -> _Row:
+    row: dict[int, Fraction] = {}
     for start, sign, shift in terms:
         for i in range(6):
             row[start + i] = row.get(start + i, Fraction(0)) + Fraction(
@@ -550,7 +576,9 @@ def _point_row(spec, terms, point):
     return tuple((i, value) for i, value in sorted(row.items()) if value)
 
 
-def point_constraint(spec, obligation, point):
+def point_constraint(
+    spec: AdmittedSpecification, obligation: Obligation, point: object
+) -> _Row:
     """Return sparse coefficient-column weights for an admitted point cut >=0."""
     terms = _terms(spec, obligation)
     point = _point(point)
@@ -559,7 +587,7 @@ def point_constraint(spec, obligation, point):
     return _point_row(spec, terms, point)
 
 
-def root_constraint(spec):
+def root_constraint(spec: AdmittedSpecification) -> tuple[_Row, Fraction]:
     """Return the exact sparse root row and its unchanged positive minimum."""
     _specification(spec)
     return (
@@ -570,8 +598,8 @@ def root_constraint(spec):
     )
 
 
-def _multipliers(raw, max_bits):
-    if type(raw) not in (tuple, list) or len(raw) > 42:
+def _multipliers(raw: object, max_bits: int) -> _Multipliers:
+    if (type(raw) is not tuple and type(raw) is not list) or len(raw) > 42:
         raise ValueError("Expected at most 42 sparse facet multipliers")
     parsed, seen = [], set()
     for item in raw:
@@ -594,7 +622,9 @@ def _multipliers(raw, max_bits):
     return tuple(parsed)
 
 
-def _dual_lower(bounds, linear, constant, multipliers):
+def _dual_lower(
+    bounds: _Bounds, linear: _Linear, constant: Fraction, multipliers: _Multipliers
+) -> Fraction:
     balance, cost = [Fraction(0)] * 6, Fraction(0)
     for i, j, amount in multipliers:
         if i < 6:
@@ -612,7 +642,9 @@ class _BoundsOnlyZone:
     bounds: tuple[tuple[int, ...], ...]
 
 
-def _exact_minimum(bounds, linear, constant, max_bits):
+def _exact_minimum(
+    bounds: _Bounds, linear: object, constant: object, max_bits: int
+) -> dict[str, object]:
     if not __debug__:
         raise RuntimeError(
             "The exact extrema owner requires enabled assertions; optimized Python is unsupported"
@@ -699,7 +731,9 @@ def _exact_minimum(bounds, linear, constant, max_bits):
     )
 
 
-def exact_affine_minimum(bounds, coefficients, constant, *, max_bits=4096):
+def exact_affine_minimum(
+    bounds: object, coefficients: object, constant: object, *, max_bits: int = 4096
+) -> dict[str, object]:
     """Standalone exact local adapter; validate geometry before using the owner."""
     _limit(max_bits, "max_bits", _MAX_BITS)
     bounds = _bounds(bounds, max_bits)
@@ -707,14 +741,26 @@ def exact_affine_minimum(bounds, coefficients, constant, *, max_bits=4096):
     return _exact_minimum(bounds, coefficients, constant, max_bits)
 
 
-def exact_minimum(spec, obligation, blocks, *, max_bits=4096):
+def exact_minimum(
+    spec: AdmittedSpecification,
+    obligation: Obligation,
+    blocks: CoefficientBlocks,
+    *,
+    max_bits: int = 4096,
+) -> dict[str, object]:
     """Reuse one admitted guard and the same affine transform as point/final checks."""
     _limit(max_bits, "max_bits", _MAX_BITS)
     linear, constant = affine_form(spec, blocks, obligation)
     return _exact_minimum(spec.guards[obligation.guard_id], linear, constant, max_bits)
 
 
-def verify_candidate(spec, candidate, *, max_bits=4096, collect_failures=False):
+def verify_candidate(
+    spec: AdmittedSpecification,
+    candidate: object,
+    *,
+    max_bits: int = 4096,
+    collect_failures: bool = False,
+) -> dict[str, object]:
     """Explicitly verify every complete root, drift and target certificate.
 
     Malformed/incomplete proof data always raise, even when collecting
@@ -725,7 +771,7 @@ def verify_candidate(spec, candidate, *, max_bits=4096, collect_failures=False):
     _limit(max_bits, "max_bits", _MAX_BITS)
     if type(collect_failures) is not bool:
         raise ValueError("collect_failures must be boolean")
-    _mapping(
+    candidate = _mapping(
         candidate,
         (
             "schema_version",
@@ -760,7 +806,7 @@ def verify_candidate(spec, candidate, *, max_bits=4096, collect_failures=False):
         for obligation, proof in zip(family, proofs):
             _obligation(spec, obligation)
             identity = "arc_index" if obligation.kind == "drift" else "piece_index"
-            _mapping(proof, (identity, "multipliers"), "obligation proof")
+            proof = _mapping(proof, (identity, "multipliers"), "obligation proof")
             if (
                 _integer(proof[identity], "Proof identity", _MAX_BITS, nonnegative=True)
                 != obligation.index
@@ -770,9 +816,9 @@ def verify_candidate(spec, candidate, *, max_bits=4096, collect_failures=False):
             parsed_proofs.append(multipliers)
             terms += len(multipliers)
             largest = max([largest, *(_bits(value) for _i, _j, value in multipliers)])
-    failures = []
+    failures: list[dict[str, object]] = []
 
-    def failure(kind, index, reason):
+    def failure(kind: str, index: int, reason: str) -> None:
         if not collect_failures:
             raise ValueError(f"{kind} obligation {index}: {reason}")
         failures.append(

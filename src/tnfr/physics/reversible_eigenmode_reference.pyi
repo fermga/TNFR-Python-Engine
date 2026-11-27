@@ -10,6 +10,9 @@ ExactMatrix = tuple[ExactVector, ...]
 ExactPartition = tuple[Fraction, ...]
 ExactPartitionFamily = tuple[ExactPartition, ...]
 
+_MAX_RATIONAL_EXPONENT: int
+
+def _negative_exp_bounds(exponent: Fraction) -> tuple[Fraction, Fraction]: ...
 @dataclass(frozen=True, slots=True)
 class ReversibleSingleEigenmodeEulerReferenceCertificate:
     exact_conductance: ExactMatrix
@@ -53,7 +56,7 @@ class ReversibleSingleEigenmodeEulerReferenceCertificate:
     exact_linf_quadratic_bound_improvements: ExactVector
     exact_h_energy_quadratic_bound_improvements: ExactVector
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
 
     def _proof_fields_are_intact(self) -> bool: ...
     @property

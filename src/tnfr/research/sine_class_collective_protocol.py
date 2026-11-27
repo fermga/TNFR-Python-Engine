@@ -6,12 +6,41 @@ recording error; it is not assigned the complete model's storage or mean law.
 """
 
 from fractions import Fraction as Q
+from typing import TypedDict
 
 from ..physics._sine_class_collective_interface import _bound_collective_interface
 from .artifact_io import exact_record
 
 
-def collective_prediction_inputs(mediator_class):
+class _PredictionInputs(TypedDict):
+    mediator_class: int
+    initial_form_bounds: tuple[tuple[Q, Q], ...]
+    initial_phase_bounds: tuple[tuple[Q, Q], ...]
+    comparator_initial_bounds: tuple[tuple[Q, Q], ...]
+    port_impulse: tuple[Q, Q, Q]
+    horizon: Q
+
+
+class _PredictionAdmission(TypedDict):
+    event_work_ceiling: Q
+    post_event_excess_storage_upper_bound: Q
+    storage_barrier_lower_bound: Q
+    post_event_euclidean_quotient_radius_squared_upper_bound: Q
+    identity_radius_squared: Q
+    form_mean_increment: Q
+    phase_mean_increment: Q
+    linear_source_allowance_per_model: Q
+    reading_error_per_model: Q
+    numerical_radius_ceiling_per_model: Q
+    nominal_gap_strict_lower_bound: Q
+    conservative_recorded_gap_strict_lower_bound: Q
+    event_work_bounds: tuple[Q, Q]
+    work_admitted: bool
+    identity_admitted: bool
+    prospective_separation_sufficient: bool
+
+
+def collective_prediction_inputs(mediator_class: int) -> _PredictionInputs:
     """Primitive residual covers for the fixed, previously untested port word.
 
     These covers contain the original component balls and zero-sum constraints.
@@ -21,7 +50,7 @@ def collective_prediction_inputs(mediator_class):
     if type(mediator_class) is not int or mediator_class not in (1, 2):
         raise ValueError("mediator class must be ordinary integer one or two")
     eps = Q(1, 10**32)
-    return dict(
+    return _PredictionInputs(
         mediator_class=mediator_class,
         initial_form_bounds=((-eps, eps),) * 27,
         initial_phase_bounds=((-eps, eps),) * 27,
@@ -31,7 +60,7 @@ def collective_prediction_inputs(mediator_class):
     )
 
 
-def collective_prediction_admission():
+def collective_prediction_admission() -> _PredictionAdmission:
     """Rebuild the selected word's work, identity and a priori gap bounds.
 
     The gap uses positive heat walks and a full-sine/heat error bound, not a
@@ -62,7 +91,7 @@ def collective_prediction_admission():
         - 2 * fidelity.nominal_fifth_order_error_upper_bound
         - fidelity.nonlinear_initialization_error_upper_bound
     )
-    return dict(
+    return _PredictionAdmission(
         event_work_bounds=work,
         event_work_ceiling=Q(2, 10**6),
         post_event_excess_storage_upper_bound=storage,
@@ -82,7 +111,7 @@ def collective_prediction_admission():
     )
 
 
-def _pair(value):
+def _pair(value: object) -> tuple[Q, Q]:
     if not isinstance(value, (list, tuple)) or len(value) != 2:
         raise ValueError("bounds require two exact endpoints")
     lo, hi = map(exact_record, value)
@@ -93,11 +122,11 @@ def _pair(value):
 
 def assess_collective_prediction(
     *,
-    full_model_bounds,
-    comparator_bounds,
-    full_numerical_radius,
-    comparator_numerical_radius,
-):
+    full_model_bounds: object,
+    comparator_bounds: object,
+    full_numerical_radius: object,
+    comparator_numerical_radius: object,
+) -> dict[str, object]:
     """Assess independently established source-inclusive endpoint enclosures.
 
     This scalar consumer authenticates neither their source nor their numerical

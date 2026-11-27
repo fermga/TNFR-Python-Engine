@@ -12,19 +12,20 @@ the same mean/Gram observation. Neither selects a pressure law or evolution.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, Set
+from collections.abc import Callable, Hashable, Iterable, Mapping, Set
 from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
 from fractions import Fraction
 from numbers import Real
 from typing import Any
 
-from .._exact_time import finite_represented_real
+from .._exact_time import RealInput, finite_represented_real
+from .._fixed_rows import fixed_triple
 from ..alias import get_attr
 from ..constants.aliases import ALIAS_DNFR, ALIAS_EPI, ALIAS_VF
 from ..dynamics.canonical import compute_canonical_nodal_derivative
 from ..mathematics.epi import BEPIElement
-from ..types import require_finite_real_scalar_epi
+from ..types import TNFRGraph, require_finite_real_scalar_epi
 from ._cycle_algebra import ordered_vector
 
 __all__ = [
@@ -141,7 +142,9 @@ class RegionalAffineClosure:
         )
 
 
-def _partition(nodes, regions):
+def _partition(
+    nodes: Iterable[Hashable], regions: Iterable[Iterable[Hashable]]
+) -> tuple[tuple[Hashable, Hashable, Hashable], ...]:
     if not nodes:
         raise ValueError("regional form requires a nonempty graph")
     forbidden = (str, bytes, bytearray, Mapping, Set)
@@ -163,11 +166,15 @@ def _partition(nodes, regions):
         raise TypeError("region labels must be graph node identities") from exc
     if not valid:
         raise ValueError("regions must be disjoint and cover exactly the graph nodes")
-    return blocks
+    return tuple(fixed_triple(block) for block in blocks)
 
 
 def derive_regional_affine_closure(
-    nodes, regions, *, generator, source
+    nodes: Iterable[Hashable],
+    regions: Iterable[Iterable[Hashable]],
+    *,
+    generator: Iterable[Iterable[RealInput]],
+    source: Iterable[RealInput],
 ) -> RegionalAffineClosure:
     """Derive exact mean/Gram admission for ``x_dot=G*x+b`` on fixed triples.
 
@@ -213,7 +220,9 @@ def derive_regional_affine_closure(
                     defects[fine_i][fine_j] = (
                         matrix[fine_i][fine_j] - matrix[left[0]][right[(j - i) % 3]]
                     )
-            mean_row.append(sum((matrix[i][j] for i in left for j in right)) / 3)
+            mean_row.append(
+                sum((matrix[i][j] for i in left for j in right), Fraction(0)) / 3
+            )
             real_row.append(c0 - (c1 + c2) / 2)
             imaginary_row.append((c2 - c1) / 2)
         mean_matrix.append(tuple(mean_row))
@@ -231,13 +240,15 @@ def derive_regional_affine_closure(
         source_a,
         source_b,
         tuple(mean_matrix),
-        tuple(sum(source[i] for i in block) / 3 for block in indices),
+        tuple(sum((source[i] for i in block), Fraction(0)) / 3 for block in indices),
         tuple(real_matrix) if admitted else None,
         tuple(imaginary_matrix) if admitted else None,
     )
 
 
-def _read(data, aliases, label):
+def _read(
+    data: Mapping[str, object], aliases: tuple[str, ...], label: str
+) -> tuple[float, Fraction]:
     raw = get_attr(data, aliases, _MISSING, strict=True, conv=lambda value: value)
     if raw is _MISSING:
         raise ValueError(f"missing consumed {label}")
@@ -253,11 +264,11 @@ def _read(data, aliases, label):
     return finite_represented_real(raw, label)
 
 
-def _decimal(value):
+def _decimal(value: Fraction) -> Decimal:
     return Decimal(value.numerator) / Decimal(value.denominator)
 
 
-def _estimate(value):
+def _estimate(value: Decimal) -> tuple[float | None, str]:
     result = float(value)
     if not math.isfinite(result):
         return None, "unrepresentable_overflow"
@@ -266,7 +277,17 @@ def _estimate(value):
     return result, "available"
 
 
-def _polar(a, b, da, db, intensity, intensity_rate):
+def _polar(
+    a: Fraction,
+    b: Fraction,
+    da: Fraction,
+    db: Fraction,
+    intensity: Fraction,
+    intensity_rate: Fraction,
+) -> tuple[
+    tuple[float | None, float | None, float | None, float | None],
+    tuple[tuple[str, str], ...],
+]:
     names = (
         "amplitude_estimate",
         "phase_estimate",
@@ -296,12 +317,14 @@ def _polar(a, b, da, db, intensity, intensity_rate):
             else (angle, "available")
         )
     pairs = (amplitude, phase, radial, angular)
-    return tuple(value for value, _ in pairs), tuple(
+    return (amplitude[0], phase[0], radial[0], angular[0]), tuple(
         (name, status) for name, (_, status) in zip(names, pairs)
     )
 
 
-def observe_regional_form(graph, regions) -> RegionalFormObservation:
+def observe_regional_form(
+    graph: TNFRGraph, regions: Iterable[Iterable[Hashable]]
+) -> RegionalFormObservation:
     """Read complete ordered triples and push stored unforced rates into form.
 
     All graph nodes must occur exactly once. Each triple fixes the displayed
@@ -359,7 +382,9 @@ def observe_regional_form(graph, regions) -> RegionalFormObservation:
             )
         )
 
-    def matrix(entry):
+    def matrix(
+        entry: Callable[[RegionalFormRegion, RegionalFormRegion], Fraction],
+    ) -> tuple[tuple[Fraction, ...], ...]:
         return tuple(tuple(entry(left, right) for right in rows) for left in rows)
 
     return RegionalFormObservation(

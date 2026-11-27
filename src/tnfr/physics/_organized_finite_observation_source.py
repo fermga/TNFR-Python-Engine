@@ -8,9 +8,11 @@ earlier observation word, copied actual state or response verdict is consumed.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, pi_interval
 from ._organized_electrical_actuation import _source_boxes
@@ -29,14 +31,14 @@ from ._sine_recovery_resources import (
 )
 
 
-def _read_interval(value, label):
+def _read_interval(value: I, label: str) -> I:
     """Normalize primitive interval endpoints before source association."""
     if type(value) is not I:
         raise TypeError(f"{label} requires a shared rational interval")
     return I(_exact(value.lo, label + ".lo"), _exact(value.hi, label + ".hi"))
 
 
-def _read_capacities(values, label):
+def _read_capacities(values: Iterable[RealInput], label: str) -> tuple[Q, ...]:
     return tuple(
         _exact(value, f"{label}[{index}]") for index, value in enumerate(values)
     )
@@ -84,6 +86,7 @@ def _assess_organized_finite_observation() -> _OrganizedFiniteObservationSource:
     )
     outer = _derive_organized_outer_resource_bounds(recovered_radius=radius)
     protocol = _bound_organized_finite_observation(raw_readout_error=noise)
+    assert outer.primitive_entry.endpoint_form_bounds is not None
     forms = _source_boxes(outer.primitive_entry.endpoint_form_bounds, "nominal_form")
     gaps = _source_boxes(
         outer.primitive_entry.capture.phase_edge_gap_bounds, "nominal_gap"
@@ -122,7 +125,7 @@ def _assess_organized_finite_observation() -> _OrganizedFiniteObservationSource:
         _exact(getattr(protocol, name), "protocol." + name) == expected
         for name, expected in expected_scalars
     )
-    flags = (
+    flags: tuple[tuple[str, bool], ...] = (
         ("five_independent_child_recoveries", recovery.recovery_certified is True),
         (
             "recovered_radius_matches",

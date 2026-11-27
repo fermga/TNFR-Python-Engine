@@ -6,9 +6,12 @@ input. Source, elapsed evolution, actuator and sensor association remain
 conditional premises, not authenticated runtime facts.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
+from .._fixed_rows import fixed_pair
 from ._mixed_reciprocal_partner import _nonnegative, _nonnegative_pair
 from ._mixed_two_channel_circulation import (
     _assess_mixed_two_channel_circulation,
@@ -119,11 +122,11 @@ class _MixedCirculationReadiness:
 
 def _assess_mixed_circulation_readiness(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    phase_jump_error_bound,
-    readout_error_bound,
-):
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    phase_jump_error_bound: "RealInput",
+    readout_error_bound: "RealInput",
+) -> "_MixedCirculationReadiness":
     """Derive maturity from original source primitives, then rebuild its consumer."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")
@@ -283,6 +286,7 @@ def _assess_mixed_circulation_readiness(
     )
     composed = (
         association
+        and circulation is not None
         and circulation.certified
         and circulation.finite_identity_certified
         and circulation.work_certified
@@ -316,23 +320,23 @@ def _assess_mixed_circulation_readiness(
         readout_error_bound=readout,
         sources=sources,
         source_geometry=geometry,
-        source_certified=source_ok,
-        initial_inclusion_certified=inclusion,
-        all_time_source_identity_certified=trapped,
+        source_certified=fixed_pair(source_ok),
+        initial_inclusion_certified=fixed_pair(inclusion),
+        all_time_source_identity_certified=fixed_pair(trapped),
         metric_lower_bound=lower,
         metric_upper_bound=upper,
         metric_decay_rate=rate,
-        initial_norm_squared_upper_bounds=initial,
-        initial_scaled_norm_squared_upper_bounds=scaled_initial,
-        initial_metric_upper_bounds=metric_initial,
-        physical_norm_prefactors=prefactors,
-        prefactor_margins=prefactor_margins,
+        initial_norm_squared_upper_bounds=fixed_pair(initial),
+        initial_scaled_norm_squared_upper_bounds=fixed_pair(scaled_initial),
+        initial_metric_upper_bounds=fixed_pair(metric_initial),
+        physical_norm_prefactors=fixed_pair(prefactors),
+        prefactor_margins=fixed_pair(prefactor_margins),
         exponent_lower_bound=exponent,
         exponent_margin=exponent_margin,
         decay_comparison_certified=decay_ok,
-        returned_norm_squared_upper_bounds=returned,
-        readiness_squared_margins=readiness_margins,
-        readiness_certified=ready,
+        returned_norm_squared_upper_bounds=fixed_pair(returned),
+        readiness_squared_margins=fixed_pair(readiness_margins),
+        readiness_certified=fixed_pair(ready),
         later_isolated_age_guarantee_certified=all(ready),
         handoff_norm_upper_bounds=handoff,
         circulation=circulation,

@@ -15,11 +15,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from fractions import Fraction
-from numbers import Real
 from operator import index as integer_index
 from typing import Any, Iterable
 
 from .._exact_time import (
+    RealInput,
     finite_represented_real,
     materialize_nonnegative_time_sequence,
     represented_fraction,
@@ -398,7 +398,7 @@ class PhysicalFlowPartition:
 
 def build_physical_flow_partition(
     parent_interval: StructuralFlowInterval,
-    segment_durations: Iterable[Real],
+    segment_durations: Iterable[RealInput],
 ) -> PhysicalFlowPartition:
     """Build an explicit pressure-refresh partition of one flow interval.
 
@@ -746,8 +746,8 @@ def build_operator_event_schedule(
     operator_names: Iterable[str],
     *,
     cycles: int = 1,
-    start_time: Real,
-    flow_durations: Iterable[Real],
+    start_time: RealInput,
+    flow_durations: Iterable[RealInput],
 ) -> OperatorEventSchedule:
     """Build a canonical finite operator-event schedule.
 

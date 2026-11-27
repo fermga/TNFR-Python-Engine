@@ -178,6 +178,7 @@ def derive_binary64_c6_pressure_equilibrium_obstruction(
     exact_weight = Fraction.from_float(e)
     rows = []
     for index, response in enumerate(responses):
+        assert response is not None
         gradient = response.delta / math.pi
         contribution = _finite_binary64(
             float(contributions[index]), "weighted phase contribution"

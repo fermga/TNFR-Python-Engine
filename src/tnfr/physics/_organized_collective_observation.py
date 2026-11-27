@@ -8,9 +8,11 @@ No source, law, support event or trajectory is certified by this observation.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import (
     INTERVAL_METHOD,
@@ -24,7 +26,7 @@ from ._sine_preparation import _prepared_coordinate_vector as _vector
 from .relational_observations import _ordered
 
 
-def _phase_box(value, label):
+def _phase_box(value: RealInput | I, label: str) -> I:
     """Admit immutable shared bounds or a finite exact/represented scalar."""
     return value if type(value) is I else I(_exact(value, label))
 
@@ -85,7 +87,9 @@ class _MarkedC9PairObservation:
     )
 
 
-def _observe_marked_c9_pair(*, form, phase):
+def _observe_marked_c9_pair(
+    *, form: Iterable[RealInput], phase: Iterable[RealInput | I]
+) -> _MarkedC9PairObservation:
     """Read eighteen signed forms and primitive circular phase observations.
 
     Each phase may be an exact/represented scalar or an outward interval.
@@ -119,7 +123,9 @@ def _observe_marked_c9_pair(*, form, phase):
     )
 
 
-def _observe_child(*, child, values, offsets, origin):
+def _observe_child(
+    *, child: int, values: tuple[Q, ...], offsets: tuple[I, ...], origin: I
+) -> _OrganizedChildObservation:
     nodes = tuple(range(9 * child, 9 * child + 9))
     mean = sum(values, Q(0)) / 9
     # The origin is one common variable, so it cancels exactly here. Rotating
@@ -127,37 +133,34 @@ def _observe_child(*, child, values, offsets, origin):
     relative = (I(0),) + tuple(value - offsets[0] for value in offsets[1:])
     real = sum((cos(value) for value in relative), I(0))
     imaginary = sum((sin(value) for value in relative), I(0))
-    common = dict(
+    common = _OrganizedChildObservation(
         nodes=nodes,
         form_mean=mean,
         centered_form=tuple(value - mean for value in values),
         rotated_resultant_real_bounds=real,
         rotated_resultant_imaginary_bounds=imaginary,
+        phase_anchor_lift_bounds=None,
+        phase_mean_lift_bounds=None,
+        phase_mean_cosine_bounds=None,
+        phase_mean_sine_bounds=None,
+        centered_phase_bounds=None,
+        collar_cosine_lower_bound=None,
+        available=False,
+        unavailable_reason=None,
     )
-
-    def unavailable(reason):
-        return _OrganizedChildObservation(
-            **common,
-            phase_anchor_lift_bounds=None,
-            phase_mean_lift_bounds=None,
-            phase_mean_cosine_bounds=None,
-            phase_mean_sine_bounds=None,
-            centered_phase_bounds=None,
-            collar_cosine_lower_bound=None,
-            available=False,
-            unavailable_reason=reason,
-        )
 
     # A nonzero resultant lying strictly within pi/2 of its first phasor
     # necessarily has positive rotated real part. Failure to prove that
     # condition includes a zero resultant and an unresolved first residual.
     if real.lo <= 0:
-        return unavailable("resultant_or_first_marked_collar_unresolved")
+        return replace(
+            common, unavailable_reason="resultant_or_first_marked_collar_unresolved"
+        )
     anchor_relative = atan(imaginary / real)
     about_anchor = tuple(value - anchor_relative for value in relative)
     cosine = tuple(cos(value) for value in about_anchor)
     if any(value.lo <= 0 for value in cosine):
-        return unavailable("strict_resultant_collar_unresolved")
+        return replace(common, unavailable_reason="strict_resultant_collar_unresolved")
     # Positive cosine identifies the unique wrapped residual in (-pi/2,pi/2).
     # It avoids guessing integer turns from a rounded representation of pi.
     residual = tuple(
@@ -166,8 +169,8 @@ def _observe_child(*, child, values, offsets, origin):
     residual_mean = sum(residual, I(0)) / 9
     anchor = offsets[0] + origin + anchor_relative
     phase_mean = anchor + residual_mean
-    return _OrganizedChildObservation(
-        **common,
+    return replace(
+        common,
         phase_anchor_lift_bounds=anchor,
         phase_mean_lift_bounds=phase_mean,
         phase_mean_cosine_bounds=cos(phase_mean),
@@ -180,8 +183,11 @@ def _observe_child(*, child, values, offsets, origin):
 
 
 def _observe_organized_collective_observation(
-    *, form, phase_offsets, relative_phase_origin
-):
+    *,
+    form: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+    relative_phase_origin: RealInput,
+) -> _OrganizedCollectiveObservation:
     """Observe supplied signed forms and marked circular phase coordinates.
 
     Exactly 54 ordered entries use node ``9*c+j``. The actual fine phase is

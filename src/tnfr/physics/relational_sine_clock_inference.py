@@ -7,10 +7,13 @@ bound; only the leading response combines sensor gain and clock rate.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._fixed_rows import fixed_pair
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import INTERVAL_METHOD, I
 from .relational_sine_two_port_inference import _primitive_bounds
 from .relational_sine_two_pulse_inference import (
@@ -90,7 +93,7 @@ class SineClockInference:
         "no_acquisition_calibration_trajectory_producer_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-clock-inference.v1", "report": _project(self)}
@@ -98,16 +101,16 @@ class SineClockInference:
 
 def infer_sine_geometry_gain_clock(
     *,
-    bulk_angle_bounds,
-    receiver_short_angle_bounds,
-    form_radius,
-    phase_radius,
-    phase_increments,
-    probe_duration,
-    recorded_reading_bounds,
-    readout_error_bound,
-    readout_gain_bounds,
-    clock_rate_bounds,
+    bulk_angle_bounds: Iterable[RealInput],
+    receiver_short_angle_bounds: Iterable[RealInput],
+    form_radius: RealInput,
+    phase_radius: RealInput,
+    phase_increments: Iterable[RealInput],
+    probe_duration: RealInput,
+    recorded_reading_bounds: Iterable[Iterable[RealInput]],
+    readout_error_bound: RealInput,
+    readout_gain_bounds: Iterable[RealInput],
+    clock_rate_bounds: Iterable[RealInput],
 ) -> SineClockInference:
     """Project geometry, effective gain and separate gain/clock outer bounds.
 
@@ -133,7 +136,7 @@ def infer_sine_geometry_gain_clock(
         raise ValueError(
             "require positive probe_duration and clock_upper*duration<=1/2"
         )
-    structural = tuple(rate * duration for rate in rates)
+    structural = fixed_pair(rate * duration for rate in rates)
     auxiliary_gain = (gain[0] * rates[0] / rates[1], gain[1])
     effective_prior = (gain[0] * rates[0], gain[1] * rates[1])
     envelope = infer_sine_two_pulse_geometry_gain(
@@ -154,6 +157,8 @@ def infer_sine_geometry_gain_clock(
     incompatible = envelope.incompatibility_reasons
     if envelope.inverse_enclosure_available:
         auxiliary = envelope.readout_gain_outer_bounds
+        if auxiliary is None:
+            raise ArithmeticError("an admitted inverse requires a gain envelope")
         # Retain exact products while projecting the relation. Constructing a
         # tiny positive clock interval first could introduce a zero divisor.
         lo, hi = rates[1] * auxiliary.lo, rates[1] * auxiliary.hi

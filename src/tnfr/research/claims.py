@@ -57,7 +57,7 @@ class ClaimTransitionError(ValueError):
     """Raised when a claim-status transition is not canonical."""
 
 
-def is_valid_transition(old, new) -> bool:
+def is_valid_transition(old: ClaimStatus | str, new: ClaimStatus | str) -> bool:
     """Whether ``old → new`` is an allowed claim-status transition."""
     old = ClaimStatus(old)
     new = ClaimStatus(new)
@@ -70,7 +70,7 @@ def is_valid_transition(old, new) -> bool:
     return new in _STRENGTHEN[old]
 
 
-def validate_transition(old, new) -> None:
+def validate_transition(old: ClaimStatus | str, new: ClaimStatus | str) -> None:
     """Raise :class:`ClaimTransitionError` if ``old → new`` is not canonical."""
     if not is_valid_transition(old, new):
         raise ClaimTransitionError(
@@ -97,14 +97,14 @@ class Claim:
         object.__setattr__(self, "status", ClaimStatus(self.status))
         object.__setattr__(self, "references", tuple(self.references))
 
-    def with_status(self, new_status) -> "Claim":
+    def with_status(self, new_status: ClaimStatus | str) -> "Claim":
         """Return a copy at ``new_status`` after validating the transition."""
         validate_transition(self.status, new_status)
         return replace(self, status=ClaimStatus(new_status))
 
     def promote(
         self,
-        new_status,
+        new_status: ClaimStatus | str,
         *,
         justification: str,
         proof_references: tuple[str, ...] = (),
@@ -155,7 +155,7 @@ class ClaimRegistry:
     def get(self, claim_id: str) -> Claim:
         return self.claims[claim_id]
 
-    def transition(self, claim_id: str, new_status) -> Claim:
+    def transition(self, claim_id: str, new_status: ClaimStatus | str) -> Claim:
         updated = self.claims[claim_id].with_status(new_status)
         self.claims[claim_id] = updated
         return updated

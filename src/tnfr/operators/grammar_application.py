@@ -11,12 +11,21 @@ from __future__ import annotations
 
 from typing import Any
 
-from ..types import Glyph
+from typing_extensions import TypedDict
+
+
+class _TraceOptions(TypedDict, total=False):
+    _decision_trace: list[GrammarDecisionObservation]
+
+
+from ..types import Glyph, NodeId, TNFRGraph
+from ._reception_kernel import ReceptionReadSnapshot
+from .grammar_dynamics import GrammarDecisionObservation
 from .grammar_patterns import recognize_il_sequences
 
 
 def apply_glyph_with_grammar(
-    G,  # TNFRGraph
+    G: TNFRGraph,
     nodes: Any,
     glyph: Any,
     window: Any = None,
@@ -74,12 +83,12 @@ def apply_glyph_with_grammar(
 
 
 def _apply_selected_glyph(
-    G,
-    node,
-    glyph,
-    window,
+    G: TNFRGraph,
+    node: NodeId,
+    glyph: Glyph | str,
+    window: int | None,
     *,
-    prepared_state: Any = None,
+    prepared_state: ReceptionReadSnapshot | None = None,
 ) -> None:
     """Execute a selected glyph and recognize patterns without reselecting it."""
     if prepared_state is None:
@@ -100,7 +109,7 @@ def _apply_selected_glyph(
     _recognize_applied_patterns(G, node)
 
 
-def _recognize_applied_patterns(G, node) -> None:
+def _recognize_applied_patterns(G: TNFRGraph, node: NodeId) -> None:
     """Recognize history patterns after an already committed canonical glyph."""
 
     # Check for IL sequences in node history after applying glyph
@@ -112,7 +121,7 @@ def _recognize_applied_patterns(G, node) -> None:
             history_list = list(history)
 
             # Convert string names to Glyphs for recognition
-            glyph_history = []
+            glyph_history: list[Glyph | str] = []
             for item in history_list[-2:]:
                 if isinstance(item, str):
                     if item.startswith("Glyph."):
@@ -160,7 +169,9 @@ def _recognize_applied_patterns(G, node) -> None:
                         )
 
 
-def on_applied_glyph(G, n, applied: Any) -> None:  # G: TNFRGraph, n: NodeId
+def on_applied_glyph(
+    G: TNFRGraph, n: NodeId, applied: Any
+) -> None:  # G: TNFRGraph, n: NodeId
     """Record one supplied application without executing an operator.
 
     Preserve existing trace retention and update shared lifetime bookkeeping.
@@ -182,14 +193,14 @@ def on_applied_glyph(G, n, applied: Any) -> None:  # G: TNFRGraph, n: NodeId
 
 
 def enforce_canonical_grammar(
-    G,  # TNFRGraph
-    n,  # NodeId
+    G: TNFRGraph,
+    n: NodeId,
     cand: Any,
     ctx: Any = None,
     *,
     potential_partner: Any = None,
     potential_scope: str = "isolated",
-    _decision_trace: list[Any] | None = None,
+    _decision_trace: list[GrammarDecisionObservation] | None = None,
 ) -> Any:
     """Enforce incremental grammar rules (U1a, U2, U3, U4) on *cand*.
 
@@ -223,7 +234,7 @@ def enforce_canonical_grammar(
     from .grammar_execution import ValidatedSequenceStep
 
     sequence_context = ctx if isinstance(ctx, ValidatedSequenceStep) else None
-    trace_options = (
+    trace_options: _TraceOptions = (
         {} if _decision_trace is None else {"_decision_trace": _decision_trace}
     )
     return enforce_grammar_on_glyph(

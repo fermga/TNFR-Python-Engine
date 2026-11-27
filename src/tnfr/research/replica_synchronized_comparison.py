@@ -7,6 +7,9 @@ the actual trajectory nor the comparator trajectory. No retained response is
 read, and a large allowance does not establish a large actual effect.
 """
 
+from __future__ import annotations
+
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
@@ -17,6 +20,7 @@ from ..mathematics._comparison_flow import (
 from ..mathematics._rational_interval import (
     INTERVAL_BITS,
     I,
+    IntervalValue,
     cos,
     pi_interval,
     sin,
@@ -44,12 +48,12 @@ CLOCK = "original structural t; both full rows retain 1/pi"
 TIMES = (Q(2), Q(6))
 
 
-def _require(condition, message):
+def _require(condition: object, message: str) -> None:
     if not condition:
         raise ValueError(message)
 
 
-def _means(values):
+def _means(values: Sequence[I]) -> tuple[I, ...]:
     return tuple((values[a] + values[b]) / 2 for a, b in PAIRS)
 
 
@@ -83,7 +87,9 @@ class InternalModulationObservation:
     actual_acquisition_claimed: bool = False
 
 
-def observe_internal_modulation(state):
+def observe_internal_modulation(
+    state: Iterable[IntervalValue],
+) -> InternalModulationObservation:
     """Compare actual and synchronized rates at identical supplied means.
 
     All twenty coordinates are admitted before field compilation or sine work.
@@ -145,7 +151,7 @@ class TargetErosionAssessment:
     dilation_uses_integer_assignments: bool = True
 
 
-def target_erosion(error):
+def target_erosion(error: IntervalValue) -> TargetErosionAssessment:
     """Assess only the certifying power of a uniform five-gap allowance.
 
     The eroded target is nonempty exactly when E<=pi/10-mu: its five
@@ -219,7 +225,7 @@ class SynchronizedSourceCertificate:
     empirical_validation: bool = False
 
 
-def _admitted_source():
+def _admitted_source() -> tuple[ReplicaPreparationSource, Q, Q, Q]:
     """Rebuild only the fixed source primitives consumed by this comparison."""
     source = declared_source()
     nominal = tuple(
@@ -267,7 +273,7 @@ def _admitted_source():
     return source, cover, d, v
 
 
-def source_certificate():
+def source_certificate() -> SynchronizedSourceCertificate:
     """Bound propagated errors at two fixed times without either trajectory.
 
     The componentwise positive envelope evolves (P,Q,D²,DU,U²), starting

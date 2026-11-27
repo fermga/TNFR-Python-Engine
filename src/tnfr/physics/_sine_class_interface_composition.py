@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
 from ..mathematics._rational_interval import I
 from ..mathematics.linear_observation import (
     LinearCoordinateMemory,
@@ -92,7 +92,7 @@ class _InterfaceComposition:
     )
 
 
-def _derive_interface_composition(mediator_class) -> _InterfaceComposition:
+def _derive_interface_composition(mediator_class: int) -> _InterfaceComposition:
     """Partition existing internal spatial blocks before adjoining bridge rows."""
     collective = _derive_collective_interface(mediator_class)
     parameters = collective.parameter_bounds
@@ -209,11 +209,11 @@ class _InterfaceCompositionError:
 
 def _bound_interface_composition(
     *,
-    horizon,
-    form_initial_error,
-    phase_initial_error,
-    form_residual_bound,
-    phase_residual_bound,
+    horizon: Q,
+    form_initial_error: Q,
+    phase_initial_error: Q,
+    form_residual_bound: Q,
+    phase_residual_bound: Q,
 ) -> _InterfaceCompositionError:
     """Solve the two exact rational heat-feedback inequalities."""
     values = {
@@ -237,7 +237,11 @@ def _bound_interface_composition(
     denominator = 1 - alpha**2
     form, phase = (ax + alpha * ay) / denominator, (ay + alpha * ax) / denominator
     return _InterfaceCompositionError(
-        **values,
+        horizon=values["horizon"],
+        form_initial_error=values["form_initial_error"],
+        phase_initial_error=values["phase_initial_error"],
+        form_residual_bound=values["form_residual_bound"],
+        phase_residual_bound=values["phase_residual_bound"],
         integrated_form_residual_bound=rx,
         integrated_phase_residual_bound=ry,
         feedback_factor=alpha,
@@ -285,7 +289,7 @@ class _CubicInterfaceComposition:
 
 
 def _bound_cubic_interface_composition(
-    *, total_input_variation, horizon, endpoint_radius
+    *, total_input_variation: RealInput, horizon: RealInput, endpoint_radius: RealInput
 ) -> _CubicInterfaceComposition:
     """Build an analytic full-lift defect certificate from admitted primitives."""
     fidelity = _bound_collective_interface(

@@ -16,7 +16,7 @@ import threading
 import warnings
 from abc import ABC, abstractmethod
 from collections.abc import Callable, MutableMapping
-from typing import Any
+from typing import Any, Protocol, cast
 
 from ..errors import TNFRSecurityError, TNFRSecurityWarning, TNFRValueError
 from ..security.crypto import create_hmac_signer, create_hmac_validator
@@ -355,6 +355,14 @@ class MappingCacheLayer(CacheLayer):
             self._storage.clear()
 
 
+class _ShelfStorage(Protocol):
+    """Raw storage used by shelve before value deserialization."""
+
+    dict: MutableMapping[bytes, bytes]
+    keyencoding: str
+    cache: MutableMapping[str, Any]
+
+
 class ShelveCacheLayer(CacheLayer):
     """Persistent cache layer backed by :mod:`shelve`.
 
@@ -442,7 +450,8 @@ class ShelveCacheLayer(CacheLayer):
                 # Verify the outer container cannot execute before examining
                 # and authenticating the inner envelope. Unsigned, explicitly
                 # trusted shelves retain their original object policy below.
-                blob = self._shelf.dict[name.encode(self._shelf.keyencoding)]
+                raw = cast(_ShelfStorage, self._shelf)
+                blob = raw.dict[name.encode(raw.keyencoding)]
                 try:
                     entry = _decode_outer_envelope(blob)
                 except (
@@ -472,11 +481,12 @@ class ShelveCacheLayer(CacheLayer):
                 # A fixed bytes-only outer protocol avoids GLOBAL/REDUCE in
                 # protocols 0-2. The requested protocol still controls the
                 # authenticated inner value, preserving its public semantics.
-                self._shelf.dict[name.encode(self._shelf.keyencoding)] = pickle.dumps(
+                raw = cast(_ShelfStorage, self._shelf)
+                raw.dict[name.encode(raw.keyencoding)] = pickle.dumps(
                     stored_value,
                     protocol=3,
                 )
-                self._shelf.cache.pop(name, None)
+                raw.cache.pop(name, None)
             self._shelf.sync()
 
     def delete(self, name: str) -> None:

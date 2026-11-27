@@ -10,12 +10,13 @@ from __future__ import annotations
 import math
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from fractions import Fraction
 from numbers import Integral, Real
 from typing import Any, Iterable, Sequence
 
 import networkx as nx
 
-from ..alias import collect_attr, get_attr, set_dnfr
+from ..alias import set_dnfr
 from ..constants.aliases import ALIAS_DEPI, ALIAS_DNFR
 from ..dynamics import (
     dnfr_epi_vf_mixed,
@@ -23,32 +24,11 @@ from ..dynamics import (
     update_epi_via_nodal_equation,
 )
 from ..mathematics.unified_numerical import np
+from ..metrics.common import _stored_metric_scalar, _stored_metric_values, finite_mean
 from ..types import DeltaNFR, NodeId, TNFRGraph
 from ..utils import angle_diff, get_logger
 
 logger = get_logger(__name__)
-
-
-def _finite_signed_mean(values: Iterable[float], *, name: str) -> float:
-    """Return a finite signed mean with an overflow-safe intermediate sum."""
-
-    scalars: list[float] = []
-    for value in values:
-        if isinstance(value, bool) or not isinstance(value, Real):
-            raise TypeError(f"{name} must contain finite real scalars")
-        normalized = float(value)
-        if not math.isfinite(normalized):
-            raise ValueError(f"{name} must contain only finite values")
-        scalars.append(normalized)
-    if not scalars:
-        return 0.0
-    scale = max(abs(value) for value in scalars)
-    if scale == 0.0:
-        return 0.0
-    result = scale * math.fsum(value / scale for value in scalars) / len(scalars)
-    if not math.isfinite(result):
-        raise ValueError(f"mean {name} exceeds the finite scalar range")
-    return result
 
 
 @dataclass(frozen=True)
@@ -309,10 +289,7 @@ class HierarchicalTNFRNetwork:
             raise ValueError(f"Unknown scale: {target_scale}")
 
         graph = self.networks_by_scale[target_scale]
-        base_dnfr = _finite_signed_mean(
-            (get_attr(graph.nodes[node_id], ALIAS_DNFR, 0.0, strict=True),),
-            name=f"{target_scale} pressure",
-        )
+        base_dnfr = _stored_metric_scalar(graph.nodes[node_id], ALIAS_DNFR)
 
         contributions: list[float] = []
         for source_scale, source_graph in self.networks_by_scale.items():
@@ -321,11 +298,8 @@ class HierarchicalTNFRNetwork:
             coupling = self._cross_scale_coupling(target_scale, source_scale)
             if coupling == 0.0:
                 continue
-            source_mean = _finite_signed_mean(
-                (
-                    get_attr(data, ALIAS_DNFR, 0.0, strict=True)
-                    for _, data in source_graph.nodes(data=True)
-                ),
+            source_mean = finite_mean(
+                _stored_metric_values(source_graph, source_graph.nodes, ALIAS_DNFR),
                 name=f"{source_scale} pressure",
             )
             contributions.append(coupling * source_mean)
@@ -353,11 +327,11 @@ class HierarchicalTNFRNetwork:
             return 0.0
 
         dnfr_values = chain.from_iterable(
-            collect_attr(graph, graph.nodes, ALIAS_DNFR, 0.0)
+            _stored_metric_values(graph, graph.nodes, ALIAS_DNFR)
             for graph in self.networks_by_scale.values()
         )
         depi_values = chain.from_iterable(
-            collect_attr(graph, graph.nodes, ALIAS_DEPI, 0.0)
+            _stored_metric_values(graph, graph.nodes, ALIAS_DEPI)
             for graph in self.networks_by_scale.values()
         )
         mean_abs_dnfr = finite_mean_absolute(dnfr_values, name="dnfr")
@@ -468,38 +442,31 @@ class HierarchicalTNFRNetwork:
         independent of scale iteration order and exposes the full pressure used
         by the subsequent nodal-equation step.
         """
-        mean_pressure = {
-            scale_name: _finite_signed_mean(
-                (
-                    get_attr(data, ALIAS_DNFR, 0.0, strict=True)
-                    for _, data in graph.nodes(data=True)
-                ),
-                name=f"{scale_name} pressure",
-            )
+        pressure = {
+            scale_name: {
+                node: _stored_metric_scalar(data, ALIAS_DNFR)
+                for node, data in graph.nodes(data=True)
+            }
             for scale_name, graph in self.networks_by_scale.items()
         }
-
+        mean_pressure = {
+            name: finite_mean(values.values(), name=f"{name} pressure")
+            for name, values in pressure.items()
+        }
         proposals: dict[str, dict[NodeId, float]] = {}
-        for target_scale, target_graph in self.networks_by_scale.items():
+        for target_scale, local_pressures in pressure.items():
             contributions = [
-                self._cross_scale_coupling(target_scale, source_scale)
-                * mean_pressure[source_scale]
-                for source_scale in self.networks_by_scale
+                self._cross_scale_coupling(target_scale, source_scale) * mean
+                for source_scale, mean in mean_pressure.items()
                 if source_scale != target_scale
             ]
-            cross_contribution = self._finite_pressure_sum(
-                contributions,
-                name=f"{target_scale} cross-scale pressure",
-            )
+            # Keep all signed terms until the nodal sum. A partial scale sum
+            # can overflow or erase a residual that survives the local pressure.
             proposals[target_scale] = {
                 node: self._finite_pressure_sum(
-                    (
-                        get_attr(data, ALIAS_DNFR, 0.0, strict=True),
-                        cross_contribution,
-                    ),
-                    name=f"{target_scale} node pressure",
+                    (base, *contributions), name=f"{target_scale} node pressure"
                 )
-                for node, data in target_graph.nodes(data=True)
+                for node, base in local_pressures.items()
             }
 
         for scale_name, node_pressures in proposals.items():
@@ -524,14 +491,15 @@ class HierarchicalTNFRNetwork:
     def _finite_pressure_sum(values: Iterable[float], *, name: str) -> float:
         """Return a representable finite sum of finite pressure terms."""
 
-        normalized = tuple(_finite_signed_mean((value,), name=name) for value in values)
+        terms = tuple(values)
         try:
-            result = math.fsum(normalized)
-        except OverflowError as exc:
-            raise ValueError(f"{name} exceeds the finite scalar range") from exc
-        if not math.isfinite(result):
-            raise ValueError(f"{name} exceeds the finite scalar range")
-        return result
+            return math.fsum(terms)
+        except OverflowError:
+            # fsum can overflow partway through a representable mixed-sign sum.
+            try:
+                return float(sum(map(Fraction, terms), Fraction(0)))
+            except OverflowError as exc:
+                raise ValueError(f"{name} exceeds the finite scalar range") from exc
 
     @staticmethod
     def _commit_pressure_field(
@@ -575,7 +543,7 @@ class HierarchicalTNFRNetwork:
                     abs(angle_diff(scale_mean_phases[i], scale_mean_phases[j]))
                 )
 
-        mean_phase_diff = np.mean(phase_diffs) if phase_diffs else 0.0
+        mean_phase_diff = float(np.mean(phase_diffs)) if phase_diffs else 0.0
         # Convert to synchrony metric (0 = no sync, 1 = perfect sync)
         synchrony = 1.0 - (mean_phase_diff / np.pi)
 

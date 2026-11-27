@@ -469,8 +469,10 @@ def _snapshot_graph(
         snapshot.edge_length,
         strict=True,
     ):
-        attributes = {"conductance": weight, "length": length} if include_state else {}
-        graph.add_edge(*edge, **attributes)
+        edge_attributes = (
+            {"conductance": weight, "length": length} if include_state else {}
+        )
+        graph.add_edge(*edge, **edge_attributes)
     return graph
 
 

@@ -13,6 +13,7 @@ from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_pair
 from ..mathematics._rational_interval import (
     INTERVAL_METHOD,
     I,
@@ -415,22 +416,22 @@ def _derive_organized_alternative_contact_bounds(
         word_work_certified=flags[1],
         boundary_phase_error_upper_bound=phase_error,
         nominal_host_phase_offset_bounds=phase_families,
-        fundamental_cosine_bounds=cosines,
-        fundamental_sine_bounds=sines,
-        fundamental_amplitude_bounds=amplitudes,
+        fundamental_cosine_bounds=fixed_pair(cosines),
+        fundamental_sine_bounds=fixed_pair(sines),
+        fundamental_amplitude_bounds=fixed_pair(amplitudes),
         higher_harmonic_current_upper_bound=tail,
         joined_form_upper_bound=b,
         contact_edge_drift_upper_bound=contact_drift,
         finite_response_remainder_upper_bound=remainder,
         total_increment_error_upper_bound=error,
-        observed_capability_bounds=capability,
+        observed_capability_bounds=fixed_pair(capability),
         outer_one_upper_margin=one_margin,
         outer_zero_lower_margin=zero_margin,
         paired_absolute_response_gap_lower_bound=capability[1].lo - capability[0].hi,
         contact_work_upper_bound=work,
         donor_storage_upper_bound=donor_storage,
         host_preword_storage_upper_bounds=host_storage,
-        joined_initial_storage_upper_bounds=joined_storage,
+        joined_initial_storage_upper_bounds=fixed_pair(joined_storage),
         contact_work_margins=work_margins,
         contact_identity_margins=identity,
         response_margins=response,

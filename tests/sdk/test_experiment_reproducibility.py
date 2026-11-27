@@ -320,6 +320,63 @@ def test_copy_graph_state_preserves_external_resources_and_detaches_mutable_data
     assert graph.edges["left", "right", "parallel"]["payload"] == {"values": [1]}
 
 
+@pytest.mark.parametrize(
+    "graph_type", [nx.Graph, nx.DiGraph, nx.MultiGraph, nx.MultiDiGraph]
+)
+@pytest.mark.parametrize("via_view", [False, True])
+def test_copy_rebinds_aliases_and_cycles_across_attribute_roots(graph_type, via_view):
+    graph = graph_type()
+    graph.add_edge("a", "b")
+    graph.add_node("hidden")
+    source = graph.subgraph(("a", "b")) if via_view else graph
+    edge_id = ("a", "b", 0) if graph.is_multigraph() else ("a", "b")
+    node, edge = source.nodes["a"], source.edges[edge_id]
+    source.graph["first"] = node
+    source.graph["edge"] = edge
+    node.update(self=node, edge=edge, owner=source)
+    edge["ring"] = [source.graph, node, edge]
+    # Reaching the source metadata through the ring must still skip caches.
+    key = next(iter(GRAPH_RUNTIME_CACHE_KEYS))
+    source.graph[key] = MappingProxyType({"mutable": []})
+    lock = threading.Lock()
+    node["resource"] = lock
+
+    copied = copy_graph_state(source)
+
+    target_node, target_edge = copied.nodes["a"], copied.edges[edge_id]
+    assert set(copied) == set(source)
+    assert nx.is_frozen(copied) is False
+    assert copied.graph["first"] is target_node
+    assert copied.graph["edge"] is target_edge
+    assert target_node["self"] is target_node
+    assert target_node["edge"] is target_edge
+    assert target_node["owner"] is copied
+    assert target_node["resource"] is lock
+    assert target_edge["ring"][0] is copied.graph
+    assert target_edge["ring"][1] is target_node
+    assert target_edge["ring"][2] is target_edge
+    assert key not in copied.graph and key in source.graph
+    target_edge["ring"].append(4)
+    assert len(edge["ring"]) == 3
+
+
+def test_copy_detaches_an_edge_attribute_factory_shared_across_graph_instances():
+    class SharedEdgeGraph(nx.Graph):
+        shared = {}
+
+        def edge_attr_dict_factory(self):
+            return self.shared
+
+    graph = SharedEdgeGraph()
+    graph.add_edges_from(((0, 1), (1, 2)))
+    graph.edges[0, 1]["witness"] = graph.nodes[0]
+    copied = copy_graph_state(graph)
+    assert copied.edges[0, 1] is copied.edges[1, 2]
+    assert copied.edges[0, 1] is not graph.edges[0, 1]
+    assert copied.edges[0, 1]["witness"] is copied.nodes[0]
+    assert graph.edges[0, 1]["witness"] is graph.nodes[0]
+
+
 def test_copy_graph_state_discards_warmed_node_cache_and_rebinds_adapter():
     graph = nx.path_graph(("left", "right"))
     original_adapter = NodeNX.from_graph(graph, "left")

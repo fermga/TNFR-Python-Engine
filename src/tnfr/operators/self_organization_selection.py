@@ -153,7 +153,7 @@ def _materialize_options(options: Mapping[str, Any] | None) -> dict[str, Any]:
     values = dict(options)
     if any(type(key) is not str or key not in _OPTIONS for key in values):
         raise ValueError("unsupported Self-organization eligibility option")
-    result = {}
+    result: dict[str, int | float | bool | None] = {}
     for key, value in values.items():
         if key in (
             "validate_preconditions",
@@ -204,7 +204,7 @@ def _observe(snapshot: Any, options: dict[str, Any]) -> SelfOrganizationEligibil
         except _DOMAIN_ERRORS as exc:
             acceleration_error = _error(exc)
         grammar_allowed = None
-        grammar_violations = ()
+        grammar_violations: tuple[tuple[str, str, str], ...] = ()
         grammar_error = None
         try:
             require_grammar_state(snapshot.nodes[node])
@@ -243,7 +243,9 @@ def _observe(snapshot: Any, options: dict[str, Any]) -> SelfOrganizationEligibil
             proposal_error,
             (
                 abs(acceleration.value) > tau
-                if acceleration is not None and acceleration.available
+                if acceleration is not None
+                and acceleration.available
+                and acceleration.value is not None
                 else None
             ),
             proposal.bifurcation is not None if proposal is not None else None,

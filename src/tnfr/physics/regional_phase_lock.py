@@ -14,16 +14,18 @@ source graph is never changed; observations do not seal runtime execution.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, Set
+from collections.abc import Hashable, Iterable, Mapping, Set
 from dataclasses import dataclass
 from fractions import Fraction
 
 import networkx as nx
 
-from .._exact_time import finite_represented_real
+from .._exact_time import RealInput, finite_represented_real
+from ..types import TNFRGraph
 from ._cycle_algebra import Vector, dot
 from .forced_support import ForcedSupportBalance, derive_forced_support_balance
 from .forcing_realization import NonEpiForcingObservation, capture_non_epi_forcing
+from .support_transport import SupportTransportSnapshot
 
 __all__ = ["RegionalPhaseLockModel", "derive_regional_phase_lock"]
 
@@ -80,15 +82,23 @@ class RegionalPhaseLockModel:
     scope: str
 
 
-def _regions_and_bridge(graph, source, regions):
+def _regions_and_bridge(
+    graph: TNFRGraph,
+    source: SupportTransportSnapshot,
+    regions: Iterable[Iterable[Hashable]],
+) -> tuple[
+    tuple[tuple[Hashable, ...], tuple[Hashable, ...]],
+    tuple[set[int], set[int]],
+    tuple[int, int],
+]:
     if isinstance(regions, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError("regions must be an ordered pair of ordered triples")
-    rows = tuple(regions)
-    if len(rows) != 2:
+    raw_rows = tuple(regions)
+    if len(raw_rows) != 2:
         raise ValueError("regions must contain two triangles")
-    if any(isinstance(row, (str, bytes, bytearray, Mapping, Set)) for row in rows):
+    if any(isinstance(row, (str, bytes, bytearray, Mapping, Set)) for row in raw_rows):
         raise TypeError("each region must be an ordered triple")
-    rows = tuple(tuple(row) for row in rows)
+    rows = tuple(tuple(row) for row in raw_rows)
     flat = tuple(node for row in rows for node in row)
     if (
         any(len(row) != 3 for row in rows)
@@ -118,11 +128,14 @@ def _regions_and_bridge(graph, source, regions):
         for i, row in enumerate(source.support_neighbors)
     ):
         raise ValueError("regional phase lock requires unit triangles and unit bridge")
-    return rows, (left, right), bridge
+    return (rows[0], rows[1]), (left, right), bridge
 
 
 def derive_regional_phase_lock(
-    graph, regions, *, coupling_strength
+    graph: TNFRGraph,
+    regions: Iterable[Iterable[Hashable]],
+    *,
+    coupling_strength: RealInput,
 ) -> RegionalPhaseLockModel:
     """Predict a principal regional lock before evaluating any trajectory.
 
@@ -172,7 +185,7 @@ def derive_regional_phase_lock(
         raise ValueError("coupling_strength must be positive")
     hard_gate, gate = resolve_u3_phase_limits(graph.graph, operator_code="UM")
     epsilon = (capacities[1] - capacities[0]) / 2
-    omega = sum(capacities) / 2
+    omega = sum(capacities, Fraction()) / 2
     load = 7 * epsilon / coupling
     status = (
         "strict"
@@ -236,7 +249,7 @@ def derive_regional_phase_lock(
         # Rebuild only the declared phase/form model: do not copy callbacks,
         # aliases, histories or mutable execution caches from the caller.
         # The target capture retains its own canonical edge insertion order.
-        detached = nx.Graph()
+        detached: nx.Graph[Hashable] = nx.Graph()
         detached.graph.update(
             _dnfr_weights={name: float(value) for name, value in weights.items()},
             vectorized_dnfr=True,

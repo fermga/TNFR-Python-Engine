@@ -5,8 +5,10 @@ premises. This reader reconstructs arithmetic, source/event association and
 completion, rather than authenticating execution or preparation.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TYPE_CHECKING
 
 from .._exact_time import exact_or_represented_real
 from ..mathematics._comparison_flow import _exact
@@ -24,8 +26,11 @@ from .relational_sine_class_cubic_response import _cubic_parameters
 from .relational_sine_class_mediation import _EDGES, _NODES
 from .relational_sine_class_storage_readout import _HISTORIES, _MODELS, _storage_target
 
+if TYPE_CHECKING:
+    from .relational_sine_class_storage_readout import SineClassStorageReadout
 
-def _box55(values):
+
+def _box55(values: "Iterable[I] | None") -> "tuple[I, ...]":
     return _box(values, 55)
 
 
@@ -45,7 +50,10 @@ class _StorageReadoutEvidence:
     unattempted_history_indices: tuple[int, ...]
 
 
-def _reconstruct_storage_readout(report, admitted_inputs) -> _StorageReadoutEvidence:
+def _reconstruct_storage_readout(
+    report: "SineClassStorageReadout",
+    admitted_inputs: tuple[int, tuple[I, ...], tuple[I, ...], Q, Q, Q, Q, int, int],
+) -> _StorageReadoutEvidence:
     """Match already admitted primitive inputs and rebuild every consumed step."""
     k, forms, phases, a, b, total, width, order, cap = admitted_inputs
     _require(_integer(report.mediator_class) == k, "mediator class differs")
@@ -316,7 +324,7 @@ def _reconstruct_storage_readout(report, admitted_inputs) -> _StorageReadoutEvid
     raw = tuple(raw_endpoints) if complete else None
     # Independent signed combination, ordered as full/tangent for each word.
     mixed = None
-    if complete:
+    if losses is not None:
         full = losses[6] - losses[2] - losses[4] + losses[0]
         tangent = losses[7] - losses[3] - losses[5] + losses[1]
         mixed = full - tangent

@@ -7,18 +7,35 @@ kernel; it is neither an Euler execution path nor an automatic capture test.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from functools import lru_cache
+from typing import Callable, TypeVar, cast
 
+from .._exact_time import RealInput
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import (
     RelationalExchangeModel,
     _relational_model_coefficients,
 )
 from ..mathematics._comparison_flow import _exact, _ordered
-from ..mathematics._rational_interval import I, arg, cos, pi_interval
+from ..mathematics._interval_taylor import Jet
+from ..mathematics._rational_interval import I, IntervalValue, arg, cos, pi_interval
 from ..mathematics._validated_taylor import ValidatedTaylorStep, validated_taylor_step
-from ._relational_reflected_flow import evaluate_reflected_regular_flow
+from ._relational_reflected_flow import (
+    ReflectedRegularFlow,
+    evaluate_reflected_regular_flow,
+)
+
+_S = TypeVar("_S", I, Jet)
+_Field = TypeVar("_Field", bound=Callable[..., object])
+
+
+def _cached_field(field: _Field) -> _Field:
+    """Cache by the concrete homogeneous state while preserving its scalar domain."""
+    return cast(_Field, lru_cache(maxsize=32)(field))
+
 
 __all__ = (
     "RelationalReflectedBarrierCertificate",
@@ -74,10 +91,10 @@ class RelationalReflectedTransitCertificate:
     )
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         return self.status == "admitted"
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -86,14 +103,14 @@ class RelationalReflectedTransitCertificate:
         }
 
 
-def _intersection(left, right):
+def _intersection(left: I, right: I) -> I:
     lo, hi = max(left.lo, right.lo), min(left.hi, right.hi)
     if lo > hi:
         raise ArithmeticError("disjoint direct and integrated storage enclosures")
     return I(lo, hi)
 
 
-def _winding(box, offset, sector):
+def _winding(box: tuple[I, ...], offset: int, sector: int) -> bool:
     """Sufficient whole-box ordinary winding; false means not certified."""
     pi = pi_interval()
     a, b = box[4 + offset], box[5 + offset]
@@ -104,7 +121,7 @@ def _winding(box, offset, sector):
     return a.lo > pi.hi / 2 and a.hi < pi.lo
 
 
-def _lift_margins(state):
+def _lift_margins(state: tuple[I, ...]) -> tuple[Q, ...]:
     pi = pi_interval()
     return (
         pi.lo - state[4].abs_max,
@@ -138,10 +155,10 @@ class RelationalReflectedBarrierCertificate:
     )
 
     @property
-    def obstructed(self):
+    def obstructed(self) -> bool:
         return self.status == "certified"
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -150,7 +167,9 @@ class RelationalReflectedBarrierCertificate:
         }
 
 
-def certify_relational_reflected_barrier(initial_box, *, model):
+def certify_relational_reflected_barrier(
+    initial_box: Iterable[IntervalValue], *, model: RelationalExchangeModel
+) -> RelationalReflectedBarrierCertificate:
     """Exclude the two acute +1 rings across the exact 7*beta separator.
 
     In the regular reflection lift, the face a+A=4*pi/3 has phase storage
@@ -198,7 +217,12 @@ def certify_relational_reflected_barrier(initial_box, *, model):
 
 
 def certify_relational_reflected_transit(
-    initial_box, *, model, horizon, time_step, order=6
+    initial_box: tuple[I, ...],
+    *,
+    model: RelationalExchangeModel,
+    horizon: RealInput,
+    time_step: RealInput,
+    order: int = 6,
 ) -> RelationalReflectedTransitCertificate:
     """Certify a declared finite horizon or retain the first unresolved tube.
 
@@ -223,16 +247,16 @@ def certify_relational_reflected_transit(
     )
     e, w, beta = _relational_model_coefficients(model)
 
-    @lru_cache(maxsize=32)
-    def field(state):
+    @_cached_field
+    def field(state: tuple[_S, ...]) -> ReflectedRegularFlow[_S]:
         return evaluate_reflected_regular_flow(
             state, epi_weight=e, phase_weight=w, storage_scale=beta
         )
 
-    def flow(state):
+    def flow(state: tuple[_S, ...]) -> tuple[_S, ...]:
         return field(state).rates
 
-    def domain(state):
+    def domain(state: tuple[I, ...]) -> tuple[Q, ...]:
         return field(state).resultant_margin_lower_bounds + _lift_margins(state)
 
     initial = field(initial_box)
@@ -253,6 +277,7 @@ def certify_relational_reflected_transit(
             box, duration, flow, domain, order=order, time=time
         )
         if step is None:
+            assert reason is not None
             reasons.append(reason)
             break
         try:

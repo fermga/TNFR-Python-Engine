@@ -18,12 +18,19 @@ None installs forcing, an oscillator, an event or a native law.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+
+from .._exact_time import RealInput
+from ..types import TNFRGraph
+
+_ExactMatrix = tuple[tuple[Q, ...], ...]
 from numbers import Integral
 from typing import TYPE_CHECKING, Any
 
 from .._exact_time import exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._exact_linear_algebra import (
     exact_matrix_inverse,
@@ -90,7 +97,7 @@ class SineModeGain:
     status: str
     arithmetic_method: str = INTERVAL_METHOD
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.relational-sine-mode-gain.v1", "report": _project(self)}
@@ -161,14 +168,14 @@ class SineCycleResonance:
     )
 
     @property
-    def form_peak_angular_frequency_bounds(self):
+    def form_peak_angular_frequency_bounds(self) -> I:
         return self.natural_angular_frequency_bounds
 
     @property
-    def work_peak_angular_frequency_bounds(self):
+    def work_peak_angular_frequency_bounds(self) -> I:
         return self.natural_angular_frequency_bounds
 
-    def gain(self, angular_frequency) -> SineModeGain:
+    def gain(self, angular_frequency: RealInput) -> SineModeGain:
         """Rebuild the declared mode, then enclose its three harmonic gains."""
         if self.law != "normalized_sine_reciprocal_exchange":
             raise ValueError("mode must declare the complete normalized sine law")
@@ -205,7 +212,7 @@ class SineCycleResonance:
             status="unavailable" if reasons else "available",
         )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -214,13 +221,15 @@ class SineCycleResonance:
         }
 
 
-def _exact_integer(value, label):
+def _exact_integer(value: object, label: str) -> int:
     if isinstance(value, bool) or not isinstance(value, Integral):
         raise TypeError(f"{label} must be an exact nonboolean integer")
     return int(value)
 
 
-def _positive_ratio(numerator, denominator, reason, unavailable):
+def _positive_ratio(
+    numerator: I, denominator: I, reason: str, unavailable: list[str]
+) -> I | None:
     if denominator.lo <= 0:
         unavailable.append(reason)
         return None
@@ -228,7 +237,12 @@ def _positive_ratio(numerator, denominator, reason, unavailable):
 
 
 def assess_sine_cycle_resonance(
-    *, model, node_count, mode_index, capacity, winding=0
+    *,
+    model: RelationalExchangeModel,
+    node_count: int,
+    mode_index: int,
+    capacity: RealInput,
+    winding: int = 0,
 ) -> SineCycleResonance:
     """Differentiate the complete sine model and identify each response port.
 
@@ -393,7 +407,7 @@ class SineRecoveryResonance:
         "no_forcing_installation_frequency_scan_eigensolver_or_runtime_law_change",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.recovery)
@@ -403,7 +417,9 @@ class SineRecoveryResonance:
         }
 
 
-def _admit_sine_recovery(recovery):
+def _admit_sine_recovery(
+    recovery: SineCycleRecovery | SinePatternRecovery,
+) -> SineCycleRecovery | SinePatternRecovery:
     """Rebuild the complete supplied certificate through its shared owner."""
     from .relational_sine_recovery import (
         SineCycleRecovery,
@@ -412,6 +428,7 @@ def _admit_sine_recovery(recovery):
         certify_sine_pattern_recovery,
     )
 
+    rebuilt: SineCycleRecovery | SinePatternRecovery
     if isinstance(recovery, SineCycleRecovery):
         rebuilt = certify_sine_cycle_recovery(
             recovery.source,
@@ -438,9 +455,11 @@ def _admit_sine_recovery(recovery):
     return rebuilt
 
 
-def _recovery_support(recovery):
+def _recovery_support(
+    recovery: SineCycleRecovery | SinePatternRecovery,
+) -> tuple[dict[Hashable, int], tuple[tuple[int, ...], ...]]:
     positions = {node: i for i, node in enumerate(recovery.nodes)}
-    neighbors = [[] for _ in recovery.nodes]
+    neighbors: list[list[int]] = [[] for _ in recovery.nodes]
     for first, second in recovery.edges:
         i, j = positions[first], positions[second]
         neighbors[i].append(j)
@@ -448,7 +467,9 @@ def _recovery_support(recovery):
     return positions, tuple(tuple(row) for row in neighbors)
 
 
-def certify_sine_recovery_resonance(recovery, *, port) -> SineRecoveryResonance:
+def certify_sine_recovery_resonance(
+    recovery: SineCycleRecovery | SinePatternRecovery, *, port: Iterable[Hashable]
+) -> SineRecoveryResonance:
     """Reuse an admitted full-support target for a declared collocated probe.
 
     Rebuild through the recovery owner, applying its source, target, capacity,
@@ -480,23 +501,31 @@ def certify_sine_recovery_resonance(recovery, *, port) -> SineRecoveryResonance:
         for value, bounds, degree in zip(exact, rebuilt.capacity_bounds, degrees)
     )
     coefficients = [I(0)] * len(degrees)
-    exact_coefficients = [Q(0)] * len(degrees)
+    exact_coefficients: list[Q | None] = [Q(0)] * len(degrees)
     coefficients[left], coefficients[right] = mobility[left], -mobility[right]
     exact_coefficients[left] = exact[left]
-    exact_coefficients[right] = -exact[right] if exact[right] is not None else None
+    right_coefficient = exact[right]
+    exact_coefficients[right] = (
+        -right_coefficient if right_coefficient is not None else None
+    )
     output = tuple(
         degree * coefficients[i] - sum((coefficients[j] for j in row), I(0))
         for i, (degree, row) in enumerate(zip(degrees, neighbors))
     )
-    exact_output = tuple(
-        (
-            degree * exact_coefficients[i]
-            - sum((exact_coefficients[j] for j in row), Q(0))
-            if all(exact_coefficients[j] is not None for j in (i, *row))
-            else None
-        )
-        for i, (degree, row) in enumerate(zip(degrees, neighbors))
-    )
+
+    def exact_laplacian(i: int, row: tuple[int, ...]) -> Q | None:
+        center = exact_coefficients[i]
+        if center is None:
+            return None
+        total = len(row) * center
+        for j in row:
+            coefficient = exact_coefficients[j]
+            if coefficient is None:
+                return None
+            total -= coefficient
+        return total
+
+    exact_output = tuple(exact_laplacian(i, row) for i, row in enumerate(neighbors))
     upper = tuple(
         value if value is not None else bounds.hi
         for value, bounds in zip(exact, mobility)
@@ -589,7 +618,7 @@ class SineMediatedResponse:
         "no_forcing_installation_trajectory_support_event_or_pattern_formation",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.recovery)
@@ -599,11 +628,16 @@ class SineMediatedResponse:
         }
 
 
-def _principal_turn_distance(left, right):
+def _principal_turn_distance(left: Q, right: Q) -> Q:
     return abs((right - left + Q(1, 2)) % 1 - Q(1, 2))
 
 
-def _cycle_reflection_preserved(cycle, neighbors, capacity, target):
+def _cycle_reflection_preserved(
+    cycle: tuple[int, ...],
+    neighbors: tuple[tuple[int, ...], ...],
+    capacity: tuple[Q, ...],
+    target: tuple[Q, ...],
+) -> bool:
     """Check a declared reflection against K and the exact cosine edge colors."""
     permutation = list(range(len(neighbors)))
     for position, index in enumerate(cycle):
@@ -622,7 +656,14 @@ def _cycle_reflection_preserved(cycle, neighbors, capacity, target):
     return True
 
 
-def _sine_target_tangent_action(model, neighbors, capacity, edge_cosines, x, theta):
+def _sine_target_tangent_action(
+    model: RelationalExchangeModel,
+    neighbors: tuple[tuple[int, ...], ...],
+    capacity: tuple[Q, ...],
+    edge_cosines: tuple[tuple[I, ...], ...],
+    x: tuple[I, ...],
+    theta: tuple[I, ...],
+) -> tuple[tuple[I, ...], tuple[I, ...]]:
     """Apply the shared sine rates to exact-target directional gradients."""
     gradient = tuple(
         sum((x[i] - x[j] for j in row), I(0)) for i, row in enumerate(neighbors)
@@ -681,7 +722,7 @@ class SineBridgeChannelAssessment:
         "no_trajectory_support_birth_attraction_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Project the declared target and jets without authenticating the source."""
         from ..sdk.relational_reports import _project
 
@@ -693,7 +734,10 @@ class SineBridgeChannelAssessment:
 
 
 def assess_sine_bridge_channels(
-    source, *, target_phase_turns, bridge
+    source: SineExchangeComparison,
+    *,
+    target_phase_turns: Iterable[int | Q],
+    bridge: Iterable[Hashable],
 ) -> SineBridgeChannelAssessment:
     """Distinguish channels using an aligned bridge in an actual critical target.
 
@@ -771,7 +815,7 @@ def assess_sine_bridge_channels(
     # Divide exact rationals before interval materialization. In particular a
     # positive sub-grid beta never becomes a zero interval denominator.
     angular_rate = sqrt(I(row[edge_index] ** 2 / beta))
-    neighbors = [[] for _ in admitted.nodes]
+    neighbors: list[list[int]] = [[] for _ in admitted.nodes]
     for j, (left, right) in enumerate(geometry.edges):
         if j != edge_index:
             neighbors[left].append(right)
@@ -810,7 +854,18 @@ def assess_sine_bridge_channels(
     )
 
 
-def _admit_two_cycle_bridge(source, *, left_cycle, right_cycle, target_phase_turns):
+def _admit_two_cycle_bridge(
+    source: SineExchangeComparison,
+    *,
+    left_cycle: Iterable[Hashable],
+    right_cycle: Iterable[Hashable],
+    target_phase_turns: Iterable[int | Q],
+) -> tuple[
+    SineBridgeChannelAssessment,
+    tuple[Hashable, ...],
+    tuple[Hashable, ...],
+    tuple[tuple[int, ...], ...],
+]:
     """Rebuild the exact unit two-C6 support, target and primitive association."""
     if not isinstance(source, SineExchangeComparison):
         raise TypeError("two-cycle bridge readers require a SineExchangeComparison")
@@ -858,21 +913,25 @@ def _admit_two_cycle_bridge(source, *, left_cycle, right_cycle, target_phase_tur
     return channels, left, right, cycles
 
 
-def _conservative_full_tangent(edges, mobility, edge_curvatures):
+def _conservative_full_tangent(
+    edges: tuple[tuple[int, int], ...],
+    mobility: tuple[Q, ...],
+    edge_curvatures: tuple[Q, ...],
+) -> tuple[_ExactMatrix, _ExactMatrix, _ExactMatrix, _ExactMatrix]:
     """Assemble exact conservative nodal matrices from admitted edge curvatures."""
     size = len(mobility)
     if len(edges) != len(edge_curvatures):
         raise ValueError("every admitted edge requires one phase curvature")
-    laplacian = [[Q(0) for _ in range(size)] for _ in range(size)]
-    hessian = [[Q(0) for _ in range(size)] for _ in range(size)]
+    laplacian_rows = [[Q(0) for _ in range(size)] for _ in range(size)]
+    hessian_rows = [[Q(0) for _ in range(size)] for _ in range(size)]
     for (i, j), curvature in zip(edges, edge_curvatures):
-        for matrix, coefficient in ((laplacian, Q(1)), (hessian, curvature)):
+        for matrix, coefficient in ((laplacian_rows, Q(1)), (hessian_rows, curvature)):
             matrix[i][i] += coefficient
             matrix[j][j] += coefficient
             matrix[i][j] -= coefficient
             matrix[j][i] -= coefficient
-    laplacian = tuple(tuple(row) for row in laplacian)
-    hessian = tuple(tuple(row) for row in hessian)
+    laplacian = tuple(tuple(row) for row in laplacian_rows)
+    hessian = tuple(tuple(row) for row in hessian_rows)
     zero = (Q(0),) * size
     full = tuple(
         zero + tuple(-mobility[i] * value for value in row)
@@ -887,7 +946,9 @@ def _conservative_full_tangent(edges, mobility, edge_curvatures):
     return laplacian, hessian, full, metric
 
 
-def _bridge_full_tangent(channels, internal_phase_curvature):
+def _bridge_full_tangent(
+    channels: SineBridgeChannelAssessment, internal_phase_curvature: Q
+) -> tuple[_ExactMatrix, _ExactMatrix, _ExactMatrix, _ExactMatrix]:
     """Preserve the bridge adapter over the common exact nodal assembly."""
     edges = channels.target_geometry.geometry.edges
     curvatures = tuple(
@@ -960,7 +1021,7 @@ class SineC5LeafSaddle:
         "no_trajectory_formation_retention_preparation_selection_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label_groups
 
         _validate_comparison_labels(self.source)
@@ -970,7 +1031,9 @@ class SineC5LeafSaddle:
         return {"schema": "tnfr.sine-c5-leaf-saddle.v1", "report": _project(self)}
 
 
-def assess_sine_c5_leaf_saddle(source, *, cycle) -> SineC5LeafSaddle:
+def assess_sine_c5_leaf_saddle(
+    source: SineExchangeComparison, *, cycle: Iterable[Hashable]
+) -> SineC5LeafSaddle:
     """Derive the full saddle tangent and isolate its unique growing direction.
 
     The declared receiver/leaf phases are (i-2)/6 exact turns. Four receiver
@@ -999,7 +1062,7 @@ def assess_sine_c5_leaf_saddle(source, *, cycle) -> SineC5LeafSaddle:
     target = tuple(target)
     geometry = _derive(source.nodes, edges)
 
-    def principal(turn):
+    def principal(turn: Q) -> Q:
         return (turn + Q(1, 2)) % 1 - Q(1, 2)
 
     turns = tuple(principal(target[j] - target[i]) for i, j in geometry.edges)
@@ -1047,7 +1110,7 @@ def assess_sine_c5_leaf_saddle(source, *, cycle) -> SineC5LeafSaddle:
     )
     product = exact_matrix_product
 
-    def transpose(matrix):
+    def transpose(matrix: _ExactMatrix) -> _ExactMatrix:
         return tuple(zip(*matrix))
 
     kl = tuple(tuple(mobility[i] * x for x in row) for i, row in enumerate(laplacian))
@@ -1063,9 +1126,11 @@ def assess_sine_c5_leaf_saddle(source, *, cycle) -> SineC5LeafSaddle:
     acceleration = tuple(tuple(-x for x in row) for row in product(a, b))
     odd_hessian = product(product(transpose(reconstruction), hessian), reconstruction)
     odd_form = product(product(transpose(reconstruction), laplacian), reconstruction)
-    leaf = tuple(tuple(row[2:]) for row in odd_hessian[2:])
+    leaf_hessian = tuple(tuple(row[2:]) for row in odd_hessian[2:])
     cross = tuple(tuple(row[2:]) for row in odd_hessian[:2])
-    correction = product(product(cross, exact_matrix_inverse(leaf)), transpose(cross))
+    correction = product(
+        product(cross, exact_matrix_inverse(leaf_hessian)), transpose(cross)
+    )
     schur = tuple(
         tuple(odd_hessian[i][j] - correction[i][j] for j in range(2)) for i in range(2)
     )
@@ -1075,7 +1140,7 @@ def assess_sine_c5_leaf_saddle(source, *, cycle) -> SineC5LeafSaddle:
     )
     if (
         not exact_symmetric_semidefinite(odd_form, strict=True)
-        or not exact_symmetric_semidefinite(leaf, strict=True)
+        or not exact_symmetric_semidefinite(leaf_hessian, strict=True)
         or schur[0][0] * schur[1][1] - schur[0][1] ** 2 >= 0
         or not exact_symmetric_semidefinite(even_hessian)
         or exact_rank(even_hessian) != 5
@@ -1103,13 +1168,13 @@ def assess_sine_c5_leaf_saddle(source, *, cycle) -> SineC5LeafSaddle:
     sign_changes = sum(x != y for x, y in zip(signs, signs[1:]))
     bracket = (Q(19709, 250000), Q(78837, 1000000))
 
-    def polynomial(value):
+    def polynomial(value: Q) -> Q:
         total = Q(0)
         for coefficient in coefficients:
             total = total * value + coefficient
         return total
 
-    endpoint_values = tuple(polynomial(value) for value in bracket)
+    endpoint_values = polynomial(bracket[0]), polynomial(bracket[1])
     if sign_changes != 1 or not endpoint_values[0] < 0 < endpoint_values[1]:
         raise ArithmeticError(
             "exact Descartes count and bracket must isolate one positive root"
@@ -1161,7 +1226,7 @@ def assess_sine_c5_leaf_saddle(source, *, cycle) -> SineC5LeafSaddle:
         for row in b
     )
 
-    def lift(values):
+    def lift(values: tuple[I, ...]) -> tuple[I, ...]:
         return tuple(
             sum((coefficient * value for coefficient, value in zip(row, values)), I(0))
             for row in reconstruction
@@ -1270,7 +1335,7 @@ class BridgeStorageFamilyAssessment:
         "no_trajectory_fit_default_change_runtime_law_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Project the declared alternative law and its exact static comparison."""
         from ..sdk.relational_reports import _project, _validate_label_groups
 
@@ -1285,7 +1350,12 @@ class BridgeStorageFamilyAssessment:
 
 
 def assess_bridge_storage_family(
-    source, *, left_cycle, right_cycle, target_phase_turns, epsilon
+    source: SineExchangeComparison,
+    *,
+    left_cycle: Iterable[Hashable],
+    right_cycle: Iterable[Hashable],
+    target_phase_turns: Iterable[int | Q],
+    epsilon: RealInput,
 ) -> BridgeStorageFamilyAssessment:
     """Compare bridge jets and local storage under a supplied U_epsilon law.
 
@@ -1382,8 +1452,11 @@ def assess_bridge_storage_family(
         criticality_status="proved_by_equal_gap_odd_cancellation",
         local_positivity_status="positive_edge_curvatures_on_connected_support",
         target_storage=sum(
-            (Q(0) if turn == 0 else Q(1, 2) + Q(5, 24) * coefficient)
-            for turn in state.edge_turns
+            (
+                Q(0) if turn == 0 else Q(1, 2) + Q(5, 24) * coefficient
+                for turn in state.edge_turns
+            ),
+            Q(0),
         ),
         local_phase_radius_turns=Q(1, 24),
         local_curvature_lower_bounds=curvature_bound,
@@ -1392,7 +1465,11 @@ def assess_bridge_storage_family(
 
 
 def assess_sine_mediated_response(
-    recovery, *, donor_cycle, receiver_cycle, mediator
+    recovery: SineCycleRecovery | SinePatternRecovery,
+    *,
+    donor_cycle: Iterable[Hashable],
+    receiver_cycle: Iterable[Hashable],
+    mediator: Hashable,
 ) -> SineMediatedResponse:
     """Certify remote response for a declared complete two-cycle target.
 
@@ -1437,8 +1514,10 @@ def assess_sine_mediated_response(
         raise ValueError(
             "full support must be exactly the two cycles and their bridges"
         )
-    capacity = rebuilt.exact_held_capacity
-    if any(value is None for value in capacity):
+    capacity = tuple(
+        value for value in rebuilt.exact_held_capacity if value is not None
+    )
+    if len(capacity) != len(rebuilt.exact_held_capacity):
         raise ValueError(
             "mediated response requires exact held capacities at every node"
         )
@@ -1451,7 +1530,7 @@ def assess_sine_mediated_response(
     ):
         raise ValueError("the exact acute critical target must have zero bridge turns")
 
-    def contrast(cycle):
+    def contrast(cycle: tuple[int, ...]) -> tuple[Q, ...]:
         result = [Q(0)] * len(neighbors)
         for index in cycle[1:]:
             result[index] = Q(-1, 4)
@@ -1484,7 +1563,7 @@ def assess_sine_mediated_response(
         forms.append(x_rate)
         phases.append(theta_rate)
 
-    def basis_images(index):
+    def basis_images(index: int) -> tuple[tuple[tuple[I, ...], tuple[I, ...]], ...]:
         unit = tuple(I(int(i == index)) for i in range(len(neighbors)))
         zero = (I(0),) * len(neighbors)
         return tuple(
@@ -1494,7 +1573,9 @@ def assess_sine_mediated_response(
             for x, theta in ((unit, zero), (zero, unit))
         )
 
-    def block(images, index):
+    def block(
+        images: tuple[tuple[tuple[I, ...], tuple[I, ...]], ...], index: int
+    ) -> tuple[tuple[I, ...], ...]:
         return tuple(
             tuple(image[coordinate][index] for image in images)
             for coordinate in range(2)
@@ -1517,7 +1598,7 @@ def assess_sine_mediated_response(
         for i in range(2)
     )
 
-    def observe(vectors):
+    def observe(vectors: Iterable[tuple[I, ...]]) -> tuple[I, ...]:
         return tuple(
             sum((r * value for r, value in zip(receiver_contrast, row)), I(0))
             for row in vectors
@@ -1613,7 +1694,7 @@ class SinePairPulseAssessment:
         "no_trajectory_finite_step_recurrence_forcing_or_native_runtime_change",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.comparison)
@@ -1623,7 +1704,9 @@ class SinePairPulseAssessment:
         }
 
 
-def _elliptic_libration_period_bounds(small_period, parameter_margin):
+def _elliptic_libration_period_bounds(
+    small_period: I, parameter_margin: I | int | Q
+) -> tuple[I | None, tuple[str, ...]]:
     """Enclose T from T0 and the positive elliptic-parameter margin 1-m.
 
     Conditional on a separately proved nonstationary libration with 0<m<1,
@@ -1637,7 +1720,9 @@ def _elliptic_libration_period_bounds(small_period, parameter_margin):
     return None, ("positive_period_bound_denominator_not_resolved",)
 
 
-def assess_sine_pair_pulse(graph, *, reference_model) -> SinePairPulseAssessment:
+def assess_sine_pair_pulse(
+    graph: TNFRGraph, *, reference_model: RelationalExchangeModel
+) -> SinePairPulseAssessment:
     """Assess a supplied P2 state without selecting a lossless law for it.
 
     The shared sine reader owns state, support, capacity, coefficient and
@@ -1699,7 +1784,7 @@ def assess_sine_pair_pulse(graph, *, reference_model) -> SinePairPulseAssessment
         status = "energy_classification_unresolved"
 
     small_period = period = None
-    unavailable = []
+    unavailable: list[str] = []
     if sigma > 0 and e == 0:
         base = pi_interval() ** 2 * sqrt(beta)
         scale = 2 / (w * sigma)
@@ -1710,6 +1795,9 @@ def assess_sine_pair_pulse(graph, *, reference_model) -> SinePairPulseAssessment
             if exact_ratio is not None
             else I(1 - ratio.hi / 2, 1 - ratio.lo / 2)
         )
+        assert (
+            small_period is not None
+        )  # Libration admission requires sigma > 0 and e == 0.
         period, reasons = _elliptic_libration_period_bounds(small_period, margin)
         unavailable.extend(reasons)
     else:
@@ -1805,7 +1893,7 @@ class SinePathMemoryAssessment:
         "no_trajectory_matrix_exponential_memory_solver_or_damping_approximation",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.comparison)
@@ -1816,7 +1904,12 @@ class SinePathMemoryAssessment:
 
 
 def assess_sine_path_memory(
-    graph, *, reference_model, mediator, consensus_form=0, consensus_phase=0
+    graph: TNFRGraph,
+    *,
+    reference_model: RelationalExchangeModel,
+    mediator: Hashable,
+    consensus_form: RealInput = 0,
+    consensus_phase: RealInput = 0,
 ) -> SinePathMemoryAssessment:
     """Retain conservative P3 memory rather than postulating effective loss.
 
@@ -1933,8 +2026,8 @@ def assess_sine_path_memory(
         hidden_frequency_squared=nu**2 / beta,
         full_tangent_period_bounds=period,
         tangent_motion_nonstationary=any(row[0] != 0 for row in full_rate),
-        nonlinear_edge_storage_bounds=tuple(edge_storage),
-        nonlinear_edge_rate_bounds=tuple(edge_rates),
+        nonlinear_edge_storage_bounds=(edge_storage[0], edge_storage[1]),
+        nonlinear_edge_rate_bounds=(edge_rates[0], edge_rates[1]),
         nonlinear_transfer_bounds=transfer,
         nonlinear_edge_rate_residual_bounds=(
             edge_rates[0] - transfer,
@@ -2000,7 +2093,7 @@ class SineRecurrenceAssessment:
         "no_sampling_trajectory_solver_law_selection_or_native_runtime_change",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.comparison)
@@ -2011,7 +2104,11 @@ class SineRecurrenceAssessment:
 
 
 def assess_sine_recurrence(
-    graph, *, reference_model, energy_ceiling, form_mean_bounds
+    graph: TNFRGraph,
+    *,
+    reference_model: RelationalExchangeModel,
+    energy_ceiling: RealInput,
+    form_mean_bounds: Iterable[RealInput],
 ) -> SineRecurrenceAssessment:
     """Admit a declared compact nonlinear family and report snapshot limits.
 

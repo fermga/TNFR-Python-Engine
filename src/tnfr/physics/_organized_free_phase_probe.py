@@ -10,7 +10,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_triple
 from ..mathematics._rational_interval import INTERVAL_METHOD, I
 from ._phase_boundary_information import _admit_fourier_current
 from ._sine_class_constitutive_comparison import _current_fourier_coefficients
@@ -23,13 +25,15 @@ _FINE_ENERGY_LIMIT = Q(1, 40000)
 _FINE_DECAY_DENOMINATOR = Q(32)
 
 
-def _fine_energy_upper_bound(gamma_upper, form_error, phase_error):
+def _fine_energy_upper_bound(gamma_upper: Q, form_error: Q, phase_error: Q) -> Q:
     """Bound the shared fine functional from normalized nonnegative primitives."""
     scaled_form = gamma_upper * form_error
     return ((phase_error + scaled_form) ** 2 + scaled_form**2) / 2
 
 
-def _free_probe_current_bounds(coefficient):
+def _free_probe_current_bounds(
+    coefficient: Q,
+) -> tuple[tuple[tuple[int, Q], ...], tuple[Q, ...]]:
     """Rebuild the retained family's coefficients and derivative majorants."""
     coefficients = _admit_fourier_current(_current_fourier_coefficients(coefficient))
     bounds = tuple(
@@ -95,7 +99,7 @@ class _OrganizedFreePhaseProbe:
 
 
 def _derive_organized_free_phase_probe(
-    *, deformation, form_error_bound, phase_error_bound
+    *, deformation: RealInput, form_error_bound: RealInput, phase_error_bound: RealInput
 ) -> _OrganizedFreePhaseProbe:
     """Rebuild the fixed probe bounds from primitive law and error allowances.
 
@@ -136,7 +140,7 @@ def _derive_organized_free_phase_probe(
         form_error_bound=rho_x,
         phase_error_bound=rho_theta,
         current_coefficients=coefficients,
-        current_derivative_bounds=derivative_bounds,
+        current_derivative_bounds=fixed_triple(derivative_bounds),
         gamma_bounds=gamma,
         contact_conductance_bounds=contact,
         horizon_bounds=2 / contact,
@@ -199,9 +203,9 @@ class _OrganizedFreePhasePreparationBound:
 
 def _bound_organized_free_phase_preparation(
     *,
-    initial_form_contrast_bound,
-    continuous_form_variation_bound,
-    jump_form_variation_bound,
+    initial_form_contrast_bound: RealInput,
+    continuous_form_variation_bound: RealInput,
+    jump_form_variation_bound: RealInput,
 ) -> _OrganizedFreePhasePreparationBound:
     """Bound preparation contrast under every common matching-contact history.
 

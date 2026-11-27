@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sys
+
 import networkx as nx
 import pytest
 
@@ -227,3 +229,89 @@ def test_cross_scale_reduction_rejects_nonfinite_pressure() -> None:
 
     with pytest.raises(ValueError, match="finite"):
         hierarchy._apply_cross_scale_coupling()
+
+
+@pytest.mark.parametrize(
+    ("source_values", "target_base", "expected"),
+    [
+        ((sys.float_info.max, sys.float_info.max), 0.0, sys.float_info.max),
+        ((sys.float_info.max,) * 3, 0.0, sys.float_info.max),
+        ((-sys.float_info.max,) * 7, 0.0, -sys.float_info.max),
+        ((sys.float_info.max, -sys.float_info.max, 1.0), 0.0, 1.0 / 3.0),
+    ],
+)
+def test_representable_source_mean_is_shared_with_the_committed_field(
+    source_values: tuple[float, ...], target_base: float, expected: float
+) -> None:
+    hierarchy = _hierarchy(parallel=False)
+    micro = nx.empty_graph(len(source_values))
+    macro = nx.empty_graph(1)
+    for node, pressure in enumerate(source_values):
+        micro.nodes[node]["delta_nfr"] = pressure
+    macro.nodes[0]["delta_nfr"] = target_base
+    hierarchy.networks_by_scale = {"micro": micro, "macro": macro}
+    hierarchy.cross_scale_couplings = {("macro", "micro"): 1.0}
+
+    assert hierarchy.compute_multiscale_dnfr(0, "macro") == expected
+    hierarchy._apply_cross_scale_coupling()
+    assert macro.nodes[0]["delta_nfr"] == expected
+
+
+@pytest.mark.parametrize(
+    ("terms", "expected"),
+    [
+        ((-sys.float_info.max, sys.float_info.max, 1.0), 1.0),
+        (
+            (sys.float_info.max, sys.float_info.max, -sys.float_info.max),
+            sys.float_info.max,
+        ),
+        (
+            (-sys.float_info.max, sys.float_info.max, sys.float_info.max),
+            sys.float_info.max,
+        ),
+    ],
+)
+def test_cross_scale_sum_retains_the_local_term_until_final_rounding(
+    terms: tuple[float, ...], expected: float
+) -> None:
+    hierarchy = _hierarchy(parallel=False)
+    hierarchy.networks_by_scale = {name: nx.empty_graph(1) for name in ("a", "b", "c")}
+    for graph, value in zip(hierarchy.networks_by_scale.values(), terms):
+        graph.nodes[0]["delta_nfr"] = value
+    hierarchy.cross_scale_couplings = {("a", "b"): 1.0, ("a", "c"): 1.0}
+
+    assert hierarchy.compute_multiscale_dnfr(0, "a") == expected
+    hierarchy._apply_cross_scale_coupling()
+    assert hierarchy.networks_by_scale["a"].nodes[0]["delta_nfr"] == expected
+
+
+@pytest.mark.parametrize("invalid", [True, "1"])
+def test_cross_scale_pressure_and_coherence_admit_the_stored_scalar(
+    invalid: object,
+) -> None:
+    hierarchy = _hierarchy(parallel=False)
+    micro = hierarchy.networks_by_scale["micro"]
+    macro = hierarchy.networks_by_scale["macro"]
+    micro.nodes[0]["delta_nfr"] = 0.5
+    macro.nodes[0]["delta_nfr"] = invalid
+
+    with pytest.raises(TypeError):
+        hierarchy.compute_multiscale_dnfr(0, "micro")
+    with pytest.raises(TypeError):
+        hierarchy.compute_total_coherence()
+    with pytest.raises(TypeError):
+        hierarchy._apply_cross_scale_coupling()
+    assert micro.nodes[0]["delta_nfr"] == 0.5
+
+
+def test_unrepresentable_nodal_pressure_leaves_all_scales_untouched() -> None:
+    hierarchy = _hierarchy(parallel=False)
+    hierarchy.networks_by_scale = {name: nx.empty_graph(1) for name in ("a", "b")}
+    for graph in hierarchy.networks_by_scale.values():
+        graph.nodes[0]["delta_nfr"] = sys.float_info.max
+    hierarchy.cross_scale_couplings = {("b", "a"): 1.0}
+    with pytest.raises(ValueError, match="finite scalar range"):
+        hierarchy._apply_cross_scale_coupling()
+    for graph in hierarchy.networks_by_scale.values():
+        assert graph.nodes[0]["delta_nfr"] == sys.float_info.max
+        assert "_dnfrmax" not in graph.graph

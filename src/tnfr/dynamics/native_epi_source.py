@@ -10,11 +10,11 @@ from __future__ import annotations
 from collections import OrderedDict
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Any
+from typing import Any, TypedDict
 
 from .._exact_time import finite_represented_real
 from ..constants.aliases import ALIAS_EPI
-from ..types import require_finite_real_scalar_epi
+from ..types import NodeId, TNFRGraph, require_finite_real_scalar_epi
 
 __all__ = ("NativeEPIEndpoint", "NativeEPIDispatch", "NativeEPIBatchObservation")
 
@@ -89,11 +89,13 @@ class NativeEPIDispatch:
             return None
         for endpoint in (self.before, self.after):
             if (
-                type(endpoint.exact_epi) is not tuple
+                endpoint.nodes is None
+                or type(endpoint.exact_epi) is not tuple
                 or len(endpoint.exact_epi) != len(endpoint.nodes)
                 or any(type(value) is not Fraction for value in endpoint.exact_epi)
             ):
                 raise ValueError("dispatch EPI endpoint requires one Fraction per node")
+        assert self.after.exact_epi is not None and self.before.exact_epi is not None
         return _difference(self.after.exact_epi, self.before.exact_epi)
 
 
@@ -122,6 +124,17 @@ class NativeEPIBatchObservation:
     exact_outside_dispatch_increment: ExactVector | None = None
     exact_outside_dispatch_variation: ExactVector | None = None
     exact_outside_dispatch_increments: tuple[ExactVector, ...] | None = None
+
+
+class _BatchFields(TypedDict):
+    initial: NativeEPIEndpoint
+    final: NativeEPIEndpoint
+    dispatches: tuple[NativeEPIDispatch, ...]
+    completed: bool
+    failure_type: str | None
+    available: bool
+    unavailability_reasons: tuple[str, ...]
+    clock_preserved: bool | None
 
 
 class _UnsupportedCaptureValue(ValueError):
@@ -272,8 +285,13 @@ def _sum_vectors(vectors: tuple[ExactVector, ...], dimension: int) -> ExactVecto
 
 
 def _batch_observation(
-    initial, final, dispatches, completed, failure_type, coverage_failed
-):
+    initial: NativeEPIEndpoint,
+    final: NativeEPIEndpoint,
+    dispatches: tuple[NativeEPIDispatch, ...],
+    completed: bool,
+    failure_type: str | None,
+    coverage_failed: bool,
+) -> NativeEPIBatchObservation:
     endpoints = (
         (initial,)
         + tuple(
@@ -295,7 +313,7 @@ def _batch_observation(
     )
     if clock_preserved is False:
         reasons.append("clock_changed")
-    common = dict(
+    common: _BatchFields = dict(
         initial=initial,
         final=final,
         dispatches=dispatches,
@@ -307,18 +325,29 @@ def _batch_observation(
     )
     if reasons:
         return NativeEPIBatchObservation(**common)
+    assert (
+        initial.nodes is not None
+        and initial.exact_epi is not None
+        and final.exact_epi is not None
+    )
     dimension = len(initial.nodes)
-    increments = tuple(item.exact_increment for item in dispatches)
-    gaps = []
+    increments: list[ExactVector] = []
+    gaps: list[ExactVector] = []
     previous = initial.exact_epi
     for item in dispatches:
+        increment = item.exact_increment
+        assert (
+            increment is not None
+            and item.before.exact_epi is not None
+            and item.after.exact_epi is not None
+        )
+        increments.append(increment)
         gaps.append(_difference(item.before.exact_epi, previous))
         previous = item.after.exact_epi
     gaps.append(_difference(final.exact_epi, previous))
-    gaps = tuple(gaps)
     net = _difference(final.exact_epi, initial.exact_epi)
-    dispatched = _sum_vectors(increments, dimension)
-    outside = _sum_vectors(gaps, dimension)
+    dispatched = _sum_vectors(tuple(increments), dimension)
+    outside = _sum_vectors(tuple(gaps), dimension)
     if net != tuple(a + b for a, b in zip(dispatched, outside, strict=True)):
         raise RuntimeError("native EPI captured boundary accounting is inconsistent")
     return NativeEPIBatchObservation(
@@ -332,7 +361,7 @@ def _batch_observation(
         exact_outside_dispatch_variation=_sum_vectors(
             tuple(tuple(abs(value) for value in row) for row in gaps), dimension
         ),
-        exact_outside_dispatch_increments=gaps,
+        exact_outside_dispatch_increments=tuple(gaps),
     )
 
 
@@ -343,17 +372,23 @@ def _failure_type(failure: BaseException | None) -> str | None:
 class _NativeEPIBatchCapture:
     """Call-local recorder; no detached report is accepted as authority."""
 
-    def __init__(self, graph):
+    def __init__(self, graph: TNFRGraph) -> None:
         self.graph = graph
         self.retained: list[Any] = []
         self.initial = _capture_endpoint(graph, self.retained)
         self.dispatches: list[NativeEPIDispatch] = []
         self.coverage_failed = False
 
-    def before_dispatch(self):
+    def before_dispatch(self) -> NativeEPIEndpoint:
         return _capture_endpoint(self.graph, self.retained)
 
-    def after_dispatch(self, node, glyph, before, failure=None):
+    def after_dispatch(
+        self,
+        node: NodeId,
+        glyph: object,
+        before: NativeEPIEndpoint,
+        failure: BaseException | None = None,
+    ) -> None:
         self.dispatches.append(
             NativeEPIDispatch(
                 len(self.dispatches),
@@ -366,7 +401,7 @@ class _NativeEPIBatchCapture:
             )
         )
 
-    def finish(self, failure=None):
+    def finish(self, failure: BaseException | None = None) -> NativeEPIBatchObservation:
         final = _capture_endpoint(self.graph, self.retained)
         return _batch_observation(
             self.initial,

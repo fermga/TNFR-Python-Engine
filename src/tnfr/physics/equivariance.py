@@ -13,12 +13,15 @@ operator-by-operator equivariance audit (a later R1 stage) builds on.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Set
+from collections.abc import Hashable, Iterable, Mapping, Set
 from dataclasses import dataclass
 from fractions import Fraction as F
 
 import numpy as np
+from numpy.typing import ArrayLike
 
+from .._exact_time import RealInput
+from ..types import TNFRGraph
 from ._cycle_algebra import Matrix, Vector, ordered_vector
 from .spectral_projectors import derived_tolerance
 from .structural_diffusion import structural_diffusion_operator
@@ -42,7 +45,11 @@ __all__ = [
 ]
 
 
-def equivariance_residual(operator_matrix, permutations, nodes) -> float:
+def equivariance_residual(
+    operator_matrix: ArrayLike,
+    permutations: Iterable[Mapping[Hashable, Hashable]],
+    nodes: Iterable[Hashable],
+) -> float:
     r"""``max_σ ‖P_σ L − L P_σ‖₂`` over the given automorphism permutations."""
     L = np.asarray(operator_matrix)
     best = 0.0
@@ -52,7 +59,9 @@ def equivariance_residual(operator_matrix, permutations, nodes) -> float:
     return best
 
 
-def sector_preservation_residual(operator_matrix, projector) -> float:
+def sector_preservation_residual(
+    operator_matrix: ArrayLike, projector: ArrayLike
+) -> float:
     r"""``‖L Q_Γ − Q_Γ L‖₂``; zero iff ``L`` preserves ``Fix(Γ) ⊕ Fix(Γ)^⊥``."""
     L = np.asarray(operator_matrix)
     Q = np.asarray(projector)
@@ -72,7 +81,7 @@ class EquivarianceCertificate:
 
 
 def verify_diffusion_equivariance(
-    G,
+    G: TNFRGraph,
     *,
     tol: float | None = None,
     weight: str | None = None,
@@ -158,14 +167,14 @@ class ExactMapSymmetry:
 
 
 def observe_exact_map_symmetries(
-    snapshot,
+    snapshot: SupportTransportSnapshot,
     *,
-    metric_weights,
-    region,
-    operators,
-    fields=None,
-    cap=2000,
-):
+    metric_weights: Iterable[RealInput],
+    region: Iterable[Hashable],
+    operators: Mapping[str, Iterable[Iterable[RealInput]]],
+    fields: Mapping[str, Iterable[RealInput]] | None = None,
+    cap: int = 2000,
+) -> ExactMapSymmetry:
     """Audit exact declared maps against all weighted-support automorphisms.
 
     The detached simple undirected graph includes zero-conductance support
@@ -238,7 +247,7 @@ def observe_exact_map_symmetries(
     if any(len(value) != size for _, value in vectors):
         raise ValueError("field dimensions must match the node order")
     conductance = {(i, j): w for i, j, w in checked.conductance}
-    graph = nx.Graph()
+    graph: nx.Graph[int] = nx.Graph()
     graph.add_nodes_from(range(size))
     for i, row in enumerate(support):
         for j in row:
@@ -249,7 +258,7 @@ def observe_exact_map_symmetries(
         sorted(tuple(mapping[i] for i in range(size)) for mapping in mappings)
     )
 
-    def defect(entries):
+    def defect(entries: Iterable[tuple[tuple[int, ...], F]]) -> ExactSymmetryDefect:
         witness, maximum = None, F(0)
         for indices, value in entries:
             if value and witness is None:
@@ -326,7 +335,7 @@ def observe_exact_map_symmetries(
     outside_orbits = tuple(
         orbit for orbit in orbits if not region_set.intersection(orbit)
     )
-    fixed_basis = (tuple(F(i in region_set) for i in range(size)),)
+    fixed_basis: Matrix = (tuple(F(i in region_set) for i in range(size)),)
     fixed_basis += tuple(
         tuple(F(i in orbit) for i in range(size)) for orbit in outside_orbits
     )

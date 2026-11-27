@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, pi_interval, sqrt
 from ._sine_weighted_star import CONDUCTANCES, EDGES, LAW
 from .relational_sine_partition import (
@@ -19,6 +20,7 @@ from .relational_sine_partition import (
     _sine_expression,
 )
 from .relational_sine_weighted_state import (
+    SineWeightedStarRetention,
     SineWeightedStarState,
     _combine,
     _phase_cost,
@@ -113,7 +115,7 @@ class SineWeightedStarContact:
         "no_runtime_UM_event_selector_trajectory_formation_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         if type(self) is not SineWeightedStarContact:
             raise TypeError("a SineWeightedStarContact is required")
         fresh = assess_sine_weighted_star_contact(self.left, self.right)
@@ -125,14 +127,16 @@ class SineWeightedStarContact:
         }
 
 
-def _source(source):
+def _source(source: SineWeightedStarState) -> SineWeightedStarRetention:
     retention = assess_sine_weighted_star_retention(source)
     if retention.state.capacity_scale != 1:
         raise ValueError("weighted-star contact requires exact capacity_scale one")
     return retention
 
 
-def assess_sine_weighted_star_contact(left, right) -> SineWeightedStarContact:
+def assess_sine_weighted_star_contact(
+    left: SineWeightedStarState, right: SineWeightedStarState
+) -> SineWeightedStarContact:
     """Admit two full states under the fixed unit-contact completion.
 
     Rebuild every source premise before consuming it. The contact is a
@@ -148,14 +152,17 @@ def assess_sine_weighted_star_contact(left, right) -> SineWeightedStarContact:
     mobility = tuple(value / degree for value, degree in zip(nu, _DEGREES))
     weights = tuple(1 / value for value in mobility)
     weight_sum = sum(weights, Q(0))
-    pi, cache = pi_interval(), {}
+    pi = pi_interval()
+    cache: dict[Q, I] = {}
 
-    def bound(expression):
+    def bound(expression: Expression) -> I:
         return _expression_bound(expression, cache)
 
     # Assemble the actual complete field independently from joined incidence.
-    currents, gradient = [[] for _ in _NODES], [Q(0) for _ in _NODES]
-    own_currents, own_gradient = [[] for _ in _NODES], [Q(0) for _ in _NODES]
+    currents: list[list[tuple[Q, Q]]] = [[] for _ in _NODES]
+    gradient = [Q(0) for _ in _NODES]
+    own_currents: list[list[tuple[Q, Q]]] = [[] for _ in _NODES]
+    own_gradient = [Q(0) for _ in _NODES]
     form_storage = Q(0)
     for (i, j), weight in zip(_EDGES, _CONDUCTANCES):
         difference = form[i] - form[j]
@@ -295,9 +302,13 @@ def assess_sine_weighted_star_contact(left, right) -> SineWeightedStarContact:
         phase_storage_expression=phase_storage,
         phase_storage_bounds=bound(phase_storage),
         full_storage_bounds=full_storage,
-        component_storage_rate_numerator_expressions=component_work,
-        component_storage_rate_bounds=tuple(
-            bound(value) / pi for value in component_work
+        component_storage_rate_numerator_expressions=(
+            component_work[0],
+            component_work[1],
+        ),
+        component_storage_rate_bounds=(
+            bound(component_work[0]) / pi,
+            bound(component_work[1]) / pi,
         ),
         bridge_storage_rate_numerator_expression=bridge_work,
         bridge_storage_rate_bounds=bound(bridge_work) / pi,
@@ -313,8 +324,9 @@ def assess_sine_weighted_star_contact(left, right) -> SineWeightedStarContact:
         / weight_sum,
         weighted_form_mean_rate_bounds=bound(form_mean_rate) / pi,
         weighted_phase_mean_rate_bounds=I(phase_mean_rate) / pi,
-        source_individual_retention_certified=tuple(
-            item.all_time_identity_retention_certified for item in retained
+        source_individual_retention_certified=(
+            retained[0].all_time_identity_retention_certified,
+            retained[1].all_time_identity_retention_certified,
         ),
         source_joint_identity_admitted=identity,
         joint_storage_margin=margin,

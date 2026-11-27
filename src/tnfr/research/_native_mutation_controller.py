@@ -137,8 +137,11 @@ def derive_native_mutation_controller_domain() -> ControllerDomainRestriction:
                 (
                     constant
                     + sum(
-                        weight * interval[side]
-                        for weight, interval in zip(weights, enclosures)
+                        (
+                            weight * interval[side]
+                            for weight, interval in zip(weights, enclosures)
+                        ),
+                        Q(0),
                     )
                 )
                 / 25

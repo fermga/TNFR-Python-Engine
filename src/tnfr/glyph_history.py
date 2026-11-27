@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections import Counter, deque
 from collections.abc import Iterable, Mapping, MutableMapping
-from typing import Any, cast
+from typing import Any
 
 from ._runtime_steps import (
     RUNTIME_STEP_NEXT_KEY,
@@ -95,6 +95,7 @@ def _record_glyph(nd: MutableMapping[str, Any], glyph: Any, window: int | None) 
     next_coherence = advance_prior_coherence(state.prior_coherence, glyph)
     recorded_glyph = canonical_operator_code(glyph)
     previous = nd.get("glyph_history", ())
+    hist: deque[str] | list[str]
     if window is None and isinstance(previous, deque):
         window = previous.maxlen
     if window is not None:
@@ -181,7 +182,7 @@ class HistoryDict(dict[str, Any]):
         if self._maxlen > 0:
             for k, v in list(self.items()):
                 if isinstance(v, (list, deque)):
-                    super().__setitem__(k, self._to_deque(v))
+                    super().__setitem__(k, self._to_deque(k, v))
                 self._counts[k] = 0
         else:
             for k in self:
@@ -192,7 +193,7 @@ class HistoryDict(dict[str, Any]):
         """Increase usage count for ``key``."""
         self._counts[key] += 1
 
-    def _to_deque(self, val: Any) -> deque[Any]:
+    def _to_deque(self, key: str, val: Any) -> deque[Any]:
         """Coerce ``val`` to a deque respecting ``self._maxlen``.
 
         ``Iterable`` inputs (excluding ``str`` and ``bytes``) are expanded into
@@ -201,10 +202,14 @@ class HistoryDict(dict[str, Any]):
         """
 
         if isinstance(val, deque) and val.maxlen == self._maxlen:
-            return val
-        if isinstance(val, Iterable) and not isinstance(val, (str, bytes)):
-            return deque(val, maxlen=self._maxlen)
-        return deque([val], maxlen=self._maxlen)
+            series = val
+        elif isinstance(val, Iterable) and not isinstance(val, (str, bytes)):
+            series = deque(val, maxlen=self._maxlen)
+        else:
+            series = deque([val], maxlen=self._maxlen)
+        if key == "nodal_diag":
+            _normalise_diagnostic_history(series)
+        return series
 
     def _resolve_value(self, key: str, default: Any, *, insert: bool) -> Any:
         if insert:
@@ -212,8 +217,10 @@ class HistoryDict(dict[str, Any]):
         else:
             val = super().__getitem__(key)
         if self._maxlen > 0:
+            if isinstance(val, deque) and val.maxlen == self._maxlen and not insert:
+                return val
             if not isinstance(val, Mapping):
-                val = self._to_deque(val)
+                val = self._to_deque(key, val)
             super().__setitem__(key, val)
         return val
 
@@ -241,6 +248,12 @@ class HistoryDict(dict[str, Any]):
     def __setitem__(self, key: str, value: Any) -> None:  # type: ignore[override]
         """Store ``value`` for ``key`` while initialising usage tracking."""
 
+        if (
+            key == "nodal_diag"
+            and self._maxlen > 0
+            and isinstance(value, (list, deque))
+        ):
+            value = self._to_deque(key, value)
         super().__setitem__(key, value)
         if key not in self._counts:
             self._counts[key] = 0
@@ -257,7 +270,7 @@ class HistoryDict(dict[str, Any]):
     def pop_least_used(self) -> Any:
         """Remove and return the value with the smallest usage count."""
         while self._counts:
-            key = min(self._counts, key=self._counts.get)
+            key = min(self._counts, key=self._counts.__getitem__)
             self._counts.pop(key, None)
             if key in self:
                 return super().pop(key)
@@ -304,7 +317,8 @@ def ensure_history(G: TNFRGraph) -> HistoryDict | dict[str, Any]:
         if replaced:
             G.graph.pop(sentinel_key, None)
         if isinstance(hist, MutableMapping):
-            _normalise_state_streams(hist)
+            _normalise_phase_history(hist)
+            _normalise_diagnostic_history(hist.get("nodal_diag"))
         return hist
     if not isinstance(hist, HistoryDict) or hist._maxlen != maxlen:
         hist = HistoryDict(hist, maxlen=maxlen)
@@ -312,7 +326,8 @@ def ensure_history(G: TNFRGraph) -> HistoryDict | dict[str, Any]:
         replaced = True
     if replaced:
         G.graph.pop(sentinel_key, None)
-    _normalise_state_streams(cast(MutableMapping[str, Any], hist))
+    # Bounded diagnostic records are normalized on ingestion and metric append.
+    _normalise_phase_history(hist)
     return hist
 
 
@@ -324,7 +339,7 @@ def current_step_idx(G: TNFRGraph | Mapping[str, Any]) -> int:
     execution count or physical time.
     """
 
-    graph = getattr(G, "graph", G)
+    graph = G if isinstance(G, Mapping) else G.graph
     next_index = graph.get(RUNTIME_STEP_NEXT_KEY, RUNTIME_STEP_UNSET)
     fallback = (
         len(graph.get("history", {}).get("C_steps", []))
@@ -396,8 +411,8 @@ def count_glyphs(
     return counts
 
 
-def _normalise_state_streams(hist: MutableMapping[str, Any]) -> None:
-    """Normalise legacy state tokens stored in telemetry history."""
+def _normalise_phase_history(hist: MutableMapping[str, Any]) -> None:
+    """Normalise legacy phase-state tokens stored in telemetry history."""
 
     phase_state = hist.get("phase_state")
     if isinstance(phase_state, deque):
@@ -410,21 +425,27 @@ def _normalise_state_streams(hist: MutableMapping[str, Any]) -> None:
         if canonical != phase_state:
             hist["phase_state"] = canonical
 
-    diag_history = hist.get("nodal_diag")
-    if isinstance(diag_history, list):
-        for snapshot in diag_history:
+
+def _normalise_diagnostic_history(diag_history: object) -> None:
+    """Migrate state names in a diagnostic stream while retaining unchanged snapshots."""
+    if isinstance(diag_history, (list, deque)):
+        for index, snapshot in enumerate(diag_history):
             if not isinstance(snapshot, Mapping):
                 continue
+            writable = snapshot if isinstance(snapshot, MutableMapping) else None
             for node, payload in snapshot.items():
                 if not isinstance(payload, Mapping):
                     continue
                 state_value = payload.get("state")
                 if not isinstance(state_value, str):
                     continue
-                canonical = normalise_state_token(state_value)
-                if canonical == state_value:
+                canonical_state = normalise_state_token(state_value)
+                if canonical_state == state_value:
                     continue
-                if isinstance(payload, MutableMapping):
-                    payload["state"] = canonical
+                if writable is snapshot and isinstance(payload, MutableMapping):
+                    payload["state"] = canonical_state
                 else:
-                    snapshot[node] = {**payload, "state": canonical}
+                    if writable is None:
+                        writable = dict(snapshot)
+                        diag_history[index] = writable
+                    writable[node] = {**payload, "state": canonical_state}

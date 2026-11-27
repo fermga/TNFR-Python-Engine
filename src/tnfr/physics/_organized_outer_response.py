@@ -8,9 +8,11 @@ operator or autonomous event selector is installed.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import I, cos, pi_interval, sin
 from ._organized_outer_winding import (
     _assess_organized_outer_winding,
@@ -28,7 +30,9 @@ _WORK_BUDGET = Q(1, 1000)
 _PHASE_JUMP = tuple(_EPSILON * (int(node // 9 == 0) - Q(1, 5)) for node in range(45))
 
 
-def _apply_outer_response_probe(*, form, phase_offsets):
+def _apply_outer_response_probe(
+    *, form: Iterable[RealInput], phase_offsets: Iterable[RealInput]
+) -> tuple[tuple[Q, ...], tuple[Q, ...]]:
     """Apply the declared detached jump after admitting both complete rows.
 
     Signed forms, every internal phase gap and the global lifted-phase mean
@@ -40,7 +44,9 @@ def _apply_outer_response_probe(*, form, phase_offsets):
     return values, tuple(value + jump for value, jump in zip(offsets, _PHASE_JUMP))
 
 
-def _outer_response_event_work_bounds(*, opening_gap_bounds, closing_gap_bounds):
+def _outer_response_event_work_bounds(
+    *, opening_gap_bounds: I | int | Q, closing_gap_bounds: I | int | Q
+) -> I:
     """Enclose signed work on all eighteen changed outer edges.
 
     The supplied actual gap intervals apply to every slot of the marked
@@ -56,7 +62,9 @@ def _outer_response_event_work_bounds(*, opening_gap_bounds, closing_gap_bounds)
     )
 
 
-def _outer_response_finite_remainder(*, gamma_upper, initial_form_upper_bound):
+def _outer_response_finite_remainder(
+    *, gamma_upper: RealInput, initial_form_upper_bound: RealInput
+) -> Q:
     """Bound the fixed finite increment after the caller admits the full law.
 
     The proof uses all degree-four rows, heat contraction, the global sine
@@ -154,7 +162,9 @@ class _OrganizedOuterResponse:
     )
 
 
-def _assess_organized_outer_response(*, form_error_bounds, phase_error_bounds):
+def _assess_organized_outer_response(
+    *, form_error_bounds: Iterable[RealInput], phase_error_bounds: Iterable[RealInput]
+) -> _OrganizedOuterResponse:
     """Assess the fixed probe on freshly rebuilt original source families.
 
     Smaller primitive allowances select subsets of the frozen source family.
@@ -205,6 +215,7 @@ def _assess_organized_outer_response(*, form_error_bounds, phase_error_bounds):
     inner_acute = pi.lo / 2 - inner.hi
     one_acute = pi.lo / 2 - max(box.abs_max for box in one_probed)
     zero_acute = pi.lo / 2 - max(box.abs_max for box in zero_probed)
+    assert acquisition.primitive_entry.endpoint_form_bounds is not None
     one_x = (
         max(box.abs_max for box in acquisition.primitive_entry.endpoint_form_bounds)
         + form_error
@@ -214,7 +225,7 @@ def _assess_organized_outer_response(*, form_error_bounds, phase_error_bounds):
 
     # Receiver one has one changed incident gap. The shared identity avoids
     # subtracting two interval sine values with the same uncertain argument.
-    def slope(opening):
+    def slope(opening: I) -> I:
         return gamma * sin(I(_EPSILON / 2)) * cos(opening - _EPSILON / 2) / 2
 
     one_slope, zero_slope = slope(one_gaps[0]), slope(zero_gaps[0])

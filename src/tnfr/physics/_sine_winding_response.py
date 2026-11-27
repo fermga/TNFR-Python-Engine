@@ -11,7 +11,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_pair
 from ..mathematics._rational_interval import I, cos, pi_interval, sin, sqrt
 from ._sine_constitutive_inheritance import (
     _ConstitutiveInheritance,
@@ -145,8 +147,11 @@ class _SineWindingResponse:
 
 
 def _assess_sine_winding_response(
-    *, form_error_bound, phase_error_bound, observation_error_bound
-):
+    *,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    observation_error_bound: RealInput,
+) -> _SineWindingResponse:
     """Assess the fixed two-class protocol from fresh primitive allowances.
 
     All three raw values admit before any source, trigonometric or exponential
@@ -282,20 +287,20 @@ def _assess_sine_winding_response(
         responses.append(
             _SineWindingInterfaceResponse(
                 interface=interface,
-                laws=laws,
+                laws=fixed_pair(laws),
                 exponential_decay_bounds=decay,
                 duhamel_gain_bounds=gain,
                 phase_bootstrap_margin=bootstrap_margin,
-                feedback_upper_bounds=feedback,
-                ideal_response_bounds=ideal,
-                actual_response_bounds=actual,
-                recorded_response_bounds=recorded,
+                feedback_upper_bounds=fixed_pair(feedback),
+                ideal_response_bounds=fixed_pair(ideal),
+                actual_response_bounds=fixed_pair(actual),
+                recorded_response_bounds=fixed_pair(recorded),
                 ideal_contrast_bounds=ideal_contrast,
                 actual_contrast_bounds=actual_contrast,
                 recorded_contrast_bounds=recorded_contrast,
                 fine_mean_error_upper_bound=fine_error,
                 fine_contrast_error_upper_bound=contrast_error,
-                nominal_attachment_work_bounds=work,
+                nominal_attachment_work_bounds=fixed_pair(work),
                 attachment_work_correction_upper_bound=4 * q * _WAITING_RADIUS**2,
                 initial_joint_norm_squared_upper_bound=initial_norm,
                 post_attachment_excess_upper_bound=excess,
@@ -330,8 +335,8 @@ def _assess_sine_winding_response(
         form_error_bound=rx,
         phase_error_bound=rt,
         observation_error_bound=noise,
-        recoveries=recoveries,
-        interfaces=tuple(responses),
+        recoveries=fixed_pair(recoveries),
+        interfaces=fixed_pair(responses),
         source_allowances_within_protocol=source_limits,
         observation_allowance_within_protocol=noise_limit,
         source_certified=source_ok,

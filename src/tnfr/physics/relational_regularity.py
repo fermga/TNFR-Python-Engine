@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import (
     RelationalExchangeField,
     RelationalExchangeModel,
@@ -22,6 +23,7 @@ from ..mathematics._phase_resultant_chamber import (
     relative_resultant_rate_bounds,
 )
 from ..mathematics._rational_interval import pi_interval
+from ..types import TNFRGraph
 
 __all__ = ("RelationalRegularityObservation", "observe_relational_regularity")
 
@@ -47,13 +49,15 @@ class RelationalRegularityObservation:
         "unresolved_storage_test_does_not_establish_boundary_access",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.relational-regularity.v1", "report": _project(self)}
 
 
-def observe_relational_regularity(graph, *, model):
+def observe_relational_regularity(
+    graph: TNFRGraph, *, model: RelationalExchangeModel
+) -> RelationalRegularityObservation:
     """Capture one admitted regular field and apply a sufficient storage bound.
 
     E < beta*max(2, minimum_degree) keeps every resultant separated from the
@@ -69,7 +73,7 @@ def observe_relational_regularity(graph, *, model):
         raise ValueError("an explicit regular relational model is required")
     field = evaluate_relational_exchange(graph, model=model)
     positions = {node: i for i, node in enumerate(field.nodes)}
-    rows = [[] for _ in field.nodes]
+    rows: list[list[int]] = [[] for _ in field.nodes]
     phase = tuple(map(Q, field.phase))
     phase_lower = phase_upper = Q(0)
     for left, right in field.edges:

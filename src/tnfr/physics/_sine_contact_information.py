@@ -7,11 +7,15 @@ it evaluates no field, exponential, future response or measurement source.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
-from ..mathematics._comparison_flow import MAX_COMPARISON_DIMENSION
+from .._exact_time import RealInput, exact_or_represented_real
+from ..mathematics._comparison_flow import (
+    MAX_COMPARISON_DIMENSION,
+    MetzlerExponentialBounds,
+)
 from ._sine_preparation import _prepared_coordinate_vector
 from .relational_observations import _ordered
 from .relational_sine_support import _support_topology
@@ -80,19 +84,19 @@ class _ContactSupportInformation:
 
 def _admit_contact_support_information(
     *,
-    nodes,
-    old_edges,
-    old_conductances,
-    capacity,
-    contact,
-    contact_weight,
-    retained_nodes,
-    observation_nodes,
-    elapsed_time,
-    mean_kind,
-    reading_error_bound,
-    tolerance,
-):
+    nodes: Iterable[Hashable],
+    old_edges: Iterable[Iterable[Hashable]],
+    old_conductances: Iterable[RealInput],
+    capacity: Iterable[RealInput],
+    contact: Iterable[Hashable],
+    contact_weight: RealInput,
+    retained_nodes: Iterable[Hashable],
+    observation_nodes: Iterable[Hashable],
+    elapsed_time: RealInput,
+    mean_kind: str,
+    reading_error_bound: RealInput,
+    tolerance: RealInput,
+) -> _ContactSupportInformation:
     """Admit support, receiving capacities and original normalized observation.
 
     The exact matrices are G=-D*L/4. No initial information, phase chart,
@@ -166,7 +170,7 @@ def _admit_contact_support_information(
     for (i, j), conductance in zip(index_edges, conductances):
         adjacency[i][j] = adjacency[j][i] = conductance
 
-    def generator(rows):
+    def generator(rows: list[list[Q]]) -> tuple[tuple[Q, ...], ...]:
         degrees = tuple(sum(row, Q(0)) for row in rows)
         return tuple(
             tuple(
@@ -218,24 +222,24 @@ def _admit_contact_support_information(
 
 def _admit_contact_coordinate_information(
     *,
-    nodes,
-    old_edges,
-    old_conductances,
-    capacity,
-    contact,
-    contact_weight,
-    retained_nodes,
-    observation_nodes,
-    retained_coordinates,
-    hidden_prior_bounds,
-    measured_nodes,
-    measurement_values,
-    measurement_error_bounds,
-    elapsed_time,
-    mean_kind,
-    reading_error_bound,
-    tolerance,
-):
+    nodes: Iterable[Hashable],
+    old_edges: Iterable[Iterable[Hashable]],
+    old_conductances: Iterable[RealInput],
+    capacity: Iterable[RealInput],
+    contact: Iterable[Hashable],
+    contact_weight: RealInput,
+    retained_nodes: Iterable[Hashable],
+    observation_nodes: Iterable[Hashable],
+    retained_coordinates: Iterable[RealInput],
+    hidden_prior_bounds: Iterable[Iterable[RealInput]],
+    measured_nodes: Iterable[Hashable],
+    measurement_values: Iterable[RealInput],
+    measurement_error_bounds: Iterable[RealInput],
+    elapsed_time: RealInput,
+    mean_kind: str,
+    reading_error_bound: RealInput,
+    tolerance: RealInput,
+) -> _ContactCoordinateInformation:
     """Admit actual support and independent coordinate information, without work.
 
     The exact matrices are G=-D*L/4 on the off and additive-contact supports.
@@ -361,13 +365,13 @@ class _CoordinateForecast:
 
 def _prepared_coordinate_forecast(
     *,
-    coefficient_bounds,
-    center,
-    radii,
-    model_error_bound,
-    reading_error_bound,
-    tolerance,
-):
+    coefficient_bounds: tuple[tuple[Q, Q], ...],
+    center: tuple[Q, ...],
+    radii: tuple[Q, ...],
+    model_error_bound: Q,
+    reading_error_bound: Q,
+    tolerance: Q,
+) -> _CoordinateForecast:
     """Apply interval coefficient arithmetic after full primitive admission.
 
     Coefficients enclose one fixed linear functional on the admitted box.
@@ -419,7 +423,9 @@ def _prepared_coordinate_forecast(
     )
 
 
-def _signed_heat_row_bounds(row, kernel):
+def _signed_heat_row_bounds(
+    row: tuple[Q, ...], kernel: MetzlerExponentialBounds
+) -> tuple[tuple[Q, Q], ...]:
     """Enclose an exact signed row times a freshly prepared heat kernel."""
     size = len(row)
     return tuple(
@@ -443,7 +449,9 @@ def _signed_heat_row_bounds(row, kernel):
     )
 
 
-def _interval_row_exact_columns(row, columns):
+def _interval_row_exact_columns(
+    row: tuple[tuple[Q, Q], ...], columns: tuple[tuple[Q, ...], ...]
+) -> tuple[tuple[Q, Q], ...]:
     """Contract a prepared interval row with exact signed column vectors.
 
     Keep all supplied column associations until this projection. No interval
@@ -470,7 +478,9 @@ def _interval_row_exact_columns(row, columns):
     )
 
 
-def _interval_row_heat_bounds(row, kernel):
+def _interval_row_heat_bounds(
+    row: tuple[tuple[Q, Q], ...], kernel: MetzlerExponentialBounds
+) -> tuple[tuple[Q, Q], ...]:
     """Enclose a prepared interval row times a nonnegative heat kernel.
 
     These intervals represent computational enclosures. Multiplication does

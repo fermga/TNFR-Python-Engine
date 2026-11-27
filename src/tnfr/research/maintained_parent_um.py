@@ -10,8 +10,16 @@ consumer; equal primitive coordinates do not authenticate their acquisition.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TYPE_CHECKING
+
+from ..mathematics._rational_interval import IntervalValue
+
+if TYPE_CHECKING:
+    import networkx as nx
+
 from math import pi, tau
 
 from .._exact_time import exact_or_represented_real, finite_represented_real
@@ -61,7 +69,7 @@ class UmResetPrediction:
     No numerical allowance is folded into an ideal field below.
     """
 
-    nodes: tuple
+    nodes: tuple[Hashable, ...]
     parent: int
     epi: tuple[Q, ...]
     phase_before: tuple[Q, ...]
@@ -93,7 +101,7 @@ class UmResetPrediction:
     numerical_allowance: Q = NUMERICAL_ALLOWANCE
 
 
-def _represented(value, label):
+def _represented(value: object, label: str) -> Q:
     exact = exact_or_represented_real(value, label)
     represented = finite_represented_real(value, label)[1]
     if exact != represented:
@@ -101,11 +109,13 @@ def _represented(value, label):
     return represented
 
 
-def _raw(graph, node, aliases, default=None):
+def _raw(
+    graph: nx.Graph, node: Hashable, aliases: Iterable[str], default: object = None
+) -> object:
     return get_attr(graph.nodes[node], aliases, default, strict=True, conv=lambda x: x)
 
 
-def principal_difference(left, right):
+def principal_difference(left: IntervalValue, right: IntervalValue) -> I:
     """Enclose the signed shortest arc only on one certified regular branch.
 
     This exact mathematical operation uses true pi. The selected source has
@@ -121,12 +131,12 @@ def principal_difference(left, right):
     raise ValueError("phase interval lacks a certified regular shortest-arc branch")
 
 
-def _signed_gate_margin(distance, limit):
+def _signed_gate_margin(distance: I, limit: Q) -> I:
     """Positive means admitted; negative means excluded, with no fuzzy tie."""
     return I(limit) - distance
 
 
-def _decision(margin, label):
+def _decision(margin: I, label: str) -> bool:
     """Require four prospective allowances of clearance, independently of sign.
 
     This leaves room for two emitted phase errors and one later distance
@@ -141,7 +151,7 @@ def _decision(margin, label):
     raise ValueError(f"{label} lacks the declared numerical decision margin")
 
 
-def _admit_configuration(graph):
+def _admit_configuration(graph: nx.Graph) -> tuple[Q, Q, Q, Q, Q]:
     data = graph.graph
     if any(str(key).startswith("UM_") for key in data):
         raise ValueError("selected prediction requires absent UM overrides")
@@ -186,10 +196,19 @@ def _admit_configuration(graph):
     )
     if threshold != Q(UM_COMPAT_THRESHOLD):
         raise ValueError("selected score threshold requires the canonical default")
-    return (*resolved, _represented(phase_limit, "phase limit"), threshold)
+    phase, capacity, pressure = resolved
+    return (
+        phase,
+        capacity,
+        pressure,
+        _represented(phase_limit, "phase limit"),
+        threshold,
+    )
 
 
-def _score(parent_form, candidate_form, parent_si, candidate_si, distance):
+def _score(
+    parent_form: Q, candidate_form: Q, parent_si: Q, candidate_si: Q, distance: I
+) -> I:
     """Exact simplification of the normalized form-affinity quotient.
 
     All admitted forms are positive, so cancelling the same positive scale
@@ -204,7 +223,7 @@ def _score(parent_form, candidate_form, parent_si, candidate_si, distance):
     return phase_strength / 2 + Q(1, 4) * (form_similarity + sense_similarity)
 
 
-def predict_parent_um(graph):
+def predict_parent_um(graph: nx.Graph) -> UmResetPrediction:
     """Re-admit primitive state and derive the one-target canonical ideal map.
 
     The public source consumer additionally checks retained bytes, history,

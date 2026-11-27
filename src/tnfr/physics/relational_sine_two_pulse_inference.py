@@ -7,10 +7,13 @@ reset separates the pulses. Coordinate projections are not an existence proof.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._fixed_rows import fixed_pair, fixed_triple
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._rational_interval import (
     INTERVAL_METHOD,
@@ -36,7 +39,7 @@ from .relational_sine_two_port_inference import (
 __all__ = ("SineTwoPulseInference", "infer_sine_two_pulse_geometry_gain")
 
 
-def _intersection(left, right):
+def _intersection(left: I, right: I) -> None | I:
     lower, upper = max(left.lo, right.lo), min(left.hi, right.hi)
     return None if lower > upper else I(lower, upper)
 
@@ -149,7 +152,7 @@ class SineTwoPulseInference:
         "whole_window_acuity_is_optional_and_not_an_inverse_admission_gate",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-two-pulse-inference.v1", "report": _project(self)}
@@ -157,15 +160,15 @@ class SineTwoPulseInference:
 
 def infer_sine_two_pulse_geometry_gain(
     *,
-    bulk_angle_bounds,
-    receiver_short_angle_bounds,
-    form_radius,
-    phase_radius,
-    phase_increments,
-    probe_duration,
-    recorded_reading_bounds,
-    readout_error_bound,
-    readout_gain_bounds,
+    bulk_angle_bounds: Iterable[RealInput],
+    receiver_short_angle_bounds: Iterable[RealInput],
+    form_radius: RealInput,
+    phase_radius: RealInput,
+    phase_increments: Iterable[RealInput],
+    probe_duration: RealInput,
+    recorded_reading_bounds: Iterable[Iterable[RealInput]],
+    readout_error_bound: RealInput,
+    readout_gain_bounds: Iterable[RealInput],
 ) -> SineTwoPulseInference:
     """Project necessary joint compatibility from nine mandatory primitives.
 
@@ -246,8 +249,8 @@ def infer_sine_two_pulse_geometry_gain(
     pmax = y + 2 * a2 + 2 * g * duration * qmax
     error = 2 * h * qmax + 2 * g * h * y + 4 * g * g * duration * h * qmax
     gamma = 1 / (1023 * pi)
-    scales = tuple(2 * gamma * h * sin(I(Q(3, 2) * a)) for a in amplitudes)
-    matrix = tuple(
+    scales = fixed_pair(2 * gamma * h * sin(I(Q(3, 2) * a)) for a in amplitudes)
+    matrix = fixed_pair(
         (scale * cos(I(a / 2)), scale * sin(I(a / 2)))
         for a, scale in zip(amplitudes, scales)
     )
@@ -255,8 +258,8 @@ def infer_sine_two_pulse_geometry_gain(
     factor = I(0) if deficient else sin(I((a2 - a1) / 2))
     determinant = scales[0] * scales[1] * factor
     rank_ok = factor.lo > 0 and all(scale.lo > 0 for scale in scales)
-    midpoints = tuple((lo + hi) / 2 for lo, hi in readings)
-    radii = tuple((hi - lo) / 2 for lo, hi in readings)
+    midpoints = fixed_triple((lo + hi) / 2 for lo, hi in readings)
+    radii = fixed_triple((hi - lo) / 2 for lo, hi in readings)
     differences = (midpoints[1] - midpoints[0], midpoints[2] - midpoints[1])
     prior = (
         I(*gain) * I(cos(I(b[1])).lo, cos(I(b[0])).hi),
@@ -288,36 +291,43 @@ def infer_sine_two_pulse_geometry_gain(
             (sin(I(a2 / 2)) / scales[0] / factor, -sin(I(a1 / 2)) / scales[1] / factor),
             (-cos(I(a2 / 2)) / scales[0] / factor, cos(I(a1 / 2)) / scales[1] / factor),
         )
-        row_norms = tuple(left.abs_max + right.abs_max for left, right in inverse)
-        reading_coefficients = tuple(
+        row_norms = fixed_pair(left.abs_max + right.abs_max for left, right in inverse)
+        reading_coefficients = fixed_pair(
             (left, right - left, -right) for left, right in inverse
         )
     if not unavailable:
-        centers = tuple(
+        if inverse is None or reading_coefficients is None or row_norms is None:
+            raise ArithmeticError(
+                "available pulse inference requires an admitted inverse"
+            )
+        centers = fixed_pair(
             -left * differences[0] - right * differences[1] for left, right in inverse
         )
-        observation_radii = tuple(
+        observation_radii = fixed_pair(
             sum(
-                (radius + noise) * coefficient.abs_max
-                for radius, coefficient in zip(radii, row)
+                (
+                    (radius + noise) * coefficient.abs_max
+                    for radius, coefficient in zip(radii, row)
+                ),
+                Q(0),
             )
             for row in reading_coefficients
         )
-        flow_radii = tuple(gain[1] * error * value for value in row_norms)
-        raw = tuple(
+        flow_radii = fixed_pair(gain[1] * error * value for value in row_norms)
+        raw = fixed_pair(
             center + I(-sensor - flow, sensor + flow)
             for center, sensor, flow in zip(centers, observation_radii, flow_radii)
         )
-        intersections = tuple(
+        intersections = fixed_pair(
             _intersection(value, bound) for value, bound in zip(raw, prior)
         )
-        if any(value is None for value in intersections):
+        if intersections[0] is None or intersections[1] is None:
             incompatible.append(
                 "transformed_response_excludes_the_supplied_positive_gain_and_angle_priors"
             )
             status = "incompatible"
         else:
-            clipped = intersections
+            clipped = intersections[0], intersections[1]
             try:
                 projected_angle = arg(*clipped)
                 projected_gain = sqrt(clipped[0] ** 2 + clipped[1] ** 2)

@@ -11,7 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._exact_linear_algebra import exact_matrix_product
 from ..mathematics._rational_interval import INTERVAL_METHOD, I
 from ._sine_formed_contact import _unprobed_handoff, _UnprobedHandoff
@@ -35,7 +36,7 @@ _EDGES = tuple(
 ) + ((4, 13), (13, 22))
 
 
-def _mediation_walks(geometry):
+def _mediation_walks(geometry: _PortGeometry) -> tuple[Q, Q]:
     """Rebuild central-donor to central-receiver walks on the shared quotient."""
     form = geometry.normalized_form_matrix
     mediator = _component_interior_matrix(geometry, 1)
@@ -61,7 +62,9 @@ class _MediationReferenceBounds:
     ideal: I
 
 
-def _mediation_reference_bounds(geometry, a, h):
+def _mediation_reference_bounds(
+    geometry: _PortGeometry, a: Q, h: Q
+) -> _MediationReferenceBounds:
     """Retain the established outward operation order of the ideal contrast."""
     common, walk = _mediation_walks(geometry)
     gamma, cosines = _parameters((1, 2))
@@ -74,7 +77,7 @@ def _mediation_reference_bounds(geometry, a, h):
     ideal = leading + I(-tail - nonlinear, tail + nonlinear)
     return _MediationReferenceBounds(
         gamma,
-        cosines,
+        (cosines[0], cosines[1]),
         eta,
         difference,
         common,
@@ -193,7 +196,7 @@ class SineClassMediation:
         "no_trajectory_solver_source_reset_autonomous_contact_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-class-mediation.v1", "report": _project(self)}
@@ -201,18 +204,18 @@ class SineClassMediation:
 
 def assess_sine_class_mediation(
     *,
-    formation_time,
-    relaxation_duration,
-    contact_duration,
-    probe_amplitude,
-    form_error_bound,
-    phase_error_bound,
-    endpoint_radius,
-    radius,
-    decay_power,
-    readout_error_bound,
-    contact_work_allowance,
-    probe_work_allowance,
+    formation_time: RealInput,
+    relaxation_duration: RealInput,
+    contact_duration: RealInput,
+    probe_amplitude: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    endpoint_radius: RealInput,
+    radius: RealInput,
+    decay_power: int,
+    readout_error_bound: RealInput,
+    contact_work_allowance: RealInput,
+    probe_work_allowance: RealInput,
 ) -> SineClassMediation:
     """Rebuild an acquired-family transmission certificate from twelve primitives.
 
@@ -327,7 +330,17 @@ def assess_sine_class_mediation(
     )
     status = "certified_class_mediation" if not reasons else "unavailable"
     return SineClassMediation(
-        **v,
+        formation_time=v["formation_time"],
+        relaxation_duration=v["relaxation_duration"],
+        contact_duration=v["contact_duration"],
+        probe_amplitude=v["probe_amplitude"],
+        form_error_bound=v["form_error_bound"],
+        phase_error_bound=v["phase_error_bound"],
+        endpoint_radius=v["endpoint_radius"],
+        radius=v["radius"],
+        readout_error_bound=v["readout_error_bound"],
+        contact_work_allowance=v["contact_work_allowance"],
+        probe_work_allowance=v["probe_work_allowance"],
         decay_power=decay_power,
         geometry=geometry,
         source_handoff=handoff,

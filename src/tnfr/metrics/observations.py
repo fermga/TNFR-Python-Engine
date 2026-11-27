@@ -122,12 +122,17 @@ def observe_graph_tetrad(
             else getattr(snapshot, "xi_c", None)
         )
         availability["xi_c"] = _available_scalar(xi, positive=True)
-        complete = all(availability.values()) and all(
-            set(values) == set(local_fields["phi_s"])
-            for values in local_fields.values()
+        potential = local_fields["phi_s"]
+        complete = (
+            isinstance(potential, Mapping)
+            and all(availability.values())
+            and all(
+                isinstance(values, Mapping) and set(values) == set(potential)
+                for values in local_fields.values()
+            )
         )
         aggregation = "per_node_fields_plus_global_xi_c"
-    labels = []
+    labels: list[object] = []
     for name in (() if summary else ("phi_s", "grad_phi", "k_phi", "j_phi", "j_dnfr")):
         values = (
             snapshot.get(name)

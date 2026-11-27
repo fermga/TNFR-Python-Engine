@@ -11,7 +11,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, atan, pi_interval, sqrt
 from ._localized_identity_transport import (
     _IDENTITY_TOLERANCE,
@@ -102,13 +104,13 @@ class _LocalizedMobileInteractionBound:
 
 def _bound_localized_mobile_interaction(
     *,
-    reference_model,
-    node_count,
-    fejer_order,
-    amplitude,
-    initial_state_error_bound,
-    localization_radius,
-    horizon,
+    reference_model: RelationalExchangeModel,
+    node_count: int,
+    fejer_order: int,
+    amplitude: RealInput,
+    initial_state_error_bound: RealInput,
+    localization_radius: RealInput,
+    horizon: int,
 ) -> _LocalizedMobileInteractionBound:
     """Bound paired identity and prospective cubic accuracy from fresh primitives.
 
@@ -161,6 +163,7 @@ def _bound_localized_mobile_interaction(
     identity = (
         identity_bootstrap
         and relative_joint_error < _IDENTITY_TOLERANCE
+        and band_tail is not None
         and band_tail < _TAIL_TOLERANCE
         and separation > 0
     )
@@ -256,7 +259,7 @@ def _bound_localized_mobile_interaction(
         nominal_cubic_remainder_upper_bound=fifth_majorant if cubic else None,
         shared_preparation_sensitivity_upper_bound=sensitivity,
         interaction_proxy_error_upper_bound=(
-            fifth_majorant + sensitivity if cubic else None
+            fifth_majorant + sensitivity if sensitivity is not None else None
         ),
         cubic_remainder_certified=cubic,
         unavailable_reasons=tuple(reasons),
@@ -313,14 +316,14 @@ class _LocalizedMobileGeometryBound:
 
 def _bound_localized_mobile_geometry(
     *,
-    reference_model,
-    node_count,
-    fejer_order,
-    amplitude,
-    initial_state_error_bound,
-    localization_radius,
-    proximity_distance,
-    horizon,
+    reference_model: RelationalExchangeModel,
+    node_count: int,
+    fejer_order: int,
+    amplitude: RealInput,
+    initial_state_error_bound: RealInput,
+    localization_radius: RealInput,
+    proximity_distance: RealInput,
+    horizon: int,
 ) -> _LocalizedMobileGeometryBound:
     """Bound circular centers and proximity masses from fresh preparations.
 
@@ -387,10 +390,14 @@ def _bound_localized_mobile_geometry(
         center_error = budget.node_count * angle / (2 * pi.lo)
         branch_margin = Q(budget.node_count, 2) - budget.horizon - 2 * center_error
     branch = branch_margin is not None and branch_margin > 0
-    middle_mass = (1 - tail) ** 2 if mass_tail and distance >= 2 * radius else None
+    middle_mass = (
+        (1 - tail) ** 2
+        if tail is not None and mass_tail and distance >= 2 * radius
+        else None
+    )
     endpoint_mass = (
         1 - (1 - tail) ** 2
-        if mass_tail and budget.horizon > 2 * radius + distance
+        if tail is not None and mass_tail and budget.horizon > 2 * radius + distance
         else None
     )
     reasons = []
@@ -427,10 +434,12 @@ def _bound_localized_mobile_geometry(
         relative_branch_margin=branch_margin,
         relative_branch_certified=branch,
         relative_lifetime_additive_error_upper_bound=(
-            2 * center_error if branch else None
+            2 * center_error if branch and center_error is not None else None
         ),
         initial_endpoint_distance_lower_bound=(
-            max(Q(0), budget.horizon - 2 * center_error) if moment else None
+            max(Q(0), budget.horizon - 2 * center_error)
+            if center_error is not None
+            else None
         ),
         coincident_reference_mass_lower_bound=middle_mass,
         initial_endpoint_mass_upper_bound=endpoint_mass,
@@ -481,14 +490,14 @@ class _LocalizedMobileRelativeRateBound:
 
 def _bound_localized_mobile_relative_rate(
     *,
-    reference_model,
-    node_count,
-    fejer_order,
-    amplitude,
-    initial_state_error_bound,
-    localization_radius,
-    proximity_distance,
-    horizon,
+    reference_model: RelationalExchangeModel,
+    node_count: int,
+    fejer_order: int,
+    amplitude: RealInput,
+    initial_state_error_bound: RealInput,
+    localization_radius: RealInput,
+    proximity_distance: RealInput,
+    horizon: int,
 ) -> _LocalizedMobileRelativeRateBound:
     """Bound actual joint-flow center rates without evaluating a full state.
 
@@ -546,7 +555,7 @@ def _bound_localized_mobile_relative_rate(
             relative = I(-2 - 2 * per_center, -2 + 2 * per_center)
             margin = 2 - 2 * per_center
     relative_available = relative is not None
-    decreasing = relative_available and relative.hi < 0
+    decreasing = relative is not None and relative.hi < 0
     reasons = []
     if not available:
         reasons.append("joint_family_nonzero_moments_not_certified")

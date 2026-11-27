@@ -8,9 +8,11 @@ engine or authenticates preparation, observation error or physical evidence.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._report_types import RelationalReportProjection
 from ..mathematics._interval_taylor import MAX_ORDER, Jet, cos, sin, sinc
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, pi_interval
 from ..mathematics._rational_interval import sin as interval_sin
@@ -46,7 +48,14 @@ _RATE_ERROR_LIMIT = Q(1, 2**11)
 _BASELINE_LOWER = Q(1, 8)
 
 
-def _projection(report, schema):
+def _projection(
+    report: (
+        RelationalCapacitySamplingCertificate
+        | RelationalCapacityResponseProtocol
+        | RelationalCapacityResponse
+    ),
+    schema: str,
+) -> RelationalReportProjection:
     from ..sdk.relational_reports import _project
 
     return {"schema": schema, "report": _project(report)}
@@ -104,12 +113,14 @@ class RelationalCapacitySamplingCertificate:
         "no_preparation_error_derivation_observation_authentication_or_physical_bridge",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Reuse exact dataclass projection without a new SDK report domain."""
         return _projection(self, "tnfr.relational-capacity-sampling.v1")
 
 
-def _field_jets(state, capacity, beta, *, mediated):
+def _field_jets(
+    state: Sequence[Jet], capacity: Sequence[Q], beta: I, *, mediated: bool
+) -> tuple[Jet, ...]:
     """Fixed K3 algebra in its acute chart; no native execution dispatch.
 
     Every entry is a shared interval Jet. K3 has two neighbors, so its local
@@ -122,7 +133,9 @@ def _field_jets(state, capacity, beta, *, mediated):
         2 * form[i] - sum(form[j] for j in _NODES if j != i) for i in _NODES
     )
     displacement = tuple(
-        sum(phase[j] for j in _NODES if j != i) / 2 - phase[i] for i in _NODES
+        sum((phase[j] for j in _NODES if j != i), Jet.constant(0, phase[i].order)) / 2
+        - phase[i]
+        for i in _NODES
     )
     metrics = []
     for i in _NODES:
@@ -151,7 +164,9 @@ def _field_jets(state, capacity, beta, *, mediated):
     return form_rate + tuple(phase_rate)
 
 
-def _flow_coefficients(box, capacity, beta, *, mediated, order=3):
+def _flow_coefficients(
+    box: Sequence[I], capacity: Sequence[Q], beta: I, *, mediated: bool, order: int = 3
+) -> tuple[tuple[I, ...], ...]:
     """Local flow jets over every point of a supplied box, default order three.
 
     The coefficient at degree n bounds z^(n)/n!. Recentring the initial jet
@@ -174,7 +189,7 @@ def _flow_coefficients(box, capacity, beta, *, mediated, order=3):
     return tuple(tuple(row) for row in coefficients)
 
 
-def _chart_bounds(box):
+def _chart_bounds(box: Sequence[I]) -> tuple[Q, Q, tuple[Q, ...]]:
     """Require an acute chart and the shared sinc-jet convergence domain."""
     phase = box[3:]
     pi = pi_interval()
@@ -312,7 +327,7 @@ class RelationalCapacityResponseProtocol:
         "producer_must_freeze_protocol_source_and_runtime_before_explicit_evaluation",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         return _projection(self, "tnfr.relational-capacity-response-protocol.v1")
 
 
@@ -371,7 +386,7 @@ class RelationalCapacityResponse:
         "typed_protocol_and_result_do_not_authenticate_external_freeze_or_execution",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         return _projection(self, "tnfr.relational-capacity-response.v1")
 
 
@@ -410,7 +425,7 @@ def prepare_relational_capacity_response() -> RelationalCapacityResponseProtocol
     )
 
 
-def _polynomial(coefficients, time):
+def _polynomial(coefficients: Sequence[I], time: Q) -> I:
     """Horner evaluation of one normalized interval Taylor coefficient row."""
     value = coefficients[-1]
     for coefficient in reversed(coefficients[:-1]):
@@ -418,9 +433,14 @@ def _polynomial(coefficients, time):
     return value
 
 
-def _response_case(protocol, case):
+def _response_case(
+    protocol: RelationalCapacityResponseProtocol, case: RelationalCapacitySamplingCase
+) -> RelationalCapacityResponseCase:
     admission = protocol.sampling
-    coefficients, remainder_coefficients, samples, reasons = (), (), [], []
+    coefficients: tuple[tuple[I, ...], ...] = ()
+    remainder_coefficients: tuple[I, ...] = ()
+    samples: list[RelationalCapacityResponseSample] = []
+    reasons: list[str] = []
     rate_observation = None
     try:
         initial = tuple(I(*pair) for pair in admission.initial_bounds)
@@ -492,18 +512,24 @@ def _response_case(protocol, case):
     )
 
 
-def _response_analysis(protocol, law, cases):
+def _response_analysis(
+    protocol: RelationalCapacityResponseProtocol,
+    law: str,
+    cases: Sequence[RelationalCapacityResponseCase],
+) -> RelationalCapacityResponseAnalysis:
     contrast, lower, hull, inflation = None, None, None, None
-    checks, reasons = [], []
+    checks: list[tuple[str, bool]] = []
+    reasons: list[str] = []
     try:
         selected = {case.arm: case for case in cases if case.law == law}
         if set(selected) != {"before", "after"} or any(
-            case.status != "completed" or case.rate_observation is None
-            for case in selected.values()
+            case.status != "completed" for case in selected.values()
         ):
             raise ValueError("incomplete source cases do not admit a contrast")
         before = selected["before"].rate_observation
         after = selected["after"].rate_observation
+        if before is None or after is None:
+            raise ValueError("incomplete source cases do not admit a contrast")
         contrast = bound_relational_rate_contrast(
             before_bounds=before.rate_bounds, after_bounds=after.rate_bounds
         )

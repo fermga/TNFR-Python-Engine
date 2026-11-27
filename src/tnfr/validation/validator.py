@@ -8,6 +8,7 @@ certificate of trajectory validity, physical correctness or input security.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from copy import deepcopy
 from html import escape
 from typing import Any, Mapping
@@ -42,7 +43,9 @@ def _require_boolean_flag(value: Any, name: str) -> None:
         raise TNFRValueError(f"{name} must be a boolean")
 
 
-def _operator_precondition_validator(graph: TNFRGraph, node: NodeId, operator: str):
+def _operator_precondition_validator(
+    graph: TNFRGraph, node: NodeId, operator: str
+) -> Callable[[TNFRGraph, NodeId], object]:
     """Resolve existing preconditions after admitting their invocation context."""
     from ..config.operator_names import CANONICAL_OPERATOR_NAMES
     from ..operators import preconditions
@@ -277,9 +280,11 @@ class TNFRValidator:
                 _require_boolean_flag(value, name)
             if graph is not None:
                 validate_tnfr_graph(graph)
-            if operator is not None and (graph is None or node_id is None):
-                raise TNFRValueError("Operator validation requires graph and node_id")
             if operator is not None:
+                if graph is None or node_id is None:
+                    raise TNFRValueError(
+                        "Operator validation requires graph and node_id"
+                    )
                 _operator_precondition_validator(graph, node_id, operator)
         except Exception as exc:
             if raise_on_error:
@@ -655,13 +660,14 @@ class TNFRValidator:
             }
             if not outcome.passed:
                 errors = outcome.summary.get("errors", ())
-                result["error"] = (
+                message = (
                     "; ".join(map(str, errors))
                     if errors
                     else "Runtime canonical validation failed"
                 )
+                result["error"] = message
                 if raise_on_error:
-                    raise TNFRValueError(result["error"])
+                    raise TNFRValueError(message)
             return result
         except Exception as e:
             if raise_on_error:

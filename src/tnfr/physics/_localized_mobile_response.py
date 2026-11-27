@@ -7,9 +7,12 @@ Identity, numerical completion and the two response verdicts remain separate.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
+from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._gauss_legendre import composite_gauss_remainder, gauss_legendre_rule
 from ..mathematics._rational_interval import I, pi_interval, sqrt
 from ._localized_mobile_interaction import (
@@ -58,29 +61,29 @@ class _LocalizedMobileResponse:
     )
 
 
-def _spectral_norm_bounds(boxes):
+def _spectral_norm_bounds(boxes: tuple[tuple[I, ...], ...]) -> I:
     """Parseval norm of both real channels, retaining every complex component."""
     squared = sum((coordinate**2 for row in boxes for coordinate in row), I(0))
     return sqrt(squared)
 
 
-def _expand_norm(bounds, allowance):
+def _expand_norm(bounds: I, allowance: Q) -> I:
     return I(max(Q(0), bounds.lo - allowance), bounds.hi + allowance)
 
 
 def _evaluate_localized_mobile_response(
     *,
-    reference_model,
-    node_count,
-    fejer_order,
-    amplitude,
-    initial_state_error_bound,
-    localization_radius,
-    horizon,
-    quadrature_order=12,
-    max_panels=65536,
-    progress=None,
-):
+    reference_model: RelationalExchangeModel,
+    node_count: int,
+    fejer_order: int,
+    amplitude: RealInput,
+    initial_state_error_bound: RealInput,
+    localization_radius: RealInput,
+    horizon: int,
+    quadrature_order: int = 12,
+    max_panels: int = 65536,
+    progress: Callable[[dict[str, int]], None] | None = None,
+) -> _LocalizedMobileResponse:
     """Enclose the frozen type of cubic endpoint from freshly admitted inputs.
 
     The error target is a**3/1000. Panels double from one until the proven
@@ -126,7 +129,7 @@ def _evaluate_localized_mobile_response(
         if remainder <= target / 10 or 2 * panels > max_panels:
             break
         panels *= 2
-    common = dict(
+    common = _LocalizedMobileResponse(
         budget=budget,
         quadrature_order=quadrature_order,
         panel_limit=max_panels,
@@ -137,12 +140,12 @@ def _evaluate_localized_mobile_response(
         quadrature_error_upper_bound=remainder,
     )
     if not budget.cubic_remainder_certified:
-        return _LocalizedMobileResponse(
-            **common, unavailable_reasons=("analytic_response_budget_not_certified",)
+        return replace(
+            common, unavailable_reasons=("analytic_response_budget_not_certified",)
         )
     if remainder > target / 10:
-        return _LocalizedMobileResponse(
-            **common, unavailable_reasons=("quadrature_panel_budget_exhausted",)
+        return replace(
+            common, unavailable_reasons=("quadrature_panel_budget_exhausted",)
         )
     metadata, evaluate = _prepare_mobile_spectral_kernel(
         reference_model=reference_model,
@@ -173,6 +176,8 @@ def _evaluate_localized_mobile_response(
     norm_bounds = _spectral_norm_bounds(boxes)
     numeric_error = remainder + max(arithmetic_error, norm_bounds.radius)
     cubic_norm = _expand_norm(norm_bounds, remainder)
+    assert budget.nominal_cubic_remainder_upper_bound is not None
+    assert budget.shared_preparation_sensitivity_upper_bound is not None
     nominal_norm = _expand_norm(cubic_norm, budget.nominal_cubic_remainder_upper_bound)
     uniform_norm = _expand_norm(
         nominal_norm, budget.shared_preparation_sensitivity_upper_bound
@@ -184,8 +189,8 @@ def _evaluate_localized_mobile_response(
         reasons.append("interval_arithmetic_budget_exhausted")
     if not identity:
         reasons.append("prepared_identity_not_certified")
-    return _LocalizedMobileResponse(
-        **common,
+    return replace(
+        common,
         spectral_modes=metadata.modes,
         spectral_quadrature=boxes,
         arithmetic_error_upper_bound=arithmetic_error,

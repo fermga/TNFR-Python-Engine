@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field, fields
 from fractions import Fraction
 from typing import Any
 
+from .._exact_time import RealInput
+from ..types import HistoryState, NodeId, TNFRGraph
 from ..utils._structural_signature import (
     proof_stamps_are_identical,
     structural_proof_signature,
@@ -61,6 +64,7 @@ def observe_emission_episode(
     count = len(result.nodes)
     if (
         not flow.available
+        or flow.exact_net_growth_rate is None
         or result.flow_result.all_positive_flow_intervals_binary64_held_pressure_identified
         is not True
         or flow.exact_epi_before != result.exact_epi_before
@@ -89,13 +93,13 @@ def observe_emission_episode(
     )
 
 
-def _observation_values(observation):
+def _observation_values(observation: EmissionEpisodeObservation) -> tuple[object, ...]:
     return tuple(
         getattr(observation, item.name) for item in fields(EmissionEpisodeObservation)
     )
 
 
-def _selector_acceleration_source(value):
+def _selector_acceleration_source(value: object) -> str:
     if type(value) is not str or value not in (SOLVER_DIAGNOSTIC, EMISSION_INTERIOR):
         raise ValueError(
             "selector_acceleration_source must be 'solver_diagnostic' or 'emission_interior'"
@@ -103,7 +107,9 @@ def _selector_acceleration_source(value):
     return value
 
 
-def _require_episode_parametric_selector(graph, selector=None):
+def _require_episode_parametric_selector(
+    graph: TNFRGraph, selector: object | None = None
+) -> None:
     from ..dynamics import selectors
 
     original, bindings = next(
@@ -134,7 +140,7 @@ def _require_episode_parametric_selector(graph, selector=None):
         )
 
 
-def _selection_state(graph, references):
+def _selection_state(graph: TNFRGraph, references: list[object]) -> tuple[object, ...]:
     from ._operator_growth_trigger import _materialize_graph_views
     from .event_runtime import (
         _canonical_graph_storage_references,
@@ -159,7 +165,9 @@ def _selection_state(graph, references):
 class _EmissionSelectionContext:
     """Call-local, one-preparation binding; never stored in graph or result."""
 
-    def __init__(self, graph, result, *, _authority):
+    def __init__(
+        self, graph: TNFRGraph, result: EmissionEpisodeResult, *, _authority: object
+    ) -> None:
         if _authority is not _AUTHORITY:
             raise TypeError(
                 "Emission selection requires actual same-call episode production"
@@ -170,21 +178,21 @@ class _EmissionSelectionContext:
         self._observation_stamp = structural_proof_signature(
             _observation_values(self._observation)
         )
-        self._references = [result, result.flow_result]
+        self._references: list[object] = [result, result.flow_result]
         self._signature = _selection_state(graph, self._references)
         self._active = True
         self._used = False
         self._finished = False
 
     @property
-    def result(self):
+    def result(self) -> EmissionEpisodeResult:
         return self._result
 
     @property
-    def observation(self):
+    def observation(self) -> EmissionEpisodeObservation:
         return self._observation
 
-    def validate_live(self, graph):
+    def validate_live(self, graph: TNFRGraph) -> EmissionEpisodeObservation:
         if not self._active or graph is not self._graph:
             raise ValueError("Emission selection source owner is foreign or inactive")
         if (
@@ -206,7 +214,9 @@ class _EmissionSelectionContext:
             raise ValueError("Emission selection live endpoint is stale")
         return self.observation
 
-    def admit_preparation(self, graph, nodes):
+    def admit_preparation(
+        self, graph: TNFRGraph, nodes: Iterable[NodeId]
+    ) -> EmissionEpisodeObservation:
         observation = self.validate_live(graph)
         if self._used:
             raise ValueError("Emission selection source already consumed a preparation")
@@ -219,27 +229,27 @@ class _EmissionSelectionContext:
         self._used = True
         return observation
 
-    def finish_preparation(self, graph):
+    def finish_preparation(self, graph: TNFRGraph) -> None:
         if not self._used or self._finished:
             raise ValueError("Emission selection has no unfinished preparation")
         self.validate_live(graph)
         self._finished = True
 
-    def close(self):
+    def close(self) -> None:
         self._active = False
 
 
 @contextmanager
 def _execute_emission_for_selection(
-    graph,
-    targets,
+    graph: TNFRGraph,
+    targets: tuple[NodeId, ...],
     *,
-    duration,
-    method=None,
-    n_jobs=None,
-    window=None,
-    _history=None,
-):
+    duration: RealInput,
+    method: str | None = None,
+    n_jobs: int | None = None,
+    window: int | None = None,
+    _history: HistoryState | None = None,
+) -> Iterator[_EmissionSelectionContext]:
     """Produce the actual AL episode, then lend its interior channel once."""
     from .network_stage import GraphTransactionSnapshot
 

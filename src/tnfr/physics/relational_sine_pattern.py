@@ -9,13 +9,16 @@ correlations between the residual errors; it does not authenticate data.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 from typing import TYPE_CHECKING, Any
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, sin
+from ..types import TNFRGraph
 from ._sine_admission import _sine_model_coefficients
 from .relational_observations import _ordered
 from .relational_sine_comparison import (
@@ -25,7 +28,15 @@ from .relational_sine_comparison import (
 )
 
 if TYPE_CHECKING:
+    from .relational_sine_composition import SinePatternComposition
+    from .relational_sine_entry import SinePreparedEntry
     from .relational_sine_forecast import SineForecast
+    from .relational_sine_recovery import (
+        SineCycleRecovery,
+        SinePatternRecovery,
+        SineSectorCapture,
+    )
+    from .relational_sine_reduction import SineSlowCapture, SineSlowPhaseBound
 
 __all__ = (
     "SineRelativePattern",
@@ -96,7 +107,7 @@ class SineRelativePattern:
         "no_measurement_authentication_constitutive_selection_or_physical_identity",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Export the original residual family and its exact field bounds."""
         from ..sdk.relational_reports import _project
 
@@ -106,7 +117,14 @@ class SineRelativePattern:
             "report": _project(self),
         }
 
-    def certify_cycle_recovery(self, *, cycle, winding, radius, phase_turns=None):
+    def certify_cycle_recovery(
+        self,
+        *,
+        cycle: Iterable[Hashable],
+        winding: int,
+        radius: RealInput,
+        phase_turns: Iterable[int] | None = None,
+    ) -> SineCycleRecovery:
         """Assess the original residual-error set against an exact cycle target."""
         from .relational_sine_recovery import certify_sine_cycle_recovery
 
@@ -114,7 +132,13 @@ class SineRelativePattern:
             self, cycle=cycle, winding=winding, radius=radius, phase_turns=phase_turns
         )
 
-    def certify_pattern_recovery(self, *, target_phase_turns, radius, phase_turns=None):
+    def certify_pattern_recovery(
+        self,
+        *,
+        target_phase_turns: Iterable[int | Q],
+        radius: RealInput,
+        phase_turns: Iterable[int] | None = None,
+    ) -> SinePatternRecovery:
         """Assess the complete residual-error set about an exact critical target."""
         from .relational_sine_recovery import certify_sine_pattern_recovery
 
@@ -125,7 +149,9 @@ class SineRelativePattern:
             phase_turns=phase_turns,
         )
 
-    def certify_sector_capture(self, *, edge_turn_offsets):
+    def certify_sector_capture(
+        self, *, edge_turn_offsets: Iterable[int]
+    ) -> SineSectorCapture:
         """Assess target-free capture of the original complete observation set."""
         from .relational_sine_recovery import certify_sine_sector_capture
 
@@ -133,15 +159,15 @@ class SineRelativePattern:
 
     def compose_with(
         self,
-        other,
+        other: SineRelativePattern,
         *,
-        bridge,
-        observation_time,
-        edge_turn_offsets,
-        form_origin_difference=None,
-        phase_origin_difference=None,
-        work_allowance=None,
-    ):
+        bridge: Iterable[Hashable],
+        observation_time: RealInput,
+        edge_turn_offsets: Iterable[int],
+        form_origin_difference: RealInput | None = None,
+        phase_origin_difference: RealInput | None = None,
+        work_allowance: RealInput | None = None,
+    ) -> SinePatternComposition:
         """Join two declared relative preparations without executing an event."""
         from .relational_sine_composition import assess_sine_pattern_composition
 
@@ -156,7 +182,9 @@ class SineRelativePattern:
             work_allowance=work_allowance,
         )
 
-    def certify_prepared_entry(self, *, scaled_time, edge_turn_offsets):
+    def certify_prepared_entry(
+        self, *, scaled_time: RealInput, edge_turn_offsets: Iterable[int]
+    ) -> SinePreparedEntry:
         """Assess same-law acquisition for the complete residual preparation set."""
         from .relational_sine_entry import certify_sine_prepared_entry
 
@@ -164,13 +192,15 @@ class SineRelativePattern:
             self, scaled_time=scaled_time, edge_turn_offsets=edge_turn_offsets
         )
 
-    def bound_slow_phase(self, *, slow_time):
+    def bound_slow_phase(self, *, slow_time: RealInput) -> SineSlowPhaseBound:
         """Bound each member against its own initially shifted phase reference."""
         from .relational_sine_reduction import bound_sine_slow_phase
 
         return bound_sine_slow_phase(self, slow_time=slow_time)
 
-    def certify_slow_capture(self, *, slow_time, target_phase_turns):
+    def certify_slow_capture(
+        self, *, slow_time: RealInput, target_phase_turns: Iterable[int | Q]
+    ) -> SineSlowCapture:
         """Certify full-state capture through an exact critical phase reference."""
         from .relational_sine_reduction import certify_sine_slow_capture
 
@@ -179,7 +209,12 @@ class SineRelativePattern:
         )
 
     def forecast(
-        self, *, observation_time, end_time, time_step, order=6
+        self,
+        *,
+        observation_time: RealInput,
+        end_time: RealInput,
+        time_step: RealInput,
+        order: int = 6,
     ) -> SineRelativeForecast:
         """Propagate one full gauge representative with the existing solver.
 
@@ -266,21 +301,21 @@ class SineRelativeForecast:
     )
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         """Return the underlying full-coordinate forecast admission."""
         return self.full_forecast.admitted
 
     @property
-    def status(self):
+    def status(self) -> str:
         """Return the underlying full-coordinate forecast status."""
         return self.full_forecast.status
 
     @property
-    def reasons(self):
+    def reasons(self) -> tuple[str, ...]:
         """Return the underlying forecast's admission reasons."""
         return self.full_forecast.reasons
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Export full forecast evidence and the relative endpoint projection."""
         from ..sdk.relational_reports import _project
 
@@ -290,7 +325,14 @@ class SineRelativeForecast:
             "report": _project(self),
         }
 
-    def certify_cycle_recovery(self, *, cycle, winding, radius, phase_turns=None):
+    def certify_cycle_recovery(
+        self,
+        *,
+        cycle: Iterable[Hashable],
+        winding: int,
+        radius: RealInput,
+        phase_turns: Iterable[int] | None = None,
+    ) -> SineCycleRecovery:
         """Assess the full endpoint box at its actual validated time only."""
         from .relational_sine_recovery import certify_sine_cycle_recovery
 
@@ -298,7 +340,13 @@ class SineRelativeForecast:
             self, cycle=cycle, winding=winding, radius=radius, phase_turns=phase_turns
         )
 
-    def certify_pattern_recovery(self, *, target_phase_turns, radius, phase_turns=None):
+    def certify_pattern_recovery(
+        self,
+        *,
+        target_phase_turns: Iterable[int | Q],
+        radius: RealInput,
+        phase_turns: Iterable[int] | None = None,
+    ) -> SinePatternRecovery:
         """Assess the full endpoint box against a supplied complete critical shape."""
         from .relational_sine_recovery import certify_sine_pattern_recovery
 
@@ -309,14 +357,16 @@ class SineRelativeForecast:
             phase_turns=phase_turns,
         )
 
-    def certify_sector_capture(self, *, edge_turn_offsets):
+    def certify_sector_capture(
+        self, *, edge_turn_offsets: Iterable[int]
+    ) -> SineSectorCapture:
         """Assess the whole endpoint box at its actual reported validated time."""
         from .relational_sine_recovery import certify_sine_sector_capture
 
         return certify_sine_sector_capture(self, edge_turn_offsets=edge_turn_offsets)
 
 
-def _error_radii(values, size, label):
+def _error_radii(values: Iterable[RealInput], size: int, label: str) -> tuple[Q, ...]:
     raw = _ordered(values, label, limit=size + 1)
     if len(raw) != size:
         raise ValueError(f"{label} must contain one radius per node in captured order")
@@ -326,13 +376,15 @@ def _error_radii(values, size, label):
     return radii
 
 
-def _difference_bounds(values, radii, left, right):
+def _difference_bounds(
+    values: tuple[Q, ...], radii: tuple[Q, ...], left: int, right: int
+) -> I:
     center = values[right] - values[left]
     radius = radii[right] + radii[left]
     return I(center - radius, center + radius)
 
 
-def _relative_rows(values, anchor):
+def _relative_rows(values: tuple[I, ...], anchor: int) -> tuple[I, ...]:
     """Project an enclosure while preserving the exact reference identity."""
     return tuple(
         I(0) if i == anchor else value - values[anchor]
@@ -340,7 +392,9 @@ def _relative_rows(values, anchor):
     )
 
 
-def _relative_initial_rows(values, radii, anchor):
+def _relative_initial_rows(
+    values: tuple[Q, ...], radii: tuple[Q, ...], anchor: int
+) -> tuple[I, ...]:
     """Rebuild the relative outer box from admitted primitive uncertainty."""
     return tuple(
         I(0) if i == anchor else _difference_bounds(values, radii, anchor, i)
@@ -349,7 +403,12 @@ def _relative_initial_rows(values, radii, anchor):
 
 
 def bound_relational_sine_pattern(
-    graph, *, reference_node, reference_model, form_error_bounds, phase_error_bounds
+    graph: TNFRGraph,
+    *,
+    reference_node: Hashable,
+    reference_model: RelationalExchangeModel,
+    form_error_bounds: Iterable[RealInput],
+    phase_error_bounds: Iterable[RealInput],
 ) -> SineRelativePattern:
     """Enclose a complete supplied relative pattern with residual uncertainty.
 
@@ -382,16 +441,16 @@ def bound_relational_sine_pattern(
 
 def _bound_sine_pattern_from_rows(
     *,
-    reference_node,
-    reference_model,
-    nodes,
-    edges,
-    neighbors,
-    capacity,
-    nominal_form,
-    nominal_phase,
-    form_error_bounds,
-    phase_error_bounds,
+    reference_node: Hashable,
+    reference_model: RelationalExchangeModel,
+    nodes: tuple[Hashable, ...],
+    edges: tuple[tuple[Hashable, Hashable], ...],
+    neighbors: tuple[tuple[int, ...], ...],
+    capacity: tuple[Q, ...],
+    nominal_form: tuple[Q, ...],
+    nominal_phase: tuple[Q, ...],
+    form_error_bounds: Iterable[RealInput],
+    phase_error_bounds: Iterable[RealInput],
 ) -> SineRelativePattern:
     """Rebuild fields from admitted exact primitives without materialization.
 

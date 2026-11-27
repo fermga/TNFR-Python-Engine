@@ -11,6 +11,7 @@ imports (from ..preconditions import validate_*) and new modular imports
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -285,7 +286,7 @@ def validate_phase_gate_u3(
     node: "NodeId",
     operator: str,
     *,
-    potential_partner=None,
+    potential_partner: "NodeId | None" = None,
     potential_scope: str = "isolated",
 ) -> None:
     """U3 hard invariant: UM/RA require phase-compatible participants.
@@ -351,7 +352,9 @@ def validate_phase_gate_u3(
         raise OperatorPreconditionError(operator, f"U3 phase gate: {exc}") from exc
 
 
-def _coupling_activity_policy(graph_attributes) -> tuple[float, float]:
+def _coupling_activity_policy(
+    graph_attributes: Mapping[str, object],
+) -> tuple[float, float]:
     """Admit the selected UM activity minima without applying any event.
 
     This reader owns the existing defaults, not the public switch that selects
@@ -360,7 +363,7 @@ def _coupling_activity_policy(graph_attributes) -> tuple[float, float]:
     """
     from .._argument_validation import finite_real
 
-    return tuple(
+    min_epi, min_vf = (
         finite_real(
             graph_attributes.get(key, default),
             operator="Coupling",
@@ -369,13 +372,14 @@ def _coupling_activity_policy(graph_attributes) -> tuple[float, float]:
         )
         for key, default in (("UM_MIN_EPI", 0.05), ("UM_MIN_VF", 0.01))
     )
+    return min_epi, min_vf
 
 
 def validate_coupling(
     G: "TNFRGraph",
     node: "NodeId",
     *,
-    potential_partner=None,
+    potential_partner: "NodeId | None" = None,
     potential_scope: str = "isolated",
 ) -> None:
     """Apply the selected activity policy and mandatory U3 phase gate.

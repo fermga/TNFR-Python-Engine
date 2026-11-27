@@ -15,6 +15,7 @@ replace an external time/memory budget for a measured application.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
@@ -29,28 +30,40 @@ __all__ = (
 )
 
 
-def _add(left, right, budget):
+def _add(
+    left: metric._Pair, right: metric._Pair, budget: metric._Budget
+) -> metric._Pair:
     return budget.check((left[0] + right[0], left[1] + right[1]))
 
 
-def _subtract(left, right, budget):
+def _subtract(
+    left: metric._Pair, right: metric._Pair, budget: metric._Budget
+) -> metric._Pair:
     return budget.check((left[0] - right[1], left[1] - right[0]))
 
 
-def _multiply(left, right, budget):
+def _multiply(
+    left: metric._Pair, right: metric._Pair, budget: metric._Budget
+) -> metric._Pair:
     corners = budget.check(tuple(a * b for a in left for b in right))
     return min(corners), max(corners)
 
 
-def _magnitude(pair):
+def _magnitude(pair: metric._Pair) -> Q:
     return max(map(abs, pair))
 
 
-def _widen(pair, radius, budget):
+def _widen(pair: metric._Pair, radius: Q, budget: metric._Budget) -> metric._Pair:
     return budget.check((pair[0] - radius, pair[1] + radius))
 
 
-def _mean_and_portrait(family, radius, form_drift, phase_drift, budget):
+def _mean_and_portrait(
+    family: metric.MetricFamily,
+    radius: Q,
+    form_drift: Q,
+    phase_drift: Q,
+    budget: metric._Budget,
+) -> tuple[tuple[metric._Pair, metric._Pair], tuple[metric._Pair, metric._Pair], Q]:
     means = (
         _widen(family.form_mean_error, form_drift, budget),
         _widen(family.phase_mean_error, phase_drift, budget),
@@ -87,15 +100,15 @@ class CapacityMetricStep:
     index: int
     time: Q
     duration: Q
-    inflated_edges: tuple
+    inflated_edges: metric._Pairs
     coefficient: metric.MetricCoefficientBound
     gamma_upper: Q
-    nominal_sine_edges: tuple
-    nominal_form_edges: tuple
-    nominal_sine_nodes: tuple
-    nominal_form_gradient: tuple
-    forcing_form_intervals: tuple
-    forcing_phase_intervals: tuple
+    nominal_sine_edges: metric._Pairs
+    nominal_form_edges: metric._Pairs
+    nominal_sine_nodes: metric._Pairs
+    nominal_form_gradient: metric._Pairs
+    forcing_form_intervals: metric._Pairs
+    forcing_phase_intervals: metric._Pairs
     forcing_norm_squared: Q
     forcing_upper: Q
     normalized_radius_before: Q
@@ -105,12 +118,12 @@ class CapacityMetricStep:
     phase_mean_rate_upper: Q
     form_mean_drift_upper: Q
     phase_mean_drift_upper: Q
-    form_mean_error: tuple
-    phase_mean_error: tuple
-    form_offset: tuple
-    phase_offset: tuple
+    form_mean_error: metric._Pair
+    phase_mean_error: metric._Pair
+    form_offset: metric._Pair
+    phase_offset: metric._Pair
     portrait_error_upper: Q
-    edge_margins: tuple
+    edge_margins: metric._Vector
     domain_passed: bool
     maximum_bits: int
 
@@ -127,19 +140,19 @@ class CapacityMetricRun:
 
     status: str
     reason: str | None
-    steps: tuple
-    capacity_intervals: tuple
-    mobility_errors: tuple
+    steps: tuple[CapacityMetricStep, ...]
+    capacity_intervals: metric._Pairs
+    mobility_errors: metric._Pairs
     relative_capacity_error: Q
-    initial_edge_margins: tuple
+    initial_edge_margins: metric._Vector
     final_normalized_radius: Q
     final_radius_upper: Q
     final_form_mean_drift_upper: Q
     final_phase_mean_drift_upper: Q
-    final_form_mean_error: tuple
-    final_phase_mean_error: tuple
-    final_form_offset: tuple
-    final_phase_offset: tuple
+    final_form_mean_error: metric._Pair
+    final_phase_mean_error: metric._Pair
+    final_form_offset: metric._Pair
+    final_phase_offset: metric._Pair
     final_portrait_error_upper: Q
     maximum_bits: int
     attempted_cells: int
@@ -149,14 +162,22 @@ class CapacityMetricRun:
 
 
 class _ScalarWorkError(ValueError):
-    def __init__(self, coefficient, gamma, maximum_bits):
+
+    def __init__(
+        self, coefficient: metric.MetricCoefficientBound, gamma: Q, maximum_bits: int
+    ) -> None:
         super().__init__("the fixed scalar cell exceeds gamma*duration <= 1")
         self.coefficient = coefficient
         self.gamma = gamma
         self.maximum_bits = maximum_bits
 
 
-def _nominal_rows(context, phase, form, budget):
+def _nominal_rows(
+    context: metric.MetricContext,
+    phase: metric._Pairs,
+    form: metric._Pairs,
+    budget: metric._Budget,
+) -> tuple[metric._Pairs, metric._Pairs, metric._Pairs, metric._Pairs]:
     sine_edges, form_edges = [], []
     sine_nodes = [(Q(0), Q(0)) for _ in phase]
     gradients = [(Q(0), Q(0)) for _ in form]
@@ -175,7 +196,13 @@ def _nominal_rows(context, phase, form, budget):
     return tuple(sine_edges), tuple(form_edges), tuple(sine_nodes), tuple(gradients)
 
 
-def _forcing(context, mobility, sine_nodes, gradients, budget):
+def _forcing(
+    context: metric.MetricContext,
+    mobility: metric._Pairs,
+    sine_nodes: metric._Pairs,
+    gradients: metric._Pairs,
+    budget: metric._Budget,
+) -> tuple[metric._Pairs, metric._Pairs, Q, Q]:
     form, phase = [], []
     for delta, sine, gradient in zip(mobility, sine_nodes, gradients):
         pair = _multiply(delta, sine, budget)
@@ -193,23 +220,23 @@ def _forcing(context, mobility, sine_nodes, gradients, budget):
 
 
 def _bound_cell(
-    family,
-    phase,
-    form,
-    allowances,
-    mobility,
-    eta,
-    kappas,
-    dual_roots,
+    family: metric.MetricFamily,
+    phase: metric._Pairs,
+    form: metric._Pairs,
+    allowances: metric._Vector,
+    mobility: metric._Pairs,
+    eta: Q,
+    kappas: metric._Vector,
+    dual_roots: tuple[metric._Vector, ...],
     *,
-    index,
-    time,
-    duration,
-    normalized_radius,
-    form_drift,
-    phase_drift,
-    maximum_bits,
-):
+    index: int,
+    time: Q,
+    duration: Q,
+    normalized_radius: Q,
+    form_drift: Q,
+    phase_drift: Q,
+    maximum_bits: int,
+) -> CapacityMetricStep:
     budget = metric._Budget(maximum_bits)
     context = family.context
     inflated = budget.check(
@@ -294,8 +321,14 @@ def _bound_cell(
 
 
 def bound_capacity_metric_cells(
-    family, *, capacity_intervals, phase_cells, form_cells, edge_allowances, durations
-):
+    family: metric.MetricFamily,
+    *,
+    capacity_intervals: metric._CellInput,
+    phase_cells: Iterable[metric._CellInput],
+    form_cells: Iterable[metric._CellInput],
+    edge_allowances: Iterable[Q | int],
+    durations: Iterable[Q | int],
+) -> CapacityMetricRun:
     """Bound one nonadaptive sequence under a compact held-capacity box.
 
     Capacity pairs are strictly positive and include each nominal capacity.

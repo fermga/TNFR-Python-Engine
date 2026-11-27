@@ -615,6 +615,7 @@ def integrate_canonical_nodal_equation(
         )
 
     # Execute with automatic GPU fallback
+    result: dict[str, Any]
     if dt_resolved == 0.0:
         result = {"converged": False, "steps": 0, "final_error": 0.0, "time_ms": 0.0}
         backend_used = "none"

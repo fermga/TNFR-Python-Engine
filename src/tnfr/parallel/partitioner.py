@@ -8,12 +8,12 @@ does not estimate canonical coherence C(t), which depends on DeltaNFR and dEPI.
 from __future__ import annotations
 
 import math
-from numbers import Real
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:  # pragma: no cover
-    from ..types import TNFRGraph
+    from ..types import NodeId, TNFRGraph
 
 from ..mathematics.unified_numerical import NUMPY_AVAILABLE as HAS_NUMPY
 from ..mathematics.unified_numerical import np
@@ -26,6 +26,7 @@ except ImportError:
     HAS_SCIPY = False
     KDTree = None  # type: ignore
 
+from .._exact_time import bounded_represented_real, finite_represented_real
 from ..constants.aliases import ALIAS_THETA, ALIAS_VF
 
 # ---------------------------------------------------------------------------
@@ -40,40 +41,101 @@ _DEFAULT_AFFINITY_THRESHOLD = 0.3
 
 def _validated_affinity_threshold(value: Any, *, label: str) -> float:
     """Return a finite positive-alignment threshold in [0, 1]."""
-    if (
-        isinstance(value, bool)
-        or not isinstance(value, Real)
-        or not math.isfinite(float(value))
-        or not 0.0 <= float(value) <= 1.0
-    ):
-        raise ValueError(f"{label} must be a finite real in [0, 1]")
-    return float(value)
+    try:
+        return bounded_represented_real(value, label, minimum=0, maximum=1)[0]
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"{label} must be a finite real in [0, 1]") from exc
 
 
 def _node_attribute(
-    graph: Any,
-    node: Any,
-    aliases: tuple[str, ...],
-    default: float,
-    *,
-    label: str,
-    nonnegative: bool = False,
+    attributes: dict[str, Any], node: NodeId, aliases: tuple[str, ...], default: float
 ) -> float:
-    """Read one finite structural scalar while preserving an explicit zero."""
-    attributes = graph.nodes[node]
-    value = default
-    for key in aliases:
-        if key in attributes:
-            value = attributes[key]
-            break
-    if isinstance(value, bool) or not isinstance(value, Real):
-        raise ValueError(f"{label} for node {node!r} must be a finite real")
-    resolved = float(value)
-    if not math.isfinite(resolved):
-        raise ValueError(f"{label} for node {node!r} must be a finite real")
-    if nonnegative and resolved < 0.0:
+    value = next((attributes[key] for key in aliases if key in attributes), default)
+    label = "nu_f" if aliases == ALIAS_VF else "phase"
+    try:
+        resolved, _ = finite_represented_real(value, label)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            f"{label} for node {node!r} must be a finite real: {exc}"
+        ) from exc
+    if aliases == ALIAS_VF and resolved < 0.0:
         raise ValueError(f"{label} for node {node!r} must be nonnegative")
     return resolved
+
+
+def _coordinates(graph: TNFRGraph, node: NodeId) -> tuple[float, float]:
+    attributes = graph.nodes[node]
+    return (
+        _node_attribute(attributes, node, ALIAS_VF, 1.0),
+        _node_attribute(attributes, node, ALIAS_THETA, 0.0),
+    )
+
+
+def _mean_affinity(
+    values: dict[NodeId, tuple[float, float]], community: set[NodeId], candidate: NodeId
+) -> float:
+    if not community:
+        return 0.0
+    frequency, phase = values[candidate]
+    terms = []
+    for member in community:
+        other_frequency, other_phase = values[member]
+        difference = phase - other_phase
+        if math.isfinite(difference):
+            alignment = float(np.cos(difference)) if HAS_NUMPY else math.cos(difference)
+        else:
+            # The unit vectors stay finite when their phase difference overflows.
+            dot = math.cos(phase) * math.cos(other_phase) + math.sin(phase) * math.sin(
+                other_phase
+            )
+            alignment = max(-1.0, min(1.0, dot))
+        proximity = 1.0 / (1.0 + abs(frequency - other_frequency))
+        terms.append(0.6 * proximity + 0.4 * alignment)
+    return math.fsum(terms) / len(terms)
+
+
+@dataclass
+class _PartitionGeometry:
+    """Coordinates and optional nearest-neighbor index for one partition call."""
+
+    values: dict[NodeId, tuple[float, float]]
+    nodes: tuple[NodeId, ...]
+    order: dict[NodeId, int]
+    tree: KDTree | None
+
+    @classmethod
+    def from_graph(cls, graph: TNFRGraph, spatial: bool) -> _PartitionGeometry:
+        values = {node: _coordinates(graph, node) for node in graph}
+        nodes = tuple(values)
+        order = {node: index for index, node in enumerate(nodes)}
+        tree = None
+        if spatial and HAS_SCIPY and HAS_NUMPY and nodes:
+            frequencies, phases = np.asarray(list(values.values()), dtype=float).T
+            low, high = float(frequencies.min()), float(frequencies.max())
+            if low == high:
+                z = np.zeros_like(frequencies)
+            else:
+                # The represented nonnegative range fits even when a raw sum
+                # or squared spread does not. Translation also retains a small
+                # difference between almost equal frequencies on a large offset.
+                with np.errstate(under="ignore"):
+                    offsets = (frequencies - low) / (high - low)
+                    z = (offsets - offsets.mean()) / offsets.std()
+            tree = KDTree(np.column_stack((z, np.cos(phases), np.sin(phases))))
+        return cls(values, nodes, order, tree)
+
+    def candidates(
+        self, graph: TNFRGraph, seed: NodeId, available: set[NodeId], k: int = 50
+    ) -> set[NodeId]:
+        if self.tree is None:
+            return available.intersection(graph.neighbors(seed)) - {seed}
+        index = self.order[seed]
+        _, nearest = self.tree.query(
+            self.tree.data[index], k=min(k + 1, len(self.nodes))
+        )
+        # Identical coordinates can displace the seed from the returned k+1.
+        neighbors = [self.nodes[i] for i in np.atleast_1d(nearest) if i != index]
+        return available.intersection(neighbors[:k])
 
 
 class FractalPartitioner:
@@ -110,7 +172,7 @@ class FractalPartitioner:
     >>> G = nx.Graph()
     >>> G.add_edges_from([("a", "b"), ("b", "c")])
     >>> for node in G.nodes():
-    ...     G.nodes[node]["vf"] = 1.0
+    ...     G.nodes[node]["nu_f"] = 1.0
     ...     G.nodes[node]["phase"] = 0.0
     >>> partitioner = FractalPartitioner(max_partition_size=50)
     >>> partitions = partitioner.partition_network(G)
@@ -175,8 +237,6 @@ class FractalPartitioner:
         )
         self.use_spatial_index = use_spatial_index and HAS_SCIPY and HAS_NUMPY
         self.adaptive = adaptive
-        self._kdtree = None
-        self._node_index_map = None
 
     @property
     def affinity_threshold(self) -> float:
@@ -200,20 +260,14 @@ class FractalPartitioner:
             value, label="coherence_threshold"
         )
 
-    @staticmethod
-    def _validate_structural_coordinates(graph: TNFRGraph) -> None:
-        """Validate the finite canonical coordinates used by partition scoring."""
-        for node in graph:
-            _node_attribute(graph, node, ALIAS_VF, 1.0, label="nu_f", nonnegative=True)
-            _node_attribute(graph, node, ALIAS_THETA, 0.0, label="phase")
-
     def partition_network(self, graph: TNFRGraph) -> list[tuple[set[Any], TNFRGraph]]:
         """Partition a network into affinity-grouped subgraphs.
 
         Parameters
         ----------
         graph : TNFRGraph
-            TNFR network to partition. Nodes must have 'vf' and 'phase' attrs.
+            TNFR network to partition. Missing structural frequency and phase
+            default to 1 and 0, respectively.
 
         Returns
         -------
@@ -234,7 +288,7 @@ class FractalPartitioner:
 
         if len(graph) == 0:
             return []
-        self._validate_structural_coordinates(graph)
+        geometry = _PartitionGeometry.from_graph(graph, self.use_spatial_index)
 
         # Determine the configured heuristic partition size
         if self.adaptive:
@@ -244,21 +298,16 @@ class FractalPartitioner:
         if self.max_partition_size is not None:
             partition_size = min(partition_size, self.max_partition_size)
 
-        # Build spatial index if requested and available
-        if self.use_spatial_index:
-            self._build_spatial_index(graph)
-
-        # Detect operational affinity groups
-        communities = self._detect_tnfr_communities(graph)
+        communities = self._detect_tnfr_communities(graph, geometry)
 
         # Create balanced partitions
         partitions = []
-        current_partition = set()
+        current_partition: set[NodeId] = set()
 
         for community in communities:
             # An affinity group may exceed the capacity. Split it
             # in stable graph order while preserving each induced subgraph.
-            ordered = [node for node in graph if node in community]
+            ordered = sorted(community, key=geometry.order.__getitem__)
             for start in range(0, len(ordered), partition_size):
                 chunk = set(ordered[start : start + partition_size])
                 if len(current_partition) + len(chunk) <= partition_size:
@@ -266,17 +315,13 @@ class FractalPartitioner:
                 else:
                     if current_partition:
                         subgraph = graph.subgraph(current_partition).copy()
-                        partitions.append((current_partition.copy(), subgraph))
+                        partitions.append((current_partition, subgraph))
                     current_partition = chunk
 
         # Add final partition
         if current_partition:
             subgraph = graph.subgraph(current_partition).copy()
             partitions.append((current_partition, subgraph))
-
-        # Clean up spatial index
-        self._kdtree = None
-        self._node_index_map = None
 
         return partitions
 
@@ -345,247 +390,65 @@ class FractalPartitioner:
         # Ensure reasonable bounds
         return max(10, min(adapted_size, 500))
 
-    def _build_spatial_index(self, graph: TNFRGraph) -> None:
-        """Build a KDTree over structural coordinates in O(n log n).
-
-        Constructs a 3D index using normalized νf and (cos(phase), sin(phase))
-        to enable fast nearest-neighbor queries.
-        """
-        if not HAS_SCIPY or not HAS_NUMPY:
-            return
-
-        nodes = list(graph.nodes())
-        if len(nodes) == 0:
-            return
-
-        # Embed phase on the unit circle so angles adjacent across the wrap
-        # boundary remain adjacent in the KDTree.
-        frequencies = np.array(
-            [
-                _node_attribute(
-                    graph, node, ALIAS_VF, 1.0, label="nu_f", nonnegative=True
-                )
-                for node in nodes
-            ],
-            dtype=float,
-        )
-        phases = np.array(
-            [
-                _node_attribute(graph, node, ALIAS_THETA, 0.0, label="phase")
-                for node in nodes
-            ],
-            dtype=float,
-        )
-        if frequencies.std() > 0:
-            frequencies = (frequencies - frequencies.mean()) / frequencies.std()
-        coords = np.column_stack((frequencies, np.cos(phases), np.sin(phases)))
-
-        # Build KDTree
-        self._kdtree = KDTree(coords)
-        self._node_index_map = {i: node for i, node in enumerate(nodes)}
-
-    def _find_affinity_candidates_spatial(
-        self, graph: TNFRGraph, seed: Any, available: set[Any], k: int = 20
-    ) -> list[Any]:
-        """Find up to k nearby affinity candidates using the spatial index.
-
-        The KDTree query has expected O(log n + k) cost under standard assumptions;
-        filtering and subsequent community scoring are separate costs.
-
-        Parameters
-        ----------
-        graph : TNFRGraph
-            Network graph
-        seed : Any
-            Seed node
-        available : set[Any]
-            Available nodes to consider
-        k : int
-            Number of nearest neighbors to find
-
-        Returns
-        -------
-        list[Any]
-            list of up to k nearby affinity candidates
-        """
-        if self._kdtree is None or self._node_index_map is None:
-            # Fallback to graph neighbors
-            return list(set(graph.neighbors(seed)) & available)
-
-        # Find seed index
-        seed_idx = None
-        for idx, node in self._node_index_map.items():
-            if node == seed:
-                seed_idx = idx
-                break
-
-        if seed_idx is None:
-            return []
-
-        # Query k nearest neighbors (k+1 to exclude seed itself)
-        distances, indices = self._kdtree.query(
-            self._kdtree.data[seed_idx], k=min(k + 1, len(self._node_index_map))
-        )
-
-        # Filter to available nodes and exclude seed
-        neighbors = []
-        for idx in np.atleast_1d(indices):
-            if idx == seed_idx:
-                continue
-            node = self._node_index_map[idx]
-            if node in available:
-                neighbors.append(node)
-
-        return neighbors
-
-    def _detect_tnfr_communities(self, graph: TNFRGraph) -> list[set[Any]]:
-        """Detect communities with the frequency-and-phase affinity.
-
-        This operational grouping score is distinct from canonical C(t) and
-        from graph modularity or betweenness.
-        """
+    def _detect_tnfr_communities(
+        self, graph: TNFRGraph, geometry: _PartitionGeometry
+    ) -> list[set[NodeId]]:
+        """Grow disjoint affinity groups in graph insertion order."""
         communities = []
-        unprocessed = set(graph.nodes())
-
-        while unprocessed:
-            # Select seed node
-            seed = next(node for node in graph if node in unprocessed)
-            community = self._grow_affinity_community(graph, seed, unprocessed)
-            communities.append(community)
-            unprocessed -= community
-
+        available = set(geometry.nodes)
+        for seed in geometry.nodes:
+            if seed in available:
+                community = self._grow_affinity_community(
+                    graph, seed, available, geometry
+                )
+                communities.append(community)
+                available.difference_update(community)
         return communities
 
     def _grow_affinity_community(
-        self, graph: TNFRGraph, seed: Any, available: set[Any]
-    ) -> set[Any]:
-        """Grow a community from a seed using structural affinity.
-
-        Parameters
-        ----------
-        graph : TNFRGraph
-            Full network graph
-        seed : Any
-            Starting node for community growth
-        available : set[Any]
-            Nodes that haven't been assigned to communities yet
-
-        Returns
-        -------
-        set[Any]
-            Nodes selected by the affinity threshold
-
-        Notes
-        -----
-        Uses an optional KDTree to propose structural-coordinate candidates.
-        Repeated scoring against the growing community remains an additional cost.
-        """
+        self,
+        graph: TNFRGraph,
+        seed: NodeId,
+        available: set[NodeId],
+        geometry: _PartitionGeometry,
+    ) -> set[NodeId]:
+        """Grow from the best admissible candidate; use graph order to break ties."""
         community = {seed}
-        node_order = {node: index for index, node in enumerate(graph)}
-
-        # Use spatial index if available for faster neighbor finding
-        if self.use_spatial_index and self._kdtree is not None:
-            candidates = set(
-                self._find_affinity_candidates_spatial(graph, seed, available, k=50)
-            )
-        else:
-            neighbors = graph.neighbors(seed)
-            candidates = set(neighbors) & available
-
+        candidates = geometry.candidates(graph, seed, available)
         while candidates:
-            # Find the candidate with greatest affinity
-            best_candidate = None
-            best_affinity = -1.0
-
-            for candidate in sorted(candidates, key=node_order.__getitem__):
-                affinity = self._compute_community_affinity(graph, community, candidate)
-                if affinity > best_affinity:
-                    best_affinity = affinity
-                    best_candidate = candidate
-
-            # Add if above threshold
-            if best_affinity > self.affinity_threshold:
-                community.add(best_candidate)
-                candidates.remove(best_candidate)
-
-                # Add new neighbors as candidates
-                if self.use_spatial_index and self._kdtree is not None:
-                    new_neighbors = set(
-                        self._find_affinity_candidates_spatial(
-                            graph, best_candidate, available, k=50
-                        )
-                    )
-                else:
-                    new_neighbors = set(graph.neighbors(best_candidate)) & available
-
-                candidates.update(new_neighbors - community)
-            else:
-                break  # No remaining candidate passes the affinity threshold
-
+            scored = (
+                (_mean_affinity(geometry.values, community, node), node)
+                for node in candidates
+            )
+            affinity, best_candidate = max(
+                scored, key=lambda item: (item[0], -geometry.order[item[1]])
+            )
+            if affinity <= self.affinity_threshold:
+                break
+            community.add(best_candidate)
+            candidates.remove(best_candidate)
+            candidates.update(
+                geometry.candidates(graph, best_candidate, available) - community
+            )
         return community
 
     def _grow_coherent_community(
-        self, graph: TNFRGraph, seed: Any, available: set[Any]
-    ) -> set[Any]:
-        """Compatibility alias for affinity-based community growth."""
-        return self._grow_affinity_community(graph, seed, available)
+        self, graph: TNFRGraph, seed: NodeId, available: set[NodeId]
+    ) -> set[NodeId]:
+        """Grow from graph neighbors when called outside a partition operation."""
+        geometry = _PartitionGeometry.from_graph(graph, spatial=False)
+        return self._grow_affinity_community(graph, seed, available, geometry)
 
     def _compute_community_affinity(
-        self, graph: TNFRGraph, community: set[Any], candidate: Any
+        self, graph: TNFRGraph, community: set[NodeId], candidate: NodeId
     ) -> float:
-        """Compute frequency-and-phase affinity to an existing community.
-
-        This selected 60/40 blend is an operational partitioning heuristic. It
-        does not use DeltaNFR or dEPI and therefore is not canonical C(t).
-
-        Parameters
-        ----------
-        graph : TNFRGraph
-            Network graph
-        community : set[Any]
-            Existing community nodes
-        candidate : Any
-            Candidate node to evaluate
-
-        Returns
-        -------
-        float
-            Weighted affinity in [-0.4, 1], where higher means better alignment
-        """
-        if not community:
-            return 0.0
-
-        candidate_vf = _node_attribute(
-            graph, candidate, ALIAS_VF, 1.0, label="nu_f", nonnegative=True
+        """Mean of the selected 60/40 frequency-proximity and phase-alignment blend."""
+        values = (
+            {node: _coordinates(graph, node) for node in community | {candidate}}
+            if community
+            else {}
         )
-        candidate_phase = _node_attribute(
-            graph, candidate, ALIAS_THETA, 0.0, label="phase"
-        )
-
-        affinities = []
-        for member in community:
-            member_vf = _node_attribute(
-                graph, member, ALIAS_VF, 1.0, label="nu_f", nonnegative=True
-            )
-            member_phase = _node_attribute(
-                graph, member, ALIAS_THETA, 0.0, label="phase"
-            )
-
-            # Frequency proximity: inversely proportional to difference
-            vf_diff = abs(candidate_vf - member_vf)
-            frequency_proximity = 1.0 / (1.0 + vf_diff)
-
-            # Circular phase alignment
-            phase_diff = candidate_phase - member_phase
-            if HAS_NUMPY:
-                phase_alignment = float(np.cos(phase_diff))
-            else:
-                phase_alignment = math.cos(phase_diff)
-
-            # Weighted combination: prioritize frequency alignment
-            affinities.append(0.6 * frequency_proximity + 0.4 * phase_alignment)
-
-        return math.fsum(affinities) / len(affinities) if affinities else 0.0
+        return _mean_affinity(values, community, candidate)
 
     def _compute_community_coherence(
         self, graph: TNFRGraph, community: set[Any], candidate: Any
@@ -645,8 +508,9 @@ class FractalPartitioner:
         telemetry = collect_manifest_telemetry(graph)
 
         # Extract network metadata
-        node_count = len(graph.nodes()) if hasattr(graph, "nodes") else 0
-        edge_count = len(graph.edges()) if hasattr(graph, "edges") else 0
+        node_order = {node: i for i, node in enumerate(graph)}
+        node_count = len(node_order)
+        edge_count = graph.number_of_edges()
 
         # Serialize partition communities
         communities_serialized = []
@@ -664,10 +528,8 @@ class FractalPartitioner:
             community_data = {
                 "partition_index": partition_idx,
                 "node_count": len(node_set),
-                "edge_count": (
-                    len(subgraph.edges()) if hasattr(subgraph, "edges") else 0
-                ),
-                "node_ids": [n for n in graph if n in node_set],
+                "edge_count": subgraph.number_of_edges(),
+                "node_ids": sorted(node_set, key=node_order.__getitem__),
                 "community_C_t": community_telemetry["coherence"],
                 "community_coherence": community_telemetry["coherence"],
                 "coherence_metric_kind": "canonical_C_t",

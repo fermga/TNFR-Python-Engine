@@ -615,7 +615,7 @@ class SparseTNFRGraph:
 
                 dnfr_values[index] = pressure
 
-            cache_update = dict(
+            cache_update: dict[NodeId, float] = dict(
                 zip(
                     uncached_ids,
                     dnfr_values[uncached_indices],

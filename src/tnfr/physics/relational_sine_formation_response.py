@@ -10,7 +10,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._fixed_rows import fixed_pair
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._exact_linear_algebra import (
     exact_matrix_inverse,
@@ -29,6 +31,7 @@ from ._sine_preparation import (
     _prepared_duhamel_bounds,
     _sine_domain,
     _sine_preparation_from_rows,
+    _SinePreparation,
 )
 from .phase_cycle_geometry import _derive
 from .reversible_eigenmode_reference import _MAX_RATIONAL_EXPONENT, _negative_exp_bounds
@@ -55,7 +58,7 @@ _GAP = Q(2, 3)
 _RATE = Q(2)
 
 
-def _poisson_geometry():
+def _poisson_geometry() -> tuple[tuple[Q, ...], ...]:
     """Verify the fixed mean-free inverse and semigroup spectral premises."""
     size = len(_NODES)
     laplacian = tuple(
@@ -75,13 +78,13 @@ def _poisson_geometry():
         or any(sum(row, Q(0)) for row in poisson)
     ):
         raise ArithmeticError("the exact Poisson inverse lost its mean-free identities")
-    for lower, upper in ((_GAP, None), (None, _RATE)):
+    for lower in (True, False):
         shifted = tuple(
             tuple(
                 (
-                    laplacian[i][j] / 4 - lower * projector[i][j]
-                    if lower is not None
-                    else upper * projector[i][j] - laplacian[i][j] / 4
+                    laplacian[i][j] / 4 - _GAP * projector[i][j]
+                    if lower
+                    else _RATE * projector[i][j] - laplacian[i][j] / 4
                 )
                 for j in _NODES
             )
@@ -92,7 +95,9 @@ def _poisson_geometry():
     return poisson
 
 
-def _proxy_fields(preparation, poisson):
+def _proxy_fields(
+    preparation: _SinePreparation, poisson: tuple[tuple[Q, ...], ...]
+) -> tuple[tuple[I, ...], tuple[I, ...], Q, Q, I]:
     """Evaluate nominal sine currents and Poisson profiles from shared edges."""
     gamma = preparation.alpha
     gaps = tuple(gamma * (preparation.form[j] - preparation.form[i]) for i, j in _EDGES)
@@ -228,14 +233,19 @@ class SineFormationResponse:
         "no_autonomous_preparation_support_origin_law_selection_or_physical_identity",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-formation-response.v1", "report": _project(self)}
 
 
 def assess_sine_formation_response(
-    *, scaled_time, form_error_bound, phase_error_bound, readout_error_bound, radius
+    *,
+    scaled_time: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    readout_error_bound: RealInput,
+    radius: RealInput,
 ) -> SineFormationResponse:
     """Assess fixed phase-flat preparations and their actual reached receiver.
 
@@ -366,12 +376,16 @@ def assess_sine_formation_response(
     acute_margin = pi_interval() / 2 - radius_angle
     cosine = cos(radius_angle).lo if acute_margin.lo > 0 else None
     acute = cosine is not None and cosine > 0
-    coercivity = ((5 - sqrt(I(5))) * cosine / 2).lo if acute else None
+    coercivity = (
+        ((5 - sqrt(I(5))) * cosine / 2).lo
+        if cosine is not None and cosine > 0
+        else None
+    )
     barrier = (I(coercivity) * r**2).lo if coercivity is not None else None
     radius_margins = tuple(I(r**2 - norm) for norm in norm_squared)
     radius_flags = tuple(margin.lo > 0 for margin in radius_margins)
     energy_margins = (
-        tuple(I(barrier - value) for value in energy_upper)
+        fixed_pair(I(barrier - value) for value in energy_upper)
         if barrier is not None
         else None
     )
@@ -416,7 +430,7 @@ def assess_sine_formation_response(
         reference_model=model,
         full_dimensional_preparation=rx > 0 and rt > 0,
         initial_forms_by_preparation=initial_forms,
-        initial_form_storage_by_preparation=tuple(
+        initial_form_storage_by_preparation=fixed_pair(
             sum(((forms[i] - forms[j]) ** 2 / 2 for i, j in _EDGES), Q(0))
             for forms in initial_forms
         ),
@@ -425,10 +439,10 @@ def assess_sine_formation_response(
         eta_bounds=eta,
         forcing_norm_bounds=forcing,
         scaled_initial_form_bounds=tuple(p.scaled_nominal for p in preparations),
-        scaled_initial_norm_upper_bounds=tuple(
+        scaled_initial_norm_upper_bounds=fixed_pair(
             p.nominal_initial_norm.hi for p in preparations
         ),
-        initial_scaled_form_error_norm_upper_bounds=tuple(
+        initial_scaled_form_error_norm_upper_bounds=fixed_pair(
             p.initial_error_norm for p in preparations
         ),
         initial_phase_error_norm_upper_bound=phase_error_initial,
@@ -436,21 +450,23 @@ def assess_sine_formation_response(
         poisson_inverse=poisson,
         phase_current_bounds_by_preparation=tuple(row[0] for row in fields),
         poisson_profile_bounds_by_preparation=tuple(row[1] for row in fields),
-        poisson_profile_norm_upper_bounds=tuple(row[2] for row in fields),
-        scaled_form_remainder_upper_bounds=tuple(remainders),
-        endpoint_form_norm_upper_bounds=tuple(form_norms),
-        endpoint_phase_error_norm_upper_bounds=tuple(phase_errors),
-        proxy_target_distance_upper_bounds=tuple(distances),
-        endpoint_relative_norm_squared_upper_bounds=tuple(norm_squared),
-        proxy_phase_storage_bounds=tuple(row[4] for row in fields),
+        poisson_profile_norm_upper_bounds=fixed_pair(row[2] for row in fields),
+        scaled_form_remainder_upper_bounds=fixed_pair(remainders),
+        endpoint_form_norm_upper_bounds=fixed_pair(form_norms),
+        endpoint_phase_error_norm_upper_bounds=fixed_pair(phase_errors),
+        proxy_target_distance_upper_bounds=fixed_pair(distances),
+        endpoint_relative_norm_squared_upper_bounds=fixed_pair(norm_squared),
+        proxy_phase_storage_bounds=fixed_pair(row[4] for row in fields),
         target_phase_storage_bounds=target_storage,
-        proxy_excess_storage_bounds=tuple(row[4] - target_storage for row in fields),
-        proxy_phase_gradient_norm_upper_bounds=tuple(row[3] for row in fields),
-        endpoint_excess_storage_upper_bounds=tuple(energy_upper),
+        proxy_excess_storage_bounds=fixed_pair(
+            row[4] - target_storage for row in fields
+        ),
+        proxy_phase_gradient_norm_upper_bounds=fixed_pair(row[3] for row in fields),
+        endpoint_excess_storage_upper_bounds=fixed_pair(energy_upper),
         receiver_dual_norm_bounds=dual,
-        receiver_center_bounds=tuple(center_bounds),
-        receiver_error_upper_bounds=tuple(receiver_errors),
-        recorded_readout_bounds=recorded,
+        receiver_center_bounds=fixed_pair(center_bounds),
+        receiver_error_upper_bounds=fixed_pair(receiver_errors),
+        recorded_readout_bounds=fixed_pair(recorded),
         recorded_difference_bounds=difference,
         initial_zero_winding_margin_bounds=initial_margin,
         initial_zero_winding_certified=initial_zero,
@@ -459,11 +475,11 @@ def assess_sine_formation_response(
         acute_radius_certified=acute,
         coercivity_lower_bound=coercivity,
         barrier_lower_bound=barrier,
-        endpoint_radius_margin_bounds=radius_margins,
-        endpoint_radius_certified_by_preparation=radius_flags,
+        endpoint_radius_margin_bounds=fixed_pair(radius_margins),
+        endpoint_radius_certified_by_preparation=fixed_pair(radius_flags),
         storage_barrier_margin_bounds=energy_margins,
-        storage_barrier_certified_by_preparation=energy_flags,
-        formation_certified_by_preparation=formation,
+        storage_barrier_certified_by_preparation=fixed_pair(energy_flags),
+        formation_certified_by_preparation=fixed_pair(formation),
         response_separation_certified=separation,
         status="certified_formation_response" if not reasons else "unavailable",
         unavailable_reasons=reasons,

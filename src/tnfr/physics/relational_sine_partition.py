@@ -9,11 +9,13 @@ prove sufficient identities; an undecided identity remains unavailable.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from math import isfinite
 
-from .._exact_time import exact_or_represented_real, exp_upper_float
+from .._exact_time import RealInput, exact_or_represented_real, exp_upper_float
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import (
     INTERVAL_METHOD,
     I,
@@ -43,10 +45,13 @@ __all__ = (
     "assess_sine_contact_averaging",
 )
 
+from typing import TypeVar
+
+_Coordinate = TypeVar("_Coordinate", Q, I)
 Expression = tuple[tuple[Q, Q], ...]
 
 
-def _rational_turns(values, label, size):
+def _rational_turns(values: Iterable[int | Q], label: str, size: int) -> tuple[Q, ...]:
     values = _ordered(values, label, limit=size + 1)
     if len(values) != size:
         raise ValueError(f"{label} must contain {size} values in declared order")
@@ -55,9 +60,9 @@ def _rational_turns(values, label, size):
     return tuple(Q(value) for value in values)
 
 
-def _sine_expression(terms):
+def _sine_expression(terms: Iterable[tuple[Q, Q | int]]) -> Expression:
     """Collect admitted rational-turn terms using the shared exact identities."""
-    result = {}
+    result: dict[Q, Q] = {}
     for value, coefficient in terms:
         term = _sine_turn_term(value, fold_circle=True)
         if term is not None:
@@ -66,11 +71,11 @@ def _sine_expression(terms):
     return tuple((turn, value) for turn, value in sorted(result.items()) if value)
 
 
-def _difference(left, right):
+def _difference(left: Expression, right: Expression) -> Expression:
     return _sine_expression((*left, *((turn, -value) for turn, value in right)))
 
 
-def _expression_bound(expression, cache):
+def _expression_bound(expression: Expression, cache: dict[Q, I]) -> I:
     result = I(0)
     for turn, coefficient in expression:
         if turn not in cache:
@@ -79,14 +84,16 @@ def _expression_bound(expression, cache):
     return result
 
 
-def _expression_status(expression, cache):
+def _expression_status(expression: Expression, cache: dict[Q, I]) -> str:
     if not expression:
         return "certified"
     bound = _expression_bound(expression, cache)
     return "excluded" if bound.lo > 0 or bound.hi < 0 else "unresolved"
 
 
-def _moment_status(cosine_difference, sine_difference, cache):
+def _moment_status(
+    cosine_difference: Expression, sine_difference: Expression, cache: dict[Q, I]
+) -> str:
     statuses = tuple(
         _expression_status(value, cache)
         for value in (cosine_difference, sine_difference)
@@ -96,7 +103,7 @@ def _moment_status(cosine_difference, sine_difference, cache):
     return "certified" if statuses == ("certified", "certified") else "unresolved"
 
 
-def _validate_partition_labels(report):
+def _validate_partition_labels(report: SinePhaseOffsetPartition) -> None:
     from ..sdk.relational_reports import _validate_label
 
     _validate_comparison_labels(report.source)
@@ -153,13 +160,17 @@ class SinePhaseOffsetPartition:
         "no_capacity_support_event_forcing_or_new_law_is_installed",
     )
 
-    def evaluate(self, collective_form, collective_phase_turns):
+    def evaluate(
+        self,
+        collective_form: Iterable[RealInput],
+        collective_phase_turns: Iterable[int | Q],
+    ) -> SinePhaseOffsetState:
         """Evaluate an admitted family state after rebuilding this certificate."""
         return _evaluate_phase_offset_state(
             self, collective_form, collective_phase_turns
         )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_partition_labels(self)
@@ -211,14 +222,19 @@ class SinePhaseOffsetState:
         "this_is_an_instantaneous_evaluation_not_a_solver_step_or_forecast",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_partition_labels(self.partition)
         return {"schema": "tnfr.sine-phase-offset-state.v1", "report": _project(self)}
 
 
-def assess_sine_phase_offset_partition(source, *, blocks, phase_offset_turns):
+def assess_sine_phase_offset_partition(
+    source: SineExchangeComparison,
+    *,
+    blocks: tuple[tuple[object, ...], ...],
+    phase_offset_turns: Iterable[int | Q],
+) -> SinePhaseOffsetPartition:
     """Certify a phase-offset family for all collective coordinates, if proved.
 
     The complete law must have zero loss and unit exchange, beta and held
@@ -248,7 +264,7 @@ def assess_sine_phase_offset_partition(source, *, blocks, phase_offset_turns):
         for i in indices:
             node_blocks[i] = a
     node_blocks = tuple(node_blocks)
-    neighbors = [[] for _ in nodes]
+    neighbors: list[list[int]] = [[] for _ in nodes]
     for i, j in edges:
         neighbors[i].append(j)
         neighbors[j].append(i)
@@ -274,7 +290,7 @@ def assess_sine_phase_offset_partition(source, *, blocks, phase_offset_turns):
             )
         )
     counts, cosine_rows, sine_rows = tuple(counts), tuple(cosine_rows), tuple(sine_rows)
-    cache = {}
+    cache: dict[Q, I] = {}
     cosine_bounds = tuple(
         tuple(_expression_bound(expr, cache) for expr in row) for row in cosine_rows
     )
@@ -376,7 +392,11 @@ def assess_sine_phase_offset_partition(source, *, blocks, phase_offset_turns):
     )
 
 
-def _evaluate_phase_offset_state(report, collective_form, collective_phase_turns):
+def _evaluate_phase_offset_state(
+    report: SinePhaseOffsetPartition,
+    collective_form: Iterable[RealInput],
+    collective_phase_turns: Iterable[int | Q],
+) -> SinePhaseOffsetState:
     reference = assess_sine_phase_offset_partition(
         report.source,
         blocks=report.blocks,
@@ -400,11 +420,11 @@ def _evaluate_phase_offset_state(report, collective_form, collective_phase_turns
         for value, a in zip(reference.phase_offset_turns, reference.node_blocks)
     )
     q = [Q(0)] * len(source.nodes)
-    sine_terms = [[] for _ in source.nodes]
+    sine_terms: list[list[tuple[Q, Q]]] = [[] for _ in source.nodes]
     internal_form = [Q(0)] * size
     internal_phase = [I(0) for _ in reference.blocks]
     cross_form, cross_phase = Q(0), I(0)
-    cache = {}
+    cache: dict[Q, I] = {}
     for i, j in edges:
         difference = fine_form[i] - fine_form[j]
         q[i] += difference
@@ -429,6 +449,7 @@ def _evaluate_phase_offset_state(report, collective_form, collective_phase_turns
     # Representatives evaluate the quotient form rows after the all-state
     # coefficient identities prove every fine row in that block agrees.
     block_form = tuple(full_form[indices[0]] for indices in reference.block_indices)
+    assert reference.quotient_counts is not None
     block_phase = tuple(
         sum(
             (coefficient * (form[a] - form[b]) for b, coefficient in enumerate(row)),
@@ -550,7 +571,7 @@ class SineMovingPatternWindow:
     )
     zero_winding_acquisition_status: str = "not_excluded"
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_partition_labels(self.reference.partition)
@@ -560,7 +581,15 @@ class SineMovingPatternWindow:
         }
 
 
-def _private_leaf_support(source, cycle):
+def _private_leaf_support(
+    source: SineExchangeComparison, cycle: Iterable[Hashable]
+) -> tuple[
+    SineExchangeComparison,
+    tuple[tuple[int, int], ...],
+    tuple[int, ...],
+    tuple[tuple[int, int], ...],
+    tuple[tuple[int, int], ...],
+]:
     """Admit one complete conservative unit C5/private-leaf source and cycle."""
     if not isinstance(source, SineExchangeComparison):
         raise TypeError("an exact SineExchangeComparison is required")
@@ -574,23 +603,23 @@ def _private_leaf_support(source, cycle):
     cycle = _ordered(cycle, "cycle", limit=6)
     positions = {node: i for i, node in enumerate(source.nodes)}
     try:
-        cycle = tuple(positions[node] for node in cycle)
+        indices = tuple(positions[node] for node in cycle)
     except (KeyError, TypeError) as exc:
         raise ValueError("cycle must contain known source nodes") from exc
-    if len(source.nodes) != 10 or len(cycle) != 5 or len(set(cycle)) != 5:
+    if len(source.nodes) != 10 or len(indices) != 5 or len(set(indices)) != 5:
         raise ValueError("source must contain an ordered C5 and five private leaves")
-    leaves = set(range(10)) - set(cycle)
-    pairs = tuple(zip(cycle, cycle[1:] + cycle[:1]))
+    leaves = set(range(10)) - set(indices)
+    pairs = tuple(zip(indices, indices[1:] + indices[:1]))
     internal = {tuple(sorted(edge)) for edge in pairs}
-    neighbors = [set() for _ in source.nodes]
+    neighbors: list[set[int]] = [set() for _ in source.nodes]
     for i, j in edges:
         neighbors[i].add(j)
         neighbors[j].add(i)
-    if any(len(neighbors[i]) != 3 for i in cycle) or any(
+    if any(len(neighbors[i]) != 3 for i in indices) or any(
         len(neighbors[i]) != 1 for i in leaves
     ):
         raise ValueError("receiver degrees must be three and private-leaf degrees one")
-    contacts = tuple((i, next(iter(neighbors[i] & leaves), -1)) for i in cycle)
+    contacts = tuple((i, next(iter(neighbors[i] & leaves), -1)) for i in indices)
     if (
         len({j for _, j in contacts}) != 5
         or -1 in {j for _, j in contacts}
@@ -599,10 +628,20 @@ def _private_leaf_support(source, cycle):
         raise ValueError(
             "full support must contain exactly the ordered C5 and its private contacts"
         )
-    return source, edges, cycle, pairs, contacts
+    return source, edges, indices, pairs, contacts
 
 
-def _moving_pattern_reference(reference):
+def _moving_pattern_reference(
+    reference: SinePhaseOffsetState,
+) -> tuple[
+    SinePhaseOffsetState,
+    SineExchangeComparison,
+    tuple[tuple[int, int], ...],
+    tuple[tuple[int, int], ...],
+    tuple[tuple[int, int], ...],
+    int,
+    Q,
+]:
     """Rebuild the full family and admit exactly the C5/private-leaf geometry."""
     if not isinstance(reference, SinePhaseOffsetState) or not isinstance(
         reference.partition, SinePhaseOffsetPartition
@@ -620,7 +659,7 @@ def _moving_pattern_reference(reference):
         partition.source, partition.blocks[0]
     )
 
-    def principal(turn):
+    def principal(turn: Q) -> Q:
         return (turn + Q(1, 2)) % 1 - Q(1, 2)
 
     turns = reference.fine_phase_turns
@@ -644,14 +683,14 @@ def _moving_pattern_reference(reference):
 
 
 def assess_sine_moving_pattern_window(
-    reference,
+    reference: SinePhaseOffsetState,
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    scaled_horizon,
-    receiver_phase_radius,
-    contact_phase_radius,
-    reference_contact_bound,
+    form_error_bounds: Iterable[RealInput],
+    phase_error_bounds: Iterable[RealInput],
+    scaled_horizon: RealInput,
+    receiver_phase_radius: RealInput,
+    contact_phase_radius: RealInput,
+    reference_contact_bound: RealInput,
 ) -> SineMovingPatternWindow:
     """Bound a full uncertainty box near a live conservative moving pattern.
 
@@ -803,12 +842,18 @@ def assess_sine_moving_pattern_window(
         initial_chart_certified=initial_chart,
         reference_contact_envelope_certified=envelope,
         whole_window_retention_certified=certified,
-        edge_form_error_upper_bound=sqrt(2 * propagated).hi if certified else None,
+        edge_form_error_upper_bound=(
+            sqrt(2 * propagated).hi if certified and propagated is not None else None
+        ),
         receiver_phase_error_upper_bound=(
-            sqrt(2 * propagated / k_r).hi if certified else None
+            sqrt(2 * propagated / k_r).hi
+            if certified and propagated is not None
+            else None
         ),
         contact_phase_error_upper_bound=(
-            sqrt(2 * propagated / k_c).hi if certified else None
+            sqrt(2 * propagated / k_c).hi
+            if certified and propagated is not None
+            else None
         ),
         receiver_storage_excess_upper_bound=propagated if certified else None,
         form_mean_error_upper_bound=sum(
@@ -890,7 +935,7 @@ class SineCollectivePulseBalance:
     receiver_relative_phase_acceleration_bounds: tuple[I, ...] = ()
     receiver_relative_phase_jerk_bounds: tuple[I, ...] = ()
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         _validate_comparison_labels(self.source)
@@ -902,10 +947,10 @@ class SineCollectivePulseBalance:
         }
 
 
-def _mixed_phase_trig(radian_part, turn_part):
+def _mixed_phase_trig(radian_part: int | Q, turn_part: Q) -> tuple[I, I]:
     """Bound trigonometry while retaining exact rational-turn cancellations."""
     if radian_part == 0:
-        cache = {}
+        cache: dict[Q, I] = {}
         return (
             _expression_bound(_sine_expression(((turn_part, Q(1)),)), cache),
             _expression_bound(_sine_expression(((turn_part + Q(1, 4), Q(1)),)), cache),
@@ -918,7 +963,10 @@ def _mixed_phase_trig(radian_part, turn_part):
 
 
 def observe_sine_collective_pulse(
-    source, *, cycle, contact_turn_offsets
+    source: SineExchangeComparison,
+    *,
+    cycle: Iterable[Hashable],
+    contact_turn_offsets: Iterable[int],
 ) -> SineCollectivePulseBalance:
     """Rebuild instantaneous collective feedback from the actual fine state.
 
@@ -987,8 +1035,8 @@ def observe_sine_collective_pulse(
 
     cycle_edges = tuple((i, (i + 1) % 5) for i in range(5))
 
-    def laplacian(values):
-        return _unit_laplacian_action(values, cycle_edges)
+    def laplacian(values: Sequence[_Coordinate]) -> tuple[_Coordinate, ...]:
+        return _unit_laplacian_action(tuple(values), cycle_edges)
 
     q = tuple(source.epi[i] - a for i in cycle_indices)
     internal_rates = tuple(value / 3 for value in laplacian(q))
@@ -1025,7 +1073,9 @@ def observe_sine_collective_pulse(
         value - contact_sine_derivative_mean for value in contact_sine_derivatives
     )
 
-    def receiver_phase_derivative(internal, contact):
+    def receiver_phase_derivative(
+        internal: Sequence[I], contact: Sequence[I]
+    ) -> tuple[I, ...]:
         # Differentiating the exact relative row gives [(L+I)s+(L+4I)z]/9.
         # For the jerk, s'=-L_cos v and z'=P(cos(phi)*phi') retain the
         # actual full-field contact rates instead of freezing the environment.
@@ -1042,7 +1092,7 @@ def observe_sine_collective_pulse(
     relative_jerk = receiver_phase_derivative(
         internal_sine_derivatives, centered_contact_sine_derivatives
     )
-    neighbors = [[] for _ in source.nodes]
+    neighbors: list[list[int]] = [[] for _ in source.nodes]
     for i, j in edges:
         neighbors[i].append(j)
         neighbors[j].append(i)
@@ -1141,7 +1191,7 @@ class SineContactAveraging:
         "no_all_time_exclusion_damping_solver_trajectory_or_source_selection",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         _validate_comparison_labels(self.source)
@@ -1154,7 +1204,10 @@ class SineContactAveraging:
 
 
 def assess_sine_contact_averaging(
-    source, *, cycle, scaled_horizon
+    source: SineExchangeComparison,
+    *,
+    cycle: Iterable[Hashable],
+    scaled_horizon: RealInput,
 ) -> SineContactAveraging:
     """Bound finite receiver phase storage under uniform-block preparation.
 
@@ -1195,6 +1248,7 @@ def assess_sine_contact_averaging(
         current = 2 / speed + 4 * end / speed**2
         phase_storage = 640 * end**2 * current**2 / 81
     excluded = phase_storage is not None and phase_storage < C5_PHASE_SECTOR_BARRIER
+    reasons: tuple[str, ...]
     if speed <= 0:
         reasons = ("contact_speed_separation_not_certified",)
     elif not excluded:

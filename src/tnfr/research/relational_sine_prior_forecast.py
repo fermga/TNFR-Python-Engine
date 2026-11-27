@@ -4,15 +4,26 @@ The source preparation and reserved response belong to a separate module.
 This consumer has no hidden-state parameter or response-reader callback.
 """
 
+from __future__ import annotations
+
+from collections.abc import Hashable, Mapping
 from fractions import Fraction as Q
+from typing import TYPE_CHECKING, TypedDict
+
+if TYPE_CHECKING:
+    from ..physics.relational_sine_forecast import SineForecast
 
 import networkx as nx
 
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._rational_interval import I
-from ..physics.relational_sine_observation import infer_relational_sine_hidden_state
+from ..physics.relational_sine_observation import (
+    SineHiddenCapacityInference,
+    infer_relational_sine_hidden_state,
+)
 from ..sdk.relational_reports import _project
 from ..utils.io import json_dumps
+from .artifact_io import require_record
 from .relational_acquisition import _exact, _pair, _require
 
 __all__ = (
@@ -25,9 +36,16 @@ _HORIZON, _STEP, _ORDER = Q(1, 16), Q(1, 128), 6
 _MAX_WIDTH, _MIN_GAP = Q(1, 10**6), Q(1, 10**5)
 
 
-def prepare_sine_prior_forecast(prior):
+class _PriorTimes(TypedDict):
+    source_id: str
+    clock_id: str
+    observation_time: Q
+    evidence_window: tuple[Q, Q]
+
+
+def prepare_sine_prior_forecast(prior: object) -> dict[str, object]:
     """Declare information, clock, observable and budgets before propagation."""
-    _admit_prior(prior)
+    prior = _admit_prior(prior)
     return {
         "schema": "tnfr.sine-prior-forecast-protocol.v1",
         "prior": prior,
@@ -71,7 +89,8 @@ def prepare_sine_prior_forecast(prior):
     }
 
 
-def _admit_prior(prior):
+def _admit_prior(prior: object) -> dict[str, object]:
+    prior = require_record(prior, "prior")
     keys = {
         "schema",
         "source_id",
@@ -94,7 +113,8 @@ def _admit_prior(prior):
         "unsupported prior clock window",
     )
     for name in ("source_id", "clock_id"):
-        _require(isinstance(prior[name], str) and bool(prior[name].strip()), name)
+        label = prior[name]
+        _require(isinstance(label, str) and bool(label.strip()), name)
     error = prior["observation_error"]
     _require(
         isinstance(error, dict)
@@ -114,27 +134,31 @@ def _admit_prior(prior):
         "form_acceleration_bounds",
         "phase_acceleration_bounds",
     ):
-        _require(
-            isinstance(prior[name], dict) and set(prior[name]) == {"left", "right"},
-            name,
-        )
-        for raw in prior[name].values():
+        channel = require_record(prior[name], name)
+        _require(set(channel) == {"left", "right"}, name)
+        for raw in channel.values():
             I(*_pair(raw))
+    return prior
 
 
-def _prior_inference(prior):
-    graph = nx.Graph()
+def _prior_inference(prior: Mapping[str, object]) -> SineHiddenCapacityInference:
+    graph: nx.Graph[str] = nx.Graph()
     graph.add_node("left", EPI=0, theta=0, nu_f=1)
     graph.add_node("right", EPI=0, theta=0.5, nu_f=2)
-    times = dict(
-        source_id=prior["source_id"],
-        clock_id=prior["clock_id"],
+    source_id, clock_id = prior["source_id"], prior["clock_id"]
+    if not isinstance(source_id, str) or not isinstance(clock_id, str):
+        raise ValueError("source and clock identifiers must be text")
+    times = _PriorTimes(
+        source_id=source_id,
+        clock_id=clock_id,
         observation_time=_exact(prior["observation_time"]),
         evidence_window=_pair(prior["evidence_window"]),
     )
 
-    def channel(name):
-        return {node: _pair(raw) for node, raw in prior[name].items()}
+    def channel(name: str) -> dict[Hashable, tuple[Q, Q]]:
+        return {
+            node: _pair(raw) for node, raw in require_record(prior[name], name).items()
+        }
 
     state = infer_relational_sine_hidden_state(
         graph,
@@ -152,7 +176,7 @@ def _prior_inference(prior):
     )
 
 
-def predict_sine_prior_forecast(protocol):
+def predict_sine_prior_forecast(protocol: Mapping[str, object]) -> dict[str, object]:
     """Issue prediction and counterfactual before receiving any future response."""
     from ..physics.relational_sine_forecast import admit_sine_prior, forecast_sine_prior
 
@@ -161,9 +185,9 @@ def predict_sine_prior_forecast(protocol):
         json_dumps(protocol, sort_keys=True) == json_dumps(expected, sort_keys=True),
         "unsupported or changed sine forecast protocol",
     )
-    capacity = _prior_inference(protocol["prior"])
+    capacity = _prior_inference(require_record(protocol["prior"], "prior"))
     admission = admit_sine_prior(capacity)
-    result = {
+    result: dict[str, object] = {
         "schema": "tnfr.sine-prior-prediction.v1",
         "admission": admission.to_dict(),
         "prediction": None,
@@ -176,9 +200,12 @@ def predict_sine_prior_forecast(protocol):
     }
     if not admission.admitted:
         return result
-    arguments = dict(end_time=_HORIZON, time_step=_STEP, order=_ORDER)
-    prediction = forecast_sine_prior(admission, **arguments)
-    control = forecast_sine_prior(admission, freeze_hidden=True, **arguments)
+    prediction = forecast_sine_prior(
+        admission, end_time=_HORIZON, time_step=_STEP, order=_ORDER
+    )
+    control = forecast_sine_prior(
+        admission, freeze_hidden=True, end_time=_HORIZON, time_step=_STEP, order=_ORDER
+    )
     observed, comparison = prediction.endpoint[3], control.endpoint[3]
     separation = observed - comparison
     gates = {
@@ -200,12 +227,15 @@ def predict_sine_prior_forecast(protocol):
     return result
 
 
-def _record_interval(raw):
-    _require(isinstance(raw, dict) and set(raw) == {"lo", "hi"}, "expected interval")
+def _record_interval(raw: object) -> I:
+    raw = require_record(raw, "interval")
+    _require(set(raw) == {"lo", "hi"}, "expected interval")
     return I(_exact(raw["lo"]), _exact(raw["hi"]))
 
 
-def assess_sine_prior_response(prediction, response):
+def assess_sine_prior_response(
+    prediction: Mapping[str, object], response: SineForecast
+) -> dict[str, object]:
     """Compare one reserved response with already issued bounds; never refit."""
     from ..physics.relational_sine_forecast import SineForecast
 

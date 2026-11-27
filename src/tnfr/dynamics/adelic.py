@@ -7,7 +7,7 @@ this finite experiment to a canonical post-critical regime.
 """
 
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ..constants.canonical import (
     DYNAMICS_ADELIC_DRIFT_CANONICAL,
@@ -18,7 +18,8 @@ from ..mathematics.unified_numerical import np
 try:
     import networkx as nx
 except ImportError:
-    nx = None
+    if not TYPE_CHECKING:
+        nx = None
 
 # Import TNFR Cache
 from ..mathematics.unified_cache import CacheLevel, cache_tnfr_computation
@@ -108,7 +109,7 @@ class AdelicState:
         if nx is None:
             return None
 
-        G = nx.Graph()
+        G: nx.Graph[int] = nx.Graph()
         for i, p in enumerate(self.primes):
             amp = self.amplitudes[i]
             # Distribute global Delta NFR to nodes based on their contribution to trace mismatch
@@ -203,11 +204,15 @@ class AdelicDynamics:
 
         metrics = {
             "max_phi_s": max(phi_s.values()) if phi_s else 0.0,
-            "mean_grad_phi": np.mean(list(grad_phi.values())) if grad_phi else 0.0,
-            "mean_phase_current": (
-                np.mean(list(phase_current.values())) if phase_current else 0.0
+            "mean_grad_phi": (
+                float(np.mean(list(grad_phi.values()))) if grad_phi else 0.0
             ),
-            "mean_dnfr_flux": np.mean(list(dnfr_flux.values())) if dnfr_flux else 0.0,
+            "mean_phase_current": (
+                float(np.mean(list(phase_current.values()))) if phase_current else 0.0
+            ),
+            "mean_dnfr_flux": (
+                float(np.mean(list(dnfr_flux.values()))) if dnfr_flux else 0.0
+            ),
             "coherence_length": estimate_coherence_length(G),
         }
 
@@ -369,7 +374,7 @@ class AdelicDynamics:
             primes=list(self.primes), amplitudes=initial_amplitudes, time=start_t
         )
 
-        trajectory = {
+        trajectory: dict[str, list[float]] = {
             "time": [],
             "phase_coherence": [],
             "coherence": [],  # compatibility alias of phase_coherence

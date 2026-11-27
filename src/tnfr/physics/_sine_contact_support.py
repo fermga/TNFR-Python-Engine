@@ -7,10 +7,11 @@ law. Both complete quarter-sine rows use the same conductance weights.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
 from ..mathematics._comparison_flow import (
     MAX_COMPARISON_DIMENSION,
     MAX_NONNEGATIVE_EXPONENTIAL_STEP,
@@ -111,7 +112,9 @@ class _PreparedSupportContactComposition:
     )
 
 
-def _support_matrix_vector(matrix, vector):
+def _support_matrix_vector(
+    matrix: tuple[tuple[Q, ...], ...], vector: tuple[Q, ...]
+) -> tuple[Q, ...]:
     """Apply the shared exact product to already admitted complete rows."""
     return tuple(
         row[0] for row in exact_matrix_product(matrix, tuple((v,) for v in vector))
@@ -120,21 +123,21 @@ def _support_matrix_vector(matrix, vector):
 
 def _prepared_support_contact_composition(
     *,
-    nodes,
-    old_edges,
-    old_conductances,
-    capacity,
-    first_contact,
-    second_contact,
-    observation_nodes,
-    first_contact_weight_bounds,
-    second_contact_weight_bounds,
-    gamma_bounds,
-    initial_form_upper_bound,
-    elapsed_time,
-    reading_error_bounds,
-    inverse_capacity_reading_error_bounds=None,
-    old_edge_chart_margins=None,
+    nodes: Iterable[Hashable],
+    old_edges: Iterable[Iterable[Hashable]],
+    old_conductances: Iterable[RealInput],
+    capacity: Iterable[RealInput],
+    first_contact: Iterable[Hashable],
+    second_contact: Iterable[Hashable],
+    observation_nodes: Iterable[Hashable],
+    first_contact_weight_bounds: Iterable[RealInput],
+    second_contact_weight_bounds: Iterable[RealInput],
+    gamma_bounds: Iterable[RealInput],
+    initial_form_upper_bound: RealInput,
+    elapsed_time: RealInput,
+    reading_error_bounds: Iterable[RealInput],
+    inverse_capacity_reading_error_bounds: Iterable[RealInput] | None = None,
+    old_edge_chart_margins: Iterable[RealInput] | None = None,
 ) -> _PreparedSupportContactComposition:
     """Bound the finite four-branch mixed contrast using its actual support.
 

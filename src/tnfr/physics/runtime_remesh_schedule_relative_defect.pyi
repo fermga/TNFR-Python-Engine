@@ -18,14 +18,20 @@ from tnfr.physics.runtime_remesh_schedule_stability import (
 
 @dataclass(frozen=True, slots=True)
 class RuntimeRemeshScheduleRelativeDefectBlockObservation:
-    source_execution: ExecutedEventRemeshCycleSequence = field(...)
+    source_execution: ExecutedEventRemeshCycleSequence = field(
+        repr=False, compare=False
+    )
     relative_defect_certificate: (
         UniformRemeshScheduleRelativeDefectStabilityCertificate
-    ) = field(...)
-    block_observation: RuntimeRemeshScheduleBlockMarginObservation = field(...)
+    ) = field(repr=False, compare=False)
+    block_observation: RuntimeRemeshScheduleBlockMarginObservation = field(
+        repr=False, compare=False
+    )
     start_boundary: int
     boundary_count: int
-    boundaries: tuple[RuntimeRemeshScheduleBoundaryObservation, ...] = field(...)
+    boundaries: tuple[RuntimeRemeshScheduleBoundaryObservation, ...] = field(
+        repr=False, compare=False
+    )
     exact_common_normalized_metric: ExactVector
     exact_stationary_history_weights: ExactVector
     exact_input_history_energy_vectors: tuple[ExactVector, ...]
@@ -45,7 +51,7 @@ class RuntimeRemeshScheduleRelativeDefectBlockObservation:
     exact_finite_endpoint_energy_gain_upper_bound: Fraction
     exact_finite_endpoint_energy_upper_bound: Fraction
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
     def _proof_fields_are_intact(self) -> bool: ...
     @property
     def scope(self) -> str: ...

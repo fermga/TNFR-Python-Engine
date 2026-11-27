@@ -32,7 +32,7 @@ class ExecutedP2HalfReceptionStageCertificate:
     observed_output_binary64_bits_identical: bool
     represented_affine_bridge_available_at_observed_endpoint: bool
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
     def _proof_fields_are_intact_after_dependencies_validation(self) -> bool: ...
     def _proof_fields_are_intact(self) -> bool: ...
     @property

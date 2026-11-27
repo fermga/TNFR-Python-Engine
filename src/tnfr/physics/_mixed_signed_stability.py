@@ -6,9 +6,11 @@ The isotropic bound does not establish the stricter marked collar, and an
 integrable discarded moment is not itself an all-time prediction theorem.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import I, cos, pi_interval
 from ._mixed_reciprocal_partner import _nonnegative, _nonnegative_pair
 from ._mixed_registered_phase_probe import _derive_registered_phase_probe_geometry
@@ -183,11 +185,11 @@ class _MixedSignedStability:
 
 def _assess_mixed_signed_stability(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    registered_observation_error_bound,
-    aligned_observation_error_bound,
-):
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    registered_observation_error_bound: "RealInput",
+    aligned_observation_error_bound: "RealInput",
+) -> "_MixedSignedStability":
     """Rebuild source inclusion, joint trapping, signed decay and its limits."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")
@@ -699,7 +701,7 @@ def _assess_mixed_signed_stability(
     witness_phase[witness_pair[1]] = _DELTA / 6
     witness_phase = tuple(witness_phase)
     witness_gap = witness_phase[witness_pair[1]] - witness_phase[witness_pair[0]]
-    witness_norm = sum(value**2 for value in witness_phase)
+    witness_norm = sum((value**2 for value in witness_phase), Q(0))
     witness_margin = phase_initial**2 - witness_norm
     identity_boundary = (
         sharp
@@ -714,9 +716,12 @@ def _assess_mixed_signed_stability(
     determinant = matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0]
     comparison_witness = (_G, Q(1))
     quadratic = sum(
-        comparison_witness[i] * matrix[i][j] * comparison_witness[j]
-        for i in (0, 1)
-        for j in (0, 1)
+        (
+            comparison_witness[i] * matrix[i][j] * comparison_witness[j]
+            for i in (0, 1)
+            for j in (0, 1)
+        ),
+        Q(0),
     )
     prediction_boundary = (
         source_ok and determinant == -4 * _G**2 < 0 and quadratic == 2 * _G**2 > 0

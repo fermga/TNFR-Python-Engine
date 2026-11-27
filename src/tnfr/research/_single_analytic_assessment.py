@@ -11,8 +11,10 @@ from __future__ import annotations
 import platform
 import subprocess
 import sys
-from dataclasses import asdict
+from collections.abc import Callable
+from dataclasses import asdict, is_dataclass
 from pathlib import Path
+from typing import Protocol
 
 from ..mathematics._rational_interval import INTERVAL_BITS, INTERVAL_METHOD
 from .artifact_io import (
@@ -25,7 +27,14 @@ from .artifact_io import (
 from .core_manifests import current_git_source_provenance
 
 
-def _source_snapshot(repository, declaration_path, evaluator_path):
+class _Assessment(Protocol):
+    @property
+    def admitted(self) -> bool: ...
+
+
+def _source_snapshot(
+    repository: Path, declaration_path: str, evaluator_path: str
+) -> dict[str, object]:
     scope = ("src/tnfr", evaluator_path, declaration_path, "pyproject.toml")
     revision, dirty, _ = current_git_source_provenance(repository, scope)
     if dirty:
@@ -64,7 +73,7 @@ def _source_snapshot(repository, declaration_path, evaluator_path):
     }
 
 
-def _imported_sources(repository):
+def _imported_sources(repository: Path) -> dict[str, str]:
     sources = {}
     for name, module in tuple(sys.modules.items()):
         if name == "tnfr" or name.startswith("tnfr."):
@@ -81,15 +90,15 @@ def _imported_sources(repository):
 
 def _run_single_analytic_assessment(
     *,
-    repository,
-    output,
-    declaration_path,
-    evaluator_path,
-    schema_name,
-    assess,
-    admitted_verdict,
-    unavailable_verdict,
-):
+    repository: str | Path,
+    output: str | Path,
+    declaration_path: str,
+    evaluator_path: str,
+    schema_name: str,
+    assess: Callable[[], _Assessment],
+    admitted_verdict: str,
+    unavailable_verdict: str,
+) -> str:
     """Record one no-argument dataclass assessment and return its stated verdict.
 
     The source scope includes every tracked core dependency. A partial attempt
@@ -130,6 +139,8 @@ def _run_single_analytic_assessment(
     encoded_report = None
     try:
         report = assess()
+        if not is_dataclass(report) or isinstance(report, type):
+            raise TypeError("assessment must return a dataclass instance")
         encoded_report = encode_exact_tree(asdict(report))
         if type(report.admitted) is not bool:
             raise ValueError("assessment admission must be an ordinary Boolean")

@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
 from ..mathematics._rational_interval import I
 from ..mathematics.linear_observation import (
     LinearCoordinateMemory,
@@ -111,7 +111,7 @@ class _CollectiveInterface:
     )
 
 
-def _derive_collective_interface(mediator_class) -> _CollectiveInterface:
+def _derive_collective_interface(mediator_class: int) -> _CollectiveInterface:
     """Rebuild fixed geometry and target factors without a finite response call."""
     if type(mediator_class) is not int or mediator_class not in (1, 2):
         raise ValueError("mediator class must be ordinary integer one or two")
@@ -224,7 +224,7 @@ class _CollectiveInterfaceBound:
 
 
 def _bound_collective_interface(
-    *, total_input_variation, horizon, endpoint_radius
+    *, total_input_variation: RealInput, horizon: RealInput, endpoint_radius: RealInput
 ) -> _CollectiveInterfaceBound:
     """Bound fixed-model interface error from three independent scalar premises."""
     values = {
@@ -257,7 +257,9 @@ def _bound_collective_interface(
     )
     form = nominal + initialization
     return _CollectiveInterfaceBound(
-        **values,
+        total_input_variation=values["total_input_variation"],
+        horizon=values["horizon"],
+        endpoint_radius=values["endpoint_radius"],
         flow_comparison_margin=ell,
         phase_bootstrap_margin=denominator,
         nominal_fifth_order_error_upper_bound=nominal,
@@ -306,7 +308,7 @@ class _RepeatedCollectiveInterface:
 
 
 def _bound_repeated_collective_interface(
-    *, base_cubic_lower, base_cubic_upper
+    *, base_cubic_lower: RealInput, base_cubic_upper: RealInput
 ) -> _RepeatedCollectiveInterface:
     """Combine supplied cubic endpoints with the fixed scaled repeated word."""
     lower = exact_or_represented_real(base_cubic_lower, "base_cubic_lower")

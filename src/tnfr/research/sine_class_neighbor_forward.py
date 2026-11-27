@@ -8,19 +8,66 @@ conditional premises, not consequences of these arithmetic checks.
 
 from dataclasses import asdict
 from fractions import Fraction as Q
+from typing import TypedDict
 
 from ..physics._sine_class_collective_interface import _bound_collective_interface
 from ..physics._sine_class_contrast import _contrast_decision
-from ..physics._sine_class_neighbor_nonadditivity import _bound_neighbor_nonadditivity
+from ..physics._sine_class_neighbor_nonadditivity import (
+    _bound_neighbor_nonadditivity,
+    _NeighborNonadditivity,
+)
 from ..physics._sine_class_readout_evidence import _reconstruct_class_readout
-from ..physics.relational_sine_class_readout import _admit_class_readout_inputs
+from ..physics.relational_sine_class_readout import (
+    SineClassFourHistoryReadout,
+    _admit_class_readout_inputs,
+)
 from .artifact_io import exact_record
 from .sine_class_comparison_protocol import canonical_comparison_sources
 
 _EPS, _G, _H, _M = Q(1, 10**32), Q(1, 3000), Q(1, 8), Q(7, 10000)
 
 
-def neighbor_forward_sources():
+class _NeighborSources(TypedDict):
+    classes: tuple[int, ...]
+    pi_bounds: tuple[Q, Q]
+    reference_form_bounds: tuple[tuple[Q, Q], ...]
+    reference_phase_bounds: tuple[tuple[Q, Q], ...]
+    actual_form_bounds: tuple[tuple[Q, Q], ...]
+    actual_phase_bounds: tuple[tuple[Q, Q], ...]
+
+
+class _NeighborInputs(TypedDict):
+    initial_form_bounds: tuple[tuple[Q, Q], ...]
+    initial_phase_bounds: tuple[tuple[Q, Q], ...]
+    first_probe_amplitude: Q
+    second_probe_amplitude: Q
+    delay: Q
+    total_duration: Q
+    time_step: Q
+    first_probe_node: int
+    second_probe_node: int
+    readout_node: int
+    order: int
+    max_steps: int
+
+
+class _NeighborPolicy(TypedDict):
+    endpoint_radius: Q
+    gamma_upper: Q
+    total_duration: Q
+    source_error_upper_bound: Q
+    readout_error_bound: Q
+    actual_width_allowance: Q
+    reading_count: int
+    independent_additive_reading_count: int
+    mixed_coefficients: tuple[int, ...]
+    prediction_comparison: str
+    separation: str
+    primary_observation: str
+    source_transfer: str
+
+
+def neighbor_forward_sources() -> _NeighborSources:
     """Select the original (1,2,1) reference and separate acquired-family cover.
 
     Absolute continuous phases enclose Theta, not its deviation coordinates.
@@ -28,25 +75,20 @@ def neighbor_forward_sources():
     the original component balls, zero sums and preparation remain premises.
     """
     sources = canonical_comparison_sources()
-    return dict(
+    return _NeighborSources(
         classes=sources["classes"][1],
         pi_bounds=sources["pi_bounds"],
-        **{
-            key: sources[key][1]
-            for key in (
-                "reference_form_bounds",
-                "reference_phase_bounds",
-                "actual_form_bounds",
-                "actual_phase_bounds",
-            )
-        },
+        reference_form_bounds=sources["reference_form_bounds"][1],
+        reference_phase_bounds=sources["reference_phase_bounds"][1],
+        actual_form_bounds=sources["actual_form_bounds"][1],
+        actual_phase_bounds=sources["actual_phase_bounds"][1],
     )
 
 
-def neighbor_forward_inputs():
+def neighbor_forward_inputs() -> _NeighborInputs:
     """Fix a single four-history attempt without executing any flow."""
     source = neighbor_forward_sources()
-    return dict(
+    return _NeighborInputs(
         initial_form_bounds=source["reference_form_bounds"],
         initial_phase_bounds=source["reference_phase_bounds"],
         first_probe_amplitude=_M,
@@ -62,7 +104,7 @@ def neighbor_forward_inputs():
     )
 
 
-def neighbor_forward_policy():
+def neighbor_forward_policy() -> _NeighborPolicy:
     """Keep full-law source transfer separate from analytic truncation errors.
 
     All four histories share exp(J*t)*z0 exactly. Only the four remaining
@@ -81,7 +123,7 @@ def neighbor_forward_policy():
         ),
         Q(0),
     )
-    return dict(
+    return _NeighborPolicy(
         endpoint_radius=_EPS,
         gamma_upper=_G,
         total_duration=_H,
@@ -98,7 +140,7 @@ def neighbor_forward_policy():
     )
 
 
-def neighbor_forward_prediction():
+def neighbor_forward_prediction() -> _NeighborNonadditivity:
     """Rebuild the static theorem and work/identity checks, not a response."""
     return _bound_neighbor_nonadditivity(
         mediator_class=2,
@@ -114,7 +156,7 @@ def neighbor_forward_prediction():
     )
 
 
-def _pair(value):
+def _pair(value: object) -> tuple[Q, Q]:
     if not isinstance(value, (tuple, list)) or len(value) != 2:
         raise ValueError("reference requires an ordered exact endpoint pair")
     lower, upper = map(exact_record, value)
@@ -123,7 +165,7 @@ def _pair(value):
     return lower, upper
 
 
-def assess_neighbor_forward_bounds(reference_bounds):
+def assess_neighbor_forward_bounds(reference_bounds: object) -> dict[str, object]:
     """Assess an independent scalar enclosure after evidence reconstruction.
 
     This arithmetic API does not authenticate the supplied reference. A report
@@ -132,6 +174,15 @@ def assess_neighbor_forward_bounds(reference_bounds):
     """
     reference = None if reference_bounds is None else _pair(reference_bounds)
     policy, prediction = neighbor_forward_policy(), neighbor_forward_prediction()
+    if (
+        prediction.static_cone is None
+        or prediction.complete_cubic_correction_upper_bound is None
+        or prediction.higher_amplitude_error_upper_bound is None
+        or prediction.decision is None
+    ):
+        raise ValueError(
+            "fixed neighbor forecast requires an admitted static prediction"
+        )
     direct = prediction.static_cone.direct_cubic_heat_bounds
     truncation = (
         prediction.complete_cubic_correction_upper_bound
@@ -189,7 +240,9 @@ def assess_neighbor_forward_bounds(reference_bounds):
     )
 
 
-def assess_neighbor_forward_report(report):
+def assess_neighbor_forward_report(
+    report: SineClassFourHistoryReadout,
+) -> dict[str, object]:
     """Re-admit full-state evidence, including event and observation selectors.
 
     Replaying retained Taylor arithmetic does not regenerate or authenticate
@@ -197,12 +250,24 @@ def assess_neighbor_forward_report(report):
     source theorem remain explicit premises even when every check passes.
     """
     inputs = neighbor_forward_inputs()
-    selectors = {
-        key: inputs.pop(key)
-        for key in ("first_probe_node", "second_probe_node", "readout_node")
-    }
-    admitted = _admit_class_readout_inputs(**inputs)
-    evidence = _reconstruct_class_readout(report, admitted, **selectors)
+    admitted = _admit_class_readout_inputs(
+        initial_form_bounds=inputs["initial_form_bounds"],
+        initial_phase_bounds=inputs["initial_phase_bounds"],
+        first_probe_amplitude=inputs["first_probe_amplitude"],
+        second_probe_amplitude=inputs["second_probe_amplitude"],
+        delay=inputs["delay"],
+        total_duration=inputs["total_duration"],
+        time_step=inputs["time_step"],
+        order=inputs["order"],
+        max_steps=inputs["max_steps"],
+    )
+    evidence = _reconstruct_class_readout(
+        report,
+        admitted,
+        first_probe_node=inputs["first_probe_node"],
+        second_probe_node=inputs["second_probe_node"],
+        readout_node=inputs["readout_node"],
+    )
     reference = evidence.mixed_bounds if evidence.complete else None
     comparison = assess_neighbor_forward_bounds(
         None if reference is None else (reference.lo, reference.hi)

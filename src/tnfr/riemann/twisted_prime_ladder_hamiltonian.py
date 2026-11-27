@@ -223,7 +223,7 @@ def build_twisted_prime_ladder_graph(
             "twisted prime-ladder graph would be empty."
         )
 
-    G = nx.Graph()
+    G: nx.Graph[tuple[int, int]] = nx.Graph()
     G.graph["H_COH_STRENGTH"] = 0.0
     G.graph["H_COUPLING_STRENGTH"] = float(coupling)
     G.graph["character_modulus"] = int(chi.modulus)

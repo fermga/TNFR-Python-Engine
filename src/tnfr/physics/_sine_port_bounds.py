@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from fractions import Fraction as Q
 
 from ..mathematics._rational_interval import I, cos, pi_interval, sqrt
+from ._sine_port_geometry import _PortGeometry
 
 
 @dataclass(frozen=True)
@@ -34,18 +35,22 @@ class _JoinedPortBounds:
 
 def _joined_port_bounds(
     *,
-    geometry,
-    phase_origins,
-    endpoint_radius,
-    radius,
-    work_allowance,
-    handoff_available,
+    geometry: _PortGeometry,
+    phase_origins: tuple[Q, ...],
+    endpoint_radius: Q,
+    radius: Q,
+    work_allowance: Q,
+    handoff_available: bool,
 ) -> _JoinedPortBounds:
     n, edges = geometry.component_count, geometry.contacts
     eps, r, origins = endpoint_radius, radius, phase_origins
     cosine = cos(4 * pi_interval() / 9 + sqrt(I(2)) * r)
     supported = n >= 2 and geometry.connected
-    gap = Q(4, 9 * n * (geometry.contact_diameter + 8)) if supported else None
+    gap = (
+        Q(4, 9 * n * (geometry.contact_diameter + 8))
+        if supported and geometry.contact_diameter is not None
+        else None
+    )
     barrier = gap * cosine.lo * r**2 / 2 if gap is not None and cosine.lo > 0 else None
     z2 = energy = radius_margin = storage_margin = None
     work = work_margin = mean_x = mean_phase = None

@@ -8,10 +8,12 @@ values, history length, a supplied decision clock or inferred event duration.
 from __future__ import annotations
 
 from collections import OrderedDict
+from collections.abc import Iterable, Mapping, MutableMapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from .._exact_time import finite_represented_real
+from ..types import NodeId, TNFRGraph
 
 if TYPE_CHECKING:
     from ..physics.mutation_trigger import MutationTriggerCertificate
@@ -26,15 +28,15 @@ SKIP_ABSTENTION = "skip"
 MutationInterval = tuple[str, float, float]
 
 
-def _field(mapping, key, default):
-    if type(mapping) in (dict, OrderedDict):
+def _field(mapping: MutableMapping[str, object], key: str, default: object) -> object:
+    if type(mapping) is dict or type(mapping) is OrderedDict:
         return dict.get(mapping, key, default)
     from ..operators.network_stage import _runtime_mapping_known_value
 
     return _runtime_mapping_known_value(mapping, key, default)
 
 
-def native_mutation_occurrence_policy(graph_data) -> str:
+def native_mutation_occurrence_policy(graph_data: Mapping[str, object]) -> str:
     # Preserve the graph configuration's existing mapping interface in the
     # default path; only opted-in nodal receipts need the strict state reader.
     policy = graph_data.get(POLICY_KEY, LEVEL_POLICY)
@@ -45,7 +47,7 @@ def native_mutation_occurrence_policy(graph_data) -> str:
     return policy
 
 
-def native_mutation_abstention_policy(graph_data) -> str:
+def native_mutation_abstention_policy(graph_data: Mapping[str, object]) -> str:
     """Admit the response to a blocked native ZHIR request, without writes.
 
     Coherence preserves the historical real IL substitution. Skip requests no
@@ -73,7 +75,9 @@ def _admit_interval(value: Any) -> MutationInterval:
     return source, left_value, right_value
 
 
-def consumed_mutation_intervals(node_data) -> tuple[MutationInterval, ...]:
+def consumed_mutation_intervals(
+    node_data: MutableMapping[str, object],
+) -> tuple[MutationInterval, ...]:
     raw = _field(node_data, CONSUMED_INTERVALS_KEY, ())
     if type(raw) is not tuple:
         raise TypeError(f"{CONSUMED_INTERVALS_KEY} must be an exact tuple")
@@ -84,7 +88,9 @@ def consumed_mutation_intervals(node_data) -> tuple[MutationInterval, ...]:
     return admitted
 
 
-def preflight_native_mutation_occurrence(graph, nodes) -> str:
+def preflight_native_mutation_occurrence(
+    graph: TNFRGraph, nodes: Iterable[NodeId]
+) -> str:
     policy = native_mutation_occurrence_policy(graph.graph)
     if policy == CONSUME_POLICY:
         for node in nodes:
@@ -102,7 +108,9 @@ class MutationOccurrenceAdmission:
 
 
 def admit_native_mutation_occurrence(
-    node_data, certificate: MutationTriggerCertificate, policy: str
+    node_data: MutableMapping[str, object],
+    certificate: MutationTriggerCertificate,
+    policy: str,
 ) -> MutationOccurrenceAdmission:
     if policy == LEVEL_POLICY:
         return MutationOccurrenceAdmission(policy, None, None, (), None)
@@ -135,7 +143,9 @@ def admit_native_mutation_occurrence(
     )
 
 
-def commit_native_mutation_interval(node_data, admission) -> None:
+def commit_native_mutation_interval(
+    node_data: MutableMapping[str, object], admission: MutationOccurrenceAdmission
+) -> None:
     """Record one successful direct ZHIR return before later bookkeeping.
 
     The receipt belongs to this node's retained memory. No automatic history

@@ -8,6 +8,7 @@ from ..alias import get_attr
 from ..config.operator_names import BIFURCATION_WINDOW
 from ..constants.aliases import ALIAS_EPI_KIND
 from ..metrics.trig import neighbor_phase_mean
+from ..types import NodeId, TNFRGraph
 from ..utils import angle_diff
 from .metrics_core import ALIAS_D2EPI, ALIAS_DNFR, ALIAS_EPI, ALIAS_THETA, ALIAS_VF
 from .metrics_core import get_node_attr as _get_node_attr
@@ -54,7 +55,9 @@ def _detect_regime_from_state(epi: float, vf: float, latent: bool) -> str:
         return "active"
 
 
-def expansion_metrics(G, node, vf_before: float, epi_before: float) -> dict[str, Any]:
+def expansion_metrics(
+    G: TNFRGraph, node: NodeId, vf_before: float, epi_before: float
+) -> dict[str, Any]:
     """VAL event deltas and configured diagnostic policies, not stability proofs.
 
     Signed relative changes use their nonzero signed baselines. Missing stored
@@ -171,15 +174,15 @@ def expansion_metrics(G, node, vf_before: float, epi_before: float) -> dict[str,
     from .._exact_time import finite_represented_real
     from ..types import require_finite_real_scalar_epi
 
-    def finite(value, label):
+    def finite(value: object, label: str) -> float:
         return finite_represented_real(value, label)[0]
 
-    def raw(aliases):
+    def raw(aliases: tuple[str, ...]) -> object:
         return get_attr(
             G.nodes[node], aliases, None, strict=True, conv=lambda value: value
         )
 
-    def ratio(numerator, denominator, label):
+    def ratio(numerator: float, denominator: float, label: str) -> float | None:
         if denominator == 0:
             return None
         return finite(Fraction(numerator) / Fraction(denominator), label)
@@ -336,13 +339,13 @@ def expansion_metrics(G, node, vf_before: float, epi_before: float) -> dict[str,
 
 
 def contraction_metrics(
-    G,
-    node,
-    vf_before,
-    epi_before,
+    G: TNFRGraph,
+    node: NodeId,
+    vf_before: float,
+    epi_before: float,
     *,
-    dnfr_before=None,
-):
+    dnfr_before: float | None = None,
+) -> dict[str, Any]:
     """NUL - Contraction metrics: νf decrease, core concentration, ΔNFR densification.
 
     Collects comprehensive contraction metrics including structural density dynamics
@@ -490,7 +493,9 @@ def contraction_metrics(
     return metrics
 
 
-def self_organization_metrics(G, node, epi_before, vf_before):
+def self_organization_metrics(
+    G: TNFRGraph, node: NodeId, epi_before: float, vf_before: float
+) -> dict[str, Any]:
     """THOL metrics for bifurcation, cascade, and measured sub-EPI alignment.
 
     Collects comprehensive THOL metrics including bifurcation, cascade propagation,
@@ -635,14 +640,14 @@ def self_organization_metrics(G, node, epi_before, vf_before):
 
 
 def mutation_metrics(
-    G,
-    node,
-    theta_before,
-    epi_before,
-    vf_before=None,
-    dnfr_before=None,
-    epi_kind_before=None,
-):
+    G: TNFRGraph,
+    node: NodeId,
+    theta_before: float,
+    epi_before: float,
+    vf_before: float | None = None,
+    dnfr_before: float | None = None,
+    epi_kind_before: str | None = None,
+) -> dict[str, Any]:
     """ZHIR - Comprehensive mutation metrics with canonical structural indicators.
 
     Collects extended metrics reflecting canonical ZHIR effects:
@@ -1037,13 +1042,13 @@ def mutation_metrics(
 
 
 def transition_metrics(
-    G,
-    node,
-    dnfr_before,
-    vf_before,
-    theta_before,
-    epi_before=None,
-):
+    G: TNFRGraph,
+    node: NodeId,
+    dnfr_before: float,
+    vf_before: float,
+    theta_before: float,
+    epi_before: float | None = None,
+) -> dict[str, Any]:
     """NAV - Transition metrics: regime classification, phase shift, frequency scaling.
 
     Collects comprehensive transition metrics including regime origin/destination,
@@ -1222,7 +1227,9 @@ def transition_metrics(
     }
 
 
-def recursivity_metrics(G, node, epi_before, vf_before):
+def recursivity_metrics(
+    G: TNFRGraph, node: NodeId, epi_before: float, vf_before: float
+) -> dict[str, Any]:
     """REMESH advisory metrics and existing external echo-trace state.
 
     Parameters

@@ -281,7 +281,7 @@ def propose_mutation_network_stage(
             operator="Mutation",
         )
 
-    context = record_destabilizer_context(
+    destabilizer = record_destabilizer_context(
         graph,
         node,
         record=False,
@@ -302,9 +302,9 @@ def propose_mutation_network_stage(
         acceleration_magnitude=acceleration_magnitude,
         tau=resolved_tau,
         bifurcation_potential=bifurcation_potential,
-        destabilizer_operator=context.get("destabilizer_operator"),
-        destabilizer_distance=context.get("destabilizer_distance"),
-        recent_history=tuple(context.get("recent_history", ())),
+        destabilizer_operator=destabilizer.get("destabilizer_operator"),
+        destabilizer_distance=destabilizer.get("destabilizer_distance"),
+        recent_history=tuple(destabilizer.get("recent_history", ())),
         epi_kind_before=raw_kind,
         operator_step=glyph_history.next_operator_step(graph.nodes[node]),
     )

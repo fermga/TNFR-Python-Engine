@@ -56,7 +56,7 @@ class P2EventRemeshMeshReferenceObservation:
     exact_ideal_post_remesh_error_upper_bound: Fraction
     exact_runtime_post_remesh_error_upper_bound: Fraction
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
 
     def _proof_fields_are_intact(self) -> bool: ...
     @property
@@ -104,7 +104,7 @@ class P2EventRemeshReferenceFamilyObservation:
     strict_pre_remesh_error_improvement: bool
     strict_ideal_post_remesh_error_improvement: bool
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
 
     def _proof_fields_are_intact(self) -> bool: ...
     @property

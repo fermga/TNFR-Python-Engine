@@ -5,9 +5,12 @@ admitted first; every consumed observation is rebuilt from retained evidence.
 This installs no acquisition, class label, prediction or sensor-error premise.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import I
 from ._sine_class_readout_evidence import (
     _ClassReadoutEvidence,
@@ -75,10 +78,10 @@ class SineClassComparisonReadout:
     )
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         return self.status == "admitted"
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -89,15 +92,15 @@ class SineClassComparisonReadout:
 
 def bound_sine_class_comparison_readout(
     *,
-    initial_form_bounds,
-    initial_phase_bounds,
-    first_probe_amplitude,
-    second_probe_amplitude,
-    delay,
-    total_duration,
-    time_step,
-    order,
-    max_steps,
+    initial_form_bounds: Iterable[Iterable[Iterable[RealInput]]],
+    initial_phase_bounds: Iterable[Iterable[Iterable[RealInput]]],
+    first_probe_amplitude: "RealInput",
+    second_probe_amplitude: "RealInput",
+    delay: "RealInput",
+    total_duration: "RealInput",
+    time_step: "RealInput",
+    order: int,
+    max_steps: int,
 ) -> SineClassComparisonReadout:
     """Admit two ordered27-node sources and run the existing producer twice.
 
@@ -114,24 +117,24 @@ def bound_sine_class_comparison_readout(
         raise ValueError("each channel requires exactly two ordered source covers")
     if type(max_steps) is not int or not 1 <= max_steps <= 2 * _MAX_STEPS:
         raise ValueError("max_steps must be an ordinary integer in 1..8192")
-    shared = dict(
-        first_probe_amplitude=first_probe_amplitude,
-        second_probe_amplitude=second_probe_amplitude,
-        delay=delay,
-        total_duration=total_duration,
-        time_step=time_step,
-        order=order,
-        max_steps=min(_MAX_STEPS, max_steps),
-    )
     admitted = tuple(
         _admit_class_readout_inputs(
-            initial_form_bounds=form, initial_phase_bounds=phase, **shared
+            initial_form_bounds=form,
+            initial_phase_bounds=phase,
+            first_probe_amplitude=first_probe_amplitude,
+            second_probe_amplitude=second_probe_amplitude,
+            delay=delay,
+            total_duration=total_duration,
+            time_step=time_step,
+            order=order,
+            max_steps=min(_MAX_STEPS, max_steps),
         )
         for form, phase in zip(forms, phases)
     )
     _, _, a, b, s, total, h, order, _ = admitted[0]
     planned = 2 * (2 * -(-s // h) + 4 * -(-(total - s) // h))
-    reports, rebuilt = [None, None], [None, None]
+    reports: list[SineClassFourHistoryReadout | None] = [None, None]
+    rebuilt: list[_ClassReadoutEvidence | None] = [None, None]
     attempted = completed = source_count = 0
     failure = None
     reasons = []
@@ -164,13 +167,23 @@ def bound_sine_class_comparison_readout(
             reasons.append(f"source_{index}: incomplete_four_history_readout")
             break
         source_count += 1
-    bands = tuple(item.mixed_bounds for item in rebuilt) if source_count == 2 else None
-    contrast = bands[0] - bands[1] if bands is not None else None
-    raw = (
-        rebuilt[0].raw_mixed_bounds - rebuilt[1].raw_mixed_bounds
-        if bands is not None
-        else None
-    )
+    bands = contrast = raw = None
+    if source_count == 2:
+        left, right = rebuilt
+        if (
+            left is None
+            or right is None
+            or left.mixed_bounds is None
+            or right.mixed_bounds is None
+            or left.raw_mixed_bounds is None
+            or right.raw_mixed_bounds is None
+        ):
+            raise ArithmeticError(
+                "two complete source reports require both reconstructed observations"
+            )
+        bands = left.mixed_bounds, right.mixed_bounds
+        contrast = bands[0] - bands[1]
+        raw = left.raw_mixed_bounds - right.raw_mixed_bounds
     return SineClassComparisonReadout(
         initial_form_bounds=tuple(values[0] for values in admitted),
         initial_phase_bounds=tuple(values[1] for values in admitted),

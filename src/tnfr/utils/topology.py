@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from ..errors import TNFRValueError
 from ..mathematics.unified_numerical import np
-from ..types import Graph as TNFRGraph  # noqa: F401 - used in docstrings
+from ..types import Graph as TNFRGraph
 
 __all__ = [
     "compute_k_top_spectral",
@@ -26,7 +26,7 @@ __all__ = [
 ]
 
 
-def compute_laplacian_spectrum(G) -> tuple[np.ndarray, np.ndarray]:
+def compute_laplacian_spectrum(G: TNFRGraph) -> tuple[np.ndarray, np.ndarray]:
     """Compute eigenvalues and eigenvectors of the normalized graph Laplacian.
 
     The normalized Laplacian is defined as:
@@ -116,7 +116,7 @@ def compute_laplacian_spectrum(G) -> tuple[np.ndarray, np.ndarray]:
     return eigenvalues, eigenvectors
 
 
-def compute_fiedler_value(G) -> float:
+def compute_fiedler_value(G: TNFRGraph) -> float:
     """Compute Fiedler value (second-smallest Laplacian eigenvalue).
 
     The Fiedler value λ₁ measures algebraic connectivity:
@@ -154,7 +154,7 @@ def compute_fiedler_value(G) -> float:
 
 
 def compute_k_top_spectral(
-    G,
+    G: TNFRGraph,
     method: str = "fiedler_inverse",
 ) -> float:
     """Compute topological factor k_top from spectral analysis.

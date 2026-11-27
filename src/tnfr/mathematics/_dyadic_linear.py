@@ -13,15 +13,18 @@ length; integer bit complexity depends on admitted coefficient magnitudes.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from fractions import Fraction as Q
 
 from ._rational_interval import INTERVAL_BITS, I
+
+EncodedRow = tuple[tuple[int, int, int], ...]
 
 _GRID = 1 << INTERVAL_BITS
 _PRODUCT_GRID = 4 * _GRID**2
 
 
-def _encode_admitted_row(values):
+def _encode_admitted_row(values: Iterable[I]) -> EncodedRow:
     """Encode owned I coefficients as (center, radius, absolute bound) integers.
 
     For endpoints L/S,U/S, store C=L+U, R=U-L and M=abs(C)+R, all on
@@ -46,7 +49,9 @@ def _encode_admitted_row(values):
     return tuple(encoded)
 
 
-def _dot_encoded_rows(left, right, *, numerator=1, denominator=1):
+def _dot_encoded_rows(
+    left: EncodedRow, right: EncodedRow, *, numerator: int = 1, denominator: int = 1
+) -> I:
     """Enclose a rationally scaled dot product of two owned encoded rows.
 
     Rows must originate from _encode_admitted_row or an exact internal

@@ -12,7 +12,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, pi_interval, sqrt
 from ._sine_admission import _sine_model_coefficients
 
@@ -20,7 +22,7 @@ _IDENTITY_TOLERANCE = Q(1, 25)
 _TAIL_TOLERANCE = Q(1, 25)
 
 
-def _admit_cycle_window(node_count, fejer_order, horizon):
+def _admit_cycle_window(node_count: int, fejer_order: int, horizon: int) -> None:
     """Admit the shared finite cycle, disjoint carrier bands and clock window."""
     for name, value in (
         ("node_count", node_count),
@@ -37,7 +39,7 @@ def _admit_cycle_window(node_count, fejer_order, horizon):
         raise ValueError("horizon requires 0 < T <= N/2")
 
 
-def _admit_cycle_law(reference_model):
+def _admit_cycle_law(reference_model: RelationalExchangeModel) -> tuple[Q, Q, Q]:
     """Re-admit the common positive-loss complete law without renormalization."""
     coefficients = _sine_model_coefficients(reference_model, positive_loss=True)
     if coefficients[2] != 1:
@@ -45,7 +47,7 @@ def _admit_cycle_law(reference_model):
     return coefficients
 
 
-def _cycle_clock_bounds(exchange, horizon, pi):
+def _cycle_clock_bounds(exchange: Q, horizon: int | Q, pi: I) -> tuple[I, I]:
     """Divide admitted exact positive rates before outward grid projection."""
     # A subgrid exchange has a zero lower enclosure endpoint, not a zero clock.
     return (
@@ -54,7 +56,7 @@ def _cycle_clock_bounds(exchange, horizon, pi):
     )
 
 
-def _cycle_cubic_error_upper_bound(state_norm_upper_bound, horizon):
+def _cycle_cubic_error_upper_bound(state_norm_upper_bound: Q, horizon: int | Q) -> Q:
     """Integrate the cycle sine defect inside an independently closed norm ball.
 
     Callers admit exact nonnegative radius and horizon, both complete rows,
@@ -140,13 +142,13 @@ class _LocalizedIdentityTransportBound:
 
 def _bound_localized_identity_transport(
     *,
-    reference_model,
-    node_count,
-    fejer_order,
-    amplitude,
-    initial_state_error_bound,
-    localization_radius,
-    horizon,
+    reference_model: RelationalExchangeModel,
+    node_count: int,
+    fejer_order: int,
+    amplitude: RealInput,
+    initial_state_error_bound: RealInput,
+    localization_radius: RealInput,
+    horizon: int,
 ) -> _LocalizedIdentityTransportBound:
     """Bound a finite prepared transport claim without evaluating a response.
 
@@ -305,13 +307,13 @@ class _PhaseFlatDirectionalSourceBound:
 
 def _bound_phase_flat_directional_source(
     *,
-    reference_model,
-    node_count,
-    fejer_order,
-    source_form_norm_bound,
-    target_amplitude,
-    initial_state_error_bound,
-    horizon,
+    reference_model: RelationalExchangeModel,
+    node_count: int,
+    fejer_order: int,
+    source_form_norm_bound: RealInput,
+    target_amplitude: RealInput,
+    initial_state_error_bound: RealInput,
+    horizon: int,
 ) -> _PhaseFlatDirectionalSourceBound:
     """Bound distance from a source class to either one-sided carrier band.
 
@@ -352,7 +354,7 @@ def _bound_phase_flat_directional_source(
     reasons = []
     if not bootstrap:
         reasons.append("nonlinear_bootstrap_not_closed")
-    elif exclusion_margin <= 0:
+    elif exclusion_margin is not None and exclusion_margin <= 0:
         reasons.append("target_tube_exclusion_not_certified")
     return _PhaseFlatDirectionalSourceBound(
         node_count=node_count,
@@ -425,7 +427,10 @@ class _CycleConsensusBasinBound:
 
 
 def _bound_cycle_consensus_basin(
-    *, reference_model, node_count, initial_state_norm_upper_bound
+    *,
+    reference_model: RelationalExchangeModel,
+    node_count: int,
+    initial_state_norm_upper_bound: RealInput,
 ) -> _CycleConsensusBasinBound:
     """Apply the small-state zero-sector corollary without evaluating a flow.
 

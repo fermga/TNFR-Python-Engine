@@ -4,21 +4,90 @@ This shared field consumes every nodal form and primitive phase. It supplies
 neither preparation, acquisition, an observation map nor a solver policy.
 """
 
-from fractions import Fraction as Q
+from __future__ import annotations
 
-from .._exact_time import exact_or_represented_real
+from collections.abc import Callable, Iterable, Sequence, Sized
+from fractions import Fraction as Q
+from typing import Protocol, TypeVar, cast, overload
+
+from .._exact_time import RealInput, exact_or_represented_real
+from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._comparison_flow import MAX_COMPARISON_DIMENSION
 from ..mathematics._interval_taylor import Jet
 from ..mathematics._interval_taylor import sin as jet_sin
-from ..mathematics._rational_interval import I, sin
+from ..mathematics._rational_interval import I, IntervalValue, sin
+from ..mathematics._validated_taylor import Domain
 from ._sine_admission import _sine_model_coefficients
 from .relational_observations import _ordered
 from .relational_sine_comparison import _sine_form_gradient, _sine_rate_evaluator
 
 
+class _IndexedSupport(Protocol):
+    @property
+    def nodes(self) -> Sized: ...
+
+    @property
+    def edges(self) -> Iterable[tuple[int, int]]: ...
+
+
+_FieldValue = TypeVar("_FieldValue", I, Jet)
+
+
+class _HeldSineField(Protocol):
+    @overload
+    def __call__(self, values: Iterable[IntervalValue], /) -> tuple[I, ...]: ...
+
+    @overload
+    def __call__(self, values: Iterable[Jet], /) -> tuple[Jet, ...]: ...
+
+
+class _ArithmeticField(Protocol):
+    def __call__(
+        self,
+        state: tuple[_FieldValue, ...],
+        sine: Callable[[_FieldValue], _FieldValue],
+        /,
+    ) -> tuple[_FieldValue, ...]: ...
+
+
+def _ordered_sine_field(
+    size: int, shape_error: str, compute: _ArithmeticField
+) -> _HeldSineField:
+    """Admit the whole mixed field before evaluating any model-specific row."""
+
+    @overload
+    def field(values: Iterable[IntervalValue], /) -> tuple[I, ...]: ...
+
+    @overload
+    def field(values: Iterable[Jet], /) -> tuple[Jet, ...]: ...
+
+    def field(values: Iterable[IntervalValue | Jet], /) -> tuple[I | Jet, ...]:
+        state = _ordered(values, "state", limit=size + 1)
+        if len(state) != size:
+            raise ValueError(shape_error)
+        if any(isinstance(value, Jet) for value in state):
+            first = state[0]
+            if not isinstance(first, Jet) or not all(
+                isinstance(value, Jet) and value.order == first.order for value in state
+            ):
+                raise ValueError("state Taylor jets must all have the same order")
+            return compute(cast(tuple[Jet, ...], state), jet_sin)
+        intervals = tuple(
+            I.coerce(value) for value in cast(tuple[IntervalValue, ...], state)
+        )
+        return compute(intervals, sin)
+
+    return field
+
+
 def _held_sine_neighbor_field(
-    model, degrees, capacity, neighbor_rows, *, reuse_pair_sines=True
-):
+    model: RelationalExchangeModel,
+    degrees: Iterable[int],
+    capacity: Iterable[IntervalValue],
+    neighbor_rows: Iterable[Iterable[tuple[int, int, IntervalValue]]],
+    *,
+    reuse_pair_sines: bool = True,
+) -> _HeldSineField:
     """Prepare complete held weighted rows in the model's original clock.
 
     Each row contains ``(neighbor_index, bare_neighbor_count,
@@ -48,7 +117,7 @@ def _held_sine_neighbor_field(
     if not size or any(type(degree) is not int or degree <= 0 for degree in degrees):
         raise ValueError("degrees must be nonempty positive ordinary integers")
 
-    def coefficient(value, label):
+    def coefficient(value: IntervalValue, label: str) -> Q | I:
         interval = I.coerce(value)
         if interval.lo < 0:
             raise ValueError(f"{label} must be nonnegative")
@@ -61,16 +130,16 @@ def _held_sine_neighbor_field(
     neighbor_rows = _ordered(neighbor_rows, "neighbor_rows", limit=size + 1)
     if len(neighbor_rows) != size:
         raise ValueError("neighbor_rows must retain every nodal row")
-    rows = []
+    admitted_rows = []
     for i, supplied in enumerate(neighbor_rows):
         row, seen, total = [], set(), 0
         for entry in _ordered(supplied, "neighbor row", limit=size + 1):
-            entry = _ordered(entry, "neighbor entry", limit=4)
-            if len(entry) != 3:
+            triple = _ordered(entry, "neighbor entry", limit=4)
+            if len(triple) != 3:
                 raise ValueError(
                     "neighbor entries require index, count and conductance sum"
                 )
-            j, count, weight = entry
+            j, count, weight = triple
             if type(j) is not int or not 0 <= j < size or j in seen:
                 raise ValueError(
                     "neighbor indices must be unique ordinary in-range integers"
@@ -86,37 +155,23 @@ def _held_sine_neighbor_field(
                 row.append((j, count, weight))
         if total != degrees[i]:
             raise ValueError("degrees must equal the complete bare neighbor counts")
-        rows.append(tuple(row))
-    rows = tuple(rows)
+        admitted_rows.append(tuple(row))
+    rows = tuple(admitted_rows)
     evaluate = _sine_rate_evaluator(model, degrees, capacity)
 
-    def flow(values):
-        values = _ordered(values, "state", limit=2 * size + 1)
-        if len(values) != 2 * size:
-            raise ValueError(
-                "state must retain every reduced/full form and phase coordinate"
-            )
-        is_jet = isinstance(values[0], Jet)
-        if is_jet:
-            order = values[0].order
-            if any(
-                not isinstance(value, Jet) or value.order != order for value in values
-            ):
-                raise ValueError("state Taylor jets must all have the same order")
-            zero, sine = Jet.constant(0, order), jet_sin
-        else:
-            if any(isinstance(value, Jet) for value in values):
-                raise ValueError("state cannot mix scalar coordinates and Taylor jets")
-            values = tuple(I.coerce(value) for value in values)
-            zero, sine = I(0), sin
+    def compute(
+        values: tuple[_FieldValue, ...],
+        zero: _FieldValue,
+        sine: Callable[[_FieldValue], _FieldValue],
+    ) -> tuple[_FieldValue, ...]:
         forms, phases = values[:size], values[size:]
         gradient = tuple(
             sum(((forms[i] - forms[j]) * weight for j, _, weight in row), zero)
             for i, row in enumerate(rows)
         )
-        pair_sines = {}
+        pair_sines: dict[tuple[int, int], _FieldValue] = {}
 
-        def current(i, j):
+        def current(i: int, j: int) -> _FieldValue:
             if not reuse_pair_sines:
                 return sine(phases[j] - phases[i])
             pair = (i, j) if i < j else (j, i)
@@ -132,10 +187,42 @@ def _held_sine_neighbor_field(
         rates = evaluate(gradient, currents)
         return rates["form_rates"] + rates["phase_rates"]
 
+    @overload
+    def flow(values: Iterable[IntervalValue], /) -> tuple[I, ...]: ...
+
+    @overload
+    def flow(values: Iterable[Jet], /) -> tuple[Jet, ...]: ...
+
+    def flow(values: Iterable[Jet | IntervalValue], /) -> tuple[Jet | I, ...]:
+        state = _ordered(values, "state", limit=2 * size + 1)
+        if len(state) != 2 * size:
+            raise ValueError(
+                "state must retain every reduced/full form and phase coordinate"
+            )
+        first = state[0]
+        if isinstance(first, Jet):
+            if any(
+                not isinstance(value, Jet) or value.order != first.order
+                for value in state
+            ):
+                raise ValueError("state Taylor jets must all have the same order")
+            return compute(
+                cast(tuple[Jet, ...], state), Jet.constant(0, first.order), jet_sin
+            )
+        if any(isinstance(value, Jet) for value in state):
+            raise ValueError("state cannot mix scalar coordinates and Taylor jets")
+        return compute(
+            tuple(I.coerce(value) for value in cast(tuple[IntervalValue, ...], state)),
+            I(0),
+            sin,
+        )
+
     return flow
 
 
-def _full_sine_field(model, geometry, degrees):
+def _full_sine_field(
+    model: RelationalExchangeModel, geometry: _IndexedSupport, degrees: Iterable[int]
+) -> tuple[_HeldSineField, Domain]:
     """Prepare complete held rows and transform both to structural tau=e*t."""
     loss, _, _ = _sine_model_coefficients(model, positive_loss=True)
     size = len(geometry.nodes)
@@ -155,13 +242,11 @@ def _full_sine_field(model, geometry, degrees):
         raise ValueError("degrees must match every indexed support neighbor row")
     rates_for = _sine_rate_evaluator(model, degrees, (Q(1),) * size)
 
-    def flow(state):
-        if len(state) != 2 * size:
-            raise ValueError("complete sine field requires both full nodal rows")
+    def compute(
+        state: tuple[_FieldValue, ...], sine: Callable[[_FieldValue], _FieldValue], /
+    ) -> tuple[_FieldValue, ...]:
         epi, phase = state[:size], state[size:]
-        is_jet = isinstance(state[0], Jet)
-        zero = Jet.constant(0, state[0].order) if is_jet else I(0)
-        sine = jet_sin if is_jet else sin
+        zero = state[0] * 0
         currents = [zero for _ in range(size)]
         for i, j in edges:
             current = sine(phase[j] - phase[i])
@@ -172,15 +257,26 @@ def _full_sine_field(model, geometry, degrees):
             value / loss for value in rates["form_rates"] + rates["phase_rates"]
         )
 
-    def domain(_):
+    def domain(_: tuple[I, ...]) -> tuple[Q]:
         # The complete sine law is globally smooth. This is not an acute
         # sector, identity, work or native resultant-domain certificate.
         return (Q(1),)
 
-    return flow, domain
+    return (
+        _ordered_sine_field(
+            2 * size, "complete sine field requires both full nodal rows", compute
+        ),
+        domain,
+    )
 
 
-def _prepared_quarter_sine_rows(*, gradient, current, capacity, gamma):
+def _prepared_quarter_sine_rows(
+    *,
+    gradient: Sequence[_FieldValue],
+    current: Sequence[_FieldValue],
+    capacity: Sequence[Q],
+    gamma: Q,
+) -> tuple[_FieldValue, ...]:
     """Assemble admitted complete weighted D/4 rows in their supplied clock.
 
     Gradient and current have the same shape as positive held capacities.
@@ -193,15 +289,23 @@ def _prepared_quarter_sine_rows(*, gradient, current, capacity, gamma):
     ) + tuple(q * (gamma * nu / 4) for q, nu in zip(gradient, capacity))
 
 
+class _QuarterSineField(Protocol):
+    @overload
+    def __call__(self, state: Iterable[RealInput | I], /) -> tuple[I, ...]: ...
+
+    @overload
+    def __call__(self, state: Iterable[Jet], /) -> tuple[Jet, ...]: ...
+
+
 def _held_quarter_sine_field(
     *,
-    capacity,
-    gamma,
-    weighted_edges,
-    retained_indices=None,
-    hidden_form=(),
-    hidden_phase=(),
-):
+    capacity: Iterable[RealInput],
+    gamma: RealInput,
+    weighted_edges: Iterable[tuple[int, int, RealInput]],
+    retained_indices: Iterable[int] | None = None,
+    hidden_form: Iterable[RealInput] = (),
+    hidden_phase: Iterable[RealInput] = (),
+) -> _QuarterSineField:
     """Compile weighted quarter-law rows with optional fixed hidden references.
 
     ``capacity`` retains the full positive nodal vector. Edges are simple
@@ -226,8 +330,8 @@ def _held_quarter_sine_field(
         exact_or_represented_real(value, f"capacity[{i}]")
         for i, value in enumerate(capacity)
     )
-    gamma = exact_or_represented_real(gamma, "gamma")
-    if gamma < 0 or any(value <= 0 for value in capacity):
+    gamma_coefficient = exact_or_represented_real(gamma, "gamma")
+    if gamma_coefficient < 0 or any(value <= 0 for value in capacity):
         raise ValueError(
             "quarter field requires positive capacities and nonnegative gamma"
         )
@@ -241,7 +345,12 @@ def _held_quarter_sine_field(
         if len(edge) != 3:
             raise ValueError("weighted edges require two indices and one conductance")
         i, j, weight = edge
-        if any(type(index) is not int or not 0 <= index < size for index in (i, j)):
+        if (
+            type(i) is not int
+            or type(j) is not int
+            or not 0 <= i < size
+            or not 0 <= j < size
+        ):
             raise ValueError("weighted edge indices must be ordinary in-range integers")
         pair = (min(i, j), max(i, j))
         if i == j or pair in seen:
@@ -282,39 +391,16 @@ def _held_quarter_sine_field(
     retained_capacity = tuple(capacity[i] for i in retained)
     count = len(retained)
 
-    def flow(state):
-        values = _ordered(state, "retained state", limit=2 * count + 1)
-        if len(values) != 2 * count:
-            raise ValueError(
-                "state must contain exactly the retained form and phase rows"
-            )
-        jets = tuple(isinstance(value, Jet) for value in values)
-        if any(jets):
-            if not all(jets) or len({value.order for value in values}) != 1:
-                raise ValueError("retained jets must have one common order")
-            order = values[0].order
-
-            def constant(value):
-                return Jet.constant(value, order)
-
-            zero, sine = constant(0), jet_sin
-        else:
-            # Admit the whole raw row before allocating intervals or taking sine.
-            normalized = tuple(
-                (
-                    value
-                    if isinstance(value, I)
-                    else exact_or_represented_real(value, "state")
-                )
-                for value in values
-            )
-            values = tuple(I.coerce(value) for value in normalized)
-            constant = I.coerce
-            zero, sine = I(0), sin
+    def compute(
+        values: tuple[_FieldValue, ...],
+        constant: Callable[[IntervalValue], _FieldValue],
+        sine: Callable[[_FieldValue], _FieldValue],
+    ) -> tuple[_FieldValue, ...]:
+        zero = constant(0)
         hidden_forms = tuple(constant(value) for value in references[0])
         hidden_phases = tuple(constant(value) for value in references[1])
 
-        def coordinate(node, phase):
+        def coordinate(node: int, phase: bool) -> _FieldValue:
             if node in retained_positions:
                 return values[retained_positions[node] + (count if phase else 0)]
             return (hidden_phases if phase else hidden_forms)[hidden_positions[node]]
@@ -335,7 +421,37 @@ def _held_quarter_sine_field(
             gradient=tuple(gradient),
             current=tuple(currents),
             capacity=retained_capacity,
-            gamma=gamma,
+            gamma=gamma_coefficient,
         )
+
+    @overload
+    def flow(state: Iterable[RealInput | I], /) -> tuple[I, ...]: ...
+
+    @overload
+    def flow(state: Iterable[Jet], /) -> tuple[Jet, ...]: ...
+
+    def flow(state: Iterable[RealInput | I | Jet], /) -> tuple[I | Jet, ...]:
+        values = _ordered(state, "retained state", limit=2 * count + 1)
+        if len(values) != 2 * count:
+            raise ValueError(
+                "state must contain exactly the retained form and phase rows"
+            )
+        if any(isinstance(value, Jet) for value in values):
+            first = values[0]
+            if not isinstance(first, Jet) or not all(
+                isinstance(value, Jet) and value.order == first.order
+                for value in values
+            ):
+                raise ValueError("retained jets must have one common order")
+            return compute(
+                cast(tuple[Jet, ...], values),
+                lambda value: Jet.constant(value, first.order),
+                jet_sin,
+            )
+        normalized = tuple(
+            value if isinstance(value, I) else exact_or_represented_real(value, "state")
+            for value in cast(tuple[RealInput | I, ...], values)
+        )
+        return compute(tuple(I.coerce(value) for value in normalized), I.coerce, sin)
 
     return flow

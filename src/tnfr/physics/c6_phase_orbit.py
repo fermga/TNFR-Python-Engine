@@ -6,6 +6,8 @@ no EPI flow is run, and grammar or future runtime admission is not inferred.
 Fixed support is justified by checking every edge and nonedge phase gate.
 """
 
+from __future__ import annotations
+
 import math
 from dataclasses import dataclass
 
@@ -33,20 +35,20 @@ __all__ = [
 ]
 
 
-def _phases(values):
+def _phases(values: tuple[float, ...]) -> tuple[float, ...]:
     values = _binary64_tuple(values, "phase")
     if len(values) != 6 or any(not 0.0 <= value <= math.tau for value in values):
         raise ValueError("phase must contain six stored C6 coordinates in [0,tau]")
     return values
 
 
-def _signature(values):
+def _signature(values: tuple[float, ...]) -> tuple[str, ...]:
     # Exact stored-state identity includes the sign of zero. There is no
     # centered, circular-tolerance or common-rotation identification here.
     return tuple(value.hex() for value in values)
 
 
-def _phase_graph(phase):
+def _phase_graph(phase: tuple[float, ...]) -> nx.Graph[int]:
     graph = nx.cycle_graph(6)
     inject_defaults(graph)
     graph.graph["RANDOM_SEED"] = 17
@@ -65,7 +67,9 @@ def _phase_graph(phase):
     return graph
 
 
-def _gate_margins(graph, phase, limit):
+def _gate_margins(
+    graph: nx.Graph[int], phase: tuple[float, ...], limit: float
+) -> tuple[tuple[float, ...], tuple[float, ...]]:
     edges = tuple(limit - abs(angle_diff(phase[i], phase[j])) for i, j in graph.edges)
     nonedges = tuple(
         abs(angle_diff(phase[i], phase[j])) - limit
@@ -154,7 +158,12 @@ def observe_c6_coupling_coherence_phase_step(
         raise RuntimeError(
             "the default phase proposal changed the declared fixed C6 support or capacity"
         )
-    after_um = _phases(tuple(update.theta_after for update in stage.node_updates))
+    proposed_phases = []
+    for update in stage.node_updates:
+        if update.theta_after is None:
+            raise RuntimeError("the fixed C6 proposal requires every updated phase")
+        proposed_phases.append(update.theta_after)
+    after_um = _phases(tuple(proposed_phases))
     um_edges, um_nonedges = _gate_margins(graph, after_um, limit)
     # This is construction of a second detached proposal input. No operator
     # or numerical EPI update is represented by these phase-only fixtures.
@@ -194,11 +203,11 @@ class C6CouplingCoherencePhaseOrbit:
     period: int
 
     @property
-    def conditional_phase_periodic(self):
+    def conditional_phase_periodic(self) -> bool:
         return True
 
     @property
-    def future_runtime_certified(self):
+    def future_runtime_certified(self) -> bool:
         return False
 
 

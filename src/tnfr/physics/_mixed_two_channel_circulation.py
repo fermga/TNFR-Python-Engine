@@ -5,11 +5,12 @@ associated maturity premise. A balanced regional phase jump is supplied; no
 phase clamp, source endpoint, preparation deadline or runtime event is installed.
 """
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from ..mathematics._interval_taylor import Jet
-from ..mathematics._rational_interval import I
+from .._exact_time import RealInput
+from .._fixed_rows import fixed_pair
 from ._mixed_phase_feedback import _mixed_without_form_feedback_field
 from ._mixed_reciprocal_partner import (
     _mixed_reciprocal_partner_field,
@@ -22,7 +23,7 @@ from ._sine_coupling_successor import (
     _CouplingSuccessorGeometry,
     _SineCouplingSuccessor,
 )
-from .relational_observations import _ordered
+from ._sine_flow import _FieldValue, _HeldSineField, _ordered_sine_field
 
 _SOURCE_CAP = Q(1, 10**10)
 _MATURE_CAP = _JUMP_ERROR_CAP = Q(1, 10**8)
@@ -44,8 +45,11 @@ _CONTACT_PAIRS = tuple((j, 18 + j) for j in range(18))
 
 
 def _mixed_two_channel_field(
-    *, first_new_edge_conductances, second_new_edge_conductances, law
-):
+    *,
+    first_new_edge_conductances: Iterable[RealInput],
+    second_new_edge_conductances: Iterable[RealInput],
+    law: str,
+) -> _HeldSineField:
     """Add the B channel to the shared complete actual or comparator field.
 
     The 72 coordinates remain 36 forms followed by 36 phase lifts. Both
@@ -68,23 +72,18 @@ def _mixed_two_channel_field(
         second_new_edge_conductances=second_new_edge_conductances,
     )
 
-    def flow(values):
-        state = _ordered(values, "state", limit=73)
-        if len(state) != 72:
-            raise ValueError("state requires all 36 forms followed by all 36 phases")
-        jets = tuple(isinstance(value, Jet) for value in state)
-        if any(jets):
-            if not all(jets) or any(value.order != state[0].order for value in state):
-                raise ValueError("state Taylor jets must all have the same order")
-        else:
-            state = tuple(I.coerce(value) for value in state)
+    def compute(
+        state: tuple[_FieldValue, ...], _sine: Callable[[_FieldValue], _FieldValue], /
+    ) -> tuple[_FieldValue, ...]:
         rates = field(state)
         exchange = tuple(state[18 + j] - state[j] for j in range(9, 18))
         first = rates[:9] + tuple(rates[9 + j] + exchange[j] for j in range(9))
         second = rates[18:27] + tuple(rates[27 + j] - exchange[j] for j in range(9))
         return first + second + rates[36:]
 
-    return flow
+    return _ordered_sine_field(
+        72, "state requires all 36 forms followed by all 36 phases", compute
+    )
 
 
 @dataclass(frozen=True)
@@ -194,12 +193,12 @@ class _MixedTwoChannelCirculation:
 
 def _assess_mixed_two_channel_circulation(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    mature_norm_upper_bounds,
-    phase_jump_error_bound,
-    readout_error_bound,
-):
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    mature_norm_upper_bounds: "Iterable[RealInput]",
+    phase_jump_error_bound: "RealInput",
+    readout_error_bound: "RealInput",
+) -> "_MixedTwoChannelCirculation":
     """Rebuild the source and admit the frozen finite circulation protocol."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")
@@ -345,10 +344,10 @@ def _assess_mixed_two_channel_circulation(
         sources=sources,
         source_geometry=geometry,
         cross_incidence=registered.cross_incidence,
-        source_certified=source_ok,
-        finite_mature_ages_exist=exists,
-        mature_norm_domain_admitted=maturity_ok,
-        conditional_mature_sources=ready,
+        source_certified=fixed_pair(source_ok),
+        finite_mature_ages_exist=fixed_pair(exists),
+        mature_norm_domain_admitted=fixed_pair(maturity_ok),
+        conditional_mature_sources=fixed_pair(ready),
         source_association_certified=source_association,
         prefix_norm_upper_bound=prefix,
         prefix_growth_margin=prefix_growth_margin,

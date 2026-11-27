@@ -8,15 +8,20 @@ identity certificate, reduced closure or automatic selection policy.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Set
+from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence, Set
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import islice
-from typing import Any
+from typing import TYPE_CHECKING, Any, TypedDict, TypeVar, cast, overload
 
 import networkx as nx
 
-from .._exact_time import exact_or_represented_real, finite_represented_real
+from .._fixed_rows import fixed_triple
+
+if TYPE_CHECKING:
+    from ..mathematics._rational_interval import I
+
+from .._exact_time import RealInput, exact_or_represented_real, finite_represented_real
 from ..alias import get_attr
 from ..constants.aliases import ALIAS_DNFR, ALIAS_EPI, ALIAS_THETA, ALIAS_VF
 from ..dynamics.relational import (
@@ -576,7 +581,9 @@ class RelationalResetObservation(_RelationalSupportBudget):
     )
 
 
-def observe_relational_reset(before_graph, after_graph, *, storage_scale):
+def observe_relational_reset(
+    before_graph: nx.Graph, after_graph: nx.Graph, *, storage_scale: RealInput
+) -> RelationalResetObservation:
     """Observe the full storage budget of a supplied joint state/support reset.
 
     Both graphs must have the same nonempty node order and simple undirected
@@ -611,7 +618,7 @@ def observe_relational_reset(before_graph, after_graph, *, storage_scale):
     if not nodes or nodes != tuple(after_graph):
         raise ValueError("reset endpoints require the same nonempty ordered nodes")
 
-    def phases(graph):
+    def phases(graph: nx.Graph) -> tuple[float, ...]:
         return tuple(
             finite_represented_real(
                 get_attr(
@@ -645,7 +652,9 @@ def observe_relational_reset(before_graph, after_graph, *, storage_scale):
         (i, j) for i, row in enumerate(after.support_neighbors) for j in row if i < j
     )
 
-    def phase_cost(phase, edges):
+    def phase_cost(
+        phase: Sequence[float], edges: Iterable[tuple[int, int]]
+    ) -> Fraction:
         total = Fraction(0)
         for i, j in edges:
             difference = finite_represented_real(
@@ -693,16 +702,37 @@ def observe_relational_reset(before_graph, after_graph, *, storage_scale):
     )
 
 
-def _ordered(value, label, *, limit=None):
+_Item = TypeVar("_Item")
+
+
+@overload
+def _ordered(
+    value: Iterable[_Item], label: str, *, limit: int | None = None
+) -> tuple[_Item, ...]: ...
+
+
+@overload
+def _ordered(
+    value: object, label: str, *, limit: int | None = None
+) -> tuple[object, ...]: ...
+
+
+def _ordered(
+    value: object, label: str, *, limit: int | None = None
+) -> tuple[object, ...]:
     if isinstance(value, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError(f"{label} must be an ordered iterable")
     try:
-        return tuple(value) if limit is None else tuple(islice(iter(value), limit))
+        # Iteration itself checks the protocol, including legacy integer indexing.
+        iterable = cast(Iterable[object], value)
+        return (
+            tuple(iterable) if limit is None else tuple(islice(iter(iterable), limit))
+        )
     except TypeError as exc:
         raise TypeError(f"{label} must be an ordered iterable") from exc
 
 
-def _interval(raw, label):
+def _interval(raw: Iterable[object], label: str) -> I:
     """Admit an ordered real endpoint pair into shared outward arithmetic."""
     from ..mathematics._rational_interval import I
 
@@ -713,7 +743,7 @@ def _interval(raw, label):
 
 
 def bound_relational_rate_contrast(
-    *, before_bounds, after_bounds
+    *, before_bounds: Iterable[object], after_bounds: Iterable[object]
 ) -> RelationalRateContrastBounds:
     """Enclose (after-before)/before from supplied rate uncertainty intervals.
 
@@ -745,7 +775,10 @@ def bound_relational_rate_contrast(
 
 
 def bound_relational_coefficient_from_jet(
-    *, form_bounds, rate_bounds, acceleration_bounds
+    *,
+    form_bounds: Iterable[object],
+    rate_bounds: Iterable[object],
+    acceleration_bounds: Iterable[object],
 ) -> RelationalCoefficientJetBounds:
     """Enclose chi=m1²/[pi²*(m1²-m0*m2)] under declared preparation premises.
 
@@ -785,19 +818,29 @@ def bound_relational_coefficient_from_jet(
     )
 
 
-def _sample_triple(values, label, *, nonnegative=False):
+def _sample_triple(
+    values: Iterable[RealInput], label: str, *, nonnegative: bool = False
+) -> tuple[Fraction, Fraction, Fraction]:
     raw = _ordered(values, label, limit=4)
     if len(raw) != 3:
         raise ValueError(f"{label} must contain exactly three ordered values")
-    result = tuple(exact_or_represented_real(value, label) for value in raw)
+    result = fixed_triple(exact_or_represented_real(value, label) for value in raw)
     if nonnegative and any(value < 0 for value in result):
         raise ValueError(f"{label} must be nonnegative")
     return result
 
 
 def _sample_jet_clock(
-    *, sample_step, timestamp_error_bounds=(0, 0, 0), observation_time=0
-):
+    *,
+    sample_step: RealInput,
+    timestamp_error_bounds: Iterable[RealInput] = (0, 0, 0),
+    observation_time: RealInput = 0,
+) -> tuple[
+    Fraction,
+    tuple[Fraction, Fraction, Fraction],
+    tuple[Fraction, Fraction, Fraction],
+    tuple[Fraction, Fraction],
+]:
     """Admit the sampling clock without inventing observation or speed bounds."""
     step = exact_or_represented_real(sample_step, "sample_step")
     at = exact_or_represented_real(observation_time, "observation_time")
@@ -808,7 +851,7 @@ def _sample_jet_clock(
     jitter = _sample_triple(
         timestamp_error_bounds, "timestamp_error_bounds", nonnegative=True
     )
-    times = tuple(at + index * step for index in range(3))
+    times = (at, at + step, at + 2 * step)
     window = (
         min(time - error for time, error in zip(times, jitter)),
         max(time + error for time, error in zip(times, jitter)),
@@ -820,12 +863,12 @@ def _sample_jet_clock(
 
 def bound_relational_sample_jet_budget(
     *,
-    sample_step,
-    sample_error_bounds,
-    third_derivative_bound,
-    timestamp_error_bounds=(0, 0, 0),
-    first_derivative_bound=None,
-    observation_time=0,
+    sample_step: RealInput,
+    sample_error_bounds: Iterable[RealInput],
+    third_derivative_bound: RealInput,
+    timestamp_error_bounds: Iterable[RealInput] = (0, 0, 0),
+    first_derivative_bound: RealInput | None = None,
+    observation_time: RealInput = 0,
 ) -> RelationalSampleJetBudget:
     """Bound prospective derivative errors without reading any response.
 
@@ -859,13 +902,13 @@ def bound_relational_sample_jet_budget(
         raise ValueError("first_derivative_bound must be nonnegative")
     if any(jitter) and speed is None:
         raise ValueError("nonzero timestamp error requires first_derivative_bound")
-    timing = tuple((speed or Fraction(0)) * error for error in jitter)
-    effective = tuple(error + shift for error, shift in zip(errors, timing))
+    timing = fixed_triple((speed or Fraction(0)) * error for error in jitter)
+    effective = fixed_triple(error + shift for error, shift in zip(errors, timing))
 
-    def rate_error(values):
+    def rate_error(values: Sequence[Fraction]) -> Fraction:
         return (3 * values[0] + 4 * values[1] + values[2]) / (2 * step)
 
-    def acceleration_error(values):
+    def acceleration_error(values: Sequence[Fraction]) -> Fraction:
         return (values[0] + 2 * values[1] + values[2]) / step**2
 
     rate_sample, rate_timing = rate_error(errors), rate_error(timing)
@@ -895,14 +938,14 @@ def bound_relational_sample_jet_budget(
 
 
 def bound_relational_jet_from_samples(
-    samples,
+    samples: Iterable[RealInput],
     *,
-    sample_step,
-    sample_error_bounds,
-    third_derivative_bound,
-    timestamp_error_bounds=(0, 0, 0),
-    first_derivative_bound=None,
-    observation_time=0,
+    sample_step: RealInput,
+    sample_error_bounds: Iterable[RealInput],
+    third_derivative_bound: RealInput,
+    timestamp_error_bounds: Iterable[RealInput] = (0, 0, 0),
+    first_derivative_bound: RealInput | None = None,
+    observation_time: RealInput = 0,
 ) -> RelationalJetSampleBounds:
     """Enclose the initial value, rate and acceleration in one declared clock.
 
@@ -942,7 +985,11 @@ def bound_relational_jet_from_samples(
 
 
 def bound_relational_rate_from_samples(
-    samples, *, sample_step, sample_error_bound, third_derivative_bound
+    samples: Iterable[RealInput],
+    *,
+    sample_step: RealInput,
+    sample_error_bound: RealInput,
+    third_derivative_bound: RealInput,
 ) -> RelationalRateSampleBounds:
     """Retain the uniform-error initial-rate adapter over the shared jet owner.
 
@@ -970,7 +1017,11 @@ def bound_relational_rate_from_samples(
 
 
 def bound_relational_coefficient_from_samples(
-    samples, *, sample_step, sample_error_bound, third_derivative_bound
+    samples: Iterable[RealInput],
+    *,
+    sample_step: RealInput,
+    sample_error_bound: RealInput,
+    third_derivative_bound: RealInput,
 ) -> RelationalCoefficientSampleBounds:
     """Propagate shared sample/rate admission into the conditional jet observer.
 
@@ -1003,7 +1054,9 @@ def bound_relational_coefficient_from_samples(
     )
 
 
-def _regions(nodes, regions):
+def _regions(
+    nodes: Iterable[Hashable], regions: Iterable[Iterable[Hashable]]
+) -> tuple[tuple[int, ...], ...]:
     raw = _ordered(regions, "regions")
     if not raw:
         raise ValueError("regions must contain at least one region")
@@ -1023,9 +1076,9 @@ def _regions(nodes, regions):
     return tuple(result)
 
 
-def _detached_graph(field):
+def _detached_graph(field: RelationalExchangeField) -> nx.Graph:
     """Rebuild only the captured state consumed by the existing observers."""
-    graph = nx.Graph()
+    graph: nx.Graph = nx.Graph()
     for i, node in enumerate(field.nodes):
         graph.add_node(
             node,
@@ -1040,7 +1093,7 @@ def _detached_graph(field):
     return graph
 
 
-def _port_state(field, node):
+def _port_state(field: RelationalExchangeField, node: Hashable) -> RelationalPortState:
     if field.work is None or field.relative_resultant is None:
         raise RuntimeError("fresh relational field must contain port evidence")
     index = field.nodes.index(node)
@@ -1059,34 +1112,55 @@ def _port_state(field, node):
     )
 
 
-def _field_changes(before_fields, after):
+class _FieldChanges(TypedDict):
+    form_rate_change: tuple[Fraction, ...]
+    phase_rate_change: tuple[Fraction, ...]
+    pressure_change: tuple[Fraction, ...]
+    phase_metric_change: tuple[Fraction, ...]
+    form_storage_change: Fraction
+    phase_storage_change: Fraction
+    storage_change: Fraction
+
+
+def _field_changes(
+    before_fields: Sequence[RelationalExchangeField], after: RelationalExchangeField
+) -> _FieldChanges:
     """Exact represented differences against one or several disjoint fields."""
     origins = {
         node: (field, index)
         for field in before_fields
         for index, node in enumerate(field.nodes)
     }
-    changes = {
-        name
-        + "_change": tuple(
-            Fraction(value)
-            - Fraction(getattr(origins[node][0], name)[origins[node][1]])
-            for node, value in zip(after.nodes, getattr(after, name), strict=True)
+
+    def nodal_change(
+        read: Callable[[RelationalExchangeField], tuple[float, ...]],
+    ) -> tuple[Fraction, ...]:
+        return tuple(
+            Fraction(value) - Fraction(read(origins[node][0])[origins[node][1]])
+            for node, value in zip(after.nodes, read(after), strict=True)
         )
-        for name in ("form_rate", "phase_rate", "pressure", "phase_metric")
+
+    def storage_change(read: Callable[[RelationalExchangeField], Fraction]) -> Fraction:
+        return read(after) - sum((read(field) for field in before_fields), Fraction(0))
+
+    return {
+        "form_rate_change": nodal_change(lambda field: field.form_rate),
+        "phase_rate_change": nodal_change(lambda field: field.phase_rate),
+        "pressure_change": nodal_change(lambda field: field.pressure),
+        "phase_metric_change": nodal_change(lambda field: field.phase_metric),
+        "form_storage_change": storage_change(lambda field: field.form_storage),
+        "phase_storage_change": storage_change(lambda field: field.phase_storage),
+        "storage_change": storage_change(lambda field: field.storage),
     }
-    changes.update(
-        {
-            name
-            + "_change": getattr(after, name)
-            - sum((getattr(field, name) for field in before_fields), Fraction(0))
-            for name in ("form_storage", "phase_storage", "storage")
-        }
-    )
-    return changes
 
 
-def observe_relational_attachment(left, right, *, model, bridge):
+def observe_relational_attachment(
+    left: nx.Graph,
+    right: nx.Graph,
+    *,
+    model: RelationalExchangeModel,
+    bridge: Iterable[Hashable],
+) -> RelationalAttachmentObservation:
     """Evaluate one supplied unit bridge on detached admitted component states.
 
     ``left`` and ``right`` must each satisfy the native relational graph/state
@@ -1134,23 +1208,28 @@ def observe_relational_attachment(left, right, *, model, bridge):
     after_transport = observe_support_transport(_detached_graph(joined))
     reset = observe_support_transport_reset(before_transport, after_transport)
     cut = observe_regional_support_cut(after_transport, components[0].nodes)
+    left_port, right_port = (
+        RelationalAttachmentPort(_port_state(field, node), _port_state(joined, node))
+        for field, node in zip(components, endpoints, strict=True)
+    )
     return RelationalAttachmentObservation(
         components=components,
         joined=joined,
         bridge=endpoints,
-        ports=tuple(
-            RelationalAttachmentPort(
-                _port_state(field, node), _port_state(joined, node)
-            )
-            for field, node in zip(components, endpoints, strict=True)
-        ),
+        ports=(left_port, right_port),
         **_field_changes(components, joined),
         transport_reset=reset,
         cut=cut,
     )
 
 
-def observe_relational_relocation(graph, *, model, remove_bridge, add_bridge):
+def observe_relational_relocation(
+    graph: nx.Graph,
+    *,
+    model: RelationalExchangeModel,
+    remove_bridge: Iterable[Hashable],
+    add_bridge: Iterable[Hashable],
+) -> RelationalRelocationObservation:
     """Compare a supplied bridge relocation at unchanged primitive state.
 
     The simple unit connected input is evaluated through the native owner
@@ -1194,8 +1273,9 @@ def observe_relational_relocation(graph, *, model, remove_bridge, add_bridge):
     right = next(part for part in parts if old[1] in part)
     if new[0] not in left or new[1] not in right:
         raise ValueError("add_bridge must cross the same ordered components")
-    components = tuple(
-        tuple(node for node in before.nodes if node in part) for part in (left, right)
+    components = (
+        tuple(node for node in before.nodes if node in left),
+        tuple(node for node in before.nodes if node in right),
     )
     detached.add_edge(*new, weight=1.0)
     after = evaluate_relational_exchange(detached, model=model)
@@ -1223,19 +1303,30 @@ def observe_relational_relocation(graph, *, model, remove_bridge, add_bridge):
     )
 
 
-def _regional_work(field, indices):
+def _regional_work(
+    field: RelationalExchangeField, indices: Sequence[int]
+) -> RegionalRelationalWork:
     work = field.work
     if work is None:
         raise RuntimeError("fresh relational field must contain work accounting")
+
+    def total(values: Sequence[Fraction]) -> Fraction:
+        return sum((values[i] for i in indices), Fraction(0))
+
     return RegionalRelationalWork(
-        **{
-            name: sum((getattr(work, name)[i] for i in indices), Fraction(0))
-            for name in RegionalRelationalWork.__dataclass_fields__
-        }
+        dissipation=total(work.dissipation),
+        exchange=total(work.exchange),
+        form_work=total(work.form_work),
+        phase_work=total(work.phase_work),
+        form_residual=total(work.form_residual),
+        phase_residual=total(work.phase_residual),
+        balance_residual=total(work.balance_residual),
     )
 
 
-def _regional_boundary(field, cut, degrees):
+def _regional_boundary(
+    field: RelationalExchangeField, cut: RegionalSupportCut, degrees: Sequence[int]
+) -> RegionalExchangeBalance:
     indices = cut.region_indices
     current = cut.outward_cut_current
     e, w, beta = _relational_model_coefficients(field.model)
@@ -1298,7 +1389,9 @@ def _regional_boundary(field, cut, degrees):
     )
 
 
-def _regional_phase_response(field, cut):
+def _regional_phase_response(
+    field: RelationalExchangeField, cut: RegionalSupportCut
+) -> RegionalPhaseResponse:
     if (
         field.work is None
         or field.phase_mobility is None
@@ -1352,12 +1445,12 @@ def _regional_phase_response(field, cut):
 
 
 def observe_relational_pattern(
-    graph,
+    graph: nx.Graph,
     *,
     model: RelationalExchangeModel,
     reference_phase: Mapping,
-    regions,
-    cycles=(),
+    regions: Iterable[Iterable[Hashable]],
+    cycles: Iterable[Iterable[Hashable]] = (),
 ) -> RelationalPatternObservation:
     """Observe supplied regions using exactly one fresh relational evaluation.
 
@@ -1415,7 +1508,8 @@ def observe_relational_pattern(
         error = tuple(
             Fraction(field.phase[i]) - Fraction(reference[i]) for i in indices
         )
-        form_mean, phase_mean = sum(form) / len(form), sum(error) / len(error)
+        form_mean = sum(form, Fraction(0)) / len(form)
+        phase_mean = sum(error, Fraction(0)) / len(error)
         centered_form = tuple(value - form_mean for value in form)
         centered_phase = tuple(value - phase_mean for value in error)
         reason = unavailable or (

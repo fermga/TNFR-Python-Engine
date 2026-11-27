@@ -10,7 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._exact_linear_algebra import (
     exact_matrix_product,
     exact_symmetric_semidefinite,
@@ -39,21 +40,23 @@ _VISIBLE = tuple(range(9)) + tuple(range(18, 27))
 _HIDDEN = tuple(range(9, 18))
 
 
-def _add(left, right):
+def _add(left: Matrix, right: Matrix) -> Matrix:
     return tuple(
         tuple(a + b for a, b in zip(row, other)) for row, other in zip(left, right)
     )
 
 
-def _zero(matrix):
+def _zero(matrix: Matrix) -> bool:
     return all(value == 0 for row in matrix for value in row)
 
 
-def _row_norm(matrix):
+def _row_norm(matrix: Matrix) -> Q:
     return max(sum(map(abs, row), Q(0)) for row in matrix)
 
 
-def _normalized_laplacian(edges, degrees):
+def _normalized_laplacian(
+    edges: tuple[tuple[int, int], ...], degrees: tuple[int, ...]
+) -> Matrix:
     matrix = [[Q(0) for _ in degrees] for _ in degrees]
     for left, right in edges:
         for node, neighbor in ((left, right), (right, left)):
@@ -149,7 +152,7 @@ class SineClassMediatedMemory:
         "no_source_acquisition_identity_work_or_physical_identification_verdict",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -172,7 +175,9 @@ def derive_sine_class_mediated_memory() -> SineClassMediatedMemory:
     contact = _normalized_laplacian(_EDGES[27:], degrees)
     partition = derive_coordinate_memory(form, _VISIBLE)
 
-    def block(matrix, rows, columns):
+    def block(
+        matrix: Matrix, rows: tuple[int, ...], columns: tuple[int, ...]
+    ) -> Matrix:
         return tuple(tuple(matrix[i][j] for j in columns) for i in rows)
 
     avv, p, q, ahh = (
@@ -222,7 +227,7 @@ def derive_sine_class_mediated_memory() -> SineClassMediatedMemory:
         hidden_phase_contact_hh=whh,
         gamma_bounds=gamma,
         eta_bounds=eta,
-        class_cosine_bounds=cosines,
+        class_cosine_bounds=(cosines[0], cosines[1]),
         class_cosine_difference_bounds=difference,
         kernel_at_zero_spatial_matrix=partition.kernel_at_zero,
         kernel_at_zero_scalar_bounds=((1 - eta, gamma), (-gamma, -eta)),
@@ -299,7 +304,7 @@ class SineClassMediatedMemoryBound:
         "bounds_do_not_assert_memory_decay_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -310,10 +315,10 @@ class SineClassMediatedMemoryBound:
 
 def bound_sine_class_mediated_memory(
     *,
-    probe_amplitude,
-    contact_duration,
-    endpoint_radius,
-    readout_error_bound,
+    probe_amplitude: RealInput,
+    contact_duration: RealInput,
+    endpoint_radius: RealInput,
+    readout_error_bound: RealInput,
 ) -> SineClassMediatedMemoryBound:
     """Bound the source-matched nonlinear remainder without acquiring a source.
 
@@ -349,7 +354,7 @@ def bound_sine_class_mediated_memory(
     g = reference.gamma.hi
     denominator = 1 - 2 * g**2 * h**2
 
-    def error(amplitude):
+    def error(amplitude: Q) -> tuple[Q, Q]:
         form = (amplitude + eps + 2 * g * h * eps) / denominator
         bound = (
             2 * g * eps**2 * h
@@ -372,7 +377,10 @@ def bound_sine_class_mediated_memory(
     positive = bool(a > 0 and h > 0 and recorded.lo > 0)
     excluded = bool(positive and margin.lo > 0)
     return SineClassMediatedMemoryBound(
-        **values,
+        probe_amplitude=values["probe_amplitude"],
+        contact_duration=values["contact_duration"],
+        endpoint_radius=values["endpoint_radius"],
+        readout_error_bound=values["readout_error_bound"],
         memory=memory,
         bootstrap_margin=denominator,
         probe_form_norm_upper_bound=probe_form,

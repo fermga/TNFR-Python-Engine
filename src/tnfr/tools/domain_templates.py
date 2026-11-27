@@ -17,6 +17,8 @@ Examples
 
 from __future__ import annotations
 
+from typing import TypedDict
+
 from ..config.operator_names import (
     COHERENCE,
     CONTRACTION,
@@ -33,6 +35,15 @@ from ..config.operator_names import (
     TRANSITION,
 )
 
+
+class _DomainTemplate(TypedDict):
+    sequence: list[str]
+    description: str
+    expected_health: float
+    characteristics: list[str]
+    pattern: str
+
+
 __all__ = [
     "DOMAIN_TEMPLATES",
     "get_template",
@@ -44,7 +55,7 @@ __all__ = [
 # THERAPEUTIC DOMAIN - Healing and Personal Transformation
 # =============================================================================
 
-THERAPEUTIC_TEMPLATES = {
+THERAPEUTIC_TEMPLATES: dict[str, _DomainTemplate] = {
     "crisis_intervention": {
         "sequence": [EMISSION, RECEPTION, COHERENCE, RESONANCE, SILENCE],
         "description": "Rapid stabilization for immediate crisis response",
@@ -125,7 +136,7 @@ THERAPEUTIC_TEMPLATES = {
 # EDUCATIONAL DOMAIN - Learning and Skill Development
 # =============================================================================
 
-EDUCATIONAL_TEMPLATES = {
+EDUCATIONAL_TEMPLATES: dict[str, _DomainTemplate] = {
     "concept_introduction": {
         "sequence": [EMISSION, RECEPTION, COHERENCE, EXPANSION, COHERENCE],
         "description": "Introduce new concepts with exploration",
@@ -196,7 +207,7 @@ EDUCATIONAL_TEMPLATES = {
 # ORGANIZATIONAL DOMAIN - Institutional Change and Team Dynamics
 # =============================================================================
 
-ORGANIZATIONAL_TEMPLATES = {
+ORGANIZATIONAL_TEMPLATES: dict[str, _DomainTemplate] = {
     "change_management": {
         "sequence": [
             TRANSITION,
@@ -274,7 +285,7 @@ ORGANIZATIONAL_TEMPLATES = {
 # CREATIVE DOMAIN - Artistic Process and Design
 # =============================================================================
 
-CREATIVE_TEMPLATES = {
+CREATIVE_TEMPLATES: dict[str, _DomainTemplate] = {
     "artistic_process": {
         "sequence": [
             SILENCE,
@@ -359,7 +370,7 @@ CREATIVE_TEMPLATES = {
 # MASTER TEMPLATE DICTIONARY
 # =============================================================================
 
-DOMAIN_TEMPLATES: dict[str, dict[str, dict[str, object]]] = {
+DOMAIN_TEMPLATES: dict[str, dict[str, _DomainTemplate]] = {
     "therapeutic": THERAPEUTIC_TEMPLATES,
     "educational": EDUCATIONAL_TEMPLATES,
     "organizational": ORGANIZATIONAL_TEMPLATES,
@@ -408,7 +419,7 @@ def get_template(domain: str, objective: str | None = None) -> list[str]:
     if objective is None:
         # Return first template in domain
         first_key = next(iter(domain_dict.keys()))
-        return list(domain_dict[first_key]["sequence"])  # type: ignore[arg-type]
+        return list(domain_dict[first_key]["sequence"])
 
     if objective not in domain_dict:
         raise KeyError(
@@ -416,7 +427,7 @@ def get_template(domain: str, objective: str | None = None) -> list[str]:
             f"Available: {list(domain_dict.keys())}"
         )
 
-    return list(domain_dict[objective]["sequence"])  # type: ignore[arg-type]
+    return list(domain_dict[objective]["sequence"])
 
 
 def list_domains() -> list[str]:

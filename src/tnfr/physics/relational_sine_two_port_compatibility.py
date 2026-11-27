@@ -13,7 +13,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._fixed_rows import fixed_pair, fixed_triple
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._exact_linear_algebra import (
     exact_matrix_product,
@@ -40,7 +42,7 @@ __all__ = (
 _NODES = tuple(range(18))
 _EDGES = tuple(
     sorted(
-        tuple(sorted((offset + i, offset + (i + 1) % 9)))
+        (offset + min(i, (i + 1) % 9), offset + max(i, (i + 1) % 9))
         for offset in (0, 9)
         for i in range(9)
     )
@@ -49,15 +51,21 @@ _EDGES = tuple(sorted((*_EDGES, (0, 9), (1, 10))))
 _ZERO = (Q(0), Q(0), Q(0))
 
 
-def _add(left, right):
+def _add(left: tuple[Q, ...], right: tuple[Q, ...]) -> tuple[Q, ...]:
     return tuple(a + b for a, b in zip(left, right))
 
 
-def _scale(factor, row):
+def _scale(factor: int | Q, row: tuple[Q, ...]) -> tuple[Q, ...]:
     return tuple(factor * value for value in row)
 
 
-def _affine_geometry(classes, geometry):
+def _affine_geometry(classes: tuple[int, ...], geometry: PhaseCycleGeometry) -> tuple[
+    tuple[int, ...],
+    tuple[Q, Q, Q],
+    tuple[tuple[Q, Q, Q], ...],
+    tuple[tuple[Q, Q, Q], ...],
+    tuple[int, ...],
+]:
     """Return exact turn correlations in the actual ordered short arcs A,C.
 
     Each coefficient row is (constant, coefficient of A, coefficient of C).
@@ -67,7 +75,7 @@ def _affine_geometry(classes, geometry):
     """
     short = ((Q(0), Q(1), Q(0)), (Q(0), Q(0), Q(1)))
     delta = (Q(0), Q(1, 2), Q(-1, 2))
-    rows = []
+    rows: list[tuple[Q, ...]] = []
     for component, k in enumerate(classes):
         start = _ZERO if component == 0 else delta
         bulk = _scale(Q(1, 8), _add((Q(k), Q(0), Q(0)), _scale(-1, short[component])))
@@ -78,7 +86,7 @@ def _affine_geometry(classes, geometry):
         )
     degrees = tuple(sum(i in edge for edge in geometry.edges) for i in _NODES)
     mass = sum(degrees)
-    mean = tuple(
+    mean = fixed_triple(
         sum((Q(degrees[i]) * row[column] for i, row in enumerate(rows)), Q(0)) / mass
         for column in range(3)
     )
@@ -92,10 +100,23 @@ def _affine_geometry(classes, geometry):
         edges.append(
             _add(_add(rows[right], _scale(-1, rows[left])), (-Q(offset), Q(0), Q(0)))
         )
-    return degrees, mean, centered, tuple(edges), tuple(offsets)
+    return (
+        degrees,
+        mean,
+        tuple(map(fixed_triple, centered)),
+        tuple(map(fixed_triple, edges)),
+        tuple(offsets),
+    )
 
 
-def _current_factorization(geometry):
+def _current_factorization(
+    geometry: PhaseCycleGeometry,
+) -> tuple[
+    tuple[tuple[Q, ...], ...],
+    tuple[tuple[Q, ...], ...],
+    tuple[tuple[Q, ...], ...],
+    tuple[tuple[Q, Q], ...],
+]:
     """Factor all fine currents through two balance equations exactly.
 
     The five sine symbols are short_D, bulk_D, short_R, bulk_R, delta.
@@ -103,7 +124,7 @@ def _current_factorization(geometry):
     """
     edge_rows = []
     for edge in geometry.edges:
-        row = [Q(0)] * 5
+        row: list[int | Q] = [Q(0)] * 5
         if edge == (0, 9):
             row[4] = 1
         elif edge == (1, 10):
@@ -130,12 +151,12 @@ def _current_factorization(geometry):
     return tuple(edge_rows), nodal, equations, multipliers
 
 
-def _h(k, turns):
+def _h(k: int, turns: Q | I) -> I:
     angle = 2 * pi_interval()
     return sin(angle * ((k - I.coerce(turns)) / 8)) - sin(angle * turns)
 
 
-def _inner_root(a, refinements):
+def _inner_root(a: Q, refinements: int) -> tuple[I, PhaseRootBracket | None]:
     if a == Q(2, 9):
         return I(Q(1, 9)), None
     current = _h(2, a)
@@ -148,10 +169,14 @@ def _inner_root(a, refinements):
     return I(bracket.lower, bracket.upper), bracket
 
 
-def _root_enclosures(outer_refinements, inner_refinements):
+def _root_enclosures(outer_refinements: int, inner_refinements: int) -> tuple[
+    PhaseRootBracket,
+    tuple[PhaseRootBracket | None, PhaseRootBracket | None],
+    tuple[I, I],
+]:
     """Enclose the canonical (2,1) root with declared bounded work only."""
 
-    def residual(a):
+    def residual(a: Q) -> I:
         c, _ = _inner_root(a, inner_refinements)
         current = I(0) if a == Q(2, 9) else _h(2, a)
         return current - sin(pi_interval() * (a - c))
@@ -171,7 +196,9 @@ def _root_enclosures(outer_refinements, inner_refinements):
     )
 
 
-def _laplacian_gap(geometry, degrees):
+def _laplacian_gap(
+    geometry: PhaseCycleGeometry, degrees: tuple[int, ...]
+) -> tuple[tuple[tuple[Q, ...], ...], int, Q, tuple[tuple[Q, ...], ...]]:
     laplacian = tuple(
         tuple(
             Q(degrees[i] if i == j else -int(tuple(sorted((i, j))) in geometry.edges))
@@ -298,7 +325,7 @@ class SineTwoPortCompatibility:
         "no_source_handoff_formation_trajectory_event_selection_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -308,8 +335,8 @@ class SineTwoPortCompatibility:
 
 
 def assess_sine_two_port_compatibility(
-    *, classes, outer_refinements, inner_refinements
-):
+    *, classes: tuple[int, int], outer_refinements: int, inner_refinements: int
+) -> SineTwoPortCompatibility:
     """Certify acute compatibility of two supplied C9 classes on fixed support.
 
     ``classes`` contains exactly two ordinary integers 1 or 2. Both mandatory
@@ -367,7 +394,7 @@ def assess_sine_two_port_compatibility(
     consistent = acute = attraction = False
     if short is not None:
 
-        def evaluate(row):
+        def evaluate(row: tuple[Q, ...]) -> I:
             if matched:
                 return I(row[0] + (row[1] + row[2]) * Q(classes[0], 9))
             return I(row[0]) + row[1] * short[0] + row[2] * short[1]
@@ -375,7 +402,7 @@ def assess_sine_two_port_compatibility(
         bulk = (
             (I(Q(classes[0], 9)),) * 2
             if matched
-            else tuple((k - angle) / 8 for k, angle in zip(classes, short))
+            else fixed_pair((k - angle) / 8 for k, angle in zip(classes, short))
         )
         delta = I(0) if matched else (short[0] - short[1]) / 2
         bridge = (delta, -delta)
@@ -393,7 +420,7 @@ def assess_sine_two_port_compatibility(
             sin(2 * pi * bulk[1]),
             sin(2 * pi * delta),
         )
-        balances = tuple(
+        balances = fixed_pair(
             sum((value * current for value, current in zip(row, symbols)), I(0))
             for row in equations
         )
@@ -556,7 +583,7 @@ class SineTwoPortHandoffObstruction:
         "no_failed_convergence_instability_formation_or_physical_identification_claim",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -565,7 +592,9 @@ class SineTwoPortHandoffObstruction:
         }
 
 
-def assess_sine_two_port_handoff_obstruction(*, phase_error_radius):
+def assess_sine_two_port_handoff_obstruction(
+    *, phase_error_radius: RealInput
+) -> SineTwoPortHandoffObstruction:
     """Assess an analytic obstruction to direct initial-storage handoff.
 
     The complete winding-(2,1) source family and boundary witness are fixed
@@ -612,7 +641,7 @@ def assess_sine_two_port_handoff_obstruction(*, phase_error_radius):
     cycles = (tuple(range(9)), tuple(range(9, 18)), (0, 9, 10, 1))
     indices = {edge: i for i, edge in enumerate(geometry.edges)}
 
-    def period(row):
+    def period(row: tuple[int, ...]) -> int:
         value = sum((sign * turn for sign, turn in zip(row, turns)), Q(0))
         if value.denominator != 1:
             raise ArithmeticError("boundary witness must have integral cycle periods")

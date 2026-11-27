@@ -7,6 +7,7 @@ from collections.abc import (
     Callable,
     Hashable,
     Iterable,
+    Iterator,
     Mapping,
     MutableMapping,
     MutableSequence,
@@ -20,9 +21,11 @@ from typing import (
     TYPE_CHECKING,
     Any,
     ContextManager,
+    Literal,
     Protocol,
     TypeAlias,
     TypedDict,
+    overload,
     runtime_checkable,
 )
 
@@ -659,6 +662,10 @@ DeltaNFRHook: TypeAlias = _DeltaNFRHookProtocol
 #: Callable hook invoked to compute ΔNFR for a :data:`TNFRGraph`.
 
 
+class _NodeDataRows(Protocol):
+    def __iter__(self) -> Iterator[tuple[Any, Mapping[str, Any]]]: ...
+
+
 @runtime_checkable
 class _NodeViewLike(Protocol):
     """Subset of :class:`networkx.NodeView` behaviour relied on by TNFR.
@@ -669,11 +676,15 @@ class _NodeViewLike(Protocol):
     node view implementations conform to the expected interface.
     """
 
-    def __iter__(self) -> Iterable[Any]: ...
+    def __iter__(self) -> Iterator[Any]: ...
 
-    def __call__(self, data: bool = ...) -> Iterable[Any]: ...
+    @overload
+    def __call__(self, data: Literal[False] = ...) -> Iterable[Any]: ...
 
-    def __getitem__(self, node: Any) -> Mapping[str, Any]: ...
+    @overload
+    def __call__(self, data: Literal[True]) -> _NodeDataRows: ...
+
+    def __getitem__(self, node: Any, /) -> Mapping[str, Any]: ...
 
 
 @runtime_checkable
@@ -686,9 +697,15 @@ class _EdgeViewLike(Protocol):
     edge view implementations conform to the expected interface.
     """
 
-    def __iter__(self) -> Iterable[Any]: ...
+    def __iter__(self) -> Iterator[Any]: ...
 
-    def __call__(self, data: bool = ...) -> Iterable[Any]: ...
+    @overload
+    def __call__(self, *, data: Literal[False] = ...) -> Iterable[tuple[Any, Any]]: ...
+
+    @overload
+    def __call__(
+        self, *, data: Literal[True]
+    ) -> Iterable[tuple[Any, Any, Mapping[str, Any]]]: ...
 
 
 @runtime_checkable
@@ -707,9 +724,14 @@ class GraphLike(Protocol):
     graph implementations conform to the expected TNFR graph interface.
     """
 
-    graph: MutableMapping[str, Any]
-    nodes: _NodeViewLike
-    edges: _EdgeViewLike
+    @property
+    def graph(self) -> MutableMapping[str, Any]: ...
+
+    @property
+    def nodes(self) -> _NodeViewLike: ...
+
+    @property
+    def edges(self) -> _EdgeViewLike: ...
 
     def number_of_nodes(self) -> int:
         """Return the total number of coherent nodes in the graph."""
@@ -721,13 +743,13 @@ class GraphLike(Protocol):
 
         ...
 
-    def __getitem__(self, node: Any) -> MutableMapping[Any, Any]:
+    def __getitem__(self, node: Any, /) -> Mapping[Any, MutableMapping[str, Any]]:
         """Expose adjacency metadata for ``node`` using ``G[node]``
         semantics."""
 
         ...
 
-    def __iter__(self) -> Iterable[Any]:
+    def __iter__(self) -> Iterator[Any]:
         """Iterate over nodes to allow direct structural traversals."""
 
         ...

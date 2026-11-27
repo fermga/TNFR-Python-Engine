@@ -10,15 +10,22 @@ complete-law argument. No solver retry or supplied endpoint is accepted.
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from functools import lru_cache
+from typing import TypeVar
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._interval_taylor import MAX_ORDER, Jet
 from ..mathematics._interval_taylor import sin as jet_sin
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, pi_interval, sin, sqrt
-from ..mathematics._validated_metric import validated_metric_taylor_step
+from ..mathematics._validated_metric import (
+    ValidatedMetricTaylorStep,
+    validated_metric_taylor_step,
+)
+from ..mathematics._validated_taylor import AutonomousField, Domain
 from .relational_sine_two_port_compatibility import (
     SineTwoPortCompatibility,
     assess_sine_two_port_compatibility,
@@ -51,14 +58,16 @@ class _FoldedReference:
     current_coefficients: tuple[tuple[Q, ...], ...]
 
 
-def _folded_reference(preparation):
+def _folded_reference(preparation: SineTwoPortTransit) -> _FoldedReference:
     """Preserve nominal affine phase symmetry without projecting actual errors."""
     permutation = tuple(9 * (i // 9) + (1 - i % 9) % 9 for i in range(18))
     reconstruction = tuple(
         tuple(Q(int(i == r) - int(i == permutation[r])) for r in _REPRESENTATIVES)
         for i in range(18)
     )
-    keys, key_indices, edge_indices, signs = [], {}, [], []
+    keys: list[tuple[Q, tuple[Q, ...]]] = []
+    key_indices: dict[tuple[Q, tuple[Q, ...]], int] = {}
+    edge_indices, signs = [], []
     for (i, j), turn in zip(preparation.geometry.edges, preparation.nominal_edge_turns):
         coefficients = tuple(
             b - a for a, b in zip(reconstruction[i], reconstruction[j])
@@ -97,7 +106,10 @@ def _folded_reference(preparation):
     )
 
 
-def _reference_field(folded):
+_FieldScalar = TypeVar("_FieldScalar", I, Jet)
+
+
+def _reference_field(folded: _FoldedReference) -> tuple[AutonomousField, Domain]:
     """Sparse interval/jet rates and all full-support acute tube premises."""
     pi = pi_interval()
     bases = tuple(2 * pi * turn for turn in folded.angle_turns)
@@ -111,31 +123,40 @@ def _reference_field(folded):
     )
 
     @lru_cache(maxsize=17)
-    def constants(order):
+    def constants(order: int) -> tuple[Jet, ...]:
         return tuple(Jet.constant(value, order) for value in bases)
 
-    def angles(values):
-        jet = isinstance(values[0], Jet)
-        initial = constants(values[0].order) if jet else bases
+    def angles(
+        values: tuple[_FieldScalar, ...], initial: tuple[_FieldScalar, ...]
+    ) -> tuple[_FieldScalar, ...]:
         return tuple(
-            base + sum((coefficient * values[i] for i, coefficient in row), 0)
+            base
+            + sum((coefficient * values[i] for i, coefficient in row), values[0] * 0)
             for base, row in zip(initial, sparse_angles)
         )
 
-    @lru_cache(maxsize=32)
-    def flow(values):
-        jet = isinstance(values[0], Jet)
-        sine = jet_sin if jet else sin
-        zero = Jet.constant(0, values[0].order) if jet else I(0)
-        currents = tuple(sine(value) for value in angles(values))
+    def rates(
+        values: tuple[_FieldScalar, ...],
+        initial: tuple[_FieldScalar, ...],
+        sine: Callable[[_FieldScalar], _FieldScalar],
+    ) -> tuple[_FieldScalar, ...]:
+        zero = values[0] * 0
+        currents = tuple(sine(value) for value in angles(values, initial))
         return tuple(
             sum((coefficient * currents[i] for i, coefficient in row), zero)
             for row in sparse_currents
         )
 
-    def domain(values):
+    @lru_cache(maxsize=32)
+    def flow(values: tuple[_FieldScalar, ...]) -> tuple[_FieldScalar, ...]:
+        if isinstance(values[0], Jet):
+            return rates(values, constants(values[0].order), jet_sin)
+        return rates(values, bases, sin)
+
+    def domain(values: tuple[I, ...]) -> tuple[Q, ...]:
         margins = tuple(
-            (pi / 2 - abs(value)).lo - _REFERENCE_MARGIN for value in angles(values)
+            (pi / 2 - abs(value)).lo - _REFERENCE_MARGIN
+            for value in angles(values, bases)
         )
         return tuple(margins[index] for index in folded.edge_angle_indices)
 
@@ -164,7 +185,7 @@ class SineTwoPortReferenceStep:
     endpoint_radius: Q
 
 
-def _compact_step(step):
+def _compact_step(step: ValidatedMetricTaylorStep) -> SineTwoPortReferenceStep:
     return SineTwoPortReferenceStep(
         step.time,
         step.duration,
@@ -249,7 +270,7 @@ class SineTwoPortCapture:
         "no_support_event_formation_autonomous_contact_or_physical_binding_claim",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-two-port-capture.v1", "report": _project(self)}
@@ -257,13 +278,13 @@ class SineTwoPortCapture:
 
 def assess_sine_two_port_capture(
     *,
-    form_error_radius,
-    phase_error_radius,
-    reference_duration,
-    time_step,
-    order,
-    max_steps,
-):
+    form_error_radius: RealInput,
+    phase_error_radius: RealInput,
+    reference_duration: RealInput,
+    time_step: RealInput,
+    order: int,
+    max_steps: int,
+) -> SineTwoPortCapture:
     """Evaluate one predeclared reference transit and conditional actual capture.
 
     Nonnegative radii and positive duration/step use shared scalar admission.
@@ -322,7 +343,8 @@ def assess_sine_two_port_capture(
         )
         if not target_admitted:
             reasons.append("required_implicit_target_geometry_not_certified")
-    center, radius, elapsed, steps = (Q(0),) * 8, Q(0), Q(0), []
+    center: tuple[Q, ...] = (Q(0),) * 8
+    radius, elapsed, steps = Q(0), Q(0), []
     failed = None
     minimum_margin = None
     if not reasons:
@@ -342,6 +364,10 @@ def assess_sine_two_port_capture(
                 domain_failure="full_reference_tube_margin_not_above_one_over_2048",
             )
             if result is None:
+                if reason is None:
+                    raise ArithmeticError(
+                        "an unresolved reference step requires a reason"
+                    )
                 reasons.append(reason)
                 break
             steps.append(_compact_step(result))
@@ -362,6 +388,10 @@ def assess_sine_two_port_capture(
     distance = None
     endpoint_certified = False
     if validated:
+        if target is None or target.target_phase_bounds is None:
+            raise ArithmeticError(
+                "validated reference motion requires target phase bounds"
+            )
         pi = pi_interval()
         target_displacement = tuple(
             target.target_phase_bounds[i] - 2 * pi * preparation.nominal_phase_turns[i]
@@ -390,6 +420,10 @@ def assess_sine_two_port_capture(
     phase_distance = form_norm = energy = storage_margin = None
     capture = False
     if comparison_certified:
+        if distance is None:
+            raise ArithmeticError(
+                "certified endpoint comparison requires its distance bound"
+            )
         phase_distance = distance + phase_error
         endpoint_z = scaled_form / 2**512 + Q(1, 100000) * (
             Q(1, 1024) + 2 * phase_error

@@ -83,6 +83,63 @@ def test_weight_remains_legacy_length_fallback():
     assert compute_structural_potential(graph) == {0: 0.25, 1: 0.25}
 
 
+@pytest.mark.parametrize("directed", [False, True])
+def test_weighted_rows_share_only_reached_lengths_within_one_read(
+    monkeypatch, directed
+):
+    from tnfr.physics import _edge_semantics as metric
+
+    graph = nx.MultiDiGraph() if directed else nx.MultiGraph()
+    graph.add_edge("a", "b", key="short", length=0.0, weight=20)
+    graph.add_edge("a", "b", length=4.0)
+    graph.add_edge("b", "c", weight=1.5)
+    if directed:
+        graph.add_edge("b", "a", length=0.75)
+        graph.add_edge("c", "a", length=0.25)
+    graph.add_edge("isolated", "other", length="invalid")
+
+    reads = []
+    admit = metric.effective_edge_length
+
+    def record(attributes):
+        reads.append(id(attributes))
+        return admit(attributes)
+
+    monkeypatch.setattr(metric, "effective_edge_length", record)
+    rows = dict(
+        metric.structural_distance_rows(graph, ("a", "b", "c"), fixed_metric=True)
+    )
+    assert rows["a"] == {"a": 0, "b": 0, "c": 1.5}
+    assert rows["b"] == {"a": 0.75 if directed else 0, "b": 0, "c": 1.5}
+    assert rows["c"] == (
+        {"a": 0.25, "b": 0.25, "c": 0} if directed else {"a": 1.5, "b": 1.5, "c": 0}
+    )
+    assert len(reads) == len(set(reads)) == (5 if directed else 3)
+
+    graph.edges["a", "b", "short"]["length"] = 2.0
+    assert (
+        dict(metric.structural_distance_rows(graph, ("a", "b"), fixed_metric=True))[
+            "a"
+        ]["c"]
+        == 3.5
+    )
+    with pytest.raises(ValueError, match="finite nonnegative real"):
+        dict(
+            metric.structural_distance_rows(graph, ("a", "isolated"), fixed_metric=True)
+        )
+
+
+def test_streamed_rows_observe_edits_between_yields_by_default():
+    from tnfr.physics._edge_semantics import structural_distance_rows
+
+    graph = nx.path_graph(2)
+    graph[0][1]["length"] = 1.0
+    rows = structural_distance_rows(graph, (0, 1))
+    assert next(rows) == (0, {0: 0, 1: 1.0})
+    graph[0][1]["length"] = 2.5
+    assert next(rows) == (1, {1: 0, 0: 2.5})
+
+
 @pytest.mark.parametrize("mode", ["standard", "high", "research"])
 @pytest.mark.parametrize("leaf_count", [3, 50])
 def test_exact_potential_preserves_signed_residual_across_size_and_precision(

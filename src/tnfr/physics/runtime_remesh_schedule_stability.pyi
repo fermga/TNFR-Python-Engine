@@ -18,12 +18,12 @@ from tnfr.physics.runtime_remesh_history_stability import (
 
 @dataclass(frozen=True, slots=True)
 class RuntimeRemeshScheduleBoundaryObservation:
-    source_sequence: ObservedEventRemeshCycleSequence = field(...)
+    source_sequence: ObservedEventRemeshCycleSequence = field(repr=False)
     boundary_index: int
-    runtime_bridge: RuntimeRemeshHistoryBridgeObservation = field(...)
-    exact_transition: UniformRemeshHistoryTransitionObservation = field(...)
-    schedule_composition: ObservedRepresentedEPIScheduleComposition = field(...)
-    schedule_balance: RemeshScheduleHistoryStabilityObservation = field(...)
+    runtime_bridge: RuntimeRemeshHistoryBridgeObservation = field(repr=False)
+    exact_transition: UniformRemeshHistoryTransitionObservation = field(repr=False)
+    schedule_composition: ObservedRepresentedEPIScheduleComposition = field(repr=False)
+    schedule_balance: RemeshScheduleHistoryStabilityObservation = field(repr=False)
     exact_common_normalized_metric: ExactVector
     exact_schedule_input_head: ExactVector
     exact_scheduled_head: ExactVector
@@ -35,7 +35,7 @@ class RuntimeRemeshScheduleBoundaryObservation:
     exact_gain_based_energy_drop_lower_bound: Fraction
     exact_schedule_augmented_energy_gain_slack: Fraction
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
     def _proof_fields_are_intact(self) -> bool: ...
     @property
     def scope(self) -> str: ...
@@ -62,7 +62,7 @@ class RuntimeRemeshScheduleBoundaryObservation:
 
 @dataclass(frozen=True, slots=True)
 class RuntimeRemeshScheduleSequenceObservation:
-    source_sequence: ObservedEventRemeshCycleSequence = field(...)
+    source_sequence: ObservedEventRemeshCycleSequence = field(repr=False)
     boundaries: tuple[RuntimeRemeshScheduleBoundaryObservation, ...]
     exact_common_normalized_metric: ExactVector
     exact_augmented_energy_initial: Fraction
@@ -71,7 +71,7 @@ class RuntimeRemeshScheduleSequenceObservation:
     exact_total_gain_based_energy_drop_lower_bound: Fraction
     exact_total_schedule_augmented_energy_gain_slack: Fraction
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
     def _proof_fields_are_intact(self) -> bool: ...
     @property
     def scope(self) -> str: ...

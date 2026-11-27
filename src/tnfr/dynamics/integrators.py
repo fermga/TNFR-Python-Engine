@@ -40,7 +40,7 @@ from concurrent.futures import ProcessPoolExecutor
 from contextlib import contextmanager
 from fractions import Fraction
 from multiprocessing import get_context
-from typing import Any, Literal, TypeAlias, cast
+from typing import Any, Literal, TypeAlias, TypeVar, cast
 
 import networkx as nx
 
@@ -224,7 +224,12 @@ def _normalise_jobs(n_jobs: int | None, total: int) -> int | None:
     return max(1, min(workers, total))
 
 
-def _chunk_nodes(nodes: list[NodeId], chunk_size: int) -> Iterable[list[NodeId]]:
+_ChunkItem = TypeVar("_ChunkItem")
+
+
+def _chunk_nodes(
+    nodes: list[_ChunkItem], chunk_size: int
+) -> Iterable[list[_ChunkItem]]:
     """Yield deterministic chunks from ``nodes`` respecting insertion order."""
 
     for idx in range(0, len(nodes), chunk_size):
@@ -305,7 +310,9 @@ def rk4_coupled_step(
     if not callable(rhs):
         raise TypeError("rhs must be callable")
 
-    def vector(values, label, *, size=None):
+    def vector(
+        values: object, label: str, *, size: int | None = None
+    ) -> tuple[float, ...]:
         if type(values) is not tuple or not values:
             raise TypeError(f"{label} must be a nonempty tuple")
         if size is not None and len(values) != size:
@@ -326,10 +333,10 @@ def rk4_coupled_step(
     if not start < midpoint < endpoint:
         raise ValueError("RK4 stage clocks must remain strictly ordered")
 
-    def evaluate(time, values):
+    def evaluate(time: float, values: tuple[float, ...]) -> tuple[float, ...]:
         return vector(rhs(time, values), "rhs", size=len(initial))
 
-    def stage(rates, duration):
+    def stage(rates: tuple[float, ...], duration: float) -> tuple[float, ...]:
         result = []
         for index, (value, rate) in enumerate(zip(initial, rates, strict=True)):
             updated = finite_represented_real(
@@ -374,6 +381,49 @@ def rk4_coupled_step(
     return tuple(result)
 
 
+def _exact_acceleration(current: float, previous: float, step: float) -> float:
+    """Recover a finite difference quotient after its numerator overflowed."""
+    try:
+        return float((Fraction(current) - Fraction(previous)) / Fraction(step))
+    except OverflowError as exc:
+        raise NetworkConfigError(
+            parameter="d2EPI_dt2",
+            value="out of range",
+            reason="Solver output must be finite",
+        ) from exc
+
+
+def _rate_acceleration(current: Any, previous: Any, step: float) -> Any:
+    """Use the same represented rate difference in every graph integrator."""
+    if np is not None and isinstance(current, np.ndarray):
+        if not step:
+            return np.zeros_like(current)
+        with np.errstate(over="ignore", invalid="ignore", under="ignore"):
+            change = current - previous
+            result = change / step
+        if step > 1.0:
+            recoverable = (
+                np.isinf(change) & np.isfinite(current) & np.isfinite(previous)
+            )
+            for index in np.flatnonzero(recoverable):
+                result[index] = _exact_acceleration(
+                    current[index], previous[index], step
+                )
+        return result
+
+    if not step:
+        return 0.0
+    change = current - previous
+    if (
+        step > 1.0
+        and math.isinf(change)
+        and math.isfinite(current)
+        and math.isfinite(previous)
+    ):
+        return _exact_acceleration(current, previous, step)
+    return change / step
+
+
 def _apply_increment_chunk(
     chunk: list[tuple[NodeId, float, float, tuple[float, ...]]],
     dt_step: float,
@@ -382,7 +432,6 @@ def _apply_increment_chunk(
     """Compute updated states for ``chunk`` using scalar arithmetic."""
 
     results: list[tuple[NodeId, tuple[float, float, float]]] = []
-    dt_nonzero = dt_step != 0
 
     for node, epi_i, dEPI_prev, ks in chunk:
         if method == "rk4":
@@ -392,7 +441,7 @@ def _apply_increment_chunk(
             (k1,) = ks
             epi = euler_update(epi_i, dt_step, k1)
             dEPI_dt = k1
-        d2epi = (dEPI_dt - dEPI_prev) / dt_step if dt_nonzero else 0.0
+        d2epi = _rate_acceleration(dEPI_dt, dEPI_prev, dt_step)
         results.append(
             (
                 node,
@@ -571,19 +620,16 @@ def _apply_increments(
             epi = euler_update(epi_arr, dt_step, k1)
             dEPI_dt = k1
 
-        if dt_step != 0:
-            d2epi = (dEPI_dt - dEPI_prev_arr) / dt_step
-        else:
-            d2epi = np.zeros_like(dEPI_dt)
+        d2epi = _rate_acceleration(dEPI_dt, dEPI_prev_arr, dt_step)
 
-        results: NodalUpdate = {}
+        array_updates: NodalUpdate = {}
         for idx, node in enumerate(nodes):
-            results[node] = (
+            array_updates[node] = (
                 _finite_output(epi[idx], "EPI"),
                 _finite_output(dEPI_dt[idx]),
                 _finite_output(d2epi[idx]),
             )
-        return results
+        return array_updates
 
     payload: list[tuple[NodeId, float, float, tuple[float, ...]]] = list(
         zip(nodes, epi_initial, dEPI_prev, ordered_increments)
@@ -855,7 +901,8 @@ def _integrate_vectorized_step(
 
     # The unforced row consumes no phase. Active built-ins validate raw aliases
     # before array coercion, matching the scalar trigonometric-cache owner.
-    if _get_gamma_spec(G, strict=True).get("type", "none") == "none":
+    gamma_type = _get_gamma_spec(G, strict=True).get("type", "none")
+    if gamma_type == "none":
         theta = np.zeros(n_nodes)
     else:
         theta = np.asarray(
@@ -878,51 +925,33 @@ def _integrate_vectorized_step(
 
     t_local = t0
 
-    # Pre-allocate d2EPI
-    d2EPI = np.zeros_like(dEPI)
+    def evaluate_rate(time: float) -> Any:
+        return base + eval_gamma_vectorized(G, theta, time, np, strict=True)
+
+    # This route owns a fixed phase snapshot and only handles original built-ins.
+    # The harmonic source still consumes each declared stage clock.
+    held_rate = (
+        evaluate_rate(t0)
+        if gamma_type
+        in ("none", "kuramoto_linear", "kuramoto_bandpass", "kuramoto_tanh")
+        else None
+    )
 
     for _ in range(steps):
-        epi_previous = epi.copy()
-        dEPI_prev = dEPI.copy()
-
+        epi_previous, dEPI_prev = epi, dEPI
+        first = evaluate_rate(t_local) if held_rate is None else held_rate
+        dEPI = first
         if method == "rk4":
-            # k1
-            gamma1 = eval_gamma_vectorized(G, theta, t_local, np, strict=True)
-            k1 = base + gamma1
-
-            # k2
-            gamma2 = eval_gamma_vectorized(
-                G,
-                theta,
-                t_local + dt_step / INTEGRATORS_HALF_STEP_CANONICAL,
-                np,
-                strict=True,
-            )
-            k2 = base + gamma2
-
-            # k3
-            gamma3 = gamma2  # Same time point
-            k3 = base + gamma3
-
-            # k4
-            gamma4 = eval_gamma_vectorized(G, theta, t_local + dt_step, np, strict=True)
-            k4 = base + gamma4
-
-            # Update
-            epi = _rk4_update(epi, dt_step, (k1, k2, k3, k4))
-            dEPI = k4
-
-        else:  # Euler
-            gamma = eval_gamma_vectorized(G, theta, t_local, np, strict=True)
-            k1 = base + gamma
-            epi = euler_update(epi, dt_step, k1)
-            dEPI = k1
-
-        # d2EPI
-        if dt_step != 0:
-            d2EPI = (dEPI - dEPI_prev) / dt_step
+            midpoint = first
+            if held_rate is None:
+                midpoint = evaluate_rate(
+                    t_local + dt_step / INTEGRATORS_HALF_STEP_CANONICAL
+                )
+                dEPI = evaluate_rate(t_local + dt_step)
+            epi = _rk4_update(epi, dt_step, (first, midpoint, midpoint, dEPI))
         else:
-            d2EPI[:] = 0.0
+            epi = euler_update(epi, dt_step, first)
+        d2EPI = _rate_acceleration(dEPI, dEPI_prev, dt_step)
 
         for values, parameter in (
             (epi, "EPI"),
@@ -1244,7 +1273,7 @@ def _update_extended_nodal_system(
                 phase_rate = _finite_output(result.phase_derivative, "dtheta_dt")
                 pressure_rate = _finite_output(result.dnfr_derivative, "ddnfr_dt")
                 d2epi = _finite_output(
-                    (rate - previous_derivative) / dt_step, "d2EPI_dt2"
+                    _rate_acceleration(rate, previous_derivative, dt_step), "d2EPI_dt2"
                 )
                 new_epi = _finite_output(euler_update(epi, dt_step, rate), "EPI")
                 if new_epi != epi:

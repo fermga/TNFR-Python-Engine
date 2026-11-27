@@ -23,7 +23,7 @@ class UniformRemeshHistoryStabilityCertificate:
     stationary_denominator: Fraction
     stationary_distribution: ExactVector
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
     def _proof_fields_are_intact(self) -> bool: ...
     @property
     def scope(self) -> str: ...
@@ -82,7 +82,7 @@ class UniformRemeshHistoryTransitionObservation:
     exact_post_transition_stationary_history_barycenter: ExactVector
     exact_strict_mixing_temporal_limit: ExactVector | None
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
     def _proof_fields_are_intact(self) -> bool: ...
     @property
     def scope(self) -> str: ...
@@ -102,8 +102,8 @@ class UniformRemeshHistoryTransitionObservation:
 def certify_uniform_remesh_history_stability(
     *,
     alpha: Real,
-    tau_local: Integral,
-    tau_global: Integral,
+    tau_local: int | Integral,
+    tau_global: int | Integral,
 ) -> UniformRemeshHistoryStabilityCertificate: ...
 def observe_uniform_remesh_history_transition(
     certificate: UniformRemeshHistoryStabilityCertificate,

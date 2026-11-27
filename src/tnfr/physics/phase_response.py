@@ -14,14 +14,17 @@ production phasor pressure separately, without a tolerance-based certificate.
 """
 
 import math
-from collections.abc import Mapping, Set
+from collections.abc import Iterable, Mapping, Sequence, Set
 from dataclasses import dataclass, replace
 from fractions import Fraction
 from numbers import Integral
+from typing import TypeVar
 
-from .._exact_time import exact_or_represented_real, finite_represented_real
+from .._exact_time import RealInput, exact_or_represented_real, finite_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import I, pi_interval
 from ..mathematics.krylov import exact_rank
+from ..types import TNFRGraph
 from ._cycle_algebra import Matrix, Vector, dot, ordered_vector
 from ._exact_linear_algebra import exact_matrix_inverse
 from .forcing_realization import (
@@ -62,7 +65,9 @@ __all__ = [
 ]
 
 
-def _admit_relative_phasors(values, label):
+def _admit_relative_phasors(
+    values: object, label: str
+) -> tuple[tuple[Fraction, Fraction], ...]:
     from .relational_observations import _ordered
 
     rows = _ordered(values, label, limit=129)
@@ -80,7 +85,10 @@ def _admit_relative_phasors(values, label):
     return tuple(admitted)
 
 
-def _phase_moments(phasors, multipliers=None):
+def _phase_moments(
+    phasors: tuple[tuple[Fraction, Fraction], ...],
+    multipliers: tuple[Fraction, ...] | None = None,
+) -> tuple[tuple[Fraction, Fraction], tuple[Fraction, Fraction]]:
     """Exact first/third moments, retaining each phasor's own multiplier."""
     if multipliers is None:
         multipliers = (Fraction(1),) * len(phasors)
@@ -91,10 +99,15 @@ def _phase_moments(phasors, multipliers=None):
         first[1] += factor * s
         third[0] += factor * (c**3 - 3 * c * s**2)
         third[1] += factor * (3 * c**2 * s - s**3)
-    return tuple(first), tuple(third)
+    return (first[0], first[1]), (third[0], third[1])
 
 
-def _phase_source_storage(first, third, degree, coefficient):
+def _phase_source_storage(
+    first: tuple[Fraction, Fraction],
+    third: tuple[Fraction, Fraction],
+    degree: int,
+    coefficient: Fraction,
+) -> tuple[Fraction, Fraction, Fraction, Fraction]:
     scale = 1 + 3 * coefficient / 4
     return (
         first[1] / degree,
@@ -150,7 +163,7 @@ class PhaseMomentInformationAssessment:
         "no_graph_capture_pressure_law_installation_flow_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Project exact declared coordinates and their detached static evidence."""
         from ..sdk.relational_reports import _project
 
@@ -161,7 +174,10 @@ class PhaseMomentInformationAssessment:
 
 
 def assess_phase_moment_information(
-    left_phasors, right_phasors, *, epsilon=1
+    left_phasors: Iterable[Iterable[RealInput]],
+    right_phasors: Iterable[Iterable[RealInput]],
+    *,
+    epsilon: RealInput = 1,
 ) -> PhaseMomentInformationAssessment:
     """Test first-resultant information against the declared cubic sine source.
 
@@ -187,14 +203,20 @@ def assess_phase_moment_information(
     if len(left) != len(right):
         raise ValueError("the two phase multisets must have equal degree")
     degree = len(left)
-    first, third, sine, cubic, cosine_storage, cubic_storage = [], [], [], [], [], []
-    for phasors in (left, right):
-        z1, z3 = _phase_moments(phasors)
-        first.append(z1)
-        third.append(z3)
-        values = _phase_source_storage(z1, z3, degree, coefficient)
-        for column, value in zip((sine, cubic, cosine_storage, cubic_storage), values):
-            column.append(value)
+    left_first, left_third = _phase_moments(left)
+    right_first, right_third = _phase_moments(right)
+    first = left_first, right_first
+    third = left_third, right_third
+    left_sine, left_cubic, left_cosine_storage, left_cubic_storage = (
+        _phase_source_storage(left_first, left_third, degree, coefficient)
+    )
+    right_sine, right_cubic, right_cosine_storage, right_cubic_storage = (
+        _phase_source_storage(right_first, right_third, degree, coefficient)
+    )
+    sine = left_sine, right_sine
+    cubic = left_cubic, right_cubic
+    cosine_storage = left_cosine_storage, right_cosine_storage
+    cubic_storage = left_cubic_storage, right_cubic_storage
     same = first[0] == first[1]
     difference = cubic[1] - cubic[0]
     return PhaseMomentInformationAssessment(
@@ -202,15 +224,15 @@ def assess_phase_moment_information(
         right_phasors=right,
         degree=degree,
         epsilon=coefficient,
-        first_resultants=tuple(first),
-        third_resultants=tuple(third),
-        sine_source_pi_numerators=tuple(sine),
-        cubic_source_pi_numerators=tuple(cubic),
-        cosine_storage_sums=tuple(cosine_storage),
-        cubic_storage_sums=tuple(cubic_storage),
+        first_resultants=first,
+        third_resultants=third,
+        sine_source_pi_numerators=sine,
+        cubic_source_pi_numerators=cubic,
+        cosine_storage_sums=cosine_storage,
+        cubic_storage_sums=cubic_storage,
         first_resultants_equal=same,
-        nonzero_first_resultants=tuple(any(value != 0 for value in z) for z in first),
-        strictly_acute=tuple(all(c > 0 for c, _ in row) for row in (left, right)),
+        nonzero_first_resultants=(any(left_first), any(right_first)),
+        strictly_acute=(all(c > 0 for c, _ in left), all(c > 0 for c, _ in right)),
         cubic_source_difference_pi_numerator=difference,
         cubic_source_difference_bounds=I(difference) / pi_interval(),
         cosine_storage_difference=cosine_storage[1] - cosine_storage[0],
@@ -271,7 +293,7 @@ class PhaseInformationResponse:
         "no_clock_calibration_physical_source_admission_or_fundamental_law_selection",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -281,13 +303,13 @@ class PhaseInformationResponse:
 
 
 def assess_phase_information_response(
-    left_phasors,
-    right_phasors,
+    left_phasors: Iterable[Iterable[RealInput]],
+    right_phasors: Iterable[Iterable[RealInput]],
     *,
-    duration,
-    epsilon=1,
-    preparation_error=0,
-    observation_error=0,
+    duration: RealInput,
+    epsilon: RealInput = 1,
+    preparation_error: RealInput = 0,
+    observation_error: RealInput = 0,
 ) -> PhaseInformationResponse:
     """Bound a finite root-form contrast from independently supplied preparation.
 
@@ -365,14 +387,14 @@ def assess_phase_information_response(
         observation_error=sigma,
         model_epsilon_values=coefficients,
         root_initial_rate_values=rates,
-        current_abs_upper_bounds=currents,
-        current_lipschitz_upper_bounds=lipschitz,
-        form_contrast_centers=centers,
-        finite_time_error_upper_bounds=finite_errors,
-        preparation_error_upper_bounds=preparation_errors,
+        current_abs_upper_bounds=(currents[0], currents[1]),
+        current_lipschitz_upper_bounds=(lipschitz[0], lipschitz[1]),
+        form_contrast_centers=(centers[0], centers[1]),
+        finite_time_error_upper_bounds=(finite_errors[0], finite_errors[1]),
+        preparation_error_upper_bounds=(preparation_errors[0], preparation_errors[1]),
         observation_error_upper_bound=reading_error,
-        form_contrast_radii=radii,
-        form_contrast_prediction_bounds=predictions,
+        form_contrast_radii=(radii[0], radii[1]),
+        form_contrast_prediction_bounds=(predictions[0], predictions[1]),
         separation_margin_lower_bound=separation,
         discrimination_certified=certified,
         status="certified" if certified else "unavailable",
@@ -415,13 +437,18 @@ class PhaseMomentMotion:
         "no_trajectory_capacity_law_clock_identification_or_physical_validation",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.phase-moment-motion.v1", "report": _project(self)}
 
 
-def derive_phase_moment_motion(phasors, gap_rates, *, epsilon=1) -> PhaseMomentMotion:
+def derive_phase_moment_motion(
+    phasors: Iterable[Iterable[RealInput]],
+    gap_rates: Iterable[RealInput],
+    *,
+    epsilon: RealInput = 1,
+) -> PhaseMomentMotion:
     """Differentiate the admitted sine/cubic current and incident potential.
 
     Each rate is delta_dot in radians per the caller's declared time, paired
@@ -507,14 +534,15 @@ class SineStarMomentClosure:
         "no_fundamental_law_selection_graph_mutation_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-star-moment-closure.v1", "report": _project(self)}
 
 
 def derive_sine_star_moment_closure(
-    first_resultant, first_rate_weighted_resultant
+    first_resultant: Iterable[RealInput],
+    first_rate_weighted_resultant: Iterable[RealInput],
 ) -> SineStarMomentClosure:
     """Push forward the complete sine star law in its regular moment chart.
 
@@ -541,7 +569,8 @@ def derive_sine_star_moment_closure(
         row = _ordered(values, label, limit=3)
         if len(row) != 2:
             raise ValueError(f"{label} requires one real/imaginary pair")
-        pairs.append(tuple(exact_or_represented_real(v, label) for v in row))
+        left, right = (exact_or_represented_real(v, label) for v in row)
+        pairs.append((left, right))
     z, m = pairs
     c, s = z
     mr, mi = m
@@ -625,7 +654,7 @@ class PhaseLockSourceObservation:
 
 
 def observe_phase_lock_source(
-    graph, *, coupling_strength
+    graph: TNFRGraph, *, coupling_strength: RealInput
 ) -> PhaseLockSourceObservation:
     """Compare the configured sine-lock equation with actual phase pressure.
 
@@ -669,7 +698,7 @@ def observe_phase_lock_source(
     if any(i not in support[j] for i, row in enumerate(support) for j in row):
         raise ValueError("phase lock observation requires reciprocal support")
 
-    def connected(rows):
+    def connected(rows: Sequence[Iterable[int]]) -> bool:
         reached, pending = {0}, [0]
         while pending:
             for j in rows[pending.pop()]:
@@ -750,7 +779,7 @@ def observe_phase_lock_source(
             capture.phase_gradient, relative_estimate, strict=True
         )
     )
-    lock_estimate = []
+    lock_estimate: list[float | None] = []
     for nu, real_part, degree in zip(source.capacity, real, degrees, strict=True):
         if not (full_admission and acute and real_part > 0):
             lock_estimate.append(None)
@@ -771,7 +800,7 @@ def observe_phase_lock_source(
     other = tuple(
         a + b for a, b in zip(components["vf"], components["topo"], strict=True)
     )
-    transport = [set() for _ in range(size)]
+    transport: list[set[int]] = [set() for _ in range(size)]
     for i, j, _ in source.conductance:
         transport[i].add(j)
     return PhaseLockSourceObservation(
@@ -796,7 +825,10 @@ def observe_phase_lock_source(
     )
 
 
-def _ordered(values, label):
+_Item = TypeVar("_Item")
+
+
+def _ordered(values: Iterable[_Item], label: str) -> tuple[_Item, ...]:
     if isinstance(values, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError(f"{label} must be an ordered sequence")
     try:
@@ -805,7 +837,7 @@ def _ordered(values, label):
         raise TypeError(f"{label} must be an ordered sequence") from error
 
 
-def _unit_planar_gram(values):
+def _unit_planar_gram(values: Iterable[Iterable[RealInput]]) -> Matrix:
     gram = tuple(
         ordered_vector(row, "cosine Gram row")
         for row in _ordered(values, "cosine_gram")
@@ -841,7 +873,9 @@ def _unit_planar_gram(values):
     return gram
 
 
-def _index_rows(values, n, label):
+def _index_rows(
+    values: Iterable[Iterable[int]], n: int, label: str
+) -> tuple[tuple[int, ...], ...]:
     rows = tuple(_ordered(row, label) for row in _ordered(values, label))
     if len(rows) != n:
         raise ValueError(f"{label} rows must match the Gram dimension")
@@ -875,10 +909,10 @@ class PhaseResponseReference:
 
 def derive_phase_response(
     *,
-    cosine_gram,
-    mean_neighbors,
-    receiver_sources,
-    phase_factor,
+    cosine_gram: Iterable[Iterable[RealInput]],
+    mean_neighbors: Iterable[Iterable[int]],
+    receiver_sources: Iterable[Iterable[int]],
+    phase_factor: RealInput,
 ) -> PhaseResponseReference:
     """Differentiate unweighted phasor means and average receiver proposals.
 
@@ -980,7 +1014,9 @@ class PhaseSourceGeometry:
         return self.tangent_dimension == 1
 
 
-def observe_phase_source_geometry(reference) -> PhaseSourceGeometry:
+def observe_phase_source_geometry(
+    reference: "PhaseResponseReference",
+) -> PhaseSourceGeometry:
     """Read exact fixed-source tangent freedom from the shared mean derivative.
 
     Rebuild the supplied reference from its primitive Gram and incidence data
@@ -1066,7 +1102,11 @@ class SynchronizedJointPrediction:
 
 
 def predict_synchronized_joint_euler(
-    graph, *, dt, coupling_strength, steps
+    graph: TNFRGraph,
+    *,
+    dt: RealInput,
+    coupling_strength: RealInput,
+    steps: int | Integral,
 ) -> SynchronizedJointPrediction:
     r"""Freeze the consensus-tangent phase/form response before observation.
 
@@ -1112,7 +1152,7 @@ def predict_synchronized_joint_euler(
     if (
         isinstance(steps, bool)
         or not isinstance(steps, Integral)
-        or not 0 <= steps <= 256
+        or not 0 <= int(steps) <= 256
     ):
         raise ValueError("steps must be an integer in [0,256]")
     _, h = finite_represented_real(dt, "dt")
@@ -1172,7 +1212,7 @@ def predict_synchronized_joint_euler(
         phase_factor=1,
     )
     # Never inherit a live spectral cache, attributes, callbacks or state.
-    detached = nx.Graph()
+    detached: TNFRGraph = nx.Graph()
     detached.add_nodes_from(source.nodes)
     detached.add_edges_from(
         (source.nodes[i], source.nodes[j], {"weight": 1.0})
@@ -1180,7 +1220,7 @@ def predict_synchronized_joint_euler(
         if i < j
     )
 
-    def float_tuple(values, label):
+    def float_tuple(values: Iterable[RealInput], label: str) -> tuple[float, ...]:
         return tuple(
             finite_represented_real(value, f"{label}[{i}]")[0]
             for i, value in enumerate(values)
@@ -1340,15 +1380,15 @@ class JointNodalResponse:
 
 
 def derive_joint_nodal_response(
-    snapshot,
-    phase_reference,
+    snapshot: SupportTransportSnapshot,
+    phase_reference: PhaseResponseReference,
     *,
-    epi_weight,
-    phase_weight,
-    capacity_weight,
-    phase_rate_over_pi,
-    capacity_rate,
-    conductance_rates=None,
+    epi_weight: RealInput,
+    phase_weight: RealInput,
+    capacity_weight: RealInput,
+    phase_rate_over_pi: Iterable[RealInput],
+    capacity_rate: Iterable[RealInput],
+    conductance_rates: Iterable[RealInput] | None = None,
 ) -> JointNodalResponse:
     """Differentiate the joint canonical pressure law on declared fixed support.
 
@@ -1527,15 +1567,15 @@ class PhaseCapacityBalance:
 
 
 def derive_phase_capacity_balance(
-    snapshot,
+    snapshot: "SupportTransportSnapshot",
     *,
-    phase_gradient,
-    forcing,
-    phase_weight,
-    capacity_weight,
-    topology_weight=0,
-    capacity_lower=None,
-    capacity_upper=None,
+    phase_gradient: "Iterable[RealInput]",
+    forcing: "Iterable[RealInput]",
+    phase_weight: "RealInput",
+    capacity_weight: "RealInput",
+    topology_weight: "RealInput" = 0,
+    capacity_lower: "Iterable[RealInput] | None" = None,
+    capacity_upper: "Iterable[RealInput] | None" = None,
 ) -> PhaseCapacityBalance:
     """Solve ``f = w_phi*g - v*L_U*nu - w_topo*L_U*d`` exactly.
 

@@ -11,7 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import I
 from ._sine_class_contrast import _contrast_decision, _ContrastDecision
 from .relational_sine_class_cubic_response import (
@@ -22,6 +23,7 @@ from .relational_sine_class_mediation import _CONTACTS, _EDGES, _NODES
 from .relational_sine_class_superposition import (
     _ClassProbeHistoryBound,
     _probe_event_ledger,
+    _ProbePrimitives,
     _unit_delay_donor_laplacian_bounds,
 )
 from .relational_sine_port_composition import _parameters
@@ -36,7 +38,7 @@ _CONTACT_ALLOWANCE = Q(1, 10**12)
 _PROBE_ALLOWANCE = Q(1, 500000)
 
 
-def _delayed_laplacian_bounds(first_amplitude):
+def _delayed_laplacian_bounds(first_amplitude: Q) -> tuple[Q, Q]:
     """Fixed-delay heat pressure plus the complete-law/source defect."""
     return _unit_delay_donor_laplacian_bounds(
         first_amplitude=first_amplitude,
@@ -117,7 +119,7 @@ class SineClassAmplitudeFeasibility:
         "source_acquisition_and_laboratory_preparation_are_not_established",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -128,10 +130,10 @@ class SineClassAmplitudeFeasibility:
 
 def bound_sine_class_amplitude_feasibility(
     *,
-    amplitude_scale_lower,
-    amplitude_scale_upper,
-    base_cubic_lower,
-    base_cubic_upper,
+    amplitude_scale_lower: RealInput,
+    amplitude_scale_upper: RealInput,
+    base_cubic_lower: RealInput,
+    base_cubic_upper: RealInput,
 ) -> SineClassAmplitudeFeasibility:
     """Bound a declared positive scale interval without evaluating any response.
 
@@ -185,7 +187,7 @@ def bound_sine_class_amplitude_feasibility(
         decision = _contrast_decision(scaled, higher + source_error, _DELTA)
     first_amplitudes = (Q(0), amplitude, Q(0), amplitude)
     laplacian = tuple(_delayed_laplacian_bounds(a) for a in first_amplitudes)
-    ledger_values = dict(
+    ledger_values = _ProbePrimitives(
         first_probe_amplitude=amplitude,
         second_probe_amplitude=amplitude,
         delay=_DELAY,
@@ -207,7 +209,7 @@ def bound_sine_class_amplitude_feasibility(
     )
     mean_error = Q(4, 58) * _EPSILON
 
-    def mean_bounds(pulse_count):
+    def mean_bounds(pulse_count: int) -> tuple[Q, Q]:
         return (
             Q(3, 58) * pulse_count * _BASE_AMPLITUDE * lower - mean_error,
             Q(3, 58) * pulse_count * _BASE_AMPLITUDE * upper + mean_error,
@@ -234,7 +236,10 @@ def bound_sine_class_amplitude_feasibility(
         and work
     )
     return SineClassAmplitudeFeasibility(
-        **values,
+        amplitude_scale_lower=values["amplitude_scale_lower"],
+        amplitude_scale_upper=values["amplitude_scale_upper"],
+        base_cubic_lower=values["base_cubic_lower"],
+        base_cubic_upper=values["base_cubic_upper"],
         gamma_bounds=gamma,
         scaled_cubic_contrast_bounds=scaled,
         cauchy_bootstrap_margin=bootstrap,

@@ -494,3 +494,13 @@ def test_stability_configuration_is_admitted_before_history_writes(
         coherence._track_stability(graph, history, 1.0, **cuts)
     assert history == {}
     assert dict(graph.nodes(data=True)) == before
+
+
+def test_coherence_uses_the_same_one_shot_node_selection_for_both_channels():
+    from tnfr.metrics.common import _coherence_on_nodes
+
+    graph = nx.path_graph(2)
+    graph.nodes[0].update({ALIAS_DNFR[0]: 2.0, ALIAS_DEPI[0]: 3.0})
+    nodes = (node for node in graph if node == 0)
+    assert _coherence_on_nodes(graph, nodes) == (1.0 / 6.0, 2.0, 3.0)
+    assert _coherence_on_nodes(graph, iter(())) == (0.0, 0.0, 0.0)

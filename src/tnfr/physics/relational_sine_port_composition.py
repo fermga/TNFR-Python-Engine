@@ -7,10 +7,12 @@ the contact graph determines all mobilities. No live graph or solver is used.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._exact_linear_algebra import exact_matrix_product
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval, sin
 from ._sine_formed_contact import _unprobed_handoff, _UnprobedHandoff
@@ -28,7 +30,7 @@ __all__ = (
 _MAX_COMPONENTS = 16
 
 
-def _scalars(values, label, size):
+def _scalars(values: object, label: str, size: int) -> tuple[Q, ...]:
     raw = _ordered(values, label, limit=size + 1)
     if len(raw) != size:
         raise ValueError(f"{label} must contain exactly {size} values")
@@ -37,7 +39,9 @@ def _scalars(values, label, size):
     )
 
 
-def _support(classes, contacts, phase_origins):
+def _support(
+    classes: Iterable[int], contacts: Iterable[Iterable[int]], phase_origins: object
+) -> tuple[tuple[int, ...], tuple[tuple[int, int], ...], tuple[Q, ...]]:
     kinds = _ordered(classes, "classes", limit=_MAX_COMPONENTS + 1)
     if not 1 <= len(kinds) <= _MAX_COMPONENTS:
         raise ValueError("classes must contain between one and sixteen components")
@@ -54,29 +58,32 @@ def _support(classes, contacts, phase_origins):
             raise ValueError("each contact must contain two ordinary component indices")
         if pair[0] == pair[1]:
             raise ValueError("self contacts are not admitted")
-        edges.append(tuple(sorted(pair)))
+        left, right = sorted(pair)
+        edges.append((left, right))
     if len(set(edges)) != len(edges):
         raise ValueError("duplicate contacts are not admitted")
     origins = _scalars(phase_origins, "phase_origins", count)
     return tuple(kinds), tuple(sorted(edges)), origins
 
 
-def _action(matrix, vector):
+def _action(matrix: tuple[tuple[Q, ...], ...], vector: Iterable[Q]) -> tuple[Q, ...]:
     return tuple(
         row[0] for row in exact_matrix_product(matrix, tuple((x,) for x in vector))
     )
 
 
-def _sum(values):
+def _sum(values: Iterable[I]) -> I:
     return sum(values, I(0))
 
 
-def _parameters(classes):
+def _parameters(classes: Iterable[int]) -> tuple[I, tuple[I, ...]]:
     pi = pi_interval()
     return 1 / (1023 * pi), tuple(cos(2 * k * pi / 9) for k in classes)
 
 
-def _bridge_data(geometry, origins, y):
+def _bridge_data(
+    geometry: _PortGeometry, origins: Sequence[Q], y: Sequence[Q]
+) -> tuple[tuple[Q, ...], tuple[I, ...], tuple[I, ...]]:
     differences = tuple(
         origins[j] - origins[i] + y[5 * j] - y[5 * i] for i, j in geometry.contacts
     )
@@ -150,7 +157,7 @@ class SinePortCompositionState:
         "no_live_graph_solver_event_selector_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -161,11 +168,11 @@ class SinePortCompositionState:
 
 def evaluate_sine_port_composition(
     *,
-    classes,
-    contacts,
-    phase_origins,
-    forms,
-    phase_deviations,
+    classes: Iterable[int],
+    contacts: Iterable[Iterable[int]],
+    phase_origins: Iterable[RealInput],
+    forms: Iterable[RealInput],
+    phase_deviations: Iterable[RealInput],
 ) -> SinePortCompositionState:
     """Evaluate a fresh degree-aware composition after original-value admission.
 
@@ -349,7 +356,7 @@ class SinePortComposition:
         "no_contrast_prediction_solver_event_selector_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-port-composition.v1", "report": _project(self)}
@@ -357,19 +364,19 @@ class SinePortComposition:
 
 def assess_sine_port_composition(
     *,
-    classes,
-    contacts,
-    phase_origins,
-    formation_time,
-    relaxation_duration,
-    contact_duration,
-    form_error_bound,
-    phase_error_bound,
-    endpoint_radius,
-    radius,
-    decay_power,
-    work_allowance,
-    approximation_allowance,
+    classes: Iterable[int],
+    contacts: Iterable[Iterable[int]],
+    phase_origins: Iterable[RealInput],
+    formation_time: RealInput,
+    relaxation_duration: RealInput,
+    contact_duration: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    endpoint_radius: RealInput,
+    radius: RealInput,
+    decay_power: int,
+    work_allowance: RealInput,
+    approximation_allowance: RealInput,
 ) -> SinePortComposition:
     """Rebuild generic degree-aware composition bounds from original primitives.
 
@@ -460,7 +467,15 @@ def assess_sine_port_composition(
         if not condition
     )
     return SinePortComposition(
-        **v,
+        formation_time=v["formation_time"],
+        relaxation_duration=v["relaxation_duration"],
+        contact_duration=v["contact_duration"],
+        form_error_bound=v["form_error_bound"],
+        phase_error_bound=v["phase_error_bound"],
+        endpoint_radius=v["endpoint_radius"],
+        radius=v["radius"],
+        work_allowance=v["work_allowance"],
+        approximation_allowance=v["approximation_allowance"],
         classes=kinds,
         contacts=edges,
         phase_origins=origins,

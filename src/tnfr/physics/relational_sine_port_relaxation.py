@@ -7,10 +7,12 @@ does not extend the earlier finite-window certificate by changing its horizon.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._exact_linear_algebra import exact_symmetric_semidefinite
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval, sqrt
 from ._sine_formed_contact import _unprobed_handoff, _UnprobedHandoff
@@ -49,7 +51,9 @@ class _ParityTrackingBounds:
     certified: bool
 
 
-def _parity_tracking_bounds(*, gap, forcing, initial_norm, gamma_upper):
+def _parity_tracking_bounds(
+    *, gap: Q, forcing: Q, initial_norm: Q, gamma_upper: Q
+) -> _ParityTrackingBounds:
     """Use already admitted rational coefficients, without report premises."""
     a = _REFINED_COSINE * gap
     b = gap / gamma_upper**2 - 2
@@ -79,7 +83,7 @@ def _parity_tracking_bounds(*, gap, forcing, initial_norm, gamma_upper):
     )
 
 
-def _normalized_gap_certificate(geometry, gap):
+def _normalized_gap_certificate(geometry: _PortGeometry, gap: Q) -> bool:
     """Check the exact even weighted quotient; callers also bound odd modes."""
     weights = geometry.layer_masses
     mass, size = sum(weights, Q(0)), len(weights)
@@ -167,7 +171,7 @@ class SinePortRelaxation:
         "supplied_work_and_fixed_support_no_occurrence_rule_solver_or_physical_identity",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-port-relaxation.v1", "report": _project(self)}
@@ -175,20 +179,20 @@ class SinePortRelaxation:
 
 def assess_sine_port_relaxation(
     *,
-    classes,
-    contacts,
-    phase_origins,
-    formation_time,
-    relaxation_duration,
-    form_error_bound,
-    phase_error_bound,
-    endpoint_radius,
-    radius,
-    decay_power,
-    work_allowance,
-    normalized_gap_lower_bound,
-    phase_resolution_fraction,
-    form_resolution_fraction,
+    classes: Iterable[int],
+    contacts: Iterable[Iterable[int]],
+    phase_origins: Iterable[RealInput],
+    formation_time: RealInput,
+    relaxation_duration: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    endpoint_radius: RealInput,
+    radius: RealInput,
+    decay_power: int,
+    work_allowance: RealInput,
+    normalized_gap_lower_bound: RealInput,
+    phase_resolution_fraction: RealInput,
+    form_resolution_fraction: RealInput,
 ) -> SinePortRelaxation:
     """Rebuild an all-time tracking certificate from original primitives.
 
@@ -262,6 +266,8 @@ def assess_sine_port_relaxation(
     refined = envelopes = phase_resolved = form_resolved = False
     if joined.identity_certified:
         energy = joined.joined_excess_storage_upper_bound
+        if energy is None:
+            raise ArithmeticError("joint identity requires a storage bound")
         edge_radius = sqrt(I(2 * energy / joined.joined_cosine_bounds.lo))
         refined_cosine = cos(4 * pi_interval() / 9 + edge_radius)
         refined = refined_cosine.lo >= _REFINED_COSINE
@@ -281,6 +287,13 @@ def assess_sine_port_relaxation(
                 gamma_upper=gamma.hi,
             )
             if odd.certified:
+                if (
+                    odd.phase_norm_upper_bound is None
+                    or odd.scaled_form_norm_upper_bound is None
+                ):
+                    raise ArithmeticError(
+                        "certified odd bounds must include phase and form norms"
+                    )
                 even_forcing = (
                     2 * b_norm.hi * odd.phase_norm_upper_bound
                     + root_two.hi * b_norm.hi * b2 / 6
@@ -292,6 +305,13 @@ def assess_sine_port_relaxation(
                     gamma_upper=gamma.hi,
                 )
                 if even.certified:
+                    if (
+                        even.phase_norm_upper_bound is None
+                        or even.scaled_form_norm_upper_bound is None
+                    ):
+                        raise ArithmeticError(
+                            "certified even bounds must include phase and form norms"
+                        )
                     mean_floor = Q(2 * len(edges), 18 * n + 2 * len(edges)) * eps
                     phase_error = (
                         sqrt(
@@ -361,7 +381,16 @@ def assess_sine_port_relaxation(
             )
         )
     return SinePortRelaxation(
-        **values,
+        formation_time=values["formation_time"],
+        relaxation_duration=values["relaxation_duration"],
+        form_error_bound=values["form_error_bound"],
+        phase_error_bound=values["phase_error_bound"],
+        endpoint_radius=values["endpoint_radius"],
+        radius=values["radius"],
+        work_allowance=values["work_allowance"],
+        normalized_gap_lower_bound=values["normalized_gap_lower_bound"],
+        phase_resolution_fraction=values["phase_resolution_fraction"],
+        form_resolution_fraction=values["form_resolution_fraction"],
         classes=kinds,
         contacts=edges,
         phase_origins=origins,

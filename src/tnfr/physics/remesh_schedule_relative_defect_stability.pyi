@@ -11,14 +11,16 @@ from .remesh_schedule_policy_stability import (
 
 @dataclass(frozen=True, slots=True)
 class UniformRemeshScheduleRelativeDefectStabilityCertificate:
-    policy_certificate: UniformRemeshSchedulePolicyStabilityCertificate = field(...)
+    policy_certificate: UniformRemeshSchedulePolicyStabilityCertificate = field(
+        repr=False
+    )
     pre_schedule_relative_energy_defect_upper_bound: Fraction
     exact_effective_head_energy_gain_upper_bound: Fraction
     effective_head_gain_envelope_certificate: (
         UniformRemeshSchedulePolicyStabilityCertificate
-    ) = field(...)
+    ) = field(repr=False)
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
     def _proof_fields_are_intact(self) -> bool: ...
     @property
     def scope(self) -> str: ...

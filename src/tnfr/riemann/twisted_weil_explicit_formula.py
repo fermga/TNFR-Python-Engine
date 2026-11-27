@@ -127,6 +127,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from typing import Protocol, cast, overload
 
 import mpmath
 from mpmath import mp
@@ -135,7 +136,12 @@ from scipy import integrate
 from ..mathematics.unified_numerical import np
 from .dirichlet_l import DirichletCharacter
 from .twisted_prime_ladder_hamiltonian import TwistedPrimeLadderHamiltonian
-from .weil_explicit_formula import GaussianTestFunction, gaussian_test_function
+from .weil_explicit_formula import (
+    GaussianTestFunction,
+    QuadratureOptions,
+    RealAxisTestFunction,
+    gaussian_test_function,
+)
 
 __all__ = [
     "character_parity",
@@ -204,7 +210,7 @@ def twisted_weil_archimedean_integral(
     test: GaussianTestFunction,
     *,
     integration_limit: float | None = None,
-    quad_kwargs: dict | None = None,
+    quad_kwargs: QuadratureOptions | None = None,
 ) -> float:
     r"""Compute the archimedean digamma integral for ``L(s, \chi)``.
 
@@ -225,7 +231,7 @@ def twisted_weil_archimedean_integral(
     a = character_parity(chi)
     if integration_limit is None:
         integration_limit = 10.0 * test.sigma
-    kw = {"limit": 200, "epsabs": 1e-14, "epsrel": 1e-12}
+    kw: QuadratureOptions = {"limit": 200, "epsabs": 1e-14, "epsrel": 1e-12}
     if quad_kwargs:
         kw.update(quad_kwargs)
 
@@ -289,9 +295,9 @@ def twisted_weil_prime_side_from_hamiltonian(
 # ----------------------------------------------------------------------
 
 
-def _chi_to_mpmath_list(chi: DirichletCharacter) -> list:
+def _chi_to_mpmath_list(chi: DirichletCharacter) -> list[mpmath.mpf | mpmath.mpc]:
     """Convert a DirichletCharacter to mp.dirichlet's list form."""
-    out: list = []
+    out: list[mpmath.mpf | mpmath.mpc] = []
     for v in chi.values:
         if abs(v.imag) < 1e-15:
             out.append(mp.mpf(v.real))
@@ -300,7 +306,9 @@ def _chi_to_mpmath_list(chi: DirichletCharacter) -> list:
     return out
 
 
-def _hardy_z_chi(t, chi_list, q, a):
+def _hardy_z_chi(
+    t: mpmath.mpf, chi_list: list[mpmath.mpf | mpmath.mpc], q: int, a: int
+) -> float:
     r"""Evaluate the real-valued Hardy ``Z_\chi(t)``.
 
     .. math::
@@ -410,9 +418,38 @@ def find_dirichlet_l_zeros(
     return zeros
 
 
+class _ScaledRealAxisTest(RealAxisTestFunction, Protocol):
+    @property
+    def sigma(self) -> float: ...
+
+
+@overload
 def twisted_weil_zero_side(
     chi: DirichletCharacter,
-    test: GaussianTestFunction,
+    test: _ScaledRealAxisTest,
+    *,
+    t_max: float | None = None,
+    t_min: float = 0.5,
+    initial_step: float = 0.25,
+    dps: int = 30,
+) -> tuple[float, int, list[float]]: ...
+
+
+@overload
+def twisted_weil_zero_side(
+    chi: DirichletCharacter,
+    test: RealAxisTestFunction,
+    *,
+    t_max: float,
+    t_min: float = 0.5,
+    initial_step: float = 0.25,
+    dps: int = 30,
+) -> tuple[float, int, list[float]]: ...
+
+
+def twisted_weil_zero_side(
+    chi: DirichletCharacter,
+    test: RealAxisTestFunction,
     *,
     t_max: float | None = None,
     t_min: float = 0.5,
@@ -450,7 +487,7 @@ def twisted_weil_zero_side(
         Ascending list of ``\gamma`` values.
     """
     if t_max is None:
-        t_max = 12.0 * test.sigma
+        t_max = 12.0 * cast(_ScaledRealAxisTest, test).sigma
     zeros = find_dirichlet_l_zeros(
         chi,
         t_min=t_min,

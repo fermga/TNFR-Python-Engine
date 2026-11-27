@@ -19,7 +19,7 @@ domains below must not replace them with arbitrary finite cutoffs.
 from __future__ import annotations
 
 from difflib import get_close_matches
-from typing import Any
+from typing import Any, TypedDict
 
 _REFERENCE_ROOT = "https://github.com/fermga/TNFR-Python-Engine/blob/main/"
 
@@ -201,6 +201,12 @@ class OperatorSequenceError(TNFRUserError):
         )
 
 
+class _ParameterConstraint(TypedDict):
+    range: tuple[float, float] | None
+    unit: str
+    description: str
+
+
 class NetworkConfigError(TNFRUserError):
     """Error raised when network configuration violates TNFR constraints.
 
@@ -233,7 +239,7 @@ class NetworkConfigError(TNFRUserError):
     """
 
     # Valid parameter ranges with structural meaning
-    PARAMETER_CONSTRAINTS = {
+    PARAMETER_CONSTRAINTS: dict[str, _ParameterConstraint] = {
         "vf": {
             "range": None,
             "unit": "Hz_str",
@@ -547,7 +553,9 @@ class TNFRSecurityError(TNFRValueError):
     - Path traversal attempts are detected
     """
 
-    def __init__(self, message: str, suspicious_input: str | None = None, **kwargs):
+    def __init__(
+        self, message: str, suspicious_input: str | None = None, **kwargs: Any
+    ) -> None:
         context = kwargs.get("context", {})
         if suspicious_input:
             context["suspicious_input"] = suspicious_input

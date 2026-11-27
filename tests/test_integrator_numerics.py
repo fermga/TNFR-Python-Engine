@@ -993,3 +993,69 @@ def test_clipped_motion_remains_distinct_from_stored_model_derivative(
     assert get_attr(graph.nodes[0], ALIAS_DEPI) == 0.5
     assert get_attr(graph.nodes[0], ALIAS_D2EPI) == 1.0
     assert (graph.nodes[0][EPI_PRIMARY] - 0.9) / 0.5 != 0.5
+
+
+@pytest.mark.parametrize(
+    "route", ["scalar", "vectorized", "extended", "array-increments"]
+)
+@pytest.mark.parametrize("sign", [1.0, -1.0])
+def test_finite_acceleration_survives_an_overflowing_rate_change(
+    monkeypatch, route, sign
+):
+    graph = _integration_route(monkeypatch, route)
+    largest = float(np.finfo(float).max)
+    rate, previous = sign * (largest / 4.0), -sign * largest
+    graph.nodes[0].update(
+        {EPI_PRIMARY: 0.0, VF_PRIMARY: 1.0, DNFR_PRIMARY: rate, ALIAS_DEPI[0]: previous}
+    )
+    expected = float((Fraction(rate) - Fraction(previous)) / 2)
+    if route == "array-increments":
+        _, actual_rate, acceleration = integrators._apply_increments(
+            graph, 2.0, {0: (rate,)}, method="euler"
+        )[0]
+    else:
+        integrators.update_epi_via_nodal_equation(graph, dt=2.0, method="euler")
+        assert graph.graph["_t"] == 2.0
+        actual_rate = get_attr(graph.nodes[0], ALIAS_DEPI)
+        acceleration = get_attr(graph.nodes[0], ALIAS_D2EPI)
+    assert actual_rate == rate
+    assert acceleration == expected
+
+
+@pytest.mark.parametrize("method", ["euler", "rk4"])
+@pytest.mark.parametrize(
+    "source",
+    ["none", "kuramoto_linear", "kuramoto_bandpass", "kuramoto_tanh", "harmonic"],
+)
+def test_only_unchanging_builtin_rates_are_reused_within_an_integration(
+    monkeypatch, method, source
+):
+    graph = _graph()
+    graph.add_node(
+        1, **{EPI_PRIMARY: 0.2, VF_PRIMARY: 1.0, DNFR_PRIMARY: 0.02, "theta": 0.75}
+    )
+    graph.graph.update(DT_MIN=0.125, GAMMA={"type": source, "beta": 0.15})
+    separated = copy.deepcopy(graph)
+    calls = []
+    evaluate = integrators.eval_gamma_vectorized
+
+    def observed(graph, phases, time, backend, *, strict):
+        calls.append(time)
+        return evaluate(graph, phases, time, backend, strict=strict)
+
+    monkeypatch.setattr(integrators, "eval_gamma_vectorized", observed)
+    integrators.update_epi_via_nodal_equation(graph, dt=0.5, method=method)
+    if source == "harmonic":
+        expected = [0.0, 0.125, 0.25, 0.375]
+        if method == "rk4":
+            expected = [
+                clock + offset for clock in expected for offset in (0.0, 0.0625, 0.125)
+            ]
+        assert calls == expected
+    else:
+        assert calls == [0.0]
+
+    for _ in range(4):
+        integrators.update_epi_via_nodal_equation(separated, dt=0.125, method=method)
+    assert graph.graph["_t"] == separated.graph["_t"] == 0.5
+    assert dict(graph.nodes(data=True)) == dict(separated.nodes(data=True))

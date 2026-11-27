@@ -90,8 +90,6 @@ missing_torch_arguments = _TorchBackend()  # type: ignore[call-arg]
             "--config-file",
             str(config),
             "--strict",
-            "--python-version",
-            "3.10",
             "--no-incremental",
             "--cache-dir",
             str(tmp_path / "mypy-cache"),

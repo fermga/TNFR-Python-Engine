@@ -15,13 +15,18 @@ complete model. Exact accounting of supplied scalars is not that model proof.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Set
+from collections.abc import Iterable, Mapping, Set
 from dataclasses import dataclass
 from fractions import Fraction
 from operator import index
+from typing import TypeVar
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._fixed_rows import fixed_pair
 from ._cycle_algebra import Vector, ordered_vector
+
+_T = TypeVar("_T")
+
 
 __all__ = (
     "PassiveContactBudget",
@@ -35,7 +40,7 @@ __all__ = (
 )
 
 
-def _ordered(values, label):
+def _ordered(values: Iterable[_T], label: str) -> tuple[_T, ...]:
     if isinstance(values, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError(f"{label} must be ordered")
     try:
@@ -44,14 +49,14 @@ def _ordered(values, label):
         raise TypeError(f"{label} must be ordered") from exc
 
 
-def _nonnegative(values, label):
+def _nonnegative(values: Iterable[RealInput], label: str) -> tuple[Fraction, ...]:
     result = ordered_vector(values, label)
     if any(value < 0 for value in result):
         raise ValueError(f"{label} must be nonnegative")
     return result
 
 
-def _positive_scale(value):
+def _positive_scale(value: RealInput) -> Fraction:
     beta = exact_or_represented_real(value, "storage_scale")
     if beta <= 0:
         raise ValueError("storage_scale must be positive")
@@ -80,12 +85,12 @@ class PassiveContactBudget:
 
 def evaluate_passive_contact_budget(
     *,
-    node_losses,
-    candidates,
-    contact_costs,
-    port_shares,
-    storage_scale,
-    law="reciprocal",
+    node_losses: Iterable[RealInput],
+    candidates: Iterable[Iterable[int]],
+    contact_costs: Iterable[RealInput],
+    port_shares: Iterable[Iterable[RealInput]],
+    storage_scale: RealInput,
+    law: str = "reciprocal",
 ) -> PassiveContactBudget:
     """Allocate loss locally and compute one of the two existing support rows.
 
@@ -194,11 +199,11 @@ class PassiveContactGrowthBound:
 
 def bound_passive_contact_growth(
     *,
-    initial_storage,
-    storage_scale,
-    initial_weights,
-    required_increases=None,
-    background_strengths=None,
+    initial_storage: RealInput,
+    storage_scale: RealInput,
+    initial_weights: Iterable[RealInput],
+    required_increases: Iterable[RealInput] | None = None,
+    background_strengths: Iterable[RealInput] | None = None,
 ) -> PassiveContactGrowthBound:
     """Bound contact growth for a continued admitted reciprocal completion.
 
@@ -267,9 +272,9 @@ class PassiveContactConsensusBound:
 
 def bound_passive_contact_consensus_source(
     *,
-    form_deviations,
-    phase_lift_deviations,
-    background_strengths,
+    form_deviations: Iterable[RealInput],
+    phase_lift_deviations: Iterable[RealInput],
+    background_strengths: Iterable[RealInput],
 ) -> PassiveContactConsensusBound:
     """Bound the common-metric source ball for one declared parameter class.
 
@@ -327,7 +332,7 @@ class PassiveContactSeedResponseBound:
 
 
 def bound_passive_contact_seed_response(
-    *, amplitude
+    *, amplitude: RealInput
 ) -> PassiveContactSeedResponseBound:
     """Bound an all-time limit analytically, without evaluating a trajectory.
 
@@ -367,5 +372,5 @@ def bound_passive_contact_seed_response(
     gain = tuple(value / 2 for value in response)
     decay = (response[0] / 20, response[1] / 15)
     return PassiveContactSeedResponseBound(
-        epsilon, leading, error, contact, response, gain, decay
+        epsilon, leading, error, contact, fixed_pair(response), fixed_pair(gain), decay
     )

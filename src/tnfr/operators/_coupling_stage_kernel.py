@@ -16,6 +16,7 @@ from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
+from heapq import nsmallest
 from numbers import Integral
 from typing import Any
 
@@ -262,7 +263,9 @@ def _candidate_count(value: Any) -> int:
 
 def _candidate_ids(snapshot: Any) -> tuple[Any, ...]:
     configured = snapshot.graph.get("_node_sample")
-    candidates = tuple(snapshot.nodes) if configured is None else tuple(configured)
+    if configured is None:
+        return tuple(snapshot.nodes)
+    candidates = tuple(configured)
     seen: set[Any] = set()
     for candidate in candidates:
         if candidate not in snapshot:
@@ -318,23 +321,15 @@ def _selected_candidate_ids(
     if limit == 0:
         return candidates
     if mode == "proximity":
-        return tuple(
-            sorted(
-                candidates,
-                key=lambda candidate: (
-                    abs(
-                        angle_diff(
-                            _finite_real(
-                                _raw_alias(snapshot, candidate, ALIAS_THETA, None),
-                                "candidate phase",
-                            ),
-                            target_phase,
-                        )
-                    ),
-                    rank[candidate],
-                ),
-            )[:limit]
+        closest = nsmallest(
+            limit,
+            range(len(candidates)),
+            key=lambda i: (
+                abs(angle_diff(selection.phases[i], selection.target_phase)),
+                rank[candidates[i]],
+            ),
         )
+        return tuple(candidates[i] for i in closest)
 
     rng = make_rng(seed, node_offset)
     reservoir = list(candidates[:limit])
@@ -479,6 +474,7 @@ def propose_coupling_target(
             _raw_alias(snapshot, node, ALIAS_SI), "target sense index"
         )
         if potential_partner is None:
+            assert resolved_seed is not None and node_offset is not None
             candidates = _selected_candidate_ids(
                 snapshot,
                 node,
@@ -686,6 +682,7 @@ def propose_coupling_stage(
         node: _final_phase(node, merged_phase, snapshot_phase) for node in phase_nodes
     }
     if preserve_relations:
+        assert preserved_limit is not None
         _validate_coupling_boundary(
             snapshot,
             preserved_relations,
@@ -779,6 +776,7 @@ def propose_coupling_stage(
                 )
             if snapshot.has_edge(candidate.source, candidate.target):
                 continue
+            key: tuple[object, object] | frozenset[object]
             if directed:
                 key = (candidate.source, candidate.target)
                 left, right = key

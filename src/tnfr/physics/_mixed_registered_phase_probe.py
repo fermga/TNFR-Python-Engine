@@ -5,9 +5,12 @@ gaps remain inside the stated collar. It neither certifies that future
 condition nor admits a phase intervention. No new field or solver is needed.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
+from .._fixed_rows import fixed_pair
 from ._mixed_reciprocal_partner import (
     _assess_mixed_reciprocal_partner,
     _MixedReciprocalPartner,
@@ -54,7 +57,7 @@ class _RegisteredPhaseProbeGeometry:
     certified: bool
 
 
-def _derive_registered_phase_probe_geometry():
+def _derive_registered_phase_probe_geometry() -> "_RegisteredPhaseProbeGeometry":
     """Rebuild the marked cross cancellation and the elementary connected gap."""
     source = _derive_coupling_successor_geometry(completion="common_sense")
     pairs = tuple(source.edge_pairs)
@@ -220,11 +223,11 @@ class _MixedRegisteredPhaseProbe:
 
 def _assess_mixed_registered_phase_probe(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    starting_gap_upper_bounds,
-    readout_error_bound,
-):
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    starting_gap_upper_bounds: "Iterable[RealInput]",
+    readout_error_bound: "RealInput",
+) -> "_MixedRegisteredPhaseProbe":
     """Re-admit the actual source before the conditional phase-probe obstruction."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")
@@ -346,9 +349,9 @@ def _assess_mixed_registered_phase_probe(
         readout_error_bound=readout,
         reference=reference,
         geometry=geometry,
-        source_certified=source_ok,
-        finite_protocol_ready_ages_exist=exists,
-        conditional_ready_sources=ready,
+        source_certified=fixed_pair(source_ok),
+        finite_protocol_ready_ages_exist=fixed_pair(exists),
+        conditional_ready_sources=fixed_pair(ready),
         source_association_certified=source_association,
         cross_current_upper_bound=current,
         regional_sine_force_upper_bound=regional_force,

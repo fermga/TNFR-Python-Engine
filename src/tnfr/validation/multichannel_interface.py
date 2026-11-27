@@ -219,7 +219,11 @@ class SynchronyDiscrimination:
 
 
 def fft_bandpass(
-    signal: Sequence[float], *, sampling_rate: float, low: float, high: float
+    signal: Sequence[float] | np.ndarray,
+    *,
+    sampling_rate: float,
+    low: float,
+    high: float,
 ) -> "np.ndarray":
     """Zero-phase FFT band-pass (pure numpy; no SciPy dependency).
 
@@ -256,7 +260,7 @@ def _analytic_signal(x: "np.ndarray") -> "np.ndarray":
 
 
 def analytic_phase_amplitude(
-    signal: Sequence[float],
+    signal: Sequence[float] | np.ndarray,
     *,
     sampling_rate: float = 1.0,
     bandpass: tuple[float, float] | None = None,
@@ -324,7 +328,7 @@ def mean_field_order(
     _require_numpy()
     phases = np.asarray(phase_matrix, dtype=float)
     z = np.mean(np.exp(1j * phases), axis=0)
-    return np.abs(z), np.angle(z)
+    return np.abs(z), np.asarray(np.angle(z))
 
 
 def kuramoto_order_parameter(phase_matrix: "np.ndarray") -> float:
@@ -359,7 +363,7 @@ def phase_offsets(phase_matrix: "np.ndarray") -> "np.ndarray":
     phases = np.asarray(phase_matrix, dtype=float)
     _, psi = mean_field_order(phases)
     relative = phases - psi[np.newaxis, :]
-    return np.angle(np.mean(np.exp(1j * relative), axis=1))
+    return np.asarray(np.angle(np.mean(np.exp(1j * relative), axis=1)))
 
 
 def amplitude_pressure(amplitude_matrix: "np.ndarray") -> "np.ndarray":
@@ -408,7 +412,7 @@ def build_coupling_graph(
     theta = phase_offsets(phases)
     pressure = amplitude_pressure(amps)
 
-    G = nx.Graph()
+    G: nx.Graph[int] = nx.Graph()
     for j in range(n_channels):
         G.add_node(
             j,
@@ -568,7 +572,7 @@ _BASELINE_CHANNELS = ("order_parameter", "mean_plv", "phase_dispersion")
 
 
 def _binary_sample_labels(
-    labels: Sequence[float], *, n_samples: int | None = None
+    labels: Sequence[float] | np.ndarray, *, n_samples: int | None = None
 ) -> "np.ndarray":
     """Admit a finite binary vector without coercing labels or losing alignment."""
     arr = np.asarray(labels)
@@ -582,7 +586,7 @@ def _binary_sample_labels(
 
 
 def _window_labels(
-    labels: Sequence[float], series: MultichannelWindowSeries, window: int
+    labels: Sequence[float] | np.ndarray, series: MultichannelWindowSeries, window: int
 ) -> "np.ndarray":
     """Majority binary label per window (label at each window's sample span)."""
     arr = _binary_sample_labels(labels)
@@ -604,7 +608,7 @@ def _window_labels(
 
 def evaluate_synchrony_discrimination(
     signals: "np.ndarray",
-    labels: Sequence[float],
+    labels: Sequence[float] | np.ndarray,
     *,
     config: MultichannelConfig | None = None,
 ) -> SynchronyDiscrimination:
@@ -632,7 +636,7 @@ def evaluate_synchrony_discrimination(
 
 def _evaluate_synchrony_series(
     series: MultichannelWindowSeries,
-    labels: Sequence[float],
+    labels: Sequence[float] | np.ndarray,
     *,
     config: MultichannelConfig,
     n_channels: int,

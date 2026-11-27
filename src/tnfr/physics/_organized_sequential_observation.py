@@ -8,9 +8,11 @@ calibration follows from this conditional observation theorem.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, cos, pi_interval, sin
 from ._organized_outer_observation import (
@@ -35,8 +37,12 @@ _TOTAL_WORK_BUDGET = Q(40)
 
 
 def _apply_sequential_observation_event(
-    *, form, phase_offsets, marked_child, event_index
-):
+    *,
+    form: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+    marked_child: int,
+    event_index: int,
+) -> tuple[tuple[Q, ...], tuple[Q, ...]]:
     """Apply one declared jump, retaining all actual evolved coordinates.
 
     Event indices 0, 1 and 2 respectively apply +epsilon, -2*epsilon and
@@ -129,14 +135,18 @@ class _OrganizedSequentialObservationProtocol:
     )
 
 
-def _assess_organized_sequential_observation_protocol():
+def _assess_organized_sequential_observation_protocol() -> (
+    _OrganizedSequentialObservationProtocol
+):
     """Rebuild the frozen full-history information, work and identity bounds."""
     return _assess_organized_sequential_observation_resources(
         raw_readout_error=_RAW_ERROR
     )
 
 
-def _assess_organized_sequential_observation_resources(*, raw_readout_error):
+def _assess_organized_sequential_observation_resources(
+    *, raw_readout_error: RealInput
+) -> _OrganizedSequentialObservationProtocol:
     """Bound the same word and state class for an admitted raw-error budget.
 
     Only the reading allowance varies. The fixed inference entry point keeps
@@ -182,7 +192,7 @@ def _assess_organized_sequential_observation_resources(*, raw_readout_error):
         pi.lo / 2 - _OUTER_ANGLE_BOUND - 2 * _FINE_PHASE_BOUND - epsilon - drift
     )
     work_bounds = tuple(18 * abs(k) * epsilon for k in _EVENT_MULTIPLIERS)
-    total_work = 5 * sum(work_bounds)
+    total_work = 5 * sum(work_bounds, Q(0))
     event_margin = _EVENT_WORK_BUDGET - max(work_bounds)
     total_margin = _TOTAL_WORK_BUDGET - total_work
     finite_domain = Q(1, 2) - 2 * g**2 * _BLOCK_DURATION**2
@@ -263,7 +273,9 @@ class _SequentialOuterWindingInference:
     )
 
 
-def _infer_sequential_outer_winding(*, readings):
+def _infer_sequential_outer_winding(
+    *, readings: Iterable[Iterable[RealInput]]
+) -> _SequentialOuterWindingInference:
     """Infer the initial sector from 25 primitive scalars and the fixed word.
 
     Readings are five ordered rows of five endpoints, one marked block per
