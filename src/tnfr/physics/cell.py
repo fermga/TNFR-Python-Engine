@@ -121,7 +121,9 @@ class MembraneFluxResult:
 # Centralised helper — single source of truth in _helpers.py
 
 
-def compute_boundary_coherence(graph: nx.Graph, boundary_nodes: Sequence[int]) -> float:
+def compute_boundary_coherence(
+    graph: nx.Graph, boundary_nodes: Sequence[Hashable]
+) -> float:
     """Compute canonical total coherence ``C(t)`` on the boundary subgraph.
 
     The centralized constitutive kernel uses boundary-node means of
@@ -156,7 +158,9 @@ def compute_boundary_coherence(graph: nx.Graph, boundary_nodes: Sequence[int]) -
 
 
 def compute_selectivity_index(
-    graph: nx.Graph, internal_nodes: Sequence[int], boundary_nodes: Sequence[int]
+    graph: nx.Graph,
+    internal_nodes: Sequence[Hashable],
+    boundary_nodes: Sequence[Hashable],
 ) -> float:
     """Compute unweighted edge-count selectivity for a declared compartment.
 
@@ -310,8 +314,8 @@ def compute_membrane_integrity(flux_internal: float, flux_external: float) -> fl
 def detect_cell_formation(
     graph_sequence: Sequence[nx.Graph],
     times: Sequence[float],
-    internal_nodes: Sequence[int],
-    boundary_nodes: Sequence[int],
+    internal_nodes: Sequence[Hashable],
+    boundary_nodes: Sequence[Hashable],
     c_boundary_threshold: float = 0.8,
     selectivity_threshold: float = 0.6,
     homeostasis_threshold: float = 0.5,
@@ -466,8 +470,7 @@ def detect_cell_formation(
         else:
             homeostatic_index[t_idx] = 0.0
 
-        if fluxes is not None and fluxes[t_idx] is not None:
-            raw_pair = fluxes[t_idx]
+        if fluxes is not None and (raw_pair := fluxes[t_idx]) is not None:
             if isinstance(raw_pair, (str, bytes, bytearray)):
                 raise ValueError(
                     "each membrane_fluxes entry must be an (internal, external) pair"

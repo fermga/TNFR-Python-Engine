@@ -6,8 +6,10 @@ domain margins. This kernel selects neither a model nor a trajectory target.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import Protocol, TypeAlias, TypeVar, cast, overload
 
 from ._comparison_flow import (
     MAX_COMPARISON_DIMENSION,
@@ -16,9 +18,41 @@ from ._comparison_flow import (
     comparison_flow_upper,
 )
 from ._interval_taylor import MAX_ORDER, Jet
-from ._rational_interval import I
+from ._rational_interval import I, IntervalValue
 
 MAX_BOX_TAYLOR_DIMENSION = 64
+
+
+Box: TypeAlias = tuple[I, ...]
+_Jets: TypeAlias = tuple[Jet, ...]
+_JetField: TypeAlias = Callable[[_Jets], Iterable[Jet]]
+_TimedJetField: TypeAlias = Callable[[Jet, _Jets], Iterable[Jet]]
+_BoxField: TypeAlias = Callable[[Box], Iterable[IntervalValue]]
+_TimedBoxField: TypeAlias = Callable[[I, Box], Iterable[IntervalValue]]
+Domain: TypeAlias = Callable[[Box], Iterable[int | Q]]
+TimedDomain: TypeAlias = Callable[[I, Box], Iterable[int | Q]]
+_T = TypeVar("_T")
+StepResult: TypeAlias = tuple[_T | None, Box | None, str | None]
+
+
+class AutonomousField(Protocol):
+    """Evaluate the same autonomous law on intervals and on Taylor jets."""
+
+    @overload
+    def __call__(self, state: Box, /) -> Iterable[IntervalValue]: ...
+
+    @overload
+    def __call__(self, state: _Jets, /) -> Iterable[Jet]: ...
+
+
+class PrescribedTimeField(Protocol):
+    """Evaluate a prescribed-time law in the arithmetic of its arguments."""
+
+    @overload
+    def __call__(self, time: I, state: Box, /) -> Iterable[IntervalValue]: ...
+
+    @overload
+    def __call__(self, time: Jet, state: _Jets, /) -> Iterable[Jet]: ...
 
 
 @dataclass(frozen=True)
@@ -56,7 +90,7 @@ class ValidatedTaylorStep:
     local_remainder_bounds: tuple[I, ...]
 
 
-def _jet_rows(values, size, order):
+def _jet_rows(values: Iterable[Jet], size: int, order: int) -> tuple[Jet, ...]:
     rows = _ordered(values, "field jets")
     if len(rows) != size:
         raise ValueError("field dimension differs from state")
@@ -67,7 +101,13 @@ def _jet_rows(values, size, order):
     return rows
 
 
-def flow_jets(box, order, flow, *, prescribed_time=None):
+def flow_jets(
+    box: Iterable[IntervalValue],
+    order: int,
+    flow: _JetField | _TimedJetField,
+    *,
+    prescribed_time: IntervalValue | None = None,
+) -> tuple[Box, ...]:
     """Enclose normalized solution derivatives through the declared order.
 
     An optional prescribed time is a point or interval of possible expansion
@@ -82,12 +122,12 @@ def flow_jets(box, order, flow, *, prescribed_time=None):
     for index in range(1, order + 1):
         variables = tuple(Jet(tuple(row)) for row in coefficients)
         if clock is None:
-            values = flow(variables)
+            values = cast(_JetField, flow)(variables)
         else:
             time_coefficients = (clock,) + tuple(
                 I(int(degree == 1)) for degree in range(1, index)
             )
-            values = flow(Jet(time_coefficients), variables)
+            values = cast(_TimedJetField, flow)(Jet(time_coefficients), variables)
         rows = _jet_rows(
             values,
             len(coefficients),
@@ -98,7 +138,12 @@ def flow_jets(box, order, flow, *, prescribed_time=None):
     return tuple(tuple(row) for row in coefficients)
 
 
-def interval_jacobian(tube, flow, *, prescribed_time=None):
+def interval_jacobian(
+    tube: Iterable[IntervalValue],
+    flow: _JetField | _TimedJetField,
+    *,
+    prescribed_time: IntervalValue | None = None,
+) -> tuple[Box, ...]:
     """Enclose signed state derivatives, holding any prescribed time fixed.
 
     A time interval covers every common time in the step. Its seed is zero
@@ -117,13 +162,22 @@ def interval_jacobian(tube, flow, *, prescribed_time=None):
         variables = tuple(
             Jet((value, I(int(index == column)))) for index, value in enumerate(tube)
         )
-        values = flow(variables) if clock is None else flow(clock, variables)
+        values = (
+            cast(_JetField, flow)(variables)
+            if clock is None
+            else cast(_TimedJetField, flow)(clock, variables)
+        )
         rows = _jet_rows(values, size, 1)
         columns.append(tuple(row.coeffs[1] for row in rows))
     return tuple(tuple(columns[j][i] for j in range(size)) for i in range(size))
 
 
-def comparison_matrix(tube, flow, *, prescribed_time=None):
+def comparison_matrix(
+    tube: Iterable[IntervalValue],
+    flow: _JetField | _TimedJetField,
+    *,
+    prescribed_time: IntervalValue | None = None,
+) -> tuple[tuple[Q, ...], ...]:
     """One-sided diagonal and absolute off-diagonal Jacobian upper bounds."""
     jacobian = interval_jacobian(tube, flow, prescribed_time=prescribed_time)
     return tuple(
@@ -132,7 +186,15 @@ def comparison_matrix(tube, flow, *, prescribed_time=None):
     )
 
 
-def picard_tube(box, duration, flow, domain, *, domain_failure, prescribed_time=None):
+def picard_tube(
+    box: Box,
+    duration: Q,
+    flow: _BoxField | _TimedBoxField,
+    domain: Domain | TimedDomain,
+    *,
+    domain_failure: str,
+    prescribed_time: IntervalValue | None = None,
+) -> StepResult[tuple[Box, Q, tuple[Q, ...]]]:
     """Strict first-exit inclusion on a state box and optional time interval.
 
     The caller supplies the entire prescribed time interval for this step.
@@ -144,13 +206,21 @@ def picard_tube(box, duration, flow, domain, *, domain_failure, prescribed_time=
     epsilon = Q(1, 1 << 90)
     for _ in range(16):
         try:
-            margins = domain(tube) if clock is None else domain(clock, tube)
+            margins = (
+                cast(Domain, domain)(tube)
+                if clock is None
+                else cast(TimedDomain, domain)(clock, tube)
+            )
             lower = tuple(
                 _exact(value) for value in _ordered(margins, "domain margins")
             )
             if not lower or min(lower) <= 0:
                 return None, tube, domain_failure
-            values = flow(tube) if clock is None else flow(clock, tube)
+            values = (
+                cast(_BoxField, flow)(tube)
+                if clock is None
+                else cast(_TimedBoxField, flow)(clock, tube)
+            )
             rate = tuple(I.coerce(value) for value in _ordered(values, "field rates"))
             if len(rate) != len(box):
                 raise ValueError("field dimension differs from state")
@@ -172,15 +242,15 @@ def picard_tube(box, duration, flow, domain, *, domain_failure, prescribed_time=
 
 
 def validated_taylor_step(
-    box,
-    duration,
-    flow,
-    domain,
+    box: Iterable[IntervalValue],
+    duration: int | Q,
+    flow: AutonomousField,
+    domain: Domain,
     *,
-    order,
-    time=Q(0),
-    domain_failure="whole_tube_domain_not_admitted",
-):
+    order: int,
+    time: int | Q = Q(0),
+    domain_failure: str = "whole_tube_domain_not_admitted",
+) -> StepResult[ValidatedTaylorStep]:
     """Return one certificate, or the failed enclosure and explicit reason.
 
     Strict Picard inclusion admits every initial point in the input box.
@@ -190,8 +260,8 @@ def validated_taylor_step(
     State dimension follows the shared comparison-flow work policy; it is
     independent of the Taylor-order limit and the mathematical theorem.
     """
-    for value, label in ((duration, "duration"), (time, "time")):
-        if type(value) is not int and not isinstance(value, Q):
+    for scalar, label in ((duration, "duration"), (time, "time")):
+        if type(scalar) is not int and not isinstance(scalar, Q):
             raise TypeError(f"{label} must be an exact rational")
     duration, time = _exact(duration), _exact(time)
     if duration <= 0 or time < 0:
@@ -248,15 +318,15 @@ def validated_taylor_step(
 
 
 def validated_box_taylor_step(
-    box,
-    duration,
-    flow,
-    domain,
+    box: Iterable[IntervalValue],
+    duration: int | Q,
+    flow: AutonomousField,
+    domain: Domain,
     *,
-    order,
-    time=Q(0),
-    domain_failure="whole_tube_domain_not_admitted",
-):
+    order: int,
+    time: int | Q = Q(0),
+    domain_failure: str = "whole_tube_domain_not_admitted",
+) -> StepResult[ValidatedBoxTaylorStep]:
     """Enclose one complete step by direct interval source-box coefficients.
 
     This bounded alternative shares Picard inclusion and formal solution jets
@@ -271,8 +341,8 @@ def validated_box_taylor_step(
     The increment excludes the order-zero term before interval arithmetic.
     Only coordinate endpoints may be intersected with the Picard tube.
     """
-    for value, label in ((duration, "duration"), (time, "time")):
-        if type(value) is not int and not isinstance(value, Q):
+    for scalar, label in ((duration, "duration"), (time, "time")):
+        if type(scalar) is not int and not isinstance(scalar, Q):
             raise TypeError(f"{label} must be an exact rational")
     duration, time = _exact(duration), _exact(time)
     if duration <= 0 or time < 0:
@@ -321,14 +391,14 @@ def validated_box_taylor_step(
 
 
 def reconstruct_box_taylor_arithmetic(
-    initial_box,
-    tube,
-    series,
-    local_remainder_bounds,
-    duration,
+    initial_box: Iterable[IntervalValue],
+    tube: Iterable[IntervalValue],
+    series: Iterable[Iterable[IntervalValue]],
+    local_remainder_bounds: Iterable[IntervalValue],
+    duration: int | Q,
     *,
-    order,
-):
+    order: int,
+) -> tuple[tuple[I, ...], tuple[I, ...]]:
     """Rebuild source-box Taylor increments and endpoints without a field call.
 
     This is an arithmetic check, not a trajectory certificate. The caller must
@@ -368,13 +438,13 @@ def reconstruct_box_taylor_arithmetic(
         raise ValueError("Taylor source coefficient differs from the initial box")
     if any(not value.subset_of(bound) for value, bound in zip(initial, whole)):
         raise ValueError("initial box is not contained in the whole-time tube")
-    increment = []
+    increments: list[I] = []
     for row, error in zip(coefficients, remainder):
         value = row[-1]
         for coefficient in reversed(row[1:-1]):
             value = value * duration + coefficient
-        increment.append(value * duration + error)
-    increment = tuple(increment)
+        increments.append(value * duration + error)
+    increment = tuple(increments)
     endpoint = tuple(value + change for value, change in zip(initial, increment))
     if any(max(x.lo, b.lo) > min(x.hi, b.hi) for x, b in zip(endpoint, whole)):
         raise ArithmeticError("disjoint endpoint and whole-time enclosures")
@@ -385,15 +455,15 @@ def reconstruct_box_taylor_arithmetic(
 
 
 def reconstruct_box_taylor_partial(
-    initial_box,
-    tube,
-    series,
-    local_remainder_bounds,
-    full_duration,
-    elapsed,
+    initial_box: Iterable[IntervalValue],
+    tube: Iterable[IntervalValue],
+    series: Iterable[Iterable[IntervalValue]],
+    local_remainder_bounds: Iterable[IntervalValue],
+    full_duration: int | Q,
+    elapsed: int | Q,
     *,
-    order,
-):
+    order: int,
+) -> tuple[tuple[I, ...], tuple[I, ...]]:
     """Reconstruct an interior time from admitted full-step source-box jets.
 
     The caller must establish the original strict Picard/domain admission

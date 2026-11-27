@@ -14,9 +14,10 @@ and outward dyadic rounding are numerical policies, not dynamical thresholds.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Set
+from collections.abc import Iterable, Mapping, Set
 from fractions import Fraction as Q
 from functools import lru_cache
+from typing import TypeVar
 
 from ._phase_midpoint import _pi_bounds
 
@@ -103,7 +104,7 @@ def _nonnegative_cosine_bounds(
     )
 
 
-def _admit_trigonometric_policy(angle, terms, bits):
+def _admit_trigonometric_policy(angle: Q, terms: int, bits: int) -> None:
     """Preserve shared exact-domain and bounded-work admission."""
     if not isinstance(angle, Q):
         raise TypeError("certified cosine requires an exact Fraction angle")
@@ -164,7 +165,13 @@ def certified_sine_bounds(
     return result if angle > 0 else (-result[1], -result[0])
 
 
-def _ordered(value, label):
+_T = TypeVar("_T")
+_Phases = Iterable[Q]
+_Neighbors = Iterable[Iterable[int]]
+_Rectangle = tuple[tuple[Q, Q], tuple[Q, Q]]
+
+
+def _ordered(value: Iterable[_T], label: str) -> tuple[_T, ...]:
     if isinstance(value, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError(f"{label} must be an ordered iterable")
     try:
@@ -173,7 +180,9 @@ def _ordered(value, label):
         raise TypeError(f"{label} must be an ordered iterable") from exc
 
 
-def _phase_support(phases, neighbors):
+def _phase_support(
+    phases: _Phases, neighbors: _Neighbors
+) -> tuple[tuple[Q, ...], tuple[tuple[int, ...], ...]]:
     """Share exact coordinate and ordered unique-support admission."""
     phases = _ordered(phases, "phases")
     if not phases or any(not isinstance(value, Q) for value in phases):
@@ -192,7 +201,9 @@ def _phase_support(phases, neighbors):
     return phases, tuple(result)
 
 
-def relative_resultant_lower_bounds(phases, neighbors) -> tuple[Q, ...]:
+def relative_resultant_lower_bounds(
+    phases: _Phases, neighbors: _Neighbors
+) -> tuple[Q, ...]:
     """Enclose each Re(sum_j exp(i*(phase_j-phase_i))) from below.
 
     Phases are exact represented Fractions and neighbors are ordered unique
@@ -214,7 +225,9 @@ def relative_resultant_lower_bounds(phases, neighbors) -> tuple[Q, ...]:
     )
 
 
-def relative_resultant_bounds(phases, neighbors):
+def relative_resultant_bounds(
+    phases: _Phases, neighbors: _Neighbors
+) -> tuple[_Rectangle, ...]:
     """Enclose each relative resultant by exact rational real/imaginary bounds.
 
     Return one ``((real_lower, real_upper), (imag_lower, imag_upper))`` per
@@ -238,7 +251,9 @@ def relative_resultant_bounds(phases, neighbors):
     return tuple(result)
 
 
-def relative_resultant_rate_bounds(phases, neighbors, phase_rates):
+def relative_resultant_rate_bounds(
+    phases: _Phases, neighbors: _Neighbors, phase_rates: _Phases
+) -> tuple[_Rectangle, ...]:
     """Enclose the instantaneous derivative of every relative resultant.
 
     Phases and supplied angular rates are exact Fractions in matching node
@@ -279,7 +294,9 @@ def relative_resultant_rate_bounds(phases, neighbors, phase_rates):
     return tuple(result)
 
 
-def relative_resultant_regular_margins(phases, neighbors) -> tuple[Q, ...]:
+def relative_resultant_regular_margins(
+    phases: _Phases, neighbors: _Neighbors
+) -> tuple[Q, ...]:
     """Lower-bound distance from each resultant to the nonpositive real ray.
 
     A rectangle gives ``max(0, real_lower, imag_lower, -imag_upper)`` as a
@@ -301,7 +318,7 @@ def relative_resultant_regular_margins(phases, neighbors) -> tuple[Q, ...]:
     )
 
 
-def regular_resultant_margin(real_bounds, imag_bounds) -> Q:
+def regular_resultant_margin(real_bounds: Iterable[Q], imag_bounds: Iterable[Q]) -> Q:
     """Return a conservative cut-distance margin from an exact rectangle.
 
     Each component requires two ordered finite rational endpoints. This

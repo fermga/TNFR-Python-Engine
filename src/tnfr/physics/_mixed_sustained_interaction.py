@@ -6,9 +6,11 @@ fixed window. Its positive comparison mode also records why this estimate
 does not establish all-time attraction of the actual organized source.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, pi_interval
 from ._mixed_effective_interaction import (
@@ -47,7 +49,12 @@ class _DampedCenteredEnvelope:
     scalar_decay_upper_bound: Q
 
 
-def _damped_centered_envelope(*, initial_form_norm, initial_phase_norm, duration):
+def _damped_centered_envelope(
+    *,
+    initial_form_norm: "RealInput",
+    initial_phase_norm: "RealInput",
+    duration: "RealInput",
+) -> "_DampedCenteredEnvelope":
     """Filter X' <= -X/3+4gY and Y' <= 4gX on an admitted finite window.
 
     This scalar calculation does not establish the actual source, matrix gap,
@@ -228,11 +235,11 @@ class _MixedSustainedInteraction:
 
 def _assess_mixed_sustained_interaction(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    registered_observation_error_bound,
-    aligned_observation_error_bound,
-):
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    registered_observation_error_bound: "RealInput",
+    aligned_observation_error_bound: "RealInput",
+) -> "_MixedSustainedInteraction":
     """Re-admit the original source before the fixed sustained comparison.
 
     Previous identity, short-window prediction and global verdicts do not
@@ -641,7 +648,7 @@ def _assess_mixed_sustained_interaction(
     determinant = matrix[0][0] * matrix[1][1] - matrix[0][1] * matrix[1][0]
     witness = (12 * _G, Q(1))
     quadratic = sum(
-        witness[i] * matrix[i][j] * witness[j] for i in (0, 1) for j in (0, 1)
+        (witness[i] * matrix[i][j] * witness[j] for i in (0, 1) for j in (0, 1)), Q(0)
     )
     limitation = gap and determinant == -16 * _G**2 < 0 and quadratic == 48 * _G**2 > 0
     admitted = max(registered_noise, aligned_noise) <= _NOISE

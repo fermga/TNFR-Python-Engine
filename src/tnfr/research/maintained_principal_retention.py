@@ -8,14 +8,23 @@ It neither authenticates its supplied premises nor freezes an experiment.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from time import perf_counter
+from typing import Protocol, TypedDict
 
 from .._exact_time import exact_or_represented_real
 from ..mathematics._comparison_flow import _exact, _ordered
-from ..mathematics._rational_interval import I, pi_interval
-from ..mathematics._validated_taylor import validated_box_taylor_step
+from ..mathematics._rational_interval import I, IntervalValue, pi_interval
+from ..mathematics._validated_taylor import (
+    AutonomousField,
+    Box,
+    Domain,
+    StepResult,
+    ValidatedBoxTaylorStep,
+    validated_box_taylor_step,
+)
 from .maintained_successor_chamber import _admit_edges
 
 HORIZON = Q(1, 2)
@@ -38,7 +47,39 @@ class RetentionAttempt:
     elapsed_seconds: float
 
 
-def principal_margins(state, edges, shifts):
+class _StepIdentity(TypedDict):
+    index: int
+    time: Q
+    step: ValidatedBoxTaylorStep | None
+
+
+class _StepRecord(_StepIdentity, total=False):
+    failed_tube: Box | None
+    reason: str | None
+    tube_principal_margins: tuple[Q, ...]
+    combined_principal_margins: tuple[Q, ...]
+    endpoint_relative_velocity: I
+
+
+class _Stepper(Protocol):
+    def __call__(
+        self,
+        box: Box,
+        duration: Q,
+        flow: AutonomousField,
+        domain: Domain,
+        /,
+        *,
+        order: int,
+        time: Q,
+    ) -> StepResult[ValidatedBoxTaylorStep]: ...
+
+
+def principal_margins(
+    state: Iterable[IntervalValue],
+    edges: Iterable[tuple[int, int]],
+    shifts: Iterable[int],
+) -> tuple[Q, ...]:
     """Read all 53 original branches on the complete 42-coordinate state.
 
     The support and shifts retain their supplied order. No wrapping can hide
@@ -60,24 +101,24 @@ def principal_margins(state, edges, shifts):
     )
 
 
-def _clock_read(monotonic_clock):
+def _clock_read(monotonic_clock: Callable[[], float]) -> float:
     value = monotonic_clock()
     exact_or_represented_real(value, "resource clock")
     return value
 
 
 def certify_retention(
-    box,
-    flow,
-    edges,
-    shifts,
-    energy_margins,
+    box: Iterable[IntervalValue],
+    flow: AutonomousField,
+    edges: Iterable[tuple[int, int]],
+    shifts: Iterable[int],
+    energy_margins: Iterable[int | Q],
     *,
-    record_step,
-    monotonic_clock=perf_counter,
-    started=None,
-    stepper=None,
-):
+    record_step: Callable[[_StepRecord], object],
+    monotonic_clock: Callable[[], float] = perf_counter,
+    started: float | None = None,
+    stepper: _Stepper | None = None,
+) -> RetentionAttempt:
     """Attempt the fixed half-unit window once from fully prepared premises.
 
     ``energy_margins`` are exact per-edge lower bounds valid throughout the
@@ -118,7 +159,7 @@ def certify_retention(
     accepted = attempted = 0
     status = "completed"
 
-    def elapsed():
+    def elapsed() -> float:
         value = _clock_read(monotonic_clock) - started
         if value < 0:
             raise ValueError("resource clock precedes its declared start")

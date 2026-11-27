@@ -9,10 +9,12 @@ Proof: RECIPROCAL_FORM_RESOURCE_ENVELOPE.md#reciprocal-form-resource-envelope.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from math import ceil
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import INTERVAL_METHOD, I
 from ._organized_free_phase_probe import (
@@ -88,7 +90,9 @@ class _ReciprocalFormResourceBound:
     )
 
 
-def _marked_positions(raw, label, node_count):
+def _marked_positions(
+    raw: Iterable[int], label: str, node_count: int
+) -> tuple[int, ...]:
     positions = _ordered(raw, label, limit=_CHILD_SIZE + 1)
     if len(positions) != _CHILD_SIZE:
         raise ValueError(f"{label} must contain exactly {_CHILD_SIZE} positions")
@@ -102,7 +106,11 @@ def _marked_positions(raw, label, node_count):
 
 
 def _bound_reciprocal_form_resources(
-    *, initial_forms, marked_a, marked_b, form_error_bound=0
+    *,
+    initial_forms: Iterable[RealInput],
+    marked_a: Iterable[int],
+    marked_b: Iterable[int],
+    form_error_bound: RealInput = 0,
 ) -> _ReciprocalFormResourceBound:
     """Rebuild a necessary marked contrast bound from primitive initial forms.
 
@@ -173,7 +181,9 @@ def _bound_reciprocal_form_resources(
         initial_resource=resource,
         resource_error_upper_bound=resource_error,
         initial_resource_upper_bound=resource_upper,
-        initial_marked_contrast=(sum(forms[i] for i in a) - sum(forms[i] for i in b))
+        initial_marked_contrast=(
+            sum((forms[i] for i in a), Q(0)) - sum((forms[i] for i in b), Q(0))
+        )
         / _CHILD_SIZE,
         initial_marked_contrast_error_bound=2 * error,
         current_coefficients=coefficients,

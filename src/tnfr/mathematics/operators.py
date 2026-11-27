@@ -29,12 +29,8 @@ if TYPE_CHECKING:  # pragma: no cover - typing imports only
     import numpy as _np_typing
     import numpy.typing as npt
 
-    ComplexVector = npt.NDArray[
-        _np_typing.complexfloating[_np_typing.float64, _np_typing.float64]
-    ]
-    ComplexMatrix = npt.NDArray[
-        _np_typing.complexfloating[_np_typing.float64, _np_typing.float64]
-    ]
+    ComplexVector = npt.NDArray[_np_typing.complex128]
+    ComplexMatrix = npt.NDArray[_np_typing.complex128]
 else:  # pragma: no cover - runtime alias
     ComplexVector = np.ndarray
     ComplexMatrix = np.ndarray

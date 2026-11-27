@@ -5,9 +5,11 @@ component error bounds and the actual reached history, without extending the
 old commuting metric to a different leaf or changing an existing field.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ._mixed_carried_form_phase import (
     _assess_mixed_carried_form_phase,
     _MixedCarriedFormPhase,
@@ -135,8 +137,11 @@ class _MixedPositiveInterface:
 
 
 def _assess_mixed_positive_interface(
-    *, form_error_bounds, phase_error_bounds, observation_error_bound
-):
+    *,
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    observation_error_bound: "RealInput",
+) -> "_MixedPositiveInterface":
     """Assess the fixed regional port from the actually reached old history."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")

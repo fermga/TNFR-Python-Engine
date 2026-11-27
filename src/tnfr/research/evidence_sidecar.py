@@ -9,7 +9,7 @@ from dataclasses import dataclass, field, fields, replace
 from numbers import Real
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from types import MappingProxyType
-from typing import Any
+from typing import Any, TextIO
 
 from ..utils.io import json_dumps, safe_write
 from .artifact_io import sha256_file
@@ -135,6 +135,7 @@ class EvidenceSidecar:
     stop_reason: str | None = None
 
     def __post_init__(self) -> None:
+        manifest: CoreExperimentManifest | ExperimentManifest
         if type(self.manifest) is CoreExperimentManifest:
             manifest = CoreExperimentManifest.from_dict(self.manifest.to_dict())
         elif type(self.manifest) is ExperimentManifest:
@@ -208,7 +209,7 @@ class EvidenceSidecar:
         if not self.source_imports:
             raise EvidenceAdmissionError("source_imports are required")
         is_core = isinstance(self.manifest, CoreExperimentManifest)
-        if is_core:
+        if isinstance(self.manifest, CoreExperimentManifest):
             expected = self.manifest.dirty_source_hash or ""
             if self.dirty_source_hash != expected:
                 raise EvidenceAdmissionError(
@@ -324,7 +325,7 @@ class EvidenceSidecar:
             )
         payload = json_dumps(self.to_dict(), indent=2, allow_nan=False) + "\n"
 
-        def write(stream):
+        def write(stream: TextIO) -> None:
             stream.write(payload)
             # Detect changes during serialization before committing the sidecar.
             self._verified_paths(root_dir)

@@ -45,10 +45,14 @@ Status: EXPERIMENTAL -- Research prototype for TNFR-Riemann P39 program.
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Mapping, Sequence
+from typing import TYPE_CHECKING, Mapping
 
 import networkx as nx
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
 from ..mathematics.unified_numerical import np
 from ..physics.conservation import compute_energy_functional
@@ -130,12 +134,12 @@ class TwistedAdmissibleFamilySweepCertificate:
 
     character_name: str
     character_modulus: int
-    sigmas: object
+    sigmas: NDArray[np.float64]
     families: tuple[str, ...]
     gauges: tuple[str, ...]
-    weil_table: object
-    energy_table: object
-    alpha_table: object
+    weil_table: NDArray[np.float64]
+    energy_table: NDArray[np.float64]
+    alpha_table: NDArray[np.float64]
     weil_all_positive: bool
     alpha_all_positive: bool
     alpha_min: float
@@ -170,7 +174,7 @@ class TwistedAdmissibleFamilySweepCertificate:
 def sweep_twisted_admissible_family(
     chi: DirichletCharacter,
     bundle: TwistedPrimeLadderHamiltonian,
-    sigmas: Sequence[float],
+    sigmas: Iterable[float],
     *,
     families: Mapping[str, FamilyFactory] | None = None,
     gauges: Mapping[str, GaugeFn] | None = None,

@@ -7,10 +7,13 @@ for that reference history; it does not identify an instantaneous clock rate.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._fixed_rows import fixed_quadruple
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import INTERVAL_METHOD, I
 from .relational_observations import _ordered
 from .relational_sine_curvature_inference import (
@@ -104,7 +107,7 @@ class SineClockDriftInference:
         "no_physical_clock_calibration_acquisition_or_unique_law_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -115,17 +118,17 @@ class SineClockDriftInference:
 
 def infer_sine_geometry_gain_clock_drift(
     *,
-    bulk_angle_bounds,
-    receiver_short_angle_bounds,
-    form_radius,
-    phase_radius,
-    phase_increments,
-    probe_duration,
-    recorded_reading_bounds,
-    readout_error_bound,
-    readout_gain_bounds,
-    clock_rate_bounds,
-    clock_rate_derivative_bound,
+    bulk_angle_bounds: Iterable[RealInput],
+    receiver_short_angle_bounds: Iterable[RealInput],
+    form_radius: RealInput,
+    phase_radius: RealInput,
+    phase_increments: Iterable[RealInput],
+    probe_duration: RealInput,
+    recorded_reading_bounds: Iterable[Iterable[RealInput]],
+    readout_error_bound: RealInput,
+    readout_gain_bounds: Iterable[RealInput],
+    clock_rate_bounds: Iterable[RealInput],
+    clock_rate_derivative_bound: RealInput,
 ) -> SineClockDriftInference:
     """Infer necessary first-window mean-rate bounds with a supplied drift cap.
 
@@ -194,7 +197,7 @@ def infer_sine_geometry_gain_clock_drift(
         Q(0),
         min(drift * horizon**2, rate_range * horizon),
     )
-    discrepancy = tuple(gain[1] * speed * radius for radius in exposure)
+    discrepancy = fixed_quadruple(gain[1] * speed * radius for radius in exposure)
     comparison = tuple(
         (lo - radius, hi + radius) for (lo, hi), radius in zip(readings, discrepancy)
     )

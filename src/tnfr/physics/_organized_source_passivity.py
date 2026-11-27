@@ -8,10 +8,11 @@ own work, lift, policy and callback obligations.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 
-from .._exact_time import bounded_represented_real
+from .._exact_time import RealInput, bounded_represented_real
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, arg, cos, sin
 from ..operators.factor_contracts import validate_glyph_factor
@@ -73,14 +74,14 @@ class _OrganizedSourceWordPassivity:
 
 def _assess_organized_source_word_passivity(
     *,
-    form,
-    phases,
-    phase_turns,
-    capacities,
-    reception_mix,
-    phase_coefficient,
-    silence_capacity_factor,
-):
+    form: Iterable[RealInput],
+    phases: Iterable[RealInput],
+    phase_turns: Iterable[int],
+    capacities: Iterable[RealInput],
+    reception_mix: RealInput,
+    phase_coefficient: RealInput,
+    silence_capacity_factor: RealInput,
+) -> _OrganizedSourceWordPassivity:
     """Rebuild one ideal word's joint work on the complete maintained domain.
 
     For each input state the mean reader checks the actual acute lift and
@@ -105,16 +106,15 @@ def _assess_organized_source_word_passivity(
     domain = _assess_organized_source_weighted_mean_retention(
         form=form, phases=phases, phase_turns=phase_turns, capacities=capacities
     )
-    common = dict(
+    common = _OrganizedSourceWordPassivity(
+        unresolved_conditions=(),
         domain=domain,
         reception_mix=beta,
         phase_coefficient=lam,
         silence_capacity_factor=kappa,
     )
     if not domain.geometric_retention_certified:
-        return _OrganizedSourceWordPassivity(
-            **common, unresolved_conditions=domain.unresolved_conditions
-        )
+        return replace(common, unresolved_conditions=domain.unresolved_conditions)
 
     observation = domain.observation
     reference = observation.unit_capacity_reference
@@ -127,8 +127,8 @@ def _assess_organized_source_word_passivity(
     if tuple(map(len, neighbors)) != (5, 5) or not any(
         {a, b} == {0, 1} and weight == 1 for a, b, weight in edges
     ):
-        return _OrganizedSourceWordPassivity(
-            **common, unresolved_conditions=("target_block_geometry_unavailable",)
+        return replace(
+            common, unresolved_conditions=("target_block_geometry_unavailable",)
         )
     q0, q1 = reference.form_gradient[:2]
     step = beta / 5
@@ -148,8 +148,8 @@ def _assess_organized_source_word_passivity(
         real.append(sum((cos(gap) for gap in gaps), I(0)))
         imaginary.append(sum((sin(gap) for gap in gaps), I(0)))
     if any(value.lo <= 4 for value in real):
-        return _OrganizedSourceWordPassivity(
-            **common,
+        return replace(
+            common,
             reception_form=after_form,
             reception_work=en_work,
             reception_work_upper_bound=en_upper,
@@ -157,8 +157,8 @@ def _assess_organized_source_word_passivity(
         )
     phase_angles = tuple(arg(re, im) for re, im in zip(real, imaginary))
     if any(value.abs_max >= Q(1, 8) for value in phase_angles):
-        return _OrganizedSourceWordPassivity(
-            **common, unresolved_conditions=("full_domain_angle_bound_unresolved",)
+        return replace(
+            common, unresolved_conditions=("full_domain_angle_bound_unresolved",)
         )
     displacement = tuple(lam * value for value in phase_angles)
     changes = displacement + (I(0),) * 43
@@ -209,15 +209,15 @@ def _assess_organized_source_word_passivity(
         nu * kappa if n in targets else nu for n, nu in enumerate(capacities_before)
     )
 
-    def mean(values, mobilities):
+    def mean(values: tuple[Q, ...], mobilities: tuple[Q, ...]) -> Q:
         weights = tuple(1 / nu for nu in mobilities)
         return sum((w * x for w, x in zip(weights, values)), Q(0)) / sum(weights)
 
     initial_mean = domain.weighted_form_mean
     en_mean = mean(after_form, capacities_before)
     sha_mean = mean(after_form, capacities_after)
-    return _OrganizedSourceWordPassivity(
-        **common,
+    return replace(
+        common,
         admitted=True,
         reception_form=after_form,
         reception_work=en_work,

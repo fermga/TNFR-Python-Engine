@@ -6,6 +6,8 @@ supply outward witnesses at either mean boundary. These are hypothetical
 states in the candidate class, not continuations of a saved trajectory.
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from fractions import Fraction as F
 
@@ -30,11 +32,11 @@ __all__ = [
 ]
 
 
-def _mean(values):
+def _mean(values: Vector) -> F:
     return sum(values, F(0)) / len(values)
 
 
-def _translation_window(point, grid):
+def _translation_window(point: C6CarriedPressurePoint, grid: F) -> tuple[int, int]:
     """Intersect the six exact legal-cell intervals for a common grid shift."""
     state = point.state
     exact = _validate_nodal_remainder_state(state)
@@ -225,7 +227,14 @@ class C6CarriedMeanCylinderEscape:
         return False
 
 
-def _boundary(bound, point, *, direction, lower, upper):
+def _boundary(
+    bound: C6CarriedMeanCylinderObstruction,
+    point: C6CarriedPressurePoint,
+    *,
+    direction: str,
+    lower: F,
+    upper: F,
+) -> C6CarriedMeanCylinderBoundary:
     origin_mean, grid = bound.closure.base_tube.initial_mean, bound.grid_quantum
     target = upper if direction == "upper" else lower
     scaled = (target - origin_mean) / grid

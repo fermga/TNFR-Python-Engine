@@ -31,9 +31,13 @@ to its stabilizer; a particular operator need not break every other symmetry.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Set
+from collections.abc import Hashable, Iterable, Mapping, Set
 
 import numpy as np
+from numpy.typing import ArrayLike
+from typing_extensions import TypedDict, Unpack
+
+from ..types import TNFRGraph
 
 __all__ = [
     "automorphism_permutations",
@@ -46,7 +50,9 @@ __all__ = [
 ]
 
 
-def _validated_node_order(nodes, *, expected=None) -> tuple[list, dict]:
+def _validated_node_order(
+    nodes: Iterable[Hashable], *, expected: Iterable[Hashable] | None = None
+) -> tuple[list[Hashable], dict[Hashable, int]]:
     """Materialize one complete, duplicate-free ordered vertex domain."""
     if isinstance(nodes, (str, bytes)) or (
         isinstance(nodes, Set) and not isinstance(nodes, Mapping)
@@ -64,12 +70,14 @@ def _validated_node_order(nodes, *, expected=None) -> tuple[list, dict]:
     return ordered, index
 
 
-def _node_list(G, nodes) -> list:
+def _node_list(G: TNFRGraph, nodes: Iterable[Hashable] | None) -> list[Hashable]:
     ordered = list(G.nodes()) if nodes is None else nodes
     return _validated_node_order(ordered, expected=G.nodes())[0]
 
 
-def _validated_bijection(mapping, index) -> tuple[int, ...]:
+def _validated_bijection(
+    mapping: Mapping[Hashable, Hashable], index: Mapping[Hashable, int]
+) -> tuple[int, ...]:
     """Return destination indices only after validating the complete map."""
     if not isinstance(mapping, Mapping):
         raise ValueError("each permutation must be a complete vertex mapping")
@@ -86,7 +94,9 @@ def _validated_bijection(mapping, index) -> tuple[int, ...]:
         raise ValueError("permutation destinations must be hashable vertices") from exc
 
 
-def automorphism_permutations(G, *, weight: str | None = None, cap: int = 2000):
+def automorphism_permutations(
+    G: TNFRGraph, *, weight: str | None = None, cap: int = 2000
+) -> list[dict]:
     r"""Enumerate all simple-graph automorphisms, or reject cap exhaustion.
 
     The VF2 (di)graph matcher preserves direction and, when requested, exact
@@ -115,7 +125,9 @@ def automorphism_permutations(G, *, weight: str | None = None, cap: int = 2000):
             if not isinstance(equal, (bool, np.bool_)) or not equal:
                 raise ValueError("edge attributes require reflexive scalar equality")
 
-        def exact_edge_match(left, right):
+        def exact_edge_match(
+            left: Mapping[str, object], right: Mapping[str, object]
+        ) -> bool:
             equal = left.get(weight, 1.0) == right.get(weight, 1.0)
             if not isinstance(equal, (bool, np.bool_)):
                 raise ValueError("edge attributes require scalar equality")
@@ -133,7 +145,9 @@ def automorphism_permutations(G, *, weight: str | None = None, cap: int = 2000):
     return out
 
 
-def permutation_matrix(mapping: dict, nodes) -> np.ndarray:
+def permutation_matrix(
+    mapping: Mapping[Hashable, Hashable], nodes: Iterable[Hashable]
+) -> np.ndarray:
     r"""Matrix ``P[dst, src] = 1`` for a validated complete vertex bijection.
 
     This authenticates a permutation of the supplied ordered domain, not a
@@ -149,13 +163,13 @@ def permutation_matrix(mapping: dict, nodes) -> np.ndarray:
 
 
 def automorphism_orbits(
-    G,
+    G: TNFRGraph,
     *,
-    nodes=None,
-    permutations=None,
+    nodes: Iterable[Hashable] | None = None,
+    permutations: Iterable[Mapping[Hashable, Hashable]] | None = None,
     weight: str | None = None,
     cap: int = 2000,
-) -> list[tuple]:
+) -> list[tuple[Hashable, ...]]:
     r"""Orbits of complete ``Aut(G)`` or the supplied generated vertex group.
 
     Explicit ``permutations`` must be complete bijections on all graph nodes.
@@ -191,16 +205,23 @@ def automorphism_orbits(
     return [tuple(members) for members in groups.values()]
 
 
-def orbit_count(G, **kwargs) -> int:
+class _OrbitOptions(TypedDict, total=False):
+    nodes: Iterable[Hashable] | None
+    permutations: Iterable[Mapping[Hashable, Hashable]] | None
+    weight: str | None
+    cap: int
+
+
+def orbit_count(G: TNFRGraph, **kwargs: Unpack[_OrbitOptions]) -> int:
     r"""Number of orbits of the selected action (``= dim Fix(Γ)``)."""
     return len(automorphism_orbits(G, **kwargs))
 
 
 def reynolds_projector(
-    G,
+    G: TNFRGraph,
     *,
-    nodes=None,
-    permutations=None,
+    nodes: Iterable[Hashable] | None = None,
+    permutations: Iterable[Mapping[Hashable, Hashable]] | None = None,
     weight: str | None = None,
     cap: int = 2000,
 ) -> np.ndarray:
@@ -229,21 +250,23 @@ def reynolds_projector(
     return P
 
 
-def _as_vector(field, nodes) -> np.ndarray:
+def _as_vector(
+    field: ArrayLike | Mapping[Hashable, float], nodes: Iterable[Hashable]
+) -> np.ndarray:
     if isinstance(field, dict):
         return np.array([float(field[nd]) for nd in nodes], dtype=float)
     return np.asarray(field, dtype=float)
 
 
 def decompose_state(
-    G,
-    field,
+    G: TNFRGraph,
+    field: ArrayLike | Mapping[Hashable, float],
     *,
-    nodes=None,
-    permutations=None,
+    nodes: Iterable[Hashable] | None = None,
+    permutations: Iterable[Mapping[Hashable, Hashable]] | None = None,
     weight: str | None = None,
     cap: int = 2000,
-):
+) -> tuple[np.ndarray, np.ndarray]:
     r"""Split a per-node field into ``(Fix(Γ), Fix(Γ)^⊥)`` components."""
     nodes = _node_list(G, nodes)
     Q = reynolds_projector(
@@ -255,12 +278,12 @@ def decompose_state(
 
 
 def is_orbit_constant(
-    G,
-    values,
+    G: TNFRGraph,
+    values: ArrayLike | Mapping[Hashable, float],
     *,
     tol: float = 1e-9,
-    nodes=None,
-    permutations=None,
+    nodes: Iterable[Hashable] | None = None,
+    permutations: Iterable[Mapping[Hashable, Hashable]] | None = None,
     weight: str | None = None,
     cap: int = 2000,
 ) -> bool:

@@ -8,14 +8,15 @@ they do not certify existence, calibration, provenance or future prediction.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Hashable, Iterable, Mapping
 from dataclasses import dataclass, replace
 from fractions import Fraction as Q
-from typing import Any
+from typing import Any, TypedDict
 
 import networkx as nx
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..constants.aliases import ALIAS_EPI, ALIAS_THETA, ALIAS_VF
 from ..dynamics.relational import (
     RelationalExchangeModel,
@@ -29,6 +30,7 @@ from ..mathematics._phase_resultant_chamber import (
     certified_sine_bounds,
 )
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, pi_interval
+from ..types import TNFRGraph
 from ._sine_admission import _sine_model_coefficients
 from .relational_observations import _interval, _ordered
 from .relational_sine_comparison import _sine_work
@@ -104,7 +106,7 @@ class SineHiddenStateInference:
         "no_state_at_forecast_start_future_prediction_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_inference_labels(self)
@@ -116,13 +118,13 @@ class SineHiddenStateInference:
     def infer_capacity(
         self,
         *,
-        form_acceleration_bounds,
-        phase_acceleration_bounds,
-        source_id,
-        clock_id,
-        observation_time,
-        evidence_window,
-    ):
+        form_acceleration_bounds: Mapping[Hashable, Iterable[RealInput]],
+        phase_acceleration_bounds: Mapping[Hashable, Iterable[RealInput]],
+        source_id: str,
+        clock_id: str,
+        observation_time: RealInput,
+        evidence_window: Iterable[RealInput],
+    ) -> SineHiddenCapacityInference:
         """Add prior acceleration evidence without rereading a hidden state.
 
         Each acceleration map is a subset of the supplied ports. Missing
@@ -209,7 +211,7 @@ class SineHiddenCapacityInference:
         "no_hidden_input_graph_recapture_solver_phase_normalization_or_future_prediction",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         _validate_inference_labels(self.state_inference)
@@ -221,7 +223,7 @@ class SineHiddenCapacityInference:
         }
 
 
-def _validate_inference_labels(inference):
+def _validate_inference_labels(inference: SineHiddenStateInference) -> None:
     from ..sdk.relational_reports import _validate_label
 
     for node in (*inference.visible_nodes, *inference.ports, *inference.active_ports):
@@ -237,8 +239,13 @@ def _validate_inference_labels(inference):
 
 
 def _prior_evidence(
-    *, source_id, clock_id, observation_time, evidence_window, forecast_start
-):
+    *,
+    source_id: str,
+    clock_id: str,
+    observation_time: RealInput,
+    evidence_window: Iterable[RealInput],
+    forecast_start: RealInput,
+) -> tuple[Q, tuple[Q, Q], Q]:
     """Share declared prior metadata admission without authenticating data."""
     for value, label in ((source_id, "source_id"), (clock_id, "clock_id")):
         if not isinstance(value, str) or not value.strip():
@@ -258,27 +265,37 @@ def _prior_evidence(
     return at, (start, end), forecast
 
 
-def _intersection(left, right):
+def _intersection(left: I, right: I) -> I | None:
     lower, upper = max(left.lo, right.lo), min(left.hi, right.hi)
     return I(lower, upper) if lower <= upper else None
 
 
-def _prior_channel_map(ports, raw, label, *, optional=False):
+def _prior_channel_map(
+    ports: tuple[Hashable, ...],
+    raw: Iterable[Iterable[RealInput] | I | None],
+    label: str,
+    *,
+    optional: bool = False,
+) -> dict[Hashable, tuple[Q, Q]]:
     """Retain complete ordered channel association before rebuilding reports."""
     values = _ordered(raw, label, limit=len(ports) + 1)
     if len(values) != len(ports):
         raise ValueError(f"{label} must contain one entry per supplied port")
     result = {}
     for port, value in zip(ports, values):
-        if optional and value is None:
-            continue
+        if value is None:
+            if optional:
+                continue
+            raise TypeError(f"{label} must be an ordered iterable")
         if isinstance(value, I):
             value = (value.lo, value.hi)
         result[port] = _interval(value, label)
     return {port: (bound.lo, bound.hi) for port, bound in result.items()}
 
 
-def _rebuild_sine_hidden_state(inference):
+def _rebuild_sine_hidden_state(
+    inference: SineHiddenStateInference,
+) -> SineHiddenStateInference:
     """Recompute the inverse from primitive visible evidence, never its caches."""
     if not isinstance(inference, SineHiddenStateInference):
         raise TypeError("a hidden-state inference report is required")
@@ -307,7 +324,9 @@ def _rebuild_sine_hidden_state(inference):
     )
 
 
-def _rebuild_sine_hidden_capacity(inference):
+def _rebuild_sine_hidden_capacity(
+    inference: SineHiddenCapacityInference,
+) -> SineHiddenCapacityInference:
     """Recompute both inverse stages from their retained primitive evidence."""
     if not isinstance(inference, SineHiddenCapacityInference):
         raise TypeError("a hidden-capacity inference report is required")
@@ -341,11 +360,19 @@ def _rebuild_sine_hidden_capacity(inference):
     )
 
 
-def _visible_prior_rates(inference):
+def _visible_prior_rates(
+    inference: SineHiddenStateInference,
+) -> tuple[
+    tuple[tuple[int, ...], ...],
+    tuple[int, ...],
+    tuple[I, ...],
+    tuple[I, ...],
+    tuple[str, ...],
+]:
     """Retain measured port rates and derive only unexposed-node rates."""
     nodes = inference.visible_nodes
     positions = {node: i for i, node in enumerate(nodes)}
-    rows = [[] for _ in nodes]
+    rows: list[list[int]] = [[] for _ in nodes]
     for left, right in inference.visible_edges:
         i, j = positions[left], positions[right]
         rows[i].append(j)
@@ -354,11 +381,9 @@ def _visible_prior_rates(inference):
     port_indices = tuple(positions[port] for port in inference.ports)
     selected = set(port_indices)
     internal = tuple(i for i in range(len(nodes)) if i not in selected)
-    forms, phases, provenance = (
-        [None] * len(nodes),
-        [None] * len(nodes),
-        [None] * len(nodes),
-    )
+    forms: dict[int, I] = {}
+    phases: dict[int, I] = {}
+    provenance: dict[int, str] = {}
     for p, i in enumerate(port_indices):
         forms[i], phases[i] = (
             inference.form_rate_bounds[p],
@@ -390,14 +415,22 @@ def _visible_prior_rates(inference):
                 field["phase_rates"][position],
             )
             provenance[i] = "derived_visible_internal_sine_law"
-    return neighbors, port_indices, tuple(forms), tuple(phases), tuple(provenance)
+    return (
+        neighbors,
+        port_indices,
+        tuple(forms[i] for i in range(len(nodes))),
+        tuple(phases[i] for i in range(len(nodes))),
+        tuple(provenance[i] for i in range(len(nodes))),
+    )
 
 
-def _capacity_intersections(channels):
+def _capacity_intersections(
+    channels: Iterable[SineCapacityChannel],
+) -> tuple[tuple[SineCapacityChannel, ...], I | None, str, tuple[str, ...]]:
     """Intersect signed affine readings with one nonnegative capacity."""
     retained, reasons, candidate = [], [], None
 
-    def reason(value):
+    def reason(value: str) -> None:
         if value not in reasons:
             reasons.append(value)
 
@@ -446,16 +479,33 @@ def _capacity_intersections(channels):
     return tuple(retained), candidate, status, tuple(reasons)
 
 
+class _CapacityEvidence(TypedDict):
+    state_inference: SineHiddenStateInference
+    source_id: str
+    clock_id: str
+    observation_time: Q
+    evidence_window: tuple[Q, Q]
+    combined_evidence_window: tuple[Q, Q]
+    forecast_start: Q
+    form_acceleration_bounds: tuple[I | None, ...]
+    phase_acceleration_bounds: tuple[I | None, ...]
+    visible_form_rate_bounds: tuple[I, ...]
+    visible_phase_rate_bounds: tuple[I, ...]
+    visible_rate_provenance: tuple[str, ...]
+    hidden_phase_available: bool
+    port_form_gradient_rate_without_hidden_bounds: tuple[I, ...]
+
+
 def _infer_hidden_capacity(
-    inference,
+    inference: SineHiddenStateInference,
     *,
-    form_acceleration_bounds,
-    phase_acceleration_bounds,
-    source_id,
-    clock_id,
-    observation_time,
-    evidence_window,
-):
+    form_acceleration_bounds: Mapping[Hashable, Iterable[RealInput]],
+    phase_acceleration_bounds: Mapping[Hashable, Iterable[RealInput]],
+    source_id: str,
+    clock_id: str,
+    observation_time: RealInput,
+    evidence_window: Iterable[RealInput],
+) -> SineHiddenCapacityInference:
     inference = _rebuild_sine_hidden_state(inference)
     at, window, forecast = _prior_evidence(
         source_id=source_id,
@@ -502,7 +552,7 @@ def _infer_hidden_capacity(
         degree * form_rates[i] - sum((form_rates[j] for j in neighbors[i]), I(0))
         for i, degree in zip(port_indices, inference.port_degrees)
     )
-    context = dict(
+    context = _CapacityEvidence(
         state_inference=inference,
         source_id=source_id,
         clock_id=clock_id,
@@ -559,7 +609,11 @@ def _infer_hidden_capacity(
     mean_form = sum((epi[i] for i in port_indices), Q(0)) / k
     u = inference.hidden_form_bounds - mean_form
     phase_bounds = inference.hidden_unit_phase_relative_to_anchor_bounds
-    projections, cosines, preparation_reasons = [], [], []
+    projection_rows: list[I] = []
+    cosine_rows: list[I] = []
+    preparation_reasons: list[str] = []
+    sine: I | None
+    cosine: I | None
     anchor = (
         inference.visible_nodes.index(inference.phase_anchor)
         if phase_bounds is not None
@@ -571,6 +625,7 @@ def _infer_hidden_capacity(
             sine = I(-1, 1) if sine is None else sine
             cosine = I(-1, 1)
         else:
+            assert anchor is not None
             gap = phase[i] - phase[anchor]
             cos_gap = I(*certified_cosine_bounds(gap))
             sin_gap = I(*certified_sine_bounds(gap))
@@ -587,9 +642,9 @@ def _infer_hidden_capacity(
                 preparation_reasons.append("hidden_phase_projection_intersection_empty")
                 sine = I(-1, 1) if sine is None else sine
                 cosine = I(-1, 1) if cosine is None else cosine
-        projections.append(sine)
-        cosines.append(cosine)
-    projections, cosines = tuple(projections), tuple(cosines)
+        projection_rows.append(sine)
+        cosine_rows.append(cosine)
+    projections, cosines = tuple(projection_rows), tuple(cosine_rows)
     f = -e * u - a * sum(projections, I(0)) / k
     g = b * u
     c_terms = tuple(
@@ -604,40 +659,41 @@ def _infer_hidden_capacity(
         - cosine * phase_rates[i]
         for i, cosine in zip(port_indices, cosines)
     )
-    channels = []
+    channel_rows = []
     for p, i in enumerate(port_indices):
+        form_observed, phase_observed = form_acc[p], phase_acc[p]
         factor = inference.visible_capacity[i] / inference.port_degrees[p]
-        if phase_acc[p] is not None:
-            channels.append(
+        if phase_observed is not None:
+            channel_rows.append(
                 SineCapacityChannel(
                     inference.ports[p],
                     "phase_acceleration",
-                    phase_acc[p],
+                    phase_observed,
                     factor * b * d_terms[p],
                     -factor * b * f,
                 )
             )
-        if form_acc[p] is not None:
-            channels.append(
+        if form_observed is not None:
+            channel_rows.append(
                 SineCapacityChannel(
                     inference.ports[p],
                     "form_acceleration",
-                    form_acc[p],
+                    form_observed,
                     factor * (-e * d_terms[p] + a * c_terms[p]),
                     factor * (e * f + a * cosines[p] * g),
                 )
             )
-        if form_acc[p] is not None and phase_acc[p] is not None:
-            channels.append(
+        if form_observed is not None and phase_observed is not None:
+            channel_rows.append(
                 SineCapacityChannel(
                     inference.ports[p],
                     "exchange_acceleration",
-                    form_acc[p] + e * beta * pi * phase_acc[p] / w,
+                    form_observed + e * beta * pi * phase_observed / w,
                     factor * a * c_terms[p],
                     factor * a * cosines[p] * g,
                 )
             )
-    channels, candidate, status, reasons = _capacity_intersections(channels)
+    channels, candidate, status, reasons = _capacity_intersections(channel_rows)
     if preparation_reasons:
         status, candidate = "inconsistent", None
         reasons = tuple(dict.fromkeys((*preparation_reasons, *reasons)))
@@ -657,18 +713,18 @@ def _infer_hidden_capacity(
 
 
 def infer_relational_sine_hidden_state(
-    visible_graph,
+    visible_graph: TNFRGraph,
     *,
-    ports,
-    form_rate_bounds,
-    phase_rate_bounds,
-    reference_model,
-    source_id,
-    clock_id,
-    observation_time,
-    evidence_window,
-    forecast_start,
-):
+    ports: Iterable[Hashable],
+    form_rate_bounds: Mapping[Hashable, Iterable[RealInput]],
+    phase_rate_bounds: Mapping[Hashable, Iterable[RealInput]],
+    reference_model: RelationalExchangeModel,
+    source_id: str,
+    clock_id: str,
+    observation_time: RealInput,
+    evidence_window: Iterable[RealInput],
+    forecast_start: RealInput,
+) -> SineHiddenStateInference:
     """Infer conditional hidden-state bounds from strictly prior visible data.
 
     Every supplied port has one additional unit incidence to the same hidden
@@ -715,21 +771,21 @@ def infer_relational_sine_hidden_state(
 
 def _infer_sine_hidden_state_data(
     *,
-    nodes,
-    edges,
-    epi,
-    phase,
-    capacity,
-    ports,
-    form_rate_bounds,
-    phase_rate_bounds,
-    reference_model,
-    source_id,
-    clock_id,
-    observation_time,
-    evidence_window,
-    forecast_start,
-):
+    nodes: Iterable[Hashable],
+    edges: Iterable[Iterable[Hashable]],
+    epi: tuple[Q, ...],
+    phase: tuple[Q, ...],
+    capacity: tuple[Q, ...],
+    ports: Iterable[Hashable],
+    form_rate_bounds: Mapping[Hashable, Iterable[RealInput]],
+    phase_rate_bounds: Mapping[Hashable, Iterable[RealInput]],
+    reference_model: RelationalExchangeModel,
+    source_id: str,
+    clock_id: str,
+    observation_time: RealInput,
+    evidence_window: Iterable[RealInput],
+    forecast_start: RealInput,
+) -> SineHiddenStateInference:
     """Admit captured primitives and rebuild the conditional inverse exactly.
 
     The graph entry point materializes represented values once. Detached
@@ -749,7 +805,7 @@ def _infer_sine_hidden_state_data(
     if len(nodes) < 2 or len(set(nodes)) != len(nodes):
         raise ValueError("at least two distinct ordered visible nodes are required")
     positions = {node: i for i, node in enumerate(nodes)}
-    edges = tuple(
+    edge_rows = tuple(
         _ordered(edge, "visible edge", limit=3)
         for edge in _ordered(edges, "visible_edges")
     )
@@ -757,21 +813,24 @@ def _infer_sine_hidden_state_data(
         len(edge) != 2
         or any(node not in positions for node in edge)
         or edge[0] == edge[1]
-        for edge in edges
+        for edge in edge_rows
     ):
         raise ValueError("visible edges must join distinct declared nodes")
+    edges = tuple((left, right) for left, right in edge_rows)
     indices = tuple(
         tuple(sorted((positions[left], positions[right]))) for left, right in edges
     )
     if len(set(indices)) != len(indices):
         raise ValueError("visible support must be simple with unique edges")
-    support = nx.Graph()
+    support: nx.Graph[Hashable] = nx.Graph()
     support.add_nodes_from(nodes)
     support.add_edges_from(edges)
 
-    def values(raw, label):
-        raw = _ordered(raw, label, limit=len(nodes) + 1)
-        if len(raw) != len(nodes):
+    size = len(nodes)
+
+    def values(raw: Iterable[RealInput], label: str) -> tuple[Q, ...]:
+        raw = _ordered(raw, label, limit=size + 1)
+        if len(raw) != size:
             raise ValueError(f"{label} must contain one value per visible node")
         return tuple(exact_or_represented_real(value, label) for value in raw)
 
@@ -821,10 +880,12 @@ def _infer_sine_hidden_state_data(
     )
     pi = pi_interval()
     active = tuple(p for p, i in enumerate(port_indices) if capacity[i] > 0)
-    forms, raw_projections, projections = [], [], []
+    forms: list[I | None] = []
+    raw_projections: list[I | None] = []
+    projections: list[I | None] = []
     reasons, incompatible = [], False
 
-    def reason(value, *, inconsistent=False):
+    def reason(value: str, *, inconsistent: bool = False) -> None:
         nonlocal incompatible
         if value not in reasons:
             reasons.append(value)
@@ -857,7 +918,9 @@ def _infer_sine_hidden_state_data(
     form_bounds = forms[active[0]] if active else None
     for p in active[1:]:
         if form_bounds is not None:
-            form_bounds = _intersection(form_bounds, forms[p])
+            active_form = forms[p]
+            assert active_form is not None
+            form_bounds = _intersection(form_bounds, active_form)
             if form_bounds is None:
                 reason("hidden_form_intersection_empty", inconsistent=True)
 
@@ -872,7 +935,7 @@ def _infer_sine_hidden_state_data(
                 strongest, chosen, determinant = separation, (p, other), bound
 
     anchor = pair = phase_raw = phase_bounds = norm_bounds = projection_rows = None
-    residuals = (None,) * len(ports)
+    residuals: tuple[I | None, ...] = (None,) * len(ports)
     if chosen is not None:
         rank = 2
         p, other = chosen
@@ -884,11 +947,11 @@ def _infer_sine_hidden_state_data(
             if projections[other] is not None
             else raw_projections[other]
         )
-        sine = first
-        cosine = (I(*certified_cosine_bounds(delta)) * first - second) / determinant
-        phase_raw = (cosine, sine)
-        cosine = _intersection(cosine, I(-1, 1))
-        sine = _intersection(sine, I(-1, 1))
+        assert first is not None and second is not None and determinant is not None
+        raw_cosine = (I(*certified_cosine_bounds(delta)) * first - second) / determinant
+        phase_raw = (raw_cosine, first)
+        cosine = _intersection(raw_cosine, I(-1, 1))
+        sine = _intersection(first, I(-1, 1))
         if cosine is None or sine is None:
             reason(
                 "hidden_unit_phase_coordinate_outside_unit_interval", inconsistent=True
@@ -908,7 +971,9 @@ def _infer_sine_hidden_state_data(
                 rows.append(row)
                 check = None
                 if port_pos in active:
-                    check = row[0] * cosine + row[1] * sine - raw_projections[port_pos]
+                    observed = raw_projections[port_pos]
+                    assert observed is not None
+                    check = row[0] * cosine + row[1] * sine - observed
                     if not check.contains(0):
                         reason(
                             "port_phase_projection_residual_excludes_zero",
@@ -927,8 +992,9 @@ def _infer_sine_hidden_state_data(
         reason("rank_one_equal_visible_phases")
         common_projection = projections[active[0]]
         for p in active[1:]:
-            if common_projection is not None and projections[p] is not None:
-                common_projection = _intersection(common_projection, projections[p])
+            observed = projections[p]
+            if common_projection is not None and observed is not None:
+                common_projection = _intersection(common_projection, observed)
                 if common_projection is None:
                     reason("equal_phase_projections_are_disjoint", inconsistent=True)
     else:

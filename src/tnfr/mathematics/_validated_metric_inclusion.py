@@ -7,21 +7,54 @@ disturbance is invented. The nominal certificate schema remains unchanged.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import Protocol, TypeAlias, TypeVar, cast, overload
 
 from .._exact_time import exp_unit_bounds
 from ._comparison_flow import MAX_COMPARISON_DIMENSION, _exact, _ordered
 from ._interval_taylor import MAX_ORDER, Jet
-from ._rational_interval import I
+from ._rational_interval import I, IntervalValue
 from ._validated_metric import (
     ValidatedMetricTaylorStep,
     _admit_metric,
     _metric_coordinate_projection_factors,
+    _MetricInput,
     metric_taylor_observation_boxes,
     validated_metric_taylor_step,
 )
-from ._validated_taylor import picard_tube
+from ._validated_taylor import (
+    AutonomousField,
+    Box,
+    Domain,
+    PrescribedTimeField,
+    StepResult,
+    TimedDomain,
+    _Jets,
+    picard_tube,
+)
+
+_R = TypeVar("_R")
+_Observation: TypeAlias = Callable[[Box], _R] | Callable[[I, Box], _R]
+
+
+class _GrowthReport(Protocol):
+    @property
+    def certified(self) -> bool: ...
+    @property
+    def tube(self) -> Box: ...
+    @property
+    def metric(self) -> _MetricInput: ...
+    @property
+    def growth_rate_upper_bound(self) -> int | Q | None: ...
+
+
+def _observe(callback: _Observation[_R], clock: I | None, box: Box) -> _R:
+    if clock is None:
+        return cast(Callable[[Box], _R], callback)(box)
+    return cast(Callable[[I, Box], _R], callback)(clock, box)
+
 
 METRIC_INCLUSION_METHOD = "retained_spd_ball_bounded_disturbance_taylor_v1"
 _PREMISES = (
@@ -53,7 +86,7 @@ class ValidatedMetricInclusionStep:
     conditional_premises: tuple[str, ...] = _PREMISES
 
 
-def metric_forcing_gain_upper(rate, duration):
+def metric_forcing_gain_upper(rate: int | Q, duration: int | Q) -> Q:
     """Outward upper bound on integral_0^duration exp(rate*s) ds.
 
     Negative rates use a lower exponential bound before subtracting. Inputs
@@ -72,31 +105,31 @@ def metric_forcing_gain_upper(rate, duration):
     return I(gain).hi
 
 
-def _contained(inner, outer):
+def _contained(inner: Box, outer: Box) -> bool:
     return len(inner) == len(outer) and all(
         a.lo >= b.lo and a.hi <= b.hi for a, b in zip(inner, outer, strict=True)
     )
 
 
 def validated_metric_inclusion_step(
-    center,
-    radius,
-    metric,
-    duration,
-    flow,
-    domain,
+    center: Iterable[int | Q],
+    radius: int | Q,
+    metric: _MetricInput,
+    duration: int | Q,
+    flow: AutonomousField | PrescribedTimeField,
+    domain: Domain | TimedDomain,
     *,
-    forcing_bound,
-    forcing_refinement=None,
-    growth_rate=None,
-    growth_rate_bounds=None,
-    growth_bisections=8,
-    growth_certifier=None,
-    order,
-    time=Q(0),
-    time_dependent=False,
-    domain_failure="whole_disturbed_tube_domain_not_admitted",
-):
+    forcing_bound: int | Q,
+    forcing_refinement: _Observation[int | Q] | None = None,
+    growth_rate: int | Q | None = None,
+    growth_rate_bounds: Iterable[int | Q] | None = None,
+    growth_bisections: int = 8,
+    growth_certifier: _Observation[_GrowthReport] | None = None,
+    order: int,
+    time: int | Q = Q(0),
+    time_dependent: bool = False,
+    domain_failure: str = "whole_disturbed_tube_domain_not_admitted",
+) -> StepResult[ValidatedMetricInclusionStep]:
     """Enclose y'=flow(t,y)+d, ||d||_metric<=forcing_bound.
 
     ``forcing_refinement(tube)`` may supply a smaller exact nonnegative bound
@@ -119,9 +152,8 @@ def validated_metric_inclusion_step(
     size = len(center)
     if not 1 <= size <= MAX_COMPARISON_DIMENSION:
         raise ValueError("inclusion dimension outside the shared metric domain")
-    radius, duration, time, forcing_bound = map(
-        _exact, (radius, duration, time, forcing_bound)
-    )
+    radius, duration = _exact(radius), _exact(duration)
+    time, forcing_bound = _exact(time), _exact(forcing_bound)
     if min(radius, time, forcing_bound) < 0 or duration <= 0:
         raise ValueError(
             "require nonnegative radius/time/forcing and positive duration"
@@ -148,14 +180,45 @@ def validated_metric_inclusion_step(
     disturbance = tuple(I(-forcing_bound * p, forcing_bound * p) for p in projections)
     clock = I(time, time + duration) if time_dependent else None
 
-    def enclosure_flow(*arguments):
-        state = arguments[-1]
+    @overload
+    def enclosure_flow(first: Box, /) -> Iterable[IntervalValue]:
+        """Enclose the autonomous interval state."""
+        ...
+
+    @overload
+    def enclosure_flow(first: _Jets, /) -> Iterable[Jet]:
+        """Propagate autonomous Taylor coefficients."""
+        ...
+
+    @overload
+    def enclosure_flow(first: I, second: Box, /) -> Iterable[IntervalValue]:
+        """Enclose the time-dependent interval state."""
+        ...
+
+    @overload
+    def enclosure_flow(first: Jet, second: _Jets, /) -> Iterable[Jet]:
+        """Evaluate the time-dependent Taylor system."""
+        ...
+
+    def enclosure_flow(
+        first: Box | _Jets | I | Jet, second: Box | _Jets | None = None, /
+    ) -> Iterable[IntervalValue] | Iterable[Jet]:
+        state = cast(Box | _Jets, first) if second is None else second
         jets = tuple(isinstance(x, Jet) for x in state)
         if any(jets):
             if not all(jets):
                 raise TypeError("mixed interval/Jet state in inclusion adapter")
-            return flow(*arguments)
-        values = tuple(_ordered(flow(*arguments), "drift rates"))
+            jet_state = cast(_Jets, state)
+            if second is None:
+                return cast(AutonomousField, flow)(jet_state)
+            return cast(PrescribedTimeField, flow)(cast(Jet, first), jet_state)
+        box_state = cast(Box, state)
+        drift = (
+            cast(AutonomousField, flow)(box_state)
+            if second is None
+            else cast(PrescribedTimeField, flow)(cast(I, first), box_state)
+        )
+        values = _ordered(drift, "drift rates")
         if len(values) != size:
             raise ValueError("field dimension differs from state")
         # This is a widened interval extension of the SAME smooth nominal
@@ -180,11 +243,7 @@ def validated_metric_inclusion_step(
             return None, failed, reason
         proof_tube = admission[0]
         try:
-            external = (
-                growth_certifier(proof_tube)
-                if clock is None
-                else growth_certifier(clock, proof_tube)
-            )
+            external = _observe(growth_certifier, clock, proof_tube)
             if type(getattr(external, "certified", None)) is not bool:
                 raise ValueError(
                     "growth certificate requires an explicit Boolean verdict"
@@ -240,11 +299,7 @@ def validated_metric_inclusion_step(
     effective = forcing_bound
     try:
         if forcing_refinement is not None:
-            effective = _exact(
-                forcing_refinement(nominal.tube)
-                if clock is None
-                else forcing_refinement(clock, nominal.tube)
-            )
+            effective = _exact(_observe(forcing_refinement, clock, nominal.tube))
             if not 0 <= effective <= forcing_bound:
                 raise ValueError(
                     "refined forcing must lie between zero and the robust bound"
@@ -277,7 +332,12 @@ def validated_metric_inclusion_step(
     )
 
 
-def metric_inclusion_observation_boxes(step, flow, *, bin_count=1):
+def metric_inclusion_observation_boxes(
+    step: ValidatedMetricInclusionStep,
+    flow: AutonomousField | PrescribedTimeField,
+    *,
+    bin_count: int = 1,
+) -> tuple[tuple[Q, Q, Box], ...]:
     """Whole-bin actual-path boxes; requires an admitted same-field step.
 
     Like the nominal observation helper, this does not authenticate a saved

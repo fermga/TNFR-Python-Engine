@@ -6,13 +6,22 @@ barrier supplies no initial state, acquisition, entry or recovery verdict.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from functools import lru_cache
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._exact_linear_algebra import exact_matrix_inverse
-from ..mathematics._rational_interval import I, cos, pi_interval, sin, sqrt
+from ..mathematics._rational_interval import (
+    I,
+    RationalInterval,
+    cos,
+    pi_interval,
+    sin,
+    sqrt,
+)
 from ._organized_network_compatibility import _EQUAL_CONTROL as _EQUAL
 from ._organized_network_compatibility import _UNEQUAL_CONTROL as _UNEQUAL
 from ._organized_network_compatibility import (
@@ -29,7 +38,7 @@ _RESISTANCE = Q(3, 5)
 _LAPLACIAN_GAP = Q(2, 5)
 
 
-def _edge_resistances(geometry):
+def _edge_resistances(geometry: _OrganizedTriangle) -> tuple[Q, ...]:
     """Admit actual support before caching its exact grounded solve.
 
     Only immutable support primitives enter the bounded cache. Geometry,
@@ -64,7 +73,9 @@ def _edge_resistances(geometry):
 
 
 @lru_cache(maxsize=2)
-def _support_edge_resistances(nodes, edges):
+def _support_edge_resistances(
+    nodes: tuple[int, ...], edges: tuple[tuple[int, int, Q], ...]
+) -> tuple[Q, ...]:
     """Solve an already admitted canonical support; cache no theorem verdict."""
     dimension = len(nodes)
     ground = dimension - 1
@@ -78,13 +89,23 @@ def _support_edge_resistances(nodes, edges):
         tuple(tuple(row[:ground]) for row in laplacian[:ground])
     )
 
-    def entry(a, b):
+    def entry(a: int, b: int) -> Q:
         return inverse[a][b] if a < ground and b < ground else Q(0)
 
     return tuple(entry(a, a) + entry(b, b) - 2 * entry(a, b) for a, b, _ in edges)
 
 
-def _target(geometry):
+def _target(
+    geometry: _OrganizedTriangle,
+) -> tuple[
+    RationalInterval | None,
+    tuple[RationalInterval, RationalInterval] | None,
+    Q | None,
+    tuple[RationalInterval, ...],
+    tuple[RationalInterval, ...],
+    RationalInterval,
+    bool,
+]:
     """Certify the implicit target; bracket endpoints are never target values."""
     alpha = 2 * pi_interval() / 9
     if geometry.mixing == _EQUAL:
@@ -93,7 +114,7 @@ def _target(geometry):
     low = geometry.contacts[1].amplitude_bounds
     phase = geometry.contacts[0].phase_origin_shift_bounds
 
-    def current_difference(a):
+    def current_difference(a: Q) -> I:
         return high * sin(I(a)) - low * sin(pi_interval() / 3 - 2 * a)
 
     left, right = Q(347, 1000), Q(348, 1000)
@@ -149,7 +170,9 @@ class _OrganizedTriangleCapture:
     barrier_certified: bool
 
 
-def _derive_organized_triangle_capture(*, mixing):
+def _derive_organized_triangle_capture(
+    *, mixing: Iterable[RealInput]
+) -> _OrganizedTriangleCapture:
     """Rebuild the complete weighted target and barrier from primitive weights."""
     weights = _mixings(mixing)
     if weights not in (_EQUAL, _UNEQUAL):

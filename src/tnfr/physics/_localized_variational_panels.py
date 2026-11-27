@@ -15,10 +15,11 @@ here. Polynomial arithmetic reuses the exact packed-convolution owner.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Set
+from collections.abc import Mapping, Sequence, Set
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._interval_chebyshev import _add_admitted as add
 from ..mathematics._interval_chebyshev import _derivative_admitted as derivative
@@ -45,14 +46,16 @@ _INPUT_PREMISE = (
 )
 
 
-def _interval(value, label):
+def _interval(value: RealInput | I, label: str) -> I:
     """Re-admit primitive scalars and both endpoints of supplied intervals."""
     if isinstance(value, I):
         return I(_exact(value.lo, f"{label} lower"), _exact(value.hi, f"{label} upper"))
     return I(_exact(value, label))
 
 
-def _ordered_rows(values, label, size=None):
+def _ordered_rows(
+    values: Sequence[Sequence[RealInput | I]], label: str, size: int | None = None
+) -> tuple[tuple[I, ...], ...]:
     """Detach bounded node rows without accepting unordered/report inputs."""
     if isinstance(values, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError(f"{label} must be an ordered finite sequence")
@@ -75,21 +78,21 @@ def _ordered_rows(values, label, size=None):
     )
 
 
-def _degree(rows):
+def _degree(rows: tuple[tuple[I, ...], ...]) -> int:
     return max(len(row) - 1 for row in rows)
 
 
-def _cycle_difference(rows):
+def _cycle_difference(rows: tuple[tuple[I, ...], ...]) -> tuple[tuple[I, ...], ...]:
     return tuple(
         subtract(row, rows[(index + 1) % len(rows)]) for index, row in enumerate(rows)
     )
 
 
-def _cycle_adjoint(rows):
+def _cycle_adjoint(rows: tuple[tuple[I, ...], ...]) -> tuple[tuple[I, ...], ...]:
     return tuple(subtract(row, rows[index - 1]) for index, row in enumerate(rows))
 
 
-def _cycle_laplacian(rows):
+def _cycle_laplacian(rows: tuple[tuple[I, ...], ...]) -> tuple[tuple[I, ...], ...]:
     """A=D^T D/2 retains the spatial constant mode and all other modes."""
     return tuple(
         subtract(row, scale(add(rows[index - 1], rows[(index + 1) % len(rows)]), _HALF))
@@ -97,7 +100,9 @@ def _cycle_laplacian(rows):
     )
 
 
-def _coefficient_norm_sum(form, phase):
+def _coefficient_norm_sum(
+    form: tuple[tuple[I, ...], ...], phase: tuple[tuple[I, ...], ...]
+) -> Q:
     """Use |T_k(s)|<=1 with a full two-row Euclidean bound at every degree."""
     degree = max(_degree(form), _degree(phase))
     return sum(
@@ -113,7 +118,7 @@ def _coefficient_norm_sum(form, phase):
     )
 
 
-def _endpoint(rows, *, initial):
+def _endpoint(rows: tuple[tuple[I, ...], ...], *, initial: bool) -> tuple[I, ...]:
     """Enclose exact polynomial evaluation at either end of the local chart."""
     result = []
     for row in rows:
@@ -153,17 +158,17 @@ class _VariationalPanelBounds:
 
 
 def _bound_cycle_variational_panel(
-    form_coefficients,
-    phase_coefficients,
-    source_form_coefficients,
-    source_phase_coefficients,
-    edge_coefficient_polynomials,
+    form_coefficients: Sequence[Sequence[RealInput | I]],
+    phase_coefficients: Sequence[Sequence[RealInput | I]],
+    source_form_coefficients: Sequence[Sequence[RealInput | I]],
+    source_phase_coefficients: Sequence[Sequence[RealInput | I]],
+    edge_coefficient_polynomials: Sequence[Sequence[RealInput | I]],
     *,
-    sigma,
-    duration,
-    generator_error=0,
-    source_error=0,
-):
+    sigma: RealInput | I,
+    duration: RealInput | I,
+    generator_error: RealInput | I = 0,
+    source_error: RealInput | I = 0,
+) -> _VariationalPanelBounds:
     """Bound a signed polynomial defect throughout one affine time panel.
 
     All five coefficient tables are node-major ordered sequences with the

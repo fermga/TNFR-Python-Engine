@@ -6,17 +6,23 @@ they do not authenticate execution. Conclusions remain conditional on the
 previous producer's validated enclosures and the stated source contract.
 """
 
+from __future__ import annotations
+
 import re
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass, replace
 from fractions import Fraction as Q
 from io import BytesIO
 from pathlib import Path
+from typing import TypeVar, overload
 
-from ..mathematics._rational_interval import I, pi_interval
+from ..mathematics._rational_interval import I, IntervalValue, pi_interval
 from ..mathematics._validated_taylor import reconstruct_box_taylor_arithmetic
 from ..physics.relational_observations import _ordered
 from ..utils.io import json_loads
 from .artifact_io import (
+    DecodedValue,
+    _FileReceipt,
     decode_exact_tree,
     read_bytes_bounded,
     sha256_bytes,
@@ -59,25 +65,37 @@ REQUIRED_SOURCE_NAMES = (
 )
 
 
-def _require(condition, message):
+def _require(condition: object, message: str) -> None:
     if not condition:
         raise ValueError(message)
 
 
-def _rows(values, size, label):
+_T = TypeVar("_T")
+
+
+@overload
+def _rows(values: Iterable[_T], size: int, label: str) -> tuple[_T, ...]: ...
+
+
+@overload
+def _rows(values: object, size: int, label: str) -> tuple[object, ...]: ...
+
+
+def _rows(values: object, size: int, label: str) -> tuple[object, ...]:
     result = _ordered(values, label, limit=size + 1)
     _require(len(result) == size, f"{label} dimension differs")
     return result
 
 
-def _integer(value, label):
+def _integer(value: object, label: str) -> int:
     if type(value) is not int:
         raise TypeError(f"{label} requires an ordinary integer")
     return value
 
 
-def _match(raw, expected, label):
+def _match(raw: object, expected: object, label: str) -> object:
     """Admit types before comparing a fixed source or protocol tree."""
+    normalized: object
     if type(expected) is Q:
         normalized = _exact(raw, label)
     elif type(expected) is int:
@@ -89,7 +107,8 @@ def _match(raw, expected, label):
         _require(raw is None, f"{label} must be unavailable")
         normalized = None
     elif type(expected) is str:
-        _require(type(raw) is str, f"{label} requires text")
+        if not (type(raw) is str):
+            raise ValueError(f"{label} requires text")
         normalized = raw
     elif isinstance(expected, (tuple, list)):
         normalized = tuple(
@@ -98,9 +117,8 @@ def _match(raw, expected, label):
         )
         expected = tuple(expected)
     elif type(expected) is dict:
-        _require(
-            type(raw) is dict and set(raw) == set(expected), f"{label} keys differ"
-        )
+        if not (type(raw) is dict and set(raw) == set(expected)):
+            raise ValueError(f"{label} keys differ")
         normalized = {
             key: _match(raw[key], value, f"{label}.{key}")
             for key, value in expected.items()
@@ -111,13 +129,12 @@ def _match(raw, expected, label):
     return normalized
 
 
-def _interval(raw):
+def _interval(raw: object) -> I:
     if isinstance(raw, I):
         lower, upper = raw.lo, raw.hi
     else:
-        _require(
-            type(raw) is dict and set(raw) == {"lo", "hi"}, "invalid interval record"
-        )
+        if not (type(raw) is dict and set(raw) == {"lo", "hi"}):
+            raise ValueError("invalid interval record")
         lower, upper = raw["lo"], raw["hi"]
     lower, upper = _exact(lower, "interval lower"), _exact(upper, "interval upper")
     _require(lower <= upper, "reversed interval")
@@ -131,7 +148,7 @@ def _interval(raw):
     return result
 
 
-def _vector(raw, label):
+def _vector(raw: object, label: str) -> tuple[I, ...]:
     return tuple(_interval(value) for value in _rows(raw, 20, label))
 
 
@@ -145,7 +162,7 @@ class ReplicaTargetObservation:
     source_membership_inferred: bool = False
 
 
-def observe_target(tube):
+def observe_target(tube: Iterable[IntervalValue]) -> ReplicaTargetObservation:
     """Classify a supplied whole box using sufficient, distinct certificates.
 
     An overlap with the outer target stays possible, including endpoint
@@ -207,7 +224,7 @@ class ReplicaTimeCover:
     existence_claimed: bool = False
 
 
-def time_cover(classifications):
+def time_cover(classifications: Iterable[str]) -> ReplicaTimeCover:
     """Cover the fixed full horizon; labels alone do not establish evidence.
 
     Separation removes closed cells and both their endpoints. A component
@@ -215,10 +232,8 @@ def time_cover(classifications):
     when both of its endpoints are available. Unresolved cells stay possible.
     """
     rows = _rows(classifications, CELL_COUNT, "cell classifications")
-    _require(
-        all(type(value) is str and value in STATUSES for value in rows),
-        "invalid classification",
-    )
+    if not (all(type(value) is str and value in STATUSES for value in rows)):
+        raise ValueError("invalid classification")
     _require(
         not any(
             {left, right} == {"target_certified", "separated"}
@@ -262,13 +277,15 @@ class RetainedReplicaTrajectory:
     initial_box: tuple[I, ...]
     endpoint: tuple[I, ...]
     cell_count: int = CELL_COUNT
-    receipts: tuple[dict, ...] = ()
+    receipts: tuple[_FileReceipt, ...] = ()
     file_bound: bool = False
     derivative_or_picard_recomputed: bool = False
     execution_authenticated: bool = False
 
 
-def admit_retained_records(attempt, source_record, cells):
+def admit_retained_records(
+    attempt: object, source_record: object, cells: object
+) -> RetainedReplicaTrajectory:
     """Read complete primitive evidence without replaying its numerical proof.
 
     Artificial traces may satisfy these arithmetic checks. Their derivatives
@@ -307,16 +324,15 @@ def admit_retained_records(attempt, source_record, cells):
         "method",
     }
     for index, cell in enumerate(records):
-        _require(
-            type(cell) is dict and {"cell_index", "step"} <= set(cell),
-            "invalid cell record",
-        )
+        if not (type(cell) is dict and {"cell_index", "step"} <= set(cell)):
+            raise ValueError("invalid cell record")
         _require(
             _integer(cell["cell_index"], "cell index") == index,
             "noncontiguous cell index",
         )
         step = cell["step"]
-        _require(type(step) is dict and set(step) == keys, "step schema differs")
+        if not (type(step) is dict and set(step) == keys):
+            raise ValueError("step schema differs")
         time, duration = _exact(step["time"], "cell time"), _exact(
             step["duration"], "cell duration"
         )
@@ -325,10 +341,8 @@ def admit_retained_records(attempt, source_record, cells):
             time == index * STEP and duration == STEP and order == ORDER,
             "cell clock or numerical policy differs",
         )
-        _require(
-            type(step["method"]) is str and step["method"] == STEP_METHOD,
-            "step method differs",
-        )
+        if not (type(step["method"]) is str and step["method"] == STEP_METHOD):
+            raise ValueError("step method differs")
         initial, tube = _vector(step["initial_box"], "initial box"), _vector(
             step["tube"], "tube"
         )
@@ -368,24 +382,22 @@ def admit_retained_records(attempt, source_record, cells):
     return RetainedReplicaTrajectory(source, tuple(tubes), source.initial_box, box)
 
 
-def _receipt(raw):
-    _require(
-        type(raw) is dict and set(raw) == {"path", "bytes", "sha256"},
-        "invalid content receipt",
-    )
+def _receipt(raw: object) -> _FileReceipt:
+    if not (type(raw) is dict and set(raw) == {"path", "bytes", "sha256"}):
+        raise ValueError("invalid content receipt")
     name = validate_artifact_path(raw["path"])
     size = _integer(raw["bytes"], "receipt byte count")
     digest = raw["sha256"]
-    _require(
+    if not (
         size >= 0
         and type(digest) is str
-        and re.fullmatch(r"[0-9a-f]{64}", digest) is not None,
-        "invalid receipt size/digest",
-    )
+        and re.fullmatch(r"[0-9a-f]{64}", digest) is not None
+    ):
+        raise ValueError("invalid receipt size/digest")
     return dict(path=name, bytes=size, sha256=digest)
 
 
-def _inventory(rows):
+def _inventory(rows: object) -> dict[str, _FileReceipt]:
     result = {}
     aliases = set()
     for raw in _ordered(rows, "receipt inventory", limit=20001):
@@ -397,7 +409,9 @@ def _inventory(rows):
     return result
 
 
-def read_retained_trajectory(repository, *, final_state_receipt):
+def read_retained_trajectory(
+    repository: str | Path, *, final_state_receipt: object
+) -> RetainedReplicaTrajectory:
     """Bind one separately frozen receipt and re-admit the complete response.
 
     The caller must obtain the expected final-state receipt independently of
@@ -406,9 +420,9 @@ def read_retained_trajectory(repository, *, final_state_receipt):
     whose digest and bounded size were checked.
     """
     root = Path(repository).resolve()
-    receipts = {}
+    receipts: dict[str, _FileReceipt] = {}
 
-    def bound_bytes(raw, limit=JSON_LIMIT):
+    def bound_bytes(raw: object, limit: int = JSON_LIMIT) -> bytes:
         row = _receipt(raw)
         path = (root / row["path"]).resolve()
         _require(path.is_relative_to(root), "artifact escapes repository root")
@@ -421,17 +435,17 @@ def read_retained_trajectory(repository, *, final_state_receipt):
         receipts[row["path"]] = row
         return data
 
-    def record(row):
+    def record(row: object) -> DecodedValue:
         return decode_exact_tree(json_loads(bound_bytes(row)))
 
     anchor = _receipt(final_state_receipt)
     _require(anchor["path"] == FINAL_STATE_PATH, "wrong retained protocol manifest")
     final = record(anchor)
-    _require(
+    if not (
         type(final) is dict
-        and final.get("schema") == "tnfr.replica-fixed-budget-formation-final.v1",
-        "unsupported prior manifest",
-    )
+        and final.get("schema") == "tnfr.replica-fixed-budget-formation-final.v1"
+    ):
+        raise ValueError("unsupported prior manifest")
     _require(
         {"artifacts", "evaluated_source", "evaluated_source_archive"} <= set(final),
         "incomplete prior manifest",
@@ -463,10 +477,8 @@ def read_retained_trajectory(repository, *, final_state_receipt):
     }
     _require(actual_cells == set(cell_names), "retained cell inventory differs")
     plan = record(artifacts[PRIOR_DIRECTORY + "/validation-plan.json"])
-    _require(
-        type(plan) is dict and {"source", "source_archive"} <= set(plan),
-        "incomplete evaluated-source plan",
-    )
+    if not (type(plan) is dict and {"source", "source_archive"} <= set(plan)):
+        raise ValueError("incomplete evaluated-source plan")
     sources = _inventory(plan["source"])
     _require(
         all(name in sources for name in REQUIRED_SOURCE_NAMES),
@@ -523,7 +535,9 @@ class ReplicaSeparationAssessment:
     empirical_validation: bool = False
 
 
-def assess_retained_target(repository, *, final_state_receipt):
+def assess_retained_target(
+    repository: str | Path, *, final_state_receipt: object
+) -> ReplicaSeparationAssessment:
     """Apply the frozen detached criterion once to freshly admitted evidence."""
     evidence = read_retained_trajectory(
         repository, final_state_receipt=final_state_receipt

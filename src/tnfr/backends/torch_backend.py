@@ -7,10 +7,21 @@ pressure law or GPU execution is selected by the number of nodes.
 
 from __future__ import annotations
 
-from typing import Any, MutableMapping
+from importlib import import_module
+from typing import Any, MutableMapping, Protocol, cast
 
 from ..types import TNFRGraph
 from . import TNFRBackend
+
+
+class _Cuda(Protocol):
+    def is_available(self) -> bool: ...
+
+
+class _Torch(Protocol):
+    @property
+    def cuda(self) -> _Cuda: ...
+    def device(self, name: str, /) -> object: ...
 
 
 class TorchBackend(TNFRBackend):
@@ -23,7 +34,7 @@ class TorchBackend(TNFRBackend):
     def __init__(self) -> None:
         """Initialize the optional PyTorch adapter."""
         try:
-            import torch
+            torch = cast(_Torch, import_module("torch"))
 
             self._torch = torch
             self._device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -59,7 +70,7 @@ class TorchBackend(TNFRBackend):
         *,
         cache_size: int | None = 1,
         n_jobs: int | None = None,
-        profile: MutableMapping[str, float] | None = None,
+        profile: MutableMapping[str, Any] | None = None,
     ) -> None:
         """Compute structural pressure through the canonical dispatcher.
 

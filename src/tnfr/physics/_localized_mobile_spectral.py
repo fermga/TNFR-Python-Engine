@@ -8,14 +8,18 @@ The proof and frozen protocol belong to LOCALIZED_MOBILE_INTERACTION.md.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._rational_interval import (
     INTERVAL_BITS,
     INTERVAL_METHOD,
     I,
+    RationalInterval,
     cos,
     exp_neg_unit,
     pi_interval,
@@ -24,13 +28,17 @@ from ..mathematics._rational_interval import (
 )
 from ._localized_identity_transport import _admit_cycle_law, _admit_cycle_window
 
+_ModeComponents = tuple[
+    RationalInterval, RationalInterval, RationalInterval, RationalInterval
+]
+
 _MAX_NODE_COUNT = 4096
 _MAX_FEJER_ORDER = 32
 _GRID = 1 << INTERVAL_BITS
 _PRODUCT_GRID = _GRID**2
 
 
-def _reduced_sine_cosine(angle):
+def _reduced_sine_cosine(angle: I) -> tuple[I, I]:
     """Use exact quarter-turn identities before shared small-angle enclosures.
 
     The integer choice is merely a representation choice. Subtracting the
@@ -52,21 +60,23 @@ def _reduced_sine_cosine(angle):
     )[quarter_turns % 4]
 
 
-def _complex_multiply(left, right):
+def _complex_multiply(left: tuple[I, I], right: tuple[I, I]) -> tuple[I, I]:
     real, imag = left
     other_real, other_imag = right
     return real * other_real - imag * other_imag, real * other_imag + imag * other_real
 
 
-def _conjugate(value):
+def _conjugate(value: tuple[I, I]) -> tuple[I, I]:
     return value[0], -value[1]
 
 
-def _signed_mode(mode, node_count):
+def _signed_mode(mode: int, node_count: int) -> int:
     return (mode + node_count // 2) % node_count - node_count // 2
 
 
-def _dyadic_cyclic_convolution(left, right, node_count):
+def _dyadic_cyclic_convolution(
+    left: dict[int, tuple[I, I]], right: dict[int, tuple[I, I]], node_count: int
+) -> dict[int, tuple[I, I]]:
     """Enclose an unnormalized complex cyclic polynomial product exactly.
 
     Inputs are internal dictionaries of shared I rectangles. Their dyadic
@@ -77,20 +87,20 @@ def _dyadic_cyclic_convolution(left, right, node_count):
     by the caller. This is a polynomial reduction, not another interval type.
     """
 
-    def integers(value):
+    def integers(value: tuple[I, I]) -> tuple[int, ...]:
         return tuple(
             endpoint.numerator * _GRID // endpoint.denominator
             for component in value
             for endpoint in (component.lo, component.hi)
         )
 
-    def product(a, b, c, d):
+    def product(a: int, b: int, c: int, d: int) -> tuple[int, int]:
         corners = a * c, a * d, b * c, b * d
         return min(corners), max(corners)
 
     left_rows = tuple((mode, integers(value)) for mode, value in left.items())
     right_rows = tuple((mode, integers(value)) for mode, value in right.items())
-    sums = {}
+    sums: dict[int, list[int]] = {}
     for left_mode, (ar0, ar1, ai0, ai1) in left_rows:
         for right_mode, (br0, br1, bi0, bi1) in right_rows:
             rr0, rr1 = product(ar0, ar1, br0, br1)
@@ -112,7 +122,9 @@ def _dyadic_cyclic_convolution(left, right, node_count):
     }
 
 
-def _mode_propagator(eigenvalue, sigma, frequency_factor, time):
+def _mode_propagator(
+    eigenvalue: I, sigma: I, frequency_factor: I, time: I
+) -> _ModeComponents:
     """Return actual positive-loss U_k(time), for admitted internal intervals."""
     if time.lo == time.hi == 0:
         return I(1), I(0), I(0), I(1)
@@ -171,8 +183,16 @@ class _MobileSpectralMetadata:
 
 
 def _prepare_mobile_spectral_kernel(
-    *, reference_model, node_count, fejer_order, amplitude, horizon
-):
+    *,
+    reference_model: RelationalExchangeModel,
+    node_count: int,
+    fejer_order: int,
+    amplitude: RealInput,
+    horizon: int,
+) -> tuple[
+    _MobileSpectralMetadata,
+    Callable[[RealInput | I], tuple[_ModeComponents, ...]],
+]:
     """Build immutable metadata and an opaque admitted-time evaluation closure.
 
     In addition to the prepared-cycle domain, this finite instrument requires
@@ -237,7 +257,7 @@ def _prepare_mobile_spectral_kernel(
             normalization * weight * sine / 2,
         )
 
-    def evaluate(time):
+    def evaluate(time: RealInput | I) -> tuple[_ModeComponents, ...]:
         if not isinstance(time, I):
             time = I(_exact(time, "spectral time"))
         if time.lo < 0 or time.hi > horizon:

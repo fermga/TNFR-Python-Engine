@@ -8,10 +8,13 @@ identity. These detached calculations execute no event or trajectory.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_pair
 from ..mathematics._rational_interval import I, cos, pi_interval, sqrt
 from ._sine_class_constitutive_comparison import _deformation, _edge_law
 from ._sine_constitutive_recovery import (
@@ -31,7 +34,7 @@ _INTERNAL = tuple(
 _HORIZON = Q(1, 10)
 
 
-def _interface(value):
+def _interface(value: str) -> str:
     if type(value) is not str or value not in _OFFSETS:
         raise ValueError("interface must be 'matching' or 'symmetric'")
     return value
@@ -88,7 +91,9 @@ class _ConstitutiveInheritance:
     )
 
 
-def _derive_constitutive_inheritance(*, interface, deformation, target_winding=1):
+def _derive_constitutive_inheritance(
+    *, interface: str, deformation: RealInput, target_winding: int = 1
+) -> _ConstitutiveInheritance:
     """Admit one of the two fixed interfaces and its nonnegative fine law."""
     winding = _target_winding(target_winding)
     name, coefficient = _interface(interface), _deformation(deformation)
@@ -158,15 +163,20 @@ class _InheritedPairObservation:
 
 
 def _observe_inherited_constitutive_pair(
-    *, interface, deformation, form, relative_phase_phasor, target_winding=1
-):
+    *,
+    interface: str,
+    deformation: RealInput,
+    form: Iterable[RealInput],
+    relative_phase_phasor: Iterable[RealInput],
+    target_winding: int = 1,
+) -> _InheritedPairObservation:
     """Compute both collective rows after all primitive coordinates admit."""
     winding = _target_winding(target_winding)
     name, coefficient = _interface(interface), _deformation(deformation)
     raw = _ordered(form, "form", limit=3)
     if len(raw) != 2:
         raise ValueError("form requires two registered component forms")
-    values = tuple(_exact(value, f"form[{i}]") for i, value in enumerate(raw))
+    values = fixed_pair(_exact(value, f"form[{i}]") for i, value in enumerate(raw))
     phase = _admit_relative_phasors((relative_phase_phasor,), "relative_phase_phasor")[
         0
     ]
@@ -199,7 +209,7 @@ def _observe_inherited_constitutive_pair(
         relative_potential_bounds=relative_potential,
         form_rate_bounds=(dx, -dx),
         phase_rate_bounds=(dy, -dy),
-        chart_form_bounds=tuple(I(value) / scale for value in values),
+        chart_form_bounds=fixed_pair(I(value) / scale for value in values),
         chart_form_rate_bounds=(dx / (k * scale), -dx / (k * scale)),
         chart_phase_rate_bounds=(dy / k, -dy / k),
         form_storage=form_storage,
@@ -263,8 +273,12 @@ class _AcquiredConstitutiveInheritance:
 
 
 def _assess_acquired_constitutive_inheritance(
-    *, interface, deformation, form_error_bound, phase_error_bound
-):
+    *,
+    interface: str,
+    deformation: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+) -> _AcquiredConstitutiveInheritance:
     """Rebuild the actual source before admitting its prescribed composition."""
     name, coefficient = _interface(interface), _deformation(deformation)
     rx = _exact(form_error_bound, "form_error_bound")

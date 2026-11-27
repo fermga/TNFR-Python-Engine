@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
+from .._fixed_rows import fixed_pair
 from ..mathematics._rational_interval import I
 from ._sine_class_collective_interface import (
     _GAMMA_UPPER,
@@ -59,7 +61,7 @@ class _NeighborOnset:
     amplitude_degree: int = 3
 
 
-def _derive_neighbor_onset(mediator_class) -> _NeighborOnset:
+def _derive_neighbor_onset(mediator_class: int) -> _NeighborOnset:
     """Use first phase velocities and oriented cubic edge currents, not a solver."""
     parameters = _cubic_parameters(mediator_class)
     form = _normalized_laplacian(_EDGES, parameters.degrees)
@@ -79,7 +81,7 @@ def _derive_neighbor_onset(mediator_class) -> _NeighborOnset:
         gamma_bounds=parameters.gamma,
         channel_cosine_bounds=tuple(parameters.edge_cosines[9 * i] for i in range(3))
         + (I(1),),
-        mixed_channel_factors=tuple(map(tuple, channels)),
+        mixed_channel_factors=tuple(map(fixed_pair, channels)),
         degrees=parameters.degrees,
         donor_phase_velocity_column=donor,
         receiver_phase_velocity_column=receiver,
@@ -92,7 +94,9 @@ def _derive_neighbor_onset(mediator_class) -> _NeighborOnset:
     )
 
 
-def _formal_onset_bounds(onset, donor, receiver, horizon):
+def _formal_onset_bounds(
+    onset: _NeighborOnset, donor: Q, receiver: Q, horizon: Q
+) -> tuple[Q, ...]:
     """Retain exact rational products below the absolute interval grid."""
     lower = upper = Q(0)
     for (first, second), cosine in zip(
@@ -102,12 +106,12 @@ def _formal_onset_bounds(onset, donor, receiver, horizon):
         products = factor * cosine.lo, factor * cosine.hi
         lower += min(products)
         upper += max(products)
-    products = tuple(
+    all_products = tuple(
         g**4 * horizon**4 * value
         for g in (onset.gamma_bounds.lo, onset.gamma_bounds.hi)
         for value in (lower, upper)
     )
-    return min(products), max(products)
+    return min(all_products), max(all_products)
 
 
 @dataclass(frozen=True)
@@ -134,7 +138,9 @@ class _NeighborStaticCone:
     complete_cubic_correction_upper_bound: Q
 
 
-def _neighbor_static_cone(onset, amplitude, horizon):
+def _neighbor_static_cone(
+    onset: _NeighborOnset, amplitude: Q, horizon: Q
+) -> _NeighborStaticCone:
     """Bound equal positive end-port inputs on the proved short window."""
     if amplitude <= 0 or not 0 < horizon <= Q(1, 8):
         raise ValueError("the static cone requires equal positive inputs and 0<H<=1/8")
@@ -144,15 +150,15 @@ def _neighbor_static_cone(onset, amplitude, horizon):
     if any(c.lo < Q(1, 6) or c.hi > 1 for c in onset.channel_cosine_bounds[:3]):
         raise ArithmeticError("fixed internal target cosine enclosure failed")
 
-    def edge_cones(velocity, curvature):
+    def edge_cones(velocity: tuple[Q, ...], curvature: tuple[Q, ...]) -> tuple[I, ...]:
         bounds = []
         for i, j in _EDGES:
             slope = velocity[j] - velocity[i]
             correction = -h * (curvature[j] - curvature[i]) / 2
             bounds.append(
                 I(
-                    slope + min(0, correction) - error,
-                    slope + max(0, correction) + error,
+                    slope + min(Q(0), correction) - error,
+                    slope + max(Q(0), correction) + error,
                 )
             )
         return tuple(bounds)
@@ -257,16 +263,16 @@ class _NeighborNonadditivity:
 
 def _bound_neighbor_nonadditivity(
     *,
-    mediator_class,
-    donor_amplitude,
-    receiver_amplitude,
-    horizon,
-    endpoint_radius,
-    readout_error_bound,
-    radius,
-    contact_work_allowance,
-    donor_work_allowance,
-    receiver_work_allowance,
+    mediator_class: int,
+    donor_amplitude: RealInput,
+    receiver_amplitude: RealInput,
+    horizon: RealInput,
+    endpoint_radius: RealInput,
+    readout_error_bound: RealInput,
+    radius: RealInput,
+    contact_work_allowance: RealInput,
+    donor_work_allowance: RealInput,
+    receiver_work_allowance: RealInput,
 ) -> _NeighborNonadditivity:
     """Admit the mixed protocol before constructing any structural coefficient.
 
@@ -291,14 +297,11 @@ def _bound_neighbor_nonadditivity(
         Q(2),
     )
     a, b, h, eps, delta = (
-        values[key]
-        for key in (
-            "first_probe_amplitude",
-            "second_probe_amplitude",
-            "total_duration",
-            "endpoint_radius",
-            "readout_error_bound",
-        )
+        values["first_probe_amplitude"],
+        values["second_probe_amplitude"],
+        values["total_duration"],
+        values["endpoint_radius"],
+        values["readout_error_bound"],
     )
     if abs(a) + abs(b) > _MAX_INPUT_VARIATION:
         raise ValueError("total input variation must not exceed 7/5000")
@@ -357,7 +360,7 @@ def _bound_neighbor_nonadditivity(
         donor_work_allowance=values["first_probe_work_allowance"],
         receiver_work_allowance=values["second_probe_work_allowance"],
         onset=onset,
-        formal_onset_bounds=_formal_onset_bounds(onset, a, b, h),
+        formal_onset_bounds=fixed_pair(_formal_onset_bounds(onset, a, b, h)),
         per_history_fidelity=fidelity,
         higher_amplitude_error_upper_bound=fifth,
         nonlinear_source_error_upper_bound=source,

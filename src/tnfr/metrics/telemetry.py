@@ -23,6 +23,7 @@ import time
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from types import TracebackType
 from typing import Any, Iterable, Mapping, MutableMapping
 
 from ..mathematics.unified_numerical import np
@@ -165,7 +166,12 @@ class TelemetryEmitter:
     def __enter__(self) -> "TelemetryEmitter":  # noqa: D401
         return self
 
-    def __exit__(self, exc_type, exc, tb) -> None:  # noqa: D401
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:  # noqa: D401
         try:
             self.flush()
         finally:

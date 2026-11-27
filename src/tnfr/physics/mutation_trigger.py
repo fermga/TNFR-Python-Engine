@@ -17,10 +17,9 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from numbers import Real
 from typing import Any
 
-from .._exact_time import finite_represented_real
+from .._exact_time import RealInput, finite_represented_real
 from ..constants.canonical import ZHIR_THRESHOLD_XI_CANONICAL
 
 __all__ = (
@@ -364,14 +363,14 @@ def _legacy_evidence(
 
 def certify_mutation_trigger(
     *,
-    current_epi: Real,
-    nu_f: Real,
-    delta_nfr: Real,
-    xi: Real = ZHIR_THRESHOLD_XI_CANONICAL,
+    current_epi: RealInput,
+    nu_f: RealInput,
+    delta_nfr: RealInput,
+    xi: RealInput = ZHIR_THRESHOLD_XI_CANONICAL,
     epi_time_history: Any = None,
     epi_history: Any = None,
     legacy_epi_history: Any = None,
-    endpoint_tolerance: Real = 0.0,
+    endpoint_tolerance: RealInput = 0.0,
 ) -> MutationTriggerCertificate:
     """Build a pure Mutation threshold certificate from one nodal state.
 

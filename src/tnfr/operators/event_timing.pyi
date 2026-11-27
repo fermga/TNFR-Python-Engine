@@ -2,10 +2,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from fractions import Fraction
-from numbers import Real
 from typing import Iterable
 
+from .._exact_time import RealInput
 from ..types import Glyph
+
+_PHYSICAL_TIME_BASIS: str
+_TIMESTAMP_ROLE: str
+_EVENT_HISTORY_CHANNEL: str
+_CLOCK_DIAGNOSTIC_SCOPE: str
 
 @dataclass(frozen=True, slots=True)
 class StructuralFlowInterval:
@@ -18,10 +23,10 @@ class StructuralFlowInterval:
     exact_start_time: Fraction
     exact_end_time: Fraction
     exact_duration: Fraction
-    time_basis: str = field(default=..., init=False)
-    timestamp_role: str = field(default=..., init=False)
-    duration_is_authoritative: bool = field(default=..., init=False)
-    feeds_epi_time_history: bool = field(default=..., init=False)
+    time_basis: str = field(default=_PHYSICAL_TIME_BASIS, init=False)
+    timestamp_role: str = field(default=_TIMESTAMP_ROLE, init=False)
+    duration_is_authoritative: bool = field(default=True, init=False)
+    feeds_epi_time_history: bool = field(default=False, init=False)
 
     def __post_init__(self) -> None: ...
 
@@ -54,11 +59,11 @@ class ScheduledOperatorEvent:
     event_time: float
     event_offset: Fraction
     exact_event_time: Fraction
-    time_basis: str = field(default=..., init=False)
-    timestamp_role: str = field(default=..., init=False)
-    history_channel: str = field(default=..., init=False)
-    feeds_epi_time_history: bool = field(default=..., init=False)
-    coincident_event_order: str = field(default=..., init=False)
+    time_basis: str = field(default=_PHYSICAL_TIME_BASIS, init=False)
+    timestamp_role: str = field(default=_TIMESTAMP_ROLE, init=False)
+    history_channel: str = field(default=_EVENT_HISTORY_CHANNEL, init=False)
+    feeds_epi_time_history: bool = field(default=False, init=False)
+    coincident_event_order: str = field(default="event_index", init=False)
 
     def __post_init__(self) -> None: ...
 
@@ -75,12 +80,12 @@ class OperatorEventSchedule:
     exact_start_time: Fraction
     exact_end_time: Fraction
     exact_total_flow_duration: Fraction
-    time_basis: str = field(default=..., init=False)
-    timestamp_role: str = field(default=..., init=False)
-    duration_and_offsets_are_authoritative: bool = field(default=..., init=False)
-    event_timestamps_feed_epi_time_history: bool = field(default=..., init=False)
-    event_history_channel: str = field(default=..., init=False)
-    coincident_event_order: str = field(default=..., init=False)
+    time_basis: str = field(default=_PHYSICAL_TIME_BASIS, init=False)
+    timestamp_role: str = field(default=_TIMESTAMP_ROLE, init=False)
+    duration_and_offsets_are_authoritative: bool = field(default=True, init=False)
+    event_timestamps_feed_epi_time_history: bool = field(default=False, init=False)
+    event_history_channel: str = field(default=_EVENT_HISTORY_CHANNEL, init=False)
+    coincident_event_order: str = field(default="event_index", init=False)
 
     def __post_init__(self) -> None: ...
     @property
@@ -89,7 +94,7 @@ class OperatorEventSchedule:
 @dataclass(frozen=True, slots=True)
 class OperatorEventRuntimeClockDiagnostic:
     schedule: OperatorEventSchedule
-    scope: str = field(default=..., init=False)
+    scope: str = field(default=_CLOCK_DIAGNOSTIC_SCOPE, init=False)
 
     def __post_init__(self) -> None: ...
     @property
@@ -111,14 +116,14 @@ class OperatorEventRuntimeClockDiagnostic:
 
 def build_physical_flow_partition(
     parent_interval: StructuralFlowInterval,
-    segment_durations: Iterable[Real],
+    segment_durations: Iterable[RealInput],
 ) -> PhysicalFlowPartition: ...
 def build_operator_event_schedule(
     operator_names: Iterable[str],
     *,
     cycles: int = ...,
-    start_time: Real,
-    flow_durations: Iterable[Real],
+    start_time: RealInput,
+    flow_durations: Iterable[RealInput],
 ) -> OperatorEventSchedule: ...
 def diagnose_operator_event_runtime_clock(
     schedule: OperatorEventSchedule,

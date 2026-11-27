@@ -28,11 +28,13 @@ U2 metric and generalized bound remain open.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import Enum
 from typing import Callable
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from ..mathematics._weight_normalization import normalize_weights
 from ..mathematics.unified_numerical import trapezoid
@@ -78,7 +80,7 @@ __all__ = [
 ]
 
 
-def _row_normalized_transition(adjacency) -> np.ndarray:
+def _row_normalized_transition(adjacency: ArrayLike) -> np.ndarray:
     """Validated outgoing transition with absorbing zero-strength rows.
 
     Divide rows directly instead of forming reciprocal strengths, which can
@@ -103,7 +105,21 @@ def _row_normalized_transition(adjacency) -> np.ndarray:
     return transition
 
 
-def directed_rw_laplacian(adjacency) -> np.ndarray:
+def _outgoing_laplacian(transition: np.ndarray) -> np.ndarray:
+    """Assemble I - P with an explicit escape rate at holding or absorbing rows."""
+    laplacian = -transition
+    np.fill_diagonal(laplacian, 0.0)
+    diagonal = np.ones(len(transition))
+    holding = np.diag(transition) > 0.0
+    # Subtracting an almost unit holding probability erases weak transitions.
+    # An absorbing sink has no off-diagonal mass and hence has zero escape.
+    if np.any(holding):
+        diagonal[holding] = -laplacian.sum(axis=1)[holding]
+    np.fill_diagonal(laplacian, diagonal)
+    return laplacian
+
+
+def directed_rw_laplacian(adjacency: ArrayLike) -> np.ndarray:
     r"""Outgoing random-walk Laplacian ``L_rw = I − P`` (convention C1).
 
     Input is a square matrix of finite nonnegative conductance. Positive rows
@@ -112,10 +128,10 @@ def directed_rw_laplacian(adjacency) -> np.ndarray:
     with arcs pointing to it. Self-loops contribute once to row strength.
     """
     transition = _row_normalized_transition(adjacency)
-    return np.eye(len(transition)) - transition
+    return _outgoing_laplacian(transition)
 
 
-def directed_cayley_adjacency(n: int, connection) -> np.ndarray:
+def directed_cayley_adjacency(n: int, connection: Iterable[int]) -> np.ndarray:
     r"""Directed circulant Cayley adjacency on ``ℤ/nℤ`` (edge ``i → i + s``).
 
     A circulant is **normal**, so its directed diffusion has no transient growth
@@ -129,7 +145,7 @@ def directed_cayley_adjacency(n: int, connection) -> np.ndarray:
     return w
 
 
-def is_directed_circulant(adjacency, *, tol: float | None = None) -> bool:
+def is_directed_circulant(adjacency: ArrayLike, *, tol: float | None = None) -> bool:
     r"""Whether the adjacency is circulant (each row a cyclic shift of row 0)."""
     w = np.asarray(adjacency, dtype=float)
     n = w.shape[0]
@@ -179,7 +195,7 @@ class DirectedDynamicsCertificate:
 
 
 def certify_directed_dynamics(
-    adjacency, *, t_max: float = 10.0, samples: int = 200
+    adjacency: ArrayLike, *, t_max: float = 10.0, samples: int = 200
 ) -> DirectedDynamicsCertificate:
     r"""Certify the directed diffusion generator ``−L_rw`` of a digraph.
 
@@ -231,12 +247,15 @@ class NormKind(Enum):
     STATIONARY = "stationary"
 
 
-def stationary_distribution(adjacency, *, tol: float | None = None) -> np.ndarray:
+def stationary_distribution(
+    adjacency: ArrayLike, *, tol: float | None = None
+) -> np.ndarray:
     r"""Strictly positive stationary ``π`` for the outgoing walk ``P = I−L``.
 
     Uses the same validated transition as :func:`directed_rw_laplacian`,
-    including absorbing zero-strength rows. Verifies ``π P = π`` and
-    ``sum(π)=1``. The stationary-norm API retains its strict positivity gate;
+    including absorbing zero-strength rows. Solves the equivalent left-null
+    equation for the escape-rate Laplacian, scaled by its largest entry to
+    retain slow transport, and verifies balance and unit total mass. The stationary-norm API retains its strict positivity gate;
     it does not return an arbitrary sink-supported measure of a reducible
     graph. A strongly connected finite walk has a unique positive stationary
     distribution; the one-node absorbing walk is also supported.
@@ -248,8 +267,12 @@ def stationary_distribution(adjacency, *, tol: float | None = None) -> np.ndarra
         tol = derived_tolerance(transition)
     if not np.isfinite(tol) or tol < 0.0:
         raise ValueError("Stationary tolerance must be finite and nonnegative")
-    vals, vecs = np.linalg.eig(transition.T)
-    idx = int(np.argmin(np.abs(vals - 1.0)))
+    laplacian = _outgoing_laplacian(transition)
+    scale = np.max(np.abs(laplacian))
+    if scale:
+        laplacian /= scale
+    vals, vecs = np.linalg.eig(laplacian.T)
+    idx = int(np.argmin(np.abs(vals)))
     pi = np.real(vecs[:, idx])
     total = pi.sum()
     if abs(total) < np.finfo(float).eps:
@@ -263,8 +286,8 @@ def stationary_distribution(adjacency, *, tol: float | None = None) -> np.ndarra
     residual_tolerance = max(tol, len(transition) * np.finfo(float).eps)
     if (
         not np.all(np.isfinite(pi))
-        or abs(vals[idx] - 1.0) > residual_tolerance
-        or np.max(np.abs(pi @ transition - pi)) > residual_tolerance
+        or abs(vals[idx]) > residual_tolerance
+        or np.max(np.abs(pi @ laplacian)) > residual_tolerance
         or abs(float(pi.sum()) - 1.0) > residual_tolerance
     ):
         raise ValueError("Stationary eigenvector does not satisfy the walk balance")
@@ -272,7 +295,7 @@ def stationary_distribution(adjacency, *, tol: float | None = None) -> np.ndarra
 
 
 def state_norm(
-    vec, *, kind: NormKind = NormKind.EUCLIDEAN, pi: np.ndarray | None = None
+    vec: ArrayLike, *, kind: NormKind = NormKind.EUCLIDEAN, pi: np.ndarray | None = None
 ) -> float:
     r"""Norm of a state vector in the chosen metric.
 
@@ -288,7 +311,10 @@ def state_norm(
 
 
 def induced_operator_norm(
-    matrix, *, kind: NormKind = NormKind.EUCLIDEAN, pi: np.ndarray | None = None
+    matrix: ArrayLike,
+    *,
+    kind: NormKind = NormKind.EUCLIDEAN,
+    pi: np.ndarray | None = None,
 ) -> float:
     r"""Operator norm induced by the chosen state norm.
 
@@ -306,7 +332,7 @@ def induced_operator_norm(
 
 
 def transient_gain_in_norm(
-    generator,
+    generator: ArrayLike,
     *,
     kind: NormKind = NormKind.EUCLIDEAN,
     pi: np.ndarray | None = None,
@@ -329,7 +355,7 @@ def transient_gain_in_norm(
 
 
 def stationary_transient_gain(
-    adjacency, *, t_max: float = 12.0, samples: int = 180
+    adjacency: ArrayLike, *, t_max: float = 12.0, samples: int = 180
 ) -> float:
     r"""Peak ``‖e^{−tL}‖_{2,π}`` of the diffusion semigroup (should be ``≤ 1``)."""
     pi = stationary_distribution(adjacency)
@@ -340,7 +366,7 @@ def stationary_transient_gain(
 
 
 def is_stationary_contraction(
-    adjacency, *, t_max: float = 12.0, samples: int = 180
+    adjacency: ArrayLike, *, t_max: float = 12.0, samples: int = 180
 ) -> bool:
     r"""Whether the diffusion semigroup contracts in ``L²(π)`` (gain ``≤ 1``).
 
@@ -357,8 +383,8 @@ def is_stationary_contraction(
 
 
 def net_reorganization(
-    generator,
-    x0,
+    generator: ArrayLike,
+    x0: ArrayLike,
     *,
     kind: NormKind = NormKind.EUCLIDEAN,
     pi: np.ndarray | None = None,
@@ -373,8 +399,8 @@ def net_reorganization(
 
 
 def total_reorganization(
-    generator,
-    x0,
+    generator: ArrayLike,
+    x0: ArrayLike,
     *,
     kind: NormKind = NormKind.EUCLIDEAN,
     pi: np.ndarray | None = None,
@@ -416,8 +442,8 @@ class U2IntegralReadings:
 
 
 def u2_integral_readings(
-    adjacency,
-    x0,
+    adjacency: ArrayLike,
+    x0: ArrayLike,
     *,
     kind: NormKind = NormKind.EUCLIDEAN,
     t_max: float = 60.0,
@@ -446,7 +472,7 @@ def u2_integral_readings(
 # Q = I − 1πᵀ the semigroup decays (‖e^{−sL}Q‖ ≤ M e^{−ωs}), so the total
 # reorganization is finite: J ≤ M‖LQ‖‖x₀‖/ω. Linear EPI channel, fixed graph.
 # ════════════════════════════════════════════════════════════════════════════
-def consensus_projection(adjacency) -> np.ndarray:
+def consensus_projection(adjacency: ArrayLike) -> np.ndarray:
     r"""Projection ``Q = I − 1 πᵀ`` out of the stationary consensus mode.
 
     ``Q`` annihilates the consensus (``Q·1 = 0``, ``πᵀQ = 0``), is idempotent,
@@ -457,7 +483,7 @@ def consensus_projection(adjacency) -> np.ndarray:
     return np.eye(n) - np.outer(np.ones(n), pi)
 
 
-def nonconsensus_abscissa(adjacency, *, tol: float | None = None) -> float:
+def nonconsensus_abscissa(adjacency: ArrayLike, *, tol: float | None = None) -> float:
     r"""``ω = min_{λ≠0} Re λ(L)`` — the relaxation rate on the non-consensus
     subspace (the spectral gap of the diffusion generator)."""
     laplacian = directed_rw_laplacian(adjacency)
@@ -470,7 +496,9 @@ def nonconsensus_abscissa(adjacency, *, tol: float | None = None) -> float:
     return float(np.min(nonzero.real))
 
 
-def sustained_gain(adjacency, *, t_max: float = 40.0, samples: int = 200) -> float:
+def sustained_gain(
+    adjacency: ArrayLike, *, t_max: float = 40.0, samples: int = 200
+) -> float:
     r"""``M = sup_{s≥0} ‖e^{−sL} Q‖₂`` — the sustained non-consensus gain.
 
     ``M = 1`` for a normal generator (contraction); ``M > 1`` for a non-normal
@@ -486,7 +514,7 @@ def sustained_gain(adjacency, *, t_max: float = 40.0, samples: int = 200) -> flo
     return gain
 
 
-def structural_time(vf: Callable[[float], float], t_grid) -> np.ndarray:
+def structural_time(vf: Callable[[float], float], t_grid: ArrayLike) -> np.ndarray:
     r"""Capacity exposure ``s(t) = ∫_{t_grid[0]}^t ν_f(τ) dτ``.
 
     This cumulative trapezoidal approximation starts at zero at the supplied
@@ -499,14 +527,19 @@ def structural_time(vf: Callable[[float], float], t_grid) -> np.ndarray:
     return np.concatenate([[0.0], np.cumsum(ds)])
 
 
-def _rk4_transport(laplacian, x0, vf, t_grid) -> np.ndarray:
+def _rk4_transport(
+    laplacian: np.ndarray,
+    x0: ArrayLike,
+    vf: Callable[[float], float],
+    t_grid: np.ndarray,
+) -> np.ndarray:
     r"""RK4 integration of ``ẋ = −ν_f(t) L x`` on ``t_grid`` (returns x(t))."""
     x = np.asarray(x0, dtype=float).copy()
     out = [x.copy()]
     for i in range(len(t_grid) - 1):
         t, h = t_grid[i], t_grid[i + 1] - t_grid[i]
 
-        def f(tt, xx):
+        def f(tt: float, xx: np.ndarray) -> np.ndarray:
             return -float(vf(tt)) * (laplacian @ xx)
 
         k1 = f(t, x)
@@ -518,7 +551,9 @@ def _rk4_transport(laplacian, x0, vf, t_grid) -> np.ndarray:
     return np.array(out)
 
 
-def clock_change_residual(adjacency, x0, vf: Callable[[float], float], t_grid) -> float:
+def clock_change_residual(
+    adjacency: ArrayLike, x0: ArrayLike, vf: Callable[[float], float], t_grid: ArrayLike
+) -> float:
     r"""``max_t ‖x_RK4(t) − e^{−s(t)L} x₀‖`` for ``ẋ = −ν_f(t) L x``.
 
     A numerical (non-exponential) integrator of the time-varying ODE converges to
@@ -534,7 +569,7 @@ def clock_change_residual(adjacency, x0, vf: Callable[[float], float], t_grid) -
 
 
 def reorganization_time_invariance_residual(
-    adjacency, x0, vf: Callable[[float], float], t_grid
+    adjacency: ArrayLike, x0: ArrayLike, vf: Callable[[float], float], t_grid: ArrayLike
 ) -> float:
     r"""Relative residual of the change-of-variables identity
 
@@ -549,7 +584,7 @@ def reorganization_time_invariance_residual(
     t = np.asarray(t_grid, dtype=float)
     s = structural_time(vf, t)
 
-    def speed(si):
+    def speed(si: float) -> float:
         return float(
             np.linalg.norm(laplacian @ (matrix_exponential(-laplacian * si) @ q @ x0v))
         )
@@ -561,7 +596,7 @@ def reorganization_time_invariance_residual(
 
 
 def total_variation_bound(
-    adjacency, x0, *, t_max: float = 60.0, samples: int = 600
+    adjacency: ArrayLike, x0: ArrayLike, *, t_max: float = 60.0, samples: int = 600
 ) -> tuple[float, float, bool]:
     r"""``(J_window, bound, comparison_holds)`` on a finite window.
 
@@ -589,7 +624,7 @@ def total_variation_bound(
     return j, bound, j <= bound * (1.0 + 1e-6)
 
 
-def dissipative_envelope_bound(adjacency, x0) -> float:
+def dissipative_envelope_bound(adjacency: ArrayLike, x0: ArrayLike) -> float:
     r"""Analytic total-variation envelope for a strictly dissipative restriction.
 
     If ``mu = lambda_min((L_sub+L_sub.T)/2) > 0``, then
@@ -636,7 +671,7 @@ class StructuralTimeCertificate:
 
 
 def certify_structural_time(
-    adjacency, x0, vf: Callable[[float], float], t_grid
+    adjacency: ArrayLike, x0: ArrayLike, vf: Callable[[float], float], t_grid: ArrayLike
 ) -> StructuralTimeCertificate:
     r"""Bundle the structural-time theorem checks for a digraph and ``ν_f(t)``."""
     omega = nonconsensus_abscissa(adjacency)

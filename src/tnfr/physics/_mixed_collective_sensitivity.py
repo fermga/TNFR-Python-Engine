@@ -5,9 +5,11 @@ reference is used only to bound the discarded internal moment. Conditional
 uniform bounds and the two original accuracy targets have separate verdicts.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import I, cos, pi_interval
 from ._mixed_marked_identity import _assess_mixed_marked_identity, _MixedMarkedIdentity
 from ._mixed_reciprocal_partner import _nonnegative, _nonnegative_pair
@@ -163,11 +165,11 @@ class _MixedCollectiveSensitivity:
 
 def _assess_mixed_collective_sensitivity(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    registered_observation_error_bound,
-    aligned_observation_error_bound,
-):
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    registered_observation_error_bound: "RealInput",
+    aligned_observation_error_bound: "RealInput",
+) -> "_MixedCollectiveSensitivity":
     """Rebuild source bounds before evaluating the two independent targets."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")

@@ -15,7 +15,7 @@ from ..mathematics._rational_interval import I, cos, pi_interval, sin
 from .phase_cycle_geometry import PhaseCycleGeometry
 
 
-def _dot(left, right):
+def _dot(left: tuple[Q, ...], right: tuple[Q, ...]) -> Q:
     return sum((a * b for a, b in zip(left, right)), Q(0))
 
 
@@ -63,7 +63,7 @@ def _sector_boundary_bounds(
         quarter: (I(1), two_pi),
     }
 
-    def tangent(point):
+    def tangent(point: Q) -> tuple[I, ...]:
         magnitude = abs(point)
         if magnitude not in tangents:
             angle = two_pi * magnitude

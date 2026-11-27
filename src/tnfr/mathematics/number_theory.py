@@ -20,7 +20,7 @@ import logging
 import math
 import operator
 from dataclasses import dataclass
-from typing import Iterable
+from typing import TYPE_CHECKING, Iterable, Literal, TypedDict, overload
 
 import networkx as nx
 
@@ -34,6 +34,11 @@ from ..errors import TNFRValueError
 from ..utils import angle_diff
 from ._integer_admission import _integer_argument
 from .unified_numerical import np
+
+if TYPE_CHECKING:
+    from sympy import Expr
+
+    from ..metrics.observations import StructuralObservation
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +59,6 @@ try:
         compute_phase_gradient,
     )
     from ..physics.fields import compute_structural_potential as centralized_phi_s
-    from ..physics.fields import estimate_coherence_length as centralized_xi_c
 
     HAS_CENTRALIZED_FIELDS = True
 except ImportError:
@@ -86,6 +90,47 @@ def _integer_is_prime(n: int) -> bool:
 # ============================================================================
 # ARITHMETIC TNFR NETWORK CLASS
 # ============================================================================
+
+
+class PrimeDetectionMetrics(TypedDict):
+    precision: float
+    recall: float
+    f1_score: float
+    true_positives: int
+    false_positives: int
+    false_negatives: int
+    predicted_primes: list[int]
+    actual_primes: list[int]
+    missed_primes: list[int]
+    false_alarms: list[int]
+
+
+class _CoherenceFit(TypedDict):
+    r: list[int]
+    C_r: list[float]
+    xi_c: float | None
+    fit_intercept: float | None
+    fit_slope: float | None
+    R2: float | None
+
+
+class ArithmeticCoherenceLength(_CoherenceFit):
+    system_diameter: int | None
+    mean_node_distance: float | None
+
+
+class ArithmeticStructuralFields(TypedDict):
+    """Node-indexed fields and summaries returned by the arithmetic observer."""
+
+    phi: dict[int, float]
+    phi_grad: dict[int, float]
+    k_phi: dict[int, float]
+    phi_s: dict[int, float]
+    xi_c: ArithmeticCoherenceLength
+    kphi_safety: dict[str, float]
+    kphi_multiscale: dict[str, object]
+    phase_current: dict[int, float]
+    dnfr_flux: dict[int, float]
 
 
 @dataclass
@@ -212,12 +257,16 @@ class ArithmeticTNFRFormalism:
         return structural_coherence(delta_nfr)
 
     @staticmethod
-    def symbolic_delta_nfr(params: ArithmeticTNFRParameters | None = None):
+    def symbolic_delta_nfr(
+        params: ArithmeticTNFRParameters | None = None,
+    ) -> Expr | str:
         params = params or ArithmeticTNFRParameters()
         try:
-            import sympy as sp  # type: ignore
+            import sympy as sp
 
-            omega, tau, sigma, n = sp.symbols("omega tau sigma n", positive=True)
+            omega, tau, sigma, n = sp.symbols(
+                ("omega", "tau", "sigma", "n"), positive=True
+            )
             expr = (
                 params.zeta * (omega - 1)
                 + params.eta * (tau - 2)
@@ -343,7 +392,7 @@ class ArithmeticTNFRNetwork:
         construction does not preserve two independent edge channels or
         derive support from a complete TNFR evolution law.
         """
-        G = nx.DiGraph()
+        G: nx.DiGraph[int] = nx.DiGraph()
 
         # Add number nodes
         for n in range(2, self.max_number + 1):  # Start from 2 (first prime)
@@ -491,7 +540,7 @@ class ArithmeticTNFRNetwork:
         """Get prime factorization {p: exponent} using Sieve if available."""
         # Use Sieve if within range (O(log n))
         if hasattr(self, "_min_prime_factor") and n <= self.max_number:
-            factors = {}
+            factors: dict[int, int] = {}
             temp = n
             while temp > 1:
                 p = self._min_prime_factor[temp]
@@ -543,13 +592,40 @@ class ArithmeticTNFRNetwork:
     # PRIME DETECTION AND ANALYSIS
     # ========================================================================
 
+    @overload
+    def detect_prime_candidates(
+        self,
+        delta_nfr_threshold: float = MATH_DELTA_NFR_THRESHOLD_CANONICAL,
+        *,
+        tolerance: float = 1e-12,
+        return_certificates: Literal[False] = False,
+    ) -> list[tuple[int, float]]: ...
+
+    @overload
+    def detect_prime_candidates(
+        self,
+        delta_nfr_threshold: float = MATH_DELTA_NFR_THRESHOLD_CANONICAL,
+        *,
+        tolerance: float = 1e-12,
+        return_certificates: Literal[True],
+    ) -> list[PrimeCertificate]: ...
+
+    @overload
+    def detect_prime_candidates(
+        self,
+        delta_nfr_threshold: float = MATH_DELTA_NFR_THRESHOLD_CANONICAL,
+        *,
+        tolerance: float = 1e-12,
+        return_certificates: bool,
+    ) -> list[tuple[int, float]] | list[PrimeCertificate]: ...
+
     def detect_prime_candidates(
         self,
         delta_nfr_threshold: float = MATH_DELTA_NFR_THRESHOLD_CANONICAL,  # ≈ 0.0676 (operational prime detection threshold)
         *,
         tolerance: float = 1e-12,
         return_certificates: bool = False,
-    ) -> list[tuple[int, float] | PrimeCertificate]:
+    ) -> list[tuple[int, float]] | list[PrimeCertificate]:
         """
         Detect numbers that behave like primes (low ΔNFR).
 
@@ -561,13 +637,14 @@ class ArithmeticTNFRNetwork:
         Returns:
             list of (number, ΔNFR) pairs for prime candidates
         """
-        candidates = []
+        candidates: list[tuple[int, float]] = []
+        certificates: list[PrimeCertificate] = []
 
         for n in self.graph.nodes():
             delta_nfr = self.graph.nodes[n]["delta_nfr"]
             if abs(delta_nfr) <= delta_nfr_threshold:
                 if return_certificates:
-                    candidates.append(
+                    certificates.append(
                         self.get_prime_certificate(n, tolerance=tolerance)
                     )
                 else:
@@ -575,9 +652,9 @@ class ArithmeticTNFRNetwork:
 
         # Sort by ΔNFR (most stable first)
         if return_certificates:
-            candidates.sort(key=lambda cert: abs(cert.delta_nfr))
-        else:
-            candidates.sort(key=lambda x: abs(x[1]))
+            certificates.sort(key=lambda cert: abs(cert.delta_nfr))
+            return certificates
+        candidates.sort(key=lambda x: abs(x[1]))
         return candidates
 
     def get_structural_terms(self, n: int) -> ArithmeticStructuralTerms:
@@ -664,7 +741,7 @@ class ArithmeticTNFRNetwork:
 
     def validate_prime_detection(
         self, delta_nfr_threshold: float = MATH_DELTA_NFR_THRESHOLD_CANONICAL
-    ) -> dict[str, float]:
+    ) -> PrimeDetectionMetrics:
         """
         Validate TNFR prime detection against known primes.
 
@@ -865,7 +942,7 @@ class ArithmeticTNFRNetwork:
         min_pairs: int = 5,
         distance_mode: str = "topological",
         dnfr_attr: str = "delta_nfr",
-    ) -> dict[str, object]:
+    ) -> _CoherenceFit:
         from ..metrics.common import structural_coherence
 
         c = {
@@ -897,7 +974,7 @@ class ArithmeticTNFRNetwork:
                 if mv > 0:
                     r_vals.append(r)
                     C_vals.append(mv)
-        result: dict[str, object] = {
+        result: _CoherenceFit = {
             "r": r_vals,
             "C_r": C_vals,
             "xi_c": None,
@@ -1223,7 +1300,7 @@ class ArithmeticTNFRNetwork:
 
     def estimate_coherence_length(
         self, min_pairs: int = 5, distance_mode: str = "topological"
-    ) -> dict[str, object]:
+    ) -> ArithmeticCoherenceLength:
         """
         Estimate coherence length ξ_C from spatial autocorrelation of local coherence c_i.
 
@@ -1240,52 +1317,26 @@ class ArithmeticTNFRNetwork:
                 float(self.graph.nodes[i]["delta_nfr"])
             )
 
-        # Use centralized CANONICAL function when distance_mode is topological
-        if HAS_CENTRALIZED_FIELDS and distance_mode == "topological":
-            # Centralized function returns scalar ξ_C, build compatible dict structure
-            try:
-                xi_c_value = centralized_xi_c(G, coherence_key="coherence_local")
-                res = {
-                    "r": [],
-                    "C_r": [],
-                    "xi_c": xi_c_value,
-                    "fit_intercept": None,
-                    "fit_slope": None,
-                    "R2": None,
-                }
-            except Exception:
-                # Fallback to custom implementation
-                res = self._cached_xi_c_helper(
-                    G, min_pairs=min_pairs, distance_mode=distance_mode
-                )
-        else:
-            # Use arithmetic distance or fallback
-            res = self._cached_xi_c_helper(
-                G, min_pairs=min_pairs, distance_mode=distance_mode
-            )
-
-        nodes = sorted(G.nodes())
-        # enrich with safety baselines
-        extra = {
-            "system_diameter": (
-                nx.diameter(G)
-                if (distance_mode == "topological" and nx.is_connected(G))
-                else (
-                    (max(nodes) - min(nodes)) if distance_mode == "arithmetic" else None
-                )
-            ),
-            "mean_node_distance": (
-                np.mean([d for _, d in nx.shortest_path_length(G)])
-                if (distance_mode == "topological" and nx.is_connected(G))
-                else (
-                    np.mean(np.abs(np.subtract.outer(nodes, nodes)))
-                    if distance_mode == "arithmetic"
-                    else None
-                )
-            ),
-        }
-        res.update(extra)
-        return res
+        # This arithmetic fit uses hop counts or label distances and the
+        # caller's minimum pair count on each shell.
+        fit: _CoherenceFit = self._cached_xi_c_helper(
+            G, min_pairs=min_pairs, distance_mode=distance_mode
+        )
+        nodes = sorted(G)
+        diameter: int | None = None
+        mean_distance: float | None = None
+        if nodes and distance_mode == "topological" and nx.is_connected(G):
+            # Average over all ordered pairs, including each zero diagonal.
+            total_distance = 0
+            diameter = 0
+            for _, distances in nx.all_pairs_shortest_path_length(G):
+                total_distance += sum(distances.values())
+                diameter = max(diameter, max(distances.values()))
+            mean_distance = total_distance / len(nodes) ** 2
+        elif nodes and distance_mode == "arithmetic":
+            diameter = max(nodes) - min(nodes)
+            mean_distance = float(np.mean(np.abs(np.subtract.outer(nodes, nodes))))
+        return {**fit, "system_diameter": diameter, "mean_node_distance": mean_distance}
 
     def compute_phase_current(self) -> dict[int, float]:
         """Compute phase current J_φ (Extended Canonical Field)."""
@@ -1313,7 +1364,7 @@ class ArithmeticTNFRNetwork:
 
     def compute_structural_fields(
         self, phase_method: str = "spectral"
-    ) -> dict[str, object]:
+    ) -> ArithmeticStructuralFields:
         """Convenience wrapper to compute all structural telemetry fields (Canonical + Extended)."""
         phi = self.compute_phase(method=phase_method, store=True)
         grad = self.compute_phase_gradient()
@@ -1433,7 +1484,7 @@ class ArithmeticTNFRNetwork:
             "n_nodes": n,
         }
 
-    def nfr_observation(self):
+    def nfr_observation(self) -> StructuralObservation:
         """Return the arithmetic NFR readout with explicit provenance."""
         from ..metrics.observations import observe_arithmetic_nfr
 
@@ -1769,10 +1820,10 @@ class ArithmeticTNFRNetwork:
                 writer = csv.DictWriter(f, fieldnames=fields)
                 writer.writeheader()
                 for n, _delta in candidates:
-                    cert = self.get_prime_certificate(n).as_dict()
+                    data = self.get_prime_certificate(n).as_dict()
                     if not include_components:
-                        cert.pop("components", None)
-                    writer.writerow(cert)
+                        data.pop("components", None)
+                    writer.writerow(data)
                     count += 1
         else:
             raise TNFRValueError(
@@ -2131,7 +2182,7 @@ def arithmetic_cayley_digraph(m: int, connection: Iterable[int]) -> nx.DiGraph:
     """
     m = int(m)
     connection = list(connection)
-    graph = nx.DiGraph()
+    graph: nx.DiGraph[int] = nx.DiGraph()
     graph.add_nodes_from(range(m))
     for a in range(m):
         for c in connection:

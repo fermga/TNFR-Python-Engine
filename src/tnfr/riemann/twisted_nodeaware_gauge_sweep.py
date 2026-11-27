@@ -33,10 +33,14 @@ References
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Mapping, Sequence
+from typing import TYPE_CHECKING, Mapping
 
 import networkx as nx
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
 from ..mathematics.unified_numerical import np
 from ..physics.conservation import compute_energy_functional
@@ -128,12 +132,12 @@ class TwistedNodeAwareGaugeSweepCertificate:
 
     character_name: str
     character_modulus: int
-    sigmas: object
+    sigmas: NDArray[np.float64]
     families: tuple[str, ...]
     node_gauges: tuple[str, ...]
-    weil_table: object
-    energy_table: object
-    alpha_table: object
+    weil_table: NDArray[np.float64]
+    energy_table: NDArray[np.float64]
+    alpha_table: NDArray[np.float64]
     weil_all_positive: bool
     alpha_all_positive: bool
     alpha_min: float
@@ -162,7 +166,7 @@ class TwistedNodeAwareGaugeSweepCertificate:
 def sweep_twisted_nodeaware_gauge(
     chi: DirichletCharacter,
     bundle: TwistedPrimeLadderHamiltonian,
-    sigmas: Sequence[float],
+    sigmas: Iterable[float],
     *,
     families: Mapping[str, FamilyFactory] | None = None,
     node_gauges: Mapping[str, NodeAwareGaugeFn] | None = None,

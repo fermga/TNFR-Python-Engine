@@ -42,9 +42,12 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Callable, Mapping, Sequence
+from typing import TYPE_CHECKING, Callable, Mapping, Sequence
 
 import networkx as nx
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
 from ..mathematics.unified_numerical import np
 from ..physics.conservation import compute_energy_functional
@@ -202,11 +205,11 @@ class AlphaSweepCertificate:
         Coordinates of the minimum (most demanding) alpha entry.
     """
 
-    sigmas: object
+    sigmas: NDArray[np.float64]
     gauges: tuple[str, ...]
-    weil_values: object
-    energy_table: object
-    alpha_table: object
+    weil_values: NDArray[np.float64]
+    energy_table: NDArray[np.float64]
+    alpha_table: NDArray[np.float64]
     weil_all_positive: bool
     alpha_all_positive: bool
     alpha_min: float

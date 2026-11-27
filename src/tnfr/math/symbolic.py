@@ -9,7 +9,16 @@ equilibrium or stability, and do not select operators or a complete model.
 import math
 
 import sympy as sp
-from sympy import Derivative, Eq, Function, Integral, integrate, simplify, symbols
+from sympy import (
+    Derivative,
+    Eq,
+    Function,
+    Integral,
+    Symbol,
+    integrate,
+    simplify,
+    symbols,
+)
 from sympy.core.evalf import PrecisionExhausted
 
 from .._exact_time import finite_represented_real, nonnegative_represented_time
@@ -19,13 +28,13 @@ from .._exact_time import finite_represented_real, nonnegative_represented_time
 # ============================================================================
 
 # Time variable
-t = symbols("t", real=True, positive=True)
+t = Symbol("t", real=True, positive=True)
 
 # Positive-capacity symbol for the calculations below.
-nu_f = symbols("nu_f", real=True, positive=True)
+nu_f = Symbol("nu_f", real=True, positive=True)
 
 # Nodal gradient (reorganization pressure) - can be positive or negative
-DELTA_NFR = symbols("DELTA_NFR", real=True)
+DELTA_NFR = Symbol("DELTA_NFR", real=True)
 
 # EPI as function of time
 EPI = Function("EPI")
@@ -34,7 +43,7 @@ EPI = Function("EPI")
 C = Function("C")
 
 # Phase
-phi = symbols("phi", real=True)
+phi = Symbol("phi", real=True)
 
 # ============================================================================
 # NODAL EQUATION
@@ -53,7 +62,7 @@ def get_nodal_equation() -> Eq:
     A zero product freezes this form row only. Other state rows and the
     pressure law must be specified separately; full equilibrium does not follow.
     """
-    return Eq(Derivative(EPI(t), t), nu_f * DELTA_NFR)
+    return Eq(Derivative(EPI(t), t), nu_f * DELTA_NFR, evaluate=False)
 
 
 def solve_nodal_equation_constant_params(
@@ -111,8 +120,8 @@ def integrated_evolution_symbolic() -> sp.Integral:
     No capacity or pressure evolution law is selected here. Convergence,
     coherence and grammar admission require their own hypotheses.
     """
-    tau = symbols("tau", real=True, positive=True)
-    t_0, t_f = symbols("t_0 t_f", real=True, positive=True)
+    tau = Symbol("tau", real=True, positive=True)
+    t_0, t_f = symbols(("t_0", "t_f"), real=True, positive=True)
 
     nu_f_func = Function("nu_f")
     delta_nfr_func = Function("DELTA_NFR")
@@ -147,10 +156,10 @@ def check_convergence_exponential(
     """
     growth_rate, exact_rate = finite_represented_real(growth_rate, "growth_rate")
     _, exact_horizon = nonnegative_represented_time(time_horizon, "time_horizon")
-    lambda_sym = symbols("lambda", real=True)
-    tau = symbols("tau", real=True, positive=True)
-    DELTA_NFR_0 = symbols("DELTA_NFR_0", real=True, positive=True)
-    T = symbols("T", real=True, positive=True)
+    lambda_sym = Symbol("lambda", real=True)
+    tau = Symbol("tau", real=True, positive=True)
+    DELTA_NFR_0 = Symbol("DELTA_NFR_0", real=True, positive=True)
+    T = Symbol("T", real=True, positive=True)
 
     # Exponential growth model
     delta_nfr_exp = DELTA_NFR_0 * sp.exp(lambda_sym * tau)

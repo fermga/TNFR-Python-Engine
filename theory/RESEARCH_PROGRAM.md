@@ -431,13 +431,135 @@ boundaries in the linked owners; none supplies autonomous occurrence:
 separate admission, reference preservation and return; IL opens RA, and order
 changes the return domain. Occurrence remains supplied.
 
-**Next: collective maintenance with reciprocal participant actions.**
-Derive complete positive domains or obstructions under a fixed composition
-of existing operators with every member participating. Separate neutral
-capacity from attraction; account for form, pressure and any actual AL source
-with its admission. No passive donor or reset establishes endogenous renewal.
-Review the complete map before finite controls. No controller, deep REMESH
-or old producer is activated.
+In the [reciprocal preparation](NUL_SYNTHESIS.md#reciprocal-collective-maintenance),
+UM halves the capacity difference. Replacing a prescribed form increment
+with a [held Emission episode](NUL_SYNTHESIS.md#reciprocal-emission-source)
+exposes its pressure requirement. [Bilateral OZ](NUL_SYNTHESIS.md#reciprocal-dissonance-renewal)
+at gain 7/6 preserves mean pressure on the aligned active branch. The
+[omission calculation](NUL_SYNTHESIS.md#reciprocal-dissonance-omission)
+identifies which members must supply a request before pressure refresh.
+
+The [retained-pressure dispatcher](NUL_SYNTHESIS.md#reciprocal-retained-pressure-decision)
+now lets either member request one joint OZ at a supplied post-RA opportunity.
+With the 2/5 cut and neutral gain, two pairs with identical mean pressure
+first abstained at opportunities one and seven. Any viable schedule on the
+proved box permits at most one omission. The
+[occurrence distinction](BIBLIOGRAPHIC_METHODS.md#bibliographic-omission-and-occurrence)
+keeps this state-based decision separate from the source of its opportunities.
+
+With the [default OZ gain](NUL_SYNTHESIS.md#reciprocal-default-gain-switching),
+the same pair can continue emitting while requests and abstentions recur.
+For sufficiently close pressures the ideal return gives two or three
+opportunities between successive abstentions and a limiting abstention
+fraction of about 0.416. Two default-gain controls each abstained five
+times in twelve opportunities. Increasing the initial pressure difference
+can instead prevent the next RA. That comparison supplied every occasion.
+
+The [joint Resonance handoff](NUL_SYNTHESIS.md#reciprocal-resonance-decision-handoff)
+now opens one pressure decision directly upon each successful RA in the
+opt-in composition. A single member can request action by both. Two unrelated
+local RA histories cannot supply that occasion. The enclosing call still
+selects RA and its two targets and supplies the cut. The support is a closed
+pair. What initiates RA and when time advances remain open.
+
+The [closed-pair state](NUL_SYNTHESIS.md#reciprocal-collective-state)
+predicts joint admission and return for the selected ideal word from mean
+form, mean pressure and absolute pressure half-difference in the prepared
+grammar context. The held AL rates descend as an unordered pair. Exchanging
+the members changes which one requests OZ. In the engine, rounding the
+three coordinates can conflate opposite decisions at the strict cut;
+the original member pressures preserve that comparison.
+
+With [Coherence applied at a named port](NUL_SYNTHESIS.md#reciprocal-addressed-coherence),
+the two means bracketing the intervention identify both entry pressures
+under the specified retention law. Swapping unequal pressures can change
+the votes or the direction of transfer. No completed first round returns
+to the narrow invariant domain. The AL form ceiling and the pressure
+ceiling of the following RA can stop the word at different prefixes.
+
+The [post-disturbance recovery criterion](NUL_SYNTHESIS.md#reciprocal-port-recovery)
+decides ideal re-entry or first refusal within eleven further completed
+rounds and, if needed, the next RA admission check. Two neighboring
+preparations produced different outcomes in the engine. One recovered in
+ten rounds with its historical offset intact; the other refused RA after
+five. Both still relied on the caller to initiate every RA.
+
+The [origin of a local Resonance request](EMISSION_EPISODES.md#emission-resonance-request-origin)
+depends on relative pressure after held AL. The maintained pressure band
+excludes RA. At unequal capacities, an IL on A lowered its relative
+pressure from 1/4 to 1/8 and changed its choice from NAV to RA. B chose
+IL in both cases. Strict joint RA was admissible at each tested boundary.
+
+The [peer-response comparison](EMISSION_EPISODES.md#native-resonance-peer-response)
+found that B read A's changed form at a waiting-driven EN and kept its
+own form at IL. In a separate pair A's capacity gain admitted B's EN at
+a supplied check. Its matched control abstained.
+
+An opt-in [Reception on entry into compatibility](EMISSION_EPISODES.md#native-reception-crossing)
+lets a newly compatible RA source open one EN after peer IL. Prior
+compatibility, continued exclusion and compatibility without RA all left
+the original batch intact. A separately due native EN ran only once.
+
+The [continuation from the first Reception](EMISSION_EPISODES.md#reception-continuation)
+admitted a supplied 3/4 only after EN. Three shorter intervals led both
+preparations to waiting-driven EN. On the closed aligned pair, fresh Si
+and the selected operators preserve compatibility throughout each admitted
+prefix. Retaining the old Si changed A's next IL to NAV at the same forms.
+
+The [focused operator comparison](EMISSION_EPISODES.md#reception-reentry)
+used three supplied SHA on A to leave B's capacity range. One extra IL
+enabled A to select RA, re-enter and open EN on B. Both interventions
+were required in that comparison. The caller timed AL.
+
+The [order control](EMISSION_EPISODES.md#checking-the-order-of-coherence-and-silence)
+reproduced the return with IL before three SHA and its expected
+informational pattern. Repeating those three SHA at the new capacity
+would leave the pair inside the compatible range.
+
+The [same-law receipt controls](EMISSION_EPISODES.md#local-receipt-identification)
+gave A identical records through its next EN with opposite peer receipt
+labels. A pressure change can reveal B's IL under the stated premises.
+Identifying crossing-driven EN also requires crossing and stage admission.
+
+The [receiver-side control](EMISSION_EPISODES.md#receiver-reception-memory)
+isolated one active memory. With the same completed word and material
+coordinates, B applied EN or IL according to its native waiting count.
+An EN appended on crossing leaves that count intact. The
+[fixed-continuation method](BIBLIOGRAPHIC_METHODS.md#bibliographic-receiver-memory)
+also found different words with the same next free choice.
+
+The [form-changing Reception](EMISSION_EPISODES.md#received-form-emission)
+enabled a 3/4 Emission at the same B rate and native counts. The pair
+that missed the crossing refused that duration atomically. It still
+completed a shorter Emission and received at the following Resonance.
+
+The [return-time control](EMISSION_EPISODES.md#reception-return-observation)
+found identical retained B records at a supplied endpoint with different
+return labels. Using [EN's own pre-jump reading](EMISSION_EPISODES.md#reception-return-timing)
+timed one native decision in three pairs. Each matched its supplied
+control. The caller initiated the first AL and chose the full-return
+rule. Each second batch produced RA/IL and kept the source compatible.
+
+**Does a native observation distinguish full from partial recovery after EN?**
+Compare full recovery with the exactly representable halfway level on the
+same held row. First derive which existing inputs to grammar, selection
+or future AL admission can change between the two levels. Name a readout
+independent of the proposed target, or prove indistinguishability on the
+declared projection. Use the [timing methods](BIBLIOGRAPHIC_METHODS.md#bibliographic-reception-return-timing)
+before another trajectory. The aligned pair's compatibility invariant
+already excludes a fresh crossing there. Repeated occasions remain open.
+
+This tests one prerequisite for [collective NFRs](EMERGENT_ONTOLOGY.md#collective-grammar-readiness).
+The [five-ring construction](nodal/ORGANIZED_OUTER_WINDING.md#organized-outer-winding)
+already gives an inner and an outer identity under a separately specified
+smooth law. The named IL gives this canonical word a supplied input on
+one constituent. An independently evolving exterior remains open.
+Reusing the resulting object at a second level
+also requires an admissible scale map and a property preserved under it.
+The [event and partner-selection reading](BIBLIOGRAPHIC_METHODS.md#bibliographic-origin-joint-resonance)
+covers the current causal question, including what a two-member support
+can establish. The [collective replacement reading](BIBLIOGRAPHIC_METHODS.md#bibliographic-joint-event-and-collective)
+covers equivalence of responses under a declared interaction.
 
 All thirteen remain in the ledger: source, support, pressure and lifecycle
 must compose with representation, birth, mutation, regime and scale functions.

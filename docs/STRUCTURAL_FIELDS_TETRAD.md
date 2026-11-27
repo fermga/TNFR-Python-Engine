@@ -189,6 +189,12 @@ which conductance and distance differ must set both attributes. Unreachable and
 zero-distance pairs contribute zero under the current compatibility behavior.
 Parallel edges use minimum effective path lengths.
 
+For weighted searches from a sequence of multiple sources, the potential and
+coherence-profile readers reuse each reached adjacency's admitted length within
+that traversal. This requires space proportional to the reached edges. A fresh
+read observes metric changes. Single-source queries and unsized source iterators
+stream directly. Graphs without edge lengths or weights use breadth-first search.
+
 Both explicit lengths and legacy weight-as-length values must be finite,
 nonnegative real scalars; Boolean and textual values are rejected before
 cache access. Reachable path sums that exceed the represented range are errors,

@@ -9,11 +9,21 @@ No operator, trajectory, source producer or horizon search is executed here.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
-from ..mathematics._rational_interval import I, cos, pi_interval, sin, sqrt
+import networkx as nx
+
+from .._exact_time import RealInput, exact_or_represented_real
+from ..mathematics._rational_interval import (
+    I,
+    IntervalValue,
+    cos,
+    pi_interval,
+    sin,
+    sqrt,
+)
 from .maintained_parent_um_work import _bound_state
 from .maintained_successor_chamber import (
     SuccessorChamber,
@@ -66,14 +76,23 @@ class SuccessorMotionPrediction:
     horizon: Q
 
 
-def _horizon(value):
+def _horizon(value: RealInput) -> Q:
     value = exact_or_represented_real(value, "motion horizon")
     if value < 0:
         raise ValueError("motion horizon must be nonnegative")
     return value
 
 
-def _bound_motion(*, epi, phases, capacities, edges, conductances, shifts, horizon):
+def _bound_motion(
+    *,
+    epi: Iterable[IntervalValue],
+    phases: Iterable[IntervalValue],
+    capacities: Iterable[IntervalValue],
+    edges: Iterable[tuple[int, int]],
+    conductances: Iterable[IntervalValue],
+    shifts: Iterable[int],
+    horizon: RealInput,
+) -> MotionBounds:
     """Bound a fixed positive law from primitive exact or interval coordinates.
 
     Private algebra controls may supply a smaller graph. No cached derivative,
@@ -105,7 +124,7 @@ def _bound_motion(*, epi, phases, capacities, edges, conductances, shifts, horiz
     strength = [I(0) for _ in epi]
     acceleration = [I(0) for _ in epi]
     # Sparse rows of A=M*L_W*M suffice; no edge-by-edge dense matrix is built.
-    acceleration_rows = [{} for _ in epi]
+    acceleration_rows: list[dict[int, I]] = [{} for _ in epi]
     form_storage, phase_storage, storage_rate = I(0), I(0), I(0)
     differences = []
     for (left, right), weight, shift in zip(edges, conductances, shifts, strict=True):
@@ -188,7 +207,9 @@ def _bound_motion(*, epi, phases, capacities, edges, conductances, shifts, horiz
     )
 
 
-def predict_successor_motion(graph, *, horizon=Q(1, 2)):
+def predict_successor_motion(
+    graph: nx.Graph, *, horizon: RealInput = Q(1, 2)
+) -> SuccessorMotionPrediction:
     """Re-admit the primitive hypothetical reset and bound its complete motion.
 
     A supplied graph must satisfy the existing source/reset contracts. Reports
@@ -199,7 +220,11 @@ def predict_successor_motion(graph, *, horizon=Q(1, 2)):
     horizon = _horizon(horizon)
     chamber = predict_successor_chamber(graph)
 
-    def bound(phases, capacities, conductances):
+    def bound(
+        phases: tuple[I, ...],
+        capacities: Iterable[IntervalValue],
+        conductances: Iterable[IntervalValue],
+    ) -> MotionBounds:
         return _bound_motion(
             epi=chamber.reset.epi,
             phases=phases,

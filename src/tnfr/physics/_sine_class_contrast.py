@@ -4,6 +4,9 @@ Callers supply a justified reference enclosure and its complete error budget.
 These arithmetic decisions supply neither a response nor source admission.
 """
 
+from __future__ import annotations
+
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
@@ -28,8 +31,13 @@ class _ContrastDecision:
 
 
 def _contrast_decision(
-    reference_bounds, total_error, delta, *, exact_zero=False, reading_count=8
-):
+    reference_bounds: Iterable[int | Q],
+    total_error: int | Q,
+    delta: int | Q,
+    *,
+    exact_zero: bool = False,
+    reading_count: int = 8,
+) -> _ContrastDecision:
     """Expand exact bounds, keeping sign, null exclusion and cancellation apart.
 
     A scalar cancellation flag proves that each allowed true contrast admits
@@ -78,7 +86,7 @@ def _contrast_decision(
         oriented,
         sign_margin,
         null_margin,
-        oriented / reading_count if true_sign else None,
+        oriented / reading_count if oriented is not None and oriented > 0 else None,
         true_sign,
         recorded_sign,
         null_excluded,

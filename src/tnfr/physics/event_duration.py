@@ -12,10 +12,10 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 from fractions import Fraction
-from numbers import Real
-from typing import Any
+from typing import Any, TypedDict
 
 from .._exact_time import (
+    RealInput,
     exact_log_bounds,
     exp_upper_float,
     finite_represented_real,
@@ -322,6 +322,22 @@ class ContinuousRelaxationDurationDiagnostic:
         return proof_stamps_are_identical(observed, expected)
 
 
+class _CertifiedDurationInputs(TypedDict):
+    """Common evidence consumed by each outcome after certificate admission."""
+
+    nodes: tuple[Any, ...]
+    flow_duration: float
+    exact_flow_duration: Fraction
+    target_fraction: float
+    exact_target_fraction: Fraction
+    tolerance: float
+    certificate_available: bool
+    exact_rate: Fraction
+    certified_rate: float
+    spectral_rate: float | None
+    source_certificate_stamp: tuple[Any, ...]
+
+
 def _diagnostic(
     *,
     nodes: tuple[Any, ...],
@@ -400,9 +416,9 @@ def _diagnostic(
 def diagnose_continuous_relaxation_duration(
     graph: Any,
     *,
-    flow_duration: Real,
-    target_fraction: Real = _DEFAULT_TARGET_FRACTION,
-    tolerance: Real = 1e-10,
+    flow_duration: RealInput,
+    target_fraction: RealInput = _DEFAULT_TARGET_FRACTION,
+    tolerance: RealInput = 1e-10,
 ) -> ContinuousRelaxationDurationDiagnostic:
     """Assess a fixed pure-EPI continuous flow over ``flow_duration``.
 
@@ -491,7 +507,7 @@ def diagnose_continuous_relaxation_duration(
     if certified_rate == 0.0:
         certified_rate = 0.0
     source_stamp = certificate._proof_stamp
-    common = {
+    common: _CertifiedDurationInputs = {
         "nodes": nodes,
         "flow_duration": duration,
         "exact_flow_duration": exact_duration,

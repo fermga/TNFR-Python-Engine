@@ -7,12 +7,15 @@ runner. Importing this module or rebuilding admission evaluates no trajectory.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import asdict
 from fractions import Fraction as Q
+from typing import TypedDict, cast
 
 from ..mathematics._comparison_flow import scalar_affine_upper as _discrepancy_upper
 from ..mathematics._rational_interval import I, pi_interval
 from ..mathematics._validated_metric import (
+    ValidatedMetricTaylorStep,
     _metric_error_upper,
     validated_metric_taylor_step,
 )
@@ -24,12 +27,14 @@ from ..physics._organized_receiver_enclosure_geometry import (
     _observe_receiver_tube,
     _receiver_local_osl,
     _receiver_reference_flow,
+    _ReceiverTubeObservation,
 )
 from ..physics._organized_receiver_slow_admission import (
     _DEFECT_BUDGET,
     _LIPSCHITZ,
     _RELEASE_TIME,
     _assess_organized_receiver_slow_admission,
+    _OrganizedReceiverSlowAdmission,
 )
 
 _H = Q(1, 8)
@@ -43,7 +48,76 @@ _ERROR_CAP = Q(1, 2)
 _METRIC = tuple(tuple(Q(2 * (i == j)) for j in range(13)) for i in range(13))
 
 
-def receiver_enclosure_policy():
+class _Policy(TypedDict):
+    release_time: Q
+    form_error_bound: Q
+    phase_error_bound: Q
+    elapsed_slow_horizon: Q
+    step: Q
+    velocity_defect_budget: Q
+    global_growth_bound: Q
+    prospective_inflation: Q
+    prospective_additive_radius: Q
+    maximum_phase_error: Q
+    maximum_steps: int
+    taylor_order: int
+    local_growth_bisections: int
+    cosine_rounding_bits: int
+    maximum_attempts: int
+    local_growth_bracket: tuple[Q, Q]
+    adaptation_or_retry: bool
+    stop_priority: tuple[str, ...]
+    donor_corridor_failure: str
+    capture_without_donor_history: str
+    validation_failure: str
+    initial_donor_history: str
+
+
+class _ReferenceStep(TypedDict):
+    endpoint_center: tuple[Q, ...]
+
+
+class _Observation(TypedDict):
+    windings: tuple[int | None, ...]
+    donor_registered_branch_margins: tuple[Q, Q]
+    capture_inequalities_pass: bool
+
+
+class _Attempt(TypedDict):
+    accepted: bool
+
+
+class _Step(_Attempt, total=False):
+    initial_phase_error: Q
+    global_error_envelope: Q
+    prospective_radius: Q
+    strict_error_margin: Q
+    continuous_endpoint_error: Q
+    whole_step_phase_error: Q
+    endpoint_phase_error: Q
+    error_type: str
+    error: str
+    initial_center: tuple[Q, ...]
+    step_index: int
+    donor_history_certified: bool
+    reason: str | None
+    failed_reference_tube: tuple[dict[str, object], ...] | None
+    reference_step: _ReferenceStep
+    osl: dict[str, object]
+    donor_corridor: _Observation
+    endpoint: _Observation
+
+
+def _reference_record(step: ValidatedMetricTaylorStep) -> _ReferenceStep:
+    # asdict recursively retains every validated coefficient, including endpoint_center.
+    return cast(_ReferenceStep, asdict(step))
+
+
+def _observation_record(observation: _ReceiverTubeObservation) -> _Observation:
+    return cast(_Observation, asdict(observation))
+
+
+def receiver_enclosure_policy() -> _Policy:
     """Return fresh exact primitive policy; none depends on a response."""
     return {
         "release_time": _RELEASE_TIME,
@@ -76,7 +150,7 @@ def receiver_enclosure_policy():
     }
 
 
-def receiver_enclosure_source():
+def receiver_enclosure_source() -> _OrganizedReceiverSlowAdmission:
     """Rebuild every consumed release bound from the original primitives."""
     policy = receiver_enclosure_policy()
     return _assess_organized_receiver_slow_admission(
@@ -85,7 +159,9 @@ def receiver_enclosure_source():
     )
 
 
-def _advance_receiver_reference(center, radius, *, time, form_bound):
+def _advance_receiver_reference(
+    center: tuple[Q, ...], radius: Q, *, time: Q, form_bound: Q
+) -> _Step:
     """One exact local reference plus full-source error; no error resetting."""
     step, failed_tube, reason = validated_metric_taylor_step(
         center,
@@ -117,7 +193,7 @@ def _advance_receiver_reference(center, radius, *, time, form_bound):
         return {
             "accepted": False,
             "reason": "prospective_error_domain_not_closed",
-            "reference_step": asdict(step),
+            "reference_step": _reference_record(step),
             "osl": asdict(osl),
             "prospective_radius": prospective,
             "strict_error_margin": strict_margin,
@@ -135,7 +211,7 @@ def _advance_receiver_reference(center, radius, *, time, form_bound):
     )
     return {
         "accepted": True,
-        "reference_step": asdict(step),
+        "reference_step": _reference_record(step),
         "osl": asdict(osl),
         "initial_phase_error": radius,
         "global_error_envelope": global_envelope,
@@ -144,12 +220,14 @@ def _advance_receiver_reference(center, radius, *, time, form_bound):
         "continuous_endpoint_error": continuous_error,
         "whole_step_phase_error": whole_error,
         "endpoint_phase_error": endpoint_error,
-        "donor_corridor": asdict(corridor),
-        "endpoint": asdict(endpoint),
+        "donor_corridor": _observation_record(corridor),
+        "endpoint": _observation_record(endpoint),
     }
 
 
-def run_receiver_enclosure(*, record_step):
+def run_receiver_enclosure(
+    *, record_step: Callable[[_Step], object]
+) -> dict[str, object]:
     """Evaluate the fixed first attempt, retaining every step via the callback.
 
     The caller owns exclusivity and durable exports. No numerical adaptation
@@ -178,8 +256,9 @@ def run_receiver_enclosure(*, record_step):
     donor_history = source.donor_release_bridge_certified
     records = 0
     first_unavailable_donor_interval = None
-    final = asdict(initial)
-    reason, status = "horizon_exhausted", "unavailable"
+    final = _observation_record(initial)
+    reason: str | None = "horizon_exhausted"
+    status = "unavailable"
     for index in range(1, _MAX_STEPS + 1):
         try:
             result = _advance_receiver_reference(

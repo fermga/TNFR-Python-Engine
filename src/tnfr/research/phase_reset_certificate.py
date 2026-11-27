@@ -11,6 +11,7 @@ not certify a violation. The caller supplies the law coefficient and budget.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction
 
@@ -37,7 +38,15 @@ class PhaseResetCertificate:
     classification: str
 
 
-def bound_phase_reset(before, after, neighbors, targets, *, coefficient, budget):
+def bound_phase_reset(
+    before: Iterable[object],
+    after: Iterable[object],
+    neighbors: Iterable[Iterable[int]],
+    targets: Iterable[int],
+    *,
+    coefficient: object,
+    budget: object,
+) -> tuple[PhaseResetCertificate, ...]:
     """Enclose a supplied simultaneous ``coefficient * Arg(resultant)`` reset.
 
     Coordinates, coefficient and budget require exact integer/Fraction values;

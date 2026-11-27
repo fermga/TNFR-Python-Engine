@@ -5,8 +5,10 @@ derivative enclosures and Picard certificates remain execution premises: their
 generation is not replayed or authenticated by arithmetic reconstruction.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypeVar
 
 from .._exact_time import exact_or_represented_real
 from ..mathematics._comparison_flow import _exact
@@ -14,27 +16,32 @@ from ..mathematics._interval_taylor import MAX_ORDER
 from ..mathematics._rational_interval import INTERVAL_METHOD, I
 from ..mathematics._validated_taylor import (
     MAX_BOX_TAYLOR_DIMENSION,
+    ValidatedBoxTaylorStep,
     reconstruct_box_taylor_arithmetic,
 )
 from .relational_observations import _ordered
 from .relational_sine_class_mediation import _EDGES
-from .relational_sine_class_readout import _admit_class_readout_selectors
+from .relational_sine_class_readout import (
+    SineClassFourHistoryReadout,
+    _admit_class_readout_selectors,
+)
 
 
-def _require(condition, message):
+def _require(condition: bool, message: str) -> None:
     if not condition:
         raise ValueError(message)
 
 
-def _integer(value):
+def _integer(value: int) -> int:
     _require(
         type(value) is int and value >= 0, "evidence count/index must be an integer"
     )
     return value
 
 
-def _interval(value):
-    _require(isinstance(value, I), "live evidence requires interval endpoints")
+def _interval(value: object) -> I:
+    if not isinstance(value, I):
+        raise ValueError("live evidence requires interval endpoints")
     lower, upper = _exact(value.lo), _exact(value.hi)
     _require(lower <= upper, "evidence interval is reversed")
     admitted = I(lower, upper)
@@ -42,21 +49,33 @@ def _interval(value):
     return admitted
 
 
-def _evidence_rows(values, size, label):
+_Row = TypeVar("_Row")
+
+
+def _evidence_rows(values: Iterable[_Row], size: int, label: str) -> tuple[_Row, ...]:
     rows = _ordered(values, label, limit=size + 1)
     _require(len(rows) == size, f"{label} must contain exactly {size} entries")
     return rows
 
 
-def _interval_vector(values, size, label):
+def _interval_vector(values: Iterable[I], size: int, label: str) -> tuple[I, ...]:
     return tuple(map(_interval, _evidence_rows(values, size, label)))
 
 
-def _box(values, size=54):
+def _box(values: Iterable[I] | None, size: int = 54) -> tuple[I, ...]:
+    if values is None:
+        raise TypeError("evidence state must be an ordered iterable")
     return _interval_vector(values, size, "evidence state")
 
 
-def _reconstruct_readout_step(step, initial_box, time, duration, *, order):
+def _reconstruct_readout_step(
+    step: ValidatedBoxTaylorStep,
+    initial_box: tuple[I, ...],
+    time: Q,
+    duration: Q,
+    *,
+    order: int,
+) -> tuple[tuple[I, ...], tuple[I, ...]]:
     """Admit and rebuild one retained smooth-domain source-box step.
 
     The caller owns law, source, event, schedule and attempt-budget association.
@@ -124,13 +143,13 @@ class _ClassReadoutEvidence:
 
 
 def _reconstruct_class_readout(
-    report,
-    admitted_inputs,
+    report: SineClassFourHistoryReadout,
+    admitted_inputs: tuple[tuple[I, ...], tuple[I, ...], Q, Q, Q, Q, Q, int, int],
     *,
-    first_probe_node=4,
-    second_probe_node=4,
-    readout_node=22,
-):
+    first_probe_node: int = 4,
+    second_probe_node: int = 4,
+    readout_node: int = 22,
+) -> _ClassReadoutEvidence:
     """Check one fresh child against normalized inputs and rebuild its bands."""
     form, phase, a, b, delay, total, width, order, cap = admitted_inputs
     selectors = _admit_class_readout_selectors(
@@ -249,7 +268,8 @@ def _reconstruct_class_readout(
         ("both", 1, delay, total, b, second_node),
     )
     _require(len(report.segments) == 6, "complete branch inventory is required")
-    final, increments = {}, {}
+    final: dict[int, tuple[I, ...]] = {}
+    increments: dict[int, I] = {}
     success = failed_attempts = 0
     failure = None
     reasons = []
@@ -317,6 +337,8 @@ def _reconstruct_class_readout(
             failure = index
             reasons.append(f"{label}: {segment.reason}")
             continue
+        if segment.pre_event_box is None:
+            raise ValueError("full pre-event carry differs")
         before = source if parent is None else final[parent]
         _require(_box(segment.pre_event_box) == before, "full pre-event carry differs")
         state = tuple(
@@ -334,14 +356,18 @@ def _reconstruct_class_readout(
             state, time = endpoint, time + h
             success += 1
         _require(
-            _exact(segment.completed_time) == time
+            segment.completed_endpoint_box is not None
+            and segment.completed_receiver_increment_bounds is not None
+            and _exact(segment.completed_time) == time
             and _box(segment.completed_endpoint_box) == state
             and _interval(segment.completed_receiver_increment_bounds) == change,
             "retained branch completion differs",
         )
         if segment.status == "admitted":
             _require(
-                time == end and _box(segment.final_state_bounds) == state,
+                time == end
+                and segment.final_state_bounds is not None
+                and _box(segment.final_state_bounds) == state,
                 "branch is incomplete",
             )
             _require(
@@ -363,6 +389,7 @@ def _reconstruct_class_readout(
                 and time < end
                 and segment.final_state_bounds is None
                 and _exact(segment.failed_time) == time
+                and segment.failed_initial_box is not None
                 and _box(segment.failed_initial_box) == state
                 and isinstance(segment.reason, str)
                 and bool(segment.reason),
@@ -416,26 +443,31 @@ def _reconstruct_class_readout(
     endpoints = tuple(value for _, value in readings) if complete else None
     suffix = tuple(increments[i] for i in range(2, 6)) if complete else None
 
-    def mixed(values):
+    def mixed(values: "tuple[I, ...]") -> "I":
         return values[0] - values[1] - values[2] + values[3]
 
-    primary, raw = (mixed(suffix), mixed(endpoints)) if complete else (None, None)
-    for key, expected in (
+    primary, raw = (
+        (mixed(suffix), mixed(endpoints))
+        if suffix is not None and endpoints is not None
+        else (None, None)
+    )
+    for key, expected_mixed in (
         ("mixed_readout_bounds", primary),
         ("raw_endpoint_mixed_bounds", raw),
     ):
         actual = getattr(report, key)
         _require(
-            (None if actual is None else _interval(actual)) == expected,
+            (None if actual is None else _interval(actual)) == expected_mixed,
             "cached mixed bounds differ",
         )
-    for key, expected in (
+    for key, expected_observations in (
         ("endpoint_readout_bounds", endpoints),
         ("suffix_receiver_increment_bounds", suffix),
     ):
         actual = getattr(report, key)
         _require(
-            (None if actual is None else _interval_vector(actual, 4, key)) == expected,
+            (None if actual is None else _interval_vector(actual, 4, key))
+            == expected_observations,
             "cached observation tuple differs",
         )
     _require(

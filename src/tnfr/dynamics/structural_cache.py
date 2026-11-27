@@ -13,15 +13,28 @@ from collections import OrderedDict
 from dataclasses import dataclass, field
 from functools import wraps
 from numbers import Integral
-from typing import Any
+from types import ModuleType
+from typing import TYPE_CHECKING, Any, Callable, ParamSpec, TypeVar
+
+from typing_extensions import TypedDict, Unpack
+
+if TYPE_CHECKING:
+    from .fft_cache_coordinator import FFTCacheCoordinator
+
+_P = ParamSpec("_P")
 
 from ..alias import get_attr
 from ..constants.aliases import ALIAS_THETA
 from ..constants.operational import STRUCT_CACHE_INTERPOLATE_CANONICAL
 from ..mathematics.unified_numerical import np
 
+_R = TypeVar("_R")
+
+
 try:
-    import networkx as nx
+    import networkx as _networkx
+
+    nx: ModuleType | None = _networkx
 
     HAS_NETWORKX = True
 except ImportError:
@@ -88,8 +101,12 @@ class StructuralCoherenceCache:
     provide intelligent caching with dependency tracking.
     """
 
-    def __init__(self, max_entries: int = 500, enable_interpolation: bool = False):
-        if isinstance(max_entries, bool) or not isinstance(max_entries, Integral):
+    def __init__(
+        self, max_entries: int = 500, enable_interpolation: bool = False
+    ) -> None:
+        if isinstance(max_entries, bool) or not isinstance(
+            max_entries, (int, Integral)
+        ):
             raise ValueError("max_entries must be a positive integer")
         if int(max_entries) <= 0:
             raise ValueError("max_entries must be a positive integer")
@@ -103,7 +120,7 @@ class StructuralCoherenceCache:
         self.misses = 0
         self.interpolations = 0
 
-        self._fft_cache = None
+        self._fft_cache: FFTCacheCoordinator | None = None
         self._fft_cache_checked = False
 
     def get_topology_hash(self, G: Any) -> str:
@@ -275,7 +292,7 @@ class StructuralCoherenceCache:
         except Exception:
             return None
 
-    def _get_fft_cache(self) -> Any | None:
+    def _get_fft_cache(self) -> "FFTCacheCoordinator | None":
         """Lazily instantiate FFT cache coordinator."""
         if self._fft_cache_checked:
             return self._fft_cache
@@ -405,7 +422,7 @@ class StructuralCoherenceCache:
 
         phases = []
         for node in G.nodes():
-            phase = float(get_attr(G.nodes[node], ALIAS_THETA, 0.0))
+            phase = get_attr(G.nodes[node], ALIAS_THETA, 0)
             if not math.isfinite(phase):
                 raise ValueError(f"phase at node {node!r} must be finite")
             phases.append(phase)
@@ -414,8 +431,8 @@ class StructuralCoherenceCache:
             return 0.0
 
         # Kuramoto order parameter
-        phases = np.array(phases)
-        z = np.mean(np.exp(1j * phases))
+        phase_array = np.array(phases, dtype=np.float64)
+        z = np.mean(np.exp(1j * phase_array))
         return float(np.abs(z))
 
     def _try_interpolate_fields(
@@ -573,18 +590,26 @@ def get_structural_cache() -> StructuralCoherenceCache:
     return _global_structural_cache
 
 
-def cached_structural_fields(G: Any, **kwargs) -> StructuralCacheEntry:
+class _StructuralFieldOptions(TypedDict, total=False):
+    force_recompute: bool
+    interpolate_threshold: float
+    spectral_basis: object | None
+
+
+def cached_structural_fields(
+    G: Any, **kwargs: Unpack[_StructuralFieldOptions]
+) -> StructuralCacheEntry:
     """Convenience function for cached structural field computation."""
     cache = get_structural_cache()
     return cache.get_structural_fields(G, **kwargs)
 
 
 # Decorator for automatic structural field caching
-def cache_structural_computation(func):
+def cache_structural_computation(func: Callable[_P, _R]) -> Callable[_P, _R]:
     """Decorator to automatically cache structural computations."""
 
     @wraps(func)
-    def wrapper(*args, **kwargs):
+    def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
         # Extract graph from arguments (assume first argument)
         if args:
             G = args[0]

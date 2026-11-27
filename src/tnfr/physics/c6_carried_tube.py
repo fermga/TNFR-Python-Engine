@@ -5,6 +5,8 @@ neither prescribe an operator sequence nor certify future graph admission.
 The common mean is bounded separately from centered disagreement.
 """
 
+from __future__ import annotations
+
 import math
 import sys
 from dataclasses import dataclass
@@ -32,7 +34,7 @@ __all__ = [
 ]
 
 
-def _profile(profile):
+def _profile(profile: "C6CarriedProfile") -> "C6CarriedProfile":
     if type(profile) is not C6CarriedProfile:
         raise TypeError("profile must be a C6CarriedProfile")
     return derive_c6_carried_profile(profile.lattice)
@@ -55,7 +57,9 @@ class C6CarriedContraction:
     energy_factor: F
 
 
-def derive_c6_carried_contraction(profile, *, timestep: float) -> C6CarriedContraction:
+def derive_c6_carried_contraction(
+    profile: "C6CarriedProfile", *, timestep: float
+) -> C6CarriedContraction:
     """Certify T=I-h*w*L exactly, using a complete rational orthogonal basis.
 
     For 0<s=h*w<1, nonuniform Laplacian eigenvalues are 1/2,1/2,
@@ -152,7 +156,7 @@ class C6CarriedTube:
 
 
 def derive_c6_carried_tube(
-    profile, *, state: NodalRemainderState, timestep: float
+    profile: "C6CarriedProfile", *, state: NodalRemainderState, timestep: float
 ) -> C6CarriedTube:
     """Derive all numerical defect bounds from the declared band and coefficients.
 
@@ -229,7 +233,7 @@ def derive_c6_carried_tube(
     )
 
 
-def _tube(tube):
+def _tube(tube: "C6CarriedTube") -> "C6CarriedTube":
     if type(tube) is not C6CarriedTube:
         raise TypeError("tube must be a C6CarriedTube")
     return derive_c6_carried_tube(
@@ -264,7 +268,7 @@ class C6CarriedBandHorizon:
         return False
 
 
-def derive_c6_carried_band_horizon(tube) -> C6CarriedBandHorizon:
+def derive_c6_carried_band_horizon(tube: "C6CarriedTube") -> C6CarriedBandHorizon:
     """Close the finite band premise with exact margins and a monotone search.
 
     Centering gives |y_i|^2<=5*E_bound/6. With the per-step mean bound b,
@@ -285,7 +289,7 @@ def derive_c6_carried_band_horizon(tube) -> C6CarriedBandHorizon:
     squared = F(5, 6) * bound.energy_bound
     rate = bound.mean_increment_bound
 
-    def admitted(n):
+    def admitted(n: int) -> bool:
         reserve = margin - n * rate
         return reserve >= 0 and reserve * reserve >= squared
 
@@ -329,7 +333,9 @@ class C6CarriedCutExclusion:
         return False
 
 
-def observe_c6_carried_cut_exclusion(tube, *, node: int) -> C6CarriedCutExclusion:
+def observe_c6_carried_cut_exclusion(
+    tube: "C6CarriedTube", *, node: int
+) -> C6CarriedCutExclusion:
     """Use a derived centered tube to exclude, or leave open, a nonpositive cut.
 
     For m*=-2*L*z/delta and m<=k, the visible deviation needs

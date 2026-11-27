@@ -61,7 +61,10 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Mapping, Sequence
+from typing import TYPE_CHECKING, Mapping, Sequence
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
 from ..mathematics.unified_numerical import np
 from ..physics.conservation import compute_energy_functional
@@ -113,12 +116,12 @@ class TwistedHermite2EtaSweepCertificate:
 
     character_name: str
     character_modulus: int
-    sigmas: object
+    sigmas: NDArray[np.float64]
     etas: tuple[float, ...]
     gauges: tuple[str, ...]
-    weil_table: object  # shape (n_eta, n_sigma)
-    energy_table: object  # shape (n_eta, n_gauge, n_sigma)
-    alpha_table: object  # shape (n_eta, n_gauge, n_sigma)
+    weil_table: NDArray[np.float64]  # shape (n_eta, n_sigma)
+    energy_table: NDArray[np.float64]  # shape (n_eta, n_gauge, n_sigma)
+    alpha_table: NDArray[np.float64]  # shape (n_eta, n_gauge, n_sigma)
     weil_all_positive: bool
     alpha_all_positive: bool
     alpha_min: float

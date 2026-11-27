@@ -55,7 +55,7 @@ class TNFRAutoScaler:
     True
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.performance_history: dict[str, Any] = {}
         self.optimal_configs: dict[str, Any] = {}
 

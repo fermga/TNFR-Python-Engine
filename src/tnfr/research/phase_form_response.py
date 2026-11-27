@@ -13,8 +13,10 @@ from __future__ import annotations
 import argparse
 import math
 import platform
+from collections.abc import Iterable, Mapping
 from fractions import Fraction
 from pathlib import Path
+from typing import TypedDict
 
 import networkx as nx
 import numpy as np
@@ -36,7 +38,73 @@ _MODELS = ("argument", "sine_current")
 _SOURCE_PATHS = ("src/tnfr", "pyproject.toml")
 
 
-def _source(declaration, model, spread):
+class _PredictedEndpoints(TypedDict):
+    endpoints: list[tuple[float, float, float]]
+    paired_center: float
+
+
+class _Declaration(TypedDict):
+    claim_id: str
+    solver: str
+    pressure_path: str
+    paired_orientation: str
+    precision: str
+    scope: str
+    conductance: float
+    length: float
+    initial_epi: float
+    capacity: float
+    center_phase: float
+    mean_gap: float
+    horizon: float
+    dt: float
+    source_bound: float
+    steps: int
+    nodes: list[int]
+    edges: list[list[int]]
+    spreads: list[float]
+    clip_bounds: list[float]
+    unclipped_domain: list[float]
+    analytic_trajectory_enclosure: list[float]
+    models: list[str]
+    held_coordinates: list[str]
+    assumptions: list[str]
+    raw_weights: dict[str, int]
+    normalized_weights: dict[str, float]
+    gamma: dict[str, str]
+    budgets: dict[str, float]
+
+
+class _PreparedDeclaration(_Declaration, total=False):
+    predictions: dict[str, dict[str, _PredictedEndpoints]]
+
+
+class _Sample(TypedDict, total=False):
+    time: float
+    epi: tuple[float, ...]
+    pressure_used: tuple[float, ...]
+
+
+class _Case(TypedDict):
+    spread: float
+    max_pressure_realization_error: float
+    max_step_rounding_defect: float
+    max_discrete_trajectory_error: float
+    phases: tuple[float, ...]
+    initial_arg_phase_source: tuple[float, ...]
+    initial_sine_phase_source: tuple[float, ...]
+    initial_kernel_assembly_defect: list[float]
+    initial_stored_pressure_residual: list[float]
+    observed_epi_range: list[float]
+    unclipped_domain_verified: bool
+    held_coordinates_verified: bool
+    pressure_refresh_calls: int
+    nodal_integrator_calls: int
+    trace: list[_Sample]
+    model: str
+
+
+def _source(declaration: _Declaration, model: str, spread: float) -> tuple[float, ...]:
     """Independent regular-chart P3 source; no engine field evaluation."""
     mean = declaration["mean_gap"]
     weights = declaration["normalized_weights"]
@@ -56,7 +124,9 @@ def _source(declaration, model, spread):
     )
 
 
-def _prediction(declaration, model, spread, step, *, continuous):
+def _prediction(
+    declaration: _Declaration, model: str, spread: float, step: int, *, continuous: bool
+) -> tuple[float, float, float]:
     """Independent eigenmode solution: L_rw*(-1,1,-1)=2v; L_rw*(1,0,-1)=w."""
     source = _source(declaration, model, spread)
     even, odd = source[1], (source[0] - source[2]) / 2
@@ -64,7 +134,7 @@ def _prediction(declaration, model, spread, step, *, continuous):
     rate = declaration["capacity"] * epi_weight
     dt = declaration["dt"]
 
-    def response(eigenvalue):
+    def response(eigenvalue: int) -> float:
         exponent = eigenvalue * rate
         decay = (
             -math.expm1(-exponent * step * dt)
@@ -79,9 +149,9 @@ def _prediction(declaration, model, spread, step, *, continuous):
     return (initial - even + odd, initial + even, initial - even - odd)
 
 
-def _declaration():
+def _declaration() -> _PreparedDeclaration:
     """Return the fixed, pre-evaluation protocol and its analytic predictions."""
-    declaration = {
+    declaration: _PreparedDeclaration = {
         "claim_id": "G3-P3-held-phase-finite-response",
         "nodes": [0, 1, 2],
         "edges": [[0, 1], [1, 2]],
@@ -124,7 +194,7 @@ def _declaration():
             "local artifact order is not externally trusted prospective registration",
         ],
     }
-    predictions = {}
+    predictions: dict[str, dict[str, _PredictedEndpoints]] = {}
     for model in _MODELS:
         predictions[model] = {}
         for label, continuous in (("continuous", True), ("euler", False)):
@@ -146,11 +216,17 @@ def _declaration():
     return declaration
 
 
-def _read(graph, aliases):
-    return tuple(get_attr(graph.nodes[node], aliases, strict=True) for node in graph)
+def _read(graph: nx.Graph, aliases: Iterable[str]) -> tuple[float, ...]:
+    values: list[float] = []
+    for node in graph:
+        value = get_attr(graph.nodes[node], aliases, strict=True)
+        if value is None:
+            raise TypeError("required numerical graph coordinate is missing")
+        values.append(value)
+    return tuple(values)
 
 
-def _run_case(declaration, model, spread):
+def _run_case(declaration: _Declaration, model: str, spread: float) -> _Case:
     """Advance actual shared owners; closed-form predictions never supply pressure."""
     graph = nx.path_graph(3)
     nx.set_edge_attributes(graph, declaration["conductance"], "weight")
@@ -177,7 +253,7 @@ def _run_case(declaration, model, spread):
         use_extended_dynamics=False,
     )
     held_support = tuple(graph.edges(data="weight"))
-    trace = [{"time": 0.0, "epi": _read(graph, ALIAS_EPI)}]
+    trace: list[_Sample] = [{"time": 0.0, "epi": _read(graph, ALIAS_EPI)}]
     max_pressure = max_rounding = max_discrete = 0.0
     observed_min = observed_max = declaration["initial_epi"]
     unclipped = held = True
@@ -185,9 +261,11 @@ def _run_case(declaration, model, spread):
     capacity = declaration["capacity"]
     weights = declaration["normalized_weights"]
     source = _source(declaration, model, spread)
-    unit_phase = current = observation = None
+    unit_phase: tuple[float, ...] = ()
+    current: tuple[float, ...] = ()
+    observation = None
     for step in range(declaration["steps"]):
-        profile = {}
+        profile: dict[str, object] = {}
         default_compute_delta_nfr(graph, n_jobs=1, profile=profile)
         if profile["dnfr_path"] != "fused_canonical":
             raise RuntimeError("declared NumPy pressure path did not execute")
@@ -199,12 +277,12 @@ def _run_case(declaration, model, spread):
             if dict(observation.normalized_weights) != weights:
                 raise RuntimeError("pressure mixture differs from the declaration")
         if model == "sine_current":
-            for node, pressure, arg, sine in zip(
+            for node, node_pressure, arg, sine in zip(
                 graph, _read(graph, ALIAS_DNFR), unit_phase, current, strict=True
             ):
                 # This explicit experimental substitution is not a new default
                 # pressure implementation; every other channel was refreshed.
-                set_dnfr(graph, node, pressure + weights["phase"] * (sine - arg))
+                set_dnfr(graph, node, node_pressure + weights["phase"] * (sine - arg))
         before = _read(graph, ALIAS_EPI)
         pressure = _read(graph, ALIAS_DNFR)
         # Independent P3 matrix multiplication, not another trajectory solver.
@@ -252,6 +330,8 @@ def _run_case(declaration, model, spread):
             and graph.graph["GAMMA"] == declaration["gamma"]
         )
         trace.append({"time": (step + 1) * dt, "epi": after, "pressure_used": pressure})
+    if observation is None:
+        raise ValueError("the phase response requires at least one integration step")
     return {
         "model": model,
         "spread": spread,
@@ -276,11 +356,13 @@ def _run_case(declaration, model, spread):
     }
 
 
-def _save_new(path, data):
+def _save_new(path: Path, data: object) -> None:
     write_json_once(path, data, sort_keys=True, newline=None)
 
 
-def run_phase_form_response(output_dir, *, repository=None):
+def run_phase_form_response(
+    output_dir: str | Path, *, repository: str | Path | None = None
+) -> dict[str, object]:
     """Write the declaration before evolution, then finite evidence and sidecar.
 
     No existing declaration/results are overwritten. The output directory is
@@ -353,7 +435,7 @@ def run_phase_form_response(output_dir, *, repository=None):
         "held_coordinates": all(case["held_coordinates_verified"] for case in cases),
     }
     accepted = all(checks.values())
-    report = {
+    report: dict[str, object] = {
         "claim_id": declaration["claim_id"],
         "declaration_sha256": declaration_hash,
         "paired_orientation": declaration["paired_orientation"],
@@ -364,6 +446,7 @@ def run_phase_form_response(output_dir, *, repository=None):
         "physical_status": "not_admitted_by_this_software_comparison",
     }
     _save_new(output / names[1], report)
+    declaration_fields: Mapping[str, object] = declaration
     manifest = CoreExperimentManifest(
         claim_id=declaration["claim_id"],
         git_sha=revision,
@@ -424,10 +507,11 @@ def run_phase_form_response(output_dir, *, repository=None):
         ),
         dirty_source_hash=dirty_hash or "",
         graph_context={
-            key: declaration[key] for key in ("nodes", "edges", "conductance", "length")
+            key: declaration_fields[key]
+            for key in ("nodes", "edges", "conductance", "length")
         },
         state_context={
-            key: declaration[key]
+            key: declaration_fields[key]
             for key in (
                 "initial_epi",
                 "capacity",
@@ -439,7 +523,7 @@ def run_phase_form_response(output_dir, *, repository=None):
             )
         },
         numerical_context={
-            key: declaration[key]
+            key: declaration_fields[key]
             for key in (
                 "dt",
                 "steps",
@@ -469,7 +553,7 @@ def run_phase_form_response(output_dir, *, repository=None):
     return report
 
 
-def main():
+def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()

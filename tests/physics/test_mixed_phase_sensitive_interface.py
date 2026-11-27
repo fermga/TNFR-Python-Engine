@@ -662,9 +662,8 @@ def test_field_and_reader_reject_raw_values_before_response_work(monkeypatch):
         pytest.fail("invalid primitive reached response or trigonometry")
 
     monkeypatch.setattr(owner, "_assess_mixed_renewed_interface", forbidden)
-    for module in (owner, flow_owner):
-        for name in ("sin", "jet_sin"):
-            monkeypatch.setattr(module, name, forbidden)
+    for name in ("sin", "jet_sin"):
+        monkeypatch.setattr(flow_owner, name, forbidden)
     invalid = (
         True,
         np.bool_(False),

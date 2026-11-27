@@ -8,6 +8,10 @@ live in ``tnfr.config.security``.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
+from typing import Any, TypeVar, overload
+
+from ..types import GraphLike, NodeId, TNFRConfigValue, TNFRGraph
 from .defaults import (
     COHERENCE,
     CORE_DEFAULTS,
@@ -69,16 +73,16 @@ from .tnfr_config import (
     normalise_state_token,
 )
 
-# Import compatibility utilities from constants (for backward compat)
-# These will be re-exported through constants/__init__.py
+ensure_node_offset_map: Callable[[TNFRGraph], dict[NodeId, int]] | None
 try:
     from ..utils import ensure_node_offset_map as _ensure_node_offset_map
 except ImportError:
-    _ensure_node_offset_map = None
+    ensure_node_offset_map = None
+else:
+    ensure_node_offset_map = _ensure_node_offset_map
 
-ensure_node_offset_map = _ensure_node_offset_map
-
-_GLOBAL_CONFIG = None
+_T = TypeVar("_T")
+_GLOBAL_CONFIG: TNFRConfig | None = None
 
 
 def get_config() -> TNFRConfig:
@@ -90,7 +94,11 @@ def get_config() -> TNFRConfig:
 
 
 # Legacy function wrappers that use TNFRConfig internally
-def inject_defaults(G, defaults=None, override=False):
+def inject_defaults(
+    G: GraphLike,
+    defaults: Mapping[str, TNFRConfigValue] | None = None,
+    override: bool = False,
+) -> None:
     """Inject defaults into graph (backward compatible wrapper).
 
     Uses TNFRConfig internally for validation.
@@ -99,7 +107,7 @@ def inject_defaults(G, defaults=None, override=False):
     get_config().inject_defaults(G, defaults=selected, override=override)
 
 
-def merge_overrides(G, **overrides):
+def merge_overrides(G: GraphLike, **overrides: TNFRConfigValue) -> None:
     """Apply specific overrides to graph configuration.
 
     Parameters
@@ -121,7 +129,7 @@ def merge_overrides(G, **overrides):
     G.graph.update(updates)
 
 
-def get_param(G, key: str):
+def get_param(G: GraphLike, key: str) -> TNFRConfigValue:
     """Retrieve parameter from graph or defaults.
 
     Parameters
@@ -144,7 +152,19 @@ def get_param(G, key: str):
     return get_config().get_param_with_fallback(G.graph, key)
 
 
-def get_graph_param(G, key: str, cast_fn=float):
+@overload
+def get_graph_param(G: GraphLike, key: str) -> float | None: ...
+
+
+@overload
+def get_graph_param(
+    G: GraphLike, key: str, cast_fn: Callable[[Any], _T]
+) -> _T | None: ...
+
+
+def get_graph_param(
+    G: GraphLike, key: str, cast_fn: Callable[[Any], Any] = float
+) -> Any:
     """Return parameter from graph applying cast function.
 
     Parameters

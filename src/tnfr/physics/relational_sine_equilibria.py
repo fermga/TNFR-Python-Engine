@@ -7,9 +7,12 @@ the catalog neither selects a terminal branch nor executes a trajectory.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
+from .._report_types import RelationalReportProjection
 from ._cycle_algebra import ordered_vector
 from ._sine_admission import _sine_model_coefficients
 from .phase_cycle_geometry import (
@@ -73,11 +76,11 @@ class SineAsymptoticEquilibria:
     )
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         return self.status == "admitted"
 
     def classify_equilibrium(
-        self, *, cycle_choices, bridge_turns
+        self, *, cycle_choices: Iterable[int], bridge_turns: Iterable[RealInput]
     ) -> SineEquilibriumStability:
         """Apply the actual sine-law stability theorem to one exact catalog member.
 
@@ -121,7 +124,7 @@ class SineAsymptoticEquilibria:
             status=status,
         )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.source)
@@ -169,7 +172,7 @@ class SineEquilibriumStability:
         "no_finite_step_solver_or_changed_runtime_stability_claim",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.source.source)
@@ -181,7 +184,9 @@ class SineEquilibriumStability:
         }
 
 
-def assess_sine_asymptotic_equilibria(source, *, cycles) -> SineAsymptoticEquilibria:
+def assess_sine_asymptotic_equilibria(
+    source: SineExchangeComparison, *, cycles: Iterable[Iterable[Hashable]]
+) -> SineAsymptoticEquilibria:
     """Separate exact critical geometry from full-law asymptotic admission.
 
     ``cycles`` uses the captured node labels in each declared cycle order.

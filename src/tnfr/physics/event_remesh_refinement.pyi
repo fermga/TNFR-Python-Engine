@@ -22,7 +22,7 @@ class EventRemeshEPICheckpointObservation:
     nodes: tuple[Hashable, ...]
     epi_values: tuple[float, ...]
     exact_epi_values: tuple[Fraction, ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
 
     def _proof_fields_are_intact(self) -> bool: ...
     @property
@@ -42,7 +42,7 @@ class EventRemeshMeshObservation:
         repr=False
     )
     remesh_result: DelayedRemeshResult = field(repr=False)
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
 
     def _proof_fields_are_intact(self) -> bool: ...
     @property
@@ -61,7 +61,7 @@ class EventRemeshPersistentEPIError:
     exact_absolute_epi_errors: tuple[Fraction, ...]
     exact_epi_error_linf: Fraction
     epi_error_linf: float | None
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
 
     def _proof_fields_are_intact(self) -> bool: ...
     @property
@@ -104,7 +104,7 @@ class EventRemeshThreeMeshZHIRObservation:
     exact_coarse_intermediate_whole_parent_rate_error_linf: Fraction
     exact_intermediate_fine_whole_parent_rate_error_linf: Fraction
     exact_coarse_fine_whole_parent_rate_error_linf: Fraction
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
 
     def _proof_fields_are_intact(self) -> bool: ...
     @property
@@ -130,7 +130,7 @@ class EventRemeshThreeMeshModalObservation:
     intermediate_composed_stable: bool | None
     fine_composed_stable: bool | None
     composed_stability_decisions_agree: bool | None
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
 
     def _proof_fields_are_intact(self) -> bool: ...
     @property
@@ -153,7 +153,7 @@ class EventRemeshThreeMeshRefinementObservation:
     zhir_abstention_reason: str | None
     modal_observations: tuple[EventRemeshThreeMeshModalObservation, ...]
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
 
     def _proof_fields_are_intact(self) -> bool: ...
     @property

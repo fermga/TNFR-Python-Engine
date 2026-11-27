@@ -6,13 +6,16 @@ Declared caches remain absent; scientific admission belongs to consuming owners.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
+from typing import TypeGuard, cast
 
 import networkx as nx
 
 from ..utils.cache import GRAPH_RUNTIME_CACHE_KEYS
 from ._recorded_graph_containers import (
     _require,
+    _TaggedMapping,
     decode_recorded_container,
     encode_recorded_container,
 )
@@ -21,24 +24,27 @@ _STORAGE = frozenset({"graph", "_node", "_adj", "__networkx_cache__"})
 _VIEWS = frozenset({"nodes", "edges", "degree", "adj"})
 
 
-def _is_recorded_node_label(value):
+def _is_recorded_node_label(value: object) -> TypeGuard[int | str]:
     """Admit exact integer identities and nonempty canonical child labels."""
     return type(value) is int or (type(value) is str and bool(value))
 
 
-def _admit_omissions(omissions, graph):
+def _admit_omissions(
+    omissions: tuple[object, ...], graph: nx.Graph
+) -> tuple[tuple[dict[str, str], ...], ...]:
     for index, items in enumerate(omissions):
-        _require(type(items) is tuple, "omission inventories must be tuples")
+        if type(items) is not tuple:
+            raise ValueError("omission inventories must be tuples")
         fields = {"key", "type", "scope"} | ({"owner"} if index == 0 else set())
         seen = set()
         allowed = (GRAPH_RUNTIME_CACHE_KEYS, _VIEWS, {"__networkx_cache__"})[index]
         for item in items:
-            _require(
+            if not (
                 type(item) is dict
                 and set(item) == fields
-                and all(type(value) is str and value for value in item.values()),
-                "invalid omission metadata",
-            )
+                and all(type(value) is str and value for value in item.values())
+            ):
+                raise ValueError("invalid omission metadata")
             key = item["key"]
             _require(
                 key in allowed and key not in seen, "invalid or duplicate omitted key"
@@ -50,6 +56,7 @@ def _admit_omissions(omissions, graph):
                     "invalid cache owner",
                 )
             seen.add(key)
+    return cast(tuple[tuple[dict[str, str], ...], ...], omissions)
 
 
 @dataclass(frozen=True)
@@ -62,7 +69,13 @@ class RecordedGraphReconstruction:
     omitted_networkx_cache: tuple
 
 
-def restore_recorded_graph_state(record) -> RecordedGraphReconstruction:
+def _keyword_attributes(attributes: Mapping[int | str, object]) -> dict[str, object]:
+    if any(not isinstance(key, str) for key in attributes):
+        raise TypeError("keywords must be strings")
+    return cast(dict[str, object], attributes)
+
+
+def restore_recorded_graph_state(record: object) -> RecordedGraphReconstruction:
     """Rebuild a simple graph with integer or nonempty string node identities.
 
     Preserve neighbor order and shared undirected edge attributes. Only the
@@ -82,42 +95,44 @@ def restore_recorded_graph_state(record) -> RecordedGraphReconstruction:
         "omitted_networkx_views",
         "omitted_networkx_cache",
     }
-    _require(
-        type(data) is dict and set(data) == expected, "invalid graph capture fields"
-    )
+    if type(data) is not dict or set(data) != expected:
+        raise ValueError("invalid graph capture fields")
     _require(
         data["graph_type"] == "networkx.classes.graph.Graph",
         "simple undirected graph required",
     )
     order = data["node_order"]
-    _require(
+    if not (
         type(order) is tuple
         and order
-        and all(_is_recorded_node_label(node) for node in order),
-        "ordered integer or nonempty string node labels required",
-    )
+        and all((_is_recorded_node_label(node) for node in order))
+    ):
+        raise ValueError("ordered integer or nonempty string node labels required")
     _require(len(set(order)) == len(order), "duplicate node label")
-    _require(type(data["graph"]) is dict, "graph attributes must be a mapping")
-    graph = nx.Graph()
-    graph.graph.update(data["graph"])
+    if not (type(data["graph"]) is dict):
+        raise ValueError("graph attributes must be a mapping")
+    graph: nx.Graph = nx.Graph()
+    vars(graph)["graph"].update(data["graph"])
+    adjacency = vars(graph)["_adj"]
     rows = data["nodes"]
-    _require(
-        type(rows) is tuple and len(rows) == len(order),
-        "node records must match node order",
-    )
+    if not (type(rows) is tuple and len(rows) == len(order)):
+        raise ValueError("node records must match node order")
     for node, row in zip(order, rows, strict=True):
-        _require(
+        if not (
             type(row) is tuple
             and len(row) == 2
             and _is_recorded_node_label(row[0])
-            and row[0] == node
-            and type(row[1]) is dict,
-            "node association mismatch",
-        )
-        graph.add_node(node, **row[1])
-    _require(type(data["edges"]) is tuple, "edge records must be ordered")
+            and (row[0] == node)
+            and (type(row[1]) is dict)
+        ):
+            raise ValueError("node association mismatch")
+        graph.add_node(node, **_keyword_attributes(row[1]))
+    if not (type(data["edges"]) is tuple):
+        raise ValueError("edge records must be ordered")
+    edge_order = []
     for row in data["edges"]:
-        _require(type(row) is tuple and len(row) == 3, "invalid edge record")
+        if not (type(row) is tuple and len(row) == 3):
+            raise ValueError("invalid edge record")
         left, right, attributes = row
         _require(
             _is_recorded_node_label(left)
@@ -127,52 +142,45 @@ def restore_recorded_graph_state(record) -> RecordedGraphReconstruction:
             and left != right,
             "invalid edge endpoints",
         )
-        _require(
-            type(attributes) is dict and not graph.has_edge(left, right),
-            "invalid or duplicate edge",
-        )
-        graph.add_edge(left, right, **attributes)
+        if not (type(attributes) is dict and (not graph.has_edge(left, right))):
+            raise ValueError("invalid or duplicate edge")
+        graph.add_edge(left, right, **_keyword_attributes(attributes))
+        edge_order.append((left, right))
     neighbors = data["neighbor_order"]
-    _require(
-        type(neighbors) is tuple and len(neighbors) == len(order),
-        "neighbor-order records must match nodes",
-    )
+    if type(neighbors) is not tuple or len(neighbors) != len(order):
+        raise ValueError("neighbor-order records must match nodes")
     for node, row in zip(order, neighbors, strict=True):
-        _require(
+        if not (
             type(row) is tuple
             and len(row) == 2
             and _is_recorded_node_label(row[0])
-            and row[0] == node,
-            "neighbor association mismatch",
-        )
+            and (row[0] == node)
+        ):
+            raise ValueError("neighbor association mismatch")
         sequence = row[1]
-        _require(
+        if not (
             type(sequence) is tuple
-            and all(_is_recorded_node_label(item) for item in sequence),
-            "ordered neighbor labels required",
-        )
+            and all((_is_recorded_node_label(item) for item in sequence))
+        ):
+            raise ValueError("ordered neighbor labels required")
         _require(
             len(set(sequence)) == len(sequence) and set(sequence) == set(graph[node]),
             "neighbor support mismatch",
         )
-        graph._adj[node] = {
-            neighbor: graph._adj[node][neighbor] for neighbor in sequence
-        }
+        adjacency[node] = {neighbor: adjacency[node][neighbor] for neighbor in sequence}
     _require(
-        tuple(graph.edges) == tuple((row[0], row[1]) for row in data["edges"]),
+        tuple(graph.edges) == tuple(edge_order),
         "recorded edge order disagrees with restored node/neighbor order",
     )
     instance = data["object_state"]
-    _require(
-        type(instance) is dict and set(instance) <= {"_last_operator_applied"},
-        "unsupported instance state",
-    )
+    if not (type(instance) is dict and set(instance) <= {"_last_operator_applied"}):
+        raise ValueError("unsupported instance state")
     if instance:
         _require(
             type(instance["_last_operator_applied"]) is str,
             "last operator must be text",
         )
-        graph._last_operator_applied = instance["_last_operator_applied"]
+        setattr(graph, "_last_operator_applied", instance["_last_operator_applied"])
     omissions = tuple(
         data[key]
         for key in (
@@ -181,11 +189,10 @@ def restore_recorded_graph_state(record) -> RecordedGraphReconstruction:
             "omitted_networkx_cache",
         )
     )
-    _admit_omissions(omissions, graph)
-    return RecordedGraphReconstruction(graph, *omissions)
+    return RecordedGraphReconstruction(graph, *_admit_omissions(omissions, graph))
 
 
-def record_graph_state(graph):
+def record_graph_state(graph: nx.Graph) -> _TaggedMapping:
     """Capture persistent state with declared cache omissions, without events.
 
     BEPI uses shared signed admission and canonical mapping serialization.
@@ -193,10 +200,13 @@ def record_graph_state(graph):
     _require(type(graph) is nx.Graph, "simple undirected Graph required")
     instance = vars(graph)
     extras = set(instance) - _STORAGE - _VIEWS
-    _require(extras <= {"_last_operator_applied"}, "unsupported instance state")
+    if not (extras <= {"_last_operator_applied"}):
+        raise ValueError("unsupported instance state")
 
     # Capture instance inventory before asking NetworkX for any cached views.
-    def inventory(items, scope, *, owner=None):
+    def inventory(
+        items: Iterable[tuple[str, object]], scope: str, *, owner: str | None = None
+    ) -> tuple[dict[str, str], ...]:
         result = []
         for key, value in items:
             row = {
@@ -231,23 +241,25 @@ def record_graph_state(graph):
         owner="tnfr.utils.cache.GRAPH_RUNTIME_CACHE_KEYS",
     )
     # Raw storage iteration avoids populating a cached NetworkX view on input.
-    order = tuple(graph._node)
+    node_data = instance["_node"]
+    adjacency = instance["_adj"]
+    order = tuple(node_data)
     seen, edges = set(), []
     for left in order:
-        for right, attributes in graph._adj[left].items():
+        for right, attributes in adjacency[left].items():
             if right not in seen:
                 edges.append((left, right, attributes))
         seen.add(left)
-    state = {
+    state: dict[str, object] = {
         "graph_type": "networkx.classes.graph.Graph",
         "node_order": order,
-        "neighbor_order": tuple((node, tuple(graph._adj[node])) for node in order),
+        "neighbor_order": tuple((node, tuple(adjacency[node])) for node in order),
         "graph": {
             key: value
             for key, value in graph.graph.items()
             if key not in GRAPH_RUNTIME_CACHE_KEYS
         },
-        "nodes": tuple(graph._node.items()),
+        "nodes": tuple(node_data.items()),
         "edges": tuple(edges),
         "object_state": {key: instance[key] for key in extras},
         "omitted_rebuildable_caches": caches,

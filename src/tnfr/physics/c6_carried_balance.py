@@ -5,6 +5,8 @@ law or additional TNFR parameters. A convex pressure balance does not supply
 a temporal itinerary, a reachable graph state or an invariant trajectory.
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from fractions import Fraction as F
 
@@ -29,7 +31,7 @@ __all__ = [
 ]
 
 
-def _closure(closure):
+def _closure(closure: "C6CarriedClosure") -> "C6CarriedClosure":
     if type(closure) is not C6CarriedClosure:
         raise TypeError("closure must be a C6CarriedClosure")
     tube = closure.base_tube
@@ -59,7 +61,9 @@ class C6CarriedPressurePoint:
         return False
 
 
-def _point(closure, state):
+def _point(
+    closure: C6CarriedClosure, state: NodalRemainderState
+) -> C6CarriedPressurePoint:
     tube = closure.base_tube
     exact = _validate_nodal_remainder_state(state)
     if (state.epi_lower, state.epi_upper) != (
@@ -88,7 +92,7 @@ def _point(closure, state):
 
 
 def observe_c6_carried_pressure_point(
-    closure, *, state: NodalRemainderState
+    closure: "C6CarriedClosure", *, state: NodalRemainderState
 ) -> C6CarriedPressurePoint:
     """Validate one detached supplied point without modifying the saved state."""
     return _point(_closure(closure), state)
@@ -133,7 +137,7 @@ class C6CarriedPressureBalance:
 
 
 def derive_c6_carried_pressure_balance(
-    closure,
+    closure: "C6CarriedClosure",
     *,
     states: tuple[NodalRemainderState, ...],
 ) -> C6CarriedPressureBalance:
@@ -160,7 +164,7 @@ def derive_c6_carried_pressure_balance(
         (F(1),) * 7,
     )
     inverse = exact_matrix_inverse(matrix)
-    weights = tuple(row[-1] for row in inverse)
+    weights: tuple[F, ...] = tuple(row[-1] for row in inverse)
     if any(value <= 0 for value in weights):
         raise ValueError(
             "the seven canonical pressures must admit strictly positive exact weights"

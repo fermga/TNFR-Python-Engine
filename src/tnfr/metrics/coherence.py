@@ -188,10 +188,10 @@ GLYPH_LOAD_STABILIZERS_KEY = "glyph_load_stabilizers"
 class SimilarityInputs:
     """Similarity inputs and optional trigonometric caches."""
 
-    th_vals: Sequence[float]
-    epi_vals: Sequence[float]
-    vf_vals: Sequence[float]
-    si_vals: Sequence[float]
+    th_vals: Sequence[float] | FloatArray
+    epi_vals: Sequence[float] | FloatArray
+    vf_vals: Sequence[float] | FloatArray
+    si_vals: Sequence[float] | FloatArray
     cos_vals: Sequence[float] | None = None
     sin_vals: Sequence[float] | None = None
 
@@ -231,6 +231,9 @@ def _is_sparse_affinity_payload(value: Any) -> bool:
 def _validated_affinity_weight(value: Any) -> float:
     """Return a finite nonnegative affinity weight."""
 
+    # A native float is already its own binary64 representation.
+    if type(value) is float and math.isfinite(value) and value >= 0.0:
+        return value
     try:
         return bounded_represented_real(value, "affinity weight", minimum=0)[0]
     except (TypeError, ValueError) as exc:
@@ -594,7 +597,7 @@ def _combine_similarity(
     wij = phase_w * s_phase + epi_w * s_epi + vf_w * s_vf + si_w * s_si
     if np is not None:
         return cast(FloatArray, np.clip(wij, 0.0, 1.0))
-    return clamp01(wij)
+    return clamp01(float(wij))
 
 
 def _wij_components_weights(
@@ -869,10 +872,9 @@ def _wij_loops(
         "vf_range": float(vf_range),
     }
 
-    def _init() -> None:
-        _init_parallel_wij(payload)
-
-    with ProcessPoolExecutor(max_workers=max_workers, initializer=_init) as executor:
+    with ProcessPoolExecutor(
+        max_workers=max_workers, initializer=_init_parallel_wij, initargs=(payload,)
+    ) as executor:
         futures = []
         for start in range(0, total_pairs, chunk_size):
             chunk = pair_list[start : start + chunk_size]
@@ -975,7 +977,7 @@ def _coherence_python_worker(
 
 
 def _coherence_python(
-    wij: Sequence[Sequence[float]],
+    wij: Sequence[Sequence[float]] | FloatMatrix,
     mode: str,
     thr: float,
     n_jobs: int | None = 1,
@@ -1283,12 +1285,9 @@ def local_phase_sync_weighted(
             "nodes_order and W_row are required for weighted phase synchrony"
         )
 
-    if node_to_index is None:
+    i = node_to_index.get(n) if node_to_index is not None else None
+    if i is None:
         i = nodes_order.index(n)
-    else:
-        i = node_to_index.get(n)
-        if i is None:
-            i = nodes_order.index(n)
     trig = get_trig_cache(G)
     return _local_phase_sync_from_trig(G, n, i, nodes_order, W_row, trig)
 
@@ -1324,29 +1323,34 @@ def _local_phase_sync_from_trig(
     trig: TrigCache,
 ) -> float:
     """Reduce one admitted row using this observation's captured phases."""
-    size = len(nodes_order)
-    cos_map, sin_map = trig.cos, trig.sin
-    terms: list[tuple[float, float, float]] = []
+    terms = []
+    for j, weight in _affinity_row_weights(i, len(nodes_order), W_row):
+        nj = nodes_order[j]
+        if nj == n:
+            continue
+        cos_j = trig.cos.get(nj)
+        sin_j = trig.sin.get(nj)
+        if cos_j is None or sin_j is None:
+            trig_j = compute_theta_trig(((nj, G.nodes[nj]),))
+            cos_j = trig_j.cos[nj]
+            sin_j = trig_j.sin[nj]
+        terms.append((weight, cos_j, sin_j))
+    return _weighted_phase_magnitude(terms)
 
+
+def _affinity_row_weights(
+    i: int, size: int, W_row: PhaseSyncWeights
+) -> Iterable[tuple[int, float]]:
+    """Yield admitted column weights in source order, retaining duplicates."""
     if _is_sparse_affinity_payload(W_row):
         sparse_entries = cast(CoherenceMatrixSparse, W_row)
         for ii, jj, w in sparse_entries:
             if not 0 <= ii < size or not 0 <= jj < size:
                 raise TNFRValueError("sparse affinity index is out of range")
             weight = _validated_affinity_weight(w)
-            if ii != i:
-                continue
-            nj = nodes_order[jj]
-            if nj == n:
-                continue
-            cos_j = cos_map.get(nj)
-            sin_j = sin_map.get(nj)
-            if cos_j is None or sin_j is None:
-                trig_j = compute_theta_trig(((nj, G.nodes[nj]),))
-                cos_j = trig_j.cos[nj]
-                sin_j = trig_j.sin[nj]
-            terms.append((weight, cos_j, sin_j))
-        return _weighted_phase_magnitude(terms)
+            if ii == i:
+                yield jj, weight
+        return
 
     if np is not None and isinstance(W_row, np.ndarray):
         if W_row.ndim == 1:
@@ -1361,7 +1365,7 @@ def _local_phase_sync_from_trig(
             raise TNFRValueError("dense weights must have one or two dimensions")
     elif isinstance(W_row, Sequence) and not isinstance(W_row, (str, bytes)):
         if len(W_row) == 0:
-            return 0.0
+            return
         first = W_row[0]
         if isinstance(first, Real) and not isinstance(first, bool):
             if len(W_row) != size:
@@ -1380,19 +1384,8 @@ def _local_phase_sync_from_trig(
     else:
         raise TNFRValueError("weights must be a dense row, matrix, or sparse list")
 
-    for w, nj in zip(row_vals, nodes_order):
-        weight = _validated_affinity_weight(w)
-        if nj == n:
-            continue
-        cos_j = cos_map.get(nj)
-        sin_j = sin_map.get(nj)
-        if cos_j is None or sin_j is None:
-            trig_j = compute_theta_trig(((nj, G.nodes[nj]),))
-            cos_j = trig_j.cos[nj]
-            sin_j = trig_j.sin[nj]
-        terms.append((weight, cos_j, sin_j))
-
-    return _weighted_phase_magnitude(terms)
+    for j, weight in enumerate(row_vals):
+        yield j, _validated_affinity_weight(weight)
 
 
 def _weighted_phase_magnitude(terms: Sequence[tuple[float, float, float]]) -> float:

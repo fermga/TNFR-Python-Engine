@@ -8,10 +8,12 @@ libration period; no trajectory or monodromy is numerically integrated.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real, exp_unit_bounds
+from .._exact_time import RealInput, exact_or_represented_real, exp_unit_bounds
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval, sqrt
 from ._sine_weighted_star import (
     BARE_DEGREES,
@@ -107,7 +109,7 @@ class SineWeightedStarTransverseBand:
         "no_graph_state_admission_runtime_operator_event_or_numerical_trajectory",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         if type(self) is not SineWeightedStarTransverseBand:
             raise TypeError("a SineWeightedStarTransverseBand is required")
         fresh = assess_sine_weighted_star_transverse_band(
@@ -122,7 +124,13 @@ class SineWeightedStarTransverseBand:
         }
 
 
-def _mode_bound(eigenvalue, multiplicity, scale, amplitude, period):
+def _mode_bound(
+    eigenvalue: int,
+    multiplicity: int,
+    scale: tuple[Q, Q],
+    amplitude: Q,
+    period: I | None,
+) -> SineWeightedStarTransverseMode:
     # s/(s+8) is strictly increasing: preserve that correlation before
     # outward interval materialization instead of dividing independent boxes.
     ratios = tuple(s / (s + 8) for s in scale)
@@ -172,7 +180,9 @@ def _mode_bound(eigenvalue, multiplicity, scale, amplitude, period):
 
 
 def assess_sine_weighted_star_transverse_band(
-    *, capacity_scale_bounds=(Q(23, 25), Q(1)), amplitude_bound=Q(1, 4)
+    *,
+    capacity_scale_bounds: Iterable[RealInput] = (Q(23, 25), Q(1)),
+    amplitude_bound: RealInput = Q(1, 4),
 ) -> SineWeightedStarTransverseBand:
     """Bound all infinitesimal transverse modes on a declared family band.
 
@@ -192,12 +202,15 @@ def assess_sine_weighted_star_transverse_band(
     )
     if scale[0] <= 0 or scale[1] < scale[0]:
         raise ValueError("capacity_scale_bounds must be ordered and strictly positive")
+    scale = (scale[0], scale[1])
     amplitude = exact_or_represented_real(amplitude_bound, "amplitude_bound")
     if not 0 <= amplitude < 1:
         raise ValueError("amplitude_bound must satisfy 0 <= k_max < 1")
     pi = pi_interval()
     clock_rate = sqrt(2) * I(scale[0] + 8, scale[1] + 8) / pi
     denominator = sqrt(I(1 - amplitude**2))
+    normalized_period: I | None
+    original_period: I | None
     if denominator.lo > 0:
         normalized_period = I((2 * pi).lo, (2 * pi / denominator).hi)
         original_period = normalized_period / clock_rate

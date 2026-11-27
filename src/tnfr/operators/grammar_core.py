@@ -12,16 +12,15 @@ Terminology (TNFR semantics):
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from ..types import NodeId, TNFRGraph
-    from .definitions import Operator
 else:
     NodeId = Any
     TNFRGraph = Any
-    from .definitions import Operator
 
 from .._exact_time import finite_represented_real
 from ..config.operator_names import (
@@ -35,6 +34,7 @@ from ..constants.canonical import (
     K_PHI_CANONICAL_THRESHOLD,
 )
 from ..types import require_finite_real_scalar_epi
+from . import definitions
 from .grammar_debt import advance_debt
 from .grammar_telemetry import (
     warn_coherence_length_telemetry,
@@ -53,6 +53,8 @@ from .grammar_types import (
     TRANSFORMERS,
     _operator_name,
 )
+
+Operator = definitions.Operator
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,7 +115,7 @@ class GrammarValidator:
 
     @staticmethod
     def validate_initiation(
-        sequence: list[Operator],
+        sequence: Sequence[object],
         epi_initial: float = 0.0,
     ) -> tuple[bool, str]:
         """Validate U1a: Structural initiation.
@@ -163,7 +165,7 @@ class GrammarValidator:
         return True, f"U1a satisfied: starts with generator '{first_op}'"
 
     @staticmethod
-    def validate_closure(sequence: list[Operator]) -> tuple[bool, str]:
+    def validate_closure(sequence: Sequence[object]) -> tuple[bool, str]:
         """Validate U1b: registered structural closure.
 
         This syntactic rule checks whether the last operator belongs to the
@@ -207,7 +209,7 @@ class GrammarValidator:
         return True, f"U1b satisfied: ends with closure '{last_op}'"
 
     @staticmethod
-    def validate_convergence(sequence: list[Operator]) -> tuple[bool, str]:
+    def validate_convergence(sequence: Sequence[object]) -> tuple[bool, str]:
         """Validate the finite-word U2 debt and coverage policy.
 
         The public method name is retained for compatibility. The check counts
@@ -264,7 +266,7 @@ class GrammarValidator:
 
     @staticmethod
     def validate_resonant_coupling(
-        sequence: list[Operator],
+        sequence: Sequence[object],
     ) -> tuple[bool, str]:
         """Validate U3: Resonant coupling.
 
@@ -320,7 +322,7 @@ class GrammarValidator:
 
     @staticmethod
     def validate_bifurcation_triggers(
-        sequence: list[Operator],
+        sequence: Sequence[object],
     ) -> tuple[bool, str]:
         """Validate U4a: Bifurcation triggers need handlers.
 
@@ -378,7 +380,7 @@ class GrammarValidator:
 
     @staticmethod
     def validate_transformer_context(
-        sequence: list[Operator],
+        sequence: Sequence[object],
     ) -> tuple[bool, str]:
         """Validate U4b: Transformers need context.
 
@@ -470,7 +472,7 @@ class GrammarValidator:
 
     @staticmethod
     def validate_remesh_amplification(
-        sequence: list[Operator],
+        sequence: Sequence[object],
     ) -> tuple[bool, str]:
         """Validate the finite-word U2-REMESH coverage sub-rule.
 
@@ -541,7 +543,7 @@ class GrammarValidator:
         )
 
     @staticmethod
-    def validate_multiscale_coherence(sequence: list[Operator]) -> tuple[bool, str]:
+    def validate_multiscale_coherence(sequence: Sequence[object]) -> tuple[bool, str]:
         """Validate U5: Multi-scale coherence preservation.
 
         The sequence layer can inspect declared Recursivity depth and require
@@ -637,7 +639,7 @@ class GrammarValidator:
 
     @staticmethod
     def validate_temporal_ordering(
-        sequence: list[Operator],
+        sequence: Sequence[object],
         vf: float = 1.0,
         k_top: float = 1.0,
     ) -> tuple[bool, str]:
@@ -684,7 +686,7 @@ class GrammarValidator:
         if k_top < 0.0:
             raise ValueError("k_top must be nonnegative for temporal spacing")
 
-        def spacing_scale(factor):
+        def spacing_scale(factor: float) -> float:
             value, _ = finite_represented_real(
                 (k_top / vf) * factor * 3.0, "configured temporal spacing"
             )
@@ -744,7 +746,7 @@ class GrammarValidator:
 
     def validate(
         self,
-        sequence: list[Operator],
+        sequence: Sequence[object],
         epi_initial: float = 0.0,
         vf: float = 1.0,
         k_top: float = 1.0,
@@ -808,7 +810,7 @@ class GrammarValidator:
 
     def validate_checks(
         self,
-        sequence: list[Operator],
+        sequence: Sequence[object],
         epi_initial: float = 0.0,
         vf: float = 1.0,
         k_top: float = 1.0,

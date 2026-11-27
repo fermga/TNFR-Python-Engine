@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 from typing import TypeAlias as TypeAlias
@@ -55,10 +55,10 @@ GLYPH_LOAD_STABILIZERS_KEY: str
 
 @dataclass
 class SimilarityInputs:
-    th_vals: Sequence[float]
-    epi_vals: Sequence[float]
-    vf_vals: Sequence[float]
-    si_vals: Sequence[float]
+    th_vals: Sequence[float] | FloatArray
+    epi_vals: Sequence[float] | FloatArray
+    vf_vals: Sequence[float] | FloatArray
+    si_vals: Sequence[float] | FloatArray
     cos_vals: Sequence[float] | None = ...
     sin_vals: Sequence[float] | None = ...
 
@@ -83,6 +83,10 @@ MetricProvider = Callable[[], MetricValue]
 MetricRecord: TypeAlias = tuple[MetricValue | MetricProvider, str]
 
 def _is_sparse_affinity_payload(value: Any) -> bool: ...
+def _affinity_row_weights(
+    i: int, size: int, W_row: PhaseSyncWeights
+) -> Iterable[tuple[int, float]]: ...
+def _weighted_phase_magnitude(terms: Sequence[tuple[float, float, float]]) -> float: ...
 def _partition_sparse_phase_sync_weights(
     weights: PhaseSyncWeights, size: int
 ) -> list[CoherenceMatrixSparse] | None: ...
@@ -118,4 +122,6 @@ def local_phase_sync_weighted(
     node_to_index: Mapping[NodeId, int] | None = None,
 ) -> float: ...
 def local_phase_sync(G: TNFRGraph, n: NodeId) -> float: ...
+def compute_global_coherence(G: TNFRGraph) -> float: ...
+def compute_local_coherence(G: TNFRGraph, node: NodeId, radius: int = 1) -> float: ...
 def register_coherence_callbacks(G: TNFRGraph) -> None: ...

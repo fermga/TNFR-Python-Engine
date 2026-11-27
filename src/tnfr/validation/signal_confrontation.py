@@ -29,7 +29,7 @@ are documented in ``docs/STRUCTURAL_INTERFACE_THEORY.md``.
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from typing import Any
 
 import numpy as np
@@ -216,7 +216,9 @@ def _fit_modal_roots(graph: Any, data: np.ndarray) -> ModalRootDiagnostic:
         den += energy
         if discriminant < 0.0:
             num += energy
-    counts = dict(
+    summary = ModalRootDiagnostic(
+        status="unresolved",
+        reason="",
         fitted_modes=fitted,
         unresolved_modes=unresolved,
         growing_modes=growing,
@@ -224,13 +226,12 @@ def _fit_modal_roots(graph: Any, data: np.ndarray) -> ModalRootDiagnostic:
         boundary_modes=boundary,
     )
     if unresolved:
-        return ModalRootDiagnostic("unresolved", "; ".join(reasons), **counts)
+        return replace(summary, reason="; ".join(reasons))
     if not fitted:
-        return ModalRootDiagnostic(
-            "unresolved", "no energetic nontrivial graph modes", **counts
-        )
+        return replace(summary, reason="no energetic nontrivial graph modes")
     fraction = num / den
-    return ModalRootDiagnostic(
+    return replace(
+        summary,
         status="resolved",
         reason="descriptive affine AR(2) fits only",
         complex_root_fraction=fraction,
@@ -240,7 +241,6 @@ def _fit_modal_roots(graph: Any, data: np.ndarray) -> ModalRootDiagnostic:
         stability=(
             "growing" if growing else "unit_boundary" if boundary else "decaying"
         ),
-        **counts,
     )
 
 

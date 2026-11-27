@@ -6,9 +6,12 @@ Only the finite initial visit can then require shared-kernel replay. The
 coordinate is a certificate, not a new pressure or a physical parameter.
 """
 
+from __future__ import annotations
+
 import math
 from dataclasses import dataclass
 from fractions import Fraction as F
+from typing import Generic, Protocol, TypeVar
 
 import networkx as nx
 
@@ -22,10 +25,13 @@ from ..dynamics._euler_kernel import (
 from .c6_carried_viability import (
     _GRID,
     C6CarriedForwardZone,
+    _Bounds,
     _dbm_close,
     _dbm_contains_origin,
     _dbm_intersection,
     _dbm_subset,
+    _EpiRow,
+    _GridRow,
     _positive_integer,
     _predecessor_domain,
     _prepare_carried_family,
@@ -46,8 +52,16 @@ __all__ = [
 ]
 
 
+class _BoundedZone(Protocol):
+    @property
+    def bounds(self) -> _Bounds: ...
+
+
+_Zone = TypeVar("_Zone", bound=_BoundedZone)
+
+
 @dataclass(frozen=True, slots=True)
-class C6CarriedLinearExtremum:
+class C6CarriedLinearExtremum(Generic[_Zone]):
     """An exact integer-zone extremum with matching primal and dual evidence.
 
     For upper extrema, dual_flow balances (weights, -sum(weights)) over the
@@ -56,7 +70,7 @@ class C6CarriedLinearExtremum:
     cost equals value, and point attains value inside the original zone.
     """
 
-    zone: C6CarriedForwardZone
+    zone: _Zone
     weights: tuple[int, ...]
     sense: str
     value: int
@@ -71,7 +85,7 @@ class C6CarriedExcursionIngress:
     source_epi: tuple[float, ...]
     target_epi: tuple[float, ...]
     intersection: C6CarriedForwardZone
-    lower: C6CarriedLinearExtremum
+    lower: C6CarriedLinearExtremum[C6CarriedForwardZone]
 
 
 @dataclass(frozen=True, slots=True)
@@ -102,8 +116,14 @@ class C6CarriedExcursionExclusion:
     target_upper: int
     ingress_lower: int | None
     ingress: tuple[C6CarriedExcursionIngress, ...]
-    domain_extrema: tuple[tuple[C6CarriedLinearExtremum, C6CarriedLinearExtremum], ...]
-    target_extrema: tuple[C6CarriedLinearExtremum, ...]
+    domain_extrema: tuple[
+        tuple[
+            C6CarriedLinearExtremum[C6CarriedForwardZone],
+            C6CarriedLinearExtremum[C6CarriedForwardZone],
+        ],
+        ...,
+    ]
+    target_extrema: tuple[C6CarriedLinearExtremum[C6CarriedForwardZone], ...]
     prefix_deadline: int | None
     max_prefix_steps: int
     max_cells: int
@@ -187,11 +207,13 @@ class C6CarriedModeExcursionExclusion(C6CarriedExcursionExclusion):
     active_transitions: tuple[C6CarriedExcursionTransition, ...]
 
 
-def _linear_extremum(zone, weights, sense):
+def _linear_extremum(
+    zone: _Zone, weights: _GridRow, sense: str
+) -> C6CarriedLinearExtremum[_Zone]:
     """Solve a finite integer transport dual and check an attaining primal."""
     original = weights + (-sum(weights),)
     signed = original if sense == "upper" else tuple(-value for value in original)
-    graph = nx.DiGraph()
+    graph: nx.DiGraph[int] = nx.DiGraph()
     for i, amount in enumerate(signed):
         if amount:
             graph.add_node(i, demand=-amount)
@@ -232,7 +254,7 @@ def _linear_extremum(zone, weights, sense):
     return C6CarriedLinearExtremum(zone, weights, sense, value, point[:6], flow)
 
 
-def _translated_zone(bounds, shift):
+def _translated_zone(bounds: _Bounds, shift: _GridRow) -> _Bounds:
     extended = shift + (0,)
     return tuple(
         tuple(bounds[i][j] + extended[i] - extended[j] for j in range(7))
@@ -240,7 +262,7 @@ def _translated_zone(bounds, shift):
     )
 
 
-def _contains_coordinates(bounds, coordinates):
+def _contains_coordinates(bounds: _Bounds, coordinates: _GridRow) -> bool:
     values = coordinates + (0,)
     return all(
         values[i] - values[j] <= bounds[i][j] for i in range(7) for j in range(7)
@@ -317,7 +339,7 @@ def derive_c6_carried_mode_excursion_exclusion(
     The final transition out of the active family needs no drift bound.
     With no internal edges an initial visit needs at most one checked step.
     """
-    return _derive_excursion(
+    result = _derive_excursion(
         reference,
         state=state,
         epi_states=epi_states,
@@ -331,23 +353,25 @@ def derive_c6_carried_mode_excursion_exclusion(
         mode_dependent=True,
         cell_offsets=cell_offsets,
     )
+    assert isinstance(result, C6CarriedModeExcursionExclusion)
+    return result
 
 
 def _derive_excursion(
-    reference,
+    reference: C6PressureLatticeReference,
     *,
-    state,
-    epi_states,
-    timestep,
-    active_epi_states,
-    weights,
-    target_regions,
-    domain_zones,
-    max_prefix_steps,
-    max_cells,
-    mode_dependent,
-    cell_offsets,
-):
+    state: NodalRemainderState,
+    epi_states: tuple[_EpiRow, ...],
+    timestep: float,
+    active_epi_states: tuple[_EpiRow, ...],
+    weights: _GridRow,
+    target_regions: tuple[C6CarriedForwardZone, ...],
+    domain_zones: tuple[C6CarriedForwardZone, ...] | None,
+    max_prefix_steps: int,
+    max_cells: int,
+    mode_dependent: bool,
+    cell_offsets: tuple[tuple[_EpiRow, int], ...] | None,
+) -> C6CarriedExcursionExclusion:
     maximum = _positive_integer(max_prefix_steps, "max_prefix_steps")
     cell_limit = _positive_integer(max_cells, "max_cells")
     if (
@@ -459,11 +483,11 @@ def _derive_excursion(
     target_upper = max(
         item.value + offset_by_row[item.zone.epi] for item in target_extrema
     )
-    ingress = []
-    for source in domain:
-        if source.epi in active:
+    ingress_records = []
+    for source_zone in domain:
+        if source_zone.epi in active:
             continue
-        image = _translated_zone(source.bounds, shifts[position[source.epi]])
+        image = _translated_zone(source_zone.bounds, shifts[position[source_zone.epi]])
         for row in active:
             cell = by_row[row].bounds
             if any(
@@ -473,15 +497,15 @@ def _derive_excursion(
             piece = _dbm_intersection(image, cell)
             if piece is not None:
                 zone = C6CarriedForwardZone(row, piece)
-                ingress.append(
+                ingress_records.append(
                     C6CarriedExcursionIngress(
-                        source.epi,
+                        source_zone.epi,
                         row,
                         zone,
                         _linear_extremum(zone, weights, "lower"),
                     )
                 )
-    ingress = tuple(ingress)
+    ingress = tuple(ingress_records)
     ingress_lower = min(
         (item.lower.value + offset_by_row[item.target_epi] for item in ingress),
         default=None,
@@ -489,15 +513,18 @@ def _derive_excursion(
     initial_potential = offset_by_row.get(state.epi)
     if drift is not None and drift <= 0:
         deadline = None
-    elif state.epi not in active or initial_potential > target_upper:
+    elif initial_potential is None or initial_potential > target_upper:
         deadline = 0
     elif drift is None:
         deadline = 1
     else:
         deadline = max(0, (target_upper - initial_potential) // drift + 1)
-    steps, current, total, terminal = [], state, (F(0),) * 6, None
+    steps: list[NodalRemainderStep] = []
+    current = state
+    total: tuple[F, ...] = (F(0),) * 6
+    terminal: tuple[F, ...] | None = None
 
-    def coordinates(value):
+    def coordinates(value: NodalRemainderState) -> _GridRow:
         exact = _validate_nodal_remainder_state(value)
         result = tuple(
             (x - start) / grid for x, start in zip(exact, origin, strict=True)
@@ -508,7 +535,7 @@ def _derive_excursion(
             )
         return tuple(map(int, result))
 
-    def finish(status):
+    def finish(status: str) -> C6CarriedExcursionExclusion:
         endpoint_coordinates = coordinates(current)
         residual = tuple(
             x - start - area
@@ -516,10 +543,11 @@ def _derive_excursion(
         )
         if any(residual):
             raise RuntimeError("the excursion prefix lost its complete nodal telescope")
-        endpoint_value = sum(w * x for w, x in zip(weights, endpoint_coordinates))
+        linear_value = sum(w * x for w, x in zip(weights, endpoint_coordinates))
+        endpoint_value: int | None = linear_value
         if mode_dependent:
             endpoint_value = (
-                endpoint_value + offset_by_row[current.epi]
+                linear_value + offset_by_row[current.epi]
                 if current.epi in active
                 else None
             )
@@ -569,8 +597,9 @@ def _derive_excursion(
         return finish("nonpositive_drift")
     if ingress_lower is not None and ingress_lower <= target_upper:
         return finish("ingress_gap_not_strict")
-    if state.epi not in active:
+    if initial_potential is None:
         return finish("initially_inactive")
+    assert deadline is not None
     if initial_potential > target_upper:
         return finish("initially_above_targets")
     while True:
@@ -634,7 +663,10 @@ def _derive_excursion(
                     raise RuntimeError(
                         "an active excursion transition violated its derived edge drift"
                     )
-        elif sum(w * (y - x) for w, x, y in zip(weights, point, next_point)) < drift:
+        elif (
+            drift is None
+            or sum(w * (y - x) for w, x, y in zip(weights, point, next_point)) < drift
+        ):
             raise RuntimeError(
                 "an actual excursion step violated its derived minimum drift"
             )

@@ -71,7 +71,7 @@ def _scalar_relaxation(nu_f: float, dt: float | None) -> Fraction:
         from ..constants.canonical import DT_CANONICAL
 
         dt = DT_CANONICAL
-    values = []
+    values: list[float] = []
     for name, value in (("nu_f", nu_f), ("dt", dt)):
         if isinstance(value, bool) or not isinstance(value, Real):
             raise ValueError(f"{name} must be a finite positive real number")

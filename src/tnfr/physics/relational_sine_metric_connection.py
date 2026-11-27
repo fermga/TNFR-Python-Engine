@@ -8,11 +8,14 @@ does not become an independently prepared winding-zero source ball.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from typing import Any
 
-from ..mathematics._rational_interval import INTERVAL_METHOD, pi_interval
+from .._exact_time import RealInput
+from .._report_types import RelationalReportProjection
+from ..mathematics._rational_interval import INTERVAL_METHOD, I, pi_interval
 from ..mathematics._validated_metric import _admit_rate_search
 from .relational_sine_comparison import (
     SineExchangeComparison,
@@ -41,7 +44,14 @@ class _CycleObservation:
     acute_margin_lower_bound: Q | None
 
 
-def _cycle_observation(box, cycle_indices, *, step_index, time, duration):
+def _cycle_observation(
+    box: tuple[I, ...],
+    cycle_indices: tuple[int, ...],
+    *,
+    step_index: int,
+    time: Q,
+    duration: Q,
+) -> _CycleObservation:
     """Read fresh producer boxes, not an independently supplied certificate."""
     if len(box) != 20:
         raise ValueError("connection observation requires all twenty coordinates")
@@ -53,7 +63,16 @@ def _cycle_observation(box, cycle_indices, *, step_index, time, duration):
     return _CycleObservation(step_index, time, duration, offsets, winding, margin)
 
 
-def _connection_observations(forward, backward, cycle_indices):
+def _connection_observations(
+    forward: SineSaddleMetricForecast,
+    backward: SineSaddleMetricForecast,
+    cycle_indices: tuple[int, ...],
+) -> tuple[
+    tuple[_CycleObservation, ...],
+    tuple[_CycleObservation, ...],
+    _CycleObservation | None,
+    tuple[Q, Q, Q] | None,
+]:
     """Select the first declared endpoint and first contiguous acute window."""
     endpoints = tuple(
         _cycle_observation(
@@ -85,12 +104,13 @@ def _connection_observations(forward, backward, cycle_indices):
             and row.acute_margin_lower_bound is not None
             and row.acute_margin_lower_bound > 0
         )
-        if not acute:
+        if not acute or row.acute_margin_lower_bound is None:
             start = end = offsets = margin = None
             continue
         if start is None or row.time != end or row.edge_turn_offsets != offsets:
             start, margin = row.time, row.acute_margin_lower_bound
         else:
+            assert margin is not None
             margin = min(margin, row.acute_margin_lower_bound)
         end, offsets = row.time + row.duration, row.edge_turn_offsets
         if end - start >= threshold:
@@ -137,7 +157,7 @@ class SineMetricConnection:
         "no_event_time_autonomous_preparation_infinite_retention_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label_groups
 
         _validate_comparison_labels(self.source)
@@ -148,16 +168,16 @@ class SineMetricConnection:
 
 
 def forecast_sine_metric_connection(
-    source,
+    source: SineExchangeComparison,
     *,
-    cycle,
-    duration,
-    time_step,
-    initial_coordinate_radius,
-    growth_rate_bounds=(Q(0), Q(1)),
-    growth_bisections=8,
-    order=16,
-    max_steps=256,
+    cycle: Iterable[Hashable],
+    duration: RealInput,
+    time_step: RealInput,
+    initial_coordinate_radius: RealInput,
+    growth_rate_bounds: Iterable[int | Q] = (Q(0), Q(1)),
+    growth_bisections: int = 8,
+    order: int = 16,
+    max_steps: int = 256,
 ) -> SineMetricConnection:
     """Execute one compound prospective evaluation, retaining both responses.
 
@@ -167,7 +187,7 @@ def forecast_sine_metric_connection(
     ``declared_horizons_complete`` still exposes the incomplete study budget.
     """
     source, _, indices, _, _ = _private_leaf_support(source, cycle)
-    growth_rate_bounds = _admit_rate_search(growth_rate_bounds, growth_bisections)
+    admitted_rates = _admit_rate_search(growth_rate_bounds, growth_bisections)
     source = _comparison_from_state(
         _sine_state_from_rows(
             source.nodes,
@@ -180,19 +200,24 @@ def forecast_sine_metric_connection(
         source.reference_model,
     )
     cycle = tuple(source.nodes[index] for index in indices)
-    options = dict(
-        cycle=cycle,
-        duration=duration,
-        time_step=time_step,
-        initial_coordinate_radius=initial_coordinate_radius,
-        phase_radius=None,
-        growth_rate_bounds=growth_rate_bounds,
-        growth_bisections=growth_bisections,
-        order=order,
-        max_steps=max_steps,
-    )
-    forward = forecast_sine_saddle_metric(source, direction=1, **options)
-    backward = forecast_sine_saddle_metric(source, direction=-1, **options)
+
+    def forecast(direction: int) -> SineSaddleMetricForecast:
+        return forecast_sine_saddle_metric(
+            source,
+            direction=direction,
+            cycle=cycle,
+            duration=duration,
+            time_step=time_step,
+            initial_coordinate_radius=initial_coordinate_radius,
+            phase_radius=None,
+            growth_rate_bounds=admitted_rates,
+            growth_bisections=growth_bisections,
+            order=order,
+            max_steps=max_steps,
+        )
+
+    forward = forecast(1)
+    backward = forecast(-1)
     for result, direction in ((forward, 1), (backward, -1)):
         if (
             result.initial_center != source.epi + source.phase

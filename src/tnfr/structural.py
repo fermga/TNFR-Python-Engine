@@ -44,7 +44,7 @@ See: run_sequence() context admission and grammar_execution.ValidatedSequence.
 from __future__ import annotations
 
 from copy import deepcopy
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any, Iterable, Mapping, Sequence, TypeVar
 
 import networkx as nx
 
@@ -103,15 +103,18 @@ logger = get_logger(__name__)
 # ---------------------------------------------------------------------------
 
 
+_Node = TypeVar("_Node", bound=NodeId)
+
+
 def create_nfr(
-    name: str,
+    name: _Node,
     *,
     epi: float = 0.0,
     vf: float = 1.0,
     theta: float = 0.0,
     graph: TNFRGraph | None = None,
     dnfr_hook: DeltaNFRHook = dnfr_epi_vf_mixed,
-) -> tuple[TNFRGraph, str]:
+) -> tuple[TNFRGraph, _Node]:
     """Anchor a TNFR node by seeding EPI, νf, phase and ΔNFR coupling.
 
     The factory secures the structural state of a node: it stores canonical
@@ -121,7 +124,7 @@ def create_nfr(
 
     Parameters
     ----------
-    name : str
+    name : hashable
         Identifier for the new node. The identifier is stored as the node key
         and must remain hashable by :mod:`networkx`.
     epi : float, optional
@@ -343,7 +346,7 @@ def _ensure_generator_matrix(
 
 
 def create_math_nfr(
-    name: str,
+    name: _Node,
     *,
     epi: float = 0.0,
     vf: float = 1.0,
@@ -366,7 +369,7 @@ def create_math_nfr(
     state_projector: BasicStateProjector | None = None,
     dynamics_engine: MathematicalDynamicsEngine | None = None,
     validator: NFRValidator | None = None,
-) -> tuple[TNFRGraph, str]:
+) -> tuple[TNFRGraph, _Node]:
     """Create a TNFR node with canonical mathematical validation attached.
 
     The helper wraps :func:`create_nfr` while projecting the structural state
@@ -378,7 +381,7 @@ def create_math_nfr(
 
     Parameters
     ----------
-    name : str
+    name : hashable
         Identifier for the new node.
     epi, vf, theta : float, optional
         Canonical TNFR scalars forwarded to :func:`create_nfr`.

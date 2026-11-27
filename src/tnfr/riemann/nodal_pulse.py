@@ -48,11 +48,18 @@ measurements remain scoped by ``theory/TNFR_RIEMANN_RESEARCH_NOTES.md``.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from types import ModuleType
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from networkx import Graph
 
 from ..mathematics.unified_numerical import np
 
 try:  # networkx is optional; only the emergent prime-graph helper needs it
-    import networkx as nx
+    import networkx as _networkx
+
+    nx: ModuleType | None = _networkx
 except ImportError:  # pragma: no cover - networkx is a core dep in practice
     nx = None
 
@@ -179,7 +186,7 @@ def detect_zeros_by_interference(
     return dips
 
 
-def build_prime_nfr_graph(count: int):
+def build_prime_nfr_graph(count: int) -> Graph[int]:
     """Build a prescribed path graph on the first ``count`` enumerated primes.
 
     Nodes carry a chosen triad seed (``EPI``, ``vf = log p``, ``theta``), and
@@ -191,7 +198,7 @@ def build_prime_nfr_graph(count: int):
     if nx is None:
         raise ImportError("networkx is required for build_prime_nfr_graph")
     primes = first_primes(count)
-    G = nx.Graph()
+    G: Graph[int] = nx.Graph()
     for i, p in enumerate(primes):
         G.add_node(i, label=int(p), EPI=0.0, vf=float(np.log(p)), theta=0.0)
     for i in range(len(primes) - 1):

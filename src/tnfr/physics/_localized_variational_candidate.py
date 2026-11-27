@@ -11,29 +11,32 @@ from __future__ import annotations
 
 import math
 import warnings
-from collections.abc import Mapping, Set
+from collections.abc import Mapping, Sequence, Set
 from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 from time import perf_counter
 
 import numpy as np
+from numpy.typing import NDArray
 from scipy.fft import dct, fft, ifft
 from scipy.linalg import LinAlgWarning, lu_factor, lu_solve
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from ..mathematics._rational_interval import I
 from ._localized_variational_panels import _interval, _ordered_rows
 
 _MAX_DEGREE = 96
 _FEEDBACK_UPDATES = 20
 
 
-def _finite(values, label):
+def _finite(values: NDArray, label: str) -> NDArray:
     if not np.all(np.isfinite(values)):
         raise ArithmeticError(f"{label} produced nonfinite proposal arithmetic")
     return values
 
 
-def _represented_value(center, label):
+def _represented_value(center: Q, label: str) -> float:
     try:
         result = float(center)
     except (OverflowError, ValueError) as exc:
@@ -43,11 +46,11 @@ def _represented_value(center, label):
     return result
 
 
-def _represented_midpoint(value, label):
+def _represented_midpoint(value: I, label: str) -> float:
     return _represented_value(value.midpoint, f"{label} midpoint")
 
 
-def _initial_row(values, label, size):
+def _initial_row(values: Sequence[RealInput], label: str, size: int) -> tuple[Q, ...]:
     """Keep an exact incoming point; an uncertain interval is not a point."""
     if isinstance(values, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError(f"{label} must be an ordered finite sequence")
@@ -64,7 +67,7 @@ def _initial_row(values, label, size):
     return tuple(_exact(value, f"{label}[{index}]") for index, value in enumerate(raw))
 
 
-def _center_table(rows, degree, label):
+def _center_table(rows: tuple[tuple[I, ...], ...], degree: int, label: str) -> NDArray:
     result = np.zeros((len(rows), degree + 1))
     for node, row in enumerate(rows):
         for index, value in enumerate(row):
@@ -74,7 +77,7 @@ def _center_table(rows, degree, label):
     return result
 
 
-def _integration_matrix(degree):
+def _integration_matrix(degree: int) -> NDArray:
     """Integrate, drop degree d+1, then restore the exact zero-left convention.
 
     In exact arithmetic the discarded contribution is
@@ -94,7 +97,7 @@ def _integration_matrix(degree):
     return matrix
 
 
-def _lobatto_values(coefficients, sample_degree):
+def _lobatto_values(coefficients: NDArray, sample_degree: int) -> NDArray:
     """Evaluate ordinary coefficients at sample_degree+1 Lobatto nodes."""
     padded = np.zeros((len(coefficients), sample_degree + 1))
     padded[:, : coefficients.shape[1]] = coefficients
@@ -102,14 +105,16 @@ def _lobatto_values(coefficients, sample_degree):
     return _finite(dct(padded, type=1, axis=1), "Lobatto evaluation")
 
 
-def _lobatto_coefficients(values):
+def _lobatto_coefficients(values: NDArray) -> NDArray:
     degree = values.shape[1] - 1
     coefficients = dct(values, type=1, axis=1) / degree
     coefficients[:, (0, degree)] *= 0.5
     return _finite(coefficients, "Lobatto transform")
 
 
-def _feedback_coefficients(phase, edge_values, degree):
+def _feedback_coefficients(
+    phase: NDArray, edge_values: NDArray, degree: int
+) -> NDArray:
     """Form the degree2d product before projecting the candidate feedback."""
     phase_values = _lobatto_values(phase, 2 * degree)
     flux = edge_values * (phase_values - np.roll(phase_values, -1, axis=0))
@@ -118,7 +123,9 @@ def _feedback_coefficients(phase, edge_values, degree):
     return _lobatto_coefficients(feedback)[:, : degree + 1]
 
 
-def _initial_coefficients(values, initial):
+def _initial_coefficients(
+    values: NDArray, initial: Sequence[Q]
+) -> tuple[tuple[Q, ...], ...]:
     """Enforce p(-1)=initial exactly, without rounding the incoming point."""
     result = []
     for row, incoming in zip(_finite(values, "candidate reconstruction"), initial):
@@ -161,16 +168,16 @@ class _VariationalCandidate:
 
 
 def _construct_cycle_candidate(
-    source_form_coefficients,
-    source_phase_coefficients,
-    edge_coefficient_polynomials,
+    source_form_coefficients: Sequence[Sequence[RealInput | I]],
+    source_phase_coefficients: Sequence[Sequence[RealInput | I]],
+    edge_coefficient_polynomials: Sequence[Sequence[RealInput | I]],
     *,
-    initial_form,
-    initial_phase,
-    sigma,
-    duration,
-    degree=96,
-):
+    initial_form: Sequence[RealInput],
+    initial_phase: Sequence[RealInput],
+    sigma: RealInput | I,
+    duration: RealInput | I,
+    degree: int = 96,
+) -> _VariationalCandidate:
     """Propose a finite polynomial with fixed work, without certifying accuracy.
 
     All coefficient tables and scalar endpoints are re-admitted before float
@@ -276,7 +283,7 @@ def _construct_cycle_candidate(
                 factors.append((group, factor))
         factor_seconds = perf_counter() - factor_started
 
-        def solve_modes(right_hand_side):
+        def solve_modes(right_hand_side: NDArray) -> NDArray:
             _finite(right_hand_side, "modal right hand side")
             solution = np.empty_like(right_hand_side)
             solution[0] = right_hand_side[0]  # The constant mode has lambda=0.
@@ -330,14 +337,14 @@ def _construct_cycle_candidate(
 
 
 def _construct_zero_initial_cycle_candidate(
-    source_form_coefficients,
-    source_phase_coefficients,
-    edge_coefficient_polynomials,
+    source_form_coefficients: Sequence[Sequence[RealInput | I]],
+    source_phase_coefficients: Sequence[Sequence[RealInput | I]],
+    edge_coefficient_polynomials: Sequence[Sequence[RealInput | I]],
     *,
-    sigma,
-    duration,
-    degree=96,
-):
+    sigma: RealInput | I,
+    duration: RealInput | I,
+    degree: int = 96,
+) -> _VariationalCandidate:
     """Compatibility entry point for the exactly zero incoming point."""
     started = perf_counter()
     form = _ordered_rows(source_form_coefficients, "candidate form source")

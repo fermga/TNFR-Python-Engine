@@ -370,10 +370,7 @@ def structural_diffusion_operator(G: Any) -> tuple[list, Any]:
         The node ordering and the N×N random-walk Laplacian.
     """
     conductance = read_conductance(G)
-    probability, scale, _ = conductance.normalization()
-    laplacian = conductance.dense(-probability)
-    diagonal = np.diag_indices(len(conductance.nodes))
-    laplacian[diagonal] += scale > 0.0
+    laplacian, _, _ = conductance.normalized_laplacian(symmetric=False)
     return conductance.nodes, laplacian
 
 
@@ -405,10 +402,8 @@ def symmetric_normalized_laplacian(
         The node ordering and the N×N symmetric normalized Laplacian.
     """
     conductance = read_conductance(G, nodes, symmetric=True)
-    normalized, positive = conductance.symmetric_normalized_weights()
-    lap = conductance.dense(-normalized)
-    lap[np.diag_indices(len(conductance.nodes))] += positive
-    return conductance.nodes, lap
+    laplacian, _, _ = conductance.normalized_laplacian(symmetric=True)
+    return conductance.nodes, laplacian
 
 
 def _finite_scalar_epi(value: Any) -> float:
@@ -787,8 +782,8 @@ def _connected_symmetric_transport(
     frontier = [0]
     while frontier:
         source = frontier.pop()
-        for target in np.flatnonzero(adjacency[source] > 0.0):
-            target = int(target)
+        for target_index in np.flatnonzero(adjacency[source] > 0.0):
+            target = int(target_index)
             if target != source and target not in reached:
                 reached.add(target)
                 frontier.append(target)
@@ -1089,8 +1084,9 @@ def _float_flow_quotient_gap(
 def _aligned_frequency_bound(values: Any, nodes: list, name: str) -> Any:
     """Align one scalar, mapping or vector capacity bound with ``nodes``."""
     _reject_boolean_numeric(values, name)
+    result: np.ndarray
     if np.isscalar(values):
-        result = np.full(len(nodes), float(values), dtype=float)
+        result = np.full(len(nodes), float(np.asarray(values).item()), dtype=np.float64)
     elif hasattr(values, "keys"):
         try:
             aligned = [values[node] for node in nodes]
@@ -1996,9 +1992,9 @@ def _dnfr_epi_channel(G: Any, nodes: list) -> Any:
         data = G.nodes[node]
         g2.add_node(
             node,
-            EPI=float(get_attr(data, ALIAS_EPI, 0.0)),
+            EPI=float(get_attr(data, ALIAS_EPI, 0)),
             theta=float(data.get("theta", 0.0)),
-            nu_f=float(get_attr(data, ALIAS_VF, 0.0)),
+            nu_f=float(get_attr(data, ALIAS_VF, 0)),
         )
     for u, v, data in G.edges(data=True):
         g2.add_edge(u, v, weight=float(data.get("weight", 1.0)))
@@ -2010,7 +2006,7 @@ def _dnfr_epi_channel(G: Any, nodes: list) -> Any:
     }
     default_compute_delta_nfr(g2)
     return np.array(
-        [float(get_attr(g2.nodes[n], ALIAS_DNFR, 0.0)) for n in nodes],
+        [float(get_attr(g2.nodes[n], ALIAS_DNFR, 0)) for n in nodes],
         dtype=float,
     )
 
@@ -3124,7 +3120,7 @@ def verify_discrete_modes(
 
     return DiscreteModeCertificate(
         n_modes=n,
-        spectrum_is_discrete=discrete,
+        spectrum_is_discrete=bool(discrete),
         modes_orthonormal=orthonormal,
         max_orthonormality_residual=ortho_res,
         has_uniform_zero_mode=uniform_zero,
@@ -3454,12 +3450,13 @@ def _resistance_geometry(G: Any) -> tuple[list, Any, Any, list]:
     nodes, adjacency = conductance.nodes, conductance.dense()
     resistance = np.full(adjacency.shape, np.inf)
     scales = np.ones(len(nodes))
-    volumes = [0.0] * len(nodes)
+    volumes: list[float | Fraction] = [0.0] * len(nodes)
     for component in nx.connected_components(nx.from_numpy_array(adjacency)):
         indices = np.asarray(sorted(component), dtype=int)
         block = np.ix_(indices, indices)
         weights = adjacency[block]
         positive_weights = weights[weights > 0.0]
+        volume: float | Fraction
         try:
             volume = math.fsum(positive_weights)
         except OverflowError:
@@ -3495,7 +3492,7 @@ def _resistance_scale_ratios(numerators: Any, denominators: Any) -> list:
     """Retain an exact exceptional ratio until the requested matrix is formed."""
     from fractions import Fraction
 
-    result = []
+    result: list[float | Fraction] = []
     for numerator, denominator in zip(numerators, denominators):
         if isinstance(numerator, Fraction):
             result.append(numerator / Fraction.from_float(float(denominator)))

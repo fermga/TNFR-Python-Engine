@@ -893,6 +893,7 @@ def certify_affine_epi_jump_gain(
             declared_difference = _fraction_upper_float(
                 exact_quotient_bound - declared_bound_exact
             )
+            assert declared_bound is not None
             declared_within = _within_relative_tolerance(
                 declared_difference,
                 max(quotient_bound, declared_bound),
@@ -1254,6 +1255,7 @@ def compose_hybrid_epi_stability(
                     (Fraction.from_float(value) for value in durations),
                     Fraction(0),
                 )
+                assert exact_net_log_upper is not None
                 decay_rate = _fraction_lower_float(
                     -exact_net_log_upper / exact_total_duration
                 )

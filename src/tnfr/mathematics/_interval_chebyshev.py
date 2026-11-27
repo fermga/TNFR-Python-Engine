@@ -19,12 +19,13 @@ per packed product. These work limits do not constrain a physical model.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Set
+from collections.abc import Iterable, Mapping, Sequence, Set
 from fractions import Fraction as Q
 from functools import lru_cache
+from typing import TypeVar
 
 from .._exact_time import exact_or_represented_real as _exact
-from ._dyadic_linear import _dot_encoded_rows, _encode_admitted_row
+from ._dyadic_linear import EncodedRow, _dot_encoded_rows, _encode_admitted_row
 from ._rational_interval import INTERVAL_BITS, I, cos, pi_interval, sqrt
 
 __all__ = (
@@ -52,7 +53,11 @@ _PRODUCT_GRID = 16 * _GRID**2
 _ZERO = I(0)
 
 
-def _lobatto_degree(degree):
+_T = TypeVar("_T")
+_Polynomial = tuple[I, ...]
+
+
+def _lobatto_degree(degree: int) -> int:
     if type(degree) is not int:
         raise TypeError("Lobatto degree must be an ordinary integer")
     if not 1 <= degree <= _MAX_LOBATTO_DEGREE:
@@ -61,7 +66,7 @@ def _lobatto_degree(degree):
 
 
 @lru_cache(maxsize=8)
-def _lobatto_nodes_admitted(degree):
+def _lobatto_nodes_admitted(degree: int) -> tuple[I, ...]:
     """Cache only immutable roots for an already admitted fixed degree."""
     nodes = [I(1)]
     for index in range(1, (degree + 1) // 2):
@@ -73,7 +78,7 @@ def _lobatto_nodes_admitted(degree):
     return tuple(nodes)
 
 
-def lobatto_nodes(degree=96):
+def lobatto_nodes(degree: int = 96) -> tuple[I, ...]:
     """Enclose cos(j*pi/n), j=0..n, in descending order for 1<=n<=96.
 
     Endpoints +1 and -1 and the even-degree middle zero are exact. Other
@@ -84,7 +89,7 @@ def lobatto_nodes(degree=96):
 
 
 @lru_cache(maxsize=8)
-def _lobatto_weights_admitted(degree):
+def _lobatto_weights_admitted(degree: int) -> tuple[EncodedRow, ...]:
     """Integer centers/radii on grid 2*S, including sample endpoint weights."""
     nodes = _lobatto_nodes_admitted(degree)
     roots = _encode_admitted_row(nodes)
@@ -95,12 +100,15 @@ def _lobatto_weights_admitted(degree):
             index = mode * sample % (2 * degree)
             root = roots[min(index, 2 * degree - index)]
             factor = 1 if sample in (0, degree) else 2
-            row.append(tuple(factor * value for value in root))
+            center, radius, magnitude = root
+            row.append((factor * center, factor * radius, factor * magnitude))
         result.append(tuple(row))
     return tuple(result)
 
 
-def interpolate_lobatto_rows(samples, *, degree=96):
+def interpolate_lobatto_rows(
+    samples: Sequence[Sequence[object]], *, degree: int = 96
+) -> tuple[_Polynomial, ...]:
     """Enclose ordinary Chebyshev coefficients of prescribed Lobatto samples.
 
     Each of 1..3072 ordered rows contains n+1 samples at ``lobatto_nodes(n)``,
@@ -130,8 +138,8 @@ def interpolate_lobatto_rows(samples, *, degree=96):
         admitted.append(tuple(_interval(value, label) for value in row))
     weights = _lobatto_weights_admitted(degree)
     result = []
-    for row in admitted:
-        encoded = _encode_admitted_row(row)
+    for admitted_row in admitted:
+        encoded = _encode_admitted_row(admitted_row)
         result.append(
             tuple(
                 _dot_encoded_rows(
@@ -146,7 +154,7 @@ def interpolate_lobatto_rows(samples, *, degree=96):
     return tuple(result)
 
 
-def _ordered(values, maximum, label):
+def _ordered(values: Sequence[_T], maximum: int, label: str) -> tuple[_T, ...]:
     if isinstance(values, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError(f"{label} must be an ordered finite sequence")
     try:
@@ -161,15 +169,18 @@ def _ordered(values, maximum, label):
         raise TypeError(f"{label} must be an indexed finite sequence") from exc
 
 
-def _interval(value, label):
+def _interval(value: object, label: str) -> I:
     if isinstance(value, I):
         return I(_exact(value.lo, f"{label} lower"), _exact(value.hi, f"{label} upper"))
     return I(_exact(value, label))
 
 
 def admit_coefficients(
-    values, *, max_degree=MAX_DEGREE, label="Chebyshev coefficients"
-):
+    values: Sequence[object],
+    *,
+    max_degree: int = MAX_DEGREE,
+    label: str = "Chebyshev coefficients",
+) -> _Polynomial:
     """Normalize every primitive coefficient, retaining explicit trailing zeros."""
     if type(max_degree) is not int:
         raise TypeError("maximum Chebyshev degree must be an ordinary integer")
@@ -181,13 +192,13 @@ def admit_coefficients(
     )
 
 
-def add(left, right):
+def add(left: Sequence[object], right: Sequence[object]) -> _Polynomial:
     """Add finite polynomials, preserving the greater declared degree."""
     left, right = admit_coefficients(left), admit_coefficients(right)
     return _add_admitted(left, right)
 
 
-def _add_admitted(left, right):
+def _add_admitted(left: _Polynomial, right: _Polynomial) -> _Polynomial:
     """Add locally owned interval rows after complete boundary admission."""
     return tuple(
         (left[index] if index < len(left) else _ZERO)
@@ -196,13 +207,13 @@ def _add_admitted(left, right):
     )
 
 
-def subtract(left, right):
+def subtract(left: Sequence[object], right: Sequence[object]) -> _Polynomial:
     """Subtract finite polynomials without trimming a canceled leading term."""
     left, right = admit_coefficients(left), admit_coefficients(right)
     return _subtract_admitted(left, right)
 
 
-def _subtract_admitted(left, right):
+def _subtract_admitted(left: _Polynomial, right: _Polynomial) -> _Polynomial:
     """Subtract locally owned interval rows after complete boundary admission."""
     return tuple(
         (left[index] if index < len(left) else _ZERO)
@@ -211,26 +222,26 @@ def _subtract_admitted(left, right):
     )
 
 
-def scale(coefficients, factor):
+def scale(coefficients: Sequence[object], factor: object) -> _Polynomial:
     """Multiply every coefficient by one re-admitted real interval scalar."""
     coefficients = admit_coefficients(coefficients)
     factor = _interval(factor, "Chebyshev scale")
     return _scale_admitted(coefficients, factor)
 
 
-def _scale_admitted(coefficients, factor):
+def _scale_admitted(coefficients: _Polynomial, factor: I) -> _Polynomial:
     """Scale an admitted row by an admitted interval scalar."""
     return tuple(value * factor for value in coefficients)
 
 
-def _grid_bounds(value):
+def _grid_bounds(value: I) -> tuple[int, int]:
     return (
         value.lo.numerator * (_GRID // value.lo.denominator),
         value.hi.numerator * (_GRID // value.hi.denominator),
     )
 
 
-def _norm_upper_admitted(values):
+def _norm_upper_admitted(values: Iterable[I]) -> Q:
     """Euclidean upper bound on owned dyadic intervals, normalized before sqrt."""
     largest = squared_sum = 0
     for value in values:
@@ -246,13 +257,13 @@ def _norm_upper_admitted(values):
     return Q(largest, _GRID) * sqrt(I(normalized_square)).hi
 
 
-def derivative(coefficients):
+def derivative(coefficients: Sequence[object]) -> _Polynomial:
     """Differentiate in x; a degree-n row returns max(n,1) coefficients."""
     coefficients = admit_coefficients(coefficients)
     return _derivative_admitted(coefficients)
 
 
-def _derivative_admitted(coefficients):
+def _derivative_admitted(coefficients: _Polynomial) -> _Polynomial:
     """Differentiate a locally owned admitted row without repeated admission."""
     degree = len(coefficients) - 1
     if not degree:
@@ -271,7 +282,9 @@ def _derivative_admitted(coefficients):
     )
 
 
-def _integer_row(values, label, *, nonnegative=False):
+def _integer_row(
+    values: Sequence[int], label: str, *, nonnegative: bool = False
+) -> tuple[int, ...]:
     row = _ordered(values, _MAX_LAURENT_LENGTH, label)
     if any(type(value) is not int for value in row):
         raise TypeError(f"{label} must contain ordinary integers")
@@ -280,7 +293,9 @@ def _integer_row(values, label, *, nonnegative=False):
     return row
 
 
-def _nonnegative_convolution(left, right):
+def _nonnegative_convolution(
+    left: Sequence[int], right: Sequence[int]
+) -> tuple[int, ...]:
     """One exact carry-free Kronecker product, with bounded allocation."""
     left = _integer_row(left, "left convolution row", nonnegative=True)
     right = _integer_row(right, "right convolution row", nonnegative=True)
@@ -293,7 +308,7 @@ def _nonnegative_convolution(left, right):
     if count * digit_bytes * 8 > MAX_PACKED_BITS:
         raise ValueError("Chebyshev packed convolution exceeds its bit work limit")
 
-    def pack(row):
+    def pack(row: Sequence[int]) -> int:
         return int.from_bytes(
             b"".join(value.to_bytes(digit_bytes, "little") for value in row), "little"
         )
@@ -307,7 +322,7 @@ def _nonnegative_convolution(left, right):
     )
 
 
-def _integer_convolution(left, right):
+def _integer_convolution(left: Sequence[int], right: Sequence[int]) -> tuple[int, ...]:
     """Signed convolution through positive/negative parts, without carries."""
     left, right = _integer_row(left, "left convolution row"), _integer_row(
         right, "right convolution row"
@@ -330,7 +345,7 @@ def _integer_convolution(left, right):
     )
 
 
-def _laurent_rows(coefficients):
+def _laurent_rows(coefficients: _Polynomial) -> tuple[tuple[int, ...], tuple[int, ...]]:
     """Integer centers/radii on grid 4*S with the palindromic layout."""
     degree = len(coefficients) - 1
     centers, radii = [0] * (2 * degree + 1), [0] * (2 * degree + 1)
@@ -344,7 +359,7 @@ def _laurent_rows(coefficients):
     return tuple(centers), tuple(radii)
 
 
-def multiply(left, right):
+def multiply(left: Sequence[object], right: Sequence[object]) -> _Polynomial:
     """Enclose the complete product, with one final I rounding per coefficient.
 
     Both factors have declared degree at most 192; the result has their
@@ -356,7 +371,7 @@ def multiply(left, right):
     return _multiply_admitted(left, right)
 
 
-def _multiply_admitted(left, right):
+def _multiply_admitted(left: _Polynomial, right: _Polynomial) -> _Polynomial:
     """Multiply owned admitted factors whose degrees are each at most 192."""
     degree = len(left) + len(right) - 2
     if all(value.lo == value.hi == 0 for value in left) or all(

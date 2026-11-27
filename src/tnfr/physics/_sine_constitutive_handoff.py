@@ -14,6 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._fixed_rows import fixed_pair
 from ..mathematics._rational_interval import INTERVAL_METHOD
 from ._sine_class_constitutive_acquisition import _ConstitutiveFormedClassPair
 from ._sine_constitutive_recovery import (
@@ -112,7 +113,7 @@ class _ConstitutiveHandoff:
 
 
 def _assess_constitutive_handoff(
-    *, deformation, form_error_bound, phase_error_bound
+    *, deformation: Q, form_error_bound: Q, phase_error_bound: Q
 ) -> _ConstitutiveHandoff:
     """Rebuild fixed own-law acquisition, uninterrupted dwell and contact.
 
@@ -153,7 +154,7 @@ def _assess_constitutive_handoff(
                 excess_storage_upper_bound=excess,
                 radius_margin=radius_margin,
                 storage_margin=storage_margin,
-                form_mean_bounds=tuple(value + 3 * (a + b) / 58 for value in mean),
+                form_mean_bounds=fixed_pair(value + 3 * (a + b) / 58 for value in mean),
                 phase_mean_bounds=mean,
                 identity_certified=handoff and radius_margin > 0 and storage_margin > 0,
             )

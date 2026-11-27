@@ -8,10 +8,12 @@ Neither report evolves a graph or establishes an invariant reduction.
 
 from __future__ import annotations
 
+from collections.abc import Hashable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from typing import Any
 
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._phase_resultant_chamber import (
     certified_cosine_bounds,
@@ -19,6 +21,7 @@ from ..mathematics._phase_resultant_chamber import (
     relative_resultant_bounds,
 )
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, pi_interval, sqrt
+from ..types import TNFRGraph
 from ._sine_admission import _sine_model_coefficients
 from .relational_sine_comparison import (
     SineExchangeComparison,
@@ -112,7 +115,7 @@ class SineMediatedPressure:
     port_boundary_phase_work: tuple[I, ...] | None = None
     port_boundary_work: tuple[I, ...] | None = None
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         _validate_comparison_labels(self.comparison)
@@ -125,7 +128,9 @@ class SineMediatedPressure:
         }
 
 
-def _mediated_pressure(comparison, *, mediator):
+def _mediated_pressure(
+    comparison: SineExchangeComparison, *, mediator: Hashable
+) -> SineMediatedPressure:
     """Rebuild the complete field before decomposing its incident-star work."""
     original = comparison
     comparison = _rebuild_sine_comparison(comparison)
@@ -340,7 +345,7 @@ class SineMediationComparison:
         "no_native_arg_pressure_derivation_occurrence_law_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         for node in (*self.source_nodes, *self.nodes, *self.ports, self.mediator):
@@ -355,7 +360,7 @@ class SineMediationComparison:
         }
 
 
-def _unit_component(numerator, magnitude):
+def _unit_component(numerator: I, magnitude: I) -> I:
     """Intersect an enclosed normalized phasor coordinate with its unit range.
 
     Each numerator is a real or imaginary coordinate of the same resultant
@@ -367,7 +372,9 @@ def _unit_component(numerator, magnitude):
     return I(max(Q(-1), quotient.lo), min(Q(1), quotient.hi))
 
 
-def bound_relational_sine_mediation(graph, *, mediator, reference_model):
+def bound_relational_sine_mediation(
+    graph: TNFRGraph, *, mediator: Hashable, reference_model: RelationalExchangeModel
+) -> SineMediationComparison:
     """Enclose the visible stationary-minimum reduction without evolution.
 
     For k ports, the declared hidden minimum is x_h=mean(x_port) and

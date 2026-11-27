@@ -6,6 +6,7 @@ import math
 from typing import Any
 
 from ..alias import get_attr_str
+from ..types import NodeId, TNFRGraph
 from ..utils import angle_diff
 from ..utils._structural_signature import (
     proof_stamps_are_identical,
@@ -57,7 +58,9 @@ def _normalize_stored_reception_sources(
     return tuple(normalized)
 
 
-def emission_metrics(G, node, epi_before: float, vf_before: float) -> dict[str, Any]:
+def emission_metrics(
+    G: TNFRGraph, node: NodeId, epi_before: float, vf_before: float
+) -> dict[str, Any]:
     """AL - Emission metrics with structural fidelity indicators.
 
     Collects emission-specific metrics for AL's EPI-only contract:
@@ -163,15 +166,15 @@ def emission_metrics(G, node, epi_before: float, vf_before: float) -> dict[str, 
     }
 
 
-def reception_metrics(G, node, epi_before: float) -> dict[str, Any]:
+def reception_metrics(G: TNFRGraph, node: NodeId, epi_before: float) -> dict[str, Any]:
     """Collect EN metrics from values observable at this call boundary."""
 
     return _reception_metrics_impl(G, node, epi_before, read_snapshot=None)
 
 
 def _reception_metrics_from_snapshot(
-    G,
-    node,
+    G: TNFRGraph,
+    node: NodeId,
     epi_before: float,
     *,
     read_snapshot: ReceptionReadSnapshot,
@@ -195,8 +198,8 @@ def _reception_metrics_from_snapshot(
 
 
 def _reception_metrics_impl(
-    G,
-    node,
+    G: TNFRGraph,
+    node: NodeId,
     epi_before: float,
     *,
     read_snapshot: ReceptionReadSnapshot | None,
@@ -407,7 +410,7 @@ def _reception_metrics_impl(
     }
 
 
-def coherence_metrics(G, node, dnfr_before: float) -> dict[str, Any]:
+def coherence_metrics(G: TNFRGraph, node: NodeId, dnfr_before: float) -> dict[str, Any]:
     """IL - Coherence metrics: ΔC(t), stability gain, ΔNFR reduction, phase alignment.
 
     Extended to include ΔNFR reduction percentage, C(t) coherence metrics,
@@ -491,8 +494,8 @@ def coherence_metrics(G, node, dnfr_before: float) -> dict[str, Any]:
 
 
 def dissonance_metrics(
-    G,
-    node,
+    G: TNFRGraph,
+    node: NodeId,
     dnfr_before: float,
     theta_before: float,
     *,

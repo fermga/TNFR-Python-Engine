@@ -49,7 +49,7 @@ jobs:
         run: pre-commit run --all-files pydocstyle
 
   type-check:
-    name: Type check and static analysis
+    name: Type check and static analysis (Python 3.10)
     runs-on: ubuntu-latest
     env:
       PYTHONPATH: ${{ github.workspace }}/src
@@ -60,7 +60,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v6
         with:
-          python-version: ${{ env.PYTHON_VERSION }}
+          python-version: "3.10"
           cache: pip
 
       - name: Install dependencies
@@ -75,10 +75,19 @@ jobs:
         continue-on-error: true
         run: python -m pydocstyle src/tnfr
 
-      - name: Run mypy
-        # Advisory analysis: reports findings without blocking CI.
-        continue-on-error: true
+      - name: Check the engine with mypy
         run: python -m mypy src/tnfr
+
+      - name: Check staged operators and the Resonance to Dissonance decision
+        run: >-
+          python -m mypy
+          src/tnfr/operators/network_stage.py
+          src/tnfr/operators/resonance.py
+          src/tnfr/operators/dissonance_selection.py
+          src/tnfr/operators/__init__.pyi
+
+      - name: Check the public backend typing contract
+        run: python -m pytest -q tests/mathematics/test_backend_typing.py
 
       - name: Run pyright
         run: python -m pyright src/tnfr
@@ -111,11 +120,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install .[test,numpy,yaml,orjson]
-
-      - name: Run docstring lint
-        if: matrix.python-version == '3.11'
-        continue-on-error: true
-        run: python -m pydocstyle src/tnfr
 
       - name: Verify foundation prerequisites before physical mapping
         if: matrix.python-version == '3.11'

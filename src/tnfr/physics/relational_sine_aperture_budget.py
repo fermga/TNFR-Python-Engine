@@ -10,7 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from .relational_sine_two_port_inference import (
     _BULK_DOMAIN,
     _GAMMA_UPPER,
@@ -131,7 +132,7 @@ class SineApertureBudget:
         "no_sensor_calibration_source_acquisition_or_physical_clock_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-aperture-budget.v1", "report": _project(self)}
@@ -139,12 +140,12 @@ class SineApertureBudget:
 
 def assess_sine_aperture_budget(
     *,
-    probe_duration,
-    form_radius,
-    phase_radius,
-    readout_error_bound,
-    averaged_reading_halfwidth_bound,
-    clock_rate_derivative_bound,
+    probe_duration: RealInput,
+    form_radius: RealInput,
+    phase_radius: RealInput,
+    readout_error_bound: RealInput,
+    averaged_reading_halfwidth_bound: RealInput,
+    clock_rate_derivative_bound: RealInput,
 ) -> SineApertureBudget:
     """Evaluate a fixed-model sufficient budget without selecting observations.
 
@@ -198,7 +199,7 @@ def assess_sine_aperture_budget(
     )
     reconstruction = (endpoint, midpoint, endpoint, endpoint + last)
     radii = tuple(
-        sum(values)
+        sum(values, Q(0))
         for values in zip(numerical_radii, sensor_radii, clock_radii, reconstruction)
     )
 

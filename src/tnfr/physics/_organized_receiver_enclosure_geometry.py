@@ -7,16 +7,29 @@ No helper in this module evolves a trajectory or supplies source admission.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from functools import lru_cache
+from typing import TypeVar, cast, overload
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._exact_linear_algebra import exact_symmetric_semidefinite
 from ..mathematics._interval_taylor import Jet
 from ..mathematics._interval_taylor import sin as jet_sin
-from ..mathematics._rational_interval import I, cos, pi_interval, sin, sqrt
-from ._organized_network_capture import _derive_organized_triangle_capture
+from ..mathematics._rational_interval import (
+    I,
+    IntervalValue,
+    cos,
+    pi_interval,
+    sin,
+    sqrt,
+)
+from ._organized_network_capture import (
+    _derive_organized_triangle_capture,
+    _OrganizedTriangleCapture,
+)
 from ._organized_network_compatibility import _EQUAL_CONTROL, _derive_organized_triangle
 
 _REFERENCE_REPRESENTATIVES = tuple(range(9)) + tuple(range(18, 22))
@@ -29,7 +42,7 @@ _OSL_RATE_BOUNDS = (Q(-1), Q(2))
 
 
 @lru_cache(maxsize=1)
-def _receiver_capture_geometry():
+def _receiver_capture_geometry() -> _OrganizedTriangleCapture:
     """Retain immutable static geometry, never a source or trajectory verdict."""
     capture = _derive_organized_triangle_capture(mixing=_EQUAL_CONTROL)
     if not capture.target_certified or not capture.barrier_certified:
@@ -38,7 +51,7 @@ def _receiver_capture_geometry():
 
 
 @lru_cache(maxsize=1)
-def _receiver_weighted_edges():
+def _receiver_weighted_edges() -> tuple[tuple[int, int, Q], ...]:
     """Reuse the immutable fixed support, checking its exact reflection."""
     edges = _derive_organized_triangle(mixing=_EQUAL_CONTROL).weighted_edges
     ordinary = sorted((min(a, b), max(a, b), w) for a, b, w in edges)
@@ -55,21 +68,40 @@ def _receiver_weighted_edges():
     return edges
 
 
-def _phase_box(values):
-    values = tuple(I.coerce(value) for value in values)
-    if len(values) != 27:
+def _phase_box(values: Iterable[IntervalValue]) -> tuple[I, ...]:
+    box = tuple(I.coerce(value) for value in values)
+    if len(box) != 27:
         raise ValueError("receiver observations require all 27 phase coordinates")
-    return values
+    return box
 
 
-def _nonnegative(value, name):
+def _nonnegative(value: RealInput, name: str) -> Q:
     value = _exact(value, name)
     if value < 0:
         raise ValueError(f"{name} must be nonnegative")
     return value
 
 
-def _lift_receiver_reference(values):
+_ReferenceValue = TypeVar("_ReferenceValue", I, Jet)
+
+
+@overload
+def _lift_receiver_reference(values: Iterable[IntervalValue]) -> tuple[I, ...]: ...
+
+
+@overload
+def _lift_receiver_reference(values: Iterable[Jet]) -> tuple[Jet, ...]: ...
+
+
+@overload
+def _lift_receiver_reference(
+    values: Iterable[IntervalValue | Jet],
+) -> tuple[I, ...] | tuple[Jet, ...]: ...
+
+
+def _lift_receiver_reference(
+    values: Iterable[IntervalValue | Jet],
+) -> tuple[I, ...] | tuple[Jet, ...]:
     """Lift 13 independent coordinates by the exact signed reflection.
 
     The fixed node (2,4) has value zero. Each of the other 13 pairs has
@@ -82,12 +114,19 @@ def _lift_receiver_reference(values):
     if any(isinstance(value, Jet) for value in values):
         if not all(isinstance(value, Jet) for value in values):
             raise TypeError("reference coordinates must be all intervals or all jets")
-        if len({value.order for value in values}) != 1:
+        jets = cast(tuple[Jet, ...], values)
+        if len({value.order for value in jets}) != 1:
             raise ValueError("reference Taylor jets must have a common order")
-        zero = Jet.constant(0, values[0].order)
-    else:
-        values = tuple(I.coerce(value) for value in values)
-        zero = I(0)
+        return _reflect_reference(jets, Jet.constant(0, jets[0].order))
+    intervals = tuple(
+        I.coerce(value) for value in cast(tuple[IntervalValue, ...], values)
+    )
+    return _reflect_reference(intervals, I(0))
+
+
+def _reflect_reference(
+    values: tuple[_ReferenceValue, ...], zero: _ReferenceValue
+) -> tuple[_ReferenceValue, ...]:
     result = [zero] * 27
     for node, value in zip(_REFERENCE_REPRESENTATIVES, values):
         result[node] = value
@@ -95,12 +134,33 @@ def _lift_receiver_reference(values):
     return tuple(result)
 
 
-def _receiver_reference_flow(values):
+@overload
+def _receiver_reference_flow(values: Iterable[IntervalValue]) -> tuple[I, ...]: ...
+
+
+@overload
+def _receiver_reference_flow(values: Iterable[Jet]) -> tuple[Jet, ...]: ...
+
+
+def _receiver_reference_flow(
+    values: Iterable[IntervalValue | Jet],
+) -> tuple[I, ...] | tuple[Jet, ...]:
     """Return the exact restricted field F=S/4 with generic interval/jet sine."""
+    # The lift checks all coordinates and returns a homogeneous vector.
     full = _lift_receiver_reference(values)
-    is_jet = isinstance(full[0], Jet)
-    zero = Jet.constant(0, full[0].order) if is_jet else I(0)
-    sine = jet_sin if is_jet else sin
+    first = full[0]
+    if isinstance(first, Jet):
+        return _reference_rates(
+            cast(tuple[Jet, ...], full), Jet.constant(0, first.order), jet_sin
+        )
+    return _reference_rates(cast(tuple[I, ...], full), I(0), sin)
+
+
+def _reference_rates(
+    full: tuple[_ReferenceValue, ...],
+    zero: _ReferenceValue,
+    sine: Callable[[_ReferenceValue], _ReferenceValue],
+) -> tuple[_ReferenceValue, ...]:
     rates = [zero] * 27
     for a, b, weight in _receiver_weighted_edges():
         current = sine(full[b] - full[a]) * (weight / 4)
@@ -124,7 +184,9 @@ class _ReceiverLocalOSL:
     phase_mean_leaf_dimension: int = 26
 
 
-def _receiver_local_osl(phase_box, *, phase_radius):
+def _receiver_local_osl(
+    phase_box: Iterable[IntervalValue], *, phase_radius: RealInput
+) -> _ReceiverLocalOSL:
     """Certify a signed growth upper bound using all 27 fine coordinates.
 
     Lower edge cosines give a Loewner upper Jacobian J. Taking the smaller
@@ -188,7 +250,7 @@ def _receiver_local_osl(phase_box, *, phase_radius):
         for a in _REFERENCE_REPRESENTATIVES
     )
 
-    def passes(rate):
+    def passes(rate: Q) -> bool:
         return all(
             exact_symmetric_semidefinite(
                 tuple(
@@ -221,12 +283,12 @@ def _receiver_local_osl(phase_box, *, phase_radius):
     )
 
 
-def _target_edge_integer(a, b):
+def _target_edge_integer(a: int, b: int) -> int:
     """Return fixed edge registration to alpha*(j-4) in all three regions."""
     return ((b % 9) - (a % 9)) // 9
 
 
-def _potential_and_gradient(phases):
+def _potential_and_gradient(phases: tuple[I, ...]) -> tuple[I, Q]:
     potential, gradient = I(0), [I(0)] * 27
     for a, b, weight in _receiver_weighted_edges():
         difference = phases[b] - phases[a]
@@ -238,7 +300,7 @@ def _potential_and_gradient(phases):
     return potential, gradient_norm
 
 
-def _observed_winding(phases, region, edge_error):
+def _observed_winding(phases: tuple[I, ...], region: int, edge_error: Q) -> int | None:
     pi = pi_interval()
     integers = []
     for j in range(9):
@@ -271,7 +333,12 @@ class _ReceiverTubeObservation:
     capture_inequalities_pass: bool
 
 
-def _observe_receiver_tube(phase_box, *, phase_error_bound, form_norm_upper_bound):
+def _observe_receiver_tube(
+    phase_box: Iterable[IntervalValue],
+    *,
+    phase_error_bound: RealInput,
+    form_norm_upper_bound: RealInput,
+) -> _ReceiverTubeObservation:
     """Observe a full reference box plus a separate Euclidean error ball.
 
     Radii are primitive bounds, not evidence that a trajectory reaches this
@@ -319,7 +386,7 @@ def _observe_receiver_tube(phase_box, *, phase_error_bound, form_norm_upper_boun
         phase_box=phases,
         phase_error_bound=radius,
         form_norm_upper_bound=form,
-        donor_registered_branch_margins=tuple(donor_margins),
+        donor_registered_branch_margins=(donor_margins[0], donor_margins[1]),
         windings=windings,
         complete_reference_potential_bounds=potential,
         reference_gradient_norm_upper_bound=gradient_norm,

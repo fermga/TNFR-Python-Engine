@@ -1,9 +1,13 @@
 """Type stubs for TNFR SDK fluent API."""
 
+from __future__ import annotations
+
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Union
 
 import networkx as nx
+
+NAMED_SEQUENCES: dict[str, list[str]]
 
 class NetworkConfig:
     random_seed: Optional[int]

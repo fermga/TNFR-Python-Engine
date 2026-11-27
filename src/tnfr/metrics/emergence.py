@@ -271,7 +271,7 @@ def compute_emergence_index(G: TNFRGraph, node: NodeId) -> float:
 
     # A negative net EPI change is a loss, not a complex-valued emergence
     # magnitude. Exact zeros remain zero rather than being lifted by epsilon.
-    product = complexity * rate * max(efficiency, 0)
+    product = complexity * rate * max(efficiency, Fraction(0))
     if product == 0:
         return 0.0
     # Normalize before the approximate cube root: the final result can be

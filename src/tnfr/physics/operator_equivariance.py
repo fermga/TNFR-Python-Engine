@@ -15,11 +15,23 @@ theory/TNFR_STRUCTURAL_OBSERVABILITY.md."""
 
 from __future__ import annotations
 
+from collections.abc import Callable, Hashable, Mapping, Sequence
+from typing import TypeVar
+
+import networkx as nx
+
+_Node = TypeVar("_Node", bound=Hashable)
+
+
 import warnings
 from dataclasses import dataclass
 
 from ..alias import get_attr, set_attr
 from ..constants.aliases import ALIAS_DNFR, ALIAS_EPI, ALIAS_THETA, ALIAS_VF
+from ..types import TNFRGraph
+
+_Graph = TypeVar("_Graph", bound=nx.Graph)
+
 
 __all__ = [
     "OperatorEquivarianceResult",
@@ -45,7 +57,7 @@ _GRAPH_CACHE_HINTS = (
 )
 
 
-def _isolate_graph_caches(H) -> None:
+def _isolate_graph_caches(H: TNFRGraph) -> None:
     """Drop the TNFR content-keyed caches ``H`` inherited via ``G.copy()``.
 
     After this ``H`` recomputes ΔNFR from a clean, private cache, so a warm
@@ -58,7 +70,14 @@ def _isolate_graph_caches(H) -> None:
         H.graph.pop(key, None)
 
 
-def operator_equivariance_residual(op, G, sigma: dict, node, *, channels=None):
+def operator_equivariance_residual(
+    op: Callable[[TNFRGraph, Hashable], object],
+    G: TNFRGraph,
+    sigma: Mapping[_Node, _Node],
+    node: _Node,
+    *,
+    channels: Sequence[Sequence[str]] | None = None,
+) -> float:
     r"""Residual ``max_u,ch |A[u] − B[σ(u)]|`` for ``O@node`` vs ``O@σ(node)``.
 
     ``A`` applies ``op`` at ``node``; ``B`` applies it at ``σ(node)``.  If ``op``
@@ -86,8 +105,8 @@ def operator_equivariance_residual(op, G, sigma: dict, node, *, channels=None):
     for u in G.nodes():
         su = sigma[u]
         for ch in channels:
-            a = float(get_attr(A.nodes[u], ch, 0.0))
-            b = float(get_attr(B.nodes[su], ch, 0.0))
+            a = float(get_attr(A.nodes[u], ch, 0))
+            b = float(get_attr(B.nodes[su], ch, 0))
             resid = max(resid, abs(a - b))
     return resid
 
@@ -102,7 +121,12 @@ class OperatorEquivarianceResult:
     is_equivariant: bool
 
 
-def _seed(G, theta_of, epi_of, vf_of):
+def _seed(
+    G: _Graph,
+    theta_of: Callable[[int], float],
+    epi_of: Callable[[int], float],
+    vf_of: Callable[[int], float],
+) -> _Graph:
     from ..dynamics import default_compute_delta_nfr
 
     for nd in G.nodes():
@@ -118,7 +142,7 @@ def _seed(G, theta_of, epi_of, vf_of):
     return G
 
 
-def _test_cases():
+def _test_cases() -> list[tuple[nx.Graph[int], dict[int, int], int]]:
     r"""Two σ-invariant seeds: a vertex-transitive cycle (rotation) and a star
     with two orbits (leaf swap), the latter with an orbit-constant phase so that
     Coupling/Resonance are exercised non-trivially."""
@@ -143,7 +167,9 @@ def _test_cases():
     return [(cyc, cyc_sigma, 0), (star, star_sigma, 1)]
 
 
-def audit_operator_equivariance(*, tol: float = 1e-6):
+def audit_operator_equivariance(
+    *, tol: float = 1e-6
+) -> list[OperatorEquivarianceResult]:
     r"""Return finite pointed covariance verdicts for the 13 operators on two fixtures.
 
     The is_equivariant field reports whether the measured original-node scalar

@@ -994,8 +994,17 @@ hysteresis would change the action or add memory; neither follows silently.
 phase, capacity and support. At held policy its compatible tuple is therefore
 unchanged: EN alone cannot alternate this filter. This is selection invariance,
 not an involution, continuing EN admissibility or a proof of stable identity.
-IL's public phase adjustment, UM, RA and ZHIR can change phase eligibility;
-SHA, VAL, NUL and NAV can change capacity eligibility under their own contracts.
+IL's public phase adjustment, UM, RA and ZHIR can change phase eligibility.
+SHA, VAL, NUL and NAV can change capacity eligibility under their own
+contracts. RA can also change eligibility through its capacity gain at
+fixed phase. In the [native RA peer comparison](EMISSION_EPISODES.md#native-resonance-peer-response),
+that gain moved an incoming neighbor into B's compatibility interval and B
+executed EN at a supplied attempt. The form gain separately determined
+how much B received once its waiting rule selected EN.
+The [closed-pair crossing rule](EMISSION_EPISODES.md#native-reception-crossing)
+ties one opt-in EN opportunity to a newly compatible incoming source
+during that source's actual RA. It compares the two sides of the event
+and preserves the native peer action before the EN attempt.
 UM can change realized access, while THOL's lineage alone supplies no source
 arc. Delayed REMESH form mixing changes content but not this predicate when
 support/phase/capacity are held; an actual support/identity replacement needs
@@ -1368,6 +1377,22 @@ trigger token.
 - **Acceleration diagnostic**: Compares the finite-difference scalar with
   threshold $\tau$; observation availability remains a separate obligation.
 - **Telemetry**: Records propagation events, affected nodes, and bifurcation flags.
+
+For an aligned pair on one unit edge, the opt-in
+`execute_pressure_requested_dissonance(graph, targets, request_below=...)`
+reads each member's stored pressure at a supplied post-RA opportunity.
+A pressure strictly below the threshold requests one simultaneous OZ on both
+members, subject to live admission. If neither requests it, the call produces
+no glyph or history entry. The caller supplies the opportunity before
+pressure refresh. The [reciprocal pressure analysis](NUL_SYNTHESIS.md#reciprocal-retained-pressure-decision)
+derives a threshold for one specified word and preparation domain. At the
+[default OZ gain](NUL_SYNTHESIS.md#reciprocal-default-gain-switching),
+the same cut permits repeated executions and abstentions with continued
+positive Emission for an aligned pair with sufficiently close pressures.
+The opt-in [joint Resonance handoff](NUL_SYNTHESIS.md#reciprocal-resonance-decision-handoff)
+opens that same decision once on the fresh RA successor before a pressure
+refresh. Each stage commits separately. A refused OZ retains the completed
+RA on both targets.
 
 **Grammar**: Destabilizer (U2); Bifurcation Trigger (U4a); Closure (U1b).
 

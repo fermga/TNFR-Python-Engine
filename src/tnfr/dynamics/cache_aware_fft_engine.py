@@ -18,7 +18,9 @@ Caching changes reuse and execution cost, not the mathematical operation.
 import time
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+from typing_extensions import TypedDict, Unpack
 
 from ..mathematics.unified_numerical import NUMPY_AVAILABLE as HAS_NUMPY
 from ..mathematics.unified_numerical import np
@@ -29,7 +31,8 @@ try:
     HAS_NETWORKX = True
 except ImportError:
     HAS_NETWORKX = False
-    nx = None
+    if not TYPE_CHECKING:
+        nx = None
 
 # Import FFT infrastructure
 try:
@@ -41,7 +44,7 @@ except ImportError:
 
 # Import cache coordination
 try:
-    from .fft_cache_coordinator import get_fft_cache_coordinator
+    from .fft_cache_coordinator import FFTCacheCoordinator, get_fft_cache_coordinator
 
     HAS_FFT_CACHE = True
 except ImportError:
@@ -114,7 +117,7 @@ class TNFRCacheAwareFFTEngine:
         self,
         enable_cache_optimization: bool = True,
         enable_predictive_prefetch: bool = True,
-        cache_coordinator=None,
+        cache_coordinator: "FFTCacheCoordinator | None" = None,
     ):
         self.enable_cache_optimization = enable_cache_optimization
         self.enable_predictive_prefetch = enable_predictive_prefetch
@@ -124,7 +127,9 @@ class TNFRCacheAwareFFTEngine:
             fft_cache = cache_coordinator or (
                 get_fft_cache_coordinator() if HAS_FFT_CACHE else None
             )
-            self.fft_engine = TNFRAdvancedFFTEngine(cache_coordinator=fft_cache)
+            self.fft_engine: "TNFRAdvancedFFTEngine | None" = TNFRAdvancedFFTEngine(
+                cache_coordinator=fft_cache
+            )
         else:
             self.fft_engine = None
 
@@ -292,7 +297,8 @@ class TNFRCacheAwareFFTEngine:
         # Get kernel cache statistics
         kernel_hits = 0
         if (
-            hasattr(self.fft_engine, "cache_coordinator")
+            self.fft_engine is not None
+            and hasattr(self.fft_engine, "cache_coordinator")
             and self.fft_engine.cache_coordinator
         ):
             stats = self.fft_engine.cache_coordinator.get_stats()
@@ -508,9 +514,10 @@ class TNFRCacheAwareFFTEngine:
 
     def get_performance_summary(self) -> dict[str, Any]:
         """Get comprehensive performance summary."""
-        fft_stats = {}
+        fft_stats: dict[str, int] = {}
         if (
-            hasattr(self.fft_engine, "cache_coordinator")
+            self.fft_engine is not None
+            and hasattr(self.fft_engine, "cache_coordinator")
             and self.fft_engine.cache_coordinator
         ):
             fft_stats = self.fft_engine.cache_coordinator.get_stats()
@@ -538,25 +545,56 @@ class TNFRCacheAwareFFTEngine:
 
 
 # Factory functions
-def create_cache_aware_fft_engine(**kwargs) -> TNFRCacheAwareFFTEngine:
+class _EngineOptions(TypedDict, total=False):
+    enable_cache_optimization: bool
+    enable_predictive_prefetch: bool
+    cache_coordinator: "FFTCacheCoordinator | None"
+
+
+def create_cache_aware_fft_engine(
+    **kwargs: Unpack[_EngineOptions],
+) -> TNFRCacheAwareFFTEngine:
     """Create cache-aware FFT engine."""
     return TNFRCacheAwareFFTEngine(**kwargs)
 
 
 # Convenience functions for common operations
-def cached_spectral_convolution(G: Any, **kwargs) -> CacheOptimizedFFTResult:
+class _ConvolutionOptions(TypedDict, total=False):
+    signal1: np.ndarray | None
+    signal2: np.ndarray | None
+    operation: str
+
+
+def cached_spectral_convolution(
+    G: Any, **kwargs: Unpack[_ConvolutionOptions]
+) -> CacheOptimizedFFTResult:
     """Convenience function for cached spectral convolution."""
     engine = create_cache_aware_fft_engine()
     return engine.spectral_convolution_cached(G, **kwargs)
 
 
-def cached_harmonic_analysis(G: Any, **kwargs) -> CacheOptimizedFFTResult:
+class _HarmonicOptions(TypedDict, total=False):
+    num_harmonics: int
+    window_size: int | None
+
+
+def cached_harmonic_analysis(
+    G: Any, **kwargs: Unpack[_HarmonicOptions]
+) -> CacheOptimizedFFTResult:
     """Convenience function for cached harmonic analysis."""
     engine = create_cache_aware_fft_engine()
     return engine.harmonic_analysis_cached(G, **kwargs)
 
 
-def cached_spectral_filtering(G: Any, **kwargs) -> CacheOptimizedFFTResult:
+class _FilteringOptions(TypedDict, total=False):
+    filter_type: str
+    cutoff_frequency: float | None
+    filter_order: int
+
+
+def cached_spectral_filtering(
+    G: Any, **kwargs: Unpack[_FilteringOptions]
+) -> CacheOptimizedFFTResult:
     """Convenience function for cached spectral filtering."""
     engine = create_cache_aware_fft_engine()
     return engine.spectral_filtering_cached(G, **kwargs)

@@ -10,15 +10,25 @@ from __future__ import annotations
 import argparse
 import time
 from functools import lru_cache
+from typing import TYPE_CHECKING, Any, Callable
+
+if TYPE_CHECKING:
+    from ..mathematics.optimized_primality import OptimizedTNFRPrimality as _Optimizer
+
+OptimizedTNFRPrimality: type[_Optimizer] | None
+_benchmark_optimization: Callable[[int, int], dict[str, Any]] | None
 
 from ..mathematics.arithmetic_pressure import big_omega, divisor_sum, num_divisors
 
 try:
-    from ..mathematics.optimized_primality import OptimizedTNFRPrimality
     from ..mathematics.optimized_primality import (
-        benchmark_optimization as _benchmark_optimization,
+        OptimizedTNFRPrimality as _optimizer_class,
     )
 
+    OptimizedTNFRPrimality = _optimizer_class
+    from ..mathematics.optimized_primality import benchmark_optimization as _benchmark
+
+    _benchmark_optimization = _benchmark
     HAS_OPTIMIZED = True
 except ImportError:
     HAS_OPTIMIZED = False
@@ -50,23 +60,25 @@ def tnfr_delta_nfr_cached(
     )
 
 
-def tnfr_delta_nfr(n: int, *, zeta=1.0, eta=0.8, theta=0.6) -> float:
+def tnfr_delta_nfr(
+    n: int, *, zeta: float = 1.0, eta: float = 0.8, theta: float = 0.6
+) -> float:
     """Return the basic cached arithmetic pressure."""
     return tnfr_delta_nfr_cached(n, zeta, eta, theta)
 
 
 @lru_cache(maxsize=1)
-def _get_optimizer():
+def _get_optimizer() -> _Optimizer | None:
     """Reuse the actual optimizer, including its sieve and result caches."""
-    if HAS_OPTIMIZED:
+    if HAS_OPTIMIZED and OptimizedTNFRPrimality is not None:
         return OptimizedTNFRPrimality()
     return None
 
 
 def tnfr_is_prime(n: int, *, use_optimized: bool = False) -> tuple[bool, float]:
     """Return a decision and pressure from the requested available owner."""
-    if use_optimized and HAS_OPTIMIZED:
-        result = _get_optimizer().is_prime_optimized(n)
+    if use_optimized and HAS_OPTIMIZED and (optimizer := _get_optimizer()) is not None:
+        result = optimizer.is_prime_optimized(n)
         return result.is_prime, result.delta_nfr
     pressure = tnfr_delta_nfr(n)
     return pressure == 0.0, pressure
@@ -76,7 +88,7 @@ def benchmark_optimization(max_n: int = 10000, sample_size: int = 1000) -> dict:
     """Delegate to the shared benchmark and preserve its report schema."""
     if max_n < 100:
         raise ValueError("benchmark maximum must be at least 100")
-    if not HAS_OPTIMIZED:
+    if not HAS_OPTIMIZED or _benchmark_optimization is None:
         raise RuntimeError("Optimized implementation not available for benchmarking")
     return _benchmark_optimization(max_n, sample_size)
 
@@ -126,19 +138,19 @@ Examples:
             return 1
 
         print(f"Running TNFR primality benchmark up to {args.benchmark}...")
-        results = benchmark_optimization(args.benchmark)
+        benchmark = benchmark_optimization(args.benchmark)
 
         print("\nBenchmark Results:")
         print("=" * 50)
-        print(f"Numbers tested: {results['total_numbers_tested']:,}")
-        print(f"Primes found: {results['primes_found']:,}")
-        print(f"Prime ratio: {results['prime_ratio']:.4f}")
-        print(f"Total time: {results['total_time_ms']:.2f} ms")
-        print(f"Average time per number: {results['avg_time_per_number_ms']:.4f} ms")
-        print(f"Throughput: {results['throughput_numbers_per_sec']:.0f} numbers/sec")
-        print(f"Backend: {results['backend_used']}")
-        print(f"Cache hit rate: {results['cache_statistics']['hit_rate']:.1%}")
-        print(f"Largest number tested: {results['largest_number_tested']:,}")
+        print(f"Numbers tested: {benchmark['total_numbers_tested']:,}")
+        print(f"Primes found: {benchmark['primes_found']:,}")
+        print(f"Prime ratio: {benchmark['prime_ratio']:.4f}")
+        print(f"Total time: {benchmark['total_time_ms']:.2f} ms")
+        print(f"Average time per number: {benchmark['avg_time_per_number_ms']:.4f} ms")
+        print(f"Throughput: {benchmark['throughput_numbers_per_sec']:.0f} numbers/sec")
+        print(f"Backend: {benchmark['backend_used']}")
+        print(f"Cache hit rate: {benchmark['cache_statistics']['hit_rate']:.1%}")
+        print(f"Largest number tested: {benchmark['largest_number_tested']:,}")
 
         return 0
 
@@ -154,9 +166,8 @@ Examples:
     )
 
     # Initialize optimizer if needed
-    optimizer = None
-    if use_optimized:
-        optimizer = _get_optimizer()
+    optimizer = _get_optimizer() if use_optimized else None
+    if optimizer is not None:
         if args.stats:
             print(f"Using optimized implementation: {optimizer.backend_name} backend")
             print(f"Sieve coverage: {optimizer.sieve_data['limit']:,} numbers")
@@ -164,7 +175,7 @@ Examples:
             print()
 
     # Batch mode with enhanced output
-    if args.batch and use_optimized:
+    if args.batch and optimizer is not None:
         start_time = time.perf_counter()
         # Performance statistics do not consume per-number structural telemetry.
         results = optimizer.batch_test(args.numbers)
@@ -230,7 +241,7 @@ Examples:
                 print(f"{n:12d}  {str(isp):>11}  {dnfr:14.6f}")
 
     # Show final statistics if requested
-    if args.stats and use_optimized:
+    if args.stats and optimizer is not None:
         print("\nOptimizer Statistics:")
         print("-" * 25)
         stats = optimizer.get_statistics()

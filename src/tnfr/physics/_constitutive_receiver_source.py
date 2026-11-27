@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, pi_interval, sqrt
 from ._constitutive_identity_barriers import _BOUNDARY_PROOF_LIMIT
@@ -134,7 +135,10 @@ class _ConstitutiveReceiverSource:
 
 
 def _assess_constitutive_receiver_source(
-    *, deformation_bound, form_error_bound, phase_error_bound
+    *,
+    deformation_bound: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
 ) -> _ConstitutiveReceiverSource:
     """Admit primitives before rebuilding the fixed support and own-law bounds."""
     size = _exact(deformation_bound, "deformation_bound")
@@ -185,7 +189,7 @@ def _assess_constitutive_receiver_source(
     proxy = sqrt(I(120)) * abs(gamma * _SOURCE_SCALE - alpha)
     shift = root.hi * (rt + gamma.hi * rx)
 
-    def transit(time):
+    def transit(time: Q) -> tuple[I, Q, Q]:
         decay = I(*_negative_exp_bounds(gap * time))
         form, remainder = _prepared_transit_radii(
             time=time,
@@ -203,10 +207,10 @@ def _assess_constitutive_receiver_source(
         proxy.hi + shift + layer_form + epsilon.hi * _RELEASE_TIME * forcing.hi
     )
 
-    def donor_margin(radius):
+    def donor_margin(radius: Q) -> Q:
         return pi.lo / 2 - alpha.hi - root_two.hi * radius
 
-    def receiver_margin(radius):
+    def receiver_margin(radius: Q) -> Q:
         return pi.lo - root_two.hi * radius
 
     # Commuting Markov heat kernels give a receiver source-edge bound of four

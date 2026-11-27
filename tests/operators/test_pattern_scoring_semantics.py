@@ -5,9 +5,29 @@ from __future__ import annotations
 import pytest
 
 import tnfr.operators.patterns as patterns_module
-from tnfr.operators.grammar import StructuralPattern
+from tnfr.operators.grammar import StructuralPattern, validate_sequence_with_health
 from tnfr.operators.pattern_detection import analyze_sequence
 from tnfr.operators.patterns import AdvancedPatternDetector
+
+
+@pytest.mark.parametrize(
+    "tokens,valid",
+    [
+        (["emission", "coherence", "silence"], True),
+        (["AL", "IL", "SHA"], False),
+        (["emission", "dissonance"], False),
+        ([], False),
+    ],
+)
+def test_word_health_supports_one_pass_iterators(tokens, valid):
+    reference = validate_sequence_with_health(tokens)
+    once = validate_sequence_with_health(iter(tokens))
+    assert once.passed is reference.passed is valid
+    assert once.tokens == reference.tokens == tuple(tokens)
+    assert once.canonical_tokens == reference.canonical_tokens
+    assert once.message == reference.message
+    assert once.health_metrics == reference.health_metrics
+    assert (once.health_metrics is not None) is valid
 
 
 def _therapeutic_sequence() -> list[str]:

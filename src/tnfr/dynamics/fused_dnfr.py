@@ -26,7 +26,12 @@ derived phase direction or physical law.
 from __future__ import annotations
 
 import math
-from typing import Any, Mapping
+from collections.abc import Callable
+from importlib import import_module
+from typing import TYPE_CHECKING, Any, Mapping, ParamSpec, Protocol, TypeVar, cast
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
 from ..mathematics._neighbor_differences import (
     _require_finite_pressure,
@@ -38,12 +43,27 @@ from ..utils import get_logger
 
 logger = get_logger(__name__)
 
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
+
+
+class _NumbaCompiler(Protocol):
+    def njit(
+        self,
+        function: Callable[_P, _R],
+        /,
+        *,
+        parallel: bool,
+        fastmath: bool,
+        cache: bool,
+    ) -> Callable[_P, _R]: ...
+
+
 # Try to import Numba for JIT acceleration
 _NUMBA_AVAILABLE = False
-_numba = None
+_numba: _NumbaCompiler | None = None
 try:
-    import numba
-
+    numba = cast(_NumbaCompiler, import_module("numba"))
     _numba = numba
     _NUMBA_AVAILABLE = True
     logger.debug("Numba JIT available for fused gradient acceleration")
@@ -52,20 +72,20 @@ except ImportError:
 
 
 def _compute_canonical_gradients_jit_kernel(
-    edge_src,
-    edge_dst,
-    edge_weight,
-    phase,
-    g_epi,
-    g_vf,
+    edge_src: NDArray[np.intp],
+    edge_dst: NDArray[np.intp],
+    edge_weight: NDArray[np.float64],
+    phase: NDArray[np.float64],
+    g_epi: NDArray[np.float64],
+    g_vf: NDArray[np.float64],
     w_phase: float,
     w_epi: float,
     w_vf: float,
     w_topo: float,
     n_nodes: int,
     symmetric: bool,
-    delta_nfr,
-):
+    delta_nfr: NDArray[np.float64],
+) -> None:
     """Numba JIT kernel for canonical TNFR gradient computation.
 
     Realizes the canonical **outgoing** random-walk operator L_out = I - D^-1 W
@@ -144,7 +164,7 @@ def _compute_canonical_gradients_jit_kernel(
 
 
 # Create JIT-compiled version if Numba is available
-if _NUMBA_AVAILABLE:
+if _numba is not None:
     try:
         _compute_canonical_gradients_jit = _numba.njit(
             _compute_canonical_gradients_jit_kernel,
@@ -160,7 +180,9 @@ else:
     _compute_canonical_gradients_jit = _compute_canonical_gradients_jit_kernel
 
 
-def _two_neighbor_phase_gradients(phase, source, target):
+def _two_neighbor_phase_gradients(
+    phase: NDArray[np.float64], source: NDArray[np.intp], target: NDArray[np.intp]
+) -> tuple[NDArray[np.intp], NDArray[np.float64], NDArray[np.intp]]:
     """Read eligible two-contribution rows without changing support semantics."""
     counts = np.bincount(source, minlength=len(phase))
     selected = np.flatnonzero(counts[source] == 2)
@@ -346,9 +368,10 @@ def compute_fused_gradients_symmetric(
             delta_nfr,
         )
         if len(phase_rows):
+            assert contribution_counts is not None
             # Reassemble eligible rows without subtracting an already rounded
             # phasor term or relying on the kernel's evaluation order.
-            topology = 0.0
+            topology: float | NDArray[np.float64] = 0.0
             if w_topo != 0.0:
                 degree_sum = np.bincount(
                     linear_src,
@@ -411,7 +434,10 @@ def compute_fused_gradients_symmetric(
         centers[outside] = np.arctan2(
             phase_sin[defined][outside], phase_cos[defined][outside]
         )
-        g_phase[defined] = compute_phase_difference(phase_mean, centers) / math.pi
+        g_phase[defined] = (
+            np.asarray(compute_phase_difference(phase_mean, centers), dtype=np.float64)
+            / math.pi
+        )
         # Isolates and joint-zero rows retain zero phase pressure; admitted
         # two-neighbor rows retain their certified midpoint realization.
         g_phase[phase_rows] = phase_values
@@ -436,11 +462,11 @@ def compute_fused_gradients_symmetric(
             neighbor_deg_sum[has_neighbors] / neighbor_count[has_neighbors]
         )
 
-        g_topo = deg_mean - degrees
-        g_topo[~has_neighbors] = 0.0
+        topology_pressure = deg_mean - degrees
+        topology_pressure[~has_neighbors] = 0.0
 
         # Scale by weight
-        g_topo *= w_topo
+        g_topo: NDArray[np.float64] | float = topology_pressure * w_topo
     else:
         g_topo = 0.0
 

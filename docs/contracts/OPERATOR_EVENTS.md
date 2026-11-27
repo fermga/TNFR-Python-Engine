@@ -91,8 +91,11 @@ The outer `GraphTransactionSnapshot` retains its originating graph and rejects
 use with any other graph, including a value-equal copy. It restores NetworkX
 structural mapping identities and their alias topology, graph-reachable mutable
 state, and capturable namespace, slot and closure state owned by configured
-callbacks. Snapshot preflight rejects mutable node, edge and attribute keys
-whose equality or hash is not object-identity based, custom `__deepcopy__`
+callbacks. A Python callback can also store mutable data in its `__doc__` or
+`__module__` binding. Rollback restores that data in place. A binding to a
+Python module preserves the module reference and leaves its external namespace
+under its owner's control. Snapshot preflight rejects mutable node, edge and
+attribute keys whose equality or hash is not object-identity based, custom `__deepcopy__`
 hooks, and unmodelled opaque interpreter/C state. Common immutable atoms,
 including supported date/time, `Fraction`, `Decimal`, regular-expression and
 `ZoneInfo` values, are safe atomic metadata. The rollback boundary covers state capturable from the graph;
@@ -567,6 +570,43 @@ every other node retains its entire post-source state. The strict
 contract. Both preserve ordinary history-based Mutation and native policies.
 The [selection argument](../../theory/NATIVE_OPERATOR_DYNAMICS.md#operator-growth-conditional-selection)
 defines this explicit policy and its remaining source-word/clock dependencies.
+
+### Native Resonance and entry into Reception compatibility
+
+`execute_native_emission_with_reception_crossing(graph, policy, duration=...)`
+in `tnfr.operators` runs the held AL window on a simple two-node undirected
+unit edge. Supply a `ReceptionCompatibilityPolicy` and configure the native
+episode-interior selector and strict admission as for the corresponding
+Emission window. The call identifies the receiver through the actual
+local RA and sole edge. A newly compatible source can open one strict EN
+after the native RA/IL batch. An already compatible source, a different
+peer action, or a supplementary Mutation cannot open that response.
+
+The returned `window` describes the completed ordinary window and its
+Mutation decision. `reason` and the optional `reception` describe the
+separate peer response. A rejected EN retains the completed window.
+Successful staged EN updates the peer's own glyph history; a changed EPI
+invalidates its old physical samples. Native waiting counters reflect the
+native batch alone. The [derivation and controls](../../theory/EMISSION_EPISODES.md#native-reception-crossing)
+specify the timing, evidence and limits of this opt-in rule.
+
+`execute_native_reception_return(graph, policy, initial_duration=...)` in
+`tnfr.operators` offers the same pair one initial window. If the native
+batch opens an EN that lowers the receiver's EPI, this opt-in rule uses
+the EN stage's own pre-jump reading as the return level. A positive
+held rate determines the delay. The binary64 clock must represent both
+the delay and the absolute endpoint exactly, and AL must be admissible
+for both members. The call refreshes Si before each attempted window.
+At the return the ordinary native machinery handles the endpoint.
+
+The result exposes `first`, optional `continuation` and `reason`.
+On success `duration` is measured from the end of the first window.
+The return level is local to this invocation. The public entry point
+accepts neither a previous dispatch nor a second duration. Missing or
+non-downward EN and unrepresentable timing leave one completed window.
+A strict second-window refusal propagates and restores the state just
+after the first. The [timing derivation](../../theory/EMISSION_EPISODES.md#reception-return-timing)
+specifies which clock and endpoint the rule uses.
 
 <a id="scale-stage-configuration"></a>
 ### Scale-stage configuration and strict policies

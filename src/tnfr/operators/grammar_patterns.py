@@ -17,7 +17,9 @@ THOL-terminal restrictions are additional compatibility policies.
 from __future__ import annotations
 
 from types import SimpleNamespace
-from typing import Any, Mapping, Sequence
+from typing import TYPE_CHECKING, Any, Iterable, Mapping, Sequence
+
+from typing_extensions import NotRequired, TypedDict
 
 from ..config.operator_names import (
     CANONICAL_OPERATOR_NAMES,
@@ -34,6 +36,9 @@ from .grammar_types import (
     SequenceValidationResult,
     StructuralPattern,
 )
+
+if TYPE_CHECKING:
+    from .health_analyzer import SequenceHealthMetrics
 
 # --- State classification thresholds for IL sequence suggestion ---
 _INACTIVE_EPI_THRESHOLD = 0.1  # EPI below this → node inactive
@@ -360,46 +365,52 @@ def parse_sequence(
 class SequenceValidationResultWithHealth:
     """Validation result wrapper that includes health metrics."""
 
-    def __init__(self, validation_result, health_metrics=None):
+    def __init__(
+        self,
+        validation_result: SequenceValidationResult,
+        health_metrics: SequenceHealthMetrics | None = None,
+    ) -> None:
         self._validation_result = validation_result
         self.health_metrics = health_metrics
 
-    def __getattr__(self, name):
+    def __getattr__(self, name: str) -> Any:
         """Delegate attribute access to the underlying validation result."""
         return getattr(self._validation_result, name)
 
     @property
-    def passed(self):
+    def passed(self) -> bool:
         """Whether validation passed."""
         return self._validation_result.passed
 
     @property
-    def tokens(self):
+    def tokens(self) -> tuple[str, ...]:
         """Original tokens."""
         return self._validation_result.tokens
 
     @property
-    def canonical_tokens(self):
+    def canonical_tokens(self) -> tuple[str, ...]:
         """Canonical tokens."""
         return self._validation_result.canonical_tokens
 
     @property
-    def message(self):
+    def message(self) -> str:
         """Validation message."""
         return self._validation_result.message
 
     @property
-    def metadata(self):
+    def metadata(self) -> Mapping[str, object]:
         """Validation metadata."""
         return self._validation_result.metadata
 
     @property
-    def error(self):
+    def error(self) -> SequenceSyntaxError | None:
         """Validation error."""
         return self._validation_result.error
 
 
-def validate_sequence_with_health(sequence):
+def validate_sequence_with_health(
+    sequence: Iterable[str],
+) -> SequenceValidationResultWithHealth:
     """Validate sequence and compute health metrics.
 
     This wrapper combines validation with health analysis.
@@ -414,36 +425,48 @@ def validate_sequence_with_health(sequence):
     result : SequenceValidationResultWithHealth
         Validation result with health_metrics attribute
     """
-    # Import here to avoid circular dependency
-    try:
-        from ..operators.health_analyzer import SequenceHealthAnalyzer
-    except ImportError:
-        # If health analyzer not available, just validate
-        result = validate_sequence(sequence)
-        return SequenceValidationResultWithHealth(result, None)
-
-    # Validate the sequence
+    # Validation retains the original spellings even for a one-pass iterator.
     result = validate_sequence(sequence)
-
-    # Add health metrics if validation passed
-    health_metrics = None
-    if result.passed:
-        try:
-            analyzer = SequenceHealthAnalyzer()
-            health_metrics = analyzer.analyze_health(sequence)
-        except Exception:
-            # If health analysis fails, set to None
-            health_metrics = None
-
-    return SequenceValidationResultWithHealth(result, health_metrics)
+    if not result.passed:
+        return SequenceValidationResultWithHealth(result)
+    try:
+        from .health_analyzer import SequenceHealthAnalyzer
+    except ImportError:
+        return SequenceValidationResultWithHealth(result)
+    try:
+        health = SequenceHealthAnalyzer().analyze_health(list(result.tokens))
+    except Exception:
+        # Preserve a valid grammar result if its optional score is unavailable.
+        return SequenceValidationResultWithHealth(result)
+    return SequenceValidationResultWithHealth(result, health)
 
 
 # Compatibility: Canonical IL sequences and helpers
 
+
 # Minimal registry for tests that import canonical IL sequences. These
 # definitions are educational shims; the canonical grammar remains
 # physics‑first.
-CANONICAL_IL_SEQUENCES: Mapping[str, Mapping[str, object]] = {
+class _ILSequence(TypedDict):
+    name: str
+    pattern: list[str]
+    glyphs: list[Glyph]
+    optimization: str
+    description: str
+    structural_effect: NotRequired[str]
+
+
+class _RecognizedPattern(TypedDict):
+    pattern_name: str
+    position: int
+    is_antipattern: bool
+    severity: NotRequired[object]
+    warning: NotRequired[object]
+    alternative: NotRequired[object]
+    alternative_glyphs: NotRequired[object]
+
+
+CANONICAL_IL_SEQUENCES: Mapping[str, _ILSequence] = {
     "EMISSION_COHERENCE": {
         "name": "safe_activation",
         "pattern": ["emission", "coherence"],
@@ -527,8 +550,8 @@ _OPERATOR_NAME_TO_GLYPH: dict[str, Glyph] = {
 
 
 def recognize_il_sequences(
-    glyphs: Sequence[Glyph],
-) -> list[Mapping[str, object]]:
+    glyphs: Sequence[Glyph | str],
+) -> list[_RecognizedPattern]:
     """Recognize canonical two-step IL-related sequences.
 
     Returns matches with names/positions; antipatterns flagged.
@@ -551,11 +574,11 @@ def recognize_il_sequences(
             processed_glyphs.append(g)
 
     # Build quick lookup of patterns by glyph tuple
-    pattern_by_glyphs = {
+    pattern_by_glyphs: dict[tuple[Glyph | str, ...], str] = {
         tuple(v["glyphs"]): v["name"] for v in CANONICAL_IL_SEQUENCES.values()
     }
 
-    results: list[Mapping[str, object]] = []
+    results: list[_RecognizedPattern] = []
     for i in range(len(processed_glyphs) - 1):
         pair = (processed_glyphs[i], processed_glyphs[i + 1])
         name = pattern_by_glyphs.get(pair)
@@ -627,7 +650,7 @@ def optimize_il_sequence(
 
 
 def suggest_il_sequence(
-    current: Mapping[str, float], goal: Mapping[str, object] = None
+    current: Mapping[str, float], goal: Mapping[str, object] | None = None
 ) -> list[str]:
     """Suggest canonical 2-step IL sequence for a starting state."""
     if goal is None:

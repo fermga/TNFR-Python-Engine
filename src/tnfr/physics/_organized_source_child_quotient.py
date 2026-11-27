@@ -9,9 +9,12 @@ complete fine observer remains the pressure, phase and storage owner.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypeVar
 
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import I
 from ._organized_source_port import (
     _derive_organized_source_port,
@@ -24,6 +27,9 @@ from .quotient_structure import observe_quotient_structure
 from .support_transport import _from_data
 
 _CHILD_SWAP = (0, 2, 1, 3, 4)
+
+
+_OrbitValue = TypeVar("_OrbitValue", Q, I)
 
 
 @dataclass(frozen=True)
@@ -54,25 +60,26 @@ class _OrganizedSourceChildQuotientGeometry:
     )
 
 
-def _derive_organized_source_child_quotient():
+def _derive_organized_source_child_quotient() -> _OrganizedSourceChildQuotientGeometry:
     """Derive the 36-node chart from the shared fine support and fixed swap."""
     fine = _derive_organized_source_port()
     nodes = fine.node_order
     swap = tuple(9 * _CHILD_SWAP[node // 9] + node % 9 for node in nodes)
-    seen, blocks = set(), []
+    seen: set[int] = set()
+    orbit_blocks: list[tuple[int, ...]] = []
     for node in nodes:
         if node not in seen:
             block = tuple(sorted({node, swap[node]}))
-            blocks.append(block)
+            orbit_blocks.append(block)
             seen.update(block)
-    blocks = tuple(blocks)
+    blocks = tuple(orbit_blocks)
     edges = fine.weighted_edges
     canonical = {(min(i, j), max(i, j), w) for i, j, w in edges}
     exchanged = {(min(swap[i], swap[j]), max(swap[i], swap[j]), w) for i, j, w in edges}
     if canonical != exchanged:
         raise ValueError("child exchange must preserve the fine weighted support")
-    neighbors = [set() for _ in nodes]
-    directed = []
+    neighbors: list[set[int]] = [set() for _ in nodes]
+    directed: list[tuple[int, int, Q]] = []
     for left, right, weight in edges:
         neighbors[left].add(right)
         neighbors[right].add(left)
@@ -121,7 +128,12 @@ class _OrganizedSourceChildQuotientState:
     capacities: tuple[Q, ...]
 
 
-def _coordinates(form, phase_offsets, capacities, size):
+def _coordinates(
+    form: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+    capacities: Iterable[RealInput],
+    size: int,
+) -> tuple[tuple[Q, ...], ...]:
     values = _vector(form, "form", size)
     offsets = _vector(phase_offsets, "phase_offsets", size)
     mobilities = _vector(capacities, "capacities", size)
@@ -130,8 +142,14 @@ def _coordinates(form, phase_offsets, capacities, size):
     return values, offsets, mobilities
 
 
-def _lift_coordinates(geometry, values, offsets, mobilities):
-    def lift(row):
+def _lift_coordinates(
+    geometry: _OrganizedSourceChildQuotientGeometry,
+    values: tuple[Q, ...],
+    offsets: tuple[Q, ...],
+    mobilities: tuple[Q, ...],
+) -> _OrganizedSourceChildQuotientState:
+
+    def lift(row: tuple[Q, ...]) -> tuple[Q, ...]:
         return tuple(row[block] for block in geometry.node_blocks)
 
     return _OrganizedSourceChildQuotientState(
@@ -146,8 +164,11 @@ def _lift_coordinates(geometry, values, offsets, mobilities):
 
 
 def _lift_organized_source_child_quotient(
-    *, form_coordinates, phase_offset_coordinates, capacity_coordinates
-):
+    *,
+    form_coordinates: Iterable[RealInput],
+    phase_offset_coordinates: Iterable[RealInput],
+    capacity_coordinates: Iterable[RealInput],
+) -> _OrganizedSourceChildQuotientState:
     """Admit all primitives before copying coordinates into the fixed sector.
 
     Offsets refer to the shared carrier lift ``alpha*(slot-4)+offset``; they
@@ -161,7 +182,12 @@ def _lift_organized_source_child_quotient(
     return _lift_coordinates(geometry, values, offsets, mobilities)
 
 
-def _restrict_organized_source_child_quotient(*, form, phase_offsets, capacities):
+def _restrict_organized_source_child_quotient(
+    *,
+    form: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+    capacities: Iterable[RealInput],
+) -> _OrganizedSourceChildQuotientState:
     """Restrict only exactly equal normalized primitives in each swap orbit.
 
     Equality is checked after shared scalar admission, including the raw
@@ -222,8 +248,11 @@ class _OrganizedSourceChildQuotientObservation:
 
 
 def _observe_organized_source_child_quotient(
-    *, form_coordinates, phase_offset_coordinates, capacity_coordinates
-):
+    *,
+    form_coordinates: Iterable[RealInput],
+    phase_offset_coordinates: Iterable[RealInput],
+    capacity_coordinates: Iterable[RealInput],
+) -> _OrganizedSourceChildQuotientObservation:
     """Lift admitted state and select the shared complete-law fine rows.
 
     With orbit mass M and aggregate conductance Laplacian L_w, the retained
@@ -245,7 +274,7 @@ def _observe_organized_source_child_quotient(
     )
     reference = fine.unit_capacity_reference
 
-    def select(row):
+    def select(row: Sequence[_OrbitValue]) -> tuple[_OrbitValue, ...]:
         return tuple(row[i] for i in state.geometry.representatives)
 
     weights = tuple(
@@ -257,6 +286,7 @@ def _observe_organized_source_child_quotient(
     weight_total = sum(weights, Q(0))
     form_total = fine.inverse_capacity_weighted_form_total
     phase_total = fine.inverse_capacity_weighted_phase_offset_total
+    assert form_total is not None and phase_total is not None
     return _OrganizedSourceChildQuotientObservation(
         state=state,
         fine=fine,

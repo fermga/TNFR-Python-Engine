@@ -35,8 +35,10 @@ from dataclasses import dataclass
 from numbers import Integral, Real
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from ..constants.canonical import U6_STRUCTURAL_POTENTIAL_LIMIT
+from ..types import TNFRGraph
 from ._edge_semantics import structural_path_weight
 from .directed_diffusion import (
     consensus_projection,
@@ -95,7 +97,7 @@ def _scan_parameters(t_max: float, samples: int) -> tuple[float, int]:
     return window, int(samples)
 
 
-def _state_vector(x0, size: int) -> np.ndarray:
+def _state_vector(x0: ArrayLike, size: int) -> np.ndarray:
     """Return one finite state vector aligned with the adjacency order."""
     try:
         vector = np.asarray(x0, dtype=float)
@@ -106,7 +108,7 @@ def _state_vector(x0, size: int) -> np.ndarray:
     return vector
 
 
-def nonconsensus_basis(adjacency) -> np.ndarray:
+def nonconsensus_basis(adjacency: ArrayLike) -> np.ndarray:
     r"""Orthonormal basis ``V`` (``n × (n−1)``) of the non-consensus subspace
     ``{y : πᵀ y = 0}`` — the ``L``-invariant complement of the consensus mode.
 
@@ -120,7 +122,7 @@ def nonconsensus_basis(adjacency) -> np.ndarray:
     return vh[1:].T.copy()  # columns span {pi^T y = 0}, orthonormal
 
 
-def restricted_generator(adjacency) -> np.ndarray:
+def restricted_generator(adjacency: ArrayLike) -> np.ndarray:
     r"""``L_sub = Vᵀ L V`` — the diffusion generator restricted to the
     non-consensus subspace (orthonormal coordinates)."""
     laplacian = directed_rw_laplacian(adjacency)
@@ -128,7 +130,7 @@ def restricted_generator(adjacency) -> np.ndarray:
     return v.T @ laplacian @ v
 
 
-def symmetric_part_min_eig(adjacency) -> float:
+def symmetric_part_min_eig(adjacency: ArrayLike) -> float:
     r"""``λ_min½(L_sub + L_subᵀ)`` — the min eigenvalue of the symmetric part of
     the non-consensus generator.
 
@@ -144,7 +146,7 @@ def symmetric_part_min_eig(adjacency) -> float:
 
 
 def peak_transient_gain(
-    adjacency, *, t_max: float = 40.0, samples: int = 400
+    adjacency: ArrayLike, *, t_max: float = 40.0, samples: int = 400
 ) -> tuple[float, float]:
     r"""Finite-window ``(M_window, s*)`` on the non-consensus subspace.
 
@@ -163,7 +165,7 @@ def peak_transient_gain(
     return best, s_star
 
 
-def kreiss_lower_bound(adjacency) -> float:
+def kreiss_lower_bound(adjacency: ArrayLike) -> float:
     r"""Kreiss lower bound ``sup_{Re z>0} Re(z)‖(zI + L_sub)⁻¹‖₂`` on the
     non-consensus peak gain — a resolvent certificate of transient amplification
     (``> 1`` proves it without exponentials)."""
@@ -173,7 +175,7 @@ def kreiss_lower_bound(adjacency) -> float:
     return pseudospectral_bound(-restricted)
 
 
-def potential_operator(adjacency, *, alpha: float = 2.0) -> np.ndarray:
+def potential_operator(adjacency: ArrayLike, *, alpha: float = 2.0) -> np.ndarray:
     r"""Unweighted-hop potential kernel for adjacency-matrix fixtures.
 
     Non-symmetric support follows outgoing arcs, matching the directed graph
@@ -202,7 +204,7 @@ def potential_operator(adjacency, *, alpha: float = 2.0) -> np.ndarray:
 
 
 def potential_operator_from_graph(
-    graph,
+    graph: TNFRGraph,
     *,
     alpha: float = 2.0,
     weight: str | None = "weight",
@@ -236,7 +238,12 @@ def potential_operator_from_graph(
 
 
 def structural_potential_peak(
-    adjacency, x0, *, alpha: float = 2.0, t_max: float = 40.0, samples: int = 400
+    adjacency: ArrayLike,
+    x0: ArrayLike,
+    *,
+    alpha: float = 2.0,
+    t_max: float = 40.0,
+    samples: int = 400,
 ) -> tuple[float, float]:
     r"""Finite-window ``(peak, bound)`` for the structural potential.
 
@@ -311,7 +318,7 @@ class TransientU2Certificate:
 
 
 def certify_transient_u2(
-    adjacency, x0, *, norm_kind: str = "euclidean_nonconsensus"
+    adjacency: ArrayLike, x0: ArrayLike, *, norm_kind: str = "euclidean_nonconsensus"
 ) -> TransientU2Certificate:
     r"""Bundle transient U2 and potential readings for a digraph and ``x₀``.
 

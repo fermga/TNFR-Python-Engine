@@ -55,9 +55,10 @@ def riemann_siegel_theta(T: float, *, dps: int = 30) -> float:
     if T <= 0.0:
         raise ValueError("T must be strictly positive")
     with mpmath.workdps(dps):
-        val = mpmath.im(mpmath.loggamma(mpmath.mpc(0.25, T / 2.0))) - (
-            T / 2.0
-        ) * mpmath.log(mpmath.pi)
+        val = (
+            mpmath.im(mpmath.loggamma(mpmath.mpc(0.25, T / 2.0)))
+            - (T / 2.0) * mpmath.log(mpmath.pi).real
+        )
     return float(val)
 
 

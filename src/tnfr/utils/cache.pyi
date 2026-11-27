@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import weakref
 from collections import defaultdict
 from collections.abc import (
     Callable,
@@ -20,6 +21,7 @@ from ..errors import TNFRSecurityError as SecurityError
 from ..errors import TNFRSecurityWarning as SecurityWarning
 from ..security.crypto import create_hmac_signer as create_hmac_signer
 from ..security.crypto import create_hmac_validator as create_hmac_validator
+from ..types import CacheLevel
 from ..types import CacheStats as CacheStatistics
 from ..types import GraphLike, NodeId, TimingContext, TNFRGraph
 from .cache_layers import CacheLayer as CacheLayer
@@ -39,6 +41,19 @@ T = TypeVar("T")
 class CacheCapacityConfig:
     default_capacity: int | None
     overrides: dict[str, int | None]
+
+@dataclass(slots=True)
+class NodeCache:
+    checksum: str
+    nodes: tuple[Any, ...]
+    sorted_nodes: tuple[Any, ...] | None = ...
+    idx: dict[Any, int] | None = ...
+    offset: dict[Any, int] | None = ...
+    owner: weakref.ReferenceType[Any] | None = ...
+    offset_sorted: bool | None = ...
+    def __reduce__(self) -> tuple[Any, tuple[Any, ...]]: ...
+    @property
+    def n(self) -> int: ...
 
 class CacheManager:
     _MISSING: ClassVar[object]
@@ -285,7 +300,7 @@ def configure_global_cache_layers(
     replace: bool = ...,
 ) -> None: ...
 def node_set_checksum(
-    G: nx.Graph,
+    G: GraphLike,
     nodes: Iterable[Any] | None = ...,
     *,
     presorted: bool = ...,
@@ -299,9 +314,9 @@ def build_cache_manager(
     default_capacity: int | None = ...,
     overrides: Mapping[str, int | None] | None = ...,
 ) -> CacheManager: ...
-def cached_node_list(G: nx.Graph) -> tuple[Any, ...]: ...
-def ensure_node_index_map(G: TNFRGraph) -> dict[NodeId, int]: ...
-def ensure_node_offset_map(G: TNFRGraph) -> dict[NodeId, int]: ...
+def cached_node_list(G: GraphLike) -> tuple[Any, ...]: ...
+def ensure_node_index_map(G: GraphLike) -> dict[NodeId, int]: ...
+def ensure_node_offset_map(G: GraphLike) -> dict[NodeId, int]: ...
 def stable_node_offsets(G: nx.Graph) -> ContextManager[tuple[NodeId, ...]]: ...
 def configure_graph_cache_limits(
     G: GraphLike | TNFRGraph | MutableMapping[str, Any],
@@ -386,6 +401,43 @@ class ScopedCounterCache(Generic[K]):
     def cache(self) -> InstrumentedLRUCache[K, int]: ...
     @property
     def locks(self) -> dict[K, threading.RLock]: ...
+
+def get_global_cache() -> TNFRHierarchicalCache: ...
+
+class TNFRHierarchicalCache:
+    def __init__(
+        self,
+        max_memory_mb: int = ...,
+        enable_metrics: bool = ...,
+        cache_manager: CacheManager | None = ...,
+        lazy_persistence: bool = ...,
+    ) -> None: ...
+    def get(self, key: str, level: CacheLevel) -> Any | None: ...
+    def set(
+        self,
+        key: str,
+        value: Any,
+        level: CacheLevel,
+        dependencies: set[str],
+        computation_cost: float = ...,
+    ) -> None: ...
+    def invalidate_by_dependency(self, dependency: str) -> int: ...
+    def invalidate_level(self, level: CacheLevel) -> int: ...
+    def clear(self) -> None: ...
+    def get_stats(self) -> dict[str, Any]: ...
+    def memory_profile(self) -> dict[str, Any]: ...
+    def flush_dirty_caches(self) -> None: ...
+
+def _compute_dependency_hash(graph: Any, dependencies: set[str]) -> str: ...
+
+_F = TypeVar("_F", bound=Callable[..., Any])
+
+def cache_tnfr_computation(
+    level: CacheLevel,
+    dependencies: set[str],
+    cost_estimator: Callable[..., float] | None = ...,
+    cache_instance: TNFRHierarchicalCache | None = ...,
+) -> Callable[[_F], _F]: ...
 
 # Internal symbols used by utils.__init__.py
 _GRAPH_CACHE_MANAGER_KEY: str

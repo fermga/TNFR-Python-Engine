@@ -5,14 +5,19 @@ from __future__ import annotations
 import math
 import sys
 from fractions import Fraction
-from typing import Any, Sequence
+from typing import TYPE_CHECKING, Any, Sequence
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
 from ._exact_weighted import exact_weighted_sum_ratio
 from ._weight_normalization import normalize_weights
 from .unified_numerical import np
 
 
-def _exact_mean_difference(center, pairs, coefficient):
+def _exact_mean_difference(
+    center: float, pairs: Sequence[tuple[float, float]], coefficient: float
+) -> float:
     """Round the final pressure after exact range-limited or mixed-sign reduction."""
     numerator, denominator = exact_weighted_sum_ratio(
         [weight for _, weight in pairs],
@@ -30,7 +35,7 @@ def _exact_mean_difference(center, pairs, coefficient):
     return result
 
 
-def _require_finite_pressure(values):
+def _require_finite_pressure(values: Sequence[float] | NDArray[np.float64]) -> None:
     """Reject nonfinite assembled pressure before any node receives a write."""
     finite = (
         np.all(np.isfinite(values))

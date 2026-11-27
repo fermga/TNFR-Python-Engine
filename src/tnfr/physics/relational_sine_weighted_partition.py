@@ -10,10 +10,17 @@ No graph, runtime operator, event selector or trajectory is constructed.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from fractions import Fraction as Q
+from typing import TypeVar
+
+from .._exact_time import RealInput
+
+_Cell = TypeVar("_Cell")
 
 from .._exact_time import exact_or_represented_real, finite_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, pi_interval
 from ._sine_admission import _sine_model_coefficients
 from .epi_memory import _exact_partition
@@ -50,7 +57,16 @@ __all__ = (
 )
 
 
-def _export(schema, report, source):
+def _export(
+    schema: str,
+    report: (
+        SineWeightedPhaseOffsetPartition
+        | SineWeightedPhaseOffsetState
+        | SineWeightedRadianState
+        | SineWeightedCapacityReset
+    ),
+    source: SineSupportExchangeComparison,
+) -> RelationalReportProjection:
     from ..sdk.relational_reports import _project
 
     _validate_comparison_labels(source)
@@ -111,11 +127,19 @@ class SineWeightedPhaseOffsetPartition:
         "no_attraction_formation_event_occurrence_or_physical_identification",
     )
 
-    def evaluate(self, collective_form, collective_phase_turns):
+    def evaluate(
+        self,
+        collective_form: Iterable[RealInput],
+        collective_phase_turns: Iterable[int | Q],
+    ) -> SineWeightedPhaseOffsetState:
         """Evaluate both complete and collective rows, without evolving either."""
         return _evaluate(self, collective_form, collective_phase_turns)
 
-    def evaluate_radians(self, collective_form, collective_phase_radians):
+    def evaluate_radians(
+        self,
+        collective_form: Iterable[RealInput],
+        collective_phase_radians: Iterable[RealInput],
+    ) -> SineWeightedRadianState:
         """Evaluate a zero-offset family at supplied real radian phase lifts.
 
         The existing turn-valued evaluator retains its separate domain. This
@@ -124,7 +148,7 @@ class SineWeightedPhaseOffsetPartition:
         """
         return _evaluate_radians(self, collective_form, collective_phase_radians)
 
-    def observe_radian_state(self):
+    def observe_radian_state(self) -> SineWeightedRadianState:
         """Require the captured source to be in its exact zero-offset family.
 
         Both signed forms and declared radian lifts must agree within every
@@ -144,11 +168,13 @@ class SineWeightedPhaseOffsetPartition:
             )
         return _evaluate_radians(reference, forms, phases)
 
-    def capacity_reset(self, capacity_after):
+    def capacity_reset(
+        self, capacity_after: Iterable[RealInput]
+    ) -> SineWeightedCapacityReset:
         """Assess supplied represented primary capacities, not a runtime event."""
         return assess_sine_weighted_capacity_reset(self, capacity_after=capacity_after)
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         fresh = _rebuild_partition(self)
         return _export(
             "tnfr.sine-weighted-phase-offset-partition.v1", fresh, fresh.source
@@ -209,7 +235,7 @@ class SineWeightedPhaseOffsetState:
         "no_solver_step_sampled_history_operator_admission_or_future_certificate",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         fresh = _evaluate(
             self.partition, self.collective_form, self.collective_phase_turns
         )
@@ -265,7 +291,7 @@ class SineWeightedRadianState:
         "no_solver_event_admission_acquired_history_formation_or_physical_identity",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Re-admit source and coarse coordinates instead of exporting caches."""
         if type(self) is not SineWeightedRadianState:
             raise TypeError("a SineWeightedRadianState is required")
@@ -307,7 +333,7 @@ class SineWeightedCapacityReset:
         "no_generic_SHA_contract_grammar_admission_or_runtime_event_execution",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         fresh = assess_sine_weighted_capacity_reset(
             self.before, capacity_after=self.capacity_after
         )
@@ -316,7 +342,9 @@ class SineWeightedCapacityReset:
         )
 
 
-def _rebuild_partition(report):
+def _rebuild_partition(
+    report: SineWeightedPhaseOffsetPartition,
+) -> SineWeightedPhaseOffsetPartition:
     if type(report) is not SineWeightedPhaseOffsetPartition:
         raise TypeError("a SineWeightedPhaseOffsetPartition is required")
     return assess_sine_weighted_phase_offset_partition(
@@ -326,7 +354,12 @@ def _rebuild_partition(report):
     )
 
 
-def assess_sine_weighted_phase_offset_partition(source, *, blocks, phase_offset_turns):
+def assess_sine_weighted_phase_offset_partition(
+    source: SineSupportExchangeComparison,
+    *,
+    blocks: tuple[tuple[object, ...], ...],
+    phase_offset_turns: Iterable[int | Q],
+) -> SineWeightedPhaseOffsetPartition:
     """Assess ``x_i=X_a, theta_i=Theta_a+psi_i`` for every collective state.
 
     Source admission uses the shared weighted comparison owner, then narrows
@@ -393,7 +426,7 @@ def assess_sine_weighted_phase_offset_partition(source, *, blocks, phase_offset_
             )
         )
     weighted, cosines, sines = tuple(weighted), tuple(cosines), tuple(sines)
-    cache = {}
+    cache: dict[Q, I] = {}
     cosine_bounds = tuple(
         tuple(_expression_bound(expr, cache) for expr in row) for row in cosines
     )
@@ -454,8 +487,8 @@ def assess_sine_weighted_phase_offset_partition(source, *, blocks, phase_offset_
     # from normalized quotient rows. Bare counts are not weighted strength.
     bare_counts = [[0] * count for _ in blocks]
     weight_sums = [[Q(0)] * count for _ in blocks]
-    cross_cosine = [[[] for _ in blocks] for _ in blocks]
-    cross_sine = [[[] for _ in blocks] for _ in blocks]
+    cross_cosine: list[list[list[tuple[Q, Q]]]] = [[[] for _ in blocks] for _ in blocks]
+    cross_sine: list[list[list[tuple[Q, Q]]]] = [[[] for _ in blocks] for _ in blocks]
     for (i, j), weight in zip(edges, admitted.conductances):
         a, b = node_blocks[i], node_blocks[j]
         if a == b:
@@ -468,7 +501,9 @@ def assess_sine_weighted_phase_offset_partition(source, *, blocks, phase_offset_
             )
             cross_sine[left][right].append((offsets[end] - offsets[start], Q(1)))
 
-    def quotient(rows, zero):
+    def quotient(
+        rows: tuple[tuple[_Cell, ...], ...], zero: _Cell
+    ) -> tuple[tuple[_Cell, ...], ...] | None:
         return (
             tuple(
                 tuple(zero if a == b else rows[block[0]][b] for b in range(count))
@@ -517,12 +552,21 @@ def assess_sine_weighted_phase_offset_partition(source, *, blocks, phase_offset_
     )
 
 
-def _evaluate(report, collective_form, collective_phase_turns):
+def _evaluate(
+    report: SineWeightedPhaseOffsetPartition,
+    collective_form: Iterable[RealInput],
+    collective_phase_turns: Iterable[int | Q],
+) -> SineWeightedPhaseOffsetState:
     reference = _rebuild_partition(report)
     if not reference.invariance_certified:
         raise ValueError(
             "evaluation requires a certified weighted phase-offset partition"
         )
+    assert (
+        reference.quotient_cosine_expressions is not None
+        and reference.quotient_sine_expressions is not None
+    )
+    assert reference.quotient_weighted_rows is not None
     count = len(reference.blocks)
     form = _support_values(collective_form, "collective_form", count)
     turns = _rational_turns(collective_phase_turns, "collective_phase_turns", count)
@@ -534,12 +578,12 @@ def _evaluate(report, collective_form, collective_phase_turns):
     source = reference.source
     edges, _ = _support_topology(source.nodes, source.edges)
     gradient = [Q(0)] * len(source.nodes)
-    fine_terms = [[] for _ in source.nodes]
+    fine_terms: list[list[tuple[Q, Q]]] = [[] for _ in source.nodes]
     internal_form, internal_phase = [Q(0)] * count, [I(0) for _ in reference.blocks]
     cross_form, cross_phase = Q(0), I(0)
-    cache = {}
+    cache: dict[Q, I] = {}
 
-    def trig(turn):
+    def trig(turn: Q) -> tuple[I, I]:
         return (
             _expression_bound(_sine_expression(((turn + Q(1, 4), Q(1)),)), cache),
             _expression_bound(_sine_expression(((turn, Q(1)),)), cache),
@@ -704,7 +748,9 @@ def _evaluate(report, collective_form, collective_phase_turns):
     )
 
 
-def _zero_offset_partition(report):
+def _zero_offset_partition(
+    report: SineWeightedPhaseOffsetPartition,
+) -> SineWeightedPhaseOffsetPartition:
     reference = _rebuild_partition(report)
     if not reference.invariance_certified:
         raise ValueError("radian evaluation requires a certified weighted partition")
@@ -713,8 +759,16 @@ def _zero_offset_partition(report):
     return reference
 
 
-def _evaluate_radians(report, collective_form, collective_phase_radians):
+def _evaluate_radians(
+    report: SineWeightedPhaseOffsetPartition,
+    collective_form: Iterable[RealInput],
+    collective_phase_radians: Iterable[RealInput],
+) -> SineWeightedRadianState:
     reference = _zero_offset_partition(report)
+    assert (
+        reference.quotient_cosine_expressions is not None
+        and reference.quotient_sine_expressions is not None
+    )
     count = len(reference.blocks)
     form = _support_values(collective_form, "collective_form", count)
     phases = _support_values(
@@ -856,7 +910,9 @@ def _evaluate_radians(report, collective_form, collective_phase_radians):
     )
 
 
-def assess_sine_weighted_capacity_reset(partition, *, capacity_after):
+def assess_sine_weighted_capacity_reset(
+    partition: SineWeightedPhaseOffsetPartition, *, capacity_after: Iterable[RealInput]
+) -> SineWeightedCapacityReset:
     """Classify an already represented capacity-only reset of a closed family.
 
     Positive conductances and connected support ensure every block has a

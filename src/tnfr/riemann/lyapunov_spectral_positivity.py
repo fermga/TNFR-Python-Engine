@@ -118,6 +118,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+from typing import TypedDict
 
 from ..mathematics.unified_numerical import np
 from .prime_ladder_hamiltonian import PrimeLadderHamiltonian
@@ -170,9 +171,25 @@ def operator_norm(M: np.ndarray) -> float:
     return float(np.linalg.norm(M, ord=2))
 
 
+class PerturbationBound(TypedDict):
+    unperturbed_gap: float
+    coupling_norm: float
+    perturbation_bound: float
+    guaranteed_gap: float
+    perturbation_safe: bool
+
+
+class UnitaryFlowReport(TypedDict):
+    max_norm_drift: float
+    max_energy_drift: float
+    unitary: bool
+    n_states: int
+    n_times: int
+
+
 def kato_rellich_lower_bound(
     bundle: PrimeLadderHamiltonian,
-) -> dict[str, float]:
+) -> PerturbationBound:
     r"""Quantitative Kato-Rellich lower bound on the perturbed spectrum.
 
     Returns the explicit numbers entering
@@ -287,7 +304,7 @@ def verify_unitary_flow(
     n_states: int = 8,
     times: tuple[float, ...] = (0.5, 1.0, 2.0),
     seed: int = 0,
-) -> dict[str, float]:
+) -> UnitaryFlowReport:
     r"""Numerically certify unitarity of :math:`U(t) = e^{-i t \hat H}`.
 
     For a self-adjoint :math:`\hat H`, the propagator is unitary at

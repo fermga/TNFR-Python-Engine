@@ -96,6 +96,7 @@ def _observe_point(
     products = tuple(row.product_mean for row, _ in weighted)
     weights = tuple(weight for _, weight in weighted)
     contributions = tuple(value * weight for value, weight in zip(products, weights))
+    numerator: float | None
     if any(
         value > 0.0 and contribution < sys.float_info.min
         for value, contribution in zip(products, contributions)
@@ -112,7 +113,7 @@ def _observe_point(
         mass / profile.positive_pair_count if profile.positive_pair_count else None
     )
 
-    def mean(attribute):
+    def mean(attribute: str) -> float | None:
         if not mass:
             return None
         # Normalize first, retaining the shared exact fallback for range-limited
@@ -136,7 +137,7 @@ def _observe_point(
             ),
             weights,
         )
-        if mass
+        if source_mean is not None and target_mean is not None
         else None
     )
     return CoherenceResolutionPoint(

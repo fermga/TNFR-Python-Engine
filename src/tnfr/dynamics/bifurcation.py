@@ -81,8 +81,8 @@ def get_bifurcation_paths(G: "TNFRGraph", node: "NodeId") -> list["Glyph"]:
         return []  # No stored readiness declaration
 
     # Get node state for path evaluation
-    epi = float(get_attr(G.nodes[node], ALIAS_EPI, 0.0))
-    vf = float(get_attr(G.nodes[node], ALIAS_VF, 0.0))
+    epi = float(get_attr(G.nodes[node], ALIAS_EPI, 0))
+    vf = float(get_attr(G.nodes[node], ALIAS_VF, 0))
     degree = G.degree(node)
 
     paths = []

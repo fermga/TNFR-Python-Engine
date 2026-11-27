@@ -9,13 +9,15 @@ approximation or decay of the common mode.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, sqrt
-from ._sine_preparation import _sine_preparation
+from ._sine_preparation import _sine_preparation, _SinePreparation
 from .phase_cycle_geometry import PhaseCycleGeometry, PhaseCycleState
 from .relational_sine_comparison import (
     SineExchangeComparison,
@@ -111,7 +113,7 @@ class SineSlowPhaseBound:
         "source_dataclasses_and_projection_do_not_authenticate_provenance",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.source)
@@ -120,14 +122,18 @@ class SineSlowPhaseBound:
             "report": _project(self),
         }
 
-    def certify_capture(self, *, target_phase_turns):
+    def certify_capture(
+        self, *, target_phase_turns: Iterable[int | Q]
+    ) -> SineSlowCapture:
         """Recompute the comparison before a critical-reference capture check."""
         return certify_sine_slow_capture(
             self.source, slow_time=self.slow_time, target_phase_turns=target_phase_turns
         )
 
 
-def bound_sine_slow_phase(source, *, slow_time) -> SineSlowPhaseBound:
+def bound_sine_slow_phase(
+    source: SineExchangeComparison | SineRelativePattern, *, slow_time: RealInput
+) -> SineSlowPhaseBound:
     """Bound full-law deviation from its initially shifted phase reference.
 
     Supply an exact comparison or the original residual preparation family,
@@ -142,12 +148,15 @@ def bound_sine_slow_phase(source, *, slow_time) -> SineSlowPhaseBound:
     return _slow_phase_preparation(source, slow_time=slow_time)[1]
 
 
-def _slow_phase_preparation(source, *, slow_time):
+def _slow_phase_preparation(
+    source: SineExchangeComparison | SineRelativePattern, *, slow_time: RealInput
+) -> tuple[_SinePreparation, SineSlowPhaseBound]:
     """Retain the shared preparation for consumers of the analytic bound."""
     sigma = exact_or_represented_real(slow_time, "slow_time")
     if sigma < 0:
         raise ValueError("slow_time must be nonnegative")
     p = _sine_preparation(source)
+    assert p.admitted is not None  # The preparation is rebuilt from a source report.
     ell = 2 * max(p.admitted.capacity)
     # Invert raw positive Fractions, never a rounded interval containing zero.
     growth_lower, growth_upper = _negative_exp_bounds(ell * sigma)
@@ -280,14 +289,14 @@ class SineSlowCapture:
     )
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         return self.capture.admitted
 
     @property
-    def status(self):
+    def status(self) -> str:
         return self.capture.status
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.source)
@@ -298,7 +307,10 @@ class SineSlowCapture:
 
 
 def certify_sine_slow_capture(
-    source, *, slow_time, target_phase_turns
+    source: SineExchangeComparison | SineRelativePattern,
+    *,
+    slow_time: RealInput,
+    target_phase_turns: Iterable[int | Q],
 ) -> SineSlowCapture:
     """Certify full capture using an independently proved phase reference set.
 
@@ -315,6 +327,7 @@ def certify_sine_slow_capture(
     a sampled forecast. Report fields are not trusted as incoming evidence.
     """
     p, slow = _slow_phase_preparation(source, slow_time=slow_time)
+    assert p.admitted is not None
     target, _, _, _, _, fields = _target_admission(
         p.admitted, cycle=None, winding=None, target_phase_turns=target_phase_turns
     )

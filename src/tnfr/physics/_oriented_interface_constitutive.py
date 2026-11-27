@@ -9,9 +9,11 @@ trajectory, event selector or universal NFR profile requirement is inferred.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, arg, cos, pi_interval, sin, sqrt
 from ._composition_compatible_constitutive import (
@@ -25,7 +27,7 @@ from .phase_response import _admit_relative_phasors
 from .relational_observations import _ordered
 
 
-def _mixing(value):
+def _mixing(value: RealInput) -> Q:
     mixing = _exact(value, "mixing")
     if not 0 <= mixing <= 1:
         raise ValueError("mixing must be in [0,1]; endpoints are separate controls")
@@ -46,7 +48,7 @@ class _OrientedContactFactors:
     form_scale_bounds: I
 
 
-def _derive_oriented_contact(*, mixing):
+def _derive_oriented_contact(*, mixing: RealInput) -> _OrientedContactFactors:
     """Share the boundary geometry without transferring pair normalization."""
     s = _mixing(mixing)
     alpha = 2 * pi_interval() / 9
@@ -99,7 +101,7 @@ class _OrientedInterface:
     )
 
 
-def _derive_oriented_interface(*, mixing):
+def _derive_oriented_interface(*, mixing: RealInput) -> _OrientedInterface:
     """Derive actual support and enclosed geometry from the exact weight."""
     s = _mixing(mixing)
     cross = tuple(
@@ -169,8 +171,12 @@ class _OrientedConstitutivePair:
 
 
 def _observe_oriented_constitutive_pair(
-    *, mixing, deformation, form, relative_phase_phasor
-):
+    *,
+    mixing: RealInput,
+    deformation: RealInput,
+    form: Iterable[RealInput],
+    relative_phase_phasor: Iterable[RealInput],
+) -> _OrientedConstitutivePair:
     """Rebuild the weighted law after admitting every primitive coordinate."""
     s, e = _mixing(mixing), _amplitude(deformation)
     raw = _ordered(form, "form", limit=3)
@@ -207,13 +213,13 @@ def _observe_oriented_constitutive_pair(
     return _OrientedConstitutivePair(
         law=law,
         geometry=geometry,
-        form=values,
+        form=(values[0], values[1]),
         relative_phase_phasor=phase,
         current_bounds=current,
         contact_potential_bounds=contact_potential,
         form_rate_bounds=(dx, -dx),
         phase_rate_bounds=(dphase, -dphase),
-        chart_form_bounds=tuple(I(value) / scale for value in values),
+        chart_form_bounds=(I(values[0]) / scale, I(values[1]) / scale),
         chart_relative_phase_phasor_bounds=(
             (cp * c - sp * d) / rho,
             (sp * c + cp * d) / rho,

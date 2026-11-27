@@ -7,10 +7,12 @@ nor decides a theorem's horizon, phase preparation or endpoint admission.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import Literal, overload
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._rational_interval import (
     INTERVAL_METHOD,
@@ -29,7 +31,37 @@ from .reversible_eigenmode_reference import _MAX_RATIONAL_EXPONENT, _negative_ex
 from .structural_diffusion import _exact_flow_gap_from_rationals
 
 
-def _prepared_coordinate_vector(values, label, size):
+@overload
+def _prepared_coordinate_vector(
+    values: object, label: str, size: Literal[2]
+) -> tuple[Q, Q]: ...
+
+
+@overload
+def _prepared_coordinate_vector(
+    values: object, label: str, size: Literal[4]
+) -> tuple[Q, Q, Q, Q]: ...
+
+
+@overload
+def _prepared_coordinate_vector(
+    values: object, label: str, size: Literal[5]
+) -> tuple[Q, Q, Q, Q, Q]: ...
+
+
+@overload
+def _prepared_coordinate_vector(
+    values: object, label: str, size: Literal[6]
+) -> tuple[Q, Q, Q, Q, Q, Q]: ...
+
+
+@overload
+def _prepared_coordinate_vector(
+    values: object, label: str, size: int
+) -> tuple[Q, ...]: ...
+
+
+def _prepared_coordinate_vector(values: object, label: str, size: int) -> tuple[Q, ...]:
     """Admit a registered ordered state or observation row exactly.
 
     The caller declares the coordinate count and meaning. This helper retains
@@ -44,7 +76,9 @@ def _prepared_coordinate_vector(values, label, size):
     )
 
 
-def _prepared_form_costs(*, form, weighted_edges):
+def _prepared_form_costs(
+    *, form: Sequence[Q], weighted_edges: Iterable[tuple[int, int, Q]]
+) -> tuple[tuple[Q, ...], tuple[Q, ...]]:
     """Return exact edge storage and its nodal gradient for admitted data.
 
     Callers supply finite rational forms and validated nonnegative weighted
@@ -64,12 +98,12 @@ def _prepared_form_costs(*, form, weighted_edges):
 
 def _prepared_heat_error_radii(
     *,
-    initial_form_error,
-    initial_phase_error,
-    gamma_upper,
-    phase_growth_upper,
-    form_convolution_factor,
-):
+    initial_form_error: RealInput,
+    initial_phase_error: RealInput,
+    gamma_upper: RealInput,
+    phase_growth_upper: RealInput,
+    form_convolution_factor: RealInput,
+) -> tuple[Q, Q]:
     """Return full form/phase error radii from an admitted heat-integral proof.
 
     Callers prove the complete reciprocal rows, mean-zero form difference,
@@ -97,8 +131,12 @@ def _prepared_heat_error_radii(
 
 
 def _prepared_degree_four_probe_remainder(
-    *, gamma_upper, initial_form_upper_bound, phase_jump_upper_bound, elapsed_time
-):
+    *,
+    gamma_upper: RealInput,
+    initial_form_upper_bound: RealInput,
+    phase_jump_upper_bound: RealInput,
+    elapsed_time: RealInput,
+) -> Q:
     """Bound a finite matched phase-probe increment for the quarter-rate law.
 
     The caller admits degree-four unit support, both reciprocal smooth-sine
@@ -196,7 +234,9 @@ class _PreparedBridgeExchange:
     )
 
 
-def _prepared_old_edge_chart_margins(values):
+def _prepared_old_edge_chart_margins(
+    values: Iterable[RealInput] | None,
+) -> tuple[Q, ...] | None:
     """Normalize optional old-edge collars without authenticating their edges."""
     if values is None:
         return None
@@ -211,18 +251,30 @@ def _prepared_old_edge_chart_margins(values):
 
 def _admit_bridge_exchange_inputs(
     *,
-    initial_form_difference_bounds,
-    initial_phase_gap_bounds,
-    bridge_weight_bounds,
-    gamma_bounds,
-    initial_form_upper_bound,
-    weighted_degree_upper_bound,
-    elapsed_time,
-    donor_node_count,
-    reading_error_bounds,
-    old_edge_chart_margins,
-    allow_zero_weight=False,
-):
+    initial_form_difference_bounds: Iterable[RealInput],
+    initial_phase_gap_bounds: Iterable[RealInput],
+    bridge_weight_bounds: Iterable[RealInput],
+    gamma_bounds: Iterable[RealInput],
+    initial_form_upper_bound: RealInput,
+    weighted_degree_upper_bound: RealInput,
+    elapsed_time: RealInput,
+    donor_node_count: int,
+    reading_error_bounds: Iterable[RealInput],
+    old_edge_chart_margins: Iterable[RealInput] | None,
+    allow_zero_weight: bool = False,
+) -> tuple[
+    tuple[Q, Q],
+    tuple[Q, Q],
+    tuple[Q, Q],
+    tuple[Q, Q],
+    Q,
+    Q,
+    Q,
+    int,
+    tuple[Q, Q, Q, Q],
+    tuple[Q, ...] | None,
+    tuple[Q, Q],
+]:
     """Normalize common raw bridge premises without interval construction."""
     a0, d0, weight, gamma = (
         _prepared_coordinate_vector(raw, label, 2)
@@ -292,7 +344,9 @@ def _admit_bridge_exchange_inputs(
     )
 
 
-def _prepared_bridge_motion(*, initial, mobility_degree, gamma_upper, time):
+def _prepared_bridge_motion(
+    *, initial: Q, mobility_degree: Q, gamma_upper: Q, time: Q
+) -> tuple[Q, Q, Q, Q, Q, Q]:
     """Exact full-row motion arithmetic after primitive and law admission.
 
     ``mobility_degree`` bounds nu_max times the actual weighted degree. It
@@ -320,8 +374,8 @@ def _prepared_bridge_motion(*, initial, mobility_degree, gamma_upper, time):
 
 
 def _prepared_bridge_parameter_growth(
-    *, maximum_capacity, initial, mobility_degree, gamma_upper, time
-):
+    *, maximum_capacity: Q, initial: Q, mobility_degree: Q, gamma_upper: Q, time: Q
+) -> tuple[Q, Q, Q, Q, Q]:
     """Shared complete-row first-parameter sensitivity coefficients.
 
     Callers admit all primitive and law premises before this numerical owner.
@@ -344,16 +398,16 @@ def _prepared_bridge_parameter_growth(
 
 def _prepared_bridge_exchange(
     *,
-    initial_form_difference_bounds,
-    initial_phase_gap_bounds,
-    bridge_weight_bounds,
-    gamma_bounds,
-    initial_form_upper_bound,
-    weighted_degree_upper_bound,
-    elapsed_time,
-    donor_node_count,
-    reading_error_bounds,
-    old_edge_chart_margins=None,
+    initial_form_difference_bounds: Iterable[RealInput],
+    initial_phase_gap_bounds: Iterable[RealInput],
+    bridge_weight_bounds: Iterable[RealInput],
+    gamma_bounds: Iterable[RealInput],
+    initial_form_upper_bound: RealInput,
+    weighted_degree_upper_bound: RealInput,
+    elapsed_time: RealInput,
+    donor_node_count: int,
+    reading_error_bounds: Iterable[RealInput],
+    old_edge_chart_margins: Iterable[RealInput] | None = None,
 ) -> _PreparedBridgeExchange:
     """Enclose a matched finite bridge increment from raw primitive bounds.
 
@@ -618,21 +672,21 @@ class _PreparedMatchedCapacityBridgeExchange(_PreparedCapacityBridgeExchange):
 
 def _prepared_capacity_bridge_exchange(
     *,
-    initial_form_difference_bounds,
-    initial_phase_gap_bounds,
-    bridge_weight_bounds,
-    gamma_bounds,
-    initial_form_upper_bound,
-    weighted_degree_upper_bound,
-    elapsed_time,
-    donor_node_count,
-    reading_error_bounds,
-    capacity_bounds,
-    donor_port_capacity_bounds,
-    donor_internal_capacity_contrast_upper_bound=None,
-    inverse_capacity_mass_bounds=None,
-    inverse_capacity_reading_error_bounds=None,
-    old_edge_chart_margins=None,
+    initial_form_difference_bounds: Iterable[RealInput],
+    initial_phase_gap_bounds: Iterable[RealInput],
+    bridge_weight_bounds: Iterable[RealInput],
+    gamma_bounds: Iterable[RealInput],
+    initial_form_upper_bound: RealInput,
+    weighted_degree_upper_bound: RealInput,
+    elapsed_time: RealInput,
+    donor_node_count: int,
+    reading_error_bounds: Iterable[RealInput],
+    capacity_bounds: Iterable[RealInput],
+    donor_port_capacity_bounds: Iterable[RealInput],
+    donor_internal_capacity_contrast_upper_bound: RealInput | None = None,
+    inverse_capacity_mass_bounds: Iterable[RealInput] | None = None,
+    inverse_capacity_reading_error_bounds: Iterable[RealInput] | None = None,
+    old_edge_chart_margins: Iterable[RealInput] | None = None,
 ) -> _PreparedCapacityBridgeExchange:
     """Enclose positive-capacity exchange with independent-branch motion bounds.
 
@@ -660,21 +714,21 @@ def _prepared_capacity_bridge_exchange(
 
 def _prepared_matched_capacity_bridge_exchange(
     *,
-    initial_form_difference_bounds,
-    initial_phase_gap_bounds,
-    bridge_weight_bounds,
-    gamma_bounds,
-    initial_form_upper_bound,
-    weighted_degree_upper_bound,
-    elapsed_time,
-    donor_node_count,
-    reading_error_bounds,
-    capacity_bounds,
-    donor_port_capacity_bounds,
-    donor_internal_capacity_contrast_upper_bound=None,
-    inverse_capacity_mass_bounds=None,
-    inverse_capacity_reading_error_bounds=None,
-    old_edge_chart_margins=None,
+    initial_form_difference_bounds: Iterable[RealInput],
+    initial_phase_gap_bounds: Iterable[RealInput],
+    bridge_weight_bounds: Iterable[RealInput],
+    gamma_bounds: Iterable[RealInput],
+    initial_form_upper_bound: RealInput,
+    weighted_degree_upper_bound: RealInput,
+    elapsed_time: RealInput,
+    donor_node_count: int,
+    reading_error_bounds: Iterable[RealInput],
+    capacity_bounds: Iterable[RealInput],
+    donor_port_capacity_bounds: Iterable[RealInput],
+    donor_internal_capacity_contrast_upper_bound: RealInput | None = None,
+    inverse_capacity_mass_bounds: Iterable[RealInput] | None = None,
+    inverse_capacity_reading_error_bounds: Iterable[RealInput] | None = None,
+    old_edge_chart_margins: Iterable[RealInput] | None = None,
 ) -> _PreparedMatchedCapacityBridgeExchange:
     """Refine the arithmetic contrast using matched complete-state dynamics.
 
@@ -702,7 +756,7 @@ def _prepared_matched_capacity_bridge_exchange(
     Signs use exact endpoints. Each reading's four errors are added afterward
     and need not vanish at disconnection. Old-chart retention stays separate.
     """
-    return _prepared_capacity_bridge_exchange_impl(
+    result = _prepared_capacity_bridge_exchange_impl(
         initial_form_difference_bounds=initial_form_difference_bounds,
         initial_phase_gap_bounds=initial_phase_gap_bounds,
         bridge_weight_bounds=bridge_weight_bounds,
@@ -720,26 +774,31 @@ def _prepared_matched_capacity_bridge_exchange(
         old_edge_chart_margins=old_edge_chart_margins,
         matched_response=True,
     )
+    if not isinstance(result, _PreparedMatchedCapacityBridgeExchange):
+        raise RuntimeError(
+            "matched capacity response did not retain its matched bounds"
+        )
+    return result
 
 
 def _prepared_capacity_bridge_exchange_impl(
     *,
-    initial_form_difference_bounds,
-    initial_phase_gap_bounds,
-    bridge_weight_bounds,
-    gamma_bounds,
-    initial_form_upper_bound,
-    weighted_degree_upper_bound,
-    elapsed_time,
-    donor_node_count,
-    reading_error_bounds,
-    capacity_bounds,
-    donor_port_capacity_bounds,
-    donor_internal_capacity_contrast_upper_bound=None,
-    inverse_capacity_mass_bounds=None,
-    inverse_capacity_reading_error_bounds=None,
-    old_edge_chart_margins=None,
-    matched_response=False,
+    initial_form_difference_bounds: Iterable[RealInput],
+    initial_phase_gap_bounds: Iterable[RealInput],
+    bridge_weight_bounds: Iterable[RealInput],
+    gamma_bounds: Iterable[RealInput],
+    initial_form_upper_bound: RealInput,
+    weighted_degree_upper_bound: RealInput,
+    elapsed_time: RealInput,
+    donor_node_count: int,
+    reading_error_bounds: Iterable[RealInput],
+    capacity_bounds: Iterable[RealInput],
+    donor_port_capacity_bounds: Iterable[RealInput],
+    donor_internal_capacity_contrast_upper_bound: RealInput | None = None,
+    inverse_capacity_mass_bounds: Iterable[RealInput] | None = None,
+    inverse_capacity_reading_error_bounds: Iterable[RealInput] | None = None,
+    old_edge_chart_margins: Iterable[RealInput] | None = None,
+    matched_response: bool = False,
 ) -> _PreparedCapacityBridgeExchange:
     """Enclose finite bridge contrasts under declared positive capacities.
 
@@ -1014,7 +1073,7 @@ def _prepared_capacity_bridge_exchange_impl(
     if not matched_response:
         return report
 
-    def scaled_rate_endpoints(coefficient):
+    def scaled_rate_endpoints(coefficient: I) -> tuple[Q, Q]:
         """Multiply raw conductance after bounded coefficient arithmetic."""
         products = tuple(
             conductance * endpoint
@@ -1023,7 +1082,7 @@ def _prepared_capacity_bridge_exchange_impl(
         )
         return min(products), max(products)
 
-    def exact_sign(endpoints):
+    def exact_sign(endpoints: tuple[Q, Q]) -> str:
         return (
             "negative"
             if endpoints[1] < 0
@@ -1177,16 +1236,16 @@ class _PreparedTwoContactComposition:
 
 def _prepared_two_contact_composition(
     *,
-    first_contact_weight_bounds,
-    second_contact_weight_bounds,
-    gamma_bounds,
-    capacity_bounds,
-    initial_form_upper_bound,
-    weighted_degree_upper_bound,
-    elapsed_time,
-    reading_error_bounds,
-    inverse_capacity_reading_error_bounds=None,
-    old_edge_chart_margins=None,
+    first_contact_weight_bounds: Iterable[RealInput],
+    second_contact_weight_bounds: Iterable[RealInput],
+    gamma_bounds: Iterable[RealInput],
+    capacity_bounds: Iterable[RealInput],
+    initial_form_upper_bound: RealInput,
+    weighted_degree_upper_bound: RealInput,
+    elapsed_time: RealInput,
+    reading_error_bounds: Iterable[RealInput],
+    inverse_capacity_reading_error_bounds: Iterable[RealInput] | None = None,
+    old_edge_chart_margins: Iterable[RealInput] | None = None,
 ) -> _PreparedTwoContactComposition:
     """Bound joint response minus the two separate matched contact responses.
 
@@ -1385,13 +1444,13 @@ def _prepared_two_contact_composition(
 
 def _prepared_transit_radii(
     *,
-    time,
-    decay_upper,
-    gap_lower,
-    initial_norm_upper,
-    feedback_upper,
-    forcing_upper,
-):
+    time: Q,
+    decay_upper: Q,
+    gap_lower: Q,
+    initial_norm_upper: Q,
+    feedback_upper: Q,
+    forcing_upper: Q,
+) -> tuple[Q, Q]:
     """Bound scaled form and the integrated phase remainder of a prepared flow.
 
     Callers admit the complete positive-loss law, its weighted mean-free
@@ -1412,13 +1471,13 @@ def _prepared_transit_radii(
 
 def _prepared_velocity_defect(
     *,
-    time,
-    gap_lower,
-    feedback_upper,
-    lipschitz_upper,
-    forcing_upper,
-    initial_defect_upper,
-):
+    time: Q,
+    gap_lower: Q,
+    feedback_upper: Q,
+    lipschitz_upper: Q,
+    forcing_upper: Q,
+    initial_defect_upper: Q,
+) -> "tuple[Q, I, Q, Q]":
     """Bound slow velocity error after an admitted fast relaxation time.
 
     Callers supply exact rational nonnegative bounds for the complete rows
@@ -1442,16 +1501,16 @@ def _prepared_velocity_defect(
 
 def _prepared_duhamel_bounds(
     *,
-    time,
-    decay_upper,
-    gap_lower,
-    rate_upper,
-    forcing_upper,
-    initial_norm_upper,
-    scaled_form_error_upper,
-    phase_error_upper,
-    feedback_upper,
-):
+    time: Q,
+    decay_upper: Q,
+    gap_lower: Q,
+    rate_upper: Q,
+    forcing_upper: Q,
+    initial_norm_upper: Q,
+    scaled_form_error_upper: Q,
+    phase_error_upper: Q,
+    feedback_upper: Q,
+) -> tuple[Q, Q]:
     """Bound a prepared scaled flow around its nominal Poisson profile.
 
     Callers admit a self-adjoint mean-free generator with the supplied gap,
@@ -1493,7 +1552,11 @@ class _SineDomain:
     forcing: I
 
 
-def _sine_domain(geometry, reference_model, capacity) -> _SineDomain:
+def _sine_domain(
+    geometry: PhaseCycleGeometry,
+    reference_model: RelationalExchangeModel,
+    capacity: tuple[Q, ...],
+) -> _SineDomain:
     """Admit held coefficients and weighted geometry without a nodal state.
 
     The support declares unit sine coupling. Rebuilding its geometry retains
@@ -1515,7 +1578,7 @@ def _sine_domain(geometry, reference_model, capacity) -> _SineDomain:
         raise ValueError(
             "analytic sine domain requires strictly positive held capacities"
         )
-    adjacency = [set() for _ in geometry.nodes]
+    adjacency: list[set[int]] = [set() for _ in geometry.nodes]
     for left, right in geometry.edges:
         adjacency[left].add(right)
         adjacency[right].add(left)
@@ -1609,7 +1672,9 @@ class _SinePreparation:
     initial_phase_gaps: tuple[I, ...]
 
 
-def _sine_preparation(source) -> _SinePreparation:
+def _sine_preparation(
+    source: SineExchangeComparison | SineRelativePattern,
+) -> _SinePreparation:
     """Admit a complete exact source or its original relative residual set.
 
     Exact and nominal phase lifts may be nonuniform. Each consuming theorem
@@ -1622,7 +1687,7 @@ def _sine_preparation(source) -> _SinePreparation:
         raise TypeError("a SineExchangeComparison or SineRelativePattern is required")
     admitted, geometry = _sector_source_admission(source)
     uncertain = isinstance(admitted, SineRelativePattern)
-    if uncertain:
+    if isinstance(admitted, SineRelativePattern):
         form, phase = admitted.nominal_form, admitted.nominal_phase
         form_errors, phase_errors = (
             admitted.form_error_bounds,
@@ -1681,7 +1746,7 @@ def _sine_preparation_from_rows(
     )
     centered = tuple(value - mean for value in form)
 
-    def centered_errors(errors):
+    def centered_errors(errors: Sequence[Q]) -> tuple[Q, ...]:
         average = sum(
             (weight * value for weight, value in zip(normalized_weights, errors)), Q(0)
         )

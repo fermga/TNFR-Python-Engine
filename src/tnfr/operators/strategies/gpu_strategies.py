@@ -24,7 +24,7 @@ from collections.abc import Mapping
 from copy import deepcopy
 from dataclasses import dataclass
 from numbers import Integral, Real
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 try:
     from ...engines.computation.unified_gpu_system import (
@@ -35,8 +35,9 @@ try:
     HAS_GPU_ENGINE = True
 except Exception:
     HAS_GPU_ENGINE = False
-    TNFRUnifiedGPUSystem = None
-    get_unified_gpu_system = None
+    if not TYPE_CHECKING:
+        TNFRUnifiedGPUSystem = None
+        get_unified_gpu_system = None
 
 from ...alias import get_attr
 from ...constants.aliases import ALIAS_VF
@@ -48,6 +49,7 @@ from ..network_stage import (
 )
 from .strategy import (
     OperationResult,
+    OperatorName,
     PartitionBlock,
     PreparedBlock,
     ResourceEstimate,
@@ -276,9 +278,9 @@ def _auxiliary_preview_resource_estimate(ctx: StrategyContext) -> ResourceEstima
 class GPUEmissionStrategy:
     """Canonical Emission with an optional auxiliary GPU preview."""
 
-    operator = "AL"
+    operator: OperatorName = "AL"
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.gpu_engine: TNFRUnifiedGPUSystem | None = None
         if HAS_GPU_ENGINE:
             try:
@@ -380,9 +382,9 @@ class GPUEmissionStrategy:
 class GPUResonanceStrategy:
     """Canonical Resonance with an optional auxiliary GPU preview."""
 
-    operator = "RA"
+    operator: OperatorName = "RA"
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.gpu_engine: TNFRUnifiedGPUSystem | None = None
         if HAS_GPU_ENGINE:
             try:
@@ -428,8 +430,7 @@ class GPUResonanceStrategy:
         transaction = GraphTransactionSnapshot(graph)
         try:
             frequency_before = {
-                node: float(get_attr(graph.nodes[node], ALIAS_VF, 0.0))
-                for node in graph
+                node: float(get_attr(graph.nodes[node], ALIAS_VF, 0)) for node in graph
             }
             nodes_processed = _apply_canonical_block(
                 graph, "RA", transaction_snapshot=transaction
@@ -437,7 +438,7 @@ class GPUResonanceStrategy:
             amplified_nodes = tuple(
                 node
                 for node, before in frequency_before.items()
-                if float(get_attr(graph.nodes[node], ALIAS_VF, 0.0)) > before
+                if float(get_attr(graph.nodes[node], ALIAS_VF, 0)) > before
             )
             telemetry = {
                 "operator": "RA",

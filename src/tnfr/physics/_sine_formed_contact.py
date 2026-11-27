@@ -11,6 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
+from .._fixed_rows import fixed_pair
 from ..mathematics._rational_interval import I, cos, pi_interval
 from ._sine_lyapunov import (
     _sine_lyapunov_coefficients,
@@ -38,13 +40,13 @@ class _UnprobedHandoff:
 
 def _unprobed_handoff(
     *,
-    formation_time,
-    relaxation_duration,
-    form_error_bound,
-    phase_error_bound,
-    radius,
-    endpoint_radius,
-    decay_power,
+    formation_time: RealInput,
+    relaxation_duration: Q,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    radius: RealInput,
+    endpoint_radius: Q,
+    decay_power: int,
 ) -> _UnprobedHandoff:
     fresh = assess_sine_formed_class_pair(
         scaled_time=formation_time,
@@ -89,6 +91,7 @@ def _unprobed_handoff(
         fresh.status == "certified_two_formed_classes"
         and all(fresh.formation_certified_by_class)
         and exponent is not None
+        and lower is not None
         and exponent >= decay_power
     ):
         # exp(-z) <= 2**(-N) for z>=N>=0; retain exact tiny squared bounds.
@@ -104,15 +107,17 @@ def _unprobed_handoff(
             )
             for value in initial
         )
-        xs, ys = tuple(row[1] for row in returned), tuple(row[2] for row in returned)
-        flags = tuple(x <= eps**2 and y <= eps**2 for x, y in zip(xs, ys))
+        xs, ys = fixed_pair(row[1] for row in returned), fixed_pair(
+            row[2] for row in returned
+        )
+        flags = fixed_pair(x <= eps**2 and y <= eps**2 for x, y in zip(xs, ys))
 
     return _UnprobedHandoff(
         formation_certificate=fresh,
         lyapunov_decay_rate=rate,
         decay_exponent=exponent,
         exact_decay_upper_bound=decay,
-        initial_lyapunov_upper_bounds=initial,
+        initial_lyapunov_upper_bounds=fixed_pair(initial),
         endpoint_form_norm_squared_upper_bounds=xs,
         endpoint_phase_norm_squared_upper_bounds=ys,
         handoff_certified_by_class=flags,
@@ -136,10 +141,10 @@ class _JoinedContactBounds:
 
 def _joined_contact_bounds(
     *,
-    endpoint_radius,
-    phase_origin_difference,
-    radius,
-    work_allowance,
+    endpoint_radius: Q,
+    phase_origin_difference: Q,
+    radius: Q,
+    work_allowance: Q,
 ) -> _JoinedContactBounds:
     eps, phi = endpoint_radius, phase_origin_difference
     pi = pi_interval()

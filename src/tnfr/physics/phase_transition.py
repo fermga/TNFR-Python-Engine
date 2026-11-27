@@ -34,13 +34,14 @@ gauge.py   : U(1) gauge structure of Ψ = K_φ + i·J_φ
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, Sequence
 
 import networkx as nx  # noqa: F401 - retain the existing module attribute
 
-from .._exact_time import finite_represented_real
+from .._exact_time import RealInput, finite_represented_real
 from ..mathematics.unified_numerical import np
 from ..metrics.common import (
     finite_mean,
@@ -265,9 +266,7 @@ def compute_order_parameter(G: Any) -> dict[str, float]:
     """
     S_field = compute_symmetry_breaking_field(G)
     statistics, std = _field_statistics(S_field.values(), "order parameter")
-    statistics["susceptibility"] = _squared_spread(
-        std, statistics["n_nodes"], "susceptibility"
-    )
+    statistics["susceptibility"] = _squared_spread(std, len(S_field), "susceptibility")
     return statistics
 
 
@@ -304,7 +303,9 @@ def _squared_spread(std: float, count: int, name: str) -> float:
         raise ValueError(f"{name} exceeds the finite numerical range") from exc
 
 
-def _field_statistics(values, name: str) -> tuple[dict[str, float], float]:
+def _field_statistics(
+    values: Iterable[RealInput], name: str
+) -> tuple[dict[str, float], float]:
     """Shared signed-field reduction; rescaling is numerical, not a new law."""
     samples = tuple(finite_represented_real(value, name)[0] for value in values)
     count = len(samples)
@@ -374,7 +375,7 @@ def classify_phase(
     return Phase.CRITICAL
 
 
-def _classification_ratio(value, name: str) -> float:
+def _classification_ratio(value: RealInput, name: str) -> float:
     if isinstance(value, (float, np.floating)) and value == math.inf:
         return math.inf
     return finite_represented_real(value, name)[0]

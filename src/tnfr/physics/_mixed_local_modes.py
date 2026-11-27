@@ -6,12 +6,15 @@ uses a symmetric quadratic pencil, without diagonalizing either held matrix.
 Neither operation acquires a source state or advances a trajectory.
 """
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_pair
 from ..mathematics._interval_taylor import Jet
-from ..mathematics._rational_interval import I, cos, pi_interval
+from ..mathematics._rational_interval import I, IntervalValue, cos, pi_interval
 from ._mixed_cycle_current import _MixedCycleCurrent, _observe_mixed_cycle_current
 from ._mixed_phase_sensitive_interface import _mixed_phase_sensitive_field
 from .relational_observations import _ordered
@@ -22,7 +25,10 @@ _TURNS = tuple(Q((1 + j // 9) * (j % 9 - 4), 9) for j in range(18)) * 2
 _CLOCK = "tau=(1023/1024)*t; unchanged complete phase-sensitive rows"
 
 
-def _aligned_member(first_new_edge_conductances, second_new_edge_conductances):
+def _aligned_member(
+    first_new_edge_conductances: Iterable[RealInput],
+    second_new_edge_conductances: Iterable[RealInput],
+) -> _MixedCycleCurrent:
     """Reuse the current owner's exact support and ordered-weight admission.
 
     Both complete raw vectors are normalized before template arithmetic or
@@ -58,7 +64,7 @@ def _aligned_member(first_new_edge_conductances, second_new_edge_conductances):
     if not isinstance(observation, _MixedCycleCurrent):
         raise TypeError("the static template observation has an invalid type")
 
-    def exact_row(values, name, limit):
+    def exact_row(values: Iterable[RealInput], name: str, limit: int) -> tuple[Q, ...]:
         return tuple(
             _exact(value, f"{name}[{j}]")
             for j, value in enumerate(_ordered(values, name, limit=limit))
@@ -77,7 +83,7 @@ def _aligned_member(first_new_edge_conductances, second_new_edge_conductances):
         raise ValueError("edge pairs require ordered ordinary node indices")
     observation = replace(
         observation,
-        edge_pairs=pairs,
+        edge_pairs=tuple(fixed_pair(pair) for pair in pairs),
         first_new_edge_conductances=exact_row(
             observation.first_new_edge_conductances, "first observed weights", 64
         ),
@@ -166,7 +172,7 @@ def _aligned_member(first_new_edge_conductances, second_new_edge_conductances):
 
     # Odd sine terms cancel in exact opposite rational phase gaps. Interval
     # residuals containing zero would not, by themselves, prove equilibrium.
-    phase_rows = [{} for _ in range(36)]
+    phase_rows: list[dict[Q, Q]] = [{} for _ in range(36)]
     for (a, b), sigma in zip(
         observation.edge_pairs, observation.phase_coefficients, strict=True
     ):
@@ -184,8 +190,10 @@ def _aligned_member(first_new_edge_conductances, second_new_edge_conductances):
 
 
 def _mixed_aligned_tangent(
-    *, first_new_edge_conductances, second_new_edge_conductances
-):
+    *,
+    first_new_edge_conductances: Iterable[RealInput],
+    second_new_edge_conductances: Iterable[RealInput],
+) -> Callable[[Iterable[IntervalValue]], tuple[I, ...]]:
     """Compile the genuine field's tangent at the explicit aligned equilibrium.
 
     The returned callable admits exactly 72 interval/exact direction entries,
@@ -200,7 +208,7 @@ def _mixed_aligned_tangent(
     )
     equilibrium = member.forms + member.phase_lifts
 
-    def tangent(values):
+    def tangent(values: Iterable[IntervalValue]) -> tuple[I, ...]:
         raw = _ordered(values, "direction", limit=73)
         if len(raw) != 72:
             raise ValueError("direction requires all 72 form and phase entries")
@@ -269,8 +277,10 @@ class _MixedLocalModes:
 
 
 def _assess_mixed_local_modes(
-    *, first_new_edge_conductances, second_new_edge_conductances
-):
+    *,
+    first_new_edge_conductances: Iterable[RealInput],
+    second_new_edge_conductances: Iterable[RealInput],
+) -> _MixedLocalModes:
     """Certify real semisimple local poles without an eigenspectrum evaluation.
 
     On the 35-dimensional global-zero leaf, the exact tangent has the symmetric

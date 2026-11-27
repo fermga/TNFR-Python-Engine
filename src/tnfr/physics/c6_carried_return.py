@@ -6,8 +6,19 @@ geometry. Every finite origin path confined to the declared domain is covered;
 domain confinement itself is not proved here.
 """
 
+from __future__ import annotations
+
 import math
+import sys
 from collections import Counter, deque
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from typing import TypedDict
+
+if sys.version_info >= (3, 11):
+    from typing import Unpack
+else:
+    from typing_extensions import Unpack
+
 from dataclasses import dataclass, replace
 from fractions import Fraction as F
 
@@ -51,6 +62,70 @@ __all__ = [
 ]
 
 _Bounds = tuple[tuple[int, ...], ...]
+_EpiRow = tuple[float, ...]
+_GridRow = tuple[int, ...]
+_Targets = tuple[C6CarriedForwardZone, ...]
+_TargetGroups = tuple[_Targets, ...]
+_Zones = tuple[_Bounds | None, ...]
+_Arc = tuple[int, int, _Bounds, _GridRow]
+_Incoming = Mapping[int, Sequence[tuple[int, _Bounds, _GridRow]]]
+_PriorityRegions = tuple[tuple[int, _Bounds | None], ...]
+
+
+_ZoneMap = dict[_EpiRow, _Bounds | None]
+
+
+class _Query(TypedDict):
+    targets: _Targets
+    initial: _Targets
+    preimages: tuple[C6CarriedReturnTransition, ...]
+    records: list[C6CarriedRegionIteration]
+    status: str
+    intersections: int
+    initialized: bool
+
+
+class _RegionQuery(_Query):
+    zones: _ZoneMap
+
+
+class _UnionQuery(_Query):
+    zones: _ReturnUnion | None
+    subsumptions: int
+
+
+class _PredecessorProgress(TypedDict):
+    relation_intersections: int
+    intersections: int
+    layers: list[C6CarriedReturnPredecessorLayer]
+    complete: bool
+    piece_limit: bool
+
+
+class _CoverInputs(TypedDict):
+    state: NodalRemainderState
+    epi_states: tuple[_EpiRow, ...]
+    timestep: float
+    transient_epi_states: tuple[_EpiRow, ...]
+    excluded_target_region_groups: _TargetGroups
+
+
+class _CoverArguments(_CoverInputs, total=False):
+    domain_zones: _Targets | None
+    max_intersections: int
+    max_cells: int
+    max_memory_work: int
+    max_memory_arcs: int
+    exclusion_query_max_intersections: int
+    max_partition_pieces: int
+    max_partition_construction_work: int
+    max_partition_arcs: int
+    max_partition_work: int
+    excluded_predecessor_depth: int
+    priority_memory_regions: _PriorityRegions
+    candidate_retained_zones: _Zones | None
+    max_priority_regions: int
+    max_cover_work: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -147,14 +222,14 @@ class C6CarriedReturnEnvelope:
         return False
 
 
-def _move(bounds, shift):
+def _move(bounds: _Bounds, shift: _GridRow) -> _Bounds:
     vector = (*shift, 0)
     return tuple(
         tuple(bounds[i][j] + vector[i] - vector[j] for j in range(7)) for i in range(7)
     )
 
 
-def _intersection(first, second, work):
+def _intersection(first: _Bounds, second: _Bounds, work: _Work) -> _Bounds | None:
     # The budget includes each examined pair, including disjoint boxes.
     work.charge()
     if any(
@@ -221,18 +296,22 @@ class C6CarriedReturnMemoryEnvelope:
         return False
 
 
-def _derive_return_memory_envelope(envelope, *, max_memory_work, max_memory_arcs):
+def _derive_return_memory_envelope(
+    envelope: C6CarriedReturnEnvelope, *, max_memory_work: int, max_memory_arcs: int
+) -> C6CarriedReturnMemoryEnvelope:
     """Internal geometry kernel; public callers first rebuild the nodal source."""
     work = _Work(max_memory_work)
-    guards, initial, roots, pairs = [], [], [], []
+    guards, initial, roots = [], [], []
+    pairs: list[tuple[int, int]] = []
     retained = {zone.epi: zone.bounds for zone in envelope.retained_zones}
     edges = envelope.return_relation
     initialized = graph_complete = False
     initialization_work = pair_work = visits = updates = 0
-    current, pending = [], deque()
+    current: list[_Bounds | None] = []
+    pending: deque[int] = deque()
     status = "return_construction_resource_limit"
 
-    def meet(first, second):
+    def meet(first: _Bounds | None, second: _Bounds | None) -> _Bounds | None:
         if first is None or second is None:
             work.charge()
             return None
@@ -289,7 +368,7 @@ def _derive_return_memory_envelope(envelope, *, max_memory_work, max_memory_arcs
             current = list(initial)
             pending = deque(range(len(edges)))
             status = "memory_pair_resource_limit"
-            by_source = {}
+            by_source: dict[_EpiRow, list[int]] = {}
             for j, edge in enumerate(edges):
                 by_source.setdefault(edge.source_epi, []).append(j)
             try:
@@ -309,8 +388,8 @@ def _derive_return_memory_envelope(envelope, *, max_memory_work, max_memory_arcs
                 pairs = []
             pair_work = work.count - initialization_work
     if graph_complete:
-        predecessors = [[] for _ in edges]
-        successors = [[] for _ in edges]
+        predecessors: list[list[int]] = [[] for _ in edges]
+        successors: list[list[int]] = [[] for _ in edges]
         for i, j in pairs:
             predecessors[j].append(i)
             successors[i].append(j)
@@ -485,7 +564,7 @@ def derive_c6_carried_return_envelope(
     work = _Work(maximum)
     ordinary, relations, intermediates = [], [], []
     isolated = relation_complete = False
-    retained = cells
+    retained: Mapping[_EpiRow, _Bounds | None] = cells
     construction = 0
     status = "construction_resource_limit"
     try:
@@ -523,7 +602,9 @@ def derive_c6_carried_return_envelope(
             if edge.source_epi not in transient_set
             and edge.target_epi not in transient_set
         ]
-        exits = {row: [] for row in middle}
+        exits: dict[_EpiRow, list[C6CarriedReturnTransition]] = {
+            row: [] for row in middle
+        }
         for edge in ordinary:
             if edge.source_epi in transient_set:
                 exits[edge.source_epi].append(edge)
@@ -556,30 +637,30 @@ def derive_c6_carried_return_envelope(
     construction = work.count
     if relation_complete:
         status = "resource_limit"
-        low_zones = {row: cells[row] for row in base}
+        low_zones: _ZoneMap = {row: cells[row] for row in base}
         while True:
-            following = {row: None for row in base}
+            following: _ZoneMap = {row: None for row in base}
             following[state.epi] = ((0,) * 7,) * 7
             try:
                 for edge in relations:
-                    zone = low_zones[edge.source_epi]
-                    if zone is None:
+                    source_zone = low_zones[edge.source_epi]
+                    if source_zone is None:
                         # Charge even empty relation entries to bound traversal.
                         work.charge()
                         continue
-                    piece = _intersection(zone, edge.source_guard, work)
+                    piece = _intersection(source_zone, edge.source_guard, work)
                     if piece is not None:
                         following[edge.target_epi] = _dbm_join(
                             following[edge.target_epi],
                             _move(piece, edge.shift),
                         )
-                high_zones = {row: None for row in middle}
+                high_zones: _ZoneMap = {row: None for row in middle}
                 for edge in intermediates:
-                    zone = following[edge.source_epi]
-                    if zone is None:
+                    source_zone = following[edge.source_epi]
+                    if source_zone is None:
                         work.charge()
                         continue
-                    piece = _intersection(zone, edge.source_guard, work)
+                    piece = _intersection(source_zone, edge.source_guard, work)
                     if piece is not None:
                         high_zones[edge.target_epi] = _dbm_join(
                             high_zones[edge.target_epi],
@@ -608,9 +689,9 @@ def derive_c6_carried_return_envelope(
                 break
             low_zones = following
     retained_zones = tuple(
-        C6CarriedForwardZone(row, retained[row])
+        C6CarriedForwardZone(row, bounds)
         for row in cells
-        if retained[row] is not None
+        if (bounds := retained[row]) is not None
     )
     return C6CarriedReturnEnvelope(
         ref,
@@ -686,7 +767,9 @@ class C6CarriedReturnRegionExclusions:
         return False
 
 
-def _return_target_groups(groups, domain, maximum):
+def _return_target_groups(
+    groups: _TargetGroups, domain: _Targets, maximum: int
+) -> _TargetGroups:
     """Validate target subsets against the already rebuilt exact RN domain."""
     if type(groups) is not tuple or not groups or len(groups) > maximum:
         raise ValueError(
@@ -736,7 +819,12 @@ def _return_target_groups(groups, domain, maximum):
     return tuple(result)
 
 
-def _return_target_pieces(targets, envelope, retained, work):
+def _return_target_pieces(
+    targets: _Targets,
+    envelope: C6CarriedReturnEnvelope,
+    retained: Mapping[_EpiRow, _Bounds],
+    work: _Work,
+) -> Iterator[tuple[_EpiRow, _Bounds, C6CarriedReturnTransition | None]]:
     """Yield every unjoined direct target or guarded transient preimage."""
     transient = set(envelope.transient_epi_states)
     for target in targets:
@@ -774,7 +862,9 @@ def _return_target_pieces(targets, envelope, retained, work):
                 yield edge.source_epi, piece, preimage
 
 
-def _guarded_return_edges(envelope, retained):
+def _guarded_return_edges(
+    envelope: C6CarriedReturnEnvelope, retained: Mapping[_EpiRow, _Bounds]
+) -> tuple[tuple[C6CarriedReturnTransition, _Bounds], ...]:
     """Clip exact return source guards to the retained path envelope."""
     return tuple(
         (
@@ -842,17 +932,17 @@ def derive_c6_carried_return_region_exclusions(
         zone.epi for zone in envelope.domain_zones if zone.epi not in transient
     )
     work = _Work(maximum)
-    queries = []
+    queries: list[_RegionQuery] = []
 
-    def public(zones):
+    def public(zones: Mapping[_EpiRow, _Bounds | None]) -> _Targets:
         return tuple(
-            C6CarriedForwardZone(row, zones[row])
+            C6CarriedForwardZone(row, bounds)
             for row in base
-            if zones[row] is not None
+            if (bounds := zones[row]) is not None
         )
 
     for targets in groups:
-        query = dict(
+        query = _RegionQuery(
             targets=targets,
             zones={row: None for row in base},
             initial=(),
@@ -865,7 +955,8 @@ def derive_c6_carried_return_region_exclusions(
         queries.append(query)
         if not envelope.relation_complete:
             continue
-        zones, preimages = {row: None for row in base}, []
+        zones: _ZoneMap = {row: None for row in base}
+        preimages = []
         before = work.count
         try:
             for row, piece, preimage in _return_target_pieces(
@@ -882,16 +973,18 @@ def derive_c6_carried_return_region_exclusions(
         present = _dbm_contains_origin(zones[state.epi])
         count = sum(zone is not None for zone in zones.values())
         query.update(
-            zones=zones,
-            initial=public(zones),
-            preimages=tuple(preimages),
-            records=[C6CarriedRegionIteration(0, count, present)],
-            initialized=True,
-            status=(
-                "origin_not_excluded"
-                if present
-                else "active" if count else "empty_complete_layer"
-            ),
+            {
+                "zones": zones,
+                "initial": public(zones),
+                "preimages": tuple(preimages),
+                "records": [C6CarriedRegionIteration(0, count, present)],
+                "initialized": True,
+                "status": (
+                    "origin_not_excluded"
+                    if present
+                    else "active" if count else "empty_complete_layer"
+                ),
+            }
         )
 
     guarded = _guarded_return_edges(envelope, retained)
@@ -901,19 +994,19 @@ def derive_c6_carried_return_region_exclusions(
         for query in queries:
             if query["status"] != "active":
                 continue
-            following = {row: None for row in base}
+            following: _ZoneMap = {row: None for row in base}
             before = work.count
             try:
                 for edge, guard in guarded:
                     target = query["zones"][edge.target_epi]
                     if target is None:
                         continue
-                    piece = _intersection(
+                    predecessor = _intersection(
                         guard, _move(target, tuple(-v for v in edge.shift)), work
                     )
-                    if piece is not None:
+                    if predecessor is not None:
                         following[edge.source_epi] = _dbm_join(
-                            following[edge.source_epi], piece
+                            following[edge.source_epi], predecessor
                         )
             except _Limit:
                 query["intersections"] += work.count - before
@@ -980,20 +1073,21 @@ class C6CarriedReturnUnionExclusions(C6CarriedReturnRegionExclusions):
 
 
 class _UnionLimit(Exception):
-    def __init__(self, status):
+
+    def __init__(self, status: str) -> None:
         self.status = status
 
 
 class _ReturnUnion:
     """An exact antichain of DBMs with bounded pairwise comparison work."""
 
-    def __init__(self, rows, maximum, work):
-        self.zones = {row: [] for row in rows}
+    def __init__(self, rows: Iterable[_EpiRow], maximum: int, work: _Work) -> None:
+        self.zones: dict[_EpiRow, list[_Bounds]] = {row: [] for row in rows}
         self.count = 0
         self.maximum = maximum
         self.work = work
 
-    def insert(self, row, piece):
+    def insert(self, row: _EpiRow, piece: _Bounds) -> None:
         values, removed = self.zones[row], []
         try:
             for index, old in enumerate(values):
@@ -1014,20 +1108,24 @@ class _ReturnUnion:
         ]
         self.count = count
 
-    def public(self):
+    def public(self) -> "tuple[C6CarriedForwardZone, ...]":
         return tuple(
             C6CarriedForwardZone(row, piece)
             for row, values in self.zones.items()
             for piece in sorted(values)
         )
 
-    def contains_origin(self, row):
+    def contains_origin(self, row: _EpiRow) -> bool:
         return any(_dbm_contains_origin(piece) for piece in self.zones[row])
 
 
 def _derive_return_union_queries(
-    envelope, groups, maximum, zone_limit, comparison_limit
-):
+    envelope: C6CarriedReturnEnvelope,
+    groups: _TargetGroups,
+    maximum: int,
+    zone_limit: int,
+    comparison_limit: int,
+) -> C6CarriedReturnUnionExclusions:
     """Run union queries after canonical envelope and target validation."""
     retained = {zone.epi: zone.bounds for zone in envelope.retained_zones}
     transient = set(envelope.transient_epi_states)
@@ -1035,9 +1133,9 @@ def _derive_return_union_queries(
         zone.epi for zone in envelope.domain_zones if zone.epi not in transient
     )
     work, comparisons = _Work(maximum), _Work(comparison_limit)
-    queries = []
+    queries: list[_UnionQuery] = []
     for targets in groups:
-        query = dict(
+        query = _UnionQuery(
             targets=targets,
             zones=None,
             initial=(),
@@ -1070,18 +1168,20 @@ def _derive_return_union_queries(
             continue
         present = zones.contains_origin(envelope.state.epi)
         query.update(
-            zones=zones,
-            initial=zones.public(),
-            preimages=tuple(preimages),
-            intersections=work.count - before,
-            subsumptions=comparisons.count - compared,
-            records=[C6CarriedRegionIteration(0, zones.count, present)],
-            initialized=True,
-            status=(
-                "origin_not_excluded"
-                if present
-                else "active" if zones.count else "empty_complete_layer"
-            ),
+            {
+                "zones": zones,
+                "initial": zones.public(),
+                "preimages": tuple(preimages),
+                "intersections": work.count - before,
+                "subsumptions": comparisons.count - compared,
+                "records": [C6CarriedRegionIteration(0, zones.count, present)],
+                "initialized": True,
+                "status": (
+                    "origin_not_excluded"
+                    if present
+                    else "active" if zones.count else "empty_complete_layer"
+                ),
+            }
         )
 
     guarded = _guarded_return_edges(envelope, retained)
@@ -1089,16 +1189,18 @@ def _derive_return_union_queries(
         for query in queries:
             if query["status"] != "active":
                 continue
+            current = query["zones"]
+            assert current is not None
             following = _ReturnUnion(base, zone_limit, comparisons)
             before, compared = work.count, comparisons.count
             try:
                 for edge, guard in guarded:
-                    for target in query["zones"].zones[edge.target_epi]:
-                        piece = _intersection(
+                    for target in current.zones[edge.target_epi]:
+                        predecessor = _intersection(
                             guard, _move(target, tuple(-v for v in edge.shift)), work
                         )
-                        if piece is not None:
-                            following.insert(edge.source_epi, piece)
+                        if predecessor is not None:
+                            following.insert(edge.source_epi, predecessor)
             except (_Limit, _UnionLimit) as error:
                 query["intersections"] += work.count - before
                 query["subsumptions"] += comparisons.count - compared
@@ -1118,7 +1220,7 @@ def _derive_return_union_queries(
                 query["status"] = "origin_not_excluded"
             elif not following.count:
                 query["status"] = "empty_complete_layer"
-            elif following.public() == query["zones"].public():
+            elif following.public() == current.public():
                 query["status"] = "stationary_complete_layer"
             query["zones"] = following
     results = tuple(
@@ -1344,7 +1446,7 @@ class C6CarriedReturnCountRelaxation:
         )
 
 
-def _exact_count_vector(values, length, label):
+def _exact_count_vector(values: _GridRow, length: int, label: str) -> _GridRow:
     if (
         type(values) is not tuple
         or len(values) != length
@@ -1354,15 +1456,21 @@ def _exact_count_vector(values, length, label):
     return values
 
 
-def _verify_count_identity(edges, counts, origin, target, displacement):
-    balance = Counter()
+def _verify_count_identity(
+    edges: tuple[C6CarriedReturnTransition, ...],
+    counts: _GridRow,
+    origin: _EpiRow,
+    target: _EpiRow,
+    displacement: _GridRow,
+) -> None:
+    balance: Counter[_EpiRow] = Counter()
     total = [0] * 6
     for edge, count in zip(edges, counts, strict=True):
         balance[edge.source_epi] += count
         balance[edge.target_epi] -= count
         for i in range(6):
             total[i] += count * edge.shift[i]
-    expected = Counter()
+    expected: Counter[_EpiRow] = Counter()
     expected[origin] += 1
     expected[target] -= 1
     if any(balance[row] != expected[row] for row in set(balance) | set(expected)):
@@ -1376,8 +1484,10 @@ def _verify_count_identity(edges, counts, origin, target, displacement):
 
 
 def _certify_return_count_relaxation(
-    envelope, positive_circulation, coordinate_generators
-):
+    envelope: C6CarriedReturnEnvelope,
+    positive_circulation: _GridRow,
+    coordinate_generators: tuple[_GridRow, ...],
+) -> C6CarriedReturnCountRelaxation:
     """Verify integer candidates after the canonical envelope has been rebuilt."""
     if not envelope.relation_complete or not envelope.transient_isolation_certified:
         raise ValueError(
@@ -1425,7 +1535,8 @@ def _certify_return_count_relaxation(
         raise ValueError(
             "the count relation must contain the unchanged origin as a base mode"
         )
-    outgoing, incoming = {row: [] for row in base}, {row: [] for row in base}
+    outgoing: dict[_EpiRow, list[tuple[_EpiRow, int]]] = {row: [] for row in base}
+    incoming: dict[_EpiRow, list[tuple[_EpiRow, int]]] = {row: [] for row in base}
     for index, edge in enumerate(edges):
         if edge.source_epi not in outgoing or edge.target_epi not in outgoing:
             raise ValueError(
@@ -1434,8 +1545,11 @@ def _certify_return_count_relaxation(
         outgoing[edge.source_epi].append((edge.target_epi, index))
         incoming[edge.target_epi].append((edge.source_epi, index))
 
-    def tree(adjacency, backward):
-        paths, queue = {origin: ()}, deque((origin,))
+    def tree(
+        adjacency: Mapping[_EpiRow, Sequence[tuple[_EpiRow, int]]], backward: bool
+    ) -> tuple[tuple[_EpiRow, _GridRow], ...]:
+        paths: dict[_EpiRow, _GridRow] = {origin: ()}
+        queue = deque((origin,))
         while queue:
             row = queue.popleft()
             for other, index in adjacency[row]:
@@ -1568,7 +1682,7 @@ class C6CarriedReturnWordBudget:
         return False
 
 
-def _return_word_indices(indices, maximum):
+def _return_word_indices(indices: _GridRow, maximum: int) -> _GridRow:
     if type(indices) is not tuple or not indices or len(indices) > maximum:
         raise ValueError(
             "word_edge_indices must be a nonempty tuple within max_word_length"
@@ -1578,7 +1692,9 @@ def _return_word_indices(indices, maximum):
     return indices
 
 
-def _repeated_return_word_source(bounds, shift, count):
+def _repeated_return_word_source(
+    bounds: _Bounds, shift: _GridRow, count: int
+) -> _Bounds | None:
     """Intersect all translated word guards without enumerating repetitions."""
     vector = (*shift, 0)
     return _dbm_close(
@@ -1593,22 +1709,25 @@ def _repeated_return_word_source(bounds, shift, count):
 
 
 def _derive_return_word_budget(
-    envelope,
-    word_edge_indices,
+    envelope: C6CarriedReturnEnvelope,
+    word_edge_indices: _GridRow,
     *,
-    max_word_length=4096,
-    max_work_items=10_000,
-):
+    max_word_length: int = 4096,
+    max_work_items: int = 10_000,
+) -> C6CarriedReturnWordBudget:
     """Word proof core for an envelope freshly derived by a canonical owner."""
     word_limit = _positive_integer(max_word_length, "max_word_length")
     maximum = _positive_integer(max_work_items, "max_work_items")
     indices = _return_word_indices(word_edge_indices, word_limit)
     work = _Work(maximum)
-    edges, source, shift, tested = (), None, (0,) * 6, []
+    edges: tuple[C6CarriedReturnTransition, ...] = ()
+    source: _Bounds | None = None
+    shift: _GridRow = (0,) * 6
+    tested: list[tuple[int, bool]] = []
     status, repetitions, first_empty = "construction_resource_limit", None, None
     last_source, point, upper, origin_present = None, None, None, None
 
-    def result():
+    def result() -> "C6CarriedReturnWordBudget":
         return C6CarriedReturnWordBudget(
             envelope,
             indices,
@@ -1645,7 +1764,8 @@ def _derive_return_word_budget(
         )
     shift = tuple(sum(edge.shift[i] for edge in edges) for i in range(6))
     retained = {zone.epi: zone.bounds for zone in envelope.retained_zones}
-    prefix, joint = (0,) * 6, None
+    prefix: _GridRow = (0,) * 6
+    joint: _Bounds | None = None
     try:
         for ordinal, edge in enumerate(edges):
             if edge.source_epi not in retained or edge.target_epi not in retained:
@@ -1665,7 +1785,9 @@ def _derive_return_word_budget(
                 break
             translated = _move(guard, tuple(-v for v in prefix))
             joint = (
-                translated if ordinal == 0 else _intersection(joint, translated, work)
+                translated
+                if ordinal == 0
+                else _return_optional_intersection(joint, translated, work)
             )
             if joint is None:
                 break
@@ -1692,9 +1814,9 @@ def _derive_return_word_budget(
         for j in range(i)
         if vector[i] != vector[j]
     )
-    cache = {1: source}
+    cache: dict[int, _Bounds | None] = {1: source}
 
-    def check(count):
+    def check(count: int) -> _Bounds | None:
         work.charge()
         value = _repeated_return_word_source(source, shift, count)
         cache[count] = value
@@ -1717,6 +1839,7 @@ def _derive_return_word_budget(
         status = "word_resource_limit"
         return result()
     repetitions, first_empty, last_source = lower, higher, cache[lower]
+    assert last_source is not None
     point = tuple(last_source[i][6] for i in range(6))
     augmented = (*point, 0)
     if any(
@@ -1853,7 +1976,9 @@ class C6CarriedReturnMemoryRegionExclusions:
         return False
 
 
-def _return_memory_query_graph(memory, maximum):
+def _return_memory_query_graph(
+    memory: C6CarriedReturnMemoryEnvelope, maximum: int
+) -> tuple[tuple[_Arc, ...], bool, int]:
     """Build the complete clipped memory graph, including its origin sentinel.
 
     The returned work count includes skipped empty arcs and every first-image
@@ -1873,13 +1998,18 @@ def _return_memory_query_graph(memory, maximum):
     if memory.pair_relation_complete:
         try:
             for i, j in memory.pair_arcs:
-                if zones[i] is None or zones[j] is None:
+                source_zone, target_zone = zones[i], zones[j]
+                if source_zone is None or target_zone is None:
                     work.charge()
                     continue
-                guard = _intersection(zones[i], memory.source_guards[j], work)
+                guard = _return_optional_intersection(
+                    source_zone, memory.source_guards[j], work
+                )
                 if guard is not None:
                     guard = _intersection(
-                        guard, _move(zones[j], tuple(-v for v in edges[j].shift)), work
+                        guard,
+                        _move(target_zone, tuple(-v for v in edges[j].shift)),
+                        work,
                     )
                 if guard is not None:
                     graph.append((i, j, guard, edges[j].shift))
@@ -1895,7 +2025,9 @@ def _return_memory_query_graph(memory, maximum):
     return tuple(graph), complete, work.count
 
 
-def _return_memory_query_initialization(memory, targets, maximum):
+def _return_memory_query_initialization(
+    memory: C6CarriedReturnMemoryEnvelope, targets: _Targets, maximum: int
+) -> tuple[_Zones, bool, int]:
     """Initialize whole targets in every endpoint class and the zero sentinel.
 
     Terminal transient steps are included even without a subsequent return. This
@@ -1912,9 +2044,17 @@ def _return_memory_query_initialization(memory, targets, maximum):
     return _return_history_query_initialization(envelope, rows, zones, targets, maximum)
 
 
-def _return_history_target_pieces(envelope, rows, zones, targets, work):
+def _return_history_target_pieces(
+    envelope: C6CarriedReturnEnvelope,
+    rows: Sequence[_EpiRow],
+    zones: Sequence[_Bounds | None],
+    targets: _Targets,
+    work: _Work,
+) -> Iterator[tuple[int, _Bounds, int, int | None]]:
     """Yield individual direct/terminal pieces, without joining their geometry."""
-    terminal_by_rows = {}
+    terminal_by_rows: dict[
+        tuple[_EpiRow, _EpiRow], list[tuple[int, C6CarriedReturnTransition]]
+    ] = {}
     for ordinal, edge in enumerate(envelope.intermediate_transitions):
         terminal_by_rows.setdefault((edge.source_epi, edge.target_epi), []).append(
             (ordinal, edge)
@@ -1939,9 +2079,15 @@ def _return_history_target_pieces(envelope, rows, zones, targets, work):
                         yield i, piece, target_index, ordinal
 
 
-def _return_history_query_initialization(envelope, rows, zones, targets, maximum):
+def _return_history_query_initialization(
+    envelope: C6CarriedReturnEnvelope,
+    rows: Sequence[_EpiRow],
+    zones: Sequence[_Bounds | None],
+    targets: _Targets,
+    maximum: int,
+) -> tuple[_Zones, bool, int]:
     work = _Work(maximum)
-    following = [None] * len(zones)
+    following: list[_Bounds | None] = [None] * len(zones)
     try:
         for i, piece, _target, _terminal in _return_history_target_pieces(
             envelope, rows, zones, targets, work
@@ -1953,12 +2099,19 @@ def _return_history_query_initialization(envelope, rows, zones, targets, maximum
 
 
 def _return_history_query_result(
-    targets, initial, initialized, initial_work, incoming, maximum, complete
-):
+    targets: _Targets,
+    initial: _Zones,
+    initialized: bool,
+    initial_work: int,
+    incoming: _Incoming,
+    maximum: int,
+    complete: bool,
+) -> C6CarriedReturnMemoryRegionExclusion:
     """Shared complete-layer predecessor kernel for explicitly indexed histories."""
     work = _Work(maximum)
     work.count = initial_work
-    current, records = initial, []
+    current = initial
+    records: list[C6CarriedRegionIteration] = []
     status = "memory_query_construction_resource_limit"
     if complete:
         status = (
@@ -1974,7 +2127,7 @@ def _return_history_query_result(
         if not count:
             status = "empty_complete_layer"
             break
-        following = [None] * len(current)
+        following: list[_Bounds | None] = [None] * len(current)
         try:
             work.charge()
             for j, target in enumerate(current):
@@ -2005,14 +2158,17 @@ def _return_history_query_result(
     )
 
 
-def _derive_return_memory_region_queries(memory, groups, maximum):
+def _derive_return_memory_region_queries(
+    memory: C6CarriedReturnMemoryEnvelope, groups: _TargetGroups, maximum: int
+) -> C6CarriedReturnMemoryRegionExclusions:
     graph, complete, graph_work = _return_memory_query_graph(memory, maximum)
-    incoming = {}
+    incoming: dict[int, list[tuple[int, _Bounds, _GridRow]]] = {}
     for i, j, guard, shift in graph:
         incoming.setdefault(j, []).append((i, guard, shift))
     results = []
     for targets in groups:
-        initial, initialized, initial_work = (), False, 0
+        initial: _Zones = ()
+        initialized, initial_work = False, 0
         if complete:
             initial, initialized, initial_work = _return_memory_query_initialization(
                 memory, targets, maximum
@@ -2206,7 +2362,7 @@ class C6CarriedReturnPredecessorPartition(C6CarriedReturnSafePartition):
     predecessor_complete: bool
 
 
-def _return_predecessor_depth(value):
+def _return_predecessor_depth(value: int) -> int:
     if type(value) is not int:
         raise TypeError(
             "excluded_predecessor_depth must be a nonnegative exact integer"
@@ -2218,21 +2374,25 @@ def _return_predecessor_depth(value):
     return value
 
 
-def _return_optional_intersection(first, second, work):
+def _return_optional_intersection(
+    first: _Bounds | None, second: _Bounds | None, work: _Work
+) -> _Bounds | None:
     if first is None or second is None:
         work.charge()
         return None
     return _intersection(first, second, work)
 
 
-def _return_safe_difference(bounds, bad, work):
+def _return_safe_difference(
+    bounds: _Bounds, excluded: _Bounds, work: _Work
+) -> tuple[tuple[_Bounds, ...], tuple[tuple[int, int, int], ...]]:
     """Subtract one exact integer DBM using a reduced relative facet basis.
 
     Each piece violates the first unsatisfied facet: integer strictness reverses
     ``x_i-x_j<=b`` into ``x_j-x_i<=-b-1``. The pieces are disjoint by construction.
     Callers must discard the entire subtraction if its work guard interrupts it.
     """
-    bad = _intersection(bounds, bad, work)
+    bad = _intersection(bounds, excluded, work)
     if bad is None:
         return (bounds,), ()
     facets = [
@@ -2242,7 +2402,7 @@ def _return_safe_difference(bounds, bad, work):
         if bad[i][j] < bounds[i][j]
     ]
 
-    def compose(selected):
+    def compose(selected: Sequence[tuple[int, int, int]]) -> _Bounds | None:
         work.charge()
         candidate = [list(row) for row in bounds]
         for i, j, value in selected:
@@ -2255,7 +2415,8 @@ def _return_safe_difference(bounds, bad, work):
             facets = reduced
     if compose(facets) != bad:
         raise RuntimeError("safe subtraction lost its exact relative bad-region basis")
-    remaining, pieces = bounds, []
+    remaining: _Bounds | None = bounds
+    pieces = []
     for i, j, value in facets:
         if remaining is None:
             break
@@ -2277,8 +2438,13 @@ def _return_safe_difference(bounds, bad, work):
 
 
 def _return_safe_predecessor_pieces(
-    memory, bad_pieces, depth, work, piece_limit, progress
-):
+    memory: C6CarriedReturnMemoryEnvelope,
+    bad_pieces: list[C6CarriedReturnExcludedPiece],
+    depth: int,
+    work: _Work,
+    piece_limit: int,
+    progress: _PredecessorProgress,
+) -> None:
     """Append only complete exact-path layers; all work shares the caller's guard."""
     graph, complete, count = _return_memory_query_graph(
         memory, work.maximum - work.count
@@ -2287,17 +2453,20 @@ def _return_safe_predecessor_pieces(
     progress["relation_intersections"] = count
     if not complete:
         raise _Limit
-    incoming = {}
+    incoming: dict[int, list[tuple[int, _Bounds, _GridRow]]] = {}
     for source, target, guard, shift in graph:
         incoming.setdefault(target, []).append((source, guard, shift))
-    previous = tuple((index, (), piece) for index, piece in enumerate(bad_pieces))
-    known = {}
-    for piece in bad_pieces:
-        known.setdefault(piece.memory_index, []).append(piece.bounds)
+    previous: tuple[tuple[int, _GridRow, C6CarriedReturnExcludedPiece], ...] = tuple(
+        (index, (), piece) for index, piece in enumerate(bad_pieces)
+    )
+    known: dict[int, list[_Bounds]] = {}
+    for excluded in bad_pieces:
+        known.setdefault(excluded.memory_index, []).append(excluded.bounds)
     for ordinal in range(1, depth + 1):
         start = work.count
         work.charge()
-        layer, generated, intersections, comparisons = {}, 0, 0, 0
+        layer: dict[int, list[C6CarriedReturnPredecessorPiece]] = {}
+        generated = intersections = comparisons = 0
         for original_index, suffix, successor in previous:
             for source, guard, shift in incoming.get(successor.memory_index, ()):
                 piece = _intersection(
@@ -2313,10 +2482,10 @@ def _return_safe_predecessor_pieces(
                         "an excluded predecessor word contains the original zero sentinel"
                     )
                 redundant = False
-                for old in known.get(source, ()):
+                for old_bounds in known.get(source, ()):
                     work.charge()
                     comparisons += 1
-                    if _dbm_subset(piece, old):
+                    if _dbm_subset(piece, old_bounds):
                         redundant = True
                         break
                 if redundant:
@@ -2364,8 +2533,8 @@ def _return_safe_predecessor_pieces(
             )
         )
         bad_pieces.extend(retained)
-        for piece in retained:
-            known.setdefault(piece.memory_index, []).append(piece.bounds)
+        for excluded in retained:
+            known.setdefault(excluded.memory_index, []).append(excluded.bounds)
         previous = tuple(
             (piece.original_bad_piece_index, piece.successor_memory_indices, piece)
             for piece in retained
@@ -2387,13 +2556,19 @@ class _ReturnPartitionDescent:
     ordinary_visits: int
 
     @property
-    def pending(self):
+    def pending(self) -> tuple[int, ...]:
         return self.priority_pending + self.ordinary_pending
 
 
 def _return_partition_descent(
-    seeds, roots, arcs, maximum, *, priority_flags=(), initial_work=0
-):
+    seeds: Sequence[_Bounds],
+    roots: Sequence[_Bounds | None],
+    arcs: Sequence[_Arc],
+    maximum: int,
+    *,
+    priority_flags: tuple[bool, ...] = (),
+    initial_work: int = 0,
+) -> _ReturnPartitionDescent:
     """Refine complete safe geometry with atomic FIFO or fixed-priority visits."""
     if (
         type(priority_flags) is not tuple
@@ -2411,14 +2586,15 @@ def _return_partition_descent(
             "initial classification work must stay within the forward budget"
         )
     flags = priority_flags or (False,) * len(seeds)
-    predecessors, successors = [[] for _ in seeds], [[] for _ in seeds]
+    predecessors: list[list[tuple[int, _Bounds, _GridRow]]] = [[] for _ in seeds]
+    successors: list[list[int]] = [[] for _ in seeds]
     for a, b, guard, shift in arcs:
         predecessors[b].append((a, guard, shift))
         successors[a].append(b)
     urgent = deque(v for v, flag in enumerate(flags) if flag)
     ordinary = deque(v for v, flag in enumerate(flags) if not flag)
     queued = set(range(len(seeds)))
-    current = list(seeds)
+    current: list[_Bounds | None] = list(seeds)
     work = _Work(maximum)
     work.count = initial_work
     visits = updates = priority_visits = ordinary_visits = 0
@@ -2463,17 +2639,17 @@ def _return_partition_descent(
 
 
 def _derive_return_safe_partition(
-    memory,
-    groups,
+    memory: C6CarriedReturnMemoryEnvelope,
+    groups: _TargetGroups,
     *,
-    exclusion_query_max_intersections=250_000,
-    max_partition_pieces=5000,
-    max_partition_construction_work=100_000,
-    max_partition_arcs=100_000,
-    max_partition_work=500_000,
-    excluded_predecessor_depth=0,
-    _construction_only=False,
-):
+    exclusion_query_max_intersections: int = 250_000,
+    max_partition_pieces: int = 5000,
+    max_partition_construction_work: int = 100_000,
+    max_partition_arcs: int = 100_000,
+    max_partition_work: int = 500_000,
+    excluded_predecessor_depth: int = 0,
+    _construction_only: bool = False,
+) -> C6CarriedReturnSafePartition:
     depth = _return_predecessor_depth(excluded_predecessor_depth)
     limits = tuple(
         _positive_integer(value, name)
@@ -2490,13 +2666,19 @@ def _derive_return_safe_partition(
     groups = _return_target_groups(groups, envelope.domain_zones, envelope.max_cells)
     exclusions = _derive_return_memory_region_queries(memory, groups, exclusion_limit)
     work = _Work(construction_limit)
-    bad_pieces, subtractions, vertices, seeds, roots, arcs = [], [], [], [], [], []
+    bad_pieces: list[C6CarriedReturnExcludedPiece] = []
+    subtractions: list[C6CarriedReturnSafeSubtraction] = []
+    vertices: list[tuple[int, int]] = []
+    seeds: list[_Bounds] = []
+    roots: list[_Bounds | None] = []
+    arcs: list[_Arc] = []
     initialized = complete = False
     status = "exclusion_not_verified"
-    queue, current = deque(), []
+    queue: Sequence[int] = ()
+    current: Sequence[_Bounds | None] = ()
     forward = visits = updates = 0
     edges = envelope.return_relation
-    predecessor = {
+    predecessor: _PredecessorProgress = {
         "relation_intersections": 0,
         "intersections": 0,
         "layers": [],
@@ -2509,9 +2691,9 @@ def _derive_return_safe_partition(
         status = "partition_construction_resource_limit"
         rows = tuple(edge.target_epi for edge in edges) + (envelope.state.epi,)
         zones = (*memory.retained_endpoint_zones, ((0,) * 7,) * 7)
-        by_memory = [[] for _ in edges]
+        by_memory: list[list[int]] = [[] for _ in edges]
         try:
-            bad_by_memory = [[] for _ in edges]
+            bad_by_memory: list[list[int]] = [[] for _ in edges]
             for exclusion_index, targets in enumerate(groups):
                 for i, piece, target, terminal in _return_history_target_pieces(
                     envelope, rows, zones, targets, work
@@ -2540,9 +2722,9 @@ def _derive_return_safe_partition(
                 work.charge()
                 if zone is None:
                     continue
-                pieces = (zone,)
+                pieces: tuple[_Bounds, ...] = (zone,)
                 for bad_index in bad_by_memory[i]:
-                    following = []
+                    following: list[_Bounds] = []
                     for source in pieces:
                         parts, basis = _return_safe_difference(
                             source, bad_pieces[bad_index].bounds, work
@@ -2585,12 +2767,14 @@ def _derive_return_safe_partition(
                     )
             initialized = True
             current = list(seeds)
-            queue = deque(range(len(vertices)))
+            queue = range(len(vertices))
             for i, j in memory.pair_arcs:
                 work.charge()
                 for a in by_memory[i]:
                     for b in by_memory[j]:
-                        guard = _intersection(seeds[a], memory.source_guards[j], work)
+                        guard = _return_optional_intersection(
+                            seeds[a], memory.source_guards[j], work
+                        )
                         guard = _return_optional_intersection(
                             guard,
                             _move(seeds[b], tuple(-v for v in edges[j].shift)),
@@ -2635,7 +2819,11 @@ def _derive_return_safe_partition(
         visits,
         updates,
         tuple(queue),
-        *limits,
+        exclusion_limit,
+        piece_limit,
+        construction_limit,
+        arc_limit,
+        forward_limit,
     )
     if depth:
         return C6CarriedReturnPredecessorPartition(
@@ -2660,7 +2848,9 @@ class C6CarriedReturnSafePartitionRegionExclusions:
     query_max_intersections: int
 
 
-def _return_safe_partition_query_graph(partition, maximum):
+def _return_safe_partition_query_graph(
+    partition: C6CarriedReturnSafePartition, maximum: int
+) -> tuple[tuple[_Arc, ...], bool, int]:
     work = _Work(maximum)
     graph, complete = [], False
     if partition.relation_complete:
@@ -2668,13 +2858,14 @@ def _return_safe_partition_query_graph(partition, maximum):
         edges = partition.memory_envelope.return_envelope.return_relation
         try:
             for a, b, guard, shift in partition.partition_arcs:
-                if zones[a] is None or zones[b] is None:
+                source, target = zones[a], zones[b]
+                if source is None or target is None:
                     work.charge()
                     continue
-                piece = _intersection(zones[a], guard, work)
+                piece = _intersection(source, guard, work)
                 if piece is not None:
                     piece = _intersection(
-                        piece, _move(zones[b], tuple(-v for v in shift)), work
+                        piece, _move(target, tuple(-v for v in shift)), work
                     )
                 if piece is not None:
                     graph.append((a, b, piece, shift))
@@ -2699,12 +2890,14 @@ def _return_safe_partition_query_graph(partition, maximum):
     return tuple(graph), complete, work.count
 
 
-def _derive_return_safe_partition_region_queries(partition, groups, maximum):
+def _derive_return_safe_partition_region_queries(
+    partition: C6CarriedReturnSafePartition, groups: _TargetGroups, maximum: int
+) -> C6CarriedReturnSafePartitionRegionExclusions:
     maximum = _positive_integer(maximum, "query_max_intersections")
     envelope = partition.memory_envelope.return_envelope
     groups = _return_target_groups(groups, envelope.domain_zones, envelope.max_cells)
     graph, complete, graph_work = _return_safe_partition_query_graph(partition, maximum)
-    incoming = {}
+    incoming: dict[int, list[tuple[int, _Bounds, _GridRow]]] = {}
     for a, b, guard, shift in graph:
         incoming.setdefault(b, []).append((a, guard, shift))
     rows = tuple(
@@ -2713,7 +2906,8 @@ def _derive_return_safe_partition_region_queries(partition, groups, maximum):
     zones = (*partition.retained_zones, ((0,) * 7,) * 7)
     queries = []
     for targets in groups:
-        initial, initialized, initial_work = (), False, 0
+        initial: _Zones = ()
+        initialized, initial_work = False, 0
         if complete:
             initial, initialized, initial_work = _return_history_query_initialization(
                 envelope,
@@ -2937,7 +3131,7 @@ class C6CarriedReturnSafeCover:
         return False
 
 
-def _return_cover_bounds(bounds, label, work):
+def _return_cover_bounds(bounds: _Bounds | None, label: str, work: _Work) -> None:
     work.charge()
     if bounds is None:
         return
@@ -2959,7 +3153,9 @@ def _return_cover_bounds(bounds, label, work):
         raise ValueError(f"{label} must be nonempty closed difference bounds")
 
 
-def _return_priority_regions(regions, maximum):
+def _return_priority_regions(
+    regions: _PriorityRegions, maximum: int
+) -> tuple[_PriorityRegions, int]:
     maximum = _positive_integer(maximum, "max_priority_regions")
     if type(regions) is not tuple or len(regions) > maximum:
         raise ValueError(
@@ -2980,8 +3176,10 @@ def _return_priority_regions(regions, maximum):
     return regions, work.count
 
 
-def _return_priority_flags(partition, regions):
-    by_memory = {}
+def _return_priority_flags(
+    partition: C6CarriedReturnSafePartition, regions: _PriorityRegions
+) -> tuple[tuple[bool, ...], bool, int]:
+    by_memory: dict[int, list[_Bounds | None]] = {}
     for memory, bounds in regions:
         by_memory.setdefault(memory, []).append(bounds)
     work = _Work(partition.max_partition_work)
@@ -3004,7 +3202,9 @@ def _return_priority_flags(partition, regions):
     return tuple(flags), True, work.count
 
 
-def _check_return_safe_cover(partition, candidate, maximum):
+def _check_return_safe_cover(
+    partition: C6CarriedReturnSafePartition, candidate: _Zones, maximum: int
+) -> C6CarriedReturnCoverCheck:
     """Check an image inequality on a private, already authenticated context.
 
     This arithmetic helper does not authenticate caller-supplied partitions. The
@@ -3081,21 +3281,21 @@ def _check_return_safe_cover(partition, candidate, maximum):
 
 
 def _derive_return_safe_cover(
-    memory,
-    groups,
+    memory: C6CarriedReturnMemoryEnvelope,
+    groups: _TargetGroups,
     *,
-    exclusion_query_max_intersections=250_000,
-    max_partition_pieces=5000,
-    max_partition_construction_work=100_000,
-    max_partition_arcs=100_000,
-    max_partition_work=500_000,
-    excluded_predecessor_depth=0,
-    priority_memory_regions=(),
-    candidate_retained_zones=None,
-    max_priority_regions=5000,
-    max_cover_work=100_000,
-    _validated_priority=None,
-):
+    exclusion_query_max_intersections: int = 250_000,
+    max_partition_pieces: int = 5000,
+    max_partition_construction_work: int = 100_000,
+    max_partition_arcs: int = 100_000,
+    max_partition_work: int = 500_000,
+    excluded_predecessor_depth: int = 0,
+    priority_memory_regions: _PriorityRegions = (),
+    candidate_retained_zones: _Zones | None = None,
+    max_priority_regions: int = 5000,
+    max_cover_work: int = 100_000,
+    _validated_priority: tuple[_PriorityRegions, int] | None = None,
+) -> C6CarriedReturnSafeCover:
     maximum = _positive_integer(max_cover_work, "max_cover_work")
     region_limit = _positive_integer(max_priority_regions, "max_priority_regions")
     regions, validation = (
@@ -3213,7 +3413,9 @@ class C6CarriedReturnSafeCoverRegionExclusions:
     query_max_intersections: int
 
 
-def _derive_return_safe_cover_region_queries(cover, groups, maximum):
+def _derive_return_safe_cover_region_queries(
+    cover: C6CarriedReturnSafeCover, groups: _TargetGroups, maximum: int
+) -> C6CarriedReturnSafeCoverRegionExclusions:
     """Reuse a same-invocation checked cover, never an external proof object."""
     partition = replace(
         cover.partition,
@@ -3304,7 +3506,7 @@ def derive_c6_carried_return_safe_cover_region_exclusions(
     *,
     target_region_groups: tuple[tuple[C6CarriedForwardZone, ...], ...],
     query_max_intersections: int = 250_000,
-    **cover_arguments,
+    **cover_arguments: Unpack[_CoverArguments],
 ) -> C6CarriedReturnSafeCoverRegionExclusions:
     """Rebuild and check one cover, then query unchanged whole target groups.
 

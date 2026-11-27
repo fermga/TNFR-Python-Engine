@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from fractions import Fraction as Q
 from functools import lru_cache
 from math import isqrt
+from typing import TypeAlias, cast
 
 from .._exact_time import exact_or_represented_real, exp_unit_bounds
 from ._phase_midpoint import _pi_bounds
@@ -41,7 +42,7 @@ _SCALE = 1 << INTERVAL_BITS
 _ATAN_TERMS = 64
 
 
-def _exact(value):
+def _exact(value: object) -> Q:
     if isinstance(value, Q):
         return exact_or_represented_real(value, "interval endpoint")
     if type(value) is int:
@@ -49,11 +50,11 @@ def _exact(value):
     raise TypeError("interval endpoints require exact Fraction or integer values")
 
 
-def _down(value):
+def _down(value: Q) -> Q:
     return Q((value.numerator * _SCALE) // value.denominator, _SCALE)
 
 
-def _up(value):
+def _up(value: Q) -> Q:
     return Q(-((-value.numerator * _SCALE) // value.denominator), _SCALE)
 
 
@@ -70,7 +71,7 @@ class I:  # noqa: E742 - conventional private interval-arithmetic notation
     lo: Q
     hi: Q
 
-    def __init__(self, lo, hi=None):
+    def __init__(self, lo: int | Q, hi: int | Q | None = None) -> None:
         lo = _exact(lo)
         hi = lo if hi is None else _exact(hi)
         if lo > hi:
@@ -79,73 +80,76 @@ class I:  # noqa: E742 - conventional private interval-arithmetic notation
         object.__setattr__(self, "hi", _up(hi))
 
     @classmethod
-    def point(cls, value):
+    def point(cls, value: int | Q) -> I:
         """Enclose an exact rational point, retaining rounding uncertainty."""
         return cls(value)
 
     @classmethod
-    def coerce(cls, value):
+    def coerce(cls, value: IntervalValue) -> I:
         """Admit an existing interval or an exact rational scalar."""
-        return value if isinstance(value, cls) else cls(value)
+        if isinstance(value, cls):
+            return value
+        # The constructor admits only scalars here and rejects a foreign interval subclass.
+        return cls(cast("int | Q", value))
 
     @property
-    def midpoint(self):
+    def midpoint(self) -> Q:
         return (self.lo + self.hi) / 2
 
     @property
-    def radius(self):
+    def radius(self) -> Q:
         return (self.hi - self.lo) / 2
 
     @property
-    def width(self):
+    def width(self) -> Q:
         return self.hi - self.lo
 
     @property
-    def abs_max(self):
+    def abs_max(self) -> Q:
         return max(abs(self.lo), abs(self.hi))
 
-    def contains(self, value):
+    def contains(self, value: object) -> bool:
         """Whether the whole supplied rational point/interval is enclosed."""
         if isinstance(value, I):
             return self.lo <= value.lo and value.hi <= self.hi
         value = _exact(value)
         return self.lo <= value <= self.hi
 
-    def __contains__(self, value):
+    def __contains__(self, value: object) -> bool:
         return self.contains(value)
 
-    def subset_of(self, other):
+    def subset_of(self, other: IntervalValue) -> bool:
         return I.coerce(other).contains(self)
 
-    def hull(self, other):
+    def hull(self, other: IntervalValue) -> I:
         other = I.coerce(other)
         return I(min(self.lo, other.lo), max(self.hi, other.hi))
 
-    def __neg__(self):
+    def __neg__(self) -> I:
         return I(-self.hi, -self.lo)
 
-    def __pos__(self):
+    def __pos__(self) -> I:
         return self
 
-    def __abs__(self):
+    def __abs__(self) -> I:
         return I(
             0 if self.contains(0) else min(abs(self.lo), abs(self.hi)), self.abs_max
         )
 
-    def __add__(self, other):
+    def __add__(self, other: IntervalValue) -> I:
         other = I.coerce(other)
         return I(self.lo + other.lo, self.hi + other.hi)
 
     __radd__ = __add__
 
-    def __sub__(self, other):
+    def __sub__(self, other: IntervalValue) -> I:
         other = I.coerce(other)
         return I(self.lo - other.hi, self.hi - other.lo)
 
-    def __rsub__(self, other):
+    def __rsub__(self, other: IntervalValue) -> I:
         return I.coerce(other) - self
 
-    def __mul__(self, other):
+    def __mul__(self, other: IntervalValue) -> I:
         other = I.coerce(other)
         corners = (
             self.lo * other.lo,
@@ -157,18 +161,18 @@ class I:  # noqa: E742 - conventional private interval-arithmetic notation
 
     __rmul__ = __mul__
 
-    def reciprocal(self):
+    def reciprocal(self) -> I:
         if self.contains(0):
             raise ZeroDivisionError("interval denominator contains zero")
         return I(1 / self.hi, 1 / self.lo)
 
-    def __truediv__(self, other):
+    def __truediv__(self, other: IntervalValue) -> I:
         return self * I.coerce(other).reciprocal()
 
-    def __rtruediv__(self, other):
+    def __rtruediv__(self, other: IntervalValue) -> I:
         return I.coerce(other) / self
 
-    def __pow__(self, exponent):
+    def __pow__(self, exponent: int) -> I:
         if type(exponent) is not int:
             raise TypeError("interval powers require an integer exponent")
         if exponent < 0:
@@ -181,15 +185,16 @@ class I:  # noqa: E742 - conventional private interval-arithmetic notation
 
 
 RationalInterval = I
+IntervalValue: TypeAlias = I | int | Q
 
 
 @lru_cache(maxsize=1)
-def pi_interval():
+def pi_interval() -> I:
     """Enclose mathematical pi using the shared Machin-series owner."""
     return I(*_pi_bounds())
 
 
-def exp_neg_unit(value):
+def exp_neg_unit(value: IntervalValue) -> I:
     """Enclose ``exp(-s)`` for the whole input interval within ``[0, 1]``.
 
     Decreasing monotonicity reverses the endpoint order. Positive exponential
@@ -214,7 +219,7 @@ def exp_neg_unit(value):
     return I(1 / upper_at_hi, 1 / lower_at_lo)
 
 
-def sqrt(value):
+def sqrt(value: IntervalValue) -> I:
     """Enclose the nonnegative square root by exact integer inequalities.
 
     Every admitted endpoint must be nonnegative. An interval crossing zero
@@ -226,7 +231,7 @@ def sqrt(value):
     if value.lo < 0:
         raise ValueError("square-root interval must be nonnegative")
 
-    def floor_root(endpoint):
+    def floor_root(endpoint: Q) -> int:
         scaled = endpoint.numerator * _SCALE * _SCALE
         return isqrt(scaled // endpoint.denominator)
 
@@ -237,19 +242,19 @@ def sqrt(value):
     return I(Q(lower, _SCALE), Q(upper, _SCALE))
 
 
-def cos(value):
+def cos(value: IntervalValue) -> I:
     """Enclose cosine with midpoint bounds and its global unit Lipschitz bound."""
     value = I.coerce(value)
     lower, upper = certified_cosine_bounds(value.midpoint, terms=32, bits=128)
     return I(max(Q(-1), lower - value.radius), min(Q(1), upper + value.radius))
 
 
-def sin(value):
+def sin(value: IntervalValue) -> I:
     """Enclose sine through cos(pi/2-x), including mathematical pi uncertainty."""
     return cos(pi_interval() / 2 - I.coerce(value))
 
 
-def _small_atan_ratio(value):
+def _small_atan_ratio(value: Q) -> I:
     """Enclose atan(t)/t for exact 0<=t<=1/2, continuously one at zero.
 
     The first 64 terms end with a negative term. The omitted alternating
@@ -268,7 +273,7 @@ def _small_atan_ratio(value):
 
 
 @lru_cache(maxsize=4096)
-def _atan_point(value):
+def _atan_point(value: Q) -> I:
     if value < 0:
         return -_atan_point(-value)
     if value <= Q(1, 2):
@@ -281,13 +286,13 @@ def _atan_point(value):
     return pi_interval() / 2 - _atan_point(1 / value)
 
 
-def atan(value):
+def atan(value: IntervalValue) -> I:
     """Enclose the principal arctangent using monotonicity and rational series."""
     value = I.coerce(value)
     return I(_atan_point(value.lo).lo, _atan_point(value.hi).hi)
 
 
-def arg(real, imaginary):
+def arg(real: IntervalValue, imaginary: IntervalValue) -> I:
     """Enclose principal Arg(real+i*imaginary) on a whole regular rectangle.
 
     The nonpositive real ray, including zero, is excluded. A rectangle must
@@ -312,13 +317,13 @@ def arg(real, imaginary):
 
 
 @lru_cache(maxsize=4096)
-def _atan_ratio_point(value):
+def _atan_ratio_point(value: Q) -> I:
     if value <= Q(1, 2):
         return _small_atan_ratio(value)
     return _atan_point(value) / I(value)
 
 
-def atan_ratio(value):
+def atan_ratio(value: IntervalValue) -> I:
     """Enclose the continuous even function atan(t)/t, equal to one at zero.
 
     The integral representation integral_0^1 1/(1+t*t*s*s) ds proves it is

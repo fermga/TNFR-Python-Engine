@@ -20,6 +20,7 @@ import networkx as nx  # noqa: F401 - retain the existing module attribute
 from ..mathematics._neighbor_differences import mean_neighbor_difference
 from ..mathematics.unified_numerical import compute_phase_difference, np
 from ..metrics.common import finite_population_std
+from ..types import NodeId, TNFRGraph
 from ._edge_semantics import structural_path_weight
 from ._helpers import finite_real_scalar
 from ._helpers import get_dnfr as _get_dnfr
@@ -87,7 +88,12 @@ def compute_phase_current(G: Any) -> dict[Any, float]:
     level=CacheLevel.DERIVED_METRICS,
     dependencies={"graph_topology", "node_phase"},
 )
-def _phase_current_cached(G, node_order, neighbor_order, phase_values):
+def _phase_current_cached(
+    G: TNFRGraph,
+    node_order: tuple[NodeId, ...],
+    neighbor_order: tuple[tuple[NodeId, ...], ...],
+    phase_values: tuple[float, ...],
+) -> dict[NodeId, float]:
     """Cache current only after raw phase admission; public maps are detached."""
     current: dict[Any, float] = {}
 
@@ -173,7 +179,12 @@ def compute_dnfr_flux(G: Any) -> dict[Any, float]:
     level=CacheLevel.DERIVED_METRICS,
     dependencies={"graph_topology", "node_dnfr"},
 )
-def _dnfr_flux_cached(G, node_order, neighbor_order, pressure_values):
+def _dnfr_flux_cached(
+    G: TNFRGraph,
+    node_order: tuple[NodeId, ...],
+    neighbor_order: tuple[tuple[NodeId, ...], ...],
+    pressure_values: tuple[float, ...],
+) -> dict[NodeId, float]:
     """Cache flux only after raw pressure admission; public maps are detached."""
     flux: dict[Any, float] = {}
 
@@ -226,7 +237,7 @@ def compute_extended_canonical_suite(G: Any) -> dict[str, dict[Any, float]]:
 # Additional transport and deformation fields for advanced analysis.
 
 
-def compute_phase_strain(G, scale=1):
+def compute_phase_strain(G: TNFRGraph, scale: int = 1) -> dict[NodeId, float]:
     """Read the population variance of neighboring phase-gradient magnitudes.
 
     This research snapshot contains no time interval and is not a deformation
@@ -254,7 +265,7 @@ def compute_phase_strain(G, scale=1):
     return strain
 
 
-def compute_phase_vorticity(G):
+def compute_phase_vorticity(G: TNFRGraph) -> dict[NodeId, float]:
     """Read the legacy inverse-length mean wrapped neighbor displacement.
 
     The historical name is retained for compatibility. The formula is
@@ -308,7 +319,7 @@ def compute_phase_vorticity(G):
     return vorticity
 
 
-def compute_reorganization_strain(G):
+def compute_reorganization_strain(G: TNFRGraph) -> dict[NodeId, float]:
     """Read the population standard deviation of neighboring stored pressure.
 
     This research snapshot is spatial dispersion, not a force or a measured
@@ -329,7 +340,7 @@ def compute_reorganization_strain(G):
     return strain
 
 
-def compute_extended_dynamics_suite(G):
+def compute_extended_dynamics_suite(G: TNFRGraph) -> dict[str, dict[NodeId, float]]:
     """Compute all research-phase extended fields together.
 
     **Status**: RESEARCH (comprehensive structural analysis)

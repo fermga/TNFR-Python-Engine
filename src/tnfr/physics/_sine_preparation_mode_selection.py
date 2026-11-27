@@ -13,7 +13,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_pair
 from ..mathematics._exact_linear_algebra import exact_matrix_product
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval, sqrt
 from ._cycle_algebra import dirichlet_energy, dot, laplacian_matrix
@@ -141,8 +143,8 @@ def _paired_source_construction() -> _PairedPreparation:
         common_initial_form_storage=dirichlet_energy(forms[0]),
         target_phase_turns_by_class=targets,
         target_principal_edge_turns_by_class=principal,
-        target_sine_balance_certified_by_class=balanced,
-        target_windings=tuple(int(value) for value in windings),
+        target_sine_balance_certified_by_class=fixed_pair(balanced),
+        target_windings=fixed_pair(int(value) for value in windings),
         source_pairing_certified=all(checks),
     )
 
@@ -252,7 +254,11 @@ class _PreparationModeSelection:
 
 
 def _assess_preparation_mode_selection(
-    *, scaled_time, form_error_bound, phase_error_bound, radius
+    *,
+    scaled_time: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    radius: RealInput,
 ) -> _PreparationModeSelection:
     """Re-admit budgets and bound both branches of the fixed paired family.
 
@@ -358,7 +364,9 @@ def _assess_preparation_mode_selection(
     radius_margins = tuple(I(r**2 - value) for value in norms)
     radius_flags = tuple(value.lo > 0 for value in radius_margins)
     storage_margins = (
-        tuple(I(barrier - value) for value in energies) if barrier is not None else None
+        fixed_pair(I(barrier - value) for value in energies)
+        if barrier is not None
+        else None
     )
     storage_flags = tuple(
         storage_margins is not None and storage_margins[i].lo > 0 for i in (0, 1)
@@ -408,22 +416,22 @@ def _assess_preparation_mode_selection(
         inverse_gamma_bounds=inverse_gamma,
         eta_bounds=eta,
         forcing_norm_bounds=forcing,
-        nominal_scaled_initial_norm_upper_bounds=tuple(
+        nominal_scaled_initial_norm_upper_bounds=fixed_pair(
             value.hi for value in nominal_norms
         ),
-        scaled_initial_error_norm_upper_bounds=form_errors,
-        scaled_initial_norm_upper_bounds=initial_norms,
+        scaled_initial_error_norm_upper_bounds=fixed_pair(form_errors),
+        scaled_initial_norm_upper_bounds=fixed_pair(initial_norms),
         initial_phase_error_norm_upper_bound=phase_error,
         exponential_decay_bounds=decay,
         proxy_target_error_bounds_by_class=proxy_errors,
-        proxy_target_distance_bounds=distances,
-        scaled_form_radius_upper_bounds=tuple(scaled_radii),
-        endpoint_form_norm_upper_bounds=tuple(form_norms),
-        endpoint_phase_error_norm_upper_bounds=tuple(phase_errors),
-        endpoint_target_phase_norm_upper_bounds=tuple(phase_norms),
-        endpoint_relative_norm_squared_upper_bounds=tuple(norms),
-        endpoint_excess_storage_upper_bounds=tuple(energies),
-        target_phase_storage_bounds_by_class=tuple(
+        proxy_target_distance_bounds=fixed_pair(distances),
+        scaled_form_radius_upper_bounds=fixed_pair(scaled_radii),
+        endpoint_form_norm_upper_bounds=fixed_pair(form_norms),
+        endpoint_phase_error_norm_upper_bounds=fixed_pair(phase_errors),
+        endpoint_target_phase_norm_upper_bounds=fixed_pair(phase_norms),
+        endpoint_relative_norm_squared_upper_bounds=fixed_pair(norms),
+        endpoint_excess_storage_upper_bounds=fixed_pair(energies),
+        target_phase_storage_bounds_by_class=fixed_pair(
             9 * (1 - cos(2 * k * pi / 9)) for k in _WINDINGS
         ),
         initial_zero_winding_margin_bounds=initial_margin,
@@ -434,11 +442,11 @@ def _assess_preparation_mode_selection(
         phase_hessian_lower_bound=hessian,
         coercivity_lower_bound=coercivity,
         barrier_lower_bound=barrier,
-        endpoint_radius_margin_bounds=radius_margins,
-        endpoint_radius_certified_by_class=radius_flags,
+        endpoint_radius_margin_bounds=fixed_pair(radius_margins),
+        endpoint_radius_certified_by_class=fixed_pair(radius_flags),
         storage_barrier_margin_bounds=storage_margins,
-        storage_barrier_certified_by_class=storage_flags,
-        formation_certified_by_class=formation,
+        storage_barrier_certified_by_class=fixed_pair(storage_flags),
+        formation_certified_by_class=fixed_pair(formation),
         symmetry_inequivalent=inequivalent,
         matched_observation_mode_distinction_certified=certified,
         status=(

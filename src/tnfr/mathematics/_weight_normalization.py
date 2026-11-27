@@ -2,10 +2,24 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from numpy.typing import ArrayLike, NDArray
+
 from .unified_numerical import np
 
 
-def normalize_weights(weights, *, source=None, node_count=None):
+def normalize_weights(
+    weights: ArrayLike,
+    *,
+    source: ArrayLike | None = None,
+    node_count: int | np.integer | None = None,
+) -> tuple[
+    NDArray[np.float64],
+    NDArray[np.float64],
+    NDArray[np.float64] | NDArray[np.signedinteger],
+]:
     """Return probabilities, row maxima and row totals in scaled coordinates.
 
     ``source=None`` accepts a vector (one row) or a dense matrix. Otherwise
@@ -24,7 +38,7 @@ def normalize_weights(weights, *, source=None, node_count=None):
     try:
         if np.iscomplexobj(weights):
             raise ValueError("Weights must be real")
-        values = np.asarray(weights, dtype=float)
+        values = np.asarray(weights, dtype=np.float64)
     except (TypeError, ValueError, OverflowError) as exc:
         raise ValueError("Weights require finite nonnegative real values") from exc
     if not np.all(np.isfinite(values)) or np.any(values < 0.0):
@@ -61,7 +75,7 @@ def normalize_weights(weights, *, source=None, node_count=None):
         or np.any(indices >= node_count)
     ):
         raise ValueError("Sparse source indices must lie within node_count")
-    scale = np.zeros(node_count, dtype=float)
+    scale = np.zeros(node_count, dtype=np.float64)
     np.maximum.at(scale, indices, values)
     normalized = np.zeros_like(values)
     edge_scale = scale[indices]

@@ -7,9 +7,11 @@ constitutive state, not an identified physical bath or an acquired NFR mode.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, pi_interval
 from ._organized_parent_acquisition import (
@@ -28,7 +30,7 @@ _RESERVOIR_CENTER = Q(12, 5)
 _STORAGE_BUDGET = Q(3)
 
 
-def _port(value):
+def _port(value: str) -> str:
     if type(value) is not str or value not in ("connected", "disconnected"):
         raise ValueError("port must be 'connected' or 'disconnected'")
     return value
@@ -88,7 +90,11 @@ class _ParentReservoirObservation:
 
 
 def _observe_parent_reservoir_exchange(
-    *, form, phase_offsets, reservoir_state, port
+    *,
+    form: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+    reservoir_state: RealInput,
+    port: str,
 ) -> _ParentReservoirObservation:
     """Observe the fixed autonomous joint law or its disconnected control."""
     selected = _port(port)
@@ -105,8 +111,13 @@ def _observe_parent_reservoir_exchange(
 
 
 def _observe_admitted_parent_reservoir_exchange(
-    *, form, phase_offsets, reservoir_state, port, leakage
-):
+    *,
+    form: tuple[Q, ...],
+    phase_offsets: tuple[Q, ...],
+    reservoir_state: Q,
+    port: str,
+    leakage: str,
+) -> _ParentReservoirObservation:
     """Joint algebra for caller-admitted primitives and one declared leakage.
 
     The public-to-this-module adapters own scalar, vector and law admission.
@@ -274,7 +285,10 @@ class _OrganizedParentReservoirExchange:
 
 
 def _assess_organized_parent_reservoir_exchange(
-    *, form_error_bounds, phase_error_bounds, reservoir_error_bound
+    *,
+    form_error_bounds: Iterable[RealInput],
+    phase_error_bounds: Iterable[RealInput],
+    reservoir_error_bound: RealInput,
 ) -> _OrganizedParentReservoirExchange:
     """Assess the frozen reservoir mechanism without moving its response gate.
 

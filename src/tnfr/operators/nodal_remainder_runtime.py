@@ -9,10 +9,10 @@ existing visible-EPI custom-integrator contract are unchanged.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Mapping, MutableMapping, Sequence
 from dataclasses import dataclass, field
 from fractions import Fraction
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import networkx as nx
 
@@ -67,7 +67,14 @@ _ALLOWED_NAMES = frozenset(("coupling", "coherence", "silence"))
 _FLOW_OWNER = object()
 
 
-def _intact(value, version):
+if TYPE_CHECKING:
+    from .definitions import Operator
+    from .grammar_execution import ValidatedSequence
+
+
+def _intact(
+    value: NodalRemainderRuntimeBinding | NodalRemainderEventExecution, version: str
+) -> bool:
     try:
         return bool(
             value._proof_stamp
@@ -94,7 +101,7 @@ class NodalRemainderRuntimeBinding:
     _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
 
     @property
-    def intact(self):
+    def intact(self) -> bool:
         try:
             return self.binding_identity == id(self) and _intact(
                 self, "nodal_remainder_binding_v1"
@@ -103,7 +110,14 @@ class NodalRemainderRuntimeBinding:
             return False
 
 
-def _new_binding(graph, nodes, time, state, support, kind):
+def _new_binding(
+    graph: nx.Graph,
+    nodes: tuple[object, ...],
+    time: float,
+    state: NodalRemainderState,
+    support: tuple[object, ...],
+    kind: tuple[object, ...],
+) -> NodalRemainderRuntimeBinding:
     value = NodalRemainderRuntimeBinding(nodes, time, state, id(graph), support, kind)
     object.__setattr__(value, "binding_identity", id(value))
     object.__setattr__(
@@ -174,7 +188,7 @@ class NodalRemainderEventExecution:
     _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
 
     @property
-    def runtime_provenance_certified(self):
+    def runtime_provenance_certified(self) -> bool:
         try:
             return bool(
                 self.execution_identity == id(self)
@@ -187,19 +201,24 @@ class NodalRemainderEventExecution:
             return False
 
     @property
-    def solver_accuracy_certified(self):
+    def solver_accuracy_certified(self) -> bool:
         return False
 
     @property
-    def future_or_repeated_schedule_stability_certified(self):
+    def future_or_repeated_schedule_stability_certified(self) -> bool:
         return False
 
     @property
-    def pressure_readout(self):
+    def pressure_readout(self) -> str:
         return "canonical_default_pressure_from_visible_epi"
 
 
-def _scalar(data, aliases, label, default=0.0):
+def _scalar(
+    data: MutableMapping[object, object],
+    aliases: tuple[str, ...],
+    label: str,
+    default: float = 0.0,
+) -> float:
     # Captures can occur outside a whole-graph read-only observation. Resolve
     # exact stored keys without dispatching a mapping subclass's read hooks.
     # A string-subclass core key would otherwise be read by ordinary aliases
@@ -219,7 +238,11 @@ def _scalar(data, aliases, label, default=0.0):
     return value
 
 
-def _chart(graph):
+def _chart(
+    graph: nx.Graph,
+) -> tuple[
+    tuple[object, ...], tuple[float, ...], tuple[object, ...], tuple[object, ...]
+]:
     layout = _networkx_runtime_layout(graph)
     nodes = tuple(node for node, _data in layout.node_data)
     if not nodes:
@@ -242,19 +265,24 @@ def _chart(graph):
     return nodes, epi, support, kind
 
 
-def _same_nodes(left, right):
+def _same_nodes(left: Sequence[object], right: Sequence[object]) -> bool:
     return len(left) == len(right) and all(
         a is b for a, b in zip(left, right, strict=True)
     )
 
 
-def _require_binding(graph, binding, *, lower, upper):
+def _require_binding(
+    graph: nx.Graph,
+    binding: object,
+    *,
+    lower: float,
+    upper: float,
+) -> None:
     _configuration(graph, lower, upper)
     if type(binding) is not NodalRemainderRuntimeBinding or not binding.intact:
         raise TNFRValueError("the persistent nodal remainder binding is invalid")
-    if graph.graph.get(_STATE_KEY) is not binding or binding.graph_identity != id(
-        graph
-    ):
+    foreign_owner = graph.graph.get(_STATE_KEY) is not binding
+    if foreign_owner or binding.graph_identity != id(graph):
         raise TNFRValueError(
             "the nodal remainder binding belongs to a different graph or owner"
         )
@@ -276,7 +304,11 @@ def _require_binding(graph, binding, *, lower, upper):
     )
 
 
-def _owned_binding_commit(graph, before, after):
+def _owned_binding_commit(
+    graph: nx.Graph,
+    before: NodalRemainderRuntimeBinding | None,
+    after: NodalRemainderRuntimeBinding,
+) -> None:
     if before is None:
         if _STATE_KEY in graph.graph:
             raise TNFRValueError(
@@ -288,7 +320,8 @@ def _owned_binding_commit(graph, before, after):
         )
     layout = _networkx_runtime_layout(graph)
     opaque = events._canonical_graph_storage_references(graph, layout)
-    retained, transient = [], []
+    retained: list[object] = []
+    transient: list[tuple[str, object]] = []
     protected = events._protected_graph_identity_signature(
         graph,
         excluded_node_keys=frozenset(),
@@ -310,7 +343,7 @@ def _owned_binding_commit(graph, before, after):
     events._remove_transient_networkx_cached_views(graph, tuple(transient))
 
 
-def _snapshot(graph):
+def _snapshot(graph: nx.Graph) -> NodalFlowStateSnapshot:
     value, captured = events._capture_interval_endpoint(graph)
     if not captured or value is None:
         raise TNFRValueError(
@@ -319,7 +352,7 @@ def _snapshot(graph):
     return value
 
 
-def _phase_tuple(graph):
+def _phase_tuple(graph: nx.Graph) -> tuple[float, ...]:
     """Capture stored phases in the executor's ordered scalar chart.
 
     NodalFlowStateSnapshot intentionally contains only the flow channels.
@@ -332,7 +365,7 @@ def _phase_tuple(graph):
     )
 
 
-def _configuration(graph, lower, upper):
+def _configuration(graph: nx.Graph, lower: float, upper: float) -> bool:
     mapping = graph.graph
     if mapping.get("integrator") is not None:
         raise TNFRValueError(
@@ -401,7 +434,18 @@ def execute_nodal_remainder_event_schedule(
     transaction = GraphTransactionSnapshot(graph)
     try:
 
-        def prepare():
+        def prepare() -> tuple[
+            tuple[object, ...],
+            tuple[object, ...],
+            tuple[object, ...],
+            NodalRemainderState,
+            bool,
+            dict[str, bool],
+            tuple[Operator, ...],
+            ValidatedSequence | None,
+            tuple[PhysicalFlowPartition, ...],
+            NodalRemainderRuntimeBinding | None,
+        ]:
             if type(schedule) is not OperatorEventSchedule:
                 raise TypeError("schedule must be an OperatorEventSchedule")
             schedule.__post_init__()
@@ -455,18 +499,20 @@ def execute_nodal_remainder_event_schedule(
             operators,
             word,
             partitions,
-            binding,
+            existing_binding,
         ) = prepared
-        if binding is None:
+        if existing_binding is None:
             binding = _new_binding(
                 graph, nodes, schedule.start_time, zero_state, support, kind
             )
             _owned_binding_commit(graph, None, binding)
+        else:
+            binding = existing_binding
         initial_binding = binding
         partition_index = {item.parent_interval.index: item for item in partitions}
         flows, committed_events, refresh_records = [], [], []
 
-        def refresh(label):
+        def refresh(label: str) -> NodalRemainderPressureRefresh:
             _require_binding(graph, binding, lower=epi_lower, upper=epi_upper)
             before = _snapshot(graph)
             callback, checks, _label = events._invoke_restricted_pressure_refresh(
@@ -489,7 +535,7 @@ def execute_nodal_remainder_event_schedule(
             refresh_records.append(record)
             return record
 
-        def stage_pressure_refresh(live_graph):
+        def stage_pressure_refresh(live_graph: nx.Graph) -> None:
             if live_graph is not graph:
                 raise TNFRValueError(
                     "stage pressure refresh changed its live graph owner"

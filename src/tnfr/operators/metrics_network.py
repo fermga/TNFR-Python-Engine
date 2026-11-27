@@ -6,6 +6,7 @@ from typing import Any
 
 from ..mathematics.unified_numerical import compute_circular_mean, np
 from ..metrics.trig import neighbor_phase_mean
+from ..types import NodeId, TNFRGraph
 from ..utils import angle_diff
 from .metrics_core import ALIAS_DNFR, ALIAS_EPI, ALIAS_THETA, ALIAS_VF
 from .metrics_core import get_node_attr as _get_node_attr
@@ -31,14 +32,14 @@ _EXPECTED_ACTIVE_NEIGHBORS = 3.0
 
 
 def coupling_metrics(
-    G,
-    node,
-    theta_before,
-    dnfr_before=None,
-    vf_before=None,
-    edges_before=None,
-    epi_before=None,
-):
+    G: TNFRGraph,
+    node: NodeId,
+    theta_before: float,
+    dnfr_before: float | None = None,
+    vf_before: float | None = None,
+    edges_before: int | None = None,
+    epi_before: float | None = None,
+) -> dict[str, object]:
     """UM - Coupling metrics: phase alignment, link formation, synchrony, ΔNFR reduction.
 
     Extended metrics for Coupling (UM) operator that track structural changes,
@@ -218,9 +219,10 @@ def coupling_metrics(
         for record in records:
             if not isinstance(record, dict):
                 continue
-            coupling_strength_total += float(
-                record.get("weight", record.get("coupling", 0.0))
-            )
+            weight = record.get("weight", record.get("coupling", 0.0))
+            if weight is None:
+                raise TypeError("Coupling strength must be numeric")
+            coupling_strength_total += float(weight)
     metrics["coupling_strength_total"] = coupling_strength_total
 
     # Phase dispersion around the circular mean, using shortest-arc residuals.
@@ -248,11 +250,8 @@ def coupling_metrics(
 
 
 def resonance_metrics(
-    G,
-    node,
-    epi_before,
-    vf_before=None,
-):
+    G: TNFRGraph, node: NodeId, epi_before: float, vf_before: float | None = None
+) -> dict[str, object]:
     """RA - Resonance metrics: EPI propagation, νf amplification, phase strengthening.
 
     Canonical TNFR resonance metrics include:
@@ -473,7 +472,7 @@ def _estimate_time_to_collapse(G: Any, node: Any) -> float:
 
 def silence_metrics(
     G: Any, node: Any, vf_before: float, epi_before: float
-) -> dict[str, float]:
+) -> dict[str, object]:
     """SHA - Silence metrics: νf reduction, EPI preservation, duration tracking.
 
     Extended metrics for deep analysis of structural preservation effectiveness.

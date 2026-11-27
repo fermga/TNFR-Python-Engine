@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import sys
 from copy import deepcopy
 from dataclasses import FrozenInstanceError
+from fractions import Fraction
 
 import networkx as nx
 import pytest
@@ -354,3 +356,90 @@ def test_positive_sha_product_cannot_underflow_into_a_declared_zero_capacity():
         0.0,
     )
     assert silence_capacity_proposal(0.0, 0.5) == (0.0, 0.0)
+
+
+@pytest.mark.parametrize(
+    "form",
+    [
+        True,
+        "-0.25",
+        Fraction(1, 10**400),
+        {"continuous": [-0.25, -0.5], "discrete": [-0.25], "grid": [0.0, 1.0]},
+    ],
+)
+def test_silence_proposal_admits_the_authoritative_form_before_preserving_it(form):
+    graph = _graph()
+    graph.nodes[0][ALIAS_EPI[0]] = form
+    graph.nodes[0][ALIAS_EPI[-1]] = 0.5
+    before = _logical_state(graph)
+    with pytest.raises(TNFRValueError, match="preserved_epi"):
+        propose_silence_stage(graph, 0, {}, timestamp="time")
+    assert _logical_state(graph) == before
+
+
+def test_silence_proposal_preserves_the_sign_of_a_uniform_serialized_epi():
+    graph = _graph()
+    graph.nodes[0][ALIAS_EPI[0]] = {
+        "continuous": [-0.25, -0.25],
+        "discrete": [-0.25],
+        "grid": [0.0, 1.0],
+    }
+    proposal = propose_silence_stage(graph, 0, {}, timestamp="time")
+    assert proposal.preserved_epi == -0.25
+
+
+@pytest.mark.parametrize("atomic", [False, True])
+@pytest.mark.parametrize(
+    "channel,value",
+    [
+        ("latent", "false"),
+        ("preserved_epi", True),
+        ("preserved_epi", float("nan")),
+        ("silence_duration", -1.0),
+        ("silence_duration", Fraction(1, 10**400)),
+        ("MAX_SILENCE_DURATION", True),
+        ("MAX_SILENCE_DURATION", float("inf")),
+    ],
+)
+def test_emission_rejects_invalid_active_memory_before_lineage_or_history(
+    atomic, channel, value
+):
+    from tnfr.operators.definitions import Emission
+    from tnfr.operators.network_stage import execute_pointwise_stage
+    from tnfr.operators.preconditions import OperatorPreconditionError
+
+    graph = _graph()
+    graph.nodes[1].update(latent=True, preserved_epi=0.2, silence_duration=0.0)
+    if channel == "MAX_SILENCE_DURATION":
+        graph.graph[channel] = value
+    else:
+        graph.nodes[1][channel] = value
+    before = _logical_state(graph)
+    with pytest.raises((TNFRValueError, OperatorPreconditionError), match=channel):
+        if atomic:
+            execute_pointwise_stage(graph, Emission(), (0, 1), timestamp="time")
+        else:
+            Emission()(graph, 1)
+    assert _logical_state(graph) == before
+
+
+def test_false_latency_does_not_consume_stale_memory_in_an_emission_proposal():
+    graph = _graph()
+    graph.nodes[0].update(latent=False, silence_duration="unused", preserved_epi=True)
+    graph.graph["MAX_SILENCE_DURATION"] = "unused"
+    proposal = propose_emission_stage(graph, 0, {}, timestamp="time")
+    assert not proposal.warning_messages
+    assert not proposal.latency_keys_to_clear
+
+
+def test_emission_rejects_unrepresentable_latency_drift_before_warning_or_commit():
+    from tnfr.operators.preconditions import OperatorPreconditionError
+
+    graph = _graph()
+    graph.nodes[0].update(
+        EPI=-sys.float_info.max, latent=True, preserved_epi=sys.float_info.max
+    )
+    before = _logical_state(graph)
+    with pytest.raises(OperatorPreconditionError, match="EPI latency drift"):
+        propose_emission_stage(graph, 0, {}, timestamp="time")
+    assert _logical_state(graph) == before

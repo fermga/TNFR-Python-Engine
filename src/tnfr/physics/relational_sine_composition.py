@@ -7,11 +7,13 @@ frame inference or authentication is performed.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass, replace
 from fractions import Fraction as Q
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, overload
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos
 from ._sine_admission import _admit_sine_source, _sine_model_coefficients
 from .phase_cycle_geometry import PhaseCycleGeometry
@@ -101,7 +103,7 @@ class SinePatternComposition:
         "no_live_edges_nodal_reset_trajectory_contact_occurrence_or_native_law_transfer",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Export exact evidence and availability after checking nested labels."""
         from ..sdk.relational_reports import _project, _validate_label_groups
 
@@ -124,7 +126,7 @@ class SinePatternComposition:
         }
 
 
-def _rebuild_pattern(source):
+def _rebuild_pattern(source: SineRelativePattern) -> SineRelativePattern:
     return _bound_sine_pattern_from_rows(
         reference_node=source.reference_node,
         reference_model=source.reference_model,
@@ -139,7 +141,9 @@ def _rebuild_pattern(source):
     )
 
 
-def _optional_scalar(value, label, *, nonnegative=False):
+def _optional_scalar(
+    value: RealInput | None, label: str, *, nonnegative: bool = False
+) -> None | Q:
     if value is None:
         return None
     value = exact_or_represented_real(value, label)
@@ -148,7 +152,21 @@ def _optional_scalar(value, label, *, nonnegative=False):
     return value
 
 
-def _mean_bounds(values, errors, weights):
+@overload
+def _mean_bounds(
+    values: tuple[Q, ...], errors: tuple[Q, ...], weights: tuple[Q, ...]
+) -> I: ...
+
+
+@overload
+def _mean_bounds(
+    values: None, errors: tuple[Q, ...], weights: tuple[Q, ...]
+) -> None: ...
+
+
+def _mean_bounds(
+    values: tuple[Q, ...] | None, errors: tuple[Q, ...], weights: tuple[Q, ...]
+) -> None | I:
     if values is None:
         return None
     total = sum(weights, Q(0))
@@ -169,10 +187,16 @@ class _CompositionSupport:
     joined_degrees: tuple[int, ...]
     separate_weights: tuple[Q, ...]
     joined_weights: tuple[Q, ...]
-    coefficients: tuple[float, float, float]
+    coefficients: tuple[Q, Q, Q]
 
 
-def _composition_support(left, right, left_edges, right_edges, bridge):
+def _composition_support(
+    left: SineRelativePattern,
+    right: SineRelativePattern,
+    left_edges: tuple[tuple[int, int], ...],
+    right_edges: tuple[tuple[int, int], ...],
+    bridge: Iterable[Hashable],
+) -> _CompositionSupport:
     """Admit one bridge and rebuild its geometry before interval calculations."""
     coefficients = _sine_model_coefficients(left.reference_model, positive_loss=True)
     if (
@@ -207,7 +231,7 @@ def _composition_support(left, right, left_edges, right_edges, bridge):
     )
     geometry = _derive_phase_geometry(nodes, indices)
     edges = tuple((nodes[i], nodes[j]) for i, j in geometry.edges)
-    neighbors = [[] for _ in nodes]
+    neighbors: list[list[int]] = [[] for _ in nodes]
     for i, j in geometry.edges:
         neighbors[i].append(j)
         neighbors[j].append(i)
@@ -229,7 +253,7 @@ def _composition_support(left, right, left_edges, right_edges, bridge):
     )
 
 
-def _composition_edge_offsets(values, count):
+def _composition_edge_offsets(values: Iterable[int], count: int) -> tuple[int, ...]:
     offsets = _ordered(values, "edge_turn_offsets", limit=count + 1)
     if len(offsets) != count or any(type(value) is not int for value in offsets):
         raise ValueError(
@@ -238,7 +262,9 @@ def _composition_edge_offsets(values, count):
     return offsets
 
 
-def _composition_work(bridge_cost, allowance):
+def _composition_work(
+    bridge_cost: I | None, allowance: Q | None
+) -> tuple[str, I | None]:
     margin = (
         None if allowance is None or bridge_cost is None else allowance - bridge_cost
     )
@@ -256,15 +282,15 @@ def _composition_work(bridge_cost, allowance):
 
 
 def assess_sine_pattern_composition(
-    left,
-    right,
+    left: SineRelativePattern,
+    right: SineRelativePattern,
     *,
-    bridge,
-    observation_time,
-    edge_turn_offsets,
-    form_origin_difference=None,
-    phase_origin_difference=None,
-    work_allowance=None,
+    bridge: Iterable[Hashable],
+    observation_time: RealInput,
+    edge_turn_offsets: Iterable[int],
+    form_origin_difference: RealInput | None = None,
+    phase_origin_difference: RealInput | None = None,
+    work_allowance: RealInput | None = None,
 ) -> SinePatternComposition:
     """Admit a joint residual family and assess its supplied bridge and capture.
 
@@ -335,7 +361,12 @@ def assess_sine_pattern_composition(
         if value is None
     )
     joined = capture = bridge_cost = None
-    if not reasons:
+    if (
+        forms is not None
+        and phases is not None
+        and form_cost is not None
+        and phase_cost is not None
+    ):
         joined = _bound_sine_pattern_from_rows(
             reference_node=left.reference_node,
             reference_model=left.reference_model,
@@ -465,37 +496,37 @@ class SinePreparedComposition:
     )
 
     @property
-    def left(self):
+    def left(self) -> SinePreparedEntry:
         """Return the rebuilt left analytic entry."""
         return self.source.left
 
     @property
-    def right(self):
+    def right(self) -> SinePreparedEntry:
         """Return the rebuilt right analytic entry."""
         return self.source.right
 
     @property
-    def nodes(self):
+    def nodes(self) -> tuple[Hashable, ...]:
         """Return the complete ordered joint support."""
         return self.source.nodes
 
     @property
-    def edges(self):
+    def edges(self) -> tuple[tuple[Hashable, Hashable], ...]:
         """Return joint edges in canonical index order."""
         return self.source.edges
 
     @property
-    def bridge(self):
+    def bridge(self) -> tuple[Hashable, Hashable]:
         """Return the supplied left-to-right bridge endpoints."""
         return self.source.bridge
 
     @property
-    def observation_time(self):
+    def observation_time(self) -> Q:
         """Return the common derived endpoint time, not an observed timestamp."""
         return self.source.observation_time
 
     @property
-    def acquisition_and_capture_certified(self):
+    def acquisition_and_capture_certified(self) -> bool:
         """Require both rebuilt acquisitions and whole-state joint capture."""
         return (
             self.left.admitted
@@ -504,7 +535,7 @@ class SinePreparedComposition:
             and self.capture.admitted
         )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Validate nested labels and project exact retained analytic evidence."""
         from ..sdk.relational_reports import _project
 
@@ -517,7 +548,9 @@ class SinePreparedComposition:
         }
 
 
-def _validate_sine_prepared_composition_source_labels(source):
+def _validate_sine_prepared_composition_source_labels(
+    source: SinePreparedCompositionSource,
+) -> None:
     from ..sdk.relational_reports import _validate_label_groups
     from .relational_sine_entry import _validate_sine_prepared_entry_labels
 
@@ -526,7 +559,9 @@ def _validate_sine_prepared_composition_source_labels(source):
     _validate_sine_prepared_entry_labels(source.right)
 
 
-def _entry_declarations(entry):
+def _entry_declarations(
+    entry: SinePreparedEntry,
+) -> tuple[SineRelativePattern, tuple[tuple[int, int], ...], Q, tuple[int, ...]]:
     from .relational_sine_entry import SinePreparedEntry
 
     if not isinstance(entry, SinePreparedEntry) or not isinstance(
@@ -545,7 +580,14 @@ def _entry_declarations(entry):
     return source, edges, tau, offsets
 
 
-def _endpoint_bridge_and_mean(left, right, support, origin, *, phase=False):
+def _endpoint_bridge_and_mean(
+    left: SinePreparedEntry,
+    right: SinePreparedEntry,
+    support: _CompositionSupport,
+    origin: Q | None,
+    *,
+    phase: bool = False,
+) -> tuple[I | None, I | None]:
     if origin is None:
         return None, None
     split = len(left.source.nodes)
@@ -579,7 +621,14 @@ def _endpoint_bridge_and_mean(left, right, support, origin, *, phase=False):
     return mb - ma + ub - ua, mean
 
 
-def _joined_endpoint_edges(left, right, support, bridge_bound, *, phase=False):
+def _joined_endpoint_edges(
+    left: SinePreparedEntry,
+    right: SinePreparedEntry,
+    support: _CompositionSupport,
+    bridge_bound: I,
+    *,
+    phase: bool = False,
+) -> tuple[I, ...]:
     name = (
         "endpoint_phase_edge_gap_bounds" if phase else "endpoint_form_edge_gap_bounds"
     )
@@ -594,16 +643,16 @@ def _joined_endpoint_edges(left, right, support, bridge_bound, *, phase=False):
 
 
 def assess_sine_prepared_composition(
-    left,
-    right,
+    left: SinePreparedEntry,
+    right: SinePreparedEntry,
     *,
-    bridge,
-    left_initial_time,
-    right_initial_time,
-    edge_turn_offsets,
-    form_origin_difference=None,
-    phase_origin_difference=None,
-    work_allowance=None,
+    bridge: Iterable[Hashable],
+    left_initial_time: RealInput,
+    right_initial_time: RealInput,
+    edge_turn_offsets: Iterable[int],
+    form_origin_difference: RealInput | None = None,
+    phase_origin_difference: RealInput | None = None,
+    work_allowance: RealInput | None = None,
 ) -> SinePreparedComposition:
     """Compose two analytic endpoints at their exact common declared time.
 
@@ -677,7 +726,12 @@ def assess_sine_prepared_composition(
         if value is None
     )
     capture = bridge_cost = form_edges = phase_edges = None
-    if not reasons:
+    if (
+        form_cost is not None
+        and phase_cost is not None
+        and form_gap is not None
+        and phase_gap is not None
+    ):
         bridge_cost = form_cost + Q(support.coefficients[2]) * phase_cost
         form_edges = _joined_endpoint_edges(left, right, support, form_gap)
         phase_edges = _joined_endpoint_edges(

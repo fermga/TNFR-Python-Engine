@@ -292,7 +292,7 @@ def validate_operator_parameters(**params: Any) -> dict:
     ValidationError
         If any parameter is invalid
     """
-    validated = {}
+    validated: dict[str, object] = {}
 
     for key, value in params.items():
         if value is None:

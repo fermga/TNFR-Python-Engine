@@ -6,9 +6,11 @@ the recipient's genuine maturity error. No trajectory, new field, waiting
 endpoint or phase-only substitute is evaluated by this conditional reader.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import cos, pi_interval
 from ._mixed_circulation_readiness import (
     _assess_mixed_circulation_readiness,
@@ -173,7 +175,12 @@ class _MixedResourceTransferObstruction:
     )
 
 
-def _original_source_matches(source, geometry, form_error, phase_error):
+def _original_source_matches(
+    source: _SineCouplingSuccessor,
+    geometry: _CouplingSuccessorGeometry,
+    form_error: Q,
+    phase_error: Q,
+) -> bool:
     """Check consumed original-image and nominal-association premises."""
     common = source.completion_reports[0]
     return (
@@ -216,8 +223,10 @@ def _original_source_matches(source, geometry, form_error, phase_error):
 
 
 def _assess_mixed_resource_transfer_obstruction(
-    *, form_error_bounds, phase_error_bounds
-):
+    *,
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+) -> "_MixedResourceTransferObstruction":
     """Rebuild source associations and bound the entire reacting pair history."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")

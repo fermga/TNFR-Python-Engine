@@ -7,10 +7,12 @@ contract.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from ..alias import set_attr
 from ..constants.aliases import ALIAS_DEPI, ALIAS_DNFR, ALIAS_EPI, ALIAS_THETA, ALIAS_VF
@@ -85,13 +87,13 @@ def _field_vector(values: dict[Any, float], nodes: tuple[Any, ...]) -> np.ndarra
 def observer_transport_certificate(
     source_graph: Any,
     target_graph: Any,
-    morphism,
-    source_state,
-    target_state,
-    source_phase,
-    target_phase,
-    source_capacity,
-    target_capacity,
+    morphism: ArrayLike,
+    source_state: ArrayLike,
+    target_state: ArrayLike,
+    source_phase: ArrayLike,
+    target_phase: ArrayLike,
+    source_capacity: ArrayLike,
+    target_capacity: ArrayLike,
 ) -> ObserverTransportCertificate:
     """Measure which canonical observations survive a declared reduction.
 
@@ -231,9 +233,7 @@ def _resistance_matrix(laplacian: np.ndarray) -> np.ndarray:
 
 
 def kron_reduction_certificate(
-    conductance_laplacian,
-    boundary_indices,
-    state,
+    conductance_laplacian: ArrayLike, boundary_indices: Iterable[int], state: ArrayLike
 ) -> KronReductionCertificate:
     """Compare a Schur complement with the unreduced dynamic boundary rate."""
     laplacian = np.asarray(conductance_laplacian, dtype=float)
@@ -309,17 +309,17 @@ class ComposedReductionCertificate:
 
 
 def composed_reduction_certificate(
-    first_map,
-    second_map,
-    source_generator,
-    middle_generator,
-    target_generator,
-    source_state,
+    first_map: ArrayLike,
+    second_map: ArrayLike,
+    source_generator: ArrayLike,
+    middle_generator: ArrayLike,
+    target_generator: ArrayLike,
+    source_state: ArrayLike,
     *,
     structural_time: float,
-    target_observer,
-    source_potential_kernel=None,
-    target_potential_kernel=None,
+    target_observer: ArrayLike,
+    source_potential_kernel: ArrayLike | None = None,
+    target_potential_kernel: ArrayLike | None = None,
 ) -> ComposedReductionCertificate:
     """Certify residual accumulation and one declared linear observation."""
     first = np.asarray(first_map, dtype=float)

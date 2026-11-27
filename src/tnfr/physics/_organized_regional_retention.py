@@ -8,10 +8,13 @@ Neither operation observes a trajectory or authenticates accumulated work.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_triple
 from ..mathematics._rational_interval import I, cos, pi_interval
 from ..types import require_finite_real_scalar_epi
 from ._composition_compatible_constitutive import (
@@ -73,7 +76,10 @@ class _OrganizedRegionalRetention:
 
 
 def _assess_organized_regional_retention(
-    *, form_error_bound, phase_error_bound, donor_net_work_prefix_upper_bound=None
+    *,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    donor_net_work_prefix_upper_bound: RealInput | None = None,
 ) -> _OrganizedRegionalRetention:
     """Rebuild the unchanged source before testing a declared prefix budget."""
     rx = _exact(form_error_bound, "form_error_bound")
@@ -107,7 +113,7 @@ def _assess_organized_regional_retention(
         and min(reserves) > 0
     )
     margin = None if budget is None else min(reserves[:2]) - budget
-    passes = None if budget is None or not admitted else margin > 0
+    passes = None if margin is None or not admitted else margin > 0
     unresolved = tuple(
         reason
         for failed, reason in (
@@ -120,7 +126,7 @@ def _assess_organized_regional_retention(
     return _OrganizedRegionalRetention(
         preparation=source,
         release_storage_upper_bounds=release,
-        net_work_reserves=reserves,
+        net_work_reserves=fixed_triple(reserves),
         donor_net_work_prefix_upper_bound=budget,
         donor_budget_margin=margin,
         donor_budget_inequality_passes=passes,
@@ -201,7 +207,7 @@ class _OrganizedRegionalWork:
 
 
 def _observe_organized_regional_work(
-    *, form, phase, deformation=0
+    *, form: Iterable[RealInput], phase: Iterable[RealInput], deformation: RealInput = 0
 ) -> _OrganizedRegionalWork:
     """Admit all primitive values before constructing support or doing algebra."""
     coefficient = _amplitude(deformation)
@@ -229,12 +235,12 @@ def _observe_organized_regional_work(
     for a, b, weight in edges:
         angle = I(phases[b] - phases[a])
         edge_potential, edge_current = _edge_potential_current_bounds(angle, law)
-        current = weight * edge_current
+        weighted_current = weight * edge_current
         potential = weight * edge_potential
         internal = a // 9 == b // 9
         channel = internal_current if internal else contact_current
-        channel[a] += current
-        channel[b] -= current
+        channel[a] += weighted_current
+        channel[b] -= weighted_current
         if internal:
             internal_potential[a // 9] += potential
         else:

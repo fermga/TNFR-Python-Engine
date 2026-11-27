@@ -5,12 +5,13 @@ regional leaks. It retains the live phase row and reciprocal form inputs.
 Its source association is a premise, not a claim of own-law acquisition.
 """
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
+from .._fixed_rows import fixed_pair
 from ..dynamics.relational import RelationalExchangeModel
-from ..mathematics._interval_taylor import Jet
-from ..mathematics._rational_interval import I
 from ._mixed_reciprocal_partner import (
     _assess_mixed_reciprocal_partner,
     _MixedReciprocalPartner,
@@ -18,8 +19,8 @@ from ._mixed_reciprocal_partner import (
     _nonnegative_pair,
 )
 from ._sine_coupling_successor import _derive_coupling_successor_geometry
+from ._sine_flow import _FieldValue, _HeldSineField, _ordered_sine_field
 from ._sine_preparation import _prepared_coordinate_vector as _vector
-from .relational_observations import _ordered
 from .relational_sine_comparison import _sine_rate_evaluator
 from .support_transport import _laplacian
 
@@ -36,8 +37,10 @@ _CONTACT_PAIRS = tuple((j, 18 + j) for j in range(9))
 
 
 def _mixed_without_form_feedback_field(
-    *, first_new_edge_conductances, second_new_edge_conductances
-):
+    *,
+    first_new_edge_conductances: Iterable[RealInput],
+    second_new_edge_conductances: Iterable[RealInput],
+) -> _HeldSineField:
     """Compile the complete matched comparator in structural time tau.
 
     Only the sine contribution to form evolution is removed. The shared
@@ -83,18 +86,10 @@ def _mixed_without_form_feedback_field(
     )
     evaluate = _sine_rate_evaluator(model, (9,) * 36, (Q(1),) * 36)
 
-    def flow(values):
-        state = _ordered(values, "state", limit=73)
-        if len(state) != 72:
-            raise ValueError("state requires all 36 forms followed by all 36 phases")
-        jets = tuple(isinstance(value, Jet) for value in state)
-        if any(jets):
-            if not all(jets) or any(value.order != state[0].order for value in state):
-                raise ValueError("state Taylor jets must all have the same order")
-            zero = Jet.constant(0, state[0].order)
-        else:
-            state = tuple(I.coerce(value) for value in state)
-            zero = I(0)
+    def compute(
+        state: tuple[_FieldValue, ...], _sine: Callable[[_FieldValue], _FieldValue], /
+    ) -> tuple[_FieldValue, ...]:
+        zero = state[0] * 0
         gradient = _laplacian(directed, state[:36])
         rates = evaluate(gradient, (zero,) * 36)
         forms = tuple(value / _LOSS for value in rates["form_rates"])
@@ -104,7 +99,9 @@ def _mixed_without_form_feedback_field(
         second = tuple(forms[18 + j] - exchange[j] for j in range(9)) + forms[27:]
         return first + second + phases
 
-    return flow
+    return _ordered_sine_field(
+        72, "state requires all 36 forms followed by all 36 phases", compute
+    )
 
 
 @dataclass(frozen=True)
@@ -177,11 +174,11 @@ class _MixedPhaseFeedback:
 
 def _assess_mixed_phase_feedback(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    starting_gap_upper_bounds,
-    readout_error_bound,
-):
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    starting_gap_upper_bounds: "Iterable[RealInput]",
+    readout_error_bound: "RealInput",
+) -> "_MixedPhaseFeedback":
     """Admit the existing contact's phase-resolution limit without a new probe."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")
@@ -278,16 +275,16 @@ def _assess_mixed_phase_feedback(
         starting_gap_upper_bounds=gaps,
         readout_error_bound=readout,
         reference=reference,
-        source_certified=source_ok,
-        finite_protocol_ready_ages_exist=exists,
-        conditional_ready_sources=ready,
+        source_certified=fixed_pair(source_ok),
+        finite_protocol_ready_ages_exist=fixed_pair(exists),
+        conditional_ready_sources=fixed_pair(ready),
         actual_tube_certified=actual_tube,
         comparator_norm_upper_bound=comparator_bound,
         comparator_norm_margin=comparator_margin,
         comparator_tube_certified=comparator_tube,
         marked_gap_change_upper_bound=motion,
-        retained_gap_upper_bounds=retained,
-        registration_margins=margins,
+        retained_gap_upper_bounds=fixed_pair(retained),
+        registration_margins=fixed_pair(margins),
         constituent_identity_retained_certified=identity,
         form_difference_upper_bound=form_error,
         phase_difference_upper_bound=phase_error,

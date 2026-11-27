@@ -7,11 +7,15 @@ does not integrate a nonlinear trajectory or acquire an initial pattern.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from functools import lru_cache
 from math import factorial
 
+from .._exact_time import RealInput
+from .._fixed_rows import fixed_pair
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval, sin
 from ._sine_class_contrast import _contrast_decision, _ContrastDecision
 from .relational_sine_class_mediation import _CONTACTS, _EDGES, _NODES
@@ -42,7 +46,7 @@ class _CubicParameters:
     edge_cosines: tuple[I, ...]
 
 
-def _cubic_parameters(mediator_class):
+def _cubic_parameters(mediator_class: int) -> _CubicParameters:
     """Enclose coefficients from the actual lifted targets and oriented edges."""
     if type(mediator_class) is not int or mediator_class not in (1, 2):
         raise ValueError("mediator class must be ordinary integer one or two")
@@ -70,7 +74,9 @@ def _cubic_parameters(mediator_class):
     return _CubicParameters(classes, gamma, eta, degrees, tuple(sine), tuple(cosine))
 
 
-def _linear_variation(state, parameters):
+def _linear_variation(
+    state: tuple[I, ...], parameters: _CubicParameters
+) -> tuple[I, ...]:
     """M(u,w)=(-A*u-eta*C*w,A*u) in all original node coordinates."""
     if len(state) != 54:
         raise ValueError("each amplitude level must retain all 54 coordinates")
@@ -86,7 +92,9 @@ def _linear_variation(state, parameters):
     return tuple(form + phase)
 
 
-def _convolution(left, right, degree):
+def _convolution(
+    left: tuple[I, ...], right: tuple[I, ...], degree: int
+) -> tuple[I, ...]:
     """Bounded polynomial multiplication for the triangular time recurrence."""
     result = [_ZERO] * (degree + 1)
     for i, a in enumerate(left[: degree + 1]):
@@ -98,11 +106,18 @@ def _convolution(left, right, degree):
     return tuple(result)
 
 
-def _edge_phase_series(series, left, right):
+def _edge_phase_series(
+    series: tuple[tuple[I, ...], ...], left: int, right: int
+) -> tuple[I, ...]:
     return tuple(row[27 + right] - row[27 + left] for row in series)
 
 
-def _time_coefficients(initial_levels, parameters, *, order=_ORDER):
+def _time_coefficients(
+    initial_levels: tuple[tuple[I, ...], ...],
+    parameters: _CubicParameters,
+    *,
+    order: int = _ORDER,
+) -> tuple[tuple[tuple[I, ...], ...], ...]:
     """Compute normalized time coefficients, sequentially in amplitude degree.
 
     Lower orders support independent polynomial controls; the public bound
@@ -114,7 +129,9 @@ def _time_coefficients(initial_levels, parameters, *, order=_ORDER):
         raise ValueError("three full 54-coordinate amplitude levels are required")
     initial = tuple(tuple(I.coerce(v) for v in level) for level in initial_levels)
 
-    def coefficients(start, forcing=None):
+    def coefficients(
+        start: tuple[I, ...], forcing: Sequence[Sequence[I]] | None = None
+    ) -> tuple[tuple[I, ...], ...]:
         rows = [start]
         for n in range(order):
             rates = _linear_variation(rows[-1], parameters)
@@ -154,7 +171,7 @@ def _time_coefficients(initial_levels, parameters, *, order=_ORDER):
     return first, second, third
 
 
-def _exponential_tail(argument, first_omitted):
+def _exponential_tail(argument: Q, first_omitted: int) -> Q:
     """Positive exponential-series tail without subtracting rounded exponentials."""
     if argument < 0 or argument >= first_omitted + 1:
         raise ValueError("exponential tail is outside its geometric ratio domain")
@@ -165,7 +182,9 @@ def _exponential_tail(argument, first_omitted):
     )
 
 
-def _time_tails(initial_levels, duration, eta_upper):
+def _time_tails(
+    initial_levels: tuple[tuple[I, ...], ...], duration: Q, eta_upper: Q
+) -> tuple[tuple[Q, ...], tuple[Q, ...]]:
     norms = tuple(max(value.abs_max for value in level) for level in initial_levels)
     v1, v2, v3 = norms
     h, rate = duration, _LINEAR_NORM
@@ -183,7 +202,9 @@ def _time_tails(initial_levels, duration, eta_upper):
     return norms, (tail1, tail2, tail3)
 
 
-def _event_levels(levels, amplitude):
+def _event_levels(
+    levels: tuple[tuple[I, ...], ...], amplitude: Q
+) -> tuple[tuple[I, ...], ...]:
     """A form event changes only the first level's donor form coefficient."""
     first = tuple(
         value + amplitude if i == 4 and amplitude else value
@@ -206,7 +227,15 @@ class _CubicSegment:
     endpoint_levels: tuple[tuple[I, ...], ...]
 
 
-def _coefficient_segment(label, parent, start, end, jump, before, parameters):
+def _coefficient_segment(
+    label: str,
+    parent: int | None,
+    start: Q,
+    end: Q,
+    jump: Q,
+    before: tuple[tuple[I, ...], ...],
+    parameters: _CubicParameters,
+) -> _CubicSegment:
     initial = _event_levels(before, jump)
     series = _time_coefficients(initial, parameters)
     h = end - start
@@ -225,7 +254,9 @@ def _coefficient_segment(label, parent, start, end, jump, before, parameters):
 
 
 @lru_cache(maxsize=2)
-def _class_cubic_coefficients(mediator_class, a, b, delay, total):
+def _class_cubic_coefficients(
+    mediator_class: int, a: Q, b: Q, delay: Q, total: Q
+) -> tuple[_CubicParameters, tuple[_CubicSegment, ...], I]:
     """Reuse immutable coefficients only after the public primitive admission.
 
     Two entries hold the fixed class pair for one design. Source/error/work
@@ -249,7 +280,11 @@ def _class_cubic_coefficients(mediator_class, a, b, delay, total):
     return parameters, history, mixed
 
 
-def _mixed_form_projection(history, amplitude_level, weights):
+def _mixed_form_projection(
+    history: tuple[_CubicSegment, ...],
+    amplitude_level: int,
+    weights: Sequence[tuple[int, int | Q]],
+) -> I:
     """Project an internally admitted coefficient history without a state reset.
 
     The nominal neither-pulse history is exactly zero. This private projection
@@ -257,14 +292,14 @@ def _mixed_form_projection(history, amplitude_level, weights):
     """
     _, first, both, second = history
 
-    def project(segment):
+    def project(segment: _CubicSegment) -> I:
         row = segment.endpoint_levels[amplitude_level]
         return sum((weight * row[node] for node, weight in weights), _ZERO)
 
     return project(both) - project(first) - project(second)
 
 
-def _scale_by_shared_gamma(interval, gamma, power):
+def _scale_by_shared_gamma(interval: I, gamma: I, power: int) -> tuple[Q, Q]:
     """Keep exact products after a shared-parameter coordinate subtraction."""
     products = tuple(
         g**power * value
@@ -274,7 +309,7 @@ def _scale_by_shared_gamma(interval, gamma, power):
     return min(products), max(products)
 
 
-def _higher_amplitude_remainder(amplitude, total):
+def _higher_amplitude_remainder(amplitude: Q, total: Q) -> Q:
     if amplitude == 0:
         return Q(0)
     g = _CAUCHY_GAMMA
@@ -358,7 +393,7 @@ class SineClassCubicResponse:
         "source_formation_work_identity_and_physical_identification_are_not_observations",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-class-cubic-response.v1", "report": _project(self)}
@@ -366,16 +401,16 @@ class SineClassCubicResponse:
 
 def bound_sine_class_cubic_response(
     *,
-    first_probe_amplitude,
-    second_probe_amplitude,
-    delay,
-    total_duration,
-    endpoint_radius,
-    readout_error_bound,
-    radius,
-    contact_work_allowance,
-    first_probe_work_allowance,
-    second_probe_work_allowance,
+    first_probe_amplitude: RealInput,
+    second_probe_amplitude: RealInput,
+    delay: RealInput,
+    total_duration: RealInput,
+    endpoint_radius: RealInput,
+    readout_error_bound: RealInput,
+    radius: RealInput,
+    contact_work_allowance: RealInput,
+    first_probe_work_allowance: RealInput,
+    second_probe_work_allowance: RealInput,
 ) -> SineClassCubicResponse:
     """Bound the fixed class contrast; no source or saved response is consumed.
 
@@ -398,15 +433,12 @@ def bound_sine_class_cubic_response(
     )
     values = _admit_probe_primitives(1, raw, Q(2))
     a, b, s, t, eps, delta = (
-        values[key]
-        for key in (
-            "first_probe_amplitude",
-            "second_probe_amplitude",
-            "delay",
-            "total_duration",
-            "endpoint_radius",
-            "readout_error_bound",
-        )
+        values["first_probe_amplitude"],
+        values["second_probe_amplitude"],
+        values["delay"],
+        values["total_duration"],
+        values["endpoint_radius"],
+        values["readout_error_bound"],
     )
     gamma, _ = _parameters((1, 2, 1))
     amplitude = abs(a) + abs(b)
@@ -431,7 +463,7 @@ def bound_sine_class_cubic_response(
             segments.append(history)
             coefficients.append(coefficient)
 
-        class_bounds = tuple(
+        class_bounds = fixed_pair(
             _scale_by_shared_gamma(value, gamma, 4) for value in coefficients
         )
         contrast = _scale_by_shared_gamma(coefficients[0] - coefficients[1], gamma, 4)

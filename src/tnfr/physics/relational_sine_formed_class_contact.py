@@ -10,7 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval, sin
 from ._sine_formed_contact import _joined_contact_bounds, _unprobed_handoff
 from .relational_sine_formed_classes import SineFormedClassPair
@@ -99,7 +100,7 @@ class SineFormedClassContact:
         "no_trajectory_solver_ideal_reset_parameter_search_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-formed-class-contact.v1", "report": _project(self)}
@@ -107,17 +108,17 @@ class SineFormedClassContact:
 
 def assess_sine_formed_class_contact(
     *,
-    formation_time,
-    relaxation_duration,
-    phase_origin_difference,
-    contact_duration,
-    form_error_bound,
-    phase_error_bound,
-    endpoint_radius,
-    readout_error_bound,
-    radius,
-    work_allowance,
-    decay_power,
+    formation_time: RealInput,
+    relaxation_duration: RealInput,
+    phase_origin_difference: RealInput,
+    contact_duration: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    endpoint_radius: RealInput,
+    readout_error_bound: RealInput,
+    radius: RealInput,
+    work_allowance: RealInput,
+    decay_power: int,
 ) -> SineFormedClassContact:
     """Rebuild a fixed-family contact certificate from explicit primitives.
 

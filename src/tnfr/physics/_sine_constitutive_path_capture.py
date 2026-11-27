@@ -8,9 +8,12 @@ No sine transit report, capture verdict, trajectory or frozen producer is used.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
+from .._fixed_rows import fixed_triple
 from ..mathematics._rational_interval import (
     INTERVAL_METHOD,
     I,
@@ -153,7 +156,11 @@ class _ConstitutivePreparationPathCapture:
 
 
 def _assess_constitutive_preparation_path_capture(
-    *, deformation_interval, parameter_interval, form_error_bound, phase_error_bound
+    *,
+    deformation_interval: Iterable[RealInput],
+    parameter_interval: Iterable[RealInput],
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
 ) -> _ConstitutivePreparationPathCapture:
     """Rebuild own-law bounds for every deformation in an exact closed interval.
 
@@ -358,7 +365,7 @@ def _assess_constitutive_preparation_path_capture(
         stage_one_ordinary_lower_bound=ordinary_lower,
         stage_one_ordinary_upper_bound=ordinary_upper,
         stage_one_sine_speed_lower_bounds=sine_speeds,
-        stage_one_current_speed_lower_bounds=current_speeds,
+        stage_one_current_speed_lower_bounds=fixed_triple(current_speeds),
         stage_one_passage_speed_lower_bound=speed,
         stage_one_passage_time_upper_bound=passage_time,
         stage_two_initial_gap_bounds=initial_gaps,

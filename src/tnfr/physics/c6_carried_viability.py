@@ -6,12 +6,16 @@ Each result distinguishes domain inclusion, origin membership and finite
 temporal evidence. Resource limits retain only completely proved layers.
 """
 
+from __future__ import annotations
+
 import math
 from bisect import bisect_left, bisect_right
 from collections import defaultdict
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as F
 from itertools import combinations, product
+from typing import TypedDict
 
 from ..dynamics._euler_kernel import (
     NODAL_REMAINDER_DENOMINATOR_BITS,
@@ -50,6 +54,12 @@ __all__ = [
     "C6CarriedReachableEnvelope",
     "derive_c6_carried_reachable_envelope",
 ]
+
+_EpiRow = tuple[float, ...]
+_GridRow = tuple[int, ...]
+_Box = tuple[_GridRow, _GridRow]
+_Piece = tuple[int, _GridRow, _GridRow]
+_Bounds = tuple[_GridRow, ...]
 
 _GRID = F(1, 2**NODAL_REMAINDER_DENOMINATOR_BITS)
 
@@ -134,36 +144,37 @@ class _Limit(Exception):
 
 
 class _Work:
-    def __init__(self, maximum):
+
+    def __init__(self, maximum: int) -> None:
         self.maximum, self.count = maximum, 0
 
-    def charge(self):
+    def charge(self) -> None:
         if self.count == self.maximum:
             raise _Limit
         self.count += 1
 
 
-def _intersection(first, second):
+def _intersection(first: _Box, second: _Box) -> _Box | None:
     low = tuple(max(a, b) for a, b in zip(first[0], second[0], strict=True))
     high = tuple(min(a, b) for a, b in zip(first[1], second[1], strict=True))
     return None if any(a > b for a, b in zip(low, high, strict=True)) else (low, high)
 
 
-def _volume(pieces):
+def _volume(pieces: Iterable[_Piece]) -> int:
     return sum(
         math.prod(b - a + 1 for a, b in zip(low, high, strict=True))
         for _row, low, high in pieces
     )
 
 
-def _origin_present(pieces):
+def _origin_present(pieces: Iterable[_Piece]) -> bool:
     return any(
         all(a <= 0 <= b for a, b in zip(low, high, strict=True))
         for _row, low, high in pieces
     )
 
 
-def _coalesce(pieces, work):
+def _coalesce(pieces: list[_Piece], work: _Work) -> list[_Piece]:
     """Merge adjacent boxes only when every other coordinate agrees."""
     while True:
         previous = len(pieces)
@@ -176,9 +187,9 @@ def _coalesce(pieces, work):
                 ].append(
                     (low[axis], high[axis]),
                 )
-            following = []
+            following: list[_Piece] = []
             for (row, rest_low, rest_high), intervals in groups.items():
-                merged = []
+                merged: list[tuple[int, int]] = []
                 for lo, hi in sorted(intervals):
                     if merged and lo <= merged[-1][1]:
                         raise RuntimeError(
@@ -204,7 +215,7 @@ def _coalesce(pieces, work):
 class _BoxIndex:
     """Linear-memory exact interval index; no floating spatial comparisons."""
 
-    def __init__(self, boxes):
+    def __init__(self, boxes: Sequence[_Box]) -> None:
         self.boxes = boxes
         self.orders = tuple(
             tuple(sorted((box[bound][axis], i) for i, box in enumerate(boxes)))
@@ -212,7 +223,7 @@ class _BoxIndex:
             for axis in range(6)
         )
 
-    def candidates(self, low, high, work):
+    def candidates(self, low: _GridRow, high: _GridRow, work: _Work) -> Iterator[_Box]:
         work.charge()
         selected = None
         for index, order in enumerate(self.orders):
@@ -225,6 +236,8 @@ class _BoxIndex:
             bounds = (0, cut) if index < 6 else (cut, len(order))
             if selected is None or bounds[1] - bounds[0] < selected[2] - selected[1]:
                 selected = (order, *bounds)
+        if selected is None:
+            raise RuntimeError("the six-coordinate box index has no axis order")
         order, first, last = selected
         for position in range(first, last):
             work.charge()
@@ -233,13 +246,13 @@ class _BoxIndex:
                 yield box
 
 
-def _positive_integer(value, label):
+def _positive_integer(value: object, label: str) -> int:
     if type(value) is not int or value <= 0:
         raise ValueError(f"{label} must be a positive exact integer")
     return value
 
 
-def _exact_bounds(values, label):
+def _exact_bounds(values: tuple[F, ...], label: str) -> tuple[F, ...]:
     if (
         type(values) is not tuple
         or len(values) != 6
@@ -250,8 +263,22 @@ def _exact_bounds(values, label):
 
 
 def _prepare_carried_family(
-    reference, *, state, epi_states, timestep, row_limit, row_limit_label
-):
+    reference: C6PressureLatticeReference,
+    *,
+    state: NodalRemainderState,
+    epi_states: tuple[_EpiRow, ...],
+    timestep: float,
+    row_limit: int,
+    row_limit_label: str,
+) -> tuple[
+    C6PressureLatticeReference,
+    tuple[F, ...],
+    float,
+    tuple[_EpiRow, ...],
+    tuple[_EpiRow, ...],
+    tuple[tuple[F, ...], ...],
+    tuple[C6CarriedViabilityBox, ...],
+]:
     """Rebuild the shared fixed source and its exact band-clipped RN cells."""
     ref = _rebuild_lattice(reference)
     if type(state) is not NodalRemainderState:
@@ -366,13 +393,17 @@ def derive_c6_carried_viability(
         if visible not in rows:
             raise ValueError("every initial box must use a declared visible row")
         index = rows.index(visible)
-        low, high = _exact_bounds(box.lower, "box.lower"), _exact_bounds(
+        exact_low, exact_high = _exact_bounds(box.lower, "box.lower"), _exact_bounds(
             box.upper, "box.upper"
         )
         if any(
             not cell_lo <= lo <= hi <= cell_hi
             for cell_lo, lo, hi, cell_hi in zip(
-                complete[index].lower, low, high, complete[index].upper, strict=True
+                complete[index].lower,
+                exact_low,
+                exact_high,
+                complete[index].upper,
+                strict=True,
             )
         ):
             raise ValueError(
@@ -380,15 +411,15 @@ def derive_c6_carried_viability(
             )
         lower = tuple(
             ((value - x) / g).__ceil__()
-            for value, x, g in zip(low, origin, spacings, strict=True)
+            for value, x, g in zip(exact_low, origin, spacings, strict=True)
         )
         upper = tuple(
             ((value - x) / g).__floor__()
-            for value, x, g in zip(high, origin, spacings, strict=True)
+            for value, x, g in zip(exact_high, origin, spacings, strict=True)
         )
         if all(a <= b for a, b in zip(lower, upper, strict=True)):
             pieces.append((index, lower, upper))
-    grouped = defaultdict(list)
+    grouped: defaultdict[int, list[_Box]] = defaultdict(list)
     for index, low, high in pieces:
         if any(_intersection((low, high), box) is not None for box in grouped[index]):
             raise ValueError(
@@ -470,7 +501,7 @@ def derive_c6_carried_viability(
         except _Limit:
             break
 
-    def public(boxes):
+    def public(boxes: Iterable[_Piece]) -> tuple[C6CarriedViabilityBox, ...]:
         return tuple(
             C6CarriedViabilityBox(
                 rows[index],
@@ -586,7 +617,7 @@ class C6CarriedForwardEnvelope:
         return False
 
 
-def _dbm_close(bounds):
+def _dbm_close(bounds: Sequence[Sequence[int]]) -> _Bounds | None:
     result = [list(row) for row in bounds]
     for middle in range(7):
         for first in range(7):
@@ -600,14 +631,14 @@ def _dbm_close(bounds):
     return tuple(map(tuple, result))
 
 
-def _dbm_box(lower, upper):
+def _dbm_box(lower: _GridRow, upper: _GridRow) -> _Bounds:
     low, high = lower + (0,), upper + (0,)
     return tuple(
         tuple(0 if i == j else high[i] - low[j] for j in range(7)) for i in range(7)
     )
 
 
-def _dbm_intersection(first, second):
+def _dbm_intersection(first: _Bounds, second: _Bounds) -> _Bounds | None:
     return _dbm_close(
         tuple(
             tuple(min(a, b) for a, b in zip(x, y, strict=True))
@@ -616,7 +647,7 @@ def _dbm_intersection(first, second):
     )
 
 
-def _dbm_join(first, second):
+def _dbm_join(first: _Bounds | None, second: _Bounds) -> _Bounds:
     """The componentwise maximum of closed DBMs is their least DBM hull."""
     if first is None:
         return second
@@ -626,11 +657,11 @@ def _dbm_join(first, second):
     )
 
 
-def _dbm_contains_origin(bounds):
+def _dbm_contains_origin(bounds: _Bounds | None) -> bool:
     return bounds is not None and all(value >= 0 for row in bounds for value in row)
 
 
-def _dbm_subset(first, second):
+def _dbm_subset(first: _Bounds | None, second: _Bounds | None) -> bool:
     return (
         first is None
         or second is not None
@@ -642,7 +673,9 @@ def _dbm_subset(first, second):
     )
 
 
-def _conditional_pair_barriers(boxes, translations):
+def _conditional_pair_barriers(
+    boxes: Sequence[_Piece], translations: Sequence[_GridRow]
+) -> tuple[C6CarriedPairBarrier, ...]:
     barriers = []
     for first, second in combinations(range(6), 2):
         projections = tuple(
@@ -679,7 +712,12 @@ def _conditional_pair_barriers(boxes, translations):
     return tuple(barriers)
 
 
-def _forward_outgoing(zones, translations, lower, upper):
+def _forward_outgoing(
+    zones: Sequence[_Bounds | None],
+    translations: Sequence[_GridRow],
+    lower: _GridRow,
+    upper: _GridRow,
+) -> int:
     count = 0
     for zone, shift in zip(zones, translations, strict=True):
         if zone is not None:
@@ -688,7 +726,13 @@ def _forward_outgoing(zones, translations, lower, upper):
     return count
 
 
-def _forward_contains(state, zones, rows, origin, grid):
+def _forward_contains(
+    state: NodalRemainderState,
+    zones: Sequence[_Bounds | None],
+    rows: Sequence[_EpiRow],
+    origin: tuple[F, ...],
+    grid: F,
+) -> bool:
     values = tuple(
         (x - initial) / grid for x, initial in zip(state.exact_epi, origin, strict=True)
     )
@@ -802,20 +846,20 @@ def derive_c6_carried_forward_envelope(
     barriers = (
         _conditional_pair_barriers(boxes, translations) if derive_pair_barriers else ()
     )
-    source_cells = [None] * len(rows)
+    source_cells: list[_Bounds | None] = [None] * len(rows)
     for row, low, high in boxes:
-        zone = [list(bound) for bound in _dbm_box(low, high)]
+        limited_bounds = [list(bound) for bound in _dbm_box(low, high)]
         for barrier in barriers:
             i, j = barrier.first, barrier.second
-            zone[i][j] = min(zone[i][j], barrier.upper)
-            zone[j][i] = min(zone[j][i], -barrier.lower)
-        source_cells[row] = _dbm_close(zone)
+            limited_bounds[i][j] = min(limited_bounds[i][j], barrier.upper)
+            limited_bounds[j][i] = min(limited_bounds[j][i], -barrier.lower)
+        source_cells[row] = _dbm_close(limited_bounds)
     initial = zones = tuple(source_cells)
     if not any(_dbm_contains_origin(zone) for zone in zones):
         raise RuntimeError(
             "derived pair barriers unexpectedly excluded their supplied origin"
         )
-    records = []
+    records: list[C6CarriedForwardIteration] = []
     work = _Work(maximum)
     status = "resource_limit"
     while True:
@@ -835,7 +879,7 @@ def derive_c6_carried_forward_envelope(
         if not outgoing:
             status = "invariant_core"
             break
-        following = [None] * len(rows)
+        updates: list[_Bounds | None] = [None] * len(rows)
         try:
             for zone, added in zip(zones, translations, strict=True):
                 if zone is None:
@@ -854,10 +898,10 @@ def derive_c6_carried_forward_envelope(
                     work.charge()
                     piece = _dbm_intersection(translated, cell)
                     if piece is not None:
-                        following[target] = _dbm_join(following[target], piece)
+                        updates[target] = _dbm_join(updates[target], piece)
         except _Limit:
             break
-        following = tuple(following)
+        following = tuple(updates)
         if not all(
             _dbm_subset(after, before)
             for after, before in zip(following, zones, strict=True)
@@ -905,7 +949,7 @@ def derive_c6_carried_forward_envelope(
                     )
                 entry_state = current
 
-    def public(values):
+    def public(values: Sequence[_Bounds | None]) -> tuple[C6CarriedForwardZone, ...]:
         return tuple(
             C6CarriedForwardZone(row, zone)
             for row, zone in zip(rows, values, strict=True)
@@ -948,7 +992,9 @@ class C6CarriedPredecessorLayer:
     successor_indices: tuple[int, ...]
 
 
-def _predecessor_path(layers, depth, index):
+def _predecessor_path(
+    layers: Sequence[C6CarriedPredecessorLayer], depth: int, index: int
+) -> tuple[NodalRemainderState, ...]:
     path = [layers[depth].states[index]]
     while depth:
         index = layers[depth].successor_indices[index]
@@ -1053,7 +1099,13 @@ class C6CarriedPredecessors:
         return False
 
 
-def _predecessor_domain(rows, complete, origin, grid, supplied):
+def _predecessor_domain(
+    rows: tuple[_EpiRow, ...],
+    complete: tuple[C6CarriedViabilityBox, ...],
+    origin: tuple[F, ...],
+    grid: F,
+    supplied: tuple[C6CarriedForwardZone, ...] | None,
+) -> tuple[C6CarriedForwardZone, ...]:
     cells = {}
     for row, box in zip(rows, complete, strict=True):
         low = tuple(
@@ -1182,7 +1234,7 @@ def derive_c6_carried_predecessors(
     domain = _predecessor_domain(rows, complete, origin, grid, domain_zones)
     by_row = {zone.epi: zone.bounds for zone in domain}
 
-    def contains(exact, row):
+    def contains(exact: tuple[F, ...], row: _EpiRow) -> bool:
         if row not in by_row or any(
             ((x - initial) / spacing).denominator != 1
             for x, initial, spacing in zip(exact, origin, spacings, strict=True)
@@ -1308,7 +1360,7 @@ class C6CarriedRegionExclusion:
     intersections: int
 
     @property
-    def completed_depth(self) -> int:
+    def completed_depth(self) -> int | None:
         return self.iterations[-1].depth
 
     @property
@@ -1370,6 +1422,14 @@ class C6CarriedRegionExclusions:
     @property
     def asymptotic_convergence_certified(self) -> bool:
         return False
+
+
+class _RegionQuery(TypedDict):
+    targets: tuple[C6CarriedForwardZone, ...]
+    zones: tuple[_Bounds | None, ...]
+    records: list[C6CarriedRegionIteration]
+    status: str
+    intersections: int
 
 
 def derive_c6_carried_region_exclusions(
@@ -1438,7 +1498,7 @@ def derive_c6_carried_region_exclusions(
             "target_regions must be a nonempty tuple of queries within max_cells"
         )
     cells = tuple(by_row.get(row) for row in rows)
-    queries = []
+    queries: list[_RegionQuery] = []
     for supplied in target_regions:
         targets = _predecessor_domain(rows, complete, origin, grid, supplied)
         if supplied is None:
@@ -1454,7 +1514,7 @@ def derive_c6_carried_region_exclusions(
         zones = tuple(target_by_row.get(row) for row in rows)
         present = any(_dbm_contains_origin(zone) for zone in zones)
         queries.append(
-            dict(
+            _RegionQuery(
                 targets=targets,
                 zones=zones,
                 records=[C6CarriedRegionIteration(0, len(targets), present)],
@@ -1469,14 +1529,14 @@ def derive_c6_carried_region_exclusions(
         for query in queries:
             if query["status"] != "active":
                 continue
-            following = [None] * len(rows)
-            targets = tuple(zone for zone in query["zones"] if zone is not None)
+            updates: list[_Bounds | None] = [None] * len(rows)
+            target_bounds = tuple(zone for zone in query["zones"] if zone is not None)
             previous_work = work.count
             try:
                 for source, (cell, shift) in enumerate(zip(cells, shifts, strict=True)):
                     if cell is None:
                         continue
-                    for target in targets:
+                    for target in target_bounds:
                         translated = tuple(
                             tuple(target[i][j] - shift[i] + shift[j] for j in range(7))
                             for i in range(7)
@@ -1490,13 +1550,13 @@ def derive_c6_carried_region_exclusions(
                         work.charge()
                         piece = _dbm_intersection(cell, translated)
                         if piece is not None:
-                            following[source] = _dbm_join(following[source], piece)
+                            updates[source] = _dbm_join(updates[source], piece)
             except _Limit:
                 query["intersections"] += work.count - previous_work
                 query["status"] = "resource_limit"
                 break
             query["intersections"] += work.count - previous_work
-            following = tuple(following)
+            following = tuple(updates)
             if any(
                 not _dbm_subset(zone, cell)
                 or zone is not None
@@ -1519,7 +1579,7 @@ def derive_c6_carried_region_exclusions(
                 query["status"] = "stationary_complete_layer"
             query["zones"] = following
 
-    def public(zones):
+    def public(zones: Sequence[_Bounds | None]) -> tuple[C6CarriedForwardZone, ...]:
         return tuple(
             C6CarriedForwardZone(row, zone)
             for row, zone in zip(rows, zones, strict=True)
@@ -1667,8 +1727,8 @@ def derive_c6_carried_reachable_envelope(
     work = _Work(maximum)
     status = "resource_limit"
     while True:
-        following = [None] * len(rows)
-        following[origin_index] = ((0,) * 7,) * 7
+        updates: list[_Bounds | None] = [None] * len(rows)
+        updates[origin_index] = ((0,) * 7,) * 7
         try:
             for zone, shift in zip(zones, shifts, strict=True):
                 if zone is None:
@@ -1686,10 +1746,10 @@ def derive_c6_carried_reachable_envelope(
                     work.charge()
                     piece = _dbm_intersection(image, cell)
                     if piece is not None:
-                        following[target] = _dbm_join(following[target], piece)
+                        updates[target] = _dbm_join(updates[target], piece)
         except _Limit:
             break
-        following = tuple(following)
+        following = tuple(updates)
         if not _dbm_contains_origin(following[origin_index]) or any(
             not _dbm_subset(after, before)
             for after, before in zip(following, zones, strict=True)

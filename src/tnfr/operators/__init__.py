@@ -12,7 +12,7 @@ import math
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from statistics import StatisticsError
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 from tnfr import glyph_history
 
@@ -145,7 +145,9 @@ from .native_emission_window import (
     NativeEmissionWindowDispatch,
     NativeEmissionWindowGrowth,
     NativeEmissionWindowSource,
+    NativeResonanceReceptionDispatch,
     execute_native_emission_window,
+    execute_native_emission_with_reception_crossing,
 )
 from .native_positive_window import (
     NativePositiveWindowDispatch,
@@ -218,6 +220,12 @@ from .derived_expansion import (
     DerivedExpansionPolicy,
     execute_derived_expansion_stage,
 )
+from .dissonance_selection import (
+    PressureRequestedDissonance,
+    ResonanceDissonanceDecision,
+    execute_pressure_requested_dissonance,
+    execute_resonance_with_dissonance_decision,
+)
 from .grammar import apply_glyph_with_grammar  # noqa: E402
 from .grammar_evidence import (
     StructuralGrammarEvidence,
@@ -240,6 +248,10 @@ from .pattern_detection import (  # noqa: E402
     UnifiedPatternDetector,
     analyze_sequence,
     detect_pattern,
+)
+from .reception_return import (
+    NativeReceptionReturnDispatch,
+    execute_native_reception_return,
 )
 from .reception_selection import (
     EligibleReceptionDispatch,
@@ -383,6 +395,10 @@ __all__ = [
     "ReceptionCompatibilityPolicy",
     "execute_eligible_reception_stage",
     "observe_reception_compatibility",
+    "PressureRequestedDissonance",
+    "ResonanceDissonanceDecision",
+    "execute_pressure_requested_dissonance",
+    "execute_resonance_with_dissonance_decision",
     "DerivedExpansionDispatch",
     "DerivedExpansionPolicy",
     "execute_derived_expansion_stage",
@@ -406,6 +422,10 @@ __all__ = [
     "NativeEmissionWindowGrowth",
     "NativeEmissionWindowDispatch",
     "execute_native_emission_window",
+    "NativeResonanceReceptionDispatch",
+    "execute_native_emission_with_reception_crossing",
+    "NativeReceptionReturnDispatch",
+    "execute_native_reception_return",
     "RetainedMemberState",
     "RetainedOrganization",
     "RetainedScaleDispatch",
@@ -1473,7 +1493,7 @@ _SCALE_FACTORS = {Glyph.VAL: factor_val, Glyph.NUL: factor_nul}
 
 def _operator_epi_clip_policy(
     graph_attrs: Mapping[str, Any],
-) -> tuple[float, float, str, float]:
+) -> tuple[float, float, Literal["hard", "soft"], float]:
     """Resolve the existing operator assignment boundary without projecting.
 
     This adapter preserves the operator runtime's hard-mode fallback and its
@@ -1503,13 +1523,13 @@ def _operator_epi_clip_policy(
     return (
         epi_min,
         epi_max,
-        mode if mode in ("hard", "soft") else "hard",
+        "soft" if mode == "soft" else "hard",
         CORE_DEFAULTS["CLIP_SOFT_K"],
     )
 
 
 def _validated_epi_assignment_value(
-    node: NodeProtocol, new_epi: float, *, apply_clip: bool = True
+    node: object, new_epi: float, *, apply_clip: bool = True
 ) -> float:
     """Return a finite, structurally bounded EPI proposal without committing it."""
 
@@ -1950,7 +1970,7 @@ def _resolve_glyph_operation(glyph: Glyph | str) -> tuple[Glyph, GlyphOperation]
     return g, op
 
 
-def _validated_execution_window(subject: Any, window: int | None) -> int:
+def _validated_execution_window(subject: Any, window: object) -> int:
     """Validate the trace bound before an operator can change the node."""
     from ..validation.window import validate_window
 

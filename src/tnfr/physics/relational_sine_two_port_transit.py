@@ -10,7 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._exact_linear_algebra import (
     exact_matrix_product,
@@ -122,13 +123,15 @@ class SineTwoPortTransit:
         "no_endpoint_capture_all_time_retention_convergence_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-two-port-transit.v1", "report": _project(self)}
 
 
-def assess_sine_two_port_transit(*, form_error_radius, phase_error_radius):
+def assess_sine_two_port_transit(
+    *, form_error_radius: RealInput, phase_error_radius: RealInput
+) -> SineTwoPortTransit:
     """Bound a fixed finite transit from independent preparation budgets.
 
     Both mandatory radii are nonnegative and admitted before constructing
@@ -162,7 +165,7 @@ def assess_sine_two_port_transit(*, form_error_radius, phase_error_radius):
     geometry = _derive(_NODES, _EDGES)
     degrees, raw_mean, nodal, edges, offsets = _affine_geometry((2, 1), geometry)
 
-    def affine(row):
+    def affine(row: tuple[Q, ...]) -> Q:
         return row[0] + row[1] * Q(2, 9) + row[2] * Q(1, 9)
 
     phases, edge_turns = tuple(map(affine, nodal)), tuple(map(affine, edges))

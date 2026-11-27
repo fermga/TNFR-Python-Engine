@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction
-from typing import Any, Mapping, MutableMapping
+from typing import Any, Mapping, MutableMapping, Protocol
 
 from .._exact_time import finite_represented_real
 from ..alias import get_attr
@@ -187,8 +187,17 @@ def _write_optional_aliases(
         data[alias] = value
 
 
+class _WritableNodes(Protocol):
+    def __getitem__(self, node: Any, /) -> MutableMapping[str, Any]: ...
+
+
+class _WritableNodeGraph(Protocol):
+    @property
+    def nodes(self) -> _WritableNodes: ...
+
+
 def commit_capacity_rate_observations(
-    G: GraphLike, observations: Mapping[Any, CapacityRateObservation]
+    G: _WritableNodeGraph, observations: Mapping[Any, CapacityRateObservation]
 ) -> None:
     """Commit a prevalidated observation batch; no nodal channel is changed."""
     for node, observation in observations.items():

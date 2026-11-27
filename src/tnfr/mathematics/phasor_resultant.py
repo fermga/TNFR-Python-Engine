@@ -109,8 +109,9 @@ def reduce_phasor_components(components: Iterable[Any]) -> RepresentedPhasorResu
     scale = max(abs(real_sum), abs(imag_sum))
     exact = (real_sum / scale, imag_sum / scale)
     represented = (float(exact[0]), float(exact[1]))
-    defect = tuple(
-        Fraction.from_float(value) - target for value, target in zip(represented, exact)
+    defect = (
+        Fraction.from_float(represented[0]) - exact[0],
+        Fraction.from_float(represented[1]) - exact[1],
     )
     angle = math.atan2(represented[1], represented[0])
     return RepresentedPhasorResultant(

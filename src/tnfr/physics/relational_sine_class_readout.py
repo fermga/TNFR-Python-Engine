@@ -8,10 +8,12 @@ source certificates. No analytic response prediction or sensor law is used.
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._interval_taylor import MAX_ORDER
 from ..mathematics._rational_interval import INTERVAL_METHOD, I
@@ -136,10 +138,10 @@ class SineClassFourHistoryReadout:
     readout_node: int = 22
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         return self.status == "admitted"
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -150,16 +152,16 @@ class SineClassFourHistoryReadout:
 
 def _admit_class_readout_inputs(
     *,
-    initial_form_bounds,
-    initial_phase_bounds,
-    first_probe_amplitude,
-    second_probe_amplitude,
-    delay,
-    total_duration,
-    time_step,
-    order,
-    max_steps,
-):
+    initial_form_bounds: Iterable[Iterable[RealInput]],
+    initial_phase_bounds: Iterable[Iterable[RealInput]],
+    first_probe_amplitude: RealInput,
+    second_probe_amplitude: RealInput,
+    delay: RealInput,
+    total_duration: RealInput,
+    time_step: RealInput,
+    order: int,
+    max_steps: int,
+) -> tuple[tuple[I, ...], tuple[I, ...], Q, Q, Q, Q, Q, int, int]:
     """Normalize the complete primitive boundary before any field execution."""
     channels = []
     for raw, label in (
@@ -194,7 +196,9 @@ def _admit_class_readout_inputs(
     return form, phase, a, b, s, total, h, order, max_steps
 
 
-def _admit_class_readout_selectors(first_probe_node, second_probe_node, readout_node):
+def _admit_class_readout_selectors(
+    first_probe_node: int, second_probe_node: int, readout_node: int
+) -> tuple[int, int, int]:
     """Admit fixed-support node indices before field or evidence consumption."""
     selectors = first_probe_node, second_probe_node, readout_node
     for value, label in zip(
@@ -207,18 +211,18 @@ def _admit_class_readout_selectors(first_probe_node, second_probe_node, readout_
 
 def bound_sine_class_four_history_readout(
     *,
-    initial_form_bounds,
-    initial_phase_bounds,
-    first_probe_amplitude,
-    second_probe_amplitude,
-    delay,
-    total_duration,
-    time_step,
-    order,
-    max_steps,
-    first_probe_node=4,
-    second_probe_node=4,
-    readout_node=22,
+    initial_form_bounds: Iterable[Iterable[RealInput]],
+    initial_phase_bounds: Iterable[Iterable[RealInput]],
+    first_probe_amplitude: RealInput,
+    second_probe_amplitude: RealInput,
+    delay: RealInput,
+    total_duration: RealInput,
+    time_step: RealInput,
+    order: int,
+    max_steps: int,
+    first_probe_node: int = 4,
+    second_probe_node: int = 4,
+    readout_node: int = 22,
 ) -> SineClassFourHistoryReadout:
     """Enclose four complete histories from primitive sources and event selectors.
 
@@ -254,14 +258,14 @@ def bound_sine_class_four_history_readout(
         first_probe_node, second_probe_node, readout_node
     )
     source = form + phase
-    geometry = _derive(_NODES, tuple(sorted(tuple(sorted(edge)) for edge in _EDGES)))
+    geometry = _derive(_NODES, tuple(sorted((min(i, j), max(i, j)) for i, j in _EDGES)))
     degrees = tuple(sum(i in edge for edge in geometry.edges) for i in _NODES)
     model = RelationalExchangeModel(
         1, epi_weight=Q(1023, 1024), phase_weight=Q(1, 1024), phase_domain="regular"
     )
     flow, domain = _full_sine_field(model, geometry, degrees)
 
-    def count(duration):
+    def count(duration: Q) -> int:
         ratio = duration / h
         return (ratio.numerator + ratio.denominator - 1) // ratio.denominator
 
@@ -273,7 +277,7 @@ def bound_sine_class_four_history_readout(
         ("second_only", 0, s, total, b, second_node),
         ("both", 1, s, total, b, second_node),
     )
-    segments = []
+    segments: list[_ClassReadoutSegment] = []
     attempted = completed = 0
     failed_index = None
     reasons = []
@@ -294,6 +298,10 @@ def bound_sine_class_four_history_readout(
                 state = (
                     source if parent is None else segments[parent].final_state_bounds
                 )
+                if state is None:
+                    raise ArithmeticError(
+                        "an attempted suffix requires its parent endpoint"
+                    )
                 pre_event = state
                 if jump:
                     state = tuple(
@@ -357,7 +365,7 @@ def bound_sine_class_four_history_readout(
     readings = tuple(
         (segment.label, segment.final_state_bounds[observer])
         for segment in segments[2:]
-        if segment.status == "admitted"
+        if segment.status == "admitted" and segment.final_state_bounds is not None
     )
     endpoints = tuple(value for _, value in readings) if len(readings) == 4 else None
     raw_mixed = (
@@ -369,9 +377,15 @@ def bound_sine_class_four_history_readout(
         None
         if endpoints is None
         else tuple(
-            segment.completed_receiver_increment_bounds for segment in segments[2:]
+            segment.completed_receiver_increment_bounds
+            for segment in segments[2:]
+            if segment.completed_receiver_increment_bounds is not None
         )
     )
+    if increments is not None and len(increments) != 4:
+        raise ArithmeticError(
+            "a complete four-history readout requires four receiver increments"
+        )
     mixed = (
         None
         if increments is None

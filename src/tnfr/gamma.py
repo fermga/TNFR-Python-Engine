@@ -18,7 +18,7 @@ from typing import Any, Callable, NamedTuple
 from ._exact_time import finite_represented_real
 from .alias import get_theta_attr
 from .constants import DEFAULTS
-from .metrics.trig_cache import get_trig_cache
+from .metrics.trig_cache import TrigCache, get_trig_cache
 from .types import GammaSpec, NodeId, TNFRGraph
 from .utils import (
     edge_version_cache,
@@ -80,7 +80,7 @@ def kuramoto_R_psi(G: TNFRGraph) -> tuple[float, float]:
     return _kuramoto_from_trig(trig)
 
 
-def _kuramoto_from_trig(trig: Any) -> tuple[float, float]:
+def _kuramoto_from_trig(trig: TrigCache) -> tuple[float, float]:
     """Reduce one phase-aware trigonometric snapshot to global order."""
     n = len(trig.theta)
     if n == 0:

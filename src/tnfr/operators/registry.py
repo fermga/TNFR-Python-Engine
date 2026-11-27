@@ -100,7 +100,9 @@ class OperatorMetaAuto(type):  # pragma: no cover
     separate canonical contract inventory is unaffected either way.
     """
 
-    def __init__(cls, name, bases, attrs):  # noqa: D401
+    def __init__(
+        cls, name: str, bases: tuple[type, ...], attrs: dict[str, object]
+    ) -> None:  # noqa: D401
         super().__init__(name, bases, attrs)
         # Read the class body rather than the inherited base-class marker:
         # canonical operators rely on the legacy default, while an explicit

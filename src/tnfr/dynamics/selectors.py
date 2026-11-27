@@ -14,7 +14,7 @@ from collections.abc import Mapping, MutableMapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from operator import itemgetter
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from .._exact_time import finite_represented_real
 from ..alias import get_attr
@@ -62,6 +62,11 @@ from ._operator_form_history import (
     finish_native_form_history,
 )
 from .aliases import ALIAS_D2EPI, ALIAS_DNFR, ALIAS_DSI, ALIAS_SI
+
+if TYPE_CHECKING:
+    from ..operators.emission_observation import _EmissionSelectionContext
+    from ..operators.native_positive_window import _NativeSourceBinding
+
 from .native_epi_source import NativeEPIBatchObservation, _NativeEPIBatchCapture
 from .native_operator_observation import (
     NativeOperatorDecision,
@@ -586,14 +591,14 @@ def apply_native_operator_batch(
 
 
 def _apply_native_operator_batch(
-    graph,
-    history,
+    graph: TNFRGraph,
+    history: HistoryState,
     *,
-    decision_trace=None,
-    epi_trace=None,
-    _source_guard=None,
-    _episode_selection_context=None,
-):
+    decision_trace: list[NativeOperatorDecision] | None = None,
+    epi_trace: list[NativeEPIBatchObservation] | None = None,
+    _source_guard: _NativeSourceBinding | None = None,
+    _episode_selection_context: _EmissionSelectionContext | None = None,
+) -> None:
     """Shared native execution; only a live producer supplies the private guard."""
     _validate_decision_trace(decision_trace)
     if epi_trace is not None and type(epi_trace) is not list:
@@ -1479,6 +1484,10 @@ def _run_glyph_batch(
             observation.boundary("form_history_admission", n)
         form_before = capture_native_form_history(G.nodes[n], g)
         epi_before = None if epi_capture is None else epi_capture.before_dispatch()
+        crossing = None if source_guard is None else source_guard.reception_crossing
+        before_ra = (
+            crossing.observe(G, n) if crossing is not None and g == "RA" else None
+        )
         if source_guard is not None:
             source_guard.require_bindings(selector)
         if observation is not None:
@@ -1514,6 +1523,8 @@ def _run_glyph_batch(
                 observation.boundary("epi_capture", n)
             try:
                 epi_capture.after_dispatch(n, g, epi_before)
+                if before_ra is not None:
+                    crossing.record_return(G, n, before_ra)
             except BaseException as capture_error:
                 epi_capture.coverage_failed = True
                 # Finish the real returned action's ordinary lifecycle before

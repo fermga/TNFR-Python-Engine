@@ -25,7 +25,7 @@ from .._argument_validation import (
 from .._epi_domain import require_real_scalar_epi
 
 if TYPE_CHECKING:
-    from ...types import TNFRGraph
+    from ...types import NodeId, TNFRGraph
 
 __all__ = [
     "coherence_precondition_warnings",
@@ -136,7 +136,9 @@ def _coherence_state(G: TNFRGraph, node: Any) -> _CoherenceState:
     )
 
 
-def _coherence_activity(state: _CoherenceState, policy: _CoherencePolicy):
+def _coherence_activity(
+    state: _CoherenceState, policy: _CoherencePolicy
+) -> tuple[bool, bool]:
     """Return selected predicates, without equating a threshold with existence."""
     if policy.activity_policy == "event_domain":
         return True, True
@@ -144,7 +146,9 @@ def _coherence_activity(state: _CoherenceState, policy: _CoherencePolicy):
     return state.epi > policy.min_epi, state.vf > policy.min_vf
 
 
-def _coherence_warnings(G, node, state, policy) -> tuple[str, ...]:
+def _coherence_warnings(
+    G: TNFRGraph, node: NodeId, state: _CoherenceState, policy: _CoherencePolicy
+) -> tuple[str, ...]:
     """Describe only admitted stored-channel observations and local support."""
     magnitude = abs(state.dnfr)
     messages: list[str] = []

@@ -7,10 +7,12 @@ phase event; no observed-clock third derivative or point sensor is assumed.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import INTERVAL_METHOD, I
 from .relational_observations import _ordered
 from .relational_sine_curvature_inference import (
@@ -132,7 +134,7 @@ class SineApertureInference:
         "no_response_producer_cached_report_or_physical_calibration_input",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-aperture-inference.v1", "report": _project(self)}
@@ -140,17 +142,17 @@ class SineApertureInference:
 
 def infer_sine_geometry_gain_clock_aperture(
     *,
-    bulk_angle_bounds,
-    receiver_short_angle_bounds,
-    form_radius,
-    phase_radius,
-    phase_increments,
-    probe_duration,
-    averaged_reading_bounds,
-    readout_error_bound,
-    readout_gain_bounds,
-    clock_rate_bounds,
-    clock_rate_derivative_bound,
+    bulk_angle_bounds: Iterable[RealInput],
+    receiver_short_angle_bounds: Iterable[RealInput],
+    form_radius: RealInput,
+    phase_radius: RealInput,
+    phase_increments: Iterable[RealInput],
+    probe_duration: RealInput,
+    averaged_reading_bounds: Iterable[Iterable[RealInput]],
+    readout_error_bound: RealInput,
+    readout_gain_bounds: Iterable[RealInput],
+    clock_rate_bounds: Iterable[RealInput],
+    clock_rate_derivative_bound: RealInput,
 ) -> SineApertureInference:
     """Infer necessary marginals from fixed finite-aperture observations.
 
@@ -231,12 +233,12 @@ def infer_sine_geometry_gain_clock_aperture(
     midpoints = tuple((lo + hi) / 2 for lo, hi in readings)
     radii = tuple((hi - lo) / 2 for lo, hi in readings)
     virtual = tuple(
-        sum(w * c for w, c in zip(row, midpoints)) for row in _RECONSTRUCTION
+        sum((w * c for w, c in zip(row, midpoints)), Q(0)) for row in _RECONSTRUCTION
     )
 
-    def project_radii(values):
+    def project_radii(values: tuple[Q, ...]) -> tuple[Q, ...]:
         return tuple(
-            sum(abs(w) * value for w, value in zip(row, values))
+            sum((abs(w) * value for w, value in zip(row, values)), Q(0))
             for row in _RECONSTRUCTION
         )
 
@@ -251,7 +253,7 @@ def infer_sine_geometry_gain_clock_aperture(
         endpoint + gain[1] * second * hstar**2 / 6,
     )
     point_radii = tuple(
-        sum(parts) for parts in zip(numerical, sensor, clock, reconstruction)
+        sum(parts, Q(0)) for parts in zip(numerical, sensor, clock, reconstruction)
     )
     comparison = tuple(
         (c - radius, c + radius) for c, radius in zip(virtual, point_radii)

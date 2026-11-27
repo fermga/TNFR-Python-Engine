@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import argparse
 import zipfile
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from pathlib import Path
@@ -37,8 +37,9 @@ _MAX_RECORD_BYTES = 32 * 1024**2
 _MAX_ARCHIVE_BYTES = 128 * 1024**2
 
 
-def _pair(raw, *, represented=False):
-    _require(isinstance(raw, (list, tuple)) and len(raw) == 2, "expected a pair")
+def _pair(raw: object, *, represented: bool = False) -> tuple[Q, Q]:
+    if not isinstance(raw, (list, tuple)) or len(raw) != 2:
+        raise ValueError("expected a pair")
     if represented:
         _require(all(type(value) in (int, float) for value in raw), "invalid raw state")
         values = tuple(
@@ -47,15 +48,15 @@ def _pair(raw, *, represented=False):
         _require(
             values == tuple(map(Q, raw)), "raw state loses represented information"
         )
-        return values
-    return tuple(map(_exact, raw))
+        return values[0], values[1]
+    return _exact(raw[0]), _exact(raw[1])
 
 
-def _encoded(value):
+def _encoded(value: object) -> str:
     return json_dumps(value, sort_keys=True, allow_nan=False, default=encode_exact_tree)
 
 
-def _same(actual, expected, label):
+def _same(actual: object, expected: object, label: str) -> None:
     _require(_encoded(actual) == _encoded(expected), f"recorded {label} differs")
 
 
@@ -83,7 +84,7 @@ class RelationalAcquisitionAudit:
         """Whether supplied evidence agrees internally, irrespective of its verdict."""
         return self.status == "consistent"
 
-    def to_dict(self):
+    def to_dict(self) -> dict[str, object]:
         """Project exact sample bounds through the existing report exporter."""
         return {
             "status": self.status,
@@ -101,7 +102,7 @@ class RelationalAcquisitionAudit:
         }
 
 
-def _window(protocol):
+def _window(protocol: Mapping[str, object]) -> tuple[Q, Q, Q, int, dict[str, Q]]:
     """Recheck the v1 proof premises independently of any producer defaults."""
     _require(
         protocol["protocol"] == "relational-p2-coefficient-acquisition-v1",
@@ -120,6 +121,9 @@ def _window(protocol):
         ("pressure_refresh", "native field at every step and endpoint"),
     ):
         _same(protocol[name], value, name)
+    runtime = protocol["runtime"]
+    if not isinstance(runtime, Mapping):
+        raise ValueError("invalid runtime protocol")
     for name, value in (
         ("pressure_path", "fused_canonical"),
         ("integrator", "native simultaneous explicit Euler"),
@@ -129,7 +133,7 @@ def _window(protocol):
             "binary64 native states; exact Fraction defects; outward dyadic128 oracle",
         ),
     ):
-        _same(protocol["runtime"][name], value, name)
+        _same(runtime[name], value, name)
     u, r = _pair(protocol["prior_rectangle"])
     _require((u, r) == (Q(1, 8), Q(1, 256)), "unsupported v1 rectangle")
     _require(_pair(protocol["prior_beta"]) == (Q(1, 2), Q(2)), "unsupported beta prior")
@@ -139,10 +143,8 @@ def _window(protocol):
         _exact, (protocol["euler_step"], protocol["sample_step"], protocol["horizon"])
     )
     count, indices = protocol["step_count"], protocol["sample_indices"]
-    _require(
-        type(count) is int and 2 <= count <= _MAX_STEPS and count % 2 == 0,
-        "invalid step count",
-    )
+    if type(count) is not int or not (2 <= count <= _MAX_STEPS and count % 2 == 0):
+        raise ValueError("invalid step count")
     _require(
         0 < step and Q(float(step)) == step and horizon == 2 * h == count * step,
         "invalid represented sample grid",
@@ -172,7 +174,7 @@ def _window(protocol):
     return step, h, horizon, count, expected
 
 
-def _state(frame):
+def _state(frame: Mapping[str, object]) -> tuple[Q, Q]:
     form, phase = _pair(frame["epi"], represented=True), _pair(
         frame["phase"], represented=True
     )
@@ -184,7 +186,7 @@ def _state(frame):
     return contrast
 
 
-def _ideal_field(state):
+def _ideal_field(state: tuple[Q, Q]) -> tuple[I, I]:
     # Independent pointwise observation, never a reduced evolution solver.
     u, phase = map(I, state)
     square = phase**2
@@ -195,7 +197,9 @@ def _ideal_field(state):
     return -u - phase / pi, u / (pi * sinc)
 
 
-def _failure_metadata(record, frame_count, count):
+def _failure_metadata(
+    record: Mapping[str, object], frame_count: int, count: int
+) -> None:
     _require({"stopped", "analysis_error"} <= set(record), "missing failure metadata")
     stopped, analysis_error = record["stopped"], record["analysis_error"]
     for failure in (stopped, analysis_error):
@@ -210,7 +214,8 @@ def _failure_metadata(record, frame_count, count):
     if frame_count == count + 1:
         _require(stopped is None, "full acquisition cannot contain a stop")
     else:
-        _require(stopped is not None, "partial acquisition requires a stop")
+        if not isinstance(stopped, Mapping):
+            raise ValueError("partial acquisition requires a stop")
         _require(analysis_error is None, "incomplete acquisition cannot have analysis")
         if frame_count == 0:
             _require(
@@ -226,6 +231,8 @@ def _failure_metadata(record, frame_count, count):
                 "stop ordinal differs from the accepted prefix",
             )
     if analysis_error is not None:
+        if not isinstance(analysis_error, Mapping):
+            raise ValueError("invalid analysis failure metadata")
         _require(
             set(analysis_error) == {"error_type", "error"},
             "invalid analysis failure metadata",
@@ -233,7 +240,7 @@ def _failure_metadata(record, frame_count, count):
 
 
 def audit_relational_coefficient_record(
-    record, *, protocol
+    record: Mapping[str, object], *, protocol: Mapping[str, object]
 ) -> RelationalAcquisitionAudit:
     """Reconstruct a v1 response against its independently supplied frozen protocol.
 
@@ -247,11 +254,12 @@ def audit_relational_coefficient_record(
     _same(record["protocol"], protocol, "frozen protocol")
     step, h, horizon, count, bounds = _window(protocol)
     frames = record["frames"]
-    _require(
-        isinstance(frames, (list, tuple)) and len(frames) <= count + 1,
-        "invalid frame count",
-    )
+    if not isinstance(frames, (list, tuple)) or len(frames) > count + 1:
+        raise ValueError("invalid frame count")
     _failure_metadata(record, len(frames), count)
+    runtime = protocol["runtime"]
+    if not isinstance(runtime, Mapping):
+        raise ValueError("invalid runtime protocol")
     for name in ("completed", "passed"):
         _require(type(record[name]) is bool, f"{name} requires a Boolean")
     if frames:
@@ -269,7 +277,7 @@ def audit_relational_coefficient_record(
             _exact(frame["time"]) == index * step, "clock differs from frozen grid"
         )
         _require(
-            frame["pressure_path"] == protocol["runtime"]["pressure_path"],
+            frame["pressure_path"] == runtime["pressure_path"],
             "pressure path differs",
         )
         state = _state(frame)
@@ -317,7 +325,7 @@ def audit_relational_coefficient_record(
     _require(record["completed"] is complete, "completion flag differs")
     sample_bounds = None
     covered = precise = None
-    reasons = ()
+    reasons: tuple[str, ...] = ()
     if not complete or record["analysis_error"] is not None:
         _require(
             record["sample_analysis"] is None,
@@ -327,7 +335,10 @@ def audit_relational_coefficient_record(
             "acquisition_incomplete" if not complete else "sample_analysis_unavailable",
         )
     else:
-        selected = tuple(frames[index] for index in protocol["sample_indices"])
+        indices = protocol["sample_indices"]
+        if not isinstance(indices, (list, tuple)):
+            raise ValueError("invalid sample indices")
+        selected = tuple(frames[index] for index in indices)
         sample_bounds = bound_relational_coefficient_from_samples(
             tuple(_state(frame)[0] for frame in selected),
             sample_step=h,
@@ -354,29 +365,31 @@ def audit_relational_coefficient_record(
     )
     _require(record["width_within_budget"] is precise, "precision flag differs")
     passed = complete and covered is True and precise is True
-    _require(record["passed"] is passed, "original verdict differs")
+    recorded = record["passed"]
+    if not isinstance(recorded, bool) or recorded is not passed:
+        raise ValueError("original verdict differs")
     return RelationalAcquisitionAudit(
         "consistent",
         max(0, len(frames) - 1),
         complete,
-        record["passed"],
+        recorded,
         passed,
         sample_bounds,
         reasons,
     )
 
 
-def _read(path):
+def _read(path: Path) -> bytes:
     return read_bytes_bounded(path, max_bytes=_MAX_RECORD_BYTES)
 
 
-def _verify_archive(path, manifest):
+def _verify_archive(path: Path, manifest: Mapping[str, str]) -> None:
     # Historical readers and archived helpers import this private signature.
     verify_archive_members(path, manifest, max_bytes=_MAX_ARCHIVE_BYTES)
 
 
 def audit_relational_coefficient_acquisition(
-    response_path,
+    response_path: str | Path,
 ) -> RelationalAcquisitionAudit:
     """Read a response and sibling protocol/archive; preserve all original bytes.
 
@@ -421,7 +434,7 @@ def audit_relational_coefficient_acquisition(
         )
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("response", type=Path)
     report = audit_relational_coefficient_acquisition(parser.parse_args(argv).response)

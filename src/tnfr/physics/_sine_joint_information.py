@@ -7,9 +7,11 @@ interval arithmetic, with a separate full-law nonlinear error allowance.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._comparison_flow import (
     MAX_COMPARISON_DIMENSION,
     MetzlerExponentialBounds,
@@ -19,6 +21,7 @@ from ..mathematics._comparison_flow import (
 from ..mathematics._exact_linear_algebra import exact_matrix_product
 from ._sine_contact_information import (
     _admit_contact_support_information,
+    _ContactSupportInformation,
     _interval_row_exact_columns,
     _prepared_coordinate_forecast,
     _signed_heat_row_bounds,
@@ -138,16 +141,16 @@ class _AffineInitialInformation:
 
 
 def _admit_affine_initial_information(
-    prepared,
+    prepared: _ContactSupportInformation,
     *,
-    phase_anchor,
-    coordinate_labels,
-    initial_center,
-    initial_generators,
-    uncertainty_labels,
-    preparation_relation_cost,
-    require_known_retained,
-):
+    phase_anchor: Hashable,
+    coordinate_labels: Iterable[Iterable[Hashable]],
+    initial_center: Iterable[RealInput],
+    initial_generators: Iterable[Iterable[RealInput]],
+    uncertainty_labels: Iterable[Hashable],
+    preparation_relation_cost: int,
+    require_known_retained: bool,
+) -> _AffineInitialInformation:
     """Admit original affine coordinates against freshly admitted support.
 
     The consumer selects whether retained coordinates must be known. A
@@ -238,7 +241,9 @@ class _CriticalSineTube:
     phase_error: Q
 
 
-def _prepared_critical_sine_tube(time, degree, form_ceiling, phase_ceiling):
+def _prepared_critical_sine_tube(
+    time: Q, degree: Q, form_ceiling: Q, phase_ceiling: Q
+) -> _CriticalSineTube:
     """Bound a held or piecewise-held critical law from its original source.
 
     All arguments are admitted nonnegative exact quantities. For a piecewise
@@ -248,7 +253,9 @@ def _prepared_critical_sine_tube(time, degree, form_ceiling, phase_ceiling):
     return _prepared_sine_tube(time, degree, form_ceiling, phase_ceiling, Q(1, 2))
 
 
-def _prepared_sine_tube(time, degree, form_ceiling, phase_ceiling, gamma):
+def _prepared_sine_tube(
+    time: Q, degree: Q, form_ceiling: Q, phase_ceiling: Q, gamma: Q
+) -> _CriticalSineTube:
     """Bound a complete held or piecewise-held sine law at admitted gamma.
 
     Arguments are prepared nonnegative exact quantities. gamma and degree
@@ -270,7 +277,12 @@ def _prepared_sine_tube(time, degree, form_ceiling, phase_ceiling, gamma):
     )
 
 
-def _critical_affine_columns(generator, heat_time, form_columns, phase_columns):
+def _critical_affine_columns(
+    generator: tuple[tuple[Q, ...], ...],
+    heat_time: Q,
+    form_columns: tuple[tuple[Q, ...], ...],
+    phase_columns: tuple[tuple[Q, ...], ...],
+) -> tuple[tuple[tuple[Q, ...], ...], tuple[tuple[Q, ...], ...]]:
     """Form both exact critical factors before the common heat action."""
     joint = tuple(
         tuple(x + phase for x, phase in zip(xrow, prow))
@@ -289,8 +301,13 @@ def _critical_affine_columns(generator, heat_time, form_columns, phase_columns):
 
 
 def _critical_affine_branch_bounds(
-    generator, weights, heat_time, kernel, form_columns, phase_columns
-):
+    generator: tuple[tuple[Q, ...], ...],
+    weights: tuple[Q, ...],
+    heat_time: Q,
+    kernel: MetzlerExponentialBounds,
+    form_columns: tuple[tuple[Q, ...], ...],
+    phase_columns: tuple[tuple[Q, ...], ...],
+) -> tuple[tuple[Q, Q], ...]:
     """Project exact joint columns before enclosing the critical heat action.
 
     The first column carries the affine center and the rest independent unit
@@ -306,24 +323,24 @@ def _critical_affine_branch_bounds(
 
 def _prepared_sine_joint_information(
     *,
-    nodes,
-    old_edges,
-    old_conductances,
-    capacity,
-    contact,
-    contact_weight,
-    retained_nodes,
-    observation_nodes,
-    phase_anchor,
-    coordinate_labels,
-    initial_center,
-    initial_generators,
-    uncertainty_labels,
-    preparation_relation_cost,
-    elapsed_time,
-    mean_kind,
-    reading_error_bound,
-    tolerance,
+    nodes: Iterable[Hashable],
+    old_edges: Iterable[Iterable[Hashable]],
+    old_conductances: Iterable[RealInput],
+    capacity: Iterable[RealInput],
+    contact: Iterable[Hashable],
+    contact_weight: RealInput,
+    retained_nodes: Iterable[Hashable],
+    observation_nodes: Iterable[Hashable],
+    phase_anchor: Hashable,
+    coordinate_labels: Iterable[Iterable[Hashable]],
+    initial_center: Iterable[RealInput],
+    initial_generators: Iterable[Iterable[RealInput]],
+    uncertainty_labels: Iterable[Hashable],
+    preparation_relation_cost: int,
+    elapsed_time: RealInput,
+    mean_kind: str,
+    reading_error_bound: RealInput,
+    tolerance: RealInput,
 ) -> _PreparedSineJointInformation:
     """Predict the original matched response from a supplied joint affine set.
 

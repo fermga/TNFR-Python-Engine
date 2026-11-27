@@ -8,10 +8,11 @@ independent replacement parameters at the prescribed contact time.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
 from ..mathematics._comparison_flow import (
     MetzlerExponentialBounds,
     _admit_metzler_exponential,
@@ -95,16 +96,16 @@ class _PreparedSineHistoryInformation(_PreparedSineJointInformation):
 
 def _composed_affine_response_bounds(
     *,
-    preparation_generator,
-    preparation_heat_time,
-    preparation_kernel,
-    response_generators,
-    response_heat_time,
-    response_kernels,
-    observation_weights,
-    form_columns,
-    phase_columns,
-):
+    preparation_generator: tuple[tuple[Q, ...], ...],
+    preparation_heat_time: Q,
+    preparation_kernel: MetzlerExponentialBounds,
+    response_generators: tuple[tuple[tuple[Q, ...], ...], ...],
+    response_heat_time: Q,
+    response_kernels: tuple[MetzlerExponentialBounds, ...],
+    observation_weights: tuple[Q, ...],
+    form_columns: tuple[tuple[Q, ...], ...],
+    phase_columns: tuple[tuple[Q, ...], ...],
+) -> tuple[tuple[Q, Q], ...]:
     """Pull the matched response back to its original affine parameters.
 
     With a=ell*(Hon-Hoff) and b=s*ell*(Gon*Hon-Goff*Hoff), the rows are
@@ -152,25 +153,25 @@ def _composed_affine_response_bounds(
 
 def _prepared_sine_history_information(
     *,
-    nodes,
-    old_edges,
-    old_conductances,
-    capacity,
-    contact,
-    contact_weight,
-    retained_nodes,
-    observation_nodes,
-    phase_anchor,
-    coordinate_labels,
-    initial_center,
-    initial_generators,
-    uncertainty_labels,
-    preparation_relation_cost,
-    preparation_time,
-    elapsed_time,
-    mean_kind,
-    reading_error_bound,
-    tolerance,
+    nodes: Iterable[Hashable],
+    old_edges: Iterable[Iterable[Hashable]],
+    old_conductances: Iterable[RealInput],
+    capacity: Iterable[RealInput],
+    contact: Iterable[Hashable],
+    contact_weight: RealInput,
+    retained_nodes: Iterable[Hashable],
+    observation_nodes: Iterable[Hashable],
+    phase_anchor: Hashable,
+    coordinate_labels: Iterable[Iterable[Hashable]],
+    initial_center: Iterable[RealInput],
+    initial_generators: Iterable[Iterable[RealInput]],
+    uncertainty_labels: Iterable[Hashable],
+    preparation_relation_cost: int,
+    preparation_time: RealInput,
+    elapsed_time: RealInput,
+    mean_kind: str,
+    reading_error_bound: RealInput,
+    tolerance: RealInput,
 ) -> _PreparedSineHistoryInformation:
     """Predict a later original contact response from a declared full history.
 
@@ -258,8 +259,8 @@ def _prepared_sine_history_information(
     form_factors, phase_factors = _critical_affine_columns(
         matrices[0], prefix_heat_time, form_columns, phase_columns
     )
-    prefix_columns = [None] * (2 * size)
-    prefix_marginals = [None] * (2 * size)
+    prefix_columns: dict[int, tuple[tuple[Q, Q], ...]] = {}
+    prefix_marginals: dict[int, tuple[Q, Q]] = {}
     for indices, factors, error in (
         (initial.form_indices, form_factors, prefix_tube.form_error),
         (initial.phase_indices, phase_factors, prefix_tube.phase_error),
@@ -341,9 +342,13 @@ def _prepared_sine_history_information(
         preparation_kernel=prefix_kernel,
         off_kernel=off_kernel,
         on_kernel=on_kernel,
-        preparation_tangent_center_bounds=tuple(row[0] for row in prefix_columns),
-        preparation_tangent_generator_bounds=tuple(row[1:] for row in prefix_columns),
-        preparation_marginal_bounds=tuple(prefix_marginals),
+        preparation_tangent_center_bounds=tuple(
+            prefix_columns[i][0] for i in range(2 * size)
+        ),
+        preparation_tangent_generator_bounds=tuple(
+            prefix_columns[i][1:] for i in range(2 * size)
+        ),
+        preparation_marginal_bounds=tuple(prefix_marginals[i] for i in range(2 * size)),
         tangent_center_bounds=coefficients[0],
         tangent_generator_coefficient_bounds=coefficients[1:],
         initial_form_upper_bound=initial.form_ceiling,

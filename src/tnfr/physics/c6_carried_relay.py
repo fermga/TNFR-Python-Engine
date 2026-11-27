@@ -8,6 +8,8 @@ required pressure neighborhood and permits the remaining nodes to vary.
 Signed corrected coordinates bound each domain without a long period search.
 """
 
+from __future__ import annotations
+
 import math
 from dataclasses import dataclass
 from fractions import Fraction as F
@@ -105,7 +107,9 @@ class C6CarriedRelay:
         return False
 
 
-def _inside_strip(axis, value):
+def _inside_strip(
+    axis: C6CarriedRelayAxis | C6CarriedLocalRelayBudget, value: F
+) -> bool:
     return (
         value > -axis.decrement or axis.lower_closed and value == -axis.decrement
     ) and (value < axis.increment or axis.upper_closed and value == axis.increment)
@@ -286,7 +290,7 @@ def derive_c6_carried_relay(
         for node in range(6)
     )
     nonrelay = tuple(node for node in range(6) if node not in relay_nodes)
-    deadlines = [None] * 6
+    deadlines: list[int | None] = [None] * 6
     for node in nonrelay:
         cell = _rounding_cell(state.epi[node], exact[node])
         if drift[node] > 0:
@@ -295,8 +299,9 @@ def derive_c6_carried_relay(
             ratio = (exact[node] + correction_upper[node] - cell.lower) / -drift[node]
         else:
             continue
-        deadlines[node] = ratio.__floor__() + 1
-        if deadlines[node] <= 0:
+        exit_step = ratio.__floor__() + 1
+        deadlines[node] = exit_step
+        if exit_step <= 0:
             raise RuntimeError(
                 "an admitted source lost its positive signed exit deadline"
             )
@@ -334,7 +339,9 @@ class C6CarriedRelayPoint:
     drift_identity_residual: Vector
 
 
-def _relay_offset_and_count(axis, ordinal):
+def _relay_offset_and_count(
+    axis: C6CarriedRelayAxis | C6CarriedLocalRelayBudget, ordinal: int
+) -> tuple[F, int]:
     """Use the shared tie-aware rotation for a product or local relay."""
     if axis.lower_closed:
         offset = -axis.decrement + (
@@ -358,7 +365,7 @@ def _relay_offset_and_count(axis, ordinal):
     return offset, count.numerator
 
 
-def _formula(relay, ordinal):
+def _formula(relay: C6CarriedRelay, ordinal: int) -> C6CarriedRelayPoint:
     rotations = tuple(_relay_offset_and_count(axis, ordinal) for axis in relay.axes)
     offsets = tuple(value[0] for value in rotations)
     visits = tuple(value[1] for value in rotations)
@@ -452,7 +459,8 @@ def observe_c6_carried_relay_exit(
     state = bound.closure.base_tube.state
     initial = _validate_nodal_remainder_state(state)
     h = bound.closure.base_tube.contraction.timestep
-    points, steps, area = [_formula(bound, 0)], [], (F(0),) * 6
+    points, steps = [_formula(bound, 0)], []
+    area: tuple[F, ...] = (F(0),) * 6
     for ordinal in range(1, bound.deadline + 1):
         try:
             mask = bound.visible_rows.index(state.epi)
@@ -528,6 +536,7 @@ def observe_c6_carried_relay_exit(
                 residual,
                 failure,
             )
+        assert endpoint is not None  # Failed passages returned their exit above.
         state = endpoint
     raise RuntimeError("the exact relay passage contradicted its signed exit deadline")
 
@@ -749,7 +758,9 @@ class C6CarriedLocalRelayPoint:
     corrected_budget_residual: F
 
 
-def _local_point(budget, ordinal, exact):
+def _local_point(
+    budget: C6CarriedLocalRelayBudget, ordinal: int, exact: Vector
+) -> C6CarriedLocalRelayPoint:
     offset, visits = _relay_offset_and_count(budget, ordinal)
     initial = _validate_nodal_remainder_state(budget.closure.base_tube.state)
     expected_relay = budget.facet + offset
@@ -845,7 +856,8 @@ def observe_c6_carried_local_relay_exit(
     initial = _validate_nodal_remainder_state(state)
     reference = bound.closure.base_tube.contraction.profile.lattice
     h = bound.closure.base_tube.contraction.timestep
-    points, steps, area = [_local_point(bound, 0, initial)], [], (F(0),) * 6
+    points, steps = [_local_point(bound, 0, initial)], []
+    area: tuple[F, ...] = (F(0),) * 6
     for ordinal in range(1, bound.deadline + 1):
         if any(
             state.epi[node] != bound.closure.base_tube.state.epi[node]
@@ -935,5 +947,6 @@ def observe_c6_carried_local_relay_exit(
                 residual,
                 failure,
             )
+        assert endpoint is not None  # Failed passages returned their exit above.
         state = endpoint
     raise RuntimeError("the local relay passage contradicted its signed exit deadline")

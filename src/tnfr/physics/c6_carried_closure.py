@@ -5,6 +5,8 @@ module closes their joint error inequality exactly, without iterating fitted
 error estimates. Arithmetic mean and finite band admission remain separate.
 """
 
+from __future__ import annotations
+
 import sys
 from dataclasses import dataclass
 from fractions import Fraction as F
@@ -32,12 +34,14 @@ def _sqrt_upper(value: F) -> F:
     return F(root + int(root * root < product), value.denominator)
 
 
-def _integer_gradient_interval(center, quantum, carry, squared):
+def _integer_gradient_interval(
+    center: F, quantum: F, carry: F, squared: F
+) -> tuple[int, int]:
     """Sharp integer hull of |quantum*(m-center)|<=sqrt(squared)+2*carry."""
     radius = (_sqrt_upper(squared) + 2 * carry) / quantum
     lower, upper = (center - radius).__ceil__(), (center + radius).__floor__()
 
-    def admitted(index):
+    def admitted(index: int) -> bool:
         residual = abs(quantum * (index - center)) - 2 * carry
         return residual <= 0 or residual * residual <= squared
 

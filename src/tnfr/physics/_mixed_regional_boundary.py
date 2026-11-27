@@ -5,22 +5,23 @@ discarded sine and conductance effects. It is not an exact coarse law. The
 source, readiness and observation associations remain independent premises.
 """
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._comparison_flow import (
     MetzlerExponentialBounds,
     metzler_exponential_bounds,
 )
-from ..mathematics._interval_taylor import Jet
-from ..mathematics._rational_interval import I, pi_interval
+from ..mathematics._rational_interval import pi_interval
 from ._sine_coupling_successor import (
     _assess_sine_coupling_successor,
     _coupling_successor_field,
     _SineCouplingSuccessor,
 )
-from .relational_observations import _ordered
+from ._sine_flow import _FieldValue, _HeldSineField, _ordered_sine_field
 
 _COUNT = 18
 _REGION_SIZE = 9
@@ -42,7 +43,7 @@ _PREDICTION_TARGET = Q(2, 10**6)
 _SEPARATION_TARGET = Q(1, 1000)
 
 
-def _nonnegative(value, name):
+def _nonnegative(value: "RealInput", name: str) -> "Q":
     value = _exact(value, name)
     if value < 0:
         raise ValueError(f"{name} must be nonnegative")
@@ -66,7 +67,7 @@ class _RegionalBoundaryReference:
     gain_certified: bool
 
 
-def _regional_reference():
+def _regional_reference() -> "_RegionalBoundaryReference":
     """Enclose the reference observation, not a nonlinear acquired trajectory."""
     coupling = Q(13, 27) - _DELTA / (18 * pi_interval())
     bounds = (coupling.lo, coupling.hi)
@@ -105,8 +106,11 @@ def _regional_reference():
 
 
 def _mixed_regional_boundary_field(
-    *, new_edge_conductances, stage, charge_amplitude=Q(0)
-):
+    *,
+    new_edge_conductances: Iterable[RealInput],
+    stage: str,
+    charge_amplitude: RealInput = Q(0),
+) -> _HeldSineField:
     """Add balanced charging or a regional leak to the complete 36-row law.
 
     Charge supplies +a on nodes0..8 and -a on nodes9..17. Probe supplies -x
@@ -128,8 +132,9 @@ def _mixed_regional_boundary_field(
         loss_normalization="bare_degree",
     )
 
-    def flow(values):
-        state = _ordered(values, "state", limit=2 * _COUNT + 1)
+    def compute(
+        state: tuple[_FieldValue, ...], _sine: Callable[[_FieldValue], _FieldValue], /
+    ) -> tuple[_FieldValue, ...]:
         rates = internal(state)
         # The shared full-state reader admits all coordinates before arithmetic.
         if stage == "charge":
@@ -139,8 +144,6 @@ def _mixed_regional_boundary_field(
             )
         else:
             forms = state[:_REGION_SIZE]
-            if not isinstance(forms[0], Jet):
-                forms = tuple(I.coerce(value) for value in forms)
             form = (
                 tuple(
                     rate - value
@@ -150,7 +153,9 @@ def _mixed_regional_boundary_field(
             )
         return form + rates[_COUNT:]
 
-    return flow
+    return _ordered_sine_field(
+        36, "state must retain every reduced/full form and phase coordinate", compute
+    )
 
 
 @dataclass(frozen=True)
@@ -195,8 +200,11 @@ class _RegionalTransferPrediction:
 
 
 def _predict_mixed_regional_transfer(
-    *, regional_mean_reading, regional_mean_error_bound, readout_error_bound
-):
+    *,
+    regional_mean_reading: "RealInput",
+    regional_mean_error_bound: "RealInput",
+    readout_error_bound: "RealInput",
+) -> "_RegionalTransferPrediction":
     """Predict Q_A without a fine state, current or response as an input."""
     mean = _exact(regional_mean_reading, "regional_mean_reading")
     mean_error = _nonnegative(regional_mean_error_bound, "regional_mean_error_bound")
@@ -333,11 +341,11 @@ class _MixedRegionalBoundary:
 
 def _assess_mixed_regional_boundary(
     *,
-    form_error_bound,
-    phase_error_bound,
-    starting_gap_upper_bound,
-    readout_error_bound,
-):
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    starting_gap_upper_bound: RealInput,
+    readout_error_bound: RealInput,
+) -> _MixedRegionalBoundary:
     """Rebuild the original source and assess the fixed regional protocol.
 
     Starting gap and mean readings require independent association to the same

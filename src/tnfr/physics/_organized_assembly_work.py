@@ -7,9 +7,11 @@ an individual reset, select an event or transfer post-reset capture.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, pi_interval
 from ._organized_network_compatibility import (
@@ -63,7 +65,10 @@ class _OrganizedAssemblyWork:
 
 
 def _assess_organized_assembly_work(
-    *, mixing, form_error_bound, phase_error_bound
+    *,
+    mixing: Iterable[RealInput],
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
 ) -> _OrganizedAssemblyWork:
     """Rebuild primitive source and support before certifying required work.
 

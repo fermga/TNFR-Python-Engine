@@ -8,10 +8,20 @@ is not a symmetry of a prepared trajectory. No group or trajectory is enumerated
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .relational_sine_support import SineSupportExchangeComparison
+if TYPE_CHECKING:
+    from ._sine_flow import _HeldSineField
+
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
-from typing import Any
+from typing import Any, TypeVar
 
+from .._exact_time import RealInput
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import I
 from ._cycle_algebra import ordered_vector
 from ._sine_admission import _admit_sine_source
@@ -36,7 +46,15 @@ __all__ = (
 )
 
 
-def _admit_permutation_source(source, permutation_indices):
+def _admit_permutation_source(
+    source: SineExchangeComparison, permutation_indices: Iterable[int]
+) -> tuple[
+    SineExchangeComparison,
+    tuple[tuple[int, int], ...],
+    tuple[int, ...],
+    bool,
+    tuple[Q, ...],
+]:
     """Share complete-source and permutation admission across symmetry readers."""
     if not isinstance(source, SineExchangeComparison):
         raise TypeError("an exact SineExchangeComparison is required")
@@ -105,7 +123,7 @@ class SineCycleSymmetryAssessment:
         "cached_source_fields_unused_export_does_not_authenticate_preparation",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.source)
@@ -116,7 +134,10 @@ class SineCycleSymmetryAssessment:
 
 
 def assess_sine_cycle_symmetry(
-    source, *, permutation_indices, cycle
+    source: SineExchangeComparison,
+    *,
+    permutation_indices: Iterable[int],
+    cycle: Iterable[Hashable],
 ) -> SineCycleSymmetryAssessment:
     """Check a sufficient full-law obstruction to oriented cycle formation.
 
@@ -157,7 +178,7 @@ def assess_sine_cycle_symmetry(
         mapped_chain = None
     reversed_cycle = mapped_chain == tuple(-value for value in chain)
 
-    def residual(values):
+    def residual(values: tuple[Q, ...]) -> tuple[Q, ...]:
         return tuple(values[j] - values[i] for i, j in enumerate(permutation))
 
     form_residuals = residual(admitted.epi)
@@ -252,11 +273,15 @@ class SineInvolutionReduction:
         "no_solver_forcing_event_new_constitutive_law_or_physical_identification",
     )
 
-    def evaluate(self, form_coordinates, phase_coordinates):
+    def evaluate(
+        self,
+        form_coordinates: Iterable[RealInput],
+        phase_coordinates: Iterable[RealInput],
+    ) -> SineInvolutionState:
         """Reconstruct and evaluate one detached state in the admitted family."""
         return _evaluate_involution_state(self, form_coordinates, phase_coordinates)
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.source)
@@ -294,7 +319,7 @@ class SineInvolutionState:
         "no_full_dimensional_uncertainty_stability_or_trajectory_certificate",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         self.reduction.to_dict()
@@ -302,7 +327,14 @@ class SineInvolutionState:
         return {"schema": "tnfr.sine-involution-state.v1", "report": _project(self)}
 
 
-def _reconstruct_involution(matrix, coordinates, zero):
+_Coordinate = TypeVar("_Coordinate", Q, I)
+
+
+def _reconstruct_involution(
+    matrix: tuple[tuple[Q, ...], ...],
+    coordinates: tuple[_Coordinate, ...],
+    zero: _Coordinate,
+) -> tuple[_Coordinate, ...]:
     return tuple(
         sum((entry * value for entry, value in zip(row, coordinates)), zero)
         for row in matrix
@@ -310,7 +342,10 @@ def _reconstruct_involution(matrix, coordinates, zero):
 
 
 def assess_sine_involution_reduction(
-    source, *, permutation_indices, sign=-1
+    source: SineExchangeComparison,
+    *,
+    permutation_indices: Iterable[int],
+    sign: int = -1,
 ) -> SineInvolutionReduction:
     """Admit a signed fixed-point reduction of the complete supplied sine law.
 
@@ -392,7 +427,11 @@ def assess_sine_involution_reduction(
     )
 
 
-def _evaluate_involution_state(report, form_coordinates, phase_coordinates):
+def _evaluate_involution_state(
+    report: SineInvolutionReduction,
+    form_coordinates: Iterable[RealInput],
+    phase_coordinates: Iterable[RealInput],
+) -> SineInvolutionState:
     if not isinstance(report, SineInvolutionReduction):
         raise TypeError("a SineInvolutionReduction is required")
     rebuilt = assess_sine_involution_reduction(
@@ -418,7 +457,7 @@ def _evaluate_involution_state(report, form_coordinates, phase_coordinates):
     )
     source = rebuilt.source
     positions = {node: i for i, node in enumerate(source.nodes)}
-    neighbors = [[] for _ in source.nodes]
+    neighbors: list[list[int]] = [[] for _ in source.nodes]
     for left, right in source.edges:
         i, j = positions[left], positions[right]
         neighbors[i].append(j)
@@ -506,7 +545,7 @@ class SineSupportInvolution:
         "no_event_selector_trajectory_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Rebuild consumed fields; a report does not authenticate its source."""
         from ..sdk.relational_reports import _project
 
@@ -520,7 +559,9 @@ class SineSupportInvolution:
         }
 
 
-def assess_sine_support_involution(source, *, permutation_indices):
+def assess_sine_support_involution(
+    source: SineSupportExchangeComparison, *, permutation_indices: Iterable[int]
+) -> SineSupportInvolution:
     """Admit an exact weighted-support fixed family without projecting state.
 
     Noninvariant support, weights or capacities return explicit unavailable
@@ -630,7 +671,9 @@ def assess_sine_support_involution(source, *, permutation_indices):
     )
 
 
-def _support_involution_field(report):
+def _support_involution_field(
+    report: SineSupportInvolution,
+) -> tuple[SineSupportInvolution, _HeldSineField]:
     """Prepare an admitted interval/jet field from rebuilt primitive evidence.
 
     This supplies the invariant family's field, even if the captured source

@@ -8,8 +8,18 @@ are prerequisites. Numerical-policy failure is explicitly inconclusive.
 
 from __future__ import annotations
 
+import builtins
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TYPE_CHECKING, TypeVar
+
+from .._exact_time import RealInput
+from ..dynamics.relational import RelationalExchangeModel
+from ..types import TNFRGraph
+
+if TYPE_CHECKING:
+    from ._flow_domain import jet_isinstance as isinstance
 
 from ..dynamics.relational import _relational_model_coefficients
 from ..mathematics._interval_taylor import Jet
@@ -19,6 +29,8 @@ from ..mathematics._interval_taylor import sin as jet_sin
 from ..mathematics._interval_taylor import sinc as jet_sinc
 from ..mathematics._rational_interval import I, atan_ratio, cos, pi_interval, sin
 from ..mathematics._validated_taylor import (
+    Box,
+    StepResult,
     comparison_matrix,
     flow_jets,
     picard_tube,
@@ -32,6 +44,9 @@ from .relational_capture import (
 )
 
 __all__ = ("RelationalTransitCertificate", "certify_relational_transit_capture")
+
+
+_Scalar = TypeVar("_Scalar", I, Jet)
 
 
 @dataclass(frozen=True)
@@ -90,12 +105,12 @@ class RelationalTransitCertificate:
     rectangle_margin_bounds: tuple[I, ...] = ()
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         return self.status == "admitted"
 
 
-def _exact_positive(value, label):
-    if not isinstance(value, Q) and type(value) is not int:
+def _exact_positive(value: object, label: str) -> Q:
+    if not builtins.isinstance(value, Q) and type(value) is not int:
         raise TypeError(f"{label} requires an exact Fraction or integer")
     value = Q(value)
     if value <= 0:
@@ -104,6 +119,7 @@ def _exact_positive(value, label):
 
 
 def _regular_bounds(box):
+    # type: (tuple[I, ...]) -> tuple[Q, Q, Q]
     """All five node rows, including the central row omitted by symmetry."""
     _, _, a, b = box
     return (
@@ -115,10 +131,12 @@ def _regular_bounds(box):
 
 def _sinc(value):
     # The scalar enclosure is a zero-order use of the same derivative owner.
+    # type: (I) -> I
     return jet_sinc(Jet.constant(value, 0)).coeffs[0]
 
 
 def _flow(state, e, w, beta):
+    # type: (tuple[_Scalar, ...], Q, Q, Q) -> tuple[_Scalar, ...]
     q, r, a, b = state
     is_jet = isinstance(a, Jet)
     cs, sn = (jet_cos, jet_sin) if is_jet else (cos, sin)
@@ -142,15 +160,19 @@ def _flow(state, e, w, beta):
     )
 
 
-def _flow_jets(box, order, e, w, beta):
+def _flow_jets(box: Box, order: int, e: Q, w: Q, beta: Q) -> tuple[Box, ...]:
     return flow_jets(box, order, lambda state: _flow(state, e, w, beta))
 
 
-def _comparison_matrix(tube, e, w, beta):
+def _comparison_matrix(
+    tube: tuple[I, ...], e: Q, w: Q, beta: Q
+) -> tuple[tuple[Q, ...], ...]:
     return comparison_matrix(tube, lambda state: _flow(state, e, w, beta))
 
 
-def _tube(box, duration, e, w, beta):
+def _tube(
+    box: Box, duration: Q, e: Q, w: Q, beta: Q
+) -> StepResult[tuple[Box, Q, tuple[Q, ...]]]:
     return picard_tube(
         box,
         duration,
@@ -160,7 +182,9 @@ def _tube(box, duration, e, w, beta):
     )
 
 
-def _validated_step(box, duration, e, w, beta, order, time):
+def _validated_step(
+    box: Box, duration: Q, e: Q, w: Q, beta: Q, order: int, time: Q
+) -> StepResult[TransitStep]:
     step, failed, reason = validated_taylor_step(
         box,
         duration,
@@ -189,6 +213,7 @@ def _validated_step(box, duration, e, w, beta, order, time):
 
 
 def _storage(box, beta):
+    # type: (tuple[I, ...], Q) -> I
     q, r, a, b = box
     return (
         (q + r / 2) ** 2 * Q(4, 5)
@@ -197,12 +222,12 @@ def _storage(box, beta):
     )
 
 
-def _positive_margins(box):
+def _positive_margins(box: tuple[I, ...]) -> tuple[I, ...]:
     """Compatibility view of the positive member of the shared basin ledger."""
     return _rectangle_margins(box)[0][1]
 
 
-def _rectangle_margins(box):
+def _rectangle_margins(box: tuple[I, ...]) -> tuple[tuple[int, tuple[I, ...]], ...]:
     _, _, a, b = box
     pi = pi_interval()
     return _capture_rectangle_candidates(
@@ -211,15 +236,15 @@ def _rectangle_margins(box):
 
 
 def certify_relational_transit_capture(
-    graph,
+    graph: TNFRGraph,
     *,
-    model,
-    cycles,
-    horizon,
-    time_step,
-    order=12,
+    model: RelationalExchangeModel,
+    cycles: Iterable[Iterable[Hashable]],
+    horizon: RealInput,
+    time_step: RealInput,
+    order: int = 12,
     requested_sector: int | None = 1,
-):
+) -> RelationalTransitCertificate:
     """Enclose ideal continuous transit and admit selected protected capture.
 
     The caller declares an exact positive horizon and step. No adaptive retry,
@@ -268,6 +293,7 @@ def certify_relational_transit_capture(
                 box, duration, e, w, beta, order, time
             )
             if step is None:
+                assert failure is not None
                 reasons.append(failure)
                 break
             steps.append(step)

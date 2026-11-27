@@ -558,7 +558,7 @@ class TNFRUnifiedTelemetrySystem:
     def get_statistics(self) -> dict[str, Any]:
         """Get telemetry system statistics."""
         with self._flush_lock:
-            stats = self._emission_stats.copy()
+            stats: dict[str, Any] = dict(self._emission_stats)
             stats.update(
                 {
                     "buffer_sizes": {

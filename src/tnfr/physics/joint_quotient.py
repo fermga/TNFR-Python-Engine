@@ -11,14 +11,16 @@ coordinates and bound their effect under the same explicitly supplied laws.
 """
 
 import math
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction
 from numbers import Integral
 
 import numpy as np
 
-from .._exact_time import finite_represented_real
+from .._exact_time import RealInput, finite_represented_real
 from ..dynamics import fused_dnfr
+from ..types import TNFRGraph
 from ..utils import angle_diff
 from ._cycle_algebra import Vector, dot
 from .epi_memory import ForcedSupportClosure, observe_forced_support_closure
@@ -80,7 +82,9 @@ class JointNodalQuotient:
     scope: str
 
 
-def _counted_phase_gradient(phase, multiplicity):
+def _counted_phase_gradient(
+    phase: tuple[Fraction, ...], multiplicity: tuple[tuple[int, ...], ...]
+) -> tuple[Fraction, ...]:
     """Evaluate inherited counts with the same non-JIT NumPy phase kernel.
 
     Repeated target indices represent distinct fine neighbors. Counts are
@@ -109,7 +113,9 @@ def _counted_phase_gradient(phase, multiplicity):
     )
 
 
-def observe_joint_nodal_quotient(graph, blocks) -> JointNodalQuotient:
+def observe_joint_nodal_quotient(
+    graph: "TNFRGraph", blocks: "Iterable[Iterable[Hashable]]"
+) -> JointNodalQuotient:
     """Derive the held joint quotient, rejecting unsupported reduction domains.
 
     Require the existing bounded default NumPy pressure-capture domain,
@@ -194,7 +200,9 @@ def observe_joint_nodal_quotient(graph, blocks) -> JointNodalQuotient:
         )
     )
 
-    def projected_pressure_rate(values):
+    def projected_pressure_rate(
+        values: "tuple[Fraction, ...]",
+    ) -> "tuple[Fraction, ...]":
         rates = tuple(
             nu * value
             for nu, value in zip(capture.snapshot.capacity, values, strict=True)
@@ -317,7 +325,7 @@ class JointNodalPhaseStep:
     scope: str
 
 
-def _require_joint_phase_chart(phases):
+def _require_joint_phase_chart(phases: tuple[Fraction, ...]) -> None:
     """Check the represented chart used by this scoped phase proposal."""
     tau = Fraction.from_float(math.tau)
     if any(not 0 <= value < tau for value in phases):
@@ -332,7 +340,11 @@ def _require_joint_phase_chart(phases):
 
 
 def propose_joint_nodal_phase_step(
-    graph, blocks, *, dt, coupling_strength
+    graph: "TNFRGraph",
+    blocks: "Iterable[Iterable[Hashable]]",
+    *,
+    dt: "RealInput",
+    coupling_strength: "RealInput",
 ) -> JointNodalPhaseStep:
     """Propose fine and reduced phase using the instantaneous joint quotient.
 
@@ -436,7 +448,7 @@ class K3TransverseState:
     mean_phase: Fraction
 
 
-def observe_k3_transverse_state(graph) -> K3TransverseState:
+def observe_k3_transverse_state(graph: "TNFRGraph") -> K3TransverseState:
     """Retain hidden phase/form on unit K3 with one common positive capacity.
 
     Require unit transport and unit fine potential path lengths. Admit canonical
@@ -528,7 +540,11 @@ class K3TransverseEulerEnvelope:
 
 
 def bound_k3_transverse_euler(
-    graph, *, dt, coupling_strength, steps
+    graph: TNFRGraph,
+    *,
+    dt: RealInput,
+    coupling_strength: RealInput,
+    steps: int | Integral,
 ) -> K3TransverseEulerEnvelope:
     """Bound attraction and hidden-state omission without running a solver.
 
@@ -548,7 +564,7 @@ def bound_k3_transverse_euler(
     if (
         isinstance(steps, bool)
         or not isinstance(steps, Integral)
-        or not 0 <= steps <= 256
+        or not 0 <= int(steps) <= 256
     ):
         raise ValueError("steps must be an integer in [0,256]")
     _, h = finite_represented_real(dt, "dt")

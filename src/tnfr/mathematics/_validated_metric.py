@@ -8,6 +8,7 @@ only; they never replace the retained metric radius.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
@@ -15,8 +16,18 @@ from .._exact_time import exp_unit_bounds
 from ._comparison_flow import MAX_COMPARISON_DIMENSION, _exact, _ordered
 from ._exact_linear_algebra import exact_matrix_inverse, exact_symmetric_semidefinite
 from ._interval_taylor import MAX_ORDER
-from ._rational_interval import I, sqrt
-from ._validated_taylor import flow_jets, interval_jacobian, picard_tube
+from ._rational_interval import I, IntervalValue, sqrt
+from ._validated_taylor import (
+    AutonomousField,
+    Box,
+    Domain,
+    PrescribedTimeField,
+    StepResult,
+    TimedDomain,
+    flow_jets,
+    interval_jacobian,
+    picard_tube,
+)
 
 METRIC_TAYLOR_METHOD = "retained_spd_ball_picard_taylor_dyadic128_scalar_growth_v1"
 METRIC_TAYLOR_LMI_METHOD = (
@@ -28,6 +39,9 @@ PRESCRIBED_TIME_METRIC_TAYLOR_METHOD = (
 PRESCRIBED_TIME_METRIC_TAYLOR_LMI_METHOD = (
     "prescribed_time_retained_spd_ball_picard_taylor_dyadic128_tube_lmi_growth_v1"
 )
+_Metric = tuple[tuple[Q, ...], ...]
+_MetricInput = Iterable[Iterable[int | Q]]
+
 _AUTONOMOUS_PREMISES = (
     "flow_is_the_declared_smooth_autonomous_complete_field_on_the_whole_tube",
     "domain_margins_certify_all_consumed_model_and_growth_bound_hypotheses",
@@ -94,17 +108,17 @@ class ValidatedMetricTaylorStep:
     prescribed_time_interval: I | None = None
 
 
-def _admit_metric(metric, dimension):
+def _admit_metric(metric: _MetricInput, dimension: int) -> _Metric:
     rows = tuple(_ordered(row, "metric row") for row in _ordered(metric, "metric"))
     if len(rows) != dimension or any(len(row) != dimension for row in rows):
         raise ValueError("metric must be square and match the center dimension")
-    rows = tuple(tuple(_exact(value) for value in row) for row in rows)
-    if not exact_symmetric_semidefinite(rows, strict=True):
+    admitted = tuple(tuple(_exact(value) for value in row) for row in rows)
+    if not exact_symmetric_semidefinite(admitted, strict=True):
         raise ValueError("metric must be symmetric positive definite")
-    return rows
+    return admitted
 
 
-def _admit_rate_search(rate_bounds, bisections):
+def _admit_rate_search(rate_bounds: Iterable[int | Q], bisections: int) -> tuple[Q, Q]:
     if type(bisections) is not int or not 0 <= bisections <= 16:
         raise ValueError(
             "growth bisections must be an integer between zero and sixteen"
@@ -114,12 +128,18 @@ def _admit_rate_search(rate_bounds, bisections):
     )
     if len(values) != 2 or values[0] > values[1]:
         raise ValueError("growth rate bounds must be two ordered exact endpoints")
-    return values
+    return values[0], values[1]
 
 
 def certify_metric_logarithmic_bound(
-    tube, metric, flow, *, rate_bounds, bisections=8, prescribed_time=None
-):
+    tube: Iterable[IntervalValue],
+    metric: _MetricInput,
+    flow: AutonomousField | PrescribedTimeField,
+    *,
+    rate_bounds: Iterable[int | Q],
+    bisections: int = 8,
+    prescribed_time: IntervalValue | None = None,
+) -> MetricLogarithmicBound:
     """Certify a whole-tube rate by exact PSD tests within a fixed bracket.
 
     For the symmetric interval S=J.T W+W J, its midpoint C plus the diagonal
@@ -141,16 +161,16 @@ def certify_metric_logarithmic_bound(
     dimension = len(tube)
     if not 1 <= dimension <= MAX_COMPARISON_DIMENSION:
         raise ValueError("metric growth dimension outside the shared comparison domain")
-    metric = _admit_metric(metric, dimension)
+    admitted_metric = _admit_metric(metric, dimension)
     clock = None if prescribed_time is None else I.coerce(prescribed_time)
     jacobian = interval_jacobian(tube, flow, prescribed_time=clock)
     weighted = tuple(
         tuple(
             sum(
                 (
-                    metric[i][k] * jacobian[k][j]
+                    admitted_metric[i][k] * jacobian[k][j]
                     for k in range(dimension)
-                    if metric[i][k]
+                    if admitted_metric[i][k]
                 ),
                 I(0),
             )
@@ -171,9 +191,12 @@ def certify_metric_logarithmic_bound(
         for i in range(dimension)
     )
 
-    def slack(rate):
+    def slack(rate: Q) -> _Metric:
         return tuple(
-            tuple(2 * rate * metric[i][j] - majorant[i][j] for j in range(dimension))
+            tuple(
+                2 * rate * admitted_metric[i][j] - majorant[i][j]
+                for j in range(dimension)
+            )
             for i in range(dimension)
         )
 
@@ -196,7 +219,7 @@ def certify_metric_logarithmic_bound(
                     lower = candidate
     return MetricLogarithmicBound(
         tube=tube,
-        metric=metric,
+        metric=admitted_metric,
         jacobian_bounds=jacobian,
         symmetric_jacobian_bounds=symmetric,
         majorant=majorant,
@@ -211,14 +234,14 @@ def certify_metric_logarithmic_bound(
     )
 
 
-def _growth_upper(exponent):
+def _growth_upper(exponent: Q) -> Q:
     if abs(exponent) > 1:
         raise ValueError("metric growth requires abs(growth_rate*duration)<=1")
     lower, upper = exp_unit_bounds(abs(exponent))
     return I(upper if exponent >= 0 else 1 / lower).hi
 
 
-def _metric_error_upper(metric, coordinate_errors):
+def _metric_error_upper(metric: _Metric, coordinate_errors: tuple[Q, ...]) -> Q:
     scale = max(coordinate_errors)
     if scale == 0:
         return Q(0)
@@ -236,7 +259,7 @@ def _metric_error_upper(metric, coordinate_errors):
     return scale * sqrt(I(square)).hi
 
 
-def metric_coordinate_projection_factors(metric):
+def metric_coordinate_projection_factors(metric: _MetricInput) -> tuple[Q, ...]:
     """Return outward coordinate projection factors ``sqrt((M^-1)_{ii})``."""
     rows = _ordered(metric, "metric")
     if not 1 <= len(rows) <= MAX_COMPARISON_DIMENSION:
@@ -245,13 +268,15 @@ def metric_coordinate_projection_factors(metric):
     return _metric_coordinate_projection_factors(admitted)
 
 
-def _metric_coordinate_projection_factors(admitted_metric):
+def _metric_coordinate_projection_factors(admitted_metric: _Metric) -> tuple[Q, ...]:
     """Project an already admitted metric without repeating its SPD test."""
     inverse = exact_matrix_inverse(admitted_metric)
     return tuple(sqrt(I(inverse[i][i])).hi for i in range(len(admitted_metric)))
 
 
-def metric_difference_dual_norms(metric, oriented_edges):
+def metric_difference_dual_norms(
+    metric: _MetricInput, oriented_edges: Iterable[Iterable[int]]
+) -> tuple[Q, ...]:
     """Return outward ``M^-1`` dual norms for difference rows ``e_right - e_left``.
 
     On the ball ``||z - z_0||_M <= R``, Cauchy--Schwarz bounds each difference
@@ -285,7 +310,11 @@ def metric_difference_dual_norms(metric, oriented_edges):
     return tuple(norms)
 
 
-def enclose_metric_ball_differences(center_differences, radius, dual_norms):
+def enclose_metric_ball_differences(
+    center_differences: Iterable[IntervalValue],
+    radius: int | Q,
+    dual_norms: Iterable[int | Q],
+) -> Box:
     """Enclose difference functionals on ``||z - z_0||_M <= radius``."""
     r = _exact(radius)
     if r < 0:
@@ -304,7 +333,12 @@ def enclose_metric_ball_differences(center_differences, radius, dual_norms):
     )
 
 
-def metric_taylor_observation_boxes(step, flow, *, bin_count):
+def metric_taylor_observation_boxes(
+    step: ValidatedMetricTaylorStep,
+    flow: AutonomousField | PrescribedTimeField,
+    *,
+    bin_count: int,
+) -> tuple[tuple[Q, Q, Box], ...]:
     """Enclose every time in equal bins of one already admitted metric step.
 
     Return ``(elapsed_lower, elapsed_upper, coordinate_box)`` triples, with
@@ -384,21 +418,21 @@ def metric_taylor_observation_boxes(step, flow, *, bin_count):
 
 
 def validated_metric_taylor_step(
-    center,
-    radius,
-    metric,
-    duration,
-    flow,
-    domain,
+    center: Iterable[int | Q],
+    radius: int | Q,
+    metric: _MetricInput,
+    duration: int | Q,
+    flow: AutonomousField | PrescribedTimeField,
+    domain: Domain | TimedDomain,
     *,
-    growth_rate=None,
-    growth_rate_bounds=None,
-    growth_bisections=8,
-    order,
-    time=Q(0),
-    time_dependent=False,
-    domain_failure="whole_tube_domain_not_admitted",
-):
+    growth_rate: int | Q | None = None,
+    growth_rate_bounds: Iterable[int | Q] | None = None,
+    growth_bisections: int = 8,
+    order: int,
+    time: int | Q = Q(0),
+    time_dependent: bool = False,
+    domain_failure: str = "whole_tube_domain_not_admitted",
+) -> StepResult[ValidatedMetricTaylorStep]:
     """Return a retained-ball step, or a failed tube and explicit reason.
 
     Inputs are exact rationals; booleans and floating approximations are not
@@ -449,8 +483,8 @@ def validated_metric_taylor_step(
     if growth_rate_bounds is not None:
         growth_rate_bounds = _admit_rate_search(growth_rate_bounds, growth_bisections)
     else:
-        growth_rate = _exact(growth_rate)
-        growth = _growth_upper(growth_rate * duration)
+        effective_rate = _exact(growth_rate)
+        growth = _growth_upper(effective_rate * duration)
     metric = _admit_metric(metric, dimension)
     clock = I(time, time + duration) if time_dependent else None
     projection = _metric_coordinate_projection_factors(metric)
@@ -482,8 +516,9 @@ def validated_metric_taylor_step(
             )
             if not certificate.certified:
                 return None, tube, certificate.reason
-            growth_rate = certificate.growth_rate_upper_bound
-            growth = _growth_upper(growth_rate * duration)
+            assert certificate.growth_rate_upper_bound is not None
+            effective_rate = certificate.growth_rate_upper_bound
+            growth = _growth_upper(effective_rate * duration)
         series = flow_jets(
             tuple(I(value) for value in center),
             order,
@@ -532,7 +567,7 @@ def validated_metric_taylor_step(
             tube=tube,
             picard_interior_margin=margin,
             domain_lower_bounds=bounds,
-            growth_rate_upper_bound=growth_rate,
+            growth_rate_upper_bound=effective_rate,
             growth_factor_upper_bound=growth,
             propagated_initial_radius=propagated,
             center_polynomial_bounds=tuple(polynomial),

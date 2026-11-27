@@ -10,7 +10,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._fixed_rows import fixed_pair
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._exact_linear_algebra import exact_symmetric_semidefinite
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, sin, sqrt
@@ -19,6 +21,8 @@ from ._sine_preparation import (
     _prepared_transit_radii,
     _sine_domain,
     _sine_preparation_from_rows,
+    _SineDomain,
+    _SinePreparation,
 )
 from .phase_cycle_geometry import _derive
 from .reversible_eigenmode_reference import _MAX_RATIONAL_EXPONENT, _negative_exp_bounds
@@ -40,7 +44,7 @@ _GAP = Q(1, 5)
 _SOURCE_BUDGET = Q(10**9)
 
 
-def _verify_cycle_gap():
+def _verify_cycle_gap() -> None:
     """Check the fixed mean-free bound L/2 >= (1/5)P exactly."""
     laplacian = tuple(
         tuple(Q(2 if i == j else -int((i - j) % 9 in (1, 8))) for j in _NODES)
@@ -54,7 +58,9 @@ def _verify_cycle_gap():
         raise ArithmeticError("the fixed C9 mean-free semigroup bound failed")
 
 
-def _fresh_class_preparations(form_error_bound, phase_error_bound):
+def _fresh_class_preparations(
+    form_error_bound: Q, phase_error_bound: Q
+) -> tuple[_SineDomain, tuple[_SinePreparation, ...]]:
     """Build both fixed sources from one fresh, exact C9 law domain.
 
     Private callers admit nonnegative rational error budgets before this
@@ -186,14 +192,18 @@ class SineFormedClassPair:
         "no_autonomous_preparation_support_origin_law_selection_or_physical_identity",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-formed-class-pair.v1", "report": _project(self)}
 
 
 def assess_sine_formed_class_pair(
-    *, scaled_time, form_error_bound, phase_error_bound, radius
+    *,
+    scaled_time: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    radius: RealInput,
 ) -> SineFormedClassPair:
     """Assess the two fixed phase-flat C9 source families without evolving them.
 
@@ -228,7 +238,7 @@ def assess_sine_formed_class_pair(
     inverse_root_two = (1 / sqrt(I(2))).hi
     phase_error_initial = (domain.forcing * rt).hi
     slope_error = abs(gamma * _SOURCE_SCALE - 2 * pi / 9)
-    distances = tuple(sqrt(I(60)) * k * slope_error for k in _WINDINGS)
+    distances = fixed_pair(sqrt(I(60)) * k * slope_error for k in _WINDINGS)
     scaled_radii, form_norms, phase_errors, norms, energies = [], [], [], [], []
     for preparation, distance in zip(preparations, distances):
         scaled_radius, phase_radius = _prepared_transit_radii(
@@ -263,7 +273,7 @@ def assess_sine_formed_class_pair(
     acute_margin = pi / 2 - radius_angle
     cosine = cos(radius_angle).lo if acute_margin.lo > 0 else None
     acute = cosine is not None and cosine > 0
-    coercivity = _GAP * cosine if acute else None
+    coercivity = _GAP * cosine if cosine is not None and cosine > 0 else None
     barrier = (I(coercivity) * r**2).lo if coercivity is not None else None
     radius_margins = tuple(I(r**2 - value) for value in norms)
     radius_flags = tuple(margin.lo > 0 for margin in radius_margins)
@@ -305,30 +315,32 @@ def assess_sine_formed_class_pair(
         preparation_dimension=8 * int(rx > 0) + 8 * int(rt > 0),
         full_relative_preparation=rx > 0 and rt > 0,
         initial_forms_by_class=forms,
-        initial_form_storage_by_class=nominal_costs,
-        initial_storage_upper_bounds=source_costs,
-        source_budget_margin_bounds=budget_margins,
-        source_budget_certified_by_class=budget_flags,
+        initial_form_storage_by_class=fixed_pair(nominal_costs),
+        initial_storage_upper_bounds=fixed_pair(source_costs),
+        source_budget_margin_bounds=fixed_pair(budget_margins),
+        source_budget_certified_by_class=fixed_pair(budget_flags),
         gamma_bounds=gamma,
         inverse_gamma_bounds=inverse_gamma,
         eta_bounds=eta,
         forcing_norm_bounds=domain.forcing,
-        nominal_scaled_initial_norm_upper_bounds=tuple(
+        nominal_scaled_initial_norm_upper_bounds=fixed_pair(
             p.nominal_initial_norm.hi for p in preparations
         ),
-        scaled_initial_error_norm_upper_bounds=tuple(
+        scaled_initial_error_norm_upper_bounds=fixed_pair(
             p.initial_error_norm for p in preparations
         ),
-        scaled_initial_norm_upper_bounds=tuple(p.initial_norm.hi for p in preparations),
+        scaled_initial_norm_upper_bounds=fixed_pair(
+            p.initial_norm.hi for p in preparations
+        ),
         initial_phase_error_norm_upper_bound=phase_error_initial,
         exponential_decay_bounds=decay,
-        scaled_form_radius_upper_bounds=tuple(scaled_radii),
-        endpoint_form_norm_upper_bounds=tuple(form_norms),
-        endpoint_phase_error_norm_upper_bounds=tuple(phase_errors),
+        scaled_form_radius_upper_bounds=fixed_pair(scaled_radii),
+        endpoint_form_norm_upper_bounds=fixed_pair(form_norms),
+        endpoint_phase_error_norm_upper_bounds=fixed_pair(phase_errors),
         proxy_target_distance_bounds=distances,
-        endpoint_relative_norm_squared_upper_bounds=tuple(norms),
-        endpoint_excess_storage_upper_bounds=tuple(energies),
-        target_phase_storage_bounds_by_class=tuple(
+        endpoint_relative_norm_squared_upper_bounds=fixed_pair(norms),
+        endpoint_excess_storage_upper_bounds=fixed_pair(energies),
+        target_phase_storage_bounds_by_class=fixed_pair(
             9 * (1 - cos(2 * k * pi / 9)) for k in _WINDINGS
         ),
         initial_zero_winding_margin_bounds=initial_margin,
@@ -338,11 +350,13 @@ def assess_sine_formed_class_pair(
         acute_radius_certified=acute,
         coercivity_lower_bound=coercivity,
         barrier_lower_bound=barrier,
-        endpoint_radius_margin_bounds=radius_margins,
-        endpoint_radius_certified_by_class=radius_flags,
-        storage_barrier_margin_bounds=energy_margins,
-        storage_barrier_certified_by_class=energy_flags,
-        formation_certified_by_class=formation,
+        endpoint_radius_margin_bounds=fixed_pair(radius_margins),
+        endpoint_radius_certified_by_class=fixed_pair(radius_flags),
+        storage_barrier_margin_bounds=(
+            fixed_pair(energy_margins) if energy_margins is not None else None
+        ),
+        storage_barrier_certified_by_class=fixed_pair(energy_flags),
+        formation_certified_by_class=fixed_pair(formation),
         symmetry_inequivalent=inequivalent,
         status="certified_two_formed_classes" if not reasons else "unavailable",
         unavailable_reasons=reasons,
@@ -428,7 +442,7 @@ class SineFormedClassResponse:
         "no_autonomous_probe_selection_or_physical_measurement_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -439,14 +453,14 @@ class SineFormedClassResponse:
 
 def assess_sine_formed_class_response(
     *,
-    formation_time,
-    probe_time,
-    probe_duration,
-    phase_increment,
-    form_error_bound,
-    phase_error_bound,
-    readout_error_bound,
-    radius,
+    formation_time: RealInput,
+    probe_time: RealInput,
+    probe_duration: RealInput,
+    phase_increment: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    readout_error_bound: RealInput,
+    radius: RealInput,
 ) -> SineFormedClassResponse:
     """Bound a common supplied phase probe and recovery of two formed C9 classes.
 
@@ -488,7 +502,7 @@ def assess_sine_formed_class_response(
     root_two, inverse_root_two = sqrt(I(2)), 1 / sqrt(I(2))
     q_norm = sqrt(I(Q(8, 9)))
     alpha = 2 * pi / 9
-    distances = tuple(
+    distances = fixed_pair(
         sqrt(I(60)) * k * abs(gamma * _SOURCE_SCALE - alpha) for k in _WINDINGS
     )
     decay = I(*_negative_exp_bounds(_GAP * tp))
@@ -521,15 +535,15 @@ def assess_sine_formed_class_response(
     heat = I(max(Q(0), (1 - heat_decay.hi) / 2), min(h, Q(8, 9)))
     sine = I(0) if delta == 0 else sin(I(delta))
     cosines = tuple(cos(k * alpha) for k in _WINDINGS)
-    ideals = tuple(-gamma * cosine * sine * heat for cosine in cosines)
-    errors = tuple(
+    ideals = fixed_pair(-gamma * cosine * sine * heat for cosine in cosines)
+    errors = fixed_pair(
         form_norm
         + 2 * gamma.hi * h * phase_radius
         + 2 * gamma.hi**2 * h**2 * form_norm
         + 2 * gamma.hi**3 * h**3
         for form_norm, phase_radius in zip(form_norms, phase_radii)
     )
-    recorded = tuple(
+    recorded = fixed_pair(
         ideal + I(-error - noise, error + noise) for ideal, error in zip(ideals, errors)
     )
     contrast_error = sum(errors, Q(0)) + 2 * noise
@@ -538,19 +552,19 @@ def assess_sine_formed_class_response(
     )
     response = contrast.lo > 0
 
-    post_phase = tuple(value + delta * q_norm.hi for value in phase_radii)
-    post_norms = tuple(x**2 + theta**2 for x, theta in zip(form_norms, post_phase))
+    post_phase = fixed_pair(value + delta * q_norm.hi for value in phase_radii)
+    post_norms = fixed_pair(x**2 + theta**2 for x, theta in zip(form_norms, post_phase))
     # A nonpositive lower angle uses the global Hessian bound. Otherwise it
     # belongs to [0,k*alpha] within the positive-cosine chart of each target.
     upper_cosines = tuple(
         cos(I(max(Q(0), (k * alpha - root_two * theta).lo))).hi
         for k, theta in zip(_WINDINGS, post_phase)
     )
-    post_energy = tuple(
+    post_energy = fixed_pair(
         2 * x**2 + 2 * upper_cosine * theta**2
         for x, theta, upper_cosine in zip(form_norms, post_phase, upper_cosines)
     )
-    acute_margins = tuple(pi / 2 - (k * alpha + root_two * r) for k in _WINDINGS)
+    acute_margins = fixed_pair(pi / 2 - (k * alpha + root_two * r) for k in _WINDINGS)
     coercivities = tuple(
         _GAP * cos(k * alpha + root_two * r).lo if margin.lo > 0 else None
         for k, margin in zip(_WINDINGS, acute_margins)
@@ -564,17 +578,17 @@ def assess_sine_formed_class_response(
         I(barrier - energy) if barrier is not None else None
         for barrier, energy in zip(barriers, post_energy)
     )
+    storage_flags = tuple(
+        margin is not None and margin.lo > 0 for margin in storage_margins
+    )
     recovery = tuple(
-        acute_margins[i].lo > 0
-        and radius_margins[i].lo > 0
-        and storage_margins[i] is not None
-        and storage_margins[i].lo > 0
+        acute_margins[i].lo > 0 and radius_margins[i].lo > 0 and storage_flags[i]
         for i in (0, 1)
     )
     half_sine = I(0) if delta == 0 else sin(I(delta) / 2)
     one_minus_cosine = 2 * half_sine**2
     nominal_work = tuple(2 * cosine * one_minus_cosine for cosine in cosines)
-    work_errors = tuple(4 * delta * q_norm.hi * value for value in phase_radii)
+    work_errors = fixed_pair(4 * delta * q_norm.hi * value for value in phase_radii)
     works = tuple(
         nominal + I(-error, error) for nominal, error in zip(nominal_work, work_errors)
     )
@@ -595,7 +609,7 @@ def assess_sine_formed_class_response(
             (acute_margins[i].lo > 0, "strict_acute_radius_not_certified"),
             (radius_margins[i].lo > 0, "strict_post_probe_radius_not_certified"),
             (
-                storage_margins[i] is not None and storage_margins[i].lo > 0,
+                storage_flags[i],
                 "strict_post_probe_storage_barrier_not_certified",
             ),
         )
@@ -614,10 +628,10 @@ def assess_sine_formed_class_response(
         probe_original_time=tp / domain.e,
         readout_original_time=(tp + h) / domain.e,
         warmup_decay_bounds=decay,
-        warmup_scaled_form_remainder_upper_bounds=tuple(remainders),
-        warmup_phase_error_upper_bounds=tuple(phase_errors),
-        warmup_form_norm_upper_bounds=tuple(form_norms),
-        warmup_target_phase_radius_upper_bounds=tuple(phase_radii),
+        warmup_scaled_form_remainder_upper_bounds=fixed_pair(remainders),
+        warmup_phase_error_upper_bounds=fixed_pair(phase_errors),
+        warmup_form_norm_upper_bounds=fixed_pair(form_norms),
+        warmup_target_phase_radius_upper_bounds=fixed_pair(phase_radii),
         heat_response_factor_bounds=heat,
         ideal_readout_bounds_by_class=ideals,
         response_error_upper_bounds=errors,
@@ -628,14 +642,14 @@ def assess_sine_formed_class_response(
         post_probe_relative_norm_squared_upper_bounds=post_norms,
         post_probe_excess_storage_upper_bounds=post_energy,
         acute_radius_margin_bounds_by_class=acute_margins,
-        coercivity_lower_bounds_by_class=coercivities,
-        barrier_lower_bounds_by_class=barriers,
-        post_probe_radius_margin_bounds=radius_margins,
-        post_probe_storage_margin_bounds=storage_margins,
-        recovery_certified_by_class=recovery,
-        nominal_probe_work_bounds_by_class=nominal_work,
+        coercivity_lower_bounds_by_class=fixed_pair(coercivities),
+        barrier_lower_bounds_by_class=fixed_pair(barriers),
+        post_probe_radius_margin_bounds=fixed_pair(radius_margins),
+        post_probe_storage_margin_bounds=fixed_pair(storage_margins),
+        recovery_certified_by_class=fixed_pair(recovery),
+        nominal_probe_work_bounds_by_class=fixed_pair(nominal_work),
         probe_work_error_upper_bounds=work_errors,
-        probe_work_bounds_by_class=works,
+        probe_work_bounds_by_class=fixed_pair(works),
         status="certified_formed_class_response" if not reasons else "unavailable",
         unavailable_reasons=reasons,
     )

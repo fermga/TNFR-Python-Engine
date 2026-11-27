@@ -2,8 +2,16 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 
-def exact_weighted_sum_ratio(weights, values, *, center=0.0, normalize=False):
+
+def exact_weighted_sum_ratio(
+    weights: Iterable[float],
+    values: Iterable[float],
+    *,
+    center: float = 0.0,
+    normalize: bool = False,
+) -> tuple[int, int]:
     """Return an exact integer ratio for a weighted sum of float differences.
 
     Compute ``sum(w * (value-center))``, or its weighted mean when

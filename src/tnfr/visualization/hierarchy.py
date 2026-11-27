@@ -107,7 +107,7 @@ def print_bifurcation_hierarchy(
         return
 
     # Get node information
-    node_epi = float(get_attr(G.nodes[node], ALIAS_EPI, 0.0))
+    node_epi = float(get_attr(G.nodes[node], ALIAS_EPI, 0))
     node_level = G.nodes[node].get("_bifurcation_level", 0)
 
     # Print current node
@@ -335,7 +335,7 @@ def get_hierarchy_info(G: TNFRGraph, node: NodeId) -> dict:
     """
     from ..operators.metabolism import compute_hierarchical_depth
 
-    node_epi = float(get_attr(G.nodes[node], ALIAS_EPI, 0.0))
+    node_epi = float(get_attr(G.nodes[node], ALIAS_EPI, 0))
     node_level = G.nodes[node].get("_bifurcation_level", 0)
     hierarchy_path = G.nodes[node].get("_hierarchy_path", [])
     sub_epis = G.nodes[node].get("sub_epis", [])

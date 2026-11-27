@@ -19,6 +19,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from matplotlib.figure import Figure
     from ..types import TNFRGraph
 
 import matplotlib.pyplot as plt
@@ -42,7 +43,9 @@ __all__ = [
 logger = get_logger(__name__)
 
 
-def plot_cascade_propagation(G: TNFRGraph, figsize: tuple[int, int] = (12, 8)):
+def plot_cascade_propagation(
+    G: TNFRGraph, figsize: tuple[int, int] = (12, 8)
+) -> Figure:
     """Visualize THOL cascade propagation across network.
 
     Creates network diagram with:
@@ -94,7 +97,8 @@ def plot_cascade_propagation(G: TNFRGraph, figsize: tuple[int, int] = (12, 8)):
     # Node sizes based on EPI magnitude
     node_sizes = []
     for n in G.nodes:
-        epi = float(get_attr(G.nodes[n], ALIAS_EPI, 0.5))
+        value = get_attr(G.nodes[n], ALIAS_EPI, 0.5)
+        epi = 0.5 if value is None else float(value)
         node_sizes.append(1000 * epi)
 
     # Compute layout
@@ -135,7 +139,9 @@ def plot_cascade_propagation(G: TNFRGraph, figsize: tuple[int, int] = (12, 8)):
     return fig
 
 
-def plot_cascade_timeline(G: TNFRGraph, figsize: tuple[int, int] = (10, 5)):
+def plot_cascade_timeline(
+    G: TNFRGraph, figsize: tuple[int, int] = (10, 5)
+) -> Figure | None:
     """Plot temporal evolution of cascade events.
 
     Creates scatter plot showing:
@@ -195,7 +201,7 @@ def plot_cascade_metrics_summary(
     G: TNFRGraph,
     node_metrics: dict[Any, dict[str, Any]],
     figsize: tuple[int, int] = (14, 6),
-):
+) -> Figure:
     """Create comprehensive cascade metrics dashboard.
 
     Creates multi-panel visualization showing:

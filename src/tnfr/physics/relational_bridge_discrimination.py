@@ -8,11 +8,14 @@ nonlinear shell closure or installation of an alternative runtime law.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from typing import Any
 
-from .._exact_time import exact_or_represented_real, exp_unit_bounds
+from .._exact_time import RealInput, exact_or_represented_real, exp_unit_bounds
+from .._fixed_rows import fixed_pair
+from .._report_types import RelationalReportProjection
 from ..mathematics._interval_taylor import Jet, sinc
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, pi_interval
 from .relational_observations import _ordered
@@ -96,7 +99,7 @@ class BridgeFiniteLawDiscrimination:
         "no_trajectory_frozen_producer_replay_law_installation_or_formation_claim",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label_groups
 
         self.source.to_dict()
@@ -109,7 +112,16 @@ class BridgeFiniteLawDiscrimination:
         }
 
 
-def _admit_bridge_experiment(source, left_cycle, right_cycle, target_phase_turns):
+def _admit_bridge_experiment(
+    source: SineExchangeComparison,
+    left_cycle: Iterable[Hashable],
+    right_cycle: Iterable[Hashable],
+    target_phase_turns: Iterable[int | Q],
+) -> tuple[
+    tuple[BridgeStorageFamilyAssessment, BridgeStorageFamilyAssessment],
+    tuple[Q, ...],
+    tuple[Q, Q],
+]:
     """Rebuild both complete laws and their shared finite preparation maps."""
     left = _ordered(left_cycle, "left_cycle", limit=7)
     right = _ordered(right_cycle, "right_cycle", limit=7)
@@ -139,15 +151,17 @@ def _admit_bridge_experiment(source, left_cycle, right_cycle, target_phase_turns
         raise ArithmeticError(
             "finite comparison requires the admitted two-C6 bridge lift"
         )
-    centers = tuple(-family.second_jet[0][0] for family in families)
+    centers = fixed_pair(-family.second_jet[0][0] for family in families)
     if centers != (Q(2, 3), Q(2, 3) + Q(1, 200)):
         raise ArithmeticError(
             "complete bridge curvature differs from its exact identity"
         )
-    return families, lift, centers
+    return (first, second), lift, centers
 
 
-def _bridge_growth_bounds(amplitude, duration, preparation_error):
+def _bridge_growth_bounds(
+    amplitude: Q, duration: Q, preparation_error: Q
+) -> tuple[Q, Q, Q, Q, Q]:
     """Full-field bounds shared by both finite observation protocols."""
     if duration <= 0 or 2 * duration > 1:
         raise ValueError("finite bridge comparison requires 0<2*duration<=1")
@@ -164,7 +178,12 @@ def _bridge_growth_bounds(amplitude, duration, preparation_error):
     return growth, ideal_radius, actual_radius, form_derivative, phase_derivative
 
 
-def _bridge_form_preparations(amplitude, preparation_error, family, lift):
+def _bridge_form_preparations(
+    amplitude: Q,
+    preparation_error: Q,
+    family: BridgeStorageFamilyAssessment,
+    lift: tuple[Q, ...],
+) -> tuple[tuple[Q, ...], tuple[Q, ...], tuple[I, ...], tuple[I, ...], tuple[I, ...]]:
     positive = tuple(amplitude * value for value in lift)
     negative = tuple(-value for value in positive)
     phase = tuple(2 * pi_interval() * value for value in family.target_phase_turns)
@@ -188,15 +207,15 @@ def _bridge_form_preparations(amplitude, preparation_error, family, lift):
 
 
 def assess_bridge_finite_law_discrimination(
-    source,
+    source: SineExchangeComparison,
     *,
-    left_cycle,
-    right_cycle,
-    target_phase_turns,
-    amplitude,
-    duration,
-    preparation_error,
-    observation_error,
+    left_cycle: Iterable[Hashable],
+    right_cycle: Iterable[Hashable],
+    target_phase_turns: Iterable[int | Q],
+    amplitude: RealInput,
+    duration: RealInput,
+    preparation_error: RealInput,
+    observation_error: RealInput,
 ) -> BridgeFiniteLawDiscrimination:
     """Enclose the finite response of sine and its fixed cubic-current member.
 
@@ -251,7 +270,7 @@ def assess_bridge_finite_law_discrimination(
     source_error = 4 * rho * growth / denominator
     reading_error = 2 * sigma / denominator
     total_error = time_error + source_error + reading_error
-    predictions = tuple(
+    predictions = fixed_pair(
         I(center - total_error, center + total_error) for center in centers
     )
     pi = pi_interval()
@@ -403,7 +422,7 @@ class BridgeClockLawDiscrimination:
         "no_trajectory_runtime_law_installation_physical_selection_or_formation_claim",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label_groups
 
         self.source.to_dict()
@@ -417,16 +436,16 @@ class BridgeClockLawDiscrimination:
 
 
 def assess_bridge_clock_law_discrimination(
-    source,
+    source: SineExchangeComparison,
     *,
-    left_cycle,
-    right_cycle,
-    target_phase_turns,
-    amplitude,
-    sampling_duration,
-    clock_scale_bounds,
-    preparation_error,
-    observation_error,
+    left_cycle: Iterable[Hashable],
+    right_cycle: Iterable[Hashable],
+    target_phase_turns: Iterable[int | Q],
+    amplitude: RealInput,
+    sampling_duration: RealInput,
+    clock_scale_bounds: Iterable[RealInput],
+    preparation_error: RealInput,
+    observation_error: RealInput,
 ) -> BridgeClockLawDiscrimination:
     """Enclose a noisy response ratio for an interval of common clock scales.
 
@@ -475,7 +494,7 @@ def assess_bridge_clock_law_discrimination(
         raise ValueError(
             "clock_scale_bounds must contain two ordered positive endpoints"
         )
-    durations = tuple(sampling * value for value in scales)
+    durations = fixed_pair(sampling * value for value in scales)
     growth, ideal_radius, actual_radius, form_fourth, phase_fourth = (
         _bridge_growth_bounds(a, durations[1], rho)
     )
@@ -501,27 +520,27 @@ def assess_bridge_clock_law_discrimination(
     source_b, observation_b = 4 * rho * growth / a, 2 * sigma / a
     inverse_time_b = source_b + observation_b
 
-    def clock_endpoints(coefficient):
-        return tuple(
+    def clock_endpoints(coefficient: Q) -> tuple[Q, Q]:
+        return fixed_pair(
             coefficient * time**2 + inverse_time_b / time**2 for time in durations
         )
 
     form_endpoints, phase_endpoints = clock_endpoints(form_a), clock_endpoints(phase_a)
     form_error, phase_error = max(form_endpoints), max(phase_endpoints)
     sinc_a = sinc(Jet.constant(a, 0)).coeffs[0]
-    phase_centers = tuple(
+    phase_centers = fixed_pair(
         Q(8, 9) * (sinc_a + family.epsilon * a**2 * sinc_a**3) for family in families
     )
-    form_predictions = tuple(
+    form_predictions = fixed_pair(
         I(center - form_error, center + form_error) for center in form_centers
     )
-    phase_predictions = tuple(
+    phase_predictions = fixed_pair(
         I(center.lo - phase_error, center.hi + phase_error) for center in phase_centers
     )
-    denominator_lower_bounds = tuple(value.lo for value in phase_predictions)
+    denominator_lower_bounds = fixed_pair(value.lo for value in phase_predictions)
     denominator_positive = min(denominator_lower_bounds) > 0
     ratios = (
-        tuple(
+        fixed_pair(
             numerator / denominator
             for numerator, denominator in zip(form_predictions, phase_predictions)
         )
@@ -561,7 +580,7 @@ def assess_bridge_clock_law_discrimination(
         phase_initial_box=phase_box,
         amplitude=a,
         sampling_duration=sampling,
-        clock_scale_bounds=scales,
+        clock_scale_bounds=(scales[0], scales[1]),
         structural_duration_bounds=durations,
         preparation_error=rho,
         observation_error=sigma,
@@ -574,16 +593,16 @@ def assess_bridge_clock_law_discrimination(
         phase_time_error_coefficient=phase_a,
         preparation_error_coefficient=source_b,
         observation_error_coefficient=observation_b,
-        form_clock_endpoint_finite_time_errors=tuple(
+        form_clock_endpoint_finite_time_errors=fixed_pair(
             form_a * time**2 for time in durations
         ),
-        phase_clock_endpoint_finite_time_errors=tuple(
+        phase_clock_endpoint_finite_time_errors=fixed_pair(
             phase_a * time**2 for time in durations
         ),
-        clock_endpoint_preparation_errors=tuple(
+        clock_endpoint_preparation_errors=fixed_pair(
             source_b / time**2 for time in durations
         ),
-        clock_endpoint_observation_errors=tuple(
+        clock_endpoint_observation_errors=fixed_pair(
             observation_b / time**2 for time in durations
         ),
         form_clock_endpoint_error_bounds=form_endpoints,

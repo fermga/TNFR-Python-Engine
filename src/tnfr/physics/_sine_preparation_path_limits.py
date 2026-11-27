@@ -9,9 +9,11 @@ Proof: theory/nodal/SINE_PREPARATION_PATH_LIMITS.md.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, cos, pi_interval
 from ._sine_preparation_path_selection import (
@@ -44,11 +46,11 @@ class _C9TerminalGeometry:
     energy_status: str
 
     @property
-    def locally_attracting(self):
+    def locally_attracting(self) -> bool:
         return self.relative_unstable_modes == 0
 
 
-def _c9_terminal_geometries(storage_upper_bound):
+def _c9_terminal_geometries(storage_upper_bound: Q) -> tuple[_C9TerminalGeometry, ...]:
     """Rebuild exact critical branches and apply a conservative energy filter.
 
     A bound straddling a critical storage retains that branch as unresolved.
@@ -146,7 +148,11 @@ class _PreparationPathLimits:
 
 
 def _assess_preparation_path_limits(
-    *, parameter_interval, scaled_time, form_error_bound, phase_error_bound
+    *,
+    parameter_interval: Iterable[RealInput],
+    scaled_time: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
 ) -> _PreparationPathLimits:
     """Carry the original source into its energy-compatible critical limits.
 
@@ -173,6 +179,14 @@ def _assess_preparation_path_limits(
     saddles = tuple(
         index for index in candidates if not geometries[index].locally_attracting
     )
+    windings = []
+    for index in attracting:
+        winding = geometries[index].winding
+        if winding is None:
+            raise ArithmeticError(
+                "an attracting C9 geometry must have a defined winding"
+            )
+        windings.append(winding)
     return _PreparationPathLimits(
         source=source,
         critical_geometries=geometries,
@@ -184,9 +198,7 @@ def _assess_preparation_path_limits(
         ),
         attracting_candidate_indices=attracting,
         saddle_candidate_indices=saddles,
-        attracting_candidate_windings=tuple(
-            sorted(geometries[index].winding for index in attracting)
-        ),
+        attracting_candidate_windings=tuple(sorted(windings)),
         single_relative_equilibrium_convergence_certified=True,
         full_lifted_state_convergence_certified=True,
         saddle_source_volume_zero_at_each_parameter_certified=source.full_relative_preparation,

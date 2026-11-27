@@ -29,10 +29,11 @@ nonlinear Dissonance, coherence loss, operator sequences, or U2/U6 compliance.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from ..rng import validate_seed
 from ._helpers import finite_real_scalar
@@ -302,7 +303,7 @@ def _resolve_lognorm_sign(
 
 
 def measure_nonnormal_pressure_prediction(
-    adjacency,
+    adjacency: ArrayLike,
     *,
     index: int = 0,
     t_max: float = 30.0,
@@ -389,7 +390,7 @@ def measure_nonnormal_pressure_prediction(
 
 
 def benchmark_nonnormal_prediction(
-    adjacency_family,
+    adjacency_family: Iterable[ArrayLike],
     *,
     t_max: float = 30.0,
     samples: int = 151,

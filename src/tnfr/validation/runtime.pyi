@@ -4,7 +4,7 @@ from collections.abc import MutableMapping
 from typing import Any
 
 from ..types import NodeId, TNFRGraph
-from . import ValidationOutcome, Validator
+from .base import ValidationOutcome, Validator
 
 class GraphCanonicalValidator(Validator[TNFRGraph]):
     def __init__(

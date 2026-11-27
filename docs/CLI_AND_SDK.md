@@ -349,6 +349,14 @@ The [operator contracts](API_CONTRACTS.md) own operator metadata, while
 [grammar scope](../theory/DIAGNOSTIC_AND_GRAMMAR_SCOPE.md) distinguishes admission
 policies from mathematical stability results.
 
+`TNFRCookbook` in `tnfr.recipes` searches the same registered words by name
+or operator and filters them by length and structural grammar score. For
+example, `TNFRCookbook().get_recipe("structural", "basic_activation")`
+returns a word and its computed diagnostics. The domain is `structural`.
+The four former application domains depended on a retired example catalog.
+Their historical identifiers and examples are available in the
+[pre-release source](https://github.com/fermga/TNFR-Python-Engine/tree/b243e5f958251c1d963262d986bf4b9ba0e0aff0/examples/domain_applications).
+
 Use English operator names when explaining a word. The SDK already returns
 these names alongside compact glyph notation; pass ordered executable tokens
 when requesting an explanation:

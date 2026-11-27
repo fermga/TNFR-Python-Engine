@@ -684,6 +684,17 @@ The registered implementations and foundational hypotheses remain revisable;
 neither the catalog nor a successful word selects a unique natural law.
 
 Existing constructions satisfy different parts of these obligations. A
+[closed pair of operator targets](NUL_SYNTHESIS.md#reciprocal-collective-state)
+has an exact three-coordinate state for predicting its prescribed round
+in the aligned ideal model. Reporting which member requested Dissonance
+also needs its port association. A known
+[Coherence intervention at one member](NUL_SYNTHESIS.md#reciprocal-addressed-coherence)
+can reveal that association from the collective pressure change. The
+same intervention takes the pair outside the regime in which continued
+maintenance was proved. A [finite recovery criterion](NUL_SYNTHESIS.md#reciprocal-port-recovery)
+then distinguishes re-entry from an operator refusal. One preparation
+regained the regime while retaining the extra event in its own count.
+The caller still supplied the subsequent Resonance occasions. The
 [pure-EPI quotient](TNFR_SCALE_GEOMETRY_AND_BRIDGE.md#1-pure-epi-coarse-graining)
 can inherit exact form dynamics without supplying circular phase or operator
 history. The [unordered pair state](nodal/SINE_PAIR_STATE.md#sine-global-pair-state)

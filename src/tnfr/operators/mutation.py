@@ -100,7 +100,7 @@ class Mutation(Operator):
             raise RuntimeError("Mutation lifecycle proposal is missing")
         if proposal.node != node:
             raise RuntimeError("Mutation lifecycle proposal target changed")
-        theta_after = float(get_attr(G.nodes[node], ALIAS_THETA, 0.0))
+        theta_after = float(get_attr(G.nodes[node], ALIAS_THETA, 0))
         if theta_after != proposal.phase.theta_after:
             raise RuntimeError("Mutation phase result diverged from its proposal")
         for key, value in proposal.phase.telemetry_items:

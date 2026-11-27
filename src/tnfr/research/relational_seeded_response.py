@@ -11,9 +11,13 @@ from fractions import Fraction as Q
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._comparison_flow import _exact
 from ..mathematics._rational_interval import I, pi_interval
-from ..physics.relational_reflected_transit import certify_relational_reflected_transit
+from ..physics.relational_reflected_transit import (
+    RelationalReflectedTransitCertificate,
+    certify_relational_reflected_transit,
+)
 from ..sdk.relational_reports import _project
 from ..utils.io import json_dumps
+from .artifact_io import exact_record
 
 __all__ = ("prepare_relational_seeded_response", "evaluate_relational_seeded_response")
 
@@ -22,7 +26,9 @@ _MAX_WIDTH = Q(1, 1 << 20)
 _E, _W, _BETA = Q(1, 2), Q(1, 2), Q(1)
 
 
-def prepare_relational_seeded_response(*, study="short", horizon=None):
+def prepare_relational_seeded_response(
+    *, study: str = "short", horizon: int | Q | None = None
+) -> dict[str, object]:
     """Declare the reserved observation and budget without evolving the IVP."""
     if study not in ("short", "target-budget"):
         raise ValueError("unsupported seeded-response study")
@@ -34,7 +40,7 @@ def prepare_relational_seeded_response(*, study="short", horizon=None):
     edges = [(i, (i + 1) % 5) for i in range(5)]
     edges += [(i + 5, (i + 1) % 5 + 5) for i in range(5)]
     edges += [(0, 5), (1, 6)]
-    declaration = {
+    declaration: dict[str, object] = {
         "schema": "tnfr.relational-seeded-short-protocol.v1",
         "nodes": list(range(10)),
         "edges": [list(edge) for edge in sorted(tuple(sorted(edge)) for edge in edges)],
@@ -99,7 +105,9 @@ def prepare_relational_seeded_response(*, study="short", horizon=None):
     return declaration
 
 
-def evaluate_relational_seeded_response(protocol, *, study="short", horizon=None):
+def evaluate_relational_seeded_response(
+    protocol: object, *, study: str = "short", horizon: int | Q | None = None
+) -> dict[str, object]:
     """Evaluate exactly the declaration; a changed protocol rejects before flow."""
     expected = prepare_relational_seeded_response(study=study, horizon=horizon)
     if json_dumps(protocol, sort_keys=True, allow_nan=False) != json_dumps(
@@ -113,7 +121,7 @@ def evaluate_relational_seeded_response(protocol, *, study="short", horizon=None
         model=RelationalExchangeModel(
             _BETA, epi_weight=_E, phase_weight=_W, phase_domain="regular"
         ),
-        horizon=Q(**expected["horizon"]),
+        horizon=exact_record(expected["horizon"]),
         time_step=_STEP,
         order=_ORDER,
     )
@@ -142,7 +150,12 @@ def evaluate_relational_seeded_response(protocol, *, study="short", horizon=None
     }
 
 
-def _budget_response(report, width, change, declaration):
+def _budget_response(
+    report: RelationalReflectedTransitCertificate,
+    width: Q,
+    change: I,
+    declaration: dict[str, object],
+) -> dict[str, object]:
     """Separate numerical admission from the resource sign and target claim."""
     budget = report.target_budget
     sign = "negative" if budget.hi < 0 else "positive" if budget.lo > 0 else "undecided"

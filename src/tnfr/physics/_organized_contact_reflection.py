@@ -19,7 +19,7 @@ _BISECTIONS = 128
 _ROOT_DOMAIN = (Q(-1, 20), Q(0))
 
 
-def _polynomial(z):
+def _polynomial(z: Q) -> Q:
     return ((16 * z + 36) * z + 24) * z + 1
 
 
@@ -63,7 +63,7 @@ class _OrganizedContactReflection:
     )
 
 
-def _derive_organized_contact_reflection():
+def _derive_organized_contact_reflection() -> _OrganizedContactReflection:
     """Enclose the single declared algebraic root with exactly 128 bisections."""
     lower, upper = _ROOT_DOMAIN
     for _ in range(_BISECTIONS):

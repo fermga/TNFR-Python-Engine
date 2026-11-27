@@ -7,6 +7,7 @@ consistency check, never to narrow the forward interval.
 """
 
 from fractions import Fraction as Q
+from typing import TypedDict
 
 from ..mathematics._phase_midpoint import _pi_bounds
 from ..physics._sine_class_contrast import _contrast_decision
@@ -23,7 +24,16 @@ _EPSILON = Q(1, 10**32)
 _CLASSES = ((1, 1, 1), (1, 2, 1))
 
 
-def canonical_comparison_sources():
+class _ComparisonSources(TypedDict):
+    classes: tuple[tuple[int, ...], ...]
+    pi_bounds: tuple[Q, Q]
+    reference_form_bounds: tuple[tuple[tuple[Q, Q], ...], ...]
+    reference_phase_bounds: tuple[tuple[tuple[Q, Q], ...], ...]
+    actual_form_bounds: tuple[tuple[tuple[Q, Q], ...], ...]
+    actual_phase_bounds: tuple[tuple[tuple[Q, Q], ...], ...]
+
+
+def canonical_comparison_sources() -> _ComparisonSources:
     """Return exact nominal reference covers and separate actual-family covers.
 
     The reference target uses certified pi endpoints; it is not an acquired
@@ -41,7 +51,7 @@ def canonical_comparison_sources():
                 target.append((min(products), max(products)))
         reference_phase.append(tuple(target))
         actual_phase.append(tuple((lo - _EPSILON, hi + _EPSILON) for lo, hi in target))
-    return dict(
+    return _ComparisonSources(
         classes=_CLASSES,
         pi_bounds=pi,
         reference_form_bounds=(((Q(0), Q(0)),) * 27,) * 2,
@@ -51,7 +61,7 @@ def canonical_comparison_sources():
     )
 
 
-def comparison_producer_inputs():
+def comparison_producer_inputs() -> dict[str, object]:
     """Declare the one reference intervention and fixed numerical attempt budget."""
     source = canonical_comparison_sources()
     return dict(
@@ -67,7 +77,7 @@ def comparison_producer_inputs():
     )
 
 
-def comparison_observation_policy():
+def comparison_observation_policy() -> dict[str, Q | tuple[Q, Q]]:
     """Declare source transfer, sensor errors, prediction and a width postcondition.
 
     The width budget applies to the transported actual-family interval.
@@ -84,7 +94,7 @@ def comparison_observation_policy():
     )
 
 
-def _pair(value, label):
+def _pair(value: object, label: str) -> tuple[Q, Q]:
     if not isinstance(value, (tuple, list)) or len(value) != 2:
         raise ValueError(f"{label} requires two exact endpoints")
     lower, upper = map(exact_record, value)
@@ -94,16 +104,16 @@ def _pair(value, label):
 
 
 def assess_reference_contrast(
-    reference_bounds,
+    reference_bounds: object,
     *,
-    endpoint_radius,
-    gamma_upper,
-    total_duration,
-    readout_error_bound,
-    reference_prediction_open_bounds,
-    prediction_open_bounds,
-    width_allowance,
-):
+    endpoint_radius: object,
+    gamma_upper: object,
+    total_duration: object,
+    readout_error_bound: object,
+    reference_prediction_open_bounds: object,
+    prediction_open_bounds: object,
+    width_allowance: object,
+) -> dict[str, object]:
     """Apply an independently justified source bound once to a reference band.
 
     Exact scalar admission is not derivative validation or source acquisition.

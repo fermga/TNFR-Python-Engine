@@ -9,10 +9,17 @@ from __future__ import annotations
 
 import json
 import platform
-from collections.abc import Mapping, Sequence
+from collections.abc import Hashable, Mapping, Sequence
 from dataclasses import InitVar, asdict, dataclass, field, fields
+from fractions import Fraction
+from functools import partial
 from numbers import Integral, Real
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any, Callable, overload
+
+if TYPE_CHECKING:
+    from ..physics._coherence_fit import CoherenceProfile
+    from ..physics.phase_curvature import PhaseCurvatureObservation
+    from ..physics.winding_certificates import WindingCertificate
 
 import networkx as nx
 import numpy as np
@@ -46,6 +53,14 @@ _SEQUENCE_SCOPE = (
     "Declared registered operator word; live grammar and operator preconditions "
     "remain active. A catalog entry does not certify execution or future stability."
 )
+
+
+@overload
+def list_sequences(name: None = None) -> list[dict[str, Any]]: ...
+
+
+@overload
+def list_sequences(name: str) -> dict[str, Any]: ...
 
 
 def list_sequences(name: str | None = None) -> list[dict[str, Any]] | dict[str, Any]:
@@ -188,7 +203,9 @@ def _state_projection(graph: nx.Graph) -> dict[str, Any]:
             ("delta_nfr", ALIAS_DNFR),
         ):
 
-            def read_field(aliases=aliases, name=name):
+            def read_field(
+                aliases: tuple[str, ...] = aliases, name: str = name
+            ) -> float:
                 raw = _raw_field(data, aliases)
                 if name == "epi":
                     return require_finite_real_scalar_epi(raw, aliases[0])
@@ -211,8 +228,10 @@ def _state_projection(graph: nx.Graph) -> dict[str, Any]:
 
 
 def _observation_options(
-    include_coherence_profile, include_phase_evidence, winding_cycles
-):
+    include_coherence_profile: bool,
+    include_phase_evidence: bool,
+    winding_cycles: Sequence[Sequence[Hashable]],
+) -> tuple[bool, bool, tuple[tuple[Hashable, ...], ...]]:
     """Admit optional readout requests before copying or observing graph state."""
     flags = []
     for name, value in (
@@ -238,10 +257,12 @@ def _observation_options(
         for node in nodes:
             hash(node)  # Node identity must be admissible independently of presence.
         cycles.append(nodes)
-    return *flags, tuple(cycles)
+    return flags[0], flags[1], tuple(cycles)
 
 
-def _coherence_profile_projection(profile, indices):
+def _coherence_profile_projection(
+    profile: CoherenceProfile, indices: Mapping[Hashable, int]
+) -> dict[str, object]:
     """Project opaque node identities before copying numerical dataclass fields."""
     data = {
         item.name: getattr(profile, item.name)
@@ -257,7 +278,7 @@ def _coherence_profile_projection(profile, indices):
     return data
 
 
-def _rational_projection(value):
+def _rational_projection(value: Fraction | None) -> dict[str, int] | None:
     return (
         None
         if value is None
@@ -265,7 +286,9 @@ def _rational_projection(value):
     )
 
 
-def _phase_evidence_projection(observation, indices):
+def _phase_evidence_projection(
+    observation: PhaseCurvatureObservation, indices: Mapping[Hashable, int]
+) -> dict[str, object]:
     """Retain exact represented sums without coercing rational evidence to floats."""
     rows = []
     for row in observation.rows:
@@ -322,7 +345,9 @@ def _phase_evidence_projection(observation, indices):
     }
 
 
-def _winding_projection(certificate, indices):
+def _winding_projection(
+    certificate: WindingCertificate, indices: Mapping[Hashable, int]
+) -> dict[str, object]:
     """Snapshot indices preserve known identities; absent nodes remain explicit."""
     data = {
         item.name: getattr(certificate, item.name)
@@ -372,7 +397,7 @@ def diagnose_network(
     indices = {node: index for index, node in enumerate(nodes)}
     state = _state_projection(graph)
 
-    def node_report(node):
+    def node_report(node: Hashable) -> dict[str, object]:
         value = observed.nodal_state(node).to_dict()
         value["node"] = indices[node]
         return value
@@ -405,7 +430,6 @@ def diagnose_network(
         curvature = {**failed, "complete": False}
 
     profile = None
-    profile_error = None
     try:
         if include_coherence_profile:
             from ..physics.canonical import _coherence_length_estimate_from_fit
@@ -428,9 +452,8 @@ def diagnose_network(
             "value": None,
             "error": {"type": type(error).__name__, "message": str(error)},
         }
-        profile_error = xi
 
-    def potential_read():
+    def potential_read() -> list[float]:
         potential = compute_structural_potential(graph)
         return [potential[node] for node in nodes]
 
@@ -444,7 +467,7 @@ def diagnose_network(
             "avg_phase": _capture(observed.avg_phase),
         },
         "nodal": [
-            {"index": indices[node], **_capture(lambda node=node: node_report(node))}
+            {"index": indices[node], **_capture(partial(node_report, node))}
             for node in nodes
         ],
         "tetrad": {
@@ -460,7 +483,7 @@ def diagnose_network(
         ),
     }
     if include_coherence_profile or include_phase_evidence or cycles:
-        observations = {
+        observations: dict[str, object] = {
             "request": {
                 "include_coherence_profile": include_coherence_profile,
                 "include_phase_evidence": include_phase_evidence,
@@ -478,7 +501,7 @@ def diagnose_network(
             observations["coherence_profile"] = (
                 _capture(lambda: _coherence_profile_projection(profile, indices))
                 if profile is not None
-                else dict(profile_error)
+                else dict(xi)
             )
         if include_phase_evidence:
             observations["phase_evidence"] = (

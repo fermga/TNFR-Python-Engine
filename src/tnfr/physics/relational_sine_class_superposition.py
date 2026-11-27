@@ -7,10 +7,13 @@ positive finite mixed-response assertion. No source or trajectory is acquired.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypedDict, cast
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, _exact
 from .relational_sine_class_mediation import _CONTACTS, _EDGES, _NODES
 from .relational_sine_port_composition import _parameters
@@ -59,7 +62,22 @@ class _ClassProbeHistoryBound:
     identity_certified: bool
 
 
-def _admit_probe_primitives(mediator_class, raw, maximum_duration):
+class _ProbePrimitives(TypedDict):
+    first_probe_amplitude: Q
+    second_probe_amplitude: Q
+    delay: Q
+    total_duration: Q
+    endpoint_radius: Q
+    radius: Q
+    readout_error_bound: Q
+    contact_work_allowance: Q
+    first_probe_work_allowance: Q
+    second_probe_work_allowance: Q
+
+
+def _admit_probe_primitives(
+    mediator_class: int, raw: Mapping[str, RealInput], maximum_duration: Q
+) -> _ProbePrimitives:
     """Admit the common two-event primitives before coefficient construction."""
     if type(mediator_class) is not int or mediator_class not in (1, 2):
         raise ValueError("mediator_class must be an ordinary integer one or two")
@@ -76,7 +94,11 @@ def _admit_probe_primitives(mediator_class, raw, maximum_duration):
         raise ValueError(f"require 0<=delay<=total_duration<={maximum_duration}")
     if not 0 < values["radius"] <= Q(1, 12):
         raise ValueError("radius must lie in (0,1/12]")
-    return values
+    if set(values) != _ProbePrimitives.__required_keys__:
+        raise ValueError(
+            "probe declaration must retain every prescribed numerical input"
+        )
+    return cast(_ProbePrimitives, values)
 
 
 @dataclass(frozen=True)
@@ -90,7 +112,9 @@ class _ClassProbeEventLedger:
     histories: tuple[_ClassProbeHistoryBound, ...]
 
 
-def _probe_coordinate_envelope(amplitude, time, endpoint_radius, gamma_upper):
+def _probe_coordinate_envelope(
+    amplitude: Q, time: Q, endpoint_radius: Q, gamma_upper: Q
+) -> tuple[Q, Q]:
     """Shared global coordinate bounds after admitted nonnegative budgets."""
     eps, g = endpoint_radius, gamma_upper
     form = (amplitude + eps + 2 * g * time * eps) / (1 - 2 * g**2 * time**2)
@@ -98,8 +122,8 @@ def _probe_coordinate_envelope(amplitude, time, endpoint_radius, gamma_upper):
 
 
 def _unit_delay_donor_laplacian_bounds(
-    *, first_amplitude, endpoint_radius, gamma_upper
-):
+    *, first_amplitude: Q, endpoint_radius: Q, gamma_upper: Q
+) -> tuple[Q, Q]:
     """Bound the carried donor pressure at unit time on the joined three-C9 graph.
 
     Inputs are exact nonnegative bounds. The caller supplies the complete law
@@ -120,8 +144,12 @@ def _unit_delay_donor_laplacian_bounds(
 
 
 def _probe_event_ledger(
-    values, g, discrepancies, *, pre_second_laplacian_abs_bounds=None
-):
+    values: _ProbePrimitives,
+    g: Q,
+    discrepancies: Iterable[Q | None],
+    *,
+    pre_second_laplacian_abs_bounds: Iterable[Q] | None = None,
+) -> _ClassProbeEventLedger:
     """Rebuild all carried event bounds; supplied discrepancy bounds are optional.
 
     The norm and storage proof uses heat contraction and is valid whenever
@@ -131,25 +159,23 @@ def _probe_event_ledger(
     proof from the caller. Their four nonnegative exact values replace only
     the default pressure estimate; this ledger does not establish that proof.
     """
+    bounds: tuple[Q | None, ...]
     if pre_second_laplacian_abs_bounds is not None:
-        bounds = tuple(pre_second_laplacian_abs_bounds)
-        if len(bounds) != 4:
+        supplied_bounds = tuple(pre_second_laplacian_abs_bounds)
+        if len(supplied_bounds) != 4:
             raise ValueError("four delayed donor-Laplacian bounds are required")
-        bounds = tuple(_exact(value) for value in bounds)
-        if any(value < 0 for value in bounds):
+        bounds = tuple(_exact(value) for value in supplied_bounds)
+        if any(value < 0 for value in supplied_bounds):
             raise ValueError("delayed donor-Laplacian bounds must be nonnegative")
     else:
         bounds = (None,) * 4
     a, b, s, t, eps, r = (
-        values[key]
-        for key in (
-            "first_probe_amplitude",
-            "second_probe_amplitude",
-            "delay",
-            "total_duration",
-            "endpoint_radius",
-            "radius",
-        )
+        values["first_probe_amplitude"],
+        values["second_probe_amplitude"],
+        values["delay"],
+        values["total_duration"],
+        values["endpoint_radius"],
+        values["radius"],
     )
     contact_work = 8 * eps**2
     initial_radius, initial_storage = 6 * eps**2, 22 * eps**2
@@ -157,7 +183,7 @@ def _probe_event_ledger(
     initial_identity = initial_radius < r**2 and initial_storage < barrier
     contact_allowed = contact_work <= values["contact_work_allowance"]
 
-    def envelope(amplitude, time):
+    def envelope(amplitude: Q, time: Q) -> tuple[Q, Q]:
         return _probe_coordinate_envelope(amplitude, time, eps, g)
 
     histories = []
@@ -345,7 +371,7 @@ class SineClassSuperposition:
         "no_formation_acquisition_solver_response_fit_or_physical_scattering_claim",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-class-superposition.v1", "report": _project(self)}
@@ -353,17 +379,17 @@ class SineClassSuperposition:
 
 def bound_sine_class_superposition(
     *,
-    mediator_class,
-    first_probe_amplitude,
-    second_probe_amplitude,
-    delay,
-    total_duration,
-    endpoint_radius,
-    readout_error_bound,
-    radius,
-    contact_work_allowance,
-    first_probe_work_allowance,
-    second_probe_work_allowance,
+    mediator_class: int,
+    first_probe_amplitude: RealInput,
+    second_probe_amplitude: RealInput,
+    delay: RealInput,
+    total_duration: RealInput,
+    endpoint_radius: RealInput,
+    readout_error_bound: RealInput,
+    radius: RealInput,
+    contact_work_allowance: RealInput,
+    first_probe_work_allowance: RealInput,
+    second_probe_work_allowance: RealInput,
 ) -> SineClassSuperposition:
     """Bound four paired histories from eleven independently admitted primitives.
 
@@ -388,16 +414,13 @@ def bound_sine_class_superposition(
     )
     v = _admit_probe_primitives(mediator_class, raw, Q(1, 4))
     a, b, s, t, eps, delta, r = (
-        v[key]
-        for key in (
-            "first_probe_amplitude",
-            "second_probe_amplitude",
-            "delay",
-            "total_duration",
-            "endpoint_radius",
-            "readout_error_bound",
-            "radius",
-        )
+        v["first_probe_amplitude"],
+        v["second_probe_amplitude"],
+        v["delay"],
+        v["total_duration"],
+        v["endpoint_radius"],
+        v["readout_error_bound"],
+        v["radius"],
     )
     classes = (1, mediator_class, 1)
     gamma, cosines = _parameters(classes)
@@ -451,9 +474,14 @@ def bound_sine_class_superposition(
         ledger.contact_allowed,
         ledger.histories,
     )
-    maximum = max(
+    discrepancies = [
         history.tangent_endpoint_discrepancy_upper_bound for history in histories
-    )
+    ]
+    if any(value is None for value in discrepancies):
+        raise ArithmeticError(
+            "the four-history comparison requires all tangent discrepancy bounds"
+        )
+    maximum = max(value for value in discrepancies if value is not None)
     cancellation, overlap = mixed <= noise, maximum <= delta
     return SineClassSuperposition(
         mediator_class=mediator_class,

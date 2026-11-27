@@ -6,9 +6,11 @@ finite envelope and a uniform fine-state error produce independent record
 sets; no trajectory, measured reading or old target preparation is supplied.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ._mixed_reciprocal_partner import _nonnegative, _nonnegative_pair
 from ._mixed_registered_phase_probe import _derive_registered_phase_probe_geometry
 from ._mixed_resource_transfer_obstruction import (
@@ -133,8 +135,11 @@ class _MixedRecipientPhaseResponse:
 
 
 def _assess_mixed_recipient_phase_response(
-    *, form_error_bounds, phase_error_bounds, observation_error_bound
-):
+    *,
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    observation_error_bound: "RealInput",
+) -> "_MixedRecipientPhaseResponse":
     """Rebuild the admitted pair and its finite registered-phase envelopes."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")

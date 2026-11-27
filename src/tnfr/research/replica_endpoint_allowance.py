@@ -6,10 +6,14 @@ allowances. Earlier source, prediction and threshold arithmetic is re-admitted
 without replaying a scientific producer or integrating either trajectory.
 """
 
+from __future__ import annotations
+
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass, replace
 from fractions import Fraction as Q
 from io import BytesIO
 from pathlib import Path
+from typing import TypedDict
 
 from ..mathematics._comparison_flow import (
     NonnegativeExponentialUpper,
@@ -18,6 +22,8 @@ from ..mathematics._comparison_flow import (
 from ..mathematics._rational_interval import I, sqrt
 from ..utils.io import json_loads
 from .artifact_io import (
+    DecodedValue,
+    _FileReceipt,
     decode_exact_tree,
     read_bytes_bounded,
     sha256_bytes,
@@ -63,12 +69,12 @@ REQUIRED_SOURCE_NAMES = (
 )
 
 
-def _require(condition, message):
+def _require(condition: object, message: str) -> None:
     if not condition:
         raise ValueError(message)
 
 
-def _nonnegative_vector(raw, size, label):
+def _nonnegative_vector(raw: object, size: int, label: str) -> tuple[Q, ...]:
     values = tuple(_exact(value, label) for value in _rows(raw, size, label))
     _require(all(value >= 0 for value in values), label + " must be nonnegative")
     return values
@@ -89,7 +95,12 @@ class EndpointAllowance:
     actual_error_measured: bool = False
 
 
-def evaluate_endpoint(matrix, initial, time, cap):
+def evaluate_endpoint(
+    matrix: Iterable[Iterable[Q | int]],
+    initial: Iterable[Q | int],
+    time: Q | int,
+    cap: Q | int,
+) -> EndpointAllowance:
     """Evaluate the same five-dimensional positive majorant at absolute time.
 
     Nonnegative coefficients and initial state justify monotonicity of the
@@ -114,7 +125,7 @@ def evaluate_endpoint(matrix, initial, time, cap):
     return EndpointAllowance(time, kernel, initial, envelope, gap, cap, min(gap, cap))
 
 
-def classify_allowance(upper, threshold):
+def classify_allowance(upper: Q | int, threshold: Q | int) -> str:
     """Compare admitted primitive scalars; closed threshold contact stays possible."""
     upper, threshold = _exact(upper, "gap allowance"), _exact(
         threshold, "critical dilation"
@@ -125,7 +136,9 @@ def classify_allowance(upper, threshold):
     return "separated" if upper < threshold else "unresolved"
 
 
-def merge_allowances(previous, replacements):
+def merge_allowances(
+    previous: Iterable[Q | int], replacements: Iterable[Q | int]
+) -> tuple[Q, ...]:
     """Replace only the five declared cells by nonincreasing exact allowances."""
     previous = _nonnegative_vector(previous, CELL_COUNT, "original allowances")
     replacements = _nonnegative_vector(
@@ -143,19 +156,30 @@ def merge_allowances(previous, replacements):
     return tuple(merged)
 
 
-def _classifications(raw, size):
+def _classifications(raw: Iterable[str], size: int) -> tuple[str, ...]:
     rows = _rows(raw, size, "cell classifications")
-    _require(
+    if not (
         all(
             type(value) is str and value in ("separated", "unresolved")
             for value in rows
-        ),
-        "invalid cell classification",
-    )
+        )
+    ):
+        raise ValueError("invalid cell classification")
     return rows
 
 
-def endpoint_outcome(previous, replacements):
+class _EndpointOutcome(TypedDict):
+    status: str
+    updated_classifications: tuple[str, ...]
+    time_cover: dict[str, object]
+    newly_separated_cells: int
+    retained_separated_cells: int
+    unresolved_cells: int
+
+
+def endpoint_outcome(
+    previous: Iterable[str], replacements: Iterable[str]
+) -> _EndpointOutcome:
     """Keep forty-three prior decisions and rebuild the complete closed-time cover."""
     previous = _classifications(previous, CELL_COUNT)
     replacements = _classifications(replacements, len(TARGET_CELLS))
@@ -194,8 +218,8 @@ class EndpointPreparation:
     resolution_observations: tuple[ResolutionObservation, ...]
     thresholds: tuple[Q, ...]
     cell_indices: tuple[int, ...] = TARGET_CELLS
-    receipts: tuple[dict, ...] = ()
-    final_state_receipt: dict | None = None
+    receipts: tuple[_FileReceipt, ...] = ()
+    final_state_receipt: _FileReceipt | None = None
     file_bound: bool = False
     prior_threshold_arithmetic_rebuilt: bool = True
     execution_authenticated: bool = False
@@ -203,7 +227,9 @@ class EndpointPreparation:
     actual_source_trajectory_read: bool = False
 
 
-def admit_resolution_record(raw, *, prediction):
+def admit_resolution_record(
+    raw: object, *, prediction: RetainedPrediction
+) -> EndpointPreparation:
     """Re-admit the five consumed thresholds against an already admitted prediction.
 
     This pure entry accepts constructed, non-file-bound prediction records.
@@ -217,9 +243,8 @@ def admit_resolution_record(raw, *, prediction):
         "prior_unresolved_indices",
         "frozen_classifications",
     }
-    _require(
-        type(record) is dict and required <= set(record), "incomplete resolution record"
-    )
+    if not (type(record) is dict and required <= set(record)):
+        raise ValueError("incomplete resolution record")
     _match(record["evidence"], asdict(prediction), "retained prediction evidence")
     _match(record["prior_unresolved_indices"], TARGET_CELLS, "prior unresolved indices")
     frozen = tuple(item.status for item in prediction.observations)
@@ -238,13 +263,13 @@ def admit_resolution_record(raw, *, prediction):
             prediction.tubes[index], prediction.allowances.horizon_gap_upper
         )
         _match(records[index], asdict(observation), "consumed threshold observation")
-        _require(
+        if not (
             observation.available
             and observation.threshold_status == "within_domain"
             and observation.threshold is not None
-            and observation.threshold > 0,
-            "consumed positive threshold unavailable",
-        )
+            and observation.threshold > 0
+        ):
+            raise ValueError("consumed positive threshold unavailable")
         _require(
             classify_allowance(
                 allowance_for_cell(index, prediction.allowances), observation.threshold
@@ -257,11 +282,13 @@ def admit_resolution_record(raw, *, prediction):
     return EndpointPreparation(prediction, tuple(observations), tuple(thresholds))
 
 
-def read_resolution(repository, *, final_state_receipt):
+def read_resolution(
+    repository: str | Path, *, final_state_receipt: object
+) -> EndpointPreparation:
     """Bind the closed resolution report and its evaluated production owners."""
     root, receipts = Path(repository).resolve(), {}
 
-    def bound_bytes(raw, limit=JSON_LIMIT):
+    def bound_bytes(raw: object, limit: int = JSON_LIMIT) -> bytes:
         row = _receipt(raw)
         path = (root / row["path"]).resolve()
         _require(path.is_relative_to(root), "resolution artifact escapes repository")
@@ -274,17 +301,17 @@ def read_resolution(repository, *, final_state_receipt):
         receipts[row["path"]] = row
         return data
 
-    def record(row):
+    def record(row: object) -> DecodedValue:
         return decode_exact_tree(json_loads(bound_bytes(row)))
 
     anchor = _receipt(final_state_receipt)
     _require(anchor["path"] == FINAL_STATE_PATH, "wrong resolution final manifest")
     final = record(anchor)
-    _require(
+    if not (
         type(final) is dict
-        and final.get("schema") == "tnfr.replica-prediction-resolution-final.v1",
-        "unsupported resolution manifest",
-    )
+        and final.get("schema") == "tnfr.replica-prediction-resolution-final.v1"
+    ):
+        raise ValueError("unsupported resolution manifest")
     _require(
         {"artifacts", "evaluated_source", "evaluated_source_archive"} <= set(final),
         "incomplete resolution manifest",
@@ -300,10 +327,8 @@ def read_resolution(repository, *, final_state_receipt):
     )
     _require(all(name in artifacts for name in names), "missing resolution evidence")
     plan = record(artifacts[names[0]])
-    _require(
-        type(plan) is dict and {"source", "source_archive"} <= set(plan),
-        "incomplete resolution source plan",
-    )
+    if not (type(plan) is dict and {"source", "source_archive"} <= set(plan)):
+        raise ValueError("incomplete resolution source plan")
     sources = _inventory(plan["source"])
     _require(
         all(name in sources for name in REQUIRED_SOURCE_NAMES),
@@ -327,23 +352,18 @@ def read_resolution(repository, *, final_state_receipt):
         if name.startswith("src/tnfr/") and name.endswith(".py"):
             bound_bytes(row)
     execution = record(artifacts[names[1]])
-    _require(
-        type(execution) is dict and "result" in execution,
-        "missing resolution execution association",
-    )
+    if not (type(execution) is dict and "result" in execution):
+        raise ValueError("missing resolution execution association")
     _require(
         _receipt(execution["result"]) == artifacts[names[2]],
         "resolution result association differs",
     )
     response = record(artifacts[names[2]])
-    _require(
-        type(response) is dict
-        and type(response.get("evidence")) is dict
-        and "final_state_receipt" in response["evidence"],
-        "missing original prediction anchor",
-    )
+    evidence = response.get("evidence") if type(response) is dict else None
+    if type(evidence) is not dict or "final_state_receipt" not in evidence:
+        raise ValueError("missing original prediction anchor")
     prediction = read_prediction(
-        root, final_state_receipt=response["evidence"]["final_state_receipt"]
+        root, final_state_receipt=evidence["final_state_receipt"]
     )
     admitted = admit_resolution_record(response, prediction=prediction)
     for row in prediction.receipts:
@@ -386,7 +406,9 @@ class EndpointAllowanceAssessment:
     empirical_validation: bool = False
 
 
-def assess_endpoint_allowances(repository, *, final_state_receipt):
+def assess_endpoint_allowances(
+    repository: str | Path, *, final_state_receipt: object
+) -> EndpointAllowanceAssessment:
     """Perform the sole five-time calculation and retain all other allowances."""
     preparation = read_resolution(repository, final_state_receipt=final_state_receipt)
     prediction = preparation.prediction

@@ -35,7 +35,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from fractions import Fraction
-from typing import Any
+from typing import Any, cast
 
 import networkx as nx
 
@@ -252,13 +252,14 @@ def _logical_copy(graph: Any) -> nx.Graph:
         rebuilt.nodes[node].update(dict(graph.nodes[node]))
 
     if multigraph:
-        edges = tuple(graph.edges(keys=True, data=True))
-        for left, right, key, data in edges:
-            rebuilt.add_edge(left, right, key=key)
-            rebuilt.edges[left, right, key].update(dict(data))
+        multi = cast(nx.MultiGraph, rebuilt)
+        multi_edges = tuple(cast(nx.MultiGraph, graph).edges(keys=True, data=True))
+        for left, right, key, data in multi_edges:
+            multi.add_edge(left, right, key=key)
+            multi.edges[left, right, key].update(dict(data))
     else:
-        edges = tuple(graph.edges(data=True))
-        for left, right, data in edges:
+        ordinary_edges = tuple(graph.edges(data=True))
+        for left, right, data in ordinary_edges:
             rebuilt.add_edge(left, right)
             rebuilt.edges[left, right].update(dict(data))
 
@@ -269,23 +270,27 @@ def _logical_copy(graph: Any) -> nx.Graph:
     if rebuilt.number_of_edges() != graph.number_of_edges():
         raise RuntimeError("logical graph reconstruction changed edge support")
     if multigraph:
-        expected_edges = tuple((left, right, key) for left, right, key, _ in edges)
-        if tuple(rebuilt.edges(keys=True)) != expected_edges:
+        expected_multiedges = tuple(
+            (left, right, key) for left, right, key, _ in multi_edges
+        )
+        if tuple(multi.edges(keys=True)) != expected_multiedges:
             raise RuntimeError("logical graph reconstruction changed edge order")
-        for left, right, key, data in edges:
-            if not rebuilt.has_edge(left, right, key):
+        for left, right, key, data in multi_edges:
+            if not multi.has_edge(left, right, key):
                 raise RuntimeError(
                     "logical graph reconstruction changed multiedge support"
                 )
-            if rebuilt.edges[left, right, key] is data:
+            if multi.edges[left, right, key] is data:
                 raise RuntimeError(
                     "logical graph reconstruction retained an edge mapping"
                 )
     else:
-        expected_edges = tuple((left, right) for left, right, _ in edges)
-        if tuple(rebuilt.edges) != expected_edges:
+        expected_ordinary_edges = tuple(
+            (left, right) for left, right, _ in ordinary_edges
+        )
+        if tuple(rebuilt.edges) != expected_ordinary_edges:
             raise RuntimeError("logical graph reconstruction changed edge order")
-        for left, right, data in edges:
+        for left, right, data in ordinary_edges:
             if not rebuilt.has_edge(left, right):
                 raise RuntimeError("logical graph reconstruction changed edge support")
             if rebuilt.edges[left, right] is data:
@@ -1223,11 +1228,13 @@ def certify_pointwise_epi_jump_realization(
     )
     flows_certified = bool(pre_flow_certified and post_flow_certified)
     metrics_proportional = bool(
-        flows_certified
+        pre_flow is not None
+        and post_flow is not None
+        and flows_certified
         and _exactly_proportional(pre_flow.metric_weights, post_flow.metric_weights)
     )
     exact_metric_scale: Fraction | None = None
-    if metrics_proportional:
+    if metrics_proportional and pre_flow is not None and post_flow is not None:
         pre_metric_exact = _exact_vector(pre_flow.metric_weights)
         post_metric_exact = _exact_vector(post_flow.metric_weights)
         exact_metric_scale = post_metric_exact[0] / pre_metric_exact[0]
@@ -1319,7 +1326,12 @@ def certify_pointwise_epi_jump_realization(
 
     contract = contract_for(glyph.value)
     affine_jump: AffineEPIJumpGainCertificate | None = None
-    if runtime_certified and len(nodes) >= 2 and pre_flow_certified:
+    if (
+        runtime_certified
+        and len(nodes) >= 2
+        and pre_flow_certified
+        and pre_flow is not None
+    ):
         affine_jump = certify_affine_epi_jump_gain(
             contract.english_name,
             represented_map,

@@ -24,6 +24,196 @@ the current model's sustained relative form while bounding transient error.
 <a id="bibliographic-next-method-decision"></a>
 ## Current method coverage and further literature
 
+<a id="bibliographic-local-reception"></a>
+### Can a member tell that its peer received?
+
+The [closed-pair returns](EMISSION_EPISODES.md#reception-reentry) raise a
+question of observation. If A is to act because B received on a particular
+crossing, which locally available record could distinguish that event from
+another history of B?
+
+- **Revisit the existing copy of Aubin, Bayen and Saint-Pierre.** In
+  *Viability Theory: New Directions*, §8.11, printed pp. 316–317 (PDF
+  339–340), equations (8.31)–(8.32) filter possible evolutions from unknown
+  initial conditions using a history of measurements. For TNFR, vary B's
+  admissible preparation while fixing the law and known inputs. Apply each
+  measurement constraint only at an occasion when A can obtain it. The
+  [event-map reading](#bibliographic-origin-joint-resonance) helps separate
+  a joint rule's inputs from a member's own view. The
+  [hybrid-time reading](#bibliographic-omission-and-occurrence)
+  distinguishes successive operators at one structural time.
+  [Aubin et al., chapter 8](https://doi.org/10.1007/978-3-642-16684-6_8).
+- **Add one paper on inferring a hidden event.** Zaatiti, Ye, Dague and
+  Gallois (2018), §§3.1–3.2, definitions 4–7 and theorem 2, pp. 129–130,
+  compare executions of one hybrid system that produce the same observations
+  but differ on whether a designated event occurred. Section 6.3, pp. 138–139,
+  explains how an apparent ambiguity can disappear when the concrete dynamics
+  are checked. For TNFR the event of interest is B's crossing-driven
+  Reception. The relevant horizon is the occasion at which A would act.
+  The publisher's 20-page PDF is in the local bibliography.
+  [Zaatiti et al., full text](https://easychair.org/publications/paper/wthm/download).
+- **Consult Halpern and Moses if memory retention becomes decisive.**
+  Section 6, especially printed p. 563, explains how different histories
+  can yield the same current local state. This applies equally when defining
+  the information retained by a constituent or by a proposed composite NFR.
+  An analyst who keeps every reading may distinguish histories that the
+  member's own memory merges.
+  [Halpern and Moses, full text](https://www.cs.cornell.edu/courses/cs5414/2017fa/papers/p549-halpern.pdf#page=15).
+
+**Test suggested by the reading.** Fix the observation occasion, inputs
+known to A and permitted variation in B's earlier state. Separate the
+admitted histories by whether B received at the designated crossing.
+For each group collect the records actually available to A when deciding.
+A record present in both groups is ambiguous at that occasion. Disjoint
+sets would make the event identifiable from those records over the
+declared domain. Check that both outcomes are reachable. A rule selecting
+Silence from an identifiable event would still need its own justification.
+The observer can use the engine's dispatch report
+to label an event during an audit. Whether A receives or retains any of
+that information must be established separately.
+
+The [ordinary and received controls](EMISSION_EPISODES.md#reception-continuation)
+show a later difference of 125/4096 in A's form. They used different
+rules for opening the initial peer Reception. They establish transmission
+in those preparations. The [same-law comparison](EMISSION_EPISODES.md#local-receipt-identification)
+found equal records on A through its next native EN with opposite peer
+event labels at a represented capacity boundary. It also isolated the
+geometry assumption needed to infer EN from two pressure readings. The
+same observation method now applies on B: check which difference in its
+own grammar is retained and consumed when B can next act.
+
+<a id="bibliographic-receiver-memory"></a>
+### When does a receiver's memory change its next action?
+
+Goebel, Sanfelice and Teel, example 4.18, printed pp. 83–85 (local PDF
+98–100), use two discrete coordinates for crossing detection. One counts
+crossings. The other records the side and enters the conditions for flow
+and jump. Example 1.7, equation (1.8), pp. 12–14, also gives a stored
+mode a role in the feedback law. Trace the analogous question separately
+for B's glyph history, timestamped form samples and native waiting count.
+Identify the writer, the first decision that reads the value, and the
+outcome of a change to that value under the admitted continuation.
+[Goebel, Sanfelice and Teel, book](https://hybrid.soe.ucsc.edu/hybridsystemsbook).
+
+Moore's *Gedanken-Experiments on Sequential Machines* (1956), pp. 135–136
+and 145–146 (local PDF 8–9 and 18–19), compares states by their observable
+responses to a common input sequence. A single differing response distinguishes two states.
+Agreement on one sequence only covers that sequence and horizon. For a
+TNFR window use the same supplied duration, selection law, refresh and
+visit order. Observe B's request and its actual execution, and use the
+dispatch trace to locate the first branch responsible. Moore's finite
+state bounds would require a separately justified finite reduction.
+[Moore, chapter text](https://www.cs.cmu.edu/~cdm/resources/Moore1956-gedanken-experiments.pdf).
+
+The historical `TNFR.pdf`, pp. 83–85, sketches both stabilization and
+a pause after Reception. Its receiver pseudocode leaves the successor
+rule open. To test these ideas, first ask which existing mechanism can
+already change a future action with the same form, capacity, pressure
+and phase. The [receiver memory study](EMISSION_EPISODES.md#receiver-reception-memory)
+uses this comparison for Coherence and Reception.
+
+<a id="bibliographic-reception-return-timing"></a>
+### Can B choose when to act after Reception?
+
+Goebel, Sanfelice and Teel, definition 2.6 (printed pp. 29–30) and
+example 4.18 (pp. 83–85), distinguish flow, eligibility for a jump and
+the discrete memory that enters its guard. Anta and Tabuada, §3
+(preprint PDF pp. 5–6), compute a future update time from information
+available at the current observation. Apply both distinctions to B.
+Record who retains its form immediately before EN, who proposes the delay
+and which native operator actually runs at the resulting opportunity.
+Compare with a caller supplying the same delay.
+[Goebel, Sanfelice and Teel](https://hybrid.soe.ucsc.edu/hybridsystemsbook).
+[Anta and Tabuada](https://arxiv.org/pdf/0806.0709#page=5).
+
+Shampine and Thompson (2000), §2 (author manuscript pp. 3–5), derive how
+an error in the state shifts a simple crossing time according to the
+slope at the crossing. For the [held TNFR row](EMISSION_EPISODES.md#reception-return-observation),
+B starts at form `y`, below the retained level `b`. At a fixed positive
+rate `r`, the first contact occurs after `d=(b-y)/r`. Changing the level
+by `h` changes the delay by exactly `h/r`. A rounded form can
+already equal `b` at an earlier time. Check the exact delay, the absolute
+clock value and the executed endpoint separately within the allowed flow
+interval. The paper supplies the numerical distinction. The choice of
+the pre-EN form as target remains a TNFR hypothesis. These sources cover
+the bounded timing question.
+[Shampine and Thompson, *Event location for ordinary differential equations*](https://doi.org/10.1016/S0898-1221(00)00045-6).
+
+<a id="bibliographic-origin-joint-resonance"></a>
+### What would count as a request for joint Resonance?
+
+The [recovery comparison](NUL_SYNTHESIS.md#reciprocal-port-recovery)
+establishes how a prepared pair responds to supplied Resonance (RA)
+occasions. To study spontaneous organization, the question now concerns
+the origin, participants and timing of the request itself. The following
+is a selective reading for that question.
+
+**What the local sources already cover.** Goebel, Sanfelice and Teel,
+example 2.9, printed p. 33 (PDF 48), give two maximal solutions from the
+same state: one flows and another jumps. Their example shows why admitting
+a jump can leave its occurrence undetermined. Ehrig et al., definitions
+7.6 and 7.10 (PDF 154–156), evaluate a rule's conditions at a given
+match. In the historical `TNFR.pdf`, pp. 97–99, stabilization and prior
+coupling are clues to a source of RA; the pseudocode already receives
+the emitting node and the field of recipients. The current engine likewise
+computes effects over an admitted neighborhood once RA is invoked. The
+native AL path does have a live producer, observed state and competing
+actions, under a declared order and selection policy. These readings
+identify what to trace in each path. The earlier event-triggered
+control reading also separates observing a condition from predicting the
+time of the next observation. [Occasion and timing](#bibliographic-omission-and-occurrence).
+[Current RA contract](STRUCTURAL_OPERATORS.md#82-resonance-ra).
+[Episode-bound native selection](EMISSION_EPISODES.md#emission-native-source-competition).
+
+**Two open primary papers supplement the books.**
+
+- Bick and Field (2017), definitions 4.1–4.2 and example 4.4, printed
+  pp. 569–570, distinguish the possible connections, the evolution law
+  for each pattern and the event map that activates a pattern. In example
+  6.9 (pp. 589–590) a disconnected network graph still has a joint
+  dependence in its event map. For TNFR this suggests asking which
+  member can read each quantity used in a joint decision. Writing down an
+  event map would specify a policy; its origin would still need explaining.
+  [Asynchronous networks and event driven dynamics](https://doi.org/10.1088/1361-6544/aa4f62).
+- Ashwin, Bick and Poignard (2019), preprint definitions 1 and 4, lemma 1
+  and remark 2 (PDF 8–11), derive the effective connections from a supplied
+  phase-coupling law and the live phases. An edge can be structurally
+  available while the coupling function vanishes in a neighborhood of the
+  current phase difference. Their effective graph respects relabeling.
+  On the aligned TNFR pair that difference stays zero: any fixed rule
+  depending on that difference alone gives the same answer each time.
+  A changing RA request would have to consume other varying evidence.
+  [State-dependent effective interactions](https://arxiv.org/abs/1904.00626).
+
+**Application to the closed pair.** The
+[completed comparison](EMISSION_EPISODES.md#emission-resonance-request-origin)
+reads the two member proposals at a genuine AL endpoint before either is
+applied. In each preparation a separately executed two-target RA tests
+eligibility at that same point. This design identifies the member whose
+state selected RA and whose form actually changed. The sole edge fixes
+the available neighbor, and the caller fixes the AL time. The same
+distinction applies to a possible response from the other member: which
+incoming state can it read, and which event makes it act on that state?
+
+For a future choice among peers, Golubitsky and Stewart, *The Symmetry
+Perspective*, definitions 1.7–1.8, printed pp. 8–9 (PDF 30–31), give a
+useful constraint. If a relabeling fixes the requester and all the state
+its deterministic rule reads while exchanging two candidates, a rule
+that respects relabeling cannot select just one of those candidates.
+An unordered joint action can preserve that symmetry. This deduction
+clarifies what would count as evidence of partner choice.
+
+**Acquisition decision.** The two open papers are available in the local
+`bibliografia/` alongside the books. No further book is needed to assess
+the current causal gap. If several partners later compete, Ito and Kaneko
+give a concrete comparison: in equations (1)–(2) and the discussion of
+Fig. 1 (preprint pp. 1–2), initially available connections compete through
+normalized weights and fixed pairs appear in one simulated regime. Their
+weight-update law and time steps are supplied. With one possible neighbor
+and no self-link, the normalization leaves that neighbor unit weight.
+This comparison becomes informative when genuine alternatives exist.
+[Spontaneous structure formation in a network of chaotic units](https://arxiv.org/abs/cond-mat/0108408).
+
 <a id="formal-operator-languages"></a>
 ### Operator alphabets, grammar and structural rewriting
 
@@ -172,8 +362,8 @@ clock, initialization and output before combining any of these methods.
 
 Two additional local books support the Silence/Transition question. Their
 title pages, relevant complete passages and selected equations/diagrams were
-checked. This is selective reading, not a whole-book review. The file inventory
-now contains fourteen local PDFs, including the historical TNFR manuscript;
+checked. This is selective reading, not a whole-book review. At that review
+the inventory contained fourteen local PDFs, including the historical TNFR manuscript;
 that count is not a count of fully audited sources.
 
 | Source | Complete selected reading; printed pages followed by one-based PDF pages |
@@ -251,6 +441,95 @@ history or collective replacement. Neither book supplies TNFR's occurrence
 law. The useful immediate optimization is deriving a small discriminating
 preparation from successor guards, with explicit margins, rather than adding
 a search over unexamined parameters.
+
+<a id="bibliographic-omission-and-occurrence"></a>
+#### Omitting one event and deciding when to act
+
+For the [reciprocal OZ omission](NUL_SYNTHESIS.md#reciprocal-dissonance-omission),
+two local readings suffice to pose the continuation question. Goebel,
+Sanfelice and Teel, definition 2.6, pp. 29–30 (PDF 44–45), place each jump
+at its own index and require its source state to admit it. Omit OZ from the
+word while retaining every other stage, each member's actual history and
+the unit AL interval. Aubin, Bayen and Saint-Pierre, definitions 2.10.2 and
+2.11.2, pp. 86 and 89 (PDF 109 and 112), distinguish existence of a viable
+path from a guarantee for every allowed path. Here the intervention fixes
+one path per preparation. Continued joint emission and recovery of the
+pre-omission mean pressure are separate outcomes on that path.
+
+- Vreman, Cervin and Maggio (2021), equations (14)–(16), show how the same
+  pattern of missed updates produces different state maps depending on what
+  the actuator and controller retain. For TNFR, omitting OZ removes its
+  local action, outgoing transfers and grammar occurrence. Disabling only
+  propagation retains the local action and the grammar occurrence. The
+  paper's linear plant and its stability estimates have their own hypotheses.
+  [Stability and Performance Analysis of Control Systems Subject to Bursts of Deadline Misses](https://doi.org/10.4230/LIPIcs.ECRTS.2021.15).
+- Anta and Tabuada, section 3 of the authors' 2008 preprint (PDF pp. 5–6),
+  distinguish monitoring a condition on current state from predicting the
+  next update time at the last sample. To evaluate either kind of rule for
+  OZ, identify what each NFR can read at the decision point and whether
+  pressure refresh preserves that information. The omission calculation
+  predicts the consequence of skipping a supplied occasion on the proved
+  branch. A claim of autonomous timing also needs a source for the next
+  occasion. Their feedback stability argument assumes a
+  Lyapunov inequality for the controlled flow.
+  [To Sample or Not to Sample](https://arxiv.org/pdf/0806.0709).
+
+<a id="bibliographic-pressure-rotation"></a>
+#### Counting default-gain OZ omissions from pressure
+
+Wiggins, §10.4a, pp. 146–148 (local PDF 167–169), derives a circle map by
+observing successive returns to a section. Lemma 10.4.3 gives density for
+an irrational rigid rotation. Pikovsky, Rosenblum and Kurths, §7.3.2,
+pp. 204–205 (local PDF 226–227), define rotation number per iteration and
+use the external forcing period to convert it into a frequency. In the
+two-member TNFR word, one iteration is one supplied post-RA decision.
+Predicting elapsed time would also require a law for when that occasion
+arises. [Default-gain return and admissibility](NUL_SYNTHESIS.md#reciprocal-default-gain-switching).
+
+Berstel and Vuillon (§1) code each visit of a rotation by the half-open
+interval containing it. For equal pressures inside the invariant band,
+let `z=log(p/(q*a))/log(A/q)` and `rho=log(A)/log(A/q)`. The next step
+adds `rho` modulo one. An OZ omission marks a wrap, including equality at
+`z=1-rho`. Thus any block of `n` decisions starting at `z` has exactly
+`floor(z+n*rho)` omissions. Two blocks of the same length differ by at
+most one omission, a check applicable to short traces without fitting a
+period. Translating the two intervals gives the authors' Sturmian coding
+for irrational `rho`. With unequal member pressures the minimum determines
+the decision, and the mean-pressure identity gives a separate bound.
+[Coding rotations on intervals](https://arxiv.org/pdf/math/0106217).
+
+Lindemann's transcendence theorem supplies the arithmetic premise for
+irrational `rho` with mathematical π. A rational omission rate would force
+`1+2/π` to be algebraic at this gain. Floating-point
+trajectories provide finite checks against this prediction. The two local
+chapters and these primary sources cover the current question.
+[Lindemann, *Ueber die Zahl π* (1882), pp. 213–225](https://doi.org/10.1007/BF01446522).
+
+<a id="bibliographic-joint-event-and-collective"></a>
+#### From a joint event to a candidate collective NFR
+
+Goebel, Sanfelice and Teel, definition 2.6, pp. 29–30 (local PDF 44–45),
+index each jump by its own source and successor. Ehrig et al., §7.1,
+definition 7.6 (local PDF 153–156), evaluate an application condition at
+a specific match. These distinctions guide the [joint RA to OZ decision](NUL_SYNTHESIS.md#reciprocal-resonance-decision-handoff).
+Two histories ending in RA leave open whether the same joint stage produced
+both entries. A test can distinguish those histories from one completed
+joint RA and check the two pressures at its exit.
+
+For [collective NFRs](EMERGENT_ONTOLOGY.md#collective-grammar-readiness),
+Milner's theorem 4.6 makes equivalence under an enclosing context precise
+in a reactive system with relative pushouts. In TNFR this suggests testing
+whether two fine preparations with the same proposed collective state admit
+the same action, give the same boundary response and retain equivalent
+successors. Repeating this construction at another scale requires its output
+to satisfy the next level's premises. A geometric fractal claim also needs
+a specified scale map and a similarity property. Prusinkiewicz and Lindenmayer,
+chapter 1, pp. 1–3, illustrate how a geometric interpretation adds that
+information to a rewriting rule. The available sources cover the joint-event
+test and these criteria for composition. A more specialized scaling source
+can be chosen when a concrete scale map poses a question beyond them.
+[Milner, *Pure bigraphs*](https://www.cl.cam.ac.uk/techreports/UCAM-CL-TR-614.pdf).
+[Prusinkiewicz and Lindenmayer, chapter 1](https://www.algorithmicbotany.org/papers/abop/abop-ch1.lowquality.pdf).
 
 <a id="bibliographic-strategic-pivot"></a>
 ### From a selected trajectory to a generative organizational mechanism
@@ -1435,7 +1714,7 @@ the unresolved destination remains a preserved case-specific question.
 These are complete selected pages, with visual checks of consumed formulas
 and figures, not complete chapter or whole-book reviews. The Cross/Greenside
 worked example and defect discussion continue beyond the selected pages.
-The local inventory now contains nine methodological books and historical
+The inventory at that reading contained nine methodological books and historical
 TNFR.pdf. Both new files appear to reach their final indexes; interior
 continuity has not been exhaustively audited. Exact source identities,
 pagination, reading limits and critique are retained in

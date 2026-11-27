@@ -189,6 +189,9 @@ def _operator_name(operator: Any) -> Any:
     )
 
 
+_GLYPH_VALUE_MAP = {glyph.value: name for glyph, name in GLYPH_TO_FUNCTION.items()}
+
+
 def glyph_function_name(
     val: Any,
     *,
@@ -227,16 +230,12 @@ def glyph_function_name(
     if isinstance(val, str):
         # Check if it's a glyph string value ('IL', 'OZ', etc)
         # Build reverse lookup on first use
-        if not hasattr(glyph_function_name, "_glyph_value_map"):
-            glyph_function_name._glyph_value_map = {
-                g.value: func for g, func in GLYPH_TO_FUNCTION.items()
-            }
         # Serialized histories may contain Glyph.VAL or lowercase executable
         # identifiers; direct case variants normalize through the same map.
         token = val.strip()
         if token.startswith("Glyph."):
             token = token.rsplit(".", 1)[-1]
-        func_name = glyph_function_name._glyph_value_map.get(token.upper())
+        func_name = _GLYPH_VALUE_MAP.get(token.upper())
         if func_name:
             return func_name
         if token.lower() in FUNCTION_TO_GLYPH:
@@ -552,8 +551,8 @@ class GrammarConfigurationError(ValueError):
 
 
 def record_grammar_violation(
-    G,  # TNFRGraph (runtime fallback)
-    node,  # NodeId (runtime fallback)
+    G: TNFRGraph,
+    node: NodeId,
     error: StructuralGrammarError,
     *,
     stage: str,

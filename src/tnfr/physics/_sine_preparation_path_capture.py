@@ -9,9 +9,11 @@ full-state storage trapping, not from identifying their hitting times.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import I, cos, pi_interval, sin, sqrt
 from ._sine_preparation_path_selection import (
     _assess_preparation_path_selection,
@@ -104,7 +106,10 @@ class _PreparationPathCapture:
 
 
 def _assess_preparation_path_capture(
-    *, parameter_interval, form_error_bound, phase_error_bound
+    *,
+    parameter_interval: Iterable[RealInput],
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
 ) -> _PreparationPathCapture:
     """Re-admit the original preparation and test the fixed two-stage proof.
 

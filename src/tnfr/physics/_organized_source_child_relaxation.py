@@ -8,9 +8,11 @@ and bounds the instantaneous error of discarding the hidden coordinates.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I
 from ._organized_source_capture import (
@@ -112,8 +114,12 @@ class _OrganizedSourceChildRelaxationBound:
 
 
 def _bound_organized_source_child_relaxation(
-    *, form, phase_offsets, capacities, elapsed_time
-):
+    *,
+    form: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+    capacities: Iterable[RealInput],
+    elapsed_time: RealInput,
+) -> _OrganizedSourceChildRelaxationBound:
     """Bound hidden relaxation on the admitted all-future acute sublevel.
 
     With V the fixed paired capacity, H=L_C9+2I and H/2<=K(t)<=H,
@@ -228,6 +234,11 @@ def _bound_organized_source_child_relaxation(
     decay = returned_metric = returned_squared = form_defect = None
     phase_defect = argument_defect = None
     if certified:
+        assert (
+            exponent is not None
+            and initial_upper is not None
+            and metric_lower is not None
+        )
         decay = _negative_exp_bounds(exponent)
         # Keep source scaling outside dyadic interval arithmetic: exact
         # symmetry remains zero and arbitrarily small asymmetry stays small.

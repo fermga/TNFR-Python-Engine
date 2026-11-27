@@ -7,9 +7,11 @@ reference remain detached; no graph, trajectory or event selector is installed.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, cos, pi_interval
 from ._organized_parent_acquisition import (
@@ -33,7 +35,9 @@ _EVENT = tuple(
 )
 
 
-def _apply_parent_registration_intervention(*, form, phase_offsets):
+def _apply_parent_registration_intervention(
+    *, form: Iterable[RealInput], phase_offsets: Iterable[RealInput]
+) -> tuple[tuple[Q, ...], tuple[Q, ...]]:
     """Apply the fixed simultaneous lifted-phase map to detached primitives.
 
     Both complete vectors are admitted before constructing the result. Forms,
@@ -47,8 +51,11 @@ def _apply_parent_registration_intervention(*, form, phase_offsets):
 
 
 def _parent_registration_event_work_bounds(
-    *, inner_gap_bounds, outer_gap_bounds, phase_error_bound
-):
+    *,
+    inner_gap_bounds: I | int | Q,
+    outer_gap_bounds: I | int | Q,
+    phase_error_bound: RealInput,
+) -> tuple[I, Q, I]:
     """Return nominal work, signed-error radius and actual jump-work bounds.
 
     The caller supplies freshly proved pre-event reference-gap intervals and
@@ -150,7 +157,7 @@ class _OrganizedParentRestoringResponse:
 
 
 def _assess_organized_parent_restoring_response(
-    *, form_error_bounds, phase_error_bounds
+    *, form_error_bounds: Iterable[RealInput], phase_error_bounds: Iterable[RealInput]
 ) -> _OrganizedParentRestoringResponse:
     """Rebuild the acquired source and assess the single frozen intervention.
 

@@ -14,7 +14,9 @@ import math
 import random
 from dataclasses import dataclass
 from numbers import Integral
-from typing import Any, Iterable, Sequence
+from typing import TYPE_CHECKING, Any, Iterable, Sequence, TypeAlias, cast, overload
+
+from typing_extensions import TypedDict, Unpack
 
 from .._exact_time import finite_represented_real
 from ..constants.canonical import (
@@ -38,7 +40,7 @@ try:
     if hasattr(np, "trapezoid"):
         trapezoid = np.trapezoid
     else:
-        trapezoid = np.trapz
+        trapezoid = getattr(np, "trapz")
 
     # Standard array types for TNFR operations
     ArrayLike = np.ndarray | list[float] | tuple[float, ...]
@@ -46,13 +48,16 @@ try:
 
 except ImportError:
     # Fallback for environments without NumPy
-    np = None
-    npt = None
     NUMPY_AVAILABLE = False
+    # The installed package exposes the required NumPy module as its typed
+    # public alias. Standalone source imports retain their historical fallback.
+    if not TYPE_CHECKING:
+        np = None
+        npt = None
+        ArrayLike = list[float] | tuple[float, ...]
+        ComplexArray = list[complex] | tuple[complex, ...]
 
-    # Fallback types
-    ArrayLike = list[float] | tuple[float, ...]
-    ComplexArray = list[complex] | tuple[complex, ...]
+_Values: TypeAlias = ArrayLike | float
 
 logger = logging.getLogger(__name__)
 
@@ -166,7 +171,7 @@ def _finite_real(value: Any, *, label: str) -> float:
     return math.copysign(0.0, value) if resolved == 0.0 else resolved
 
 
-def _real_array(value: Any, *, label: str) -> Any:
+def _real_array(value: object, *, label: str) -> npt.NDArray[np.float64]:
     """Admit raw array elements before materializing binary64 real values."""
     if isinstance(value, (str, bytes, bytearray)):
         raise TNFRValueError(f"{label} must contain only finite real values")
@@ -175,7 +180,7 @@ def _real_array(value: Any, *, label: str) -> Any:
     # the shared represented-real boundary's range and nonzero-loss checks.
     if isinstance(value, np.ndarray) and value.dtype.kind in "iuf":
         with np.errstate(over="ignore", under="ignore", invalid="ignore"):
-            represented = np.asarray(value, dtype=float)
+            represented = np.asarray(value, dtype=np.float64)
         if not np.all(np.isfinite(represented)):
             raise TNFRValueError(f"{label} must contain only finite real values")
         if (
@@ -194,7 +199,7 @@ def _real_array(value: Any, *, label: str) -> Any:
         raise TNFRValueError(f"{label} must contain only finite real values") from exc
     return np.fromiter(
         (_finite_real(item, label=label) for item in raw.flat),
-        dtype=float,
+        dtype=np.float64,
         count=raw.size,
     ).reshape(raw.shape)
 
@@ -219,13 +224,21 @@ class TNFRNumericalUtilities:
 
         # Keep randomness local to this utility; never mutate module-global RNGs.
         if NUMPY_AVAILABLE:
-            self._rng = np.random.RandomState(self.seed)
+            self._rng: np.random.RandomState | random.Random = np.random.RandomState(
+                self.seed
+            )
         else:
             self._rng = random.Random(self.seed)
 
         logger.info(f"Initialized TNFR numerical utilities with seed {self.seed}")
 
-    def normalize_phase(self, phase: ArrayLike) -> ArrayLike:
+    @overload
+    def normalize_phase(self, phase: float) -> float: ...
+
+    @overload
+    def normalize_phase(self, phase: ArrayLike) -> ArrayLike: ...
+
+    def normalize_phase(self, phase: _Values) -> _Values:
         """Normalize finite phase values to the half-open [0, 2π) range.
 
         Inputs follow represented-real admission before modulo normalization.
@@ -250,9 +263,7 @@ class TNFRNumericalUtilities:
             return [_normalize_phase_scalar(item) for item in phase]
         return _normalize_phase_scalar(phase)
 
-    def compute_phase_difference(
-        self, phase1: ArrayLike, phase2: ArrayLike
-    ) -> ArrayLike:
+    def compute_phase_difference(self, phase1: _Values, phase2: _Values) -> _Values:
         """Compute a signed atan2 phase difference without shifting by pi.
 
         TNFR PHYSICS: Phase differences determine coupling compatibility
@@ -266,11 +277,23 @@ class TNFRNumericalUtilities:
         represented multiples of 2*pi, particularly for large coordinates.
         """
         if NUMPY_AVAILABLE:
-            first = _real_array(phase1, label="phase1")
-            second = _real_array(phase2, label="phase2")
-            with np.errstate(over="ignore", invalid="ignore"):
-                diff = first - second
-            if not np.all(np.isfinite(diff)):
+            diff: float | npt.NDArray[np.float64]
+            if (
+                type(phase1) is float
+                and type(phase2) is float
+                and math.isfinite(phase1)
+                and math.isfinite(phase2)
+            ):
+                # Builtin finite floats already are represented binary64 values.
+                diff = phase1 - phase2
+                finite = math.isfinite(diff)
+            else:
+                first = _real_array(phase1, label="phase1")
+                second = _real_array(phase2, label="phase2")
+                with np.errstate(over="ignore", invalid="ignore"):
+                    diff = first - second
+                finite = bool(np.all(np.isfinite(diff)))
+            if not finite:
                 raise TNFRValueError("phase differences must be finite binary64 values")
             return np.arctan2(np.sin(diff), np.cos(diff))
 
@@ -285,29 +308,35 @@ class TNFRNumericalUtilities:
                 "phase inputs must both be scalars or equally sized iterables"
             )
         if first_iterable:
-            first = [_finite_real(item, label="phase1") for item in phase1]
-            second = [_finite_real(item, label="phase2") for item in phase2]
-            if len(first) != len(second):
+            first_values = [
+                _finite_real(item, label="phase1")
+                for item in cast(Iterable[object], phase1)
+            ]
+            second_values = [
+                _finite_real(item, label="phase2")
+                for item in cast(Iterable[object], phase2)
+            ]
+            if len(first_values) != len(second_values):
                 raise TNFRValueError("phase iterables must have equal length")
-            differences = [a - b for a, b in zip(first, second)]
+            differences = [a - b for a, b in zip(first_values, second_values)]
             if not all(math.isfinite(value) for value in differences):
                 raise TNFRValueError("phase differences must be finite binary64 values")
             return [
                 math.atan2(math.sin(value), math.cos(value)) for value in differences
             ]
-        diff = _finite_real(phase1, label="phase1") - _finite_real(
+        scalar_difference = _finite_real(phase1, label="phase1") - _finite_real(
             phase2, label="phase2"
         )
-        if not math.isfinite(diff):
+        if not math.isfinite(scalar_difference):
             raise TNFRValueError("phase differences must be finite binary64 values")
-        return math.atan2(math.sin(diff), math.cos(diff))
+        return math.atan2(math.sin(scalar_difference), math.cos(scalar_difference))
 
     def generate_random_array(
         self,
         size: int | tuple[int, ...],
         distribution: str = "uniform",
         seed: int | None = None,
-    ) -> ArrayLike:
+    ) -> _Values:
         """Generate random array with reproducible seeding.
 
         Parameters
@@ -336,12 +365,13 @@ class TNFRNumericalUtilities:
             local_rng = self._rng
 
         if NUMPY_AVAILABLE:
+            numpy_rng = cast("np.random.RandomState", local_rng)
             if distribution == "uniform":
-                return local_rng.uniform(0, 1, validated_size)
+                return numpy_rng.uniform(0, 1, validated_size)
             elif distribution == "normal":
-                return local_rng.normal(0, 1, validated_size)
+                return numpy_rng.normal(0, 1, validated_size)
             elif distribution == "exponential":
-                return local_rng.exponential(1.0, validated_size)
+                return numpy_rng.exponential(1.0, validated_size)
             else:
                 raise TNFRValueError(
                     f"Unknown distribution: {distribution}",
@@ -353,17 +383,18 @@ class TNFRNumericalUtilities:
                 )
         else:
             # Fallback for non-NumPy environments
+            python_rng = cast(random.Random, local_rng)
             if isinstance(validated_size, int):
                 length = validated_size
             else:
                 length = math.prod(validated_size)
 
             if distribution == "uniform":
-                return [local_rng.uniform(0, 1) for _ in range(length)]
+                return [python_rng.uniform(0, 1) for _ in range(length)]
             elif distribution == "normal":
-                return [local_rng.gauss(0, 1) for _ in range(length)]
+                return [python_rng.gauss(0, 1) for _ in range(length)]
             elif distribution == "exponential":
-                return [local_rng.expovariate(1.0) for _ in range(length)]
+                return [python_rng.expovariate(1.0) for _ in range(length)]
             else:
                 raise TNFRValueError(
                     f"Unknown distribution: {distribution}",
@@ -375,8 +406,8 @@ class TNFRNumericalUtilities:
                 )
 
     def safe_divide(
-        self, numerator: ArrayLike, denominator: ArrayLike, fallback: float = 0.0
-    ) -> ArrayLike:
+        self, numerator: _Values, denominator: _Values, fallback: float = 0.0
+    ) -> _Values:
         """Divide admitted reals, substituting fallback only at exact zeros.
 
         Raw values must survive binary64 materialization. Nonfinite results
@@ -392,7 +423,7 @@ class TNFRNumericalUtilities:
                 result = np.divide(
                     num,
                     den,
-                    out=np.full(num.shape, fallback_value, dtype=float),
+                    out=np.full(num.shape, fallback_value, dtype=np.float64),
                     where=(den != 0),
                 )
             if not np.all(np.isfinite(result)) or np.any(
@@ -401,7 +432,7 @@ class TNFRNumericalUtilities:
                 raise TNFRValueError("division result overflows or underflows binary64")
             return result
 
-        def divide(num, den):
+        def divide(num: float, den: float) -> float:
             if den == 0:
                 return fallback_value
             result = num / den
@@ -409,40 +440,28 @@ class TNFRNumericalUtilities:
                 raise TNFRValueError("division result overflows or underflows binary64")
             return result
 
-        numerator_is_iterable = hasattr(numerator, "__iter__") and not isinstance(
-            numerator, (str, bytes, bytearray)
-        )
-        denominator_is_iterable = hasattr(denominator, "__iter__") and not isinstance(
-            denominator, (str, bytes, bytearray)
-        )
-        if numerator_is_iterable:
-            numerators = [_finite_real(item, label="numerator") for item in numerator]
-        else:
-            numerator = _finite_real(numerator, label="numerator")
-            numerators = None
-        if denominator_is_iterable:
-            denominators = [
-                _finite_real(item, label="denominator") for item in denominator
-            ]
-        else:
-            denominator = _finite_real(denominator, label="denominator")
-            denominators = None
+        def admit(value: _Values, label: str) -> list[float] | float:
+            if hasattr(value, "__iter__") and not isinstance(
+                value, (str, bytes, bytearray)
+            ):
+                return [_finite_real(item, label=label) for item in value]
+            return _finite_real(value, label=label)
 
-        if numerators is not None and denominators is not None:
-            if len(numerators) != len(denominators):
-                raise TNFRValueError(
-                    "numerator and denominator iterables must have equal length"
-                )
-            pairs = zip(numerators, denominators)
-        elif numerators is not None:
-            pairs = ((item, denominator) for item in numerators)
-        elif denominators is not None:
-            pairs = ((numerator, item) for item in denominators)
-        else:
-            return divide(numerator, denominator)
-        return [divide(first, second) for first, second in pairs]
+        left = admit(numerator, "numerator")
+        right = admit(denominator, "denominator")
+        if isinstance(left, list):
+            if isinstance(right, list):
+                if len(left) != len(right):
+                    raise TNFRValueError(
+                        "numerator and denominator iterables must have equal length"
+                    )
+                return [divide(first, second) for first, second in zip(left, right)]
+            return [divide(item, right) for item in left]
+        if isinstance(right, list):
+            return [divide(left, item) for item in right]
+        return divide(left, right)
 
-    def compute_circular_mean(self, angles: ArrayLike) -> float:
+    def compute_circular_mean(self, angles: _Values) -> float:
         """Compute the mean of admitted represented phases with a nonzero resultant."""
         if NUMPY_AVAILABLE:
             values = _real_array(angles, label="angle")
@@ -457,17 +476,21 @@ class TNFRNumericalUtilities:
                 and not isinstance(angles, (str, bytes, bytearray))
                 else [angles]
             )
-            values = [_finite_real(angle, label="angle") for angle in source]
-            if not values:
+            scalar_angles = [_finite_real(angle, label="angle") for angle in source]
+            if not scalar_angles:
                 raise TNFRValueError("circular mean requires at least one angle")
-            mean_sin = math.fsum(math.sin(angle) for angle in values) / len(values)
-            mean_cos = math.fsum(math.cos(angle) for angle in values) / len(values)
+            mean_sin = math.fsum(math.sin(angle) for angle in scalar_angles) / len(
+                scalar_angles
+            )
+            mean_cos = math.fsum(math.cos(angle) for angle in scalar_angles) / len(
+                scalar_angles
+            )
 
         if math.hypot(mean_sin, mean_cos) <= CONSTANTS.FLOAT_TOLERANCE:
             raise TNFRValueError("circular mean is undefined for a vanishing resultant")
         return math.atan2(mean_sin, mean_cos)
 
-    def is_finite_array(self, arr: ArrayLike) -> bool:
+    def is_finite_array(self, arr: _Values) -> bool:
         """Return whether an array contains only finite numeric values."""
         if NUMPY_AVAILABLE:
             arr = np.asarray(arr)
@@ -477,11 +500,9 @@ class TNFRNumericalUtilities:
             if hasattr(arr, "__iter__"):
                 return all(math.isfinite(x) for x in arr)
             else:
-                return math.isfinite(arr)
+                return math.isfinite(cast(float, arr))
 
-    def clamp_value(
-        self, value: ArrayLike, min_val: float, max_val: float
-    ) -> ArrayLike:
+    def clamp_value(self, value: _Values, min_val: float, max_val: float) -> _Values:
         """Clamp admitted represented reals to a finite numeric interval."""
         lower = _finite_real(min_val, label="min_val")
         upper = _finite_real(max_val, label="max_val")
@@ -590,39 +611,62 @@ def get_unified_numerical_utils(seed: int | None = None) -> TNFRNumericalUtiliti
 # ============================================================================
 
 
-def normalize_phase(phase: ArrayLike) -> ArrayLike:
+@overload
+def normalize_phase(phase: float) -> float: ...
+
+
+@overload
+def normalize_phase(phase: ArrayLike) -> ArrayLike: ...
+
+
+def normalize_phase(phase: _Values) -> _Values:
     """Normalize phase - convenience function."""
     return get_unified_numerical_utils().normalize_phase(phase)
 
 
-def compute_phase_difference(phase1: ArrayLike, phase2: ArrayLike) -> ArrayLike:
+@overload
+def compute_phase_difference(phase1: float, phase2: float) -> float: ...
+
+
+@overload
+def compute_phase_difference(phase1: _Values, phase2: _Values) -> _Values: ...
+
+
+def compute_phase_difference(phase1: _Values, phase2: _Values) -> _Values:
     """Compute phase difference - convenience function."""
     return get_unified_numerical_utils().compute_phase_difference(phase1, phase2)
 
 
-def generate_random_array(size: int | tuple[int, ...], **kwargs) -> ArrayLike:
+class _RandomOptions(TypedDict, total=False):
+    distribution: str
+    seed: int | None
+
+
+def generate_random_array(
+    size: int | tuple[int, ...], **kwargs: Unpack[_RandomOptions]
+) -> _Values:
     """Generate random array - convenience function."""
     return get_unified_numerical_utils().generate_random_array(size, **kwargs)
 
 
 def safe_divide(
-    numerator: ArrayLike, denominator: ArrayLike, fallback: float = 0.0
-) -> ArrayLike:
+    numerator: _Values, denominator: _Values, fallback: float = 0.0
+) -> _Values:
     """Safe division - convenience function."""
     return get_unified_numerical_utils().safe_divide(numerator, denominator, fallback)
 
 
-def compute_circular_mean(angles: ArrayLike) -> float:
+def compute_circular_mean(angles: _Values) -> float:
     """Compute circular mean - convenience function."""
     return get_unified_numerical_utils().compute_circular_mean(angles)
 
 
-def is_finite_array(arr: ArrayLike) -> bool:
+def is_finite_array(arr: _Values) -> bool:
     """Check finite array - convenience function."""
     return get_unified_numerical_utils().is_finite_array(arr)
 
 
-def clamp_value(value: ArrayLike, min_val: float, max_val: float) -> ArrayLike:
+def clamp_value(value: _Values, min_val: float, max_val: float) -> _Values:
     """Clamp value - convenience function."""
     return get_unified_numerical_utils().clamp_value(value, min_val, max_val)
 

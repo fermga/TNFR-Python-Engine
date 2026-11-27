@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 from fractions import Fraction
 from numbers import Complex, Real
 
@@ -103,7 +104,7 @@ def cayley_spectrum(modulus: int, connection: set[int]) -> list[complex]:
 def cayley_diffusion_action(
     modulus: int,
     connection: set[int],
-    vector,
+    vector: Iterable[object],
     *,
     structural_time: float = 1.0,
     capacity: float = 1.0,

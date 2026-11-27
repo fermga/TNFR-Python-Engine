@@ -145,6 +145,12 @@ def finite_mean(values: Iterable[float], *, name: str = "values") -> float:
     from ..mathematics._neighbor_differences import mean_neighbor_difference
 
     samples = tuple(_finite_scalar(value, name=name) for value in values)
+    if not samples:
+        return 0.0
+    first = samples[0]
+    if all(value == first for value in samples):
+        # A constant field retains its value, independently of the rounded 1/n.
+        return first if first != 0.0 else 0.0
     return mean_neighbor_difference(0.0, samples)
 
 
@@ -367,7 +373,7 @@ def is_structural_equilibrium(
 
 
 def _coherence_on_nodes(
-    G: GraphLike, nodes: Collection[Any]
+    G: GraphLike, nodes: Iterable[Any]
 ) -> tuple[float, float, float]:
     """Aggregate stored pressure/rate over a reusable selected node collection.
 
@@ -375,13 +381,14 @@ def _coherence_on_nodes(
     their support explicitly; admission, stable means and the reciprocal map
     are identical to the global observation. No graph copy is needed.
     """
-    if not nodes:
+    support = nodes if isinstance(nodes, Collection) else tuple(nodes)
+    if not support:
         return 0.0, 0.0, 0.0
     dnfr_mean = finite_mean_absolute(
-        _stored_metric_values(G, nodes, ALIAS_DNFR), name="dnfr"
+        _stored_metric_values(G, support, ALIAS_DNFR), name="dnfr"
     )
     depi_mean = finite_mean_absolute(
-        _stored_metric_values(G, nodes, ALIAS_DEPI), name="depi"
+        _stored_metric_values(G, support, ALIAS_DEPI), name="depi"
     )
     return structural_coherence(dnfr_mean, depi_mean), dnfr_mean, depi_mean
 

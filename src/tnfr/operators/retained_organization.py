@@ -7,7 +7,7 @@ synthesis. The graph retains complete state; observations are not checkpoints.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -242,7 +242,7 @@ def _signature(graph: Any, value: Any, references: list[Any] | None = None) -> A
     )
 
 
-def _edges(graph: Any):
+def _edges(graph: Any) -> Iterator[tuple[object, object, object, Mapping]]:
     if graph.is_multigraph():
         yield from graph.edges(keys=True, data=True)
     else:

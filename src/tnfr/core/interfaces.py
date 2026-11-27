@@ -40,6 +40,7 @@ Custom validation service implementing ValidationService protocol:
 
 from __future__ import annotations
 
+from contextlib import AbstractContextManager
 from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 if TYPE_CHECKING:
@@ -64,7 +65,7 @@ class OperatorRegistry(Protocol):
     grammar admission or an operator's live-state preconditions.
     """
 
-    def get_operator(self, token: str) -> Operator:
+    def get_operator(self, token: str) -> type[Operator]:
         """Retrieve operator implementation for the given token.
 
         Parameters
@@ -236,7 +237,7 @@ class TelemetryCollector(Protocol):
     the network over time.
     """
 
-    def trace_context(self, graph: TNFRGraph) -> TraceContext:
+    def trace_context(self, graph: TNFRGraph) -> AbstractContextManager[TraceContext]:
         """Create a trace context for capturing operator effects.
 
         Parameters

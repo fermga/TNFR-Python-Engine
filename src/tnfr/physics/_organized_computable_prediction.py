@@ -9,8 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction as Q
-from types import SimpleNamespace
-from typing import Any, Callable
+from typing import Any, Callable, NamedTuple
 
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._rational_interval import I, pi_interval
@@ -24,6 +23,12 @@ from ._organized_finite_observation import (
     _WORD_DURATION,
 )
 from ._sine_flow import _full_sine_field
+
+
+class _CycleSupport(NamedTuple):
+    nodes: tuple[int, ...]
+    edges: tuple[tuple[int, int], ...]
+
 
 _FORMATION = Q(200)
 _HORIZON = Q(216)
@@ -96,7 +101,7 @@ def _command_removed_field(
         phase_weight=Q(1, 1024),
         phase_domain="regular",
     )
-    geometry = SimpleNamespace(
+    geometry = _CycleSupport(
         nodes=tuple(range(5)), edges=tuple((c, (c + 1) % 5) for c in range(5))
     )
     base_flow, _ = _full_sine_field(model, geometry, (2,) * 5)

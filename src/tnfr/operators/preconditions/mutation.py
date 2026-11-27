@@ -338,7 +338,7 @@ def record_destabilizer_context(
     history = read_grammar_state(G.nodes[node]).history
     if not history:
         # No retained history supplies a recent destabilizer observation.
-        context = {
+        context: dict[str, object] = {
             "destabilizer_operator": None,
             "destabilizer_distance": None,
             "recent_history": [],
@@ -462,11 +462,11 @@ def diagnose_mutation_readiness(G: TNFRGraph, node: NodeId) -> dict:
     """
     import logging
 
-    checks = {}
+    checks: dict[str, dict[str, object]] = {}
     recommendations = []
 
     # Check 1: Minimum νf
-    vf = float(get_attr(G.nodes[node], ALIAS_VF, 0.0))
+    vf = float(get_attr(G.nodes[node], ALIAS_VF, 0))
     min_vf = float(G.graph.get("ZHIR_MIN_VF", 0.0))
     vf_passed = (
         math.isfinite(vf)
@@ -554,7 +554,9 @@ def diagnose_mutation_readiness(G: TNFRGraph, node: NodeId) -> dict:
     if sample is not None:
         raw_history = G.nodes[node].get(sample.history_key)
         try:
-            history_length = len(raw_history)
+            history_length = (
+                len(raw_history) if raw_history is not None else min_history
+            )
         except (OverflowError, TypeError):
             # A successful certificate proves that two effective samples
             # exist even if the supplied replayable input exposes no len().

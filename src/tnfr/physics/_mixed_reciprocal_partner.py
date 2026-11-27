@@ -6,16 +6,17 @@ pre-leak readings initialize the reference; no contact-entry state is observed
 or reset. Source and observation association are independent premises.
 """
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_pair
 from ..mathematics._comparison_flow import (
     MetzlerExponentialBounds,
     metzler_exponential_bounds,
 )
-from ..mathematics._interval_taylor import Jet
-from ..mathematics._rational_interval import I
 from ._mixed_regional_boundary import (
     _assess_mixed_regional_boundary,
     _MixedRegionalBoundary,
@@ -23,8 +24,8 @@ from ._mixed_regional_boundary import (
     _RegionalBoundaryReference,
 )
 from ._sine_coupling_successor import _coupling_successor_field
+from ._sine_flow import _FieldValue, _HeldSineField, _ordered_sine_field
 from ._sine_preparation import _prepared_coordinate_vector as _vector
-from .relational_observations import _ordered
 
 _TIME = Q(1, 32)
 _AMPLITUDE = Q(1, 16)
@@ -43,40 +44,40 @@ _PREDICTION_TARGET = Q(2, 10**6)
 _SEPARATION_TARGET = Q(9, 10**4)
 
 
-def _nonnegative(value, label):
+def _nonnegative(value: "RealInput", label: str) -> "Q":
     value = _exact(value, label)
     if value < 0:
         raise ValueError(f"{label} must be nonnegative")
     return value
 
 
-def _nonnegative_pair(values, label):
-    values = _vector(values, label, 2)
-    if min(values) < 0:
+def _nonnegative_pair(values: "Iterable[RealInput]", label: str) -> "tuple[Q, Q]":
+    pair = _vector(values, label, 2)
+    if min(pair) < 0:
         raise ValueError(f"{label} must be nonnegative")
-    return values
+    return pair
 
 
-def _scale(bounds, value):
+def _scale(bounds: tuple[Q, Q], value: int | Q) -> tuple[Q, Q]:
     endpoints = tuple(value * endpoint for endpoint in bounds)
     return min(endpoints), max(endpoints)
 
 
-def _product(left, right):
+def _product(left: tuple[Q, Q], right: tuple[Q, Q]) -> tuple[Q, Q]:
     endpoints = tuple(a * b for a in left for b in right)
     return min(endpoints), max(endpoints)
 
 
-def _sum(bounds):
+def _sum(bounds: Iterable[tuple[Q, Q]]) -> tuple[Q, Q]:
     bounds = tuple(bounds)
     return sum((row[0] for row in bounds), Q(0)), sum((row[1] for row in bounds), Q(0))
 
 
-def _midpoint(bounds):
+def _midpoint(bounds: "tuple[Q, Q]") -> "Q":
     return (bounds[0] + bounds[1]) / 2
 
 
-def _radius(bounds):
+def _radius(bounds: "tuple[Q, Q]") -> "Q":
     return (bounds[1] - bounds[0]) / 2
 
 
@@ -100,7 +101,7 @@ class _ReciprocalPartnerReference:
     reference_certified: bool
 
 
-def _reciprocal_reference():
+def _reciprocal_reference() -> "_ReciprocalPartnerReference":
     prefix = _regional_reference()
     k = prefix.reference_coupling
     matrix = (
@@ -148,8 +149,10 @@ def _reciprocal_reference():
 
 
 def _mixed_reciprocal_partner_field(
-    *, first_new_edge_conductances, second_new_edge_conductances
-):
+    *,
+    first_new_edge_conductances: Iterable[RealInput],
+    second_new_edge_conductances: Iterable[RealInput],
+) -> _HeldSineField:
     """Compile all 72 rows with nine equal/opposite matched form inputs.
 
     State order is 36 forms (first copy then second), followed by their 36
@@ -175,16 +178,9 @@ def _mixed_reciprocal_partner_field(
         for row in weights
     )
 
-    def flow(values):
-        state = _ordered(values, "state", limit=73)
-        if len(state) != 72:
-            raise ValueError("state requires all 36 forms followed by all 36 phases")
-        jets = tuple(isinstance(value, Jet) for value in state)
-        if any(jets):
-            if not all(jets) or any(value.order != state[0].order for value in state):
-                raise ValueError("state Taylor jets must all have the same order")
-        else:
-            state = tuple(I.coerce(value) for value in state)
+    def compute(
+        state: tuple[_FieldValue, ...], _sine: Callable[[_FieldValue], _FieldValue], /
+    ) -> tuple[_FieldValue, ...]:
         first = fields[0](state[:18] + state[36:54])
         second = fields[1](state[18:36] + state[54:])
         exchange = tuple(state[18 + j] - state[j] for j in range(9))
@@ -192,7 +188,9 @@ def _mixed_reciprocal_partner_field(
         second_form = tuple(second[j] - exchange[j] for j in range(9)) + second[9:18]
         return first_form + second_form + first[18:] + second[18:]
 
-    return flow
+    return _ordered_sine_field(
+        72, "state requires all 36 forms followed by all 36 phases", compute
+    )
 
 
 @dataclass(frozen=True)
@@ -246,8 +244,11 @@ class _ReciprocalTransferPrediction:
 
 
 def _predict_mixed_reciprocal_transfer(
-    *, regional_mean_readings, regional_mean_error_bounds, readout_error_bound
-):
+    *,
+    regional_mean_readings: "Iterable[RealInput]",
+    regional_mean_error_bounds: "Iterable[RealInput]",
+    readout_error_bound: "RealInput",
+) -> "_ReciprocalTransferPrediction":
     """Carry both initialized states and errors through leak and mutual contact."""
     means = _vector(regional_mean_readings, "regional_mean_readings", 2)
     errors = _nonnegative_pair(regional_mean_error_bounds, "regional_mean_error_bounds")
@@ -313,7 +314,7 @@ def _predict_mixed_reciprocal_transfer(
         regional_mean_error_bounds=errors,
         readout_error_bound=readout,
         regional_mean_reading_bounds=reading_bounds,
-        mean_observation_consistent=consistent,
+        mean_observation_consistent=fixed_pair(consistent),
         reference=reference,
         carried_reference_bounds=carried,
         carried_mean_centers=centers,
@@ -419,11 +420,11 @@ class _MixedReciprocalPartner:
 
 def _assess_mixed_reciprocal_partner(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    starting_gap_upper_bounds,
-    readout_error_bound,
-):
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    starting_gap_upper_bounds: "Iterable[RealInput]",
+    readout_error_bound: "RealInput",
+) -> "_MixedReciprocalPartner":
     """Re-admit both original sources before the fixed carried-contact theorem."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")
@@ -532,15 +533,15 @@ def _assess_mixed_reciprocal_partner(
         readout_error_bound=readout,
         prefix_reports=prefixes,
         reference=reference,
-        source_certified=source_ok,
-        finite_protocol_ready_ages_exist=exists,
-        conditional_ready_sources=ready,
+        source_certified=fixed_pair(source_ok),
+        finite_protocol_ready_ages_exist=fixed_pair(exists),
+        conditional_ready_sources=fixed_pair(ready),
         joint_norm_upper_bound=joint_bound,
         joint_norm_margin=joint_margin,
         full_state_tube_certified=tube_ok,
         marked_gap_change_upper_bound=motion,
-        retained_gap_upper_bounds=retained,
-        registration_margins=margins,
+        retained_gap_upper_bounds=fixed_pair(retained),
+        registration_margins=fixed_pair(margins),
         constituent_identity_retained_certified=identity,
         contact_storage_work_upper_bound=36 * _JOINT_NORM**2 * _TIME,
         inherited_error_upper_bound=inherited,

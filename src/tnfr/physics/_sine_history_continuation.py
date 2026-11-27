@@ -7,14 +7,19 @@ of an autonomous reduced state. No original or reached realization is read.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from functools import lru_cache
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._fixed_rows import fixed_pair, fixed_triple
 from ..mathematics._comparison_flow import _prepared_exponential_series_tail_upper
 from ..mathematics._exact_linear_algebra import exact_matrix_product
-from ._sine_contact_information import _admit_contact_support_information
+from ._sine_contact_information import (
+    _admit_contact_support_information,
+    _ContactSupportInformation,
+)
 from ._sine_history_coupling_information import (
     _COUPLING_POLYNOMIAL_DEGREE,
     _prepared_coupling_channel_rows,
@@ -87,7 +92,9 @@ class _PreparedSineHistoryContinuation(_PreparedSineHistoryInterface):
     )
 
 
-def _admit_continuation_indices(values, label, size):
+def _admit_continuation_indices(
+    values: Iterable[int], label: str, size: int
+) -> tuple[int, ...]:
     """Bound the entire integer payload before any compiled calculation."""
     values = _ordered(values, label, limit=size + 1)
     if len(values) != size or any(type(value) is not int for value in values):
@@ -99,7 +106,7 @@ def _admit_continuation_indices(values, label, size):
     return values
 
 
-def _admit_continuation_contact(contact, label):
+def _admit_continuation_contact(contact: Iterable[int], label: str) -> tuple[int, int]:
     """Normalize one of the two fixed protocol ports without numeric work."""
     contact = _ordered(contact, label, limit=3)
     if (
@@ -111,7 +118,9 @@ def _admit_continuation_contact(contact, label):
     return contact
 
 
-def _record_sine_history_contact(packet, *, first_contact) -> tuple[int, int, int]:
+def _record_sine_history_contact(
+    packet: Iterable[int], *, first_contact: Iterable[int]
+) -> tuple[int, int, int]:
     """Retain one declared contact choice without reading or evolving state.
 
     The packet is the original two-index output of the existing interface
@@ -122,10 +131,14 @@ def _record_sine_history_contact(packet, *, first_contact) -> tuple[int, int, in
     """
     packet = _admit_continuation_indices(packet, "packet", 2)
     contact = _admit_continuation_contact(first_contact, "first_contact")
-    return (*packet, int(contact == (0, 3)))
+    return (*fixed_pair(packet), int(contact == (0, 3)))
 
 
-def _prepared_continuation_prefix(old_generator, first_generator, degree):
+def _prepared_continuation_prefix(
+    old_generator: tuple[tuple[Q, ...], ...],
+    first_generator: tuple[tuple[Q, ...], ...],
+    degree: int,
+) -> tuple[tuple[tuple[Q, ...], ...], ...]:
     """Combine chronological prefix degrees, retaining their matrix order."""
     initial = _prepared_divided_matrix_powers(
         old_generator, _INTERFACE_PREPARATION_TIME, degree
@@ -149,10 +162,12 @@ def _prepared_continuation_prefix(old_generator, first_generator, degree):
 
 
 @lru_cache(maxsize=4)
-def _compiled_sine_history_continuation(first_contact, contact):
+def _compiled_sine_history_continuation(
+    first_contact: tuple[int, int], contact: tuple[int, int]
+) -> _CompiledSineHistoryInterface:
     """Compile immutable fixed-protocol coefficients, never realized state."""
 
-    def support(selected_contact):
+    def support(selected_contact: tuple[int, int]) -> _ContactSupportInformation:
         return _admit_contact_support_information(
             nodes=(0, 1, 2, 3),
             old_edges=((1, 2), (2, 3)),
@@ -244,7 +259,7 @@ def _compiled_sine_history_continuation(first_contact, contact):
 
 
 def _decode_sine_history_continuation(
-    record, *, contact, elapsed_time
+    record: Iterable[int], *, contact: Iterable[int], elapsed_time: RealInput
 ) -> _PreparedSineHistoryContinuation:
     """Predict a second-probe x0 excess from a capped prescribed-history record.
 
@@ -292,8 +307,8 @@ def _decode_sine_history_continuation(
     error = uniform_error if time else Q(0)
     bounds = prediction - error, prediction + error
     return _PreparedSineHistoryContinuation(
-        packet=record[:2],
-        history_record=record,
+        packet=fixed_pair(record[:2]),
+        history_record=fixed_triple(record),
         first_contact=first_contact,
         contact=contact,
         elapsed_time=time,

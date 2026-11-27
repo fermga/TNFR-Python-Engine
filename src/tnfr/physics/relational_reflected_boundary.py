@@ -11,6 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import (
     RelationalExchangeModel,
     _relational_model_coefficients,
@@ -61,7 +63,7 @@ class RelationalReflectedBoundaryExitCertificate:
         "no_boundary_continuation_event_law_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -70,7 +72,9 @@ class RelationalReflectedBoundaryExitCertificate:
         }
 
 
-def certify_relational_reflected_boundary_exit(*, model, form_amplitude=1):
+def certify_relational_reflected_boundary_exit(
+    *, model: RelationalExchangeModel, form_amplitude: RealInput = 1
+) -> RelationalReflectedBoundaryExitCertificate:
     """Certify local finite-time access to a genuine zero-resultant boundary.
 
     The ideal state is ``(0,r,0,0,0,pi/2,0,0)`` with exact positive ``r``.

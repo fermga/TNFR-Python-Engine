@@ -7,9 +7,12 @@ forcing is assumed. Original preparations and phase bounds are rebuilt.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, sqrt
 from .relational_sine_port_relaxation import (
     SinePortRelaxation,
@@ -41,7 +44,9 @@ class _HeatFormBounds:
     certified: bool
 
 
-def _heat_form_bounds(*, gap, initial_norm, forcing, gamma_upper):
+def _heat_form_bounds(
+    *, gap: Q, initial_norm: Q, forcing: Q, gamma_upper: Q
+) -> _HeatFormBounds:
     """Use admitted rational spectral and forcing bounds, without a report.
 
     For mu<=B0<=M on the mean-free subspace, integral ||B0 exp(-B0 t)||
@@ -126,7 +131,7 @@ class SinePortFormTracking:
         "no_trajectory_solver_ideal_reset_probe_or_support_occurrence_rule",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-port-form-tracking.v1", "report": _project(self)}
@@ -134,20 +139,20 @@ class SinePortFormTracking:
 
 def assess_sine_port_form_tracking(
     *,
-    classes,
-    contacts,
-    phase_origins,
-    formation_time,
-    relaxation_duration,
-    form_error_bound,
-    phase_error_bound,
-    endpoint_radius,
-    radius,
-    decay_power,
-    work_allowance,
-    normalized_gap_lower_bound,
-    phase_resolution_fraction,
-    form_resolution_fraction,
+    classes: Iterable[int],
+    contacts: Iterable[Iterable[int]],
+    phase_origins: Iterable[RealInput],
+    formation_time: RealInput,
+    relaxation_duration: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    endpoint_radius: RealInput,
+    radius: RealInput,
+    decay_power: int,
+    work_allowance: RealInput,
+    normalized_gap_lower_bound: RealInput,
+    phase_resolution_fraction: RealInput,
+    form_resolution_fraction: RealInput,
 ) -> SinePortFormTracking:
     """Rebuild the source and refine its all-time form comparison bound.
 
@@ -176,6 +181,16 @@ def assess_sine_port_form_tracking(
     bridge_variation = bridge_forcing = odd = even = error = margin = None
     envelopes = form_resolved = False
     if baseline.all_time_envelopes_certified:
+        if (
+            baseline.odd_bounds is None
+            or baseline.even_bounds is None
+            or baseline.even_bounds.phase_norm_upper_bound is None
+            or baseline.edge_disagreement_norm_squared_upper_bound is None
+            or baseline.form_mean_error_floor is None
+        ):
+            raise ArithmeticError(
+                "certified baseline requires both parity envelopes and their error floors"
+            )
         # Odd port values vanish. Only the even comparison sees the change
         # from the exact bridge Hessian to its fixed unit-weight reference.
         bridge_variation = baseline.edge_disagreement_norm_squared_upper_bound
@@ -193,6 +208,8 @@ def assess_sine_port_form_tracking(
             gamma_upper=baseline.gamma_bounds.hi,
         )
         if odd.certified and even.certified:
+            if odd.form_norm_upper_bound is None or even.form_norm_upper_bound is None:
+                raise ArithmeticError("certified heat bounds require both form norms")
             error = (
                 sqrt(I(odd.form_norm_upper_bound**2 + even.form_norm_upper_bound**2)).hi
                 / sqrt(I(2)).lo

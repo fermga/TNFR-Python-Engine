@@ -8,10 +8,12 @@ inverse-response approximation or equilibrium target is consumed.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._interval_taylor import MAX_ORDER
 from ..mathematics._rational_interval import INTERVAL_METHOD, I
@@ -79,10 +81,10 @@ class SineTwoPortReadout:
     )
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         return self.status == "admitted"
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-two-port-readout.v1", "report": _project(self)}
@@ -90,11 +92,11 @@ class SineTwoPortReadout:
 
 def bound_sine_two_port_readout(
     *,
-    initial_form_bounds,
-    initial_phase_bounds,
-    phase_increment,
-    probe_duration,
-    order,
+    initial_form_bounds: Iterable[Iterable[RealInput]],
+    initial_phase_bounds: Iterable[Iterable[RealInput]],
+    phase_increment: RealInput,
+    probe_duration: RealInput,
+    order: int,
 ) -> SineTwoPortReadout:
     """Generate a finite full-flow readout from eighteen primitive bound pairs.
 

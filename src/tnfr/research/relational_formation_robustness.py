@@ -10,11 +10,14 @@ from __future__ import annotations
 
 import ast
 import zipfile
+from collections.abc import Mapping
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from pathlib import Path
+from typing import cast
 
 from .._exact_time import exp_unit_bounds
+from .._report_types import RelationalReportProjection
 from ..mathematics._interval_taylor import Jet
 from ..mathematics._rational_interval import I, pi_interval
 from ..physics import relational_transit as transit
@@ -55,7 +58,7 @@ _COORDINATE_LIMITS = (Q(101, 100), Q(1, 4))
 _RESULTANT_LIMITS = (Q(97, 100), Q(21, 25), Q(29, 1000))
 
 
-def _read(path):
+def _read(path: Path) -> bytes:
     return read_bytes_bounded(path, max_bytes=32 * 1024**2)
 
 
@@ -137,23 +140,29 @@ class RelationalFormationRobustnessAudit:
     def admitted(self) -> bool:
         return self.status == "admitted"
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         return {
             "schema": "tnfr.relational-formation-robustness.v1",
             "report": _project(self),
         }
 
 
-def _box(values):
-    _require(len(values) == 4, "reference requires four reduced coordinates")
-    return tuple(I(_exact(value["lo"]), _exact(value["hi"])) for value in values)
+def _box(values: object) -> tuple[I, ...]:
+    if not isinstance(values, (tuple, list)) or len(values) != 4:
+        raise ValueError("reference requires four reduced coordinates")
+    box = []
+    for value in values:
+        if not isinstance(value, Mapping):
+            raise ValueError("reference interval requires two bounds")
+        box.append(I(_exact(value["lo"]), _exact(value["hi"])))
+    return tuple(box)
 
 
-def _inflate(box):
+def _inflate(box: tuple[I, ...]) -> tuple[I, ...]:
     return tuple(I(value.lo - _RADIUS, value.hi + _RADIUS) for value in box)
 
 
-def _verify_reference_flow(archive_path):
+def _verify_reference_flow(archive_path: Path) -> None:
     """Compare formula syntax without importing or executing archived code."""
     name = "src/tnfr/physics/relational_transit.py"
     with zipfile.ZipFile(archive_path) as archive:
@@ -199,6 +208,7 @@ def _verify_reference_flow(archive_path):
 # Audit-only oracle: its syntax must match the immutable four-coordinate
 # reference. Production continues to use the shared comparison owner.
 def _reference_comparison_matrix(tube, e, w, beta):
+    # type: (tuple[I, ...], Q, Q, Q) -> tuple[tuple[Q, ...], ...]
     columns = []
     for column in range(4):
         variables = tuple(
@@ -213,7 +223,7 @@ def _reference_comparison_matrix(tube, e, w, beta):
     )
 
 
-def _source_hashes():
+def _source_hashes() -> tuple[tuple[str, str], ...]:
     from ..mathematics import _interval_taylor, _rational_interval, _validated_taylor
     from . import artifact_io
 
@@ -228,7 +238,9 @@ def _source_hashes():
     return tuple((path.name, sha256_file(path)) for path in paths)
 
 
-def _bound_reference(record, protocol):
+def _bound_reference(
+    record: Mapping[str, object], protocol: Mapping[str, object]
+) -> RelationalFormationRobustnessEvidence:
     _require(record["protocol"] == protocol, "embedded reference protocol differs")
     _require(
         record["continuous_capture_admitted"] is True, "reference capture unavailable"
@@ -237,7 +249,12 @@ def _bound_reference(record, protocol):
         record["original_finite_prediction_passed"] is False,
         "original finite verdict differs",
     )
-    report = record["certificate"]["report"]
+    certificate = record["certificate"]
+    if not isinstance(certificate, Mapping) or not isinstance(
+        certificate.get("report"), Mapping
+    ):
+        raise ValueError("reference certificate report unavailable")
+    report = certificate["report"]
     _require(
         report["initial_winding_zero"] is True and report["target_sector"] == 1,
         "reference winding/target differs",
@@ -269,13 +286,16 @@ def _bound_reference(record, protocol):
     _require(protocol["capacity"] == (1.0,) * 10, "unsupported reference capacities")
 
     initial = _box(report["initial_box"])
+    phase = protocol["initial_phase"]
+    if not isinstance(phase, (tuple, list)) or len(phase) < 5:
+        raise ValueError("reference initial phases unavailable")
     _require(
         initial
         == (
             I(1 + Q(1, 1 << 54)),
             I(0),
-            I(Q(protocol["initial_phase"][0])),
-            I(Q(protocol["initial_phase"][4])),
+            I(Q(phase[0])),
+            I(Q(phase[4])),
         ),
         "reference initial coordinates differ",
     )
@@ -434,7 +454,7 @@ def _bound_reference(record, protocol):
 
 
 def audit_relational_formation_robustness(
-    reference_path,
+    reference_path: str | Path,
 ) -> RelationalFormationRobustnessAudit:
     """Bound two separate phase-law changes from the retained reference proof.
 
@@ -460,14 +480,21 @@ def audit_relational_formation_robustness(
                 f"immutable reference changed: {name}",
             )
         record, protocol = (_decode(json_loads(data)) for data in raw[:2])
-        _verify_archive(paths[2], protocol["source_sha256"])
+        if not isinstance(record, dict) or not isinstance(protocol, dict):
+            raise ValueError("reference and protocol must be records")
+        manifest = protocol["source_sha256"]
+        if not isinstance(manifest, dict) or not all(
+            isinstance(digest, str) for digest in manifest.values()
+        ):
+            raise ValueError("invalid reference source manifest")
+        _verify_archive(paths[2], cast(dict[str, str], manifest))
         _verify_reference_flow(paths[2])
         evidence = _bound_reference(record, protocol)
         reasons = tuple(name for name, admitted in evidence.checks if not admitted)
         return RelationalFormationRobustnessAudit(
             "unavailable" if reasons else "admitted",
             _REFERENCE_HASHES,
-            len(protocol["source_sha256"]),
+            len(manifest),
             evidence,
             reasons,
         )

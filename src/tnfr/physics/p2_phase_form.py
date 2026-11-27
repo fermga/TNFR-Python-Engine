@@ -14,13 +14,13 @@ pressure and Euler defects and do not certify infinite binary64 stability.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, Set
+from collections.abc import Iterable, Mapping, Set
 from dataclasses import dataclass
 from fractions import Fraction
 
 import networkx as nx
 
-from .._exact_time import finite_represented_real
+from .._exact_time import RealInput, finite_represented_real
 from ..alias import set_theta
 from ..config import DEFAULTS
 from ..constants.operational import NODAL_OPT_COUPLING_CANONICAL
@@ -55,7 +55,7 @@ _SCOPE = (
 )
 
 
-def _pair(values, label) -> Vector:
+def _pair(values: Iterable[RealInput], label: str) -> Vector:
     if isinstance(values, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError(f"{label} must be an ordered pair")
     items = tuple(values)
@@ -94,10 +94,10 @@ class P2PhaseFormModel:
 
 
 def derive_p2_phase_form_model(
-    capacities,
+    capacities: Iterable[RealInput],
     *,
-    pressure_weights=None,
-    coupling_strength=NODAL_OPT_COUPLING_CANONICAL,
+    pressure_weights: Mapping[str, RealInput] | None = None,
+    coupling_strength: RealInput = NODAL_OPT_COUPLING_CANONICAL,
 ) -> P2PhaseFormModel:
     """Declare one composition and predict its relative lock before execution.
 
@@ -124,7 +124,7 @@ def derive_p2_phase_form_model(
         value for _, value in configured
     ):
         raise ValueError("pressure weights must be nonnegative with a positive sum")
-    weight_graph = nx.Graph()
+    weight_graph: nx.Graph[int] = nx.Graph()
     weight_graph.graph["DNFR_WEIGHTS"] = {
         name: float(value) for name, value in configured
     }
@@ -212,7 +212,13 @@ class P2PhaseFormStep:
     scope: str
 
 
-def propose_p2_phase_form_step(model, epi, phases, *, dt) -> P2PhaseFormStep:
+def propose_p2_phase_form_step(
+    model: P2PhaseFormModel,
+    epi: Iterable[RealInput],
+    phases: Iterable[RealInput],
+    *,
+    dt: RealInput,
+) -> P2PhaseFormStep:
     """Execute one opt-in composition on a newly owned detached P2 fixture.
 
     All phase/pressure inputs come from the same initial state. DefaultIntegrator

@@ -1,6 +1,13 @@
 """Shared signed THOL pressure proposal, without hierarchy or flow effects."""
 
+from __future__ import annotations
+
 import math
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from ..node import NodeProtocol
+    from ..types import TNFRGraph, NodeId
 from dataclasses import dataclass
 
 from ..constants.aliases import ALIAS_DNFR
@@ -18,7 +25,9 @@ class TholPressureProposal:
     dnfr_after: float
 
 
-def propose_thol_pressure(dnfr, d2_epi, gain) -> TholPressureProposal:
+def propose_thol_pressure(
+    dnfr: object, d2_epi: object, gain: object
+) -> TholPressureProposal:
     """Materialize p + gain * acceleration before any nodal write."""
     pressure = finite_real(dnfr, operator=_OPERATOR, label="THOL DeltaNFR state")
     acceleration = finite_real(d2_epi, operator=_OPERATOR, label="THOL d2EPI state")
@@ -41,7 +50,9 @@ def propose_thol_pressure(dnfr, d2_epi, gain) -> TholPressureProposal:
     return TholPressureProposal(acceleration, result)
 
 
-def prepare_graph_thol_pressure(graph, node, gain) -> TholPressureProposal:
+def prepare_graph_thol_pressure(
+    graph: TNFRGraph, node: NodeId, gain: object
+) -> TholPressureProposal:
     """Read active physical/legacy history; cached curvature is not evidence."""
     from .nodal_equation import compute_d2epi_dt2
     from .preconditions import OperatorPreconditionError
@@ -61,7 +72,9 @@ def prepare_graph_thol_pressure(graph, node, gain) -> TholPressureProposal:
         raise TNFRValueError(exc.reason) from exc
 
 
-def commit_graph_thol_pressure(node, proposal: TholPressureProposal) -> None:
+def commit_graph_thol_pressure(
+    node: NodeProtocol, proposal: TholPressureProposal
+) -> None:
     """Commit a graph-backed primitive proposal without creating children."""
     node.dnfr = proposal.dnfr_after
     node.d2EPI = proposal.d2_epi

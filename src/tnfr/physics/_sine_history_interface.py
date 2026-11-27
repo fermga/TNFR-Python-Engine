@@ -8,11 +8,12 @@ declared source, law, support, clock and coupling interval.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from functools import lru_cache
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
 from ..mathematics._comparison_flow import _prepared_exponential_series_tail_upper
 from ..mathematics._exact_linear_algebra import exact_matrix_product
 from ._sine_contact_information import _admit_contact_support_information
@@ -137,7 +138,9 @@ class _PreparedSineHistoryInterface:
     )
 
 
-def _encode_sine_history_interface(*, form, relative_phase) -> tuple[int, int]:
+def _encode_sine_history_interface(
+    *, form: Iterable[RealInput], relative_phase: Iterable[RealInput]
+) -> tuple[int, int]:
     """Validate the complete original source and encode x2,x3 in 28 bits.
 
     Both input vectors follow node order (0,1,2,3). Their exact-or-represented
@@ -154,14 +157,17 @@ def _encode_sine_history_interface(*, form, relative_phase) -> tuple[int, int]:
     ):
         raise ValueError("original state must belong to the fixed interface source")
     offsets = (_INTERFACE_DELTA, -_INTERFACE_DELTA)
-    return tuple(
+    first, second = (
         int((value - offset) / _INTERFACE_QUANTUM + Q(1, 2))
         for value, offset in zip(x[2:], offsets)
     )
+    return first, second
 
 
 @lru_cache(maxsize=2)
-def _compiled_sine_history_interface(contact):
+def _compiled_sine_history_interface(
+    contact: tuple[int, int],
+) -> _CompiledSineHistoryInterface:
     """Compile one fixed protocol contact after raw query admission.
 
     This internal cache accepts no external matrices, reports, budgets or
@@ -266,7 +272,7 @@ def _compiled_sine_history_interface(contact):
 
 
 def _decode_sine_history_interface(
-    packet, *, contact, elapsed_time
+    packet: Iterable[int], *, contact: Iterable[int], elapsed_time: RealInput
 ) -> _PreparedSineHistoryInterface:
     """Forecast one family query using only a two-integer packet.
 

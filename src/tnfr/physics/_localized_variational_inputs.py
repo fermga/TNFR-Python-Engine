@@ -10,22 +10,37 @@ of that owner. Arithmetic here uses the shared outward 128-bit intervals.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, Set
+from collections.abc import Callable, Mapping, Sequence, Set
 from dataclasses import dataclass, field
 from fractions import Fraction as Q
 from functools import lru_cache
 from math import factorial
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
-from ..mathematics._dyadic_linear import _dot_encoded_rows, _encode_admitted_row
+from ..mathematics._dyadic_linear import (
+    EncodedRow,
+    _dot_encoded_rows,
+    _encode_admitted_row,
+)
 from ..mathematics._rational_interval import (
     INTERVAL_METHOD,
     I,
+    RationalInterval,
     exp_neg_unit,
     pi_interval,
     sqrt,
 )
 from ._localized_mobile_spectral import _complex_multiply, _reduced_sine_cosine
+
+_Correctors = tuple[RationalInterval, RationalInterval, RationalInterval]
+_ReconstructionConstants = tuple[
+    RationalInterval,
+    RationalInterval,
+    RationalInterval,
+    RationalInterval,
+    RationalInterval,
+]
 
 _NODE_COUNT = 1024
 _PROFILE_ORDER = 24
@@ -40,14 +55,16 @@ _COSINE_COEFFICIENTS = tuple(
 )
 
 
-def _interval(value, label):
+def _interval(value: RealInput | I, label: str) -> I:
     """Re-admit interval endpoints or a primitive real before arithmetic."""
     if isinstance(value, I):
         return I(_exact(value.lo, f"{label} lower"), _exact(value.hi, f"{label} upper"))
     return I(_exact(value, label))
 
 
-def _admit_vector(values, size, label):
+def _admit_vector(
+    values: Sequence[RealInput | I], size: int, label: str
+) -> tuple[I, ...]:
     """Detach a finite indexed sequence; reject unordered or malformed rows."""
     if isinstance(values, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError(f"{label} must be an ordered finite sequence")
@@ -66,7 +83,7 @@ def _admit_vector(values, size, label):
     )
 
 
-def _agm_elliptic_parameter_half():
+def _agm_elliptic_parameter_half() -> I:
     """Enclose K(1/2) by eight monotone AGM steps, retaining interval widths."""
     arithmetic, geometric = _ONE, sqrt(I(Q(1, 2)))
     for _ in range(_AGM_STEPS):
@@ -78,7 +95,7 @@ def _agm_elliptic_parameter_half():
 
 
 @lru_cache(maxsize=1)
-def _spatial_roots():
+def _spatial_roots() -> tuple[tuple[tuple[I, I], ...], tuple[tuple[I, I], ...]]:
     """Cache only immutable fixed-cycle roots, never times or evaluated rows."""
     sine, cosine = _reduced_sine_cosine(2 * pi_interval() / _NODE_COUNT)
     spatial = [(_ONE, _ZERO)]
@@ -91,7 +108,9 @@ def _spatial_roots():
     return tuple(spatial), tuple(carrier)
 
 
-def _prepare_profile_basis(spatial_roots, coefficients, spacing):
+def _prepare_profile_basis(
+    spatial_roots: Sequence[tuple[I, I]], coefficients: tuple[I, ...], spacing: I
+) -> tuple[tuple[EncodedRow, EncodedRow], ...]:
     """Separate spatial aliases from the original Fourier mode indices.
 
     Inputs are local normalized intervals. The encoded immutable rows act on
@@ -115,12 +134,14 @@ def _prepare_profile_basis(spatial_roots, coefficients, spacing):
 
 
 @lru_cache(maxsize=1)
-def _canonical_profile_basis(coefficients, spacing):
+def _canonical_profile_basis(
+    coefficients: tuple[I, ...], spacing: I
+) -> tuple[tuple[EncodedRow, EncodedRow], ...]:
     """Cache one immutable fixed-profile table, never a time or response."""
     return _prepare_profile_basis(_spatial_roots()[0], coefficients, spacing)
 
 
-def _temporal_profile_vector(root, order):
+def _temporal_profile_vector(root: tuple[I, I], order: int) -> EncodedRow:
     """Encode the original temporal modes once for every spatial site."""
     values = [_ONE]
     power = root
@@ -131,11 +152,16 @@ def _temporal_profile_vector(root, order):
     return _encode_admitted_row(values)
 
 
-def _profile_from_basis(basis, temporal):
-    return tuple(_dot_encoded_rows(row, temporal) for row in basis)
+def _profile_from_basis(
+    basis: tuple[EncodedRow, EncodedRow], temporal: EncodedRow
+) -> tuple[I, I]:
+    first, second = basis
+    return _dot_encoded_rows(first, temporal), _dot_encoded_rows(second, temporal)
 
 
-def _profile_at_phase(root, coefficients, spacing):
+def _profile_at_phase(
+    root: tuple[I, I], coefficients: tuple[I, ...], spacing: I
+) -> tuple[I, ...]:
     """Evaluate a Fourier polynomial through the same separated arithmetic."""
     basis = _prepare_profile_basis(((_ONE, _ZERO),), coefficients, spacing)[0]
     return _profile_from_basis(
@@ -143,7 +169,11 @@ def _profile_at_phase(root, coefficients, spacing):
     )
 
 
-def _reconstruction_constants(velocity, frequency, correctors):
+def _reconstruction_constants(
+    velocity: RationalInterval,
+    frequency: RationalInterval,
+    correctors: _Correctors,
+) -> _ReconstructionConstants:
     minus_one, positive_three, negative_three = correctors
     return (
         velocity,
@@ -154,7 +184,10 @@ def _reconstruction_constants(velocity, frequency, correctors):
     )
 
 
-def _carrier_reconstruction_weights(carrier, constants):
+def _carrier_reconstruction_weights(
+    carrier: tuple[RationalInterval, RationalInterval],
+    constants: _ReconstructionConstants,
+) -> tuple[EncodedRow, ...]:
     """Prepare four signed rows for one carrier class, including its cube."""
     velocity, frequency, minus_one, form_three, phase_three = constants
     cosine, sine = carrier
@@ -184,7 +217,9 @@ def _carrier_reconstruction_weights(carrier, constants):
     )
 
 
-def _reconstruct_prepared_row(profile, spatial_derivative, weights):
+def _reconstruct_prepared_row(
+    profile: I, spatial_derivative: I, weights: tuple[EncodedRow, ...]
+) -> tuple[I, ...]:
     """Keep the exact pointwise finite-profile cube and its derivative."""
     square = profile**2
     values = _encode_admitted_row(
@@ -194,8 +229,13 @@ def _reconstruct_prepared_row(profile, spatial_derivative, weights):
 
 
 def _reconstruct_row(
-    profile, spatial_derivative, carrier, velocity, frequency, correctors
-):
+    profile: I,
+    spatial_derivative: I,
+    carrier: tuple[I, I],
+    velocity: I,
+    frequency: I,
+    correctors: _Correctors,
+) -> tuple[I, ...]:
     """Both real rows and analytic time derivatives of equation (49)."""
     weights = _carrier_reconstruction_weights(
         carrier, _reconstruction_constants(velocity, frequency, correctors)
@@ -203,17 +243,17 @@ def _reconstruct_row(
     return _reconstruct_prepared_row(profile, spatial_derivative, weights)
 
 
-def _cycle_difference(values):
+def _cycle_difference(values: tuple[I, ...]) -> tuple[I, ...]:
     return tuple(
         value - values[(index + 1) % len(values)] for index, value in enumerate(values)
     )
 
 
-def _cycle_adjoint(values):
+def _cycle_adjoint(values: tuple[I, ...]) -> tuple[I, ...]:
     return tuple(value - values[index - 1] for index, value in enumerate(values))
 
 
-def _cycle_laplacian(values):
+def _cycle_laplacian(values: tuple[I, ...]) -> tuple[I, ...]:
     """A=D^T D/2 on the complete cycle, including its constant mode."""
     return tuple(
         value - (values[index - 1] + values[(index + 1) % len(values)]) / 2
@@ -221,7 +261,7 @@ def _cycle_laplacian(values):
     )
 
 
-def _sine_cosine_polynomials(gap):
+def _sine_cosine_polynomials(gap: I) -> tuple[I, I]:
     """Return sin(a)-a through degree17 and 1-cos(a) through degree16."""
     square, sine, cosine = gap**2, _ZERO, _ZERO
     for sine_coefficient, cosine_coefficient in zip(
@@ -232,7 +272,9 @@ def _sine_cosine_polynomials(gap):
     return gap * square * sine, square * cosine
 
 
-def _apply_variation(form, phase, coefficient, sigma):
+def _apply_variation(
+    form: tuple[I, ...], phase: tuple[I, ...], coefficient: tuple[I, ...], sigma: I
+) -> tuple[tuple[I, ...], tuple[I, ...]]:
     """Apply J_sigma+V_tilde to normalized interval tuples in O(N) work."""
     form_laplacian, phase_laplacian = _cycle_laplacian(form), _cycle_laplacian(phase)
     edge = tuple(
@@ -259,10 +301,20 @@ class _VariationalInputRows:
     source_x: tuple[I, ...]
     source_theta: tuple[I, ...]
     cosine_coefficient: tuple[I, ...]
-    action: Callable = field(repr=False, compare=False)
+    action: Callable[
+        [Sequence[RealInput | I], Sequence[RealInput | I]],
+        tuple[tuple[I, ...], tuple[I, ...]],
+    ] = field(repr=False, compare=False)
 
 
-def _build_rows(time, x, theta, dx_dt, dtheta_dt, sigma):
+def _build_rows(
+    time: I,
+    x: tuple[I, ...],
+    theta: tuple[I, ...],
+    dx_dt: tuple[I, ...],
+    dtheta_dt: tuple[I, ...],
+    sigma: I,
+) -> _VariationalInputRows:
     """Keep signed source cancellation and capture immutable action inputs."""
     gap = _cycle_difference(theta)
     polynomial_rows = tuple(_sine_cosine_polynomials(value) for value in gap)
@@ -275,7 +327,9 @@ def _build_rows(time, x, theta, dx_dt, dtheta_dt, sigma):
     )
     source_theta = tuple(rate - form for rate, form in zip(dtheta_dt, ax))
 
-    def action(form, phase):
+    def action(
+        form: Sequence[RealInput | I], phase: Sequence[RealInput | I]
+    ) -> tuple[tuple[I, ...], tuple[I, ...]]:
         admitted_form = _admit_vector(form, len(cosine), "form perturbation")
         admitted_phase = _admit_vector(phase, len(cosine), "phase perturbation")
         return _apply_variation(admitted_form, admitted_phase, cosine, sigma)
@@ -286,16 +340,23 @@ def _build_rows(time, x, theta, dx_dt, dtheta_dt, sigma):
 
 
 def _make_input_evaluator(
-    basis, carrier_roots, spacing, velocity, frequency, correctors, sigma, time_domain
-):
+    basis: tuple[tuple[EncodedRow, EncodedRow], ...],
+    carrier_roots: Sequence[tuple[I, I]],
+    spacing: I,
+    velocity: I,
+    frequency: I,
+    correctors: _Correctors,
+    sigma: I,
+    time_domain: I,
+) -> Callable[[RealInput | I], _VariationalInputRows]:
     """Capture locally prepared immutable inputs; admit every clock first."""
     basis = tuple(basis)
-    carrier_roots = tuple(tuple(root) for root in carrier_roots)
+    carrier_roots = tuple((cosine, sine) for cosine, sine in carrier_roots)
     order = (len(basis[0][0]) - 1) // 2
     constants = _reconstruction_constants(velocity, frequency, correctors)
     translation_rate = spacing * velocity
 
-    def evaluate(time):
+    def evaluate(time: RealInput | I) -> _VariationalInputRows:
         time = _interval(time, "variational input time")
         if time.lo < 0 or time.hi > time_domain.hi:
             raise ValueError("variational input time must lie in [0,T.hi]")
@@ -373,7 +434,9 @@ class _VariationalInputMetadata:
     )
 
 
-def _prepare_localized_variational_inputs():
+def _prepare_localized_variational_inputs() -> (
+    tuple[_VariationalInputMetadata, Callable[[RealInput | I], _VariationalInputRows]]
+):
     """Prepare fixed finite inputs; the returned closure evaluates their rows.
 
     Times are exact/represented reals or shared intervals wholly inside

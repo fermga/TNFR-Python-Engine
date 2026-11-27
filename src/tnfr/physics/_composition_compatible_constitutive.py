@@ -8,9 +8,12 @@ is inferred. The admitted amplitude is a sufficient nonnegative-storage domain.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypeVar
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, cos, sin
 from ._sine_constitutive_inheritance import (
@@ -22,7 +25,7 @@ from .phase_response import _admit_relative_phasors
 from .relational_observations import _ordered
 
 
-def _amplitude(value):
+def _amplitude(value: RealInput) -> Q:
     coefficient = _exact(value, "deformation")
     if abs(coefficient) > Q(1, 324):
         raise ValueError("deformation requires the proved interval [-1/324,1/324]")
@@ -55,7 +58,9 @@ class _CompositionCompatibleLaw:
     )
 
 
-def _derive_composition_compatible_law(*, deformation):
+def _derive_composition_compatible_law(
+    *, deformation: RealInput
+) -> _CompositionCompatibleLaw:
     """Admit and expose one member of the proved finite counterfamily."""
     e = _amplitude(deformation)
     coefficients = (
@@ -84,7 +89,12 @@ def _derive_composition_compatible_law(*, deformation):
     )
 
 
-def _registered_edge_components(phasor, law):
+_PhasorValue = TypeVar("_PhasorValue", Q, I)
+
+
+def _registered_edge_components(
+    phasor: tuple[_PhasorValue, _PhasorValue], law: _CompositionCompatibleLaw
+) -> tuple[_PhasorValue, tuple[_PhasorValue, ...], _PhasorValue, _PhasorValue]:
     """Evaluate the law and its registered quadratures on an admitted phasor.
 
     The cosine-current companion and its sine primitive retain the orientation
@@ -92,12 +102,13 @@ def _registered_edge_components(phasor, law):
     not extra state or the pressure of a newly installed runtime model.
     """
     cosine, sine = phasor
-    powers = [(Q(1), Q(0))]
+    zero = cosine * 0
+    powers = [(zero + 1, zero)]
     for _ in range(19):
         c, s = powers[-1]
         powers.append((c * cosine - s * sine, s * cosine + c * sine))
     potential = sum(
-        (b * (1 - powers[n][0]) / n for n, b in law.current_coefficients), Q(0)
+        (b * (1 - powers[n][0]) / n for n, b in law.current_coefficients), zero
     )
     jet = tuple(
         sum(
@@ -107,7 +118,7 @@ def _registered_edge_components(phasor, law):
                 * (powers[n][1], powers[n][0], -powers[n][1], -powers[n][0])[order]
                 for n, b in law.current_coefficients
             ),
-            Q(0),
+            zero,
         )
         for order in range(4)
     )
@@ -116,25 +127,29 @@ def _registered_edge_components(phasor, law):
             (1 if n % 9 == 1 else -1) * b * powers[n][0]
             for n, b in law.current_coefficients
         ),
-        Q(0),
+        zero,
     )
     companion_potential = sum(
         (
             (1 if n % 9 == 1 else -1) * b * powers[n][1] / n
             for n, b in law.current_coefficients
         ),
-        Q(0),
+        zero,
     )
     return potential, jet, companion_current, companion_potential
 
 
-def _edge_values(phasor, law):
+def _edge_values(
+    phasor: tuple[_PhasorValue, _PhasorValue], law: _CompositionCompatibleLaw
+) -> tuple[_PhasorValue, tuple[_PhasorValue, ...]]:
     """Retain the original potential/current-jet view of the shared evaluator."""
     potential, jet, _, _ = _registered_edge_components(phasor, law)
     return potential, jet
 
 
-def _edge_potential_current_bounds(angle, law):
+def _edge_potential_current_bounds(
+    angle: I | int | Q, law: _CompositionCompatibleLaw
+) -> tuple[I, ...]:
     """Enclose potential/current for an admitted phase lift or interval.
 
     The caller admits the primitive law and angle before using this internal
@@ -151,7 +166,7 @@ def _edge_potential_current_bounds(angle, law):
     return potential, jet[0]
 
 
-def _deformation_current_bounds(angle):
+def _deformation_current_bounds(angle: I | int | Q) -> I:
     """Enclose the deformation derivative of current without subtracting laws.
 
     This is the derivative of the owned factor potential
@@ -175,7 +190,9 @@ class _CompositionCompatibleEdge:
     current_derivatives: tuple[Q, ...]
 
 
-def _observe_composition_compatible_edge(*, deformation, relative_phase_phasor):
+def _observe_composition_compatible_edge(
+    *, deformation: RealInput, relative_phase_phasor: Iterable[RealInput]
+) -> _CompositionCompatibleEdge:
     """Re-admit the amplitude and circular observation before arithmetic."""
     e = _amplitude(deformation)
     phase = _admit_relative_phasors((relative_phase_phasor,), "relative_phase_phasor")[
@@ -213,14 +230,18 @@ class _CompositionCompatiblePair:
 
 
 def _observe_composition_compatible_pair(
-    *, interface, deformation, form, relative_phase_phasor
-):
+    *,
+    interface: str,
+    deformation: RealInput,
+    form: Iterable[RealInput],
+    relative_phase_phasor: Iterable[RealInput],
+) -> _CompositionCompatiblePair:
     """Compute the own-law restriction without integrating or attaching nodes."""
     name, e = _interface(interface), _amplitude(deformation)
     raw = _ordered(form, "form", limit=3)
     if len(raw) != 2:
         raise ValueError("form requires two registered component forms")
-    values = tuple(_exact(value, f"form[{i}]") for i, value in enumerate(raw))
+    values = _exact(raw[0], "form[0]"), _exact(raw[1], "form[1]")
     phase = _admit_relative_phasors((relative_phase_phasor,), "relative_phase_phasor")[
         0
     ]
@@ -249,7 +270,7 @@ def _observe_composition_compatible_pair(
         current_bounds=current,
         form_rate_bounds=(dx, -dx),
         phase_rate_bounds=(dphase, -dphase),
-        chart_form_bounds=tuple(I(value) / scale for value in values),
+        chart_form_bounds=(I(values[0]) / scale, I(values[1]) / scale),
         chart_form_rate_bounds=(dx / (k * scale), -dx / (k * scale)),
         chart_phase_rate_bounds=(dphase / k, -dphase / k),
         full_storage_bounds=energy,

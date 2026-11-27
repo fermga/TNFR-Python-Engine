@@ -8,10 +8,12 @@ no reference trajectory, Taylor derivatives, source or capture certificate.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from functools import lru_cache
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._comparison_flow import scalar_affine_upper
 from ..mathematics._rational_interval import I, pi_interval, sin, sqrt
@@ -36,14 +38,14 @@ _INFLATION = Q(5, 4)
 _ADDITIVE_RADIUS = Q(1, 2**80)
 
 
-def _center(values, label):
+def _center(values: Iterable[RealInput], label: str) -> tuple[Q, ...]:
     raw = _ordered(values, label, limit=14)
     if len(raw) != 13:
         raise ValueError(f"{label} requires 13 reference coordinates")
     return tuple(_exact(value, f"{label}[{i}]") for i, value in enumerate(raw))
 
 
-def _box(values, label):
+def _box(values: Iterable[I], label: str) -> tuple[I, ...]:
     raw = _ordered(values, label, limit=14)
     if len(raw) != 13:
         raise ValueError(f"{label} requires 13 reference intervals")
@@ -60,7 +62,9 @@ def _box(values, label):
     return tuple(result)
 
 
-def _winding_observation(phases, radius):
+def _winding_observation(
+    phases: tuple[I, ...], radius: Q
+) -> tuple[tuple[int | None, ...], tuple[Q, ...]]:
     edge_error = sqrt(I(2)).hi * radius
     margins = tuple(
         min(
@@ -146,14 +150,14 @@ class _ConstitutiveReceiverComparison:
 
 def _compare_constitutive_receiver_step(
     *,
-    initial_center,
-    reference_tube,
-    reference_endpoint,
-    endpoint_center,
-    incoming_error,
-    deformation_bound,
-    velocity_defect_bound,
-    duration,
+    initial_center: Iterable[RealInput],
+    reference_tube: Iterable[I],
+    reference_endpoint: Iterable[I],
+    endpoint_center: Iterable[RealInput],
+    incoming_error: RealInput,
+    deformation_bound: RealInput,
+    velocity_defect_bound: RealInput,
+    duration: RealInput,
 ) -> _ConstitutiveReceiverComparison:
     """Re-admit local primitives and compare without producing a trajectory."""
     start = _center(initial_center, "initial_center")
@@ -189,10 +193,10 @@ def _compare_constitutive_receiver_step(
     terminal = _lift_receiver_reference(end)
     edges = _receiver_weighted_edges()
     velocity = [I(0)] * 27
-    for a, b, weight in edges:
-        current = sin(phases[b] - phases[a]) * weight / 4
-        velocity[a] += current
-        velocity[b] -= current
+    for left, right, weight in edges:
+        current = sin(phases[right] - phases[left]) * weight / 4
+        velocity[left] += current
+        velocity[right] -= current
 
     # This cache contains only rebuildable function values during one admitted
     # call. It never stores a source, geometry decision or observation verdict.
@@ -272,13 +276,17 @@ def _compare_constitutive_receiver_step(
     )
     endpoint_windings, endpoint_margins = (
         _winding_observation(_lift_receiver_reference(center), endpoint_error)
-        if accepted
+        if endpoint_error is not None
         else (None, None)
     )
     receiver = None
     donors = None
     if accepted:
-        receiver_values = tuple(cone.windings[2] for cone in cones)
+        assert endpoint_windings is not None
+        receiver_values = []
+        for row in cones:
+            assert row.windings is not None
+            receiver_values.append(row.windings[2])
         receiver = (
             False
             if any(value not in (0, None) for value in receiver_values)

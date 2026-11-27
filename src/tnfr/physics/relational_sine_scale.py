@@ -13,22 +13,39 @@ Global pair state and finite receiver responses are implemented in
 
 from __future__ import annotations
 
+from collections.abc import Callable, Hashable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
-from typing import Any
+from typing import TYPE_CHECKING, Any, Protocol, TypedDict, TypeVar
+
+from .._exact_time import RealInput
+from ..dynamics.relational import RelationalExchangeModel
+from ..types import TNFRGraph
+
+if TYPE_CHECKING:
+    from .relational_sine_recovery import _PatternTarget, _RecoveryFields
 
 from .._exact_time import exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._phase_resultant_chamber import (
     certified_cosine_bounds,
     certified_sine_bounds,
     relative_resultant_bounds,
 )
-from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval, sqrt
+from ..mathematics._rational_interval import (
+    INTERVAL_METHOD,
+    I,
+    RationalInterval,
+    cos,
+    pi_interval,
+    sqrt,
+)
 from ._sine_admission import _sine_model_coefficients
 from .phase_cycle_geometry import PhaseCycleState
 from .relational_observations import _ordered
 from .relational_sine_comparison import (
     SineExchangeComparison,
+    SineFormIncrementAssessment,
     SineMobilityComparison,
     SineMobilityRelativeBalance,
     _comparison_neighbors,
@@ -267,7 +284,7 @@ class SineReplicaScaleAssessment:
     poisson_rate_residuals: tuple[tuple[I, ...], ...] = ()
     poisson_casimir_residuals: tuple[tuple[I, ...], ...] = ()
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_replica_labels(self)
@@ -277,7 +294,43 @@ class SineReplicaScaleAssessment:
         }
 
 
-def _validate_replica_labels(replica):
+_Pairs = tuple[tuple[Hashable, Hashable], ...]
+_IndexPairs = tuple[tuple[int, int], ...]
+_PairInput = Iterable[Iterable[Hashable]]
+
+
+class _PairChart(TypedDict):
+    turns: tuple[int, ...]
+    means: tuple[Q, ...]
+    internal: tuple[Q, ...]
+    mean_radians: tuple[Q, ...]
+    mean_turns: tuple[Q, ...]
+    internal_radians: tuple[Q, ...]
+    internal_turns: tuple[Q, ...]
+    delta: tuple[I, ...]
+    chart_margins: tuple[I, ...]
+    sine_delta: tuple[I, ...]
+    coherence: tuple[I, ...]
+
+
+class _PairCoordinates(_PairChart):
+    pairs: _Pairs
+    indices: _IndexPairs
+    edges: _IndexPairs
+    neighbors: tuple[tuple[int, ...], ...]
+    degrees: tuple[int, ...]
+    capacity: tuple[Q, ...]
+    edge_trig: tuple[tuple[I, I], ...]
+
+
+class _LabelledReplica(Protocol):
+    @property
+    def comparison(self) -> SineExchangeComparison: ...
+    @property
+    def pairs(self) -> _Pairs: ...
+
+
+def _validate_replica_labels(replica: _LabelledReplica) -> None:
     from ..sdk.relational_reports import _validate_label
 
     _validate_comparison_labels(replica.comparison)
@@ -290,31 +343,46 @@ class _ReplicaAdmissionError(ValueError):
     """Expected refusal of supplied paired support, capacity or lift chart."""
 
 
-def _replica_partition(comparison, pairs):
+def _replica_partition(
+    comparison: SineExchangeComparison, pairs: _PairInput
+) -> tuple[_Pairs, _IndexPairs]:
     """Admit an explicit ordered pair partition without imposing a support law."""
     nodes = comparison.nodes
     size = len(nodes)
     raw = _ordered(pairs, "pairs", limit=size + 1)
     if 2 * len(raw) != size:
         raise ValueError("pairs must partition all fine nodes into pairs")
-    pairs = tuple(_ordered(pair, "each pair", limit=3) for pair in raw)
-    if any(len(pair) != 2 for pair in pairs):
+    rows = tuple(_ordered(pair, "each pair", limit=3) for pair in raw)
+    if any(len(pair) != 2 for pair in rows):
         raise ValueError("each ordered pair must contain exactly two fine nodes")
+    pairs = tuple((left, right) for left, right in rows)
     flat = tuple(node for pair in pairs for node in pair)
     if len(set(flat)) != size or set(flat) != set(nodes):
         raise ValueError("pairs must contain every captured fine node exactly once")
     positions = {node: i for i, node in enumerate(nodes)}
-    indices = tuple(tuple(positions[node] for node in pair) for pair in pairs)
+    indices = tuple((positions[left], positions[right]) for left, right in pairs)
     return pairs, indices
 
 
-def _replica_support(comparison, pairs, *, require_equal_capacity=True):
+def _replica_support(
+    comparison: SineExchangeComparison,
+    pairs: _PairInput,
+    *,
+    require_equal_capacity: bool = True,
+) -> tuple[
+    _Pairs,
+    _IndexPairs,
+    _IndexPairs,
+    tuple[tuple[int, ...], ...],
+    tuple[int, ...],
+    tuple[Q, ...],
+]:
     """Admit the explicit paired partition and complete bipartite fibers."""
     pairs, indices = _replica_partition(comparison, pairs)
     if len(pairs) < 2:
         raise _ReplicaAdmissionError("replica support requires at least two pairs")
     block = {node: i for i, pair in enumerate(pairs) for node in pair}
-    edge_counts = {}
+    edge_counts: dict[tuple[int, int], int] = {}
     for left, right in comparison.edges:
         i, j = sorted((block[left], block[right]))
         if i == j:
@@ -327,7 +395,7 @@ def _replica_support(comparison, pairs, *, require_equal_capacity=True):
             "each active base edge must contain all four fine cross-edges"
         )
     edges = tuple(sorted(edge_counts))
-    neighbors = [[] for _ in pairs]
+    neighbors: list[list[int]] = [[] for _ in pairs]
     for i, j in edges:
         neighbors[i].append(j)
         neighbors[j].append(i)
@@ -347,7 +415,7 @@ def _replica_support(comparison, pairs, *, require_equal_capacity=True):
     return pairs, indices, edges, tuple(map(tuple, neighbors)), degrees, tuple(capacity)
 
 
-def _pi_shifted_trig(radians, pi_coefficient):
+def _pi_shifted_trig(radians: Q, pi_coefficient: int) -> tuple[I, I]:
     """Retain exact integer-pi parity before interval trigonometry."""
     sign = -1 if pi_coefficient % 2 else 1
     return (
@@ -356,7 +424,9 @@ def _pi_shifted_trig(radians, pi_coefficient):
     )
 
 
-def _replica_phase_turns(phase_turns, size):
+def _replica_phase_turns(
+    phase_turns: Iterable[int] | None, size: int
+) -> tuple[int, ...]:
     turns = (
         (0,) * size
         if phase_turns is None
@@ -369,7 +439,27 @@ def _replica_phase_turns(phase_turns, size):
     return turns
 
 
-def _apply_replica_poisson(coefficients, gradient):
+def _apply_replica_poisson(
+    coefficients: tuple[
+        Q | RationalInterval,
+        Q | RationalInterval,
+        Q | RationalInterval,
+        Q | RationalInterval,
+    ],
+    gradient: tuple[
+        RationalInterval,
+        RationalInterval,
+        RationalInterval,
+        RationalInterval,
+        RationalInterval,
+    ],
+) -> tuple[
+    RationalInterval,
+    RationalInterval,
+    RationalInterval,
+    RationalInterval,
+    RationalInterval,
+]:
     """Apply the inherited sparse skew block in (X, Theta, R, U, Q) order."""
     xt, ru, rq, uq = coefficients
     x, theta, r, u, q = gradient
@@ -382,7 +472,11 @@ def _apply_replica_poisson(coefficients, gradient):
     )
 
 
-def _pair_chart_coordinates(comparison, indices, phase_turns):
+def _pair_chart_coordinates(
+    comparison: SineExchangeComparison,
+    indices: _IndexPairs,
+    phase_turns: Iterable[int] | None,
+) -> _PairChart:
     """Observe signed pair coordinates without imposing a replica support law."""
     size = len(comparison.nodes)
     turns = _replica_phase_turns(phase_turns, size)
@@ -409,7 +503,7 @@ def _pair_chart_coordinates(comparison, indices, phase_turns):
     )
     sine_delta = tuple(sine for sine, _ in internal_trig)
     coherence = tuple(cosine for _, cosine in internal_trig)
-    return dict(
+    return _PairChart(
         turns=turns,
         means=means,
         internal=internal,
@@ -425,8 +519,12 @@ def _pair_chart_coordinates(comparison, indices, phase_turns):
 
 
 def _replica_coordinates(
-    comparison, pairs, phase_turns, *, require_equal_capacity=True
-):
+    comparison: SineExchangeComparison,
+    pairs: _PairInput,
+    phase_turns: Iterable[int] | None,
+    *,
+    require_equal_capacity: bool = True,
+) -> _PairCoordinates:
     """Shared single-capture support, signed coordinates and supplied lift chart."""
     pairs, indices, edges, neighbors, degrees, capacity = _replica_support(
         comparison, pairs, require_equal_capacity=require_equal_capacity
@@ -437,7 +535,7 @@ def _replica_coordinates(
         _pi_shifted_trig(radians[j] - radians[i], int(2 * (turns[j] - turns[i])))
         for i, j in edges
     )
-    return dict(
+    return _PairCoordinates(
         pairs=pairs,
         indices=indices,
         edges=edges,
@@ -449,7 +547,13 @@ def _replica_coordinates(
     )
 
 
-def assess_sine_replica_scale(graph, *, reference_model, pairs, phase_turns=None):
+def assess_sine_replica_scale(
+    graph: TNFRGraph,
+    *,
+    reference_model: RelationalExchangeModel,
+    pairs: _PairInput,
+    phase_turns: Iterable[int] | None = None,
+) -> SineReplicaScaleAssessment:
     """Assess conservative same-law inheritance without removing fine nodes.
 
     ``pairs`` orders every fine node exactly once as (plus, minus). Each active
@@ -478,26 +582,24 @@ def assess_sine_replica_scale(graph, *, reference_model, pairs, phase_turns=None
             "replica inheritance assessment requires explicit zero form loss"
         )
     data = _replica_coordinates(comparison, pairs, phase_turns)
-    (
-        pairs,
-        indices,
-        edges,
-        neighbors,
-        degrees,
-        capacity,
-        turns,
-        means,
-        internal,
-        mean_radians,
-        mean_turns,
-        internal_radians,
-        internal_turns,
-        delta,
-        chart_margins,
-        sine_delta,
-        coherence,
-        edge_trig,
-    ) = data.values()
+    pairs = data["pairs"]
+    indices = data["indices"]
+    edges = data["edges"]
+    neighbors = data["neighbors"]
+    degrees = data["degrees"]
+    capacity = data["capacity"]
+    turns = data["turns"]
+    means = data["means"]
+    internal = data["internal"]
+    mean_radians = data["mean_radians"]
+    mean_turns = data["mean_turns"]
+    internal_radians = data["internal_radians"]
+    internal_turns = data["internal_turns"]
+    delta = data["delta"]
+    chart_margins = data["chart_margins"]
+    sine_delta = data["sine_delta"]
+    coherence = data["coherence"]
+    edge_trig = data["edge_trig"]
     factors = tuple(coherence[i] * coherence[j] for i, j in edges)
     naive_currents = [I(0) for _ in pairs]
     factored_currents = [I(0) for _ in pairs]
@@ -651,7 +753,7 @@ def assess_sine_replica_scale(graph, *, reference_model, pairs, phase_turns=None
         raw == 0 and turn == 0 for raw, turn in zip(internal_radians, internal_turns)
     )
 
-    def residual(left, right):
+    def residual(left: Iterable[I], right: Iterable[I]) -> tuple[I, ...]:
         return tuple(x - y for x, y in zip(left, right))
 
     return SineReplicaScaleAssessment(
@@ -823,7 +925,7 @@ class SineReplicaPersistenceAssessment:
         "no_selected_state_recurrence_time_Floquet_radius_or_physical_identity",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_replica_labels(self.replica)
@@ -833,7 +935,9 @@ class SineReplicaPersistenceAssessment:
         }
 
 
-def _replica_family_arguments(excess_ceiling, form_mean_bounds, winding):
+def _replica_family_arguments(
+    excess_ceiling: RealInput, form_mean_bounds: Iterable[RealInput], winding: int
+) -> tuple[Q, Q, Q]:
     ceiling = exact_or_represented_real(excess_ceiling, "excess_ceiling")
     if ceiling <= 0:
         raise ValueError("excess_ceiling must be strictly positive")
@@ -850,7 +954,13 @@ def _replica_family_arguments(excess_ceiling, form_mean_bounds, winding):
     return ceiling, lower, upper
 
 
-def _replica_cycle_target(comparison, pairs, edges, *, winding):
+def _replica_cycle_target(
+    comparison: SineExchangeComparison,
+    pairs: _Pairs,
+    edges: _IndexPairs,
+    *,
+    winding: int,
+) -> tuple[Q, ...]:
     """Shared exact target in the caller's complete oriented doubled-C5 order."""
     expected_edges = tuple(sorted({tuple(sorted((i, (i + 1) % 5))) for i in range(5)}))
     if len(pairs) != 5 or edges != expected_edges:
@@ -867,7 +977,17 @@ def _replica_cycle_target(comparison, pairs, edges, *, winding):
     return tuple(target_by_node[node] for node in comparison.nodes)
 
 
-def _replica_target_bounds(comparison, pairs, edges, turns, *, radius, winding):
+def _replica_target_bounds(
+    comparison: SineExchangeComparison,
+    pairs: _Pairs,
+    edges: _IndexPairs,
+    turns: tuple[int, ...],
+    *,
+    radius: RealInput,
+    winding: int,
+) -> tuple[
+    _RecoveryFields, _PatternTarget, tuple[str, ...], tuple[str, ...], tuple[str, ...]
+]:
     from .relational_sine_recovery import _local_sine_geometry
 
     target = _replica_cycle_target(comparison, pairs, edges, winding=winding)
@@ -939,7 +1059,7 @@ class SineReplicaEquilibriaAssessment:
         "no_graph_write_pair_lift_guess_trajectory_or_native_runtime_dispatch",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         _validate_replica_labels(self)
@@ -953,7 +1073,7 @@ class SineReplicaEquilibriaAssessment:
 
 
 def assess_sine_replica_equilibria(
-    graph, *, reference_model, pairs
+    graph: TNFRGraph, *, reference_model: RelationalExchangeModel, pairs: _PairInput
 ) -> SineReplicaEquilibriaAssessment:
     """Classify acute full equilibria without imposing a target on the source.
 
@@ -1056,15 +1176,15 @@ def assess_sine_replica_equilibria(
 
 
 def assess_sine_replica_persistence(
-    graph,
+    graph: TNFRGraph,
     *,
-    reference_model,
-    pairs,
-    radius,
-    excess_ceiling,
-    form_mean_bounds,
-    winding=1,
-    phase_turns=None,
+    reference_model: RelationalExchangeModel,
+    pairs: _PairInput,
+    radius: RealInput,
+    excess_ceiling: RealInput,
+    form_mean_bounds: Iterable[RealInput],
+    winding: int = 1,
+    phase_turns: Iterable[int] | None = None,
 ) -> SineReplicaPersistenceAssessment:
     """Assess an explicit open persistent family without evolving the graph.
 
@@ -1140,7 +1260,9 @@ def assess_sine_replica_persistence(
         pi = pi_interval()
         beta_root = sqrt(I(_sine_model_coefficients(reference_model)[2]))
         phase_radius = radius / sqrt(I(2))
-        angular_factor = common["cosine_lower_bound"] * cos(phase_radius).lo
+        cosine_lower = common["cosine_lower_bound"]
+        assert cosine_lower is not None
+        angular_factor = cosine_lower * cos(phase_radius).lo
         w = _sine_model_coefficients(reference_model)[1]
         clock_numerator = w * replica.pair_capacity[0]
         if beta_root.lo > 0:
@@ -1273,14 +1395,14 @@ class SineMobilityGeometryAssessment:
     )
 
     @property
-    def comparison(self):
+    def comparison(self) -> SineExchangeComparison:
         return self.balance.comparison
 
     @property
-    def mobility(self):
+    def mobility(self) -> SineMobilityComparison:
         return self.balance.mobility
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         _validate_replica_labels(self)
@@ -1292,15 +1414,15 @@ class SineMobilityGeometryAssessment:
 
 
 def assess_sine_mobility_geometry(
-    graph,
+    graph: TNFRGraph,
     *,
-    reference_model,
-    pairs,
-    radius,
-    excess_ceiling,
-    epsilon,
-    winding=1,
-    phase_turns=None,
+    reference_model: RelationalExchangeModel,
+    pairs: _PairInput,
+    radius: RealInput,
+    excess_ceiling: RealInput,
+    epsilon: RealInput,
+    winding: int = 1,
+    phase_turns: Iterable[int] | None = None,
 ) -> SineMobilityGeometryAssessment:
     """Reuse the exact relative-energy barrier with the declared alternative.
 
@@ -1349,6 +1471,7 @@ def assess_sine_mobility_geometry(
         )
     )
     source_margin = ceiling - common["excess_storage_upper_bound"]
+    reasons: tuple[str, ...]
     if "synchronized_tip" in statuses:
         membership, reasons = "outside", ("captured_source_has_synchronized_pair_tip",)
     elif common["norm_margin"] > 0 and source_margin > 0:
@@ -1533,7 +1656,7 @@ class SineReplicaCapacityAssessment:
         "no_capacity_evolution_new_law_trajectory_controller_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_replica_labels(self)
@@ -1543,7 +1666,17 @@ class SineReplicaCapacityAssessment:
         }
 
 
-def _capacity_family(comparison, data, mean, *, radius, ceiling, lower, upper, winding):
+def _capacity_family(
+    comparison: SineExchangeComparison,
+    data: _PairCoordinates,
+    mean: Q,
+    *,
+    radius: RealInput,
+    ceiling: Q,
+    lower: Q,
+    upper: Q,
+    winding: int,
+) -> SineReplicaCapacityFamily:
     common, target_fields, failures, geometry_unresolved, source_unresolved = (
         _replica_target_bounds(
             comparison,
@@ -1565,6 +1698,7 @@ def _capacity_family(comparison, data, mean, *, radius, ceiling, lower, upper, w
     )
     source_margin = ceiling - common["excess_storage_upper_bound"]
     mean_margins = mean - lower, upper - mean
+    reasons: tuple[str, ...]
     if min(mean_margins) <= 0:
         membership, reasons = "outside", ("weighted_mean_outside_open_slab",)
     elif common["norm_margin"] > 0 and source_margin > 0:
@@ -1605,29 +1739,32 @@ def _capacity_family(comparison, data, mean, *, radius, ceiling, lower, upper, w
     )
 
 
-def _optional_replica_family(radius, excess_ceiling, form_mean_bounds, winding):
+def _optional_replica_family(
+    radius: RealInput | None,
+    excess_ceiling: RealInput | None,
+    form_mean_bounds: Iterable[RealInput] | None,
+    winding: int,
+) -> tuple[Q, Q, Q] | None:
     requested = tuple(
         value is not None for value in (radius, excess_ceiling, form_mean_bounds)
     )
     if any(requested) and not all(requested):
         raise ValueError("supply radius, excess_ceiling and form_mean_bounds together")
-    return (
-        _replica_family_arguments(excess_ceiling, form_mean_bounds, winding)
-        if all(requested)
-        else None
-    )
+    if excess_ceiling is None or form_mean_bounds is None:
+        return None
+    return _replica_family_arguments(excess_ceiling, form_mean_bounds, winding)
 
 
 def assess_sine_replica_capacity(
-    graph,
+    graph: TNFRGraph,
     *,
-    reference_model,
-    pairs,
-    phase_turns=None,
-    radius=None,
-    excess_ceiling=None,
-    form_mean_bounds=None,
-    winding=1,
+    reference_model: RelationalExchangeModel,
+    pairs: _PairInput,
+    phase_turns: Iterable[int] | None = None,
+    radius: RealInput | None = None,
+    excess_ceiling: RealInput | None = None,
+    form_mean_bounds: Iterable[RealInput] | None = None,
+    winding: int = 1,
 ) -> SineReplicaCapacityAssessment:
     """Retain exact capacity contrast without extending symmetric-pair theorems.
 
@@ -1652,14 +1789,14 @@ def assess_sine_replica_capacity(
 
 
 def _assess_sine_replica_capacity_comparison(
-    comparison,
+    comparison: SineExchangeComparison,
     *,
-    pairs,
-    phase_turns=None,
-    radius=None,
-    family_arguments=None,
-    winding=1,
-):
+    pairs: _PairInput,
+    phase_turns: Iterable[int] | None = None,
+    radius: RealInput | None = None,
+    family_arguments: tuple[Q, Q, Q] | None = None,
+    winding: int = 1,
+) -> SineReplicaCapacityAssessment:
     """Reuse one admitted full capture without another graph read."""
     reference_model = comparison.reference_model
     if _sine_model_coefficients(reference_model)[0] != 0:
@@ -1802,6 +1939,7 @@ def _assess_sine_replica_capacity_comparison(
     family = None
     if family_arguments is not None:
         ceiling, lower, upper = family_arguments
+        assert radius is not None  # Supplied with the family parameters.
         family = _capacity_family(
             comparison,
             data,
@@ -1813,7 +1951,7 @@ def _assess_sine_replica_capacity_comparison(
             winding=winding,
         )
 
-    def residual(rows):
+    def residual(rows: Iterable[Iterable[I]]) -> tuple[tuple[I, ...], ...]:
         return tuple(
             tuple(x - y for x, y in zip(row, expected))
             for row, expected in zip(rows, direct)
@@ -1900,7 +2038,7 @@ class PhasePairObservation:
         "no_support_law_future_pairing_closure_or_birth_claim_from_observation_alone",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         for node in self.nodes:
@@ -1912,7 +2050,9 @@ class PhasePairObservation:
         return {"schema": "tnfr.phase-pairs.v1", "report": _project(self)}
 
 
-def _nearest_bound_candidate(size, distance, i):
+def _nearest_bound_candidate(
+    size: int, distance: Callable[[int, int], I], i: int
+) -> tuple[int | None, Q | None, bool]:
     """Choose a min-upper candidate; only strict lower-bound separation admits it."""
     others = tuple(j for j in range(size) if j != i)
     j = min(others, key=lambda k: distance(i, k).hi) if others else None
@@ -1925,7 +2065,9 @@ def _nearest_bound_candidate(size, distance, i):
     return j, margin, margin is None or margin > 0
 
 
-def _phase_nearest_group(phases, distance, i):
+def _phase_nearest_group(
+    phases: tuple[Q, ...], distance: Callable[[int, int], I], i: int
+) -> tuple[tuple[int, ...] | None, Q | None]:
     """A strict singleton or exact nearest tie, never an interval-overlap tie."""
     j, margin, strict = _nearest_bound_candidate(len(phases), distance, i)
     if j is None:
@@ -1949,7 +2091,9 @@ def _phase_nearest_group(phases, distance, i):
     return group, margin
 
 
-def observe_phase_pairs(*, nodes, phases) -> PhasePairObservation:
+def observe_phase_pairs(
+    *, nodes: Iterable[Hashable], phases: tuple[Q, ...]
+) -> PhasePairObservation:
     """Observe a complete phase-only mutual pairing or explicitly abstain.
 
     Integer/Fraction inputs are exact; other real inputs follow shared
@@ -1972,10 +2116,11 @@ def observe_phase_pairs(*, nodes, phases) -> PhasePairObservation:
     )
     lookup = {pair: value for pair, value in zip(indices, distances)}
 
-    def distance(i, j):
+    def distance(i: int, j: int) -> I:
         return lookup[min(i, j), max(i, j)]
 
-    nearest, margins, statuses = [], [], []
+    nearest: list[int | None] = []
+    margins, statuses = [], []
     for i in range(size):
         # Any certifiable nearest must minimize the upper bound. Choosing one
         # candidate costs O(n); the strict comparison still rejects every tie.
@@ -2004,7 +2149,11 @@ def observe_phase_pairs(*, nodes, phases) -> PhasePairObservation:
     candidate = (
         None
         if reasons
-        else tuple((nodes[i], nodes[j]) for i, j in enumerate(nearest) if i < j)
+        else tuple(
+            (nodes[i], nodes[j])
+            for i, j in enumerate(nearest)
+            if j is not None and i < j
+        )
     )
     return PhasePairObservation(
         nodes=nodes,
@@ -2051,7 +2200,7 @@ class JointPairObservation:
         "no_support_sufficient_state_future_identity_or_operator_occurrence_claim",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         for node in self.nodes:
@@ -2062,7 +2211,13 @@ class JointPairObservation:
         return {"schema": "tnfr.joint-pairs.v1", "report": _project(self)}
 
 
-def observe_joint_pairs(*, nodes, forms, phases, storage_scale) -> JointPairObservation:
+def observe_joint_pairs(
+    *,
+    nodes: Iterable[Hashable],
+    forms: tuple[Q, ...],
+    phases: tuple[Q, ...],
+    storage_scale: RealInput,
+) -> JointPairObservation:
     """Observe nearest pairs from form and circular phase, without a graph.
 
     ``forms`` accepts signed exact/represented real scalars only. This
@@ -2144,7 +2299,9 @@ class SinePairingSide:
     certified_time_horizon: None = None
 
 
-def _pairing_support_admission(comparison, pairs):
+def _pairing_support_admission(
+    comparison: SineExchangeComparison, pairs: _PairInput | None
+) -> tuple[str, tuple[str, ...]]:
     """Independent complete-fiber/positive-capacity check after phase grouping."""
     if pairs is None:
         return "not_attempted", ()
@@ -2155,12 +2312,20 @@ def _pairing_support_admission(comparison, pairs):
     return "admitted", ()
 
 
-def _phase_nearest_relation(nodes, nearest):
+def _phase_nearest_relation(
+    nodes: tuple[Hashable, ...], nearest: Sequence[int | None]
+) -> tuple[bool, _Pairs | None, str]:
     """Aggregate only complete strict nearest choices, without repairing them."""
     resolved = all(j is not None for j in nearest)
-    mutual = resolved and all(nearest[j] == i for i, j in enumerate(nearest))
+    mutual = resolved and all(
+        j is not None and nearest[j] == i for i, j in enumerate(nearest)
+    )
     pairs = (
-        tuple((nodes[i], nodes[j]) for i, j in enumerate(nearest) if i < j)
+        tuple(
+            (nodes[i], nodes[j])
+            for i, j in enumerate(nearest)
+            if j is not None and i < j
+        )
         if mutual
         else None
     )
@@ -2172,7 +2337,9 @@ def _phase_nearest_relation(nodes, nearest):
     return resolved, pairs, status
 
 
-def _strict_pairing_from_bounds(nodes, indices, distances):
+def _strict_pairing_from_bounds(
+    nodes: tuple[Hashable, ...], indices: _IndexPairs, distances: Sequence[I]
+) -> tuple[tuple[int | None, ...], tuple[Q | None, ...], bool, _Pairs | None, str]:
     """Share strict nearest admission for complete supplied distance bounds."""
     lookup = dict(zip(indices, distances))
     nearest, margins = [], []
@@ -2222,7 +2389,7 @@ class SinePairingTransitionAssessment:
         "no_graph_write_support_birth_controller_trajectory_or_native_dispatch",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         _validate_comparison_labels(self.comparison)
@@ -2242,7 +2409,7 @@ class SinePairingTransitionAssessment:
 
 
 def assess_sine_pairing_transition(
-    graph, *, reference_model
+    graph: TNFRGraph, *, reference_model: RelationalExchangeModel
 ) -> SinePairingTransitionAssessment:
     """Assess local mathematical pairing changes without evaluating a trajectory.
 
@@ -2269,7 +2436,7 @@ def assess_sine_pairing_transition(
     groups = tuple(group for group, _ in groups_and_margins)
     margins = tuple(margin for _, margin in groups_and_margins)
 
-    def side(direction):
+    def side(direction: int) -> SinePairingSide:
         nearest, statuses, factors, coefficient_margins, derivative_margins = (
             [],
             [],
@@ -2358,10 +2525,17 @@ def assess_sine_pairing_transition(
     )
 
 
-def _margin_sine_terms(phases, numerators, triple):
+_Coefficient = TypeVar("_Coefficient", Q, I)
+
+
+def _margin_sine_terms(
+    phases: tuple[Q, ...],
+    numerators: tuple[_Coefficient, ...],
+    triple: tuple[int, int, int],
+) -> dict[Q, _Coefficient]:
     """Retain shared rational sine arguments before evaluating chord rates."""
     observer, alternative, preferred = triple
-    terms = {}
+    terms: dict[Q, _Coefficient] = {}
     for target, orientation in ((alternative, 1), (preferred, -1)):
         gap = phases[target] - phases[observer]
         if not gap:
@@ -2377,7 +2551,7 @@ def _margin_sine_terms(phases, numerators, triple):
     return terms
 
 
-def _evaluate_margin_terms(terms):
+def _evaluate_margin_terms(terms: Mapping[Q, Q | I]) -> I:
     return (
         sum(
             (
@@ -2390,7 +2564,9 @@ def _evaluate_margin_terms(terms):
     )
 
 
-def _subtract_margin_terms(left, right):
+def _subtract_margin_terms(
+    left: Mapping[Q, _Coefficient], right: Mapping[Q, _Coefficient]
+) -> dict[Q, _Coefficient]:
     terms = dict(left)
     for angle, coefficient in right.items():
         terms[angle] = terms.get(angle, 0) - coefficient
@@ -2444,10 +2620,10 @@ class SinePairingMobilityAssessment:
     )
 
     @property
-    def comparison(self):
+    def comparison(self) -> SineExchangeComparison:
         return self.mobility.comparison
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         _validate_comparison_labels(self.comparison)
@@ -2466,7 +2642,11 @@ class SinePairingMobilityAssessment:
 
 
 def assess_sine_pairing_mobility(
-    graph, *, reference_model, epsilon, margin_triples
+    graph: TNFRGraph,
+    *,
+    reference_model: RelationalExchangeModel,
+    epsilon: RealInput,
+    margin_triples: Iterable[Iterable[Hashable]],
 ) -> SinePairingMobilityAssessment:
     """Compare two declared initial-rate margins without changing the source law.
 
@@ -2482,16 +2662,17 @@ def assess_sine_pairing_mobility(
     raw = _ordered(margin_triples, "margin_triples", limit=3)
     if len(raw) != 2:
         raise ValueError("margin_triples requires exactly two declared triples")
-    triples = tuple(_ordered(row, "each margin triple", limit=4) for row in raw)
+    rows = tuple(_ordered(row, "each margin triple", limit=4) for row in raw)
     positions = {node: i for i, node in enumerate(comparison.nodes)}
     if any(
         len(row) != 3
         or len(set(row)) != 3
         or any(node not in positions for node in row)
-        for row in triples
+        for row in rows
     ):
         raise ValueError("each margin triple needs three distinct captured node labels")
-    indices = tuple(tuple(positions[node] for node in row) for row in triples)
+    triples = tuple((i, a, p) for i, a, p in rows)
+    indices = tuple((positions[i], positions[a], positions[p]) for i, a, p in triples)
     phases = comparison.phase
     ties = tuple(
         abs(phases[a] - phases[i]) == abs(phases[p] - phases[i]) for i, a, p in indices
@@ -2528,7 +2709,7 @@ def assess_sine_pairing_mobility(
     source_sum = sum(source_rates, I(0))
     alternative_sum = sum(alternative_rates, I(0))
 
-    def contrast(numerator, denominator):
+    def contrast(numerator: I, denominator: I) -> tuple[I | None, str]:
         if denominator.contains(0):
             return None, "denominator_not_separated_from_zero"
         return numerator / denominator, "available"
@@ -2615,7 +2796,7 @@ class SinePairingWindowAssessment:
         "no_graph_write_solver_trajectory_support_birth_or_permanent_formation_claim",
     )
 
-    def joint_observation(self):
+    def joint_observation(self) -> SineJointPairingProjection:
         """Add form to this unchanged phase-window observation.
 
         Use the same captured complete field, initial uncertainty box and
@@ -2625,7 +2806,7 @@ class SinePairingWindowAssessment:
         """
         return _joint_pairing_projection(self)
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         _validate_comparison_labels(self.comparison)
@@ -2695,14 +2876,14 @@ class SineJointPairingProjection:
     )
 
     @property
-    def comparison(self):
+    def comparison(self) -> SineExchangeComparison:
         return self.phase_window.comparison
 
     @property
-    def window(self):
+    def window(self) -> tuple[Q, Q]:
         return self.phase_window.window
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         _validate_comparison_labels(self.comparison)
@@ -2723,7 +2904,9 @@ class SineJointPairingProjection:
         }
 
 
-def _joint_pairing_projection(phase_window):
+def _joint_pairing_projection(
+    phase_window: SinePairingWindowAssessment,
+) -> SineJointPairingProjection:
     """Reuse one admitted full-field window to observe another state projection."""
     if not isinstance(phase_window, SinePairingWindowAssessment):
         raise TypeError("a SinePairingWindowAssessment is required")
@@ -2794,7 +2977,7 @@ def _joint_pairing_projection(phase_window):
         nodes, indices, window_bounds
     )
 
-    def reasons(resolved, pairs):
+    def reasons(resolved: bool, pairs: _PairInput | None) -> tuple[str, ...]:
         if pairs is not None:
             return ()
         return (
@@ -2840,7 +3023,7 @@ def _joint_pairing_projection(phase_window):
     )
 
 
-def _phase_gap_chord_bound(gap):
+def _phase_gap_chord_bound(gap: I) -> tuple[I, str]:
     """Tight monotone scalar bounds where proved, shared global bounds elsewhere."""
     absolute = abs(gap)
     if absolute.hi <= pi_interval().lo:
@@ -2854,13 +3037,13 @@ def _phase_gap_chord_bound(gap):
 
 
 def assess_sine_pairing_window(
-    graph,
+    graph: TNFRGraph,
     *,
-    reference_model,
-    form_error_bounds,
-    phase_error_bounds,
-    window_start,
-    window_end,
+    reference_model: RelationalExchangeModel,
+    form_error_bounds: Iterable[RealInput],
+    phase_error_bounds: Iterable[RealInput],
+    window_start: RealInput,
+    window_end: RealInput,
 ) -> SinePairingWindowAssessment:
     """Bound phase pairing for an entire future window and full initial box.
 
@@ -2879,8 +3062,13 @@ def assess_sine_pairing_window(
 
 
 def _pairing_window_from_comparison(
-    comparison, *, form_error_bounds, phase_error_bounds, window_start, window_end
-):
+    comparison: SineExchangeComparison,
+    *,
+    form_error_bounds: Iterable[RealInput],
+    phase_error_bounds: Iterable[RealInput],
+    window_start: RealInput,
+    window_end: RealInput,
+) -> SinePairingWindowAssessment:
     """Build all window evidence from one normalized complete comparison."""
     from .relational_sine_pattern import _error_radii
 
@@ -3040,14 +3228,14 @@ class SineJointPairingWindowAssessment:
     )
 
     @property
-    def comparison(self):
+    def comparison(self) -> SineExchangeComparison:
         return self.replica.comparison
 
     @property
-    def pairs(self):
+    def pairs(self) -> _Pairs:
         return self.replica.pairs
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         _validate_replica_labels(self)
@@ -3061,14 +3249,14 @@ class SineJointPairingWindowAssessment:
 
 
 def assess_sine_joint_pairing_window(
-    graph,
+    graph: TNFRGraph,
     *,
-    reference_model,
-    pairs,
-    form_error_bounds,
-    phase_error_bounds,
-    window_end,
-    phase_turns=None,
+    reference_model: RelationalExchangeModel,
+    pairs: _PairInput,
+    form_error_bounds: Iterable[RealInput],
+    phase_error_bounds: Iterable[RealInput],
+    window_end: RealInput,
+    phase_turns: Iterable[int] | None = None,
 ) -> SineJointPairingWindowAssessment:
     """Bound joint nearest identity through a declared reference exchange.
 
@@ -3135,7 +3323,9 @@ def assess_sine_joint_pairing_window(
 
     indices = tuple((i, j) for i in range(4) for j in range(i + 1, 4))
     distances = None
-    nearest, nearest_margins, candidate = (None,) * 4, (None,) * 4, None
+    nearest: tuple[int | None, ...] = (None,) * 4
+    nearest_margins: tuple[Q | None, ...] = (None,) * 4
+    candidate = None
     if propagated is not None:
         radius = sqrt(2 * propagated)
         reference_distance = sqrt(separation)
@@ -3162,13 +3352,13 @@ def assess_sine_joint_pairing_window(
         reasons.append("squared_error_amplification_not_representable")
     elif separation.lo <= 0 and nonzero:
         reasons.append("positive_reference_separation_not_resolved_numerically")
-    elif margin <= 0 and nonzero:
+    elif margin is not None and margin <= 0 and nonzero:
         reasons.append("uncertainty_exceeds_sufficient_identification_budget")
     elif candidate is None and nonzero:
         reasons.append("strict_joint_nearest_comparison_unresolved")
 
     period = None
-    period_reasons = ("zero_reference_amplitude",)
+    period_reasons: tuple[str, ...] = ("zero_reference_amplitude",)
     if nonzero:
         base = pi**2 * sqrt(beta)
         small_period = I(base.lo / (w * nu), base.hi / (w * nu))
@@ -3275,7 +3465,7 @@ class SinePairSupportSymmetryAssessment:
         "no_graph_write_support_selection_trajectory_or_native_dispatch",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_replica_labels(self)
@@ -3286,7 +3476,11 @@ class SinePairSupportSymmetryAssessment:
 
 
 def assess_sine_pair_support_symmetry(
-    graph, *, reference_model, pairs, witness_pair=None
+    graph: TNFRGraph,
+    *,
+    reference_model: RelationalExchangeModel,
+    pairs: _PairInput,
+    witness_pair: int | None = None,
 ) -> SinePairSupportSymmetryAssessment:
     """Check independent member swaps and optionally compare one source swap.
 
@@ -3298,7 +3492,11 @@ def assess_sine_pair_support_symmetry(
     return _assess_sine_pair_support_symmetry(comparison, pairs, witness_pair)
 
 
-def _assess_sine_pair_support_symmetry(comparison, pairs, witness_pair=None):
+def _assess_sine_pair_support_symmetry(
+    comparison: SineExchangeComparison,
+    pairs: _PairInput,
+    witness_pair: int | None = None,
+) -> SinePairSupportSymmetryAssessment:
     """Reuse one authoritative capture for symmetry and dependent observations."""
     reference_model = comparison.reference_model
     if _sine_model_coefficients(reference_model)[0] != 0:
@@ -3322,7 +3520,7 @@ def _assess_sine_pair_support_symmetry(comparison, pairs, witness_pair=None):
         for i, j in indices
     )
     symmetry = tuple(not row for row in differences)
-    commutators = []
+    commutators: list[tuple[int, int, Q] | None] = []
     for (i, j), row in zip(indices, differences):
         if not row:
             commutators.append(None)
@@ -3510,14 +3708,14 @@ class SineMixedPairStateAssessment:
     )
 
     @property
-    def comparison(self):
+    def comparison(self) -> SineExchangeComparison:
         return self.support_symmetry.comparison
 
     @property
-    def pairs(self):
+    def pairs(self) -> _Pairs:
         return self.support_symmetry.pairs
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_replica_labels(self)
@@ -3528,7 +3726,11 @@ class SineMixedPairStateAssessment:
 
 
 def assess_sine_mixed_pair_state(
-    graph, *, reference_model, pairs, phase_turns=None
+    graph: TNFRGraph,
+    *,
+    reference_model: RelationalExchangeModel,
+    pairs: _PairInput,
+    phase_turns: Iterable[int] | None = None,
 ) -> SineMixedPairStateAssessment:
     """Retain attachment information exactly where independent swaps fail.
 
@@ -3548,7 +3750,11 @@ def assess_sine_mixed_pair_state(
     return _mixed_pair_state_from_comparison(comparison, pairs, phase_turns)
 
 
-def _mixed_pair_state_from_comparison(comparison, pairs, phase_turns):
+def _mixed_pair_state_from_comparison(
+    comparison: SineExchangeComparison,
+    pairs: _PairInput,
+    phase_turns: Iterable[int] | None,
+) -> SineMixedPairStateAssessment:
     """Rebuild pair symmetry, chart and rates from normalized fine primitives."""
     symmetry = _assess_sine_pair_support_symmetry(comparison, pairs)
     chart = _pair_chart_coordinates(comparison, symmetry.pair_indices, phase_turns)
@@ -3682,14 +3888,14 @@ class SinePairEmissionAssessment:
     )
 
     @property
-    def comparison(self):
+    def comparison(self) -> SineExchangeComparison:
         return self.source_state.comparison
 
     @property
-    def pairs(self):
+    def pairs(self) -> _Pairs:
         return self.source_state.pairs
 
-    def form_increment(self, *, outcome):
+    def form_increment(self, *, outcome: str) -> SineFormIncrementAssessment:
         """Assess the actual full-form change of one supplied AL projection.
 
         ``outcome`` must be ``first_member``, ``second_member`` or
@@ -3752,7 +3958,7 @@ class SinePairEmissionAssessment:
             report = replace(report, comparison=self.comparison)
         return report
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_replica_labels(self)
@@ -3763,7 +3969,13 @@ class SinePairEmissionAssessment:
 
 
 def assess_sine_pair_emission(
-    graph, *, reference_model, pairs, pair_index, boost, phase_turns=None
+    graph: TNFRGraph,
+    *,
+    reference_model: RelationalExchangeModel,
+    pairs: _PairInput,
+    pair_index: int,
+    boost: RealInput,
+    phase_turns: Iterable[int] | None = None,
 ) -> SinePairEmissionAssessment:
     """Compare actual AL form projections on one supplied unordered pair.
 
@@ -3790,7 +4002,13 @@ def assess_sine_pair_emission(
     )
 
 
-def _pair_emission_from_source(source, *, pair_index, boost, attributes):
+def _pair_emission_from_source(
+    source: SineMixedPairStateAssessment,
+    *,
+    pair_index: int,
+    boost: RealInput,
+    attributes: Mapping[str, Any],
+) -> SinePairEmissionAssessment:
     """Apply the shared AL proposal to a rebuilt mixed-pair source."""
     from ..operators import _operator_epi_clip_policy
     from ..operators.al_sha_stage_proposals import emission_epi_proposal
@@ -3806,21 +4024,24 @@ def _pair_emission_from_source(source, *, pair_index, boost, attributes):
     i, j = source.support_symmetry.pair_indices[pair_index]
     comparison = source.comparison
     before = (comparison.epi[i], comparison.epi[j])
-    proposed = tuple(
-        Q(emission_epi_proposal(attributes, value, admitted_boost)[1])
-        for value in before
+    proposed = (
+        Q(emission_epi_proposal(attributes, before[0], admitted_boost)[1]),
+        Q(emission_epi_proposal(attributes, before[1], admitted_boost)[1]),
     )
     radians = (comparison.phase[i] - comparison.phase[j]) / 2
     turn_difference = source.phase_turns[i] - source.phase_turns[j]
     sine_delta, _ = _pi_shifted_trig(radians, turn_difference)
 
-    def outcome(targets):
-        after = tuple(proposed[k] if k in targets else before[k] for k in (0, 1))
+    def outcome(targets: tuple[int, ...]) -> SinePairEmissionOutcome:
+        after = (
+            proposed[0] if 0 in targets else before[0],
+            proposed[1] if 1 in targets else before[1],
+        )
         internal = (after[0] - after[1]) / 2
         return SinePairEmissionOutcome(
             target_member_indices=targets,
             form_pair=after,
-            effective_form_increments=tuple(after[k] - before[k] for k in (0, 1)),
+            effective_form_increments=(after[0] - before[0], after[1] - before[1]),
             form_mean=(after[0] + after[1]) / 2,
             internal_form_squared=internal**2,
             form_phase_correlation_bounds=internal * sine_delta,
@@ -3828,7 +4049,7 @@ def _pair_emission_from_source(source, *, pair_index, boost, attributes):
 
     first, second, both = outcome((0,)), outcome((1,)), outcome((0, 1))
 
-    def members(candidate):
+    def members(candidate: SinePairEmissionOutcome) -> list[tuple[Q, Q, int]]:
         return sorted(
             (candidate.form_pair[k], comparison.phase[node], source.phase_turns[node])
             for k, node in enumerate((i, j))
@@ -3879,7 +4100,7 @@ class SineStatePairingAssessment:
         "no_selected_state_recurrence_internal_activity_or_new_links_are_inferred",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         _validate_comparison_labels(self.comparison)
@@ -3900,15 +4121,15 @@ class SineStatePairingAssessment:
 
 
 def assess_sine_state_pairing(
-    graph,
+    graph: TNFRGraph,
     *,
-    reference_model,
-    pair_order=None,
-    phase_turns=None,
-    radius=None,
-    excess_ceiling=None,
-    form_mean_bounds=None,
-    winding=1,
+    reference_model: RelationalExchangeModel,
+    pair_order: _PairInput | None = None,
+    phase_turns: Iterable[int] | None = None,
+    radius: RealInput | None = None,
+    excess_ceiling: RealInput | None = None,
+    form_mean_bounds: Iterable[RealInput] | None = None,
+    winding: int = 1,
 ) -> SineStatePairingAssessment:
     """Observe phase partners and separately admit their existing collective law.
 
@@ -3934,17 +4155,16 @@ def assess_sine_state_pairing(
     provided = None
     if pair_order is not None:
         raw = _ordered(pair_order, "pair_order", limit=len(comparison.nodes) + 1)
-        provided = tuple(
-            _ordered(pair, "each pair_order entry", limit=3) for pair in raw
-        )
-        flat = tuple(node for pair in provided for node in pair)
+        rows = tuple(_ordered(pair, "each pair_order entry", limit=3) for pair in raw)
+        flat = tuple(node for pair in rows for node in pair)
         if (
-            any(len(pair) != 2 for pair in provided)
+            any(len(pair) != 2 for pair in rows)
             or len(flat) != len(comparison.nodes)
             or len(set(flat)) != len(flat)
             or set(flat) != set(comparison.nodes)
         ):
             raise ValueError("pair_order must partition all captured nodes into pairs")
+        provided = tuple((left, right) for left, right in rows)
     observation = observe_phase_pairs(nodes=comparison.nodes, phases=comparison.phase)
     candidate = observation.candidate_pairs
     if (
@@ -3965,7 +4185,8 @@ def assess_sine_state_pairing(
         )
     )
     capacity = None
-    if candidate is None:
+    reasons: tuple[str, ...]
+    if candidate is None or selected is None:
         status, reasons = "not_attempted", ("phase_pairing_not_certified",)
     else:
         try:

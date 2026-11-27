@@ -21,10 +21,7 @@ __all__ = [
     "Recursivity",
 ]
 
-class Operator:
-    name: ClassVar[str]
-    glyph: ClassVar[Glyph | None]
-    def __call__(self, G: TNFRGraph, node: NodeId, **kw: Any) -> None: ...
+from .definitions_base import Operator as Operator
 
 class Emission(Operator):
     name: ClassVar[str]
@@ -63,6 +60,7 @@ class Contraction(Operator):
     glyph: ClassVar[Glyph]
 
 class SelfOrganization(Operator):
+    def _compute_epi_acceleration(self, G: TNFRGraph, node: NodeId) -> float: ...
     name: ClassVar[str]
     glyph: ClassVar[Glyph]
 

@@ -69,7 +69,7 @@ from itertools import combinations
 from operator import ge, le
 from statistics import StatisticsError, fmean
 from types import ModuleType
-from typing import Any, TypeAlias, cast
+from typing import Any, Literal, TypeAlias, cast
 
 from .._remesh_contract import (
     DelayedRemeshConfiguration,
@@ -349,7 +349,7 @@ class StructuralIdentity:
             <= Fraction.from_float(vf_max) + exact_tol
         ):
             return False
-        if phase is not None:
+        if phase is not None and node_phase is not None:
             # Use the shared circular reader directly. Separately reducing
             # tiny negative representatives can erase their real difference.
             return abs(angle_diff(node_phase, phase)) <= tol
@@ -493,7 +493,7 @@ def structural_similarity(
     # Convert to numpy arrays for consistent handling
     if np is None:
         # Fallback: scalar comparison only
-        if isinstance(epi1, (list, tuple)) or isinstance(epi2, (list, tuple)):
+        if isinstance(epi1, Sequence) or isinstance(epi2, Sequence):
             raise ImportError(
                 "NumPy required for vector EPI comparison. "
                 "Install numpy: pip install numpy"
@@ -621,7 +621,7 @@ def compute_structural_signature(
     """Compute multidimensional structural signature of a node.
 
     The signature is an operational seven-feature identity proxy containing:
-    - EPI: coherence magnitude
+    - EPI: signed scalar form
     - νf: structural frequency
     - θ: phase
     - ΔNFR: reorganization gradient
@@ -650,7 +650,7 @@ def compute_structural_signature(
     comparisons across different network scales and configurations.
 
     Features included:
-    1. EPI magnitude (coherence)
+    1. Signed EPI
     2. νf (structural frequency in Hz_str)
     3. sin(θ), cos(θ) (circular phase representation)
     4. ΔNFR (reorganization gradient)
@@ -666,52 +666,65 @@ def compute_structural_signature(
     >>> len(sig)  # 7 features
     7
     """
-    # Extract TNFR structural attributes
-    epi = _as_float(get_attr(G.nodes[node], ALIAS_EPI, 0.0))
-    vf = _as_float(get_attr(G.nodes[node], ALIAS_VF, 0.0))
-    from ..constants.aliases import ALIAS_THETA
+    unit = _structural_signature_coordinates(G, node)
+    return np.asarray(unit) if np is not None else unit
 
-    theta = _as_float(get_attr(G.nodes[node], ALIAS_THETA, 0.0))
-    dnfr = _as_float(get_attr(G.nodes[node], ALIAS_DNFR, 0.0))
 
-    # Compute topological features
-    degree = G.degree(node) if G.has_node(node) else 0
-    n_nodes = G.number_of_nodes()
-    normalized_degree = degree / n_nodes if n_nodes > 0 else 0.0
+def _structural_signature_coordinates(
+    G: CommunityGraph, node: Hashable
+) -> tuple[float, ...]:
+    """Read the signed scalar channels and the two topological features once."""
+    from ..alias import _node_scalar_epi
+    from ..metrics.common import _stored_metric_scalar
 
-    # Local clustering coefficient (requires networkx)
+    data = G.nodes[node]
+    epi = _node_scalar_epi(G, node)
+    vf = _stored_metric_scalar(data, ALIAS_VF)
+    theta = _stored_metric_scalar(data, ALIAS_THETA)
+    dnfr = _stored_metric_scalar(data, ALIAS_DNFR)
+    normalized_degree = G.degree(node) / G.number_of_nodes()
+    nx, _ = _get_networkx_modules()
+    # Preserve the existing zero clustering feature for unsupported multigraphs.
     try:
-        nx, _ = _get_networkx_modules()
         clustering = nx.clustering(G, node)
-    except Exception:
+    except nx.NetworkXNotImplemented:
         clustering = 0.0
+    return _unit_signature(
+        (epi, vf, math.sin(theta), math.cos(theta), dnfr, normalized_degree, clustering)
+    )
 
-    # Build feature vector
-    import math
 
-    features = [
-        epi,
-        vf,
-        math.sin(theta),  # Circular phase representation
-        math.cos(theta),
-        dnfr,
-        normalized_degree,
-        clustering,
-    ]
+def _unit_signature(values: Sequence[float]) -> tuple[float, ...]:
+    """Normalize finite coordinates even when their norm exceeds binary64."""
+    norm = math.hypot(*values)
+    if not math.isfinite(norm):
+        scale = max(map(abs, values))
+        values = tuple(value / scale for value in values)
+        norm = math.hypot(*values)
+    if norm == 0.0:
+        return tuple(values)
+    return tuple(value / norm for value in values)
 
-    # Try to use NumPy for normalization
-    if np is not None:
-        signature = np.array(features, dtype=float)
-        norm = np.linalg.norm(signature)
-        if norm > 1e-10:
-            signature = signature / norm
-        return signature
-    else:
-        # Fallback: manual normalization
-        norm = math.sqrt(sum(f * f for f in features))
-        if norm > 1e-10:
-            features = [f / norm for f in features]
-        return tuple(features)
+
+def _meets_signature_cutoff(
+    left: tuple[float, ...], right: tuple[float, ...], metric: str, cutoff: float
+) -> bool:
+    """Resolve a borderline decision on the represented seven-feature rows."""
+    if left == right:
+        return metric != "correlation" or min(left) != max(left) or cutoff == 0.0
+    x, y = tuple(map(Fraction.from_float, left)), tuple(map(Fraction.from_float, right))
+    t = Fraction.from_float(cutoff)
+    if metric == "euclidean":
+        return sum((a - b) ** 2 for a, b in zip(x, y)) <= 2 * (1 - t) ** 2
+    if metric == "correlation":
+        x_mean = sum(x, Fraction(0)) / len(x)
+        y_mean = sum(y, Fraction(0)) / len(y)
+        x, y = tuple(a - x_mean for a in x), tuple(b - y_mean for b in y)
+    norm_product = sum(a * a for a in x) * sum(b * b for b in y)
+    if not norm_product:
+        return cutoff == 0.0
+    dot = sum(a * b for a, b in zip(x, y))
+    return dot >= 0 and dot * dot >= t * t * norm_product
 
 
 def detect_recursive_patterns(
@@ -720,137 +733,89 @@ def detect_recursive_patterns(
     metric: str = "cosine",
     min_cluster_size: int = 2,
 ) -> list[list[Hashable]]:
-    """Detect groups of nodes with similar structural patterns.
+    """Greedily group structural signatures against the first remaining node.
 
-    These groups represent the same EPI pattern replicated across different
-    nodes/scales in the network. This is fundamental to REMESH's capability
-    to recognize and propagate structural identity.
-
-    Parameters
-    ----------
-    G : TNFRGraph
-        Network to analyze
-    threshold : float, default=0.75
-        Minimum similarity score (0-1) to consider patterns as "same identity".
-        Higher values require stricter matching.
-    metric : str, default='cosine'
-        Similarity metric for signature comparison.
-        Options: 'cosine', 'euclidean', 'correlation'
-    min_cluster_size : int, default=2
-        Minimum number of nodes required to consider as a recursive pattern.
-        Single nodes are not patterns.
-
-    Returns
-    -------
-    clusters : list of list
-        Each cluster contains nodes sharing a structural pattern.
-        Clusters are independent - nodes appear in at most one cluster.
-
-    Notes
-    -----
-    Algorithm uses greedy clustering:
-    1. Compute structural signatures for all nodes
-    2. For each unvisited node, find all similar nodes (similarity >= threshold)
-    3. Form cluster if size >= min_cluster_size
-    4. Mark all cluster members as visited
-
-    This implements TNFR's principle: "A node can recognize itself in other
-    nodes" through structural resonance.
-
-    Examples
-    --------
-    >>> # Network with two groups of similar nodes
-    >>> clusters = detect_recursive_patterns(G, threshold=0.8)
-    >>> len(clusters)
-    2
-    >>> all(len(c) >= 2 for c in clusters)
-    True
+    Cosine and correlation use their signed coefficients. A constant row has
+    zero correlation by this policy. Euclidean similarity uses the historical
+    score ``1 - distance / sqrt(2)`` on unit signatures. Each seed is compared
+    only with unassigned nodes; qualifying nodes retain graph iteration order.
+    The cutoff is inclusive. When the absolute difference between the fast
+    score and the cutoff is at most ``16 * math.ulp(1.0)``, an exact rational
+    comparison on the represented signatures decides membership. This band
+    selects the calculation; it does not relax the cutoff. Group membership
+    is a snapshot diagnostic.
     """
-    nodes = list(G.nodes())
-    n = len(nodes)
+    from ._argument_validation import finite_real, nonnegative_integer
 
-    if n < min_cluster_size:
+    size = nonnegative_integer(
+        min_cluster_size, operator="REMESH", label="min_cluster_size"
+    )
+    if size < 1:
+        raise TNFRValueError("min_cluster_size must be positive")
+    nodes = list(G)
+    if len(nodes) < size:
         return []
+    threshold = finite_real(
+        threshold, operator="REMESH", label="threshold", lower=0.0, upper=1.0
+    )
+    if metric not in ("euclidean", "cosine", "correlation"):
+        raise TNFRValueError(f"Unknown metric: {metric}")
 
-    # Compute all signatures
-    signatures = {}
-    for node in nodes:
-        signatures[node] = compute_structural_signature(G, node)
+    signatures = [_structural_signature_coordinates(G, node) for node in nodes]
+    directions = signatures
+    if metric == "correlation":
+        # Translate before centering so a component common to all features
+        # disappears exactly, including a completely constant signature.
+        directions = []
+        for row in signatures:
+            shifted = tuple(x - row[0] for x in row)
+            mean = math.fsum(shifted) / len(row)
+            directions.append(_unit_signature(tuple(x - mean for x in shifted)))
 
-    # Compute similarity matrix (only upper triangle needed)
-    if np is not None:
-        # Use NumPy for efficient computation
-        sig_array = np.array([signatures[node] for node in nodes])
-
-        if metric == "cosine":
-            # Cosine similarity matrix
-            norms = np.linalg.norm(sig_array, axis=1, keepdims=True)
-            norms = np.maximum(norms, 1e-10)  # Avoid division by zero
-            normalized = sig_array / norms
-            similarities = np.dot(normalized, normalized.T)
-        elif metric == "euclidean":
-            # Euclidean distance -> similarity
-            from scipy.spatial.distance import pdist, squareform
-
-            distances = squareform(pdist(sig_array, metric="euclidean"))
-            max_dist = np.sqrt(2)  # Max distance for unit vectors
-            similarities = 1.0 - (distances / max_dist)
-        elif metric == "correlation":
-            # Pearson correlation
-            similarities = np.corrcoef(sig_array)
-            # Handle NaN (constant signatures)
-            similarities = np.nan_to_num(similarities, nan=0.0)
-        else:
-            raise TNFRValueError(
-                f"Unknown metric: {metric}",
-                context={"metric": metric},
-                suggestion="Choose from: euclidean, cosine, correlation",
-            )
-    else:
-        # Fallback: pairwise computation
-        similarities = {}
-        for i, node1 in enumerate(nodes):
-            for j, node2 in enumerate(nodes):
-                if i == j:
-                    similarities[(i, j)] = 1.0
-                elif i < j:
-                    # Use existing structural_similarity function
-                    sim = structural_similarity(
-                        signatures[node1], signatures[node2], metric=metric
-                    )
-                    similarities[(i, j)] = sim
-                    similarities[(j, i)] = sim
-
-    # Greedy clustering
-    visited = set()
-    clusters = []
-
-    for i, node in enumerate(nodes):
-        if node in visited:
-            continue
-
-        # Find all similar nodes
-        cluster = [node]
-        visited.add(node)
-
-        for j, other_node in enumerate(nodes):
-            if other_node in visited:
-                continue
-
-            # Get similarity
-            if np is not None:
-                sim = similarities[i, j]
+    # Re-evaluate borderline scores so reduction order cannot decide an
+    # inclusive cutoff on the seven bounded signature coordinates.
+    comparison_band = 16 * math.ulp(1.0)
+    table = np.asarray(directions) if np is not None else None
+    remaining = np.arange(len(nodes)) if table is not None else list(range(len(nodes)))
+    clusters: list[list[Hashable]] = []
+    while len(remaining) >= size:
+        seed = int(remaining[0])
+        candidates = remaining[1:]
+        if table is not None:
+            other = table[candidates]
+            if metric == "euclidean":
+                scores = 1.0 - np.linalg.norm(other - table[seed], axis=1) / math.sqrt(
+                    2.0
+                )
             else:
-                sim = similarities.get((i, j), 0.0)
-
-            if sim >= threshold:
-                cluster.append(other_node)
-                visited.add(other_node)
-
-        # Only keep clusters meeting minimum size
-        if len(cluster) >= min_cluster_size:
-            clusters.append(cluster)
-
+                scores = np.einsum("ij,j->i", other, table[seed])
+            matched = scores >= threshold
+            for offset in np.flatnonzero(np.abs(scores - threshold) <= comparison_band):
+                matched[offset] = _meets_signature_cutoff(
+                    signatures[seed], signatures[candidates[offset]], metric, threshold
+                )
+            selected = candidates[matched].tolist()
+            remaining = candidates[~matched]
+        else:
+            selected = []
+            remaining = []
+            row = directions[seed]
+            for i in candidates:
+                if metric == "euclidean":
+                    score = 1.0 - math.dist(row, directions[i]) / math.sqrt(2.0)
+                else:
+                    score = math.fsum(a * b for a, b in zip(row, directions[i]))
+                admitted = score >= threshold
+                if abs(score - threshold) <= comparison_band:
+                    admitted = _meets_signature_cutoff(
+                        signatures[seed], signatures[i], metric, threshold
+                    )
+                if admitted:
+                    selected.append(i)
+                else:
+                    remaining.append(i)
+        if 1 + len(selected) >= size:
+            clusters.append([nodes[seed], *(nodes[i] for i in selected)])
     return clusters
 
 
@@ -858,61 +823,32 @@ def identify_pattern_origin(
     G: CommunityGraph,
     cluster: Sequence[Hashable],
 ) -> Hashable | None:
-    """Identify the origin node of a recursive structural pattern.
+    """Select the member with largest signed EPI times nonnegative capacity.
 
-    The origin is the node with the strongest structural manifestation,
-    determined by combining coherence (EPI) and reorganization capacity (νf).
-    This represents the "source" from which the pattern can most coherently
-    propagate.
-
-    Parameters
-    ----------
-    G : TNFRGraph
-        Network containing the cluster
-    cluster : sequence of node identifiers
-        Nodes sharing the same structural pattern
-
-    Returns
-    -------
-    origin_node : Hashable or None
-        Node identified as pattern origin (highest structural strength).
-        Returns None if cluster is empty.
-
-    Notes
-    -----
-    Structural strength score = EPI × νf
-
-    This metric captures:
-    - EPI: How coherent the pattern is (magnitude)
-    - νf: How actively the pattern reorganizes (frequency)
-
-    High score indicates a node that both maintains strong coherence AND
-    has high reorganization capacity, making it ideal for propagation.
-
-    Physical interpretation: The origin node is the "loudest" instance of
-    the pattern in the network's structural field.
-
-    Examples
-    --------
-    >>> cluster = [1, 2, 3]  # Nodes with similar patterns
-    >>> origin = identify_pattern_origin(G, cluster)
-    >>> # Origin will be node with highest EPI × νf
+    Products of the represented inputs are compared exactly. Equal maxima
+    keep the historical greatest-node tie break when their labels are ordered.
+    Otherwise the first tied member of the supplied cluster is selected.
     """
-    if not cluster:
-        return None
+    from ..alias import _node_scalar_epi
+    from ..metrics.common import _stored_metric_scalar
 
-    # Compute structural strength for each node
-    scores = []
+    strongest: Fraction | None = None
+    tied: list[Any] = []
     for node in cluster:
-        epi = _as_float(get_attr(G.nodes[node], ALIAS_EPI, 0.0))
-        vf = _as_float(get_attr(G.nodes[node], ALIAS_VF, 0.0))
-        # Structural strength = coherence × reorganization capacity
-        strength = epi * vf
-        scores.append((strength, node))
-
-    # Return node with maximum strength
-    scores.sort(reverse=True)
-    return scores[0][1]
+        epi = _node_scalar_epi(G, node)
+        capacity = _stored_metric_scalar(G.nodes[node], ALIAS_VF)
+        strength = Fraction.from_float(epi) * Fraction.from_float(capacity)
+        if strongest is None or strength > strongest:
+            strongest = strength
+            tied = [node]
+        elif strength == strongest:
+            tied.append(node)
+    if not tied:
+        return None
+    try:
+        return max(tied)
+    except TypeError:
+        return tied[0]
 
 
 def propagate_structural_identity(
@@ -1222,7 +1158,7 @@ _RAW_MISSING = object()
 
 
 def _raw_string_entry(
-    mapping: MutableMapping[Any, Any],
+    mapping: Mapping[Any, Any],
     key: str,
     default: Any = _RAW_MISSING,
 ) -> tuple[bool, Any]:
@@ -2333,11 +2269,17 @@ def apply_network_remesh(
             ),
         }
 
-        for history_key, meta_key in (
+        history_fields: tuple[
+            tuple[
+                str, Literal["stable_frac_last", "phase_sync_last", "glyph_disr_last"]
+            ],
+            ...,
+        ] = (
             ("stable_frac", "stable_frac_last"),
             ("phase_sync", "phase_sync_last"),
             ("glyph_load_disr", "glyph_disr_last"),
-        ):
+        )
+        for history_key, meta_key in history_fields:
             latest = _latest_remesh_history_scalar(history, history_key)
             if latest is not None:
                 meta[meta_key] = latest

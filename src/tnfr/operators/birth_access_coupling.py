@@ -121,8 +121,8 @@ def _read_access(graph: Any, parent: Any) -> BirthAssociationAccess:
         if owner is _MISSING or owner != parent:
             raise ValueError("birth access child has inconsistent parent_node")
 
-    isolated = []
-    connected = []
+    isolated: list[object] = []
+    connected: list[object] = []
     for child in children:
         (isolated if graph.degree(child) == 0 else connected).append(child)
     return BirthAssociationAccess(parent, children, tuple(isolated), tuple(connected))

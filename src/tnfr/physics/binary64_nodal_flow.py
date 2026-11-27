@@ -9,7 +9,10 @@ An inverse-cell observer identifies the maximal represented pressure box
 preserving one complete four-state EPI trace of this held numeric kernel.
 """
 
+from __future__ import annotations
+
 import math
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
@@ -36,7 +39,7 @@ __all__ = [
 ]
 
 
-def _float(value, label):
+def _float(value: float, label: str) -> float:
     if type(value) is not float:
         raise TypeError(f"{label} must be an actual binary64 float")
     if not math.isfinite(value):
@@ -44,7 +47,7 @@ def _float(value, label):
     return value
 
 
-def _float_tuple(values, label):
+def _float_tuple(values: Iterable[float], label: str) -> tuple[float, ...]:
     if type(values) is not tuple:
         raise TypeError(f"{label} must be an ordered tuple of binary64 floats")
     if not values:
@@ -75,7 +78,7 @@ class Binary64AdditionCell:
     upper_tie: bool
 
 
-def _rounding_cell(value, exact_input):
+def _rounding_cell(value: float, exact_input: Fraction) -> Binary64AdditionCell:
     value = _float(value, "rounding-cell center")
     predecessor = math.nextafter(value, -math.inf)
     successor = math.nextafter(value, math.inf)
@@ -299,7 +302,7 @@ def observe_binary64_unit_quarter_flow(
     if any(residual) or any(abs(value) > bound for value in defect):
         raise RuntimeError("binary64 held interval lost its exact local error budget")
 
-    def mean(vector):
+    def mean(vector: Sequence[Fraction]) -> Fraction:
         return sum(vector, Fraction(0)) / len(vector)
 
     mean_before, mean_after, mean_pressure = (
@@ -567,7 +570,9 @@ def observe_binary64_paired_c6_diffusion(
     )
 
 
-def _represented_interval_extrema(lower, upper, lower_closed, upper_closed):
+def _represented_interval_extrema(
+    lower: Fraction, upper: Fraction, lower_closed: bool, upper_closed: bool
+) -> tuple[float, float]:
     """Read the first and last finite floats of a bounded exact interval.
 
     The shared signed upper-rounding owner gives the ceiling. Negating a

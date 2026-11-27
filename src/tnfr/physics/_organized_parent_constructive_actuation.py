@@ -7,9 +7,11 @@ and an explicitly supplied input recipe; they integrate no trajectory.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, pi_interval
 from ._organized_parent_acquisition import _OrganizedParentAcquisition
@@ -80,7 +82,12 @@ class _ParentActuationPath:
     )
 
 
-def _evaluate_parent_actuation_path(*, form, phase_offsets, path_fraction):
+def _evaluate_parent_actuation_path(
+    *,
+    form: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+    path_fraction: RealInput,
+) -> _ParentActuationPath:
     """Enclose the fixed four-slow-unit cubic recipe at ``0<=v<=1``.
 
     The complete initial state is supplied independently of its response. The
@@ -237,7 +244,7 @@ class _OrganizedParentConstructiveActuation:
 
 
 def _assess_organized_parent_constructive_actuation(
-    *, form_error_bounds, phase_error_bounds
+    *, form_error_bounds: Iterable[RealInput], phase_error_bounds: Iterable[RealInput]
 ) -> _OrganizedParentConstructiveActuation:
     """Rebuild the source and certify the fixed cubic path, work and release.
 

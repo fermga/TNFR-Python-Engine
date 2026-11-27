@@ -10,9 +10,11 @@ of mathematical equivalence or empirical agreement.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, pi_interval
 from .relational_observations import _ordered
@@ -36,7 +38,7 @@ _SCOPE = (
 )
 
 
-def _positive_box(value, label):
+def _positive_box(value: RealInput | I, label: str) -> I:
     """Admit primitive positivity before outward materialization."""
     if type(value) is I:
         if value.lo <= 0:
@@ -50,7 +52,7 @@ def _positive_box(value, label):
     return _positive_interval(normalized, normalized, label)
 
 
-def _positive_interval(lower, upper, label):
+def _positive_interval(lower: Q, upper: Q, label: str) -> I:
     result = I(lower, upper)
     if result.lo <= 0:
         raise ValueError(
@@ -60,14 +62,16 @@ def _positive_interval(lower, upper, label):
     return result
 
 
-def _positive_vector(values, label, size):
+def _positive_vector(
+    values: Iterable[RealInput | I], label: str, size: int
+) -> tuple[I, ...]:
     raw = _ordered(values, label, limit=size + 1)
     if len(raw) != size:
         raise ValueError(f"{label} requires exactly {size} ordered branch values")
     return tuple(_positive_box(value, f"{label}[{i}]") for i, value in enumerate(raw))
 
 
-def _intersection(values):
+def _intersection(values: Sequence[I]) -> I | None:
     lower = max(value.lo for value in values)
     upper = min(value.hi for value in values)
     return None if lower > upper else I(lower, upper)
@@ -103,8 +107,11 @@ class _OrganizedElectricalSineComparison:
 
 
 def _calibrate_organized_electrical_components(
-    *, capacitances, conductances, josephson_constant
-):
+    *,
+    capacitances: Iterable[RealInput | I],
+    conductances: Iterable[RealInput | I],
+    josephson_constant: RealInput | I,
+) -> _OrganizedElectricalCalibration:
     """Enclose bridge scales after supplied independent component calibration.
 
     Both vectors contain fifteen positive mutual branch values in
@@ -149,7 +156,7 @@ def _calibrate_organized_electrical_components(
         if missing
     )
     kappa = clock = predicted = None
-    if not exclusions:
+    if c is not None and g is not None:
         kappa = _positive_interval(
             a0.lo * gamma.lo * g.lo / 9,
             a0.hi * gamma.hi * g.hi / 9,
@@ -179,8 +186,12 @@ def _calibrate_organized_electrical_components(
 
 
 def _compare_organized_electrical_sine_amplitudes(
-    *, capacitances, conductances, josephson_constant, sine_amplitudes
-):
+    *,
+    capacitances: Iterable[RealInput | I],
+    conductances: Iterable[RealInput | I],
+    josephson_constant: RealInput | I,
+    sine_amplitudes: Iterable[RealInput | I],
+) -> _OrganizedElectricalSineComparison:
     """Test necessary fixed-map relations using freshly admitted primitives.
 
     The ten positive sine amplitudes use ``_WHEEL_PAIRS``: lexicographic
@@ -213,6 +224,7 @@ def _compare_organized_electrical_sine_amplitudes(
     else:
         c = calibration.capacitance_scale_bounds
         g = calibration.conductance_scale_bounds
+        assert c is not None and g is not None
         a0 = calibration.josephson_constant_bounds
         ratio = _positive_interval(
             c.lo * common.lo / (a0.hi * g.hi**2),
@@ -220,6 +232,7 @@ def _compare_organized_electrical_sine_amplitudes(
             "dimensionless_ratio",
         )
         prediction = calibration.predicted_sine_amplitude_bounds
+        assert prediction is not None
         if _intersection((common, prediction)) is None:
             status = "sine_amplitude_relation_excluded"
             exclusions += ("predicted_sine_amplitude_intersection_empty",)

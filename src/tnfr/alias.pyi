@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping, MutableMapping
-from typing import TYPE_CHECKING, Any, Hashable, TypeVar
+from typing import TYPE_CHECKING, Any, Hashable, Literal, TypeVar, overload
 
 from .types import FloatArray, NodeId
 
@@ -20,8 +20,37 @@ class AbsMaxResult:
 
 SCALAR_SETTERS: dict[str, dict[str, Any]]
 
+@overload
 def get_attr(
-    d: dict[str, Any],
+    d: Mapping[str, Any],
+    aliases: Iterable[str],
+    default: Literal[-1, 0, 1],
+    *,
+    strict: bool = ...,
+    log_level: int | None = ...,
+) -> float: ...
+@overload
+def get_attr(
+    d: Mapping[str, Any],
+    aliases: Iterable[str],
+    default: float,
+    *,
+    strict: Literal[True],
+    log_level: int | None = ...,
+) -> float: ...
+@overload
+def get_attr(
+    d: Mapping[str, Any],
+    aliases: Iterable[str],
+    default: T,
+    *,
+    strict: Literal[True],
+    log_level: int | None = ...,
+    conv: Callable[[Any], T],
+) -> T: ...
+@overload
+def get_attr(
+    d: Mapping[str, Any],
     aliases: Iterable[str],
     default: T | None = ...,
     *,
@@ -29,6 +58,33 @@ def get_attr(
     log_level: int | None = ...,
     conv: Callable[[Any], T] = ...,
 ) -> T | None: ...
+def _node_scalar_epi(G: nx.Graph, node: NodeId) -> float: ...
+@overload
+def get_theta_attr(
+    d: Mapping[str, Any],
+    default: Literal[-1, 0, 1],
+    *,
+    strict: bool = ...,
+    log_level: int | None = ...,
+) -> float: ...
+@overload
+def get_theta_attr(
+    d: Mapping[str, Any],
+    default: float,
+    *,
+    strict: Literal[True],
+    log_level: int | None = ...,
+) -> float: ...
+@overload
+def get_theta_attr(
+    d: Mapping[str, Any],
+    default: T,
+    *,
+    strict: Literal[True],
+    log_level: int | None = ...,
+    conv: Callable[[Any], T],
+) -> T: ...
+@overload
 def get_theta_attr(
     d: Mapping[str, Any],
     default: T | None = ...,
@@ -49,20 +105,20 @@ def collect_theta_attr(
     default: float = ...,
 ) -> FloatArray | list[float]: ...
 def set_attr_generic(
-    d: dict[str, Any],
+    d: MutableMapping[str, Any],
     aliases: Iterable[str],
     value: Any,
     *,
     conv: Callable[[Any], T],
 ) -> T: ...
 def set_attr(
-    d: dict[str, Any],
+    d: MutableMapping[str, Any],
     aliases: Iterable[str],
     value: Any,
     conv: Callable[[Any], T] = ...,
 ) -> T: ...
 def get_attr_str(
-    d: dict[str, Any],
+    d: Mapping[str, Any],
     aliases: Iterable[str],
     default: str | None = ...,
     *,
@@ -70,7 +126,9 @@ def get_attr_str(
     log_level: int | None = ...,
     conv: Callable[[Any], str] = ...,
 ) -> str | None: ...
-def set_attr_str(d: dict[str, Any], aliases: Iterable[str], value: Any) -> str: ...
+def set_attr_str(
+    d: MutableMapping[str, Any], aliases: Iterable[str], value: Any
+) -> str: ...
 def set_theta_attr(d: MutableMapping[str, Any], value: Any) -> float: ...
 def multi_recompute_abs_max(
     G: "nx.Graph", alias_map: Mapping[str, tuple[str, ...]]

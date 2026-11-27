@@ -7,9 +7,12 @@ they install no support, event, trajectory or subsequent identity claim.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypedDict, TypeVar
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, cos, pi_interval, sin
 from ._organized_parent_acquisition import (
@@ -63,7 +66,7 @@ class _OrganizedSourceGeometry:
     )
 
 
-def _derive_organized_source_port():
+def _derive_organized_source_port() -> _OrganizedSourceGeometry:
     host = _derive_repeated_composition(interface="matching")
     donor = tuple((36 + j, 36 + (j + 1) % 9, Q(1)) for j in range(9))
     ports = tuple((j, 36 + j, Q(1)) for j in range(9))
@@ -84,7 +87,38 @@ def _derive_organized_source_port():
     )
 
 
-def _organized_source_rate_rows(*, geometry, gradient, current):
+_Readout = TypeVar("_Readout", Q, I)
+
+
+class _SourceRates(TypedDict):
+    form_tau_rate_bounds: tuple[I, ...]
+    phase_tau_rate_bounds: tuple[I, ...]
+    form_slow_rate_bounds: tuple[I, ...]
+    phase_slow_rate_bounds: tuple[I, ...]
+    form_original_rate_bounds: tuple[I, ...]
+    phase_original_rate_bounds: tuple[I, ...]
+
+
+class _CapacityRows(TypedDict):
+    pressure_tau_bounds: tuple[I, ...]
+    form_tau_rate_bounds: tuple[I, ...]
+    phase_tau_rate_bounds: tuple[I, ...]
+    form_slow_rate_bounds: tuple[I, ...]
+    phase_slow_rate_bounds: tuple[I, ...]
+    form_original_rate_bounds: tuple[I, ...]
+    phase_original_rate_bounds: tuple[I, ...]
+    dissipation_tau: Q
+    storage_tau_rate_bounds: I
+    storage_rate_from_rows_bounds: I
+    balance_residual_bounds: I
+
+
+def _organized_source_rate_rows(
+    *,
+    geometry: _OrganizedSourceGeometry,
+    gradient: tuple[Q, ...],
+    current: tuple[I, ...],
+) -> _SourceRates:
     """Assemble the declared unit-capacity rows from caller-admitted fields."""
     gamma, k = geometry.gamma_bounds, geometry.clock_factor
     form = tuple(k * (-q + gamma * value) for q, value in zip(gradient, current))
@@ -142,7 +176,9 @@ class _OrganizedSourcePhaseState:
     )
 
 
-def _observe_organized_source_phase_state(*, form, phases):
+def _observe_organized_source_phase_state(
+    *, form: Iterable[RealInput], phases: Iterable[RealInput]
+) -> _OrganizedSourcePhaseState:
     """Observe the fixed full law directly at raw finite phase coordinates.
 
     Exact rationals and represented reals use the same primitive admission as
@@ -254,7 +290,9 @@ class _OrganizedSourceObservation:
     )
 
 
-def _observe_organized_source_port(*, form, phase_offsets):
+def _observe_organized_source_port(
+    *, form: Iterable[RealInput], phase_offsets: Iterable[RealInput]
+) -> _OrganizedSourceObservation:
     """Observe the declared full law from signed forms and real lifted offsets."""
     values = _vector(form, "form", 45)
     offsets = _vector(phase_offsets, "phase_offsets", 45)
@@ -314,7 +352,7 @@ def _observe_organized_source_port(*, form, phase_offsets):
     total_costs = tuple(I(a) + b for a, b in zip(costs, potential))
     slow = 2 / gamma**2
 
-    def means(vector, zero):
+    def means(vector: tuple[_Readout, ...], zero: _Readout) -> tuple[_Readout, ...]:
         return tuple(
             sum(vector[start : start + 9], zero) / 9 for start in range(0, 45, 9)
         )
@@ -402,7 +440,9 @@ class _OrganizedSourceCapacityObservation:
     )
 
 
-def _admit_organized_source_capacities(capacities, phase_mobility):
+def _admit_organized_source_capacities(
+    capacities: Iterable[RealInput], phase_mobility: str
+) -> tuple[Q, ...]:
     """Admit the supplied mobility branch before constructing any observation."""
     if type(phase_mobility) is not str or phase_mobility not in (
         "shared_capacity",
@@ -415,7 +455,12 @@ def _admit_organized_source_capacities(capacities, phase_mobility):
     return mobilities
 
 
-def _organized_source_capacity_rows(*, reference, mobilities, phase_mobility):
+def _organized_source_capacity_rows(
+    *,
+    reference: _OrganizedSourceObservation | _OrganizedSourcePhaseState,
+    mobilities: tuple[Q, ...],
+    phase_mobility: str,
+) -> _CapacityRows:
     """Share complete-law algebra across ideal-offset and raw-phase observers."""
     gradient, current = reference.form_gradient, reference.phase_current_bounds
     gamma, k = reference.geometry.gamma_bounds, reference.geometry.clock_factor
@@ -459,8 +504,12 @@ def _organized_source_capacity_rows(*, reference, mobilities, phase_mobility):
 
 
 def _observe_organized_source_capacity(
-    *, form, phase_offsets, capacities, phase_mobility
-):
+    *,
+    form: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+    capacities: Iterable[RealInput],
+    phase_mobility: str,
+) -> _OrganizedSourceCapacityObservation:
     """Observe supplied held capacities without replacing the pressure law.
 
     ``shared_capacity`` multiplies both complete rows by the same local
@@ -525,7 +574,13 @@ class _OrganizedSourceRawCapacityObservation:
     )
 
 
-def _observe_organized_source_raw_capacity(*, form, phases, capacities, phase_mobility):
+def _observe_organized_source_raw_capacity(
+    *,
+    form: Iterable[RealInput],
+    phases: Iterable[RealInput],
+    capacities: Iterable[RealInput],
+    phase_mobility: str,
+) -> _OrganizedSourceRawCapacityObservation:
     """Reuse raw trigonometric fields with an explicit held-capacity law.
 
     Zero capacity is admitted here, but cannot support an inverse-capacity
@@ -585,7 +640,12 @@ class _OrganizedSourceFormJump:
     )
 
 
-def _observe_organized_source_form_jump(*, form_before, form_after, phase_offsets):
+def _observe_organized_source_form_jump(
+    *,
+    form_before: Iterable[RealInput],
+    form_after: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+) -> _OrganizedSourceFormJump:
     """Rebuild the same-law balance for two supplied form endpoints.
 
     Callers relating this calculation to an executed event must separately
@@ -657,7 +717,9 @@ class _OrganizedSourceAcceleration:
     )
 
 
-def _observe_organized_source_acceleration(*, form, phase_offsets):
+def _observe_organized_source_acceleration(
+    *, form: Iterable[RealInput], phase_offsets: Iterable[RealInput]
+) -> _OrganizedSourceAcceleration:
     """Differentiate both complete rows, accepting no cached observation.
 
     The first-row owner admits every primitive before deriving geometry or
@@ -686,7 +748,7 @@ def _observe_organized_source_acceleration(*, form, phase_offsets):
     slow_factor = (2 / gamma**2) ** 2
     original_factor = _ORIGINAL_CLOCK_FACTOR**2
 
-    def means(row):
+    def means(row: tuple[I, ...]) -> tuple[I, ...]:
         return tuple(sum(row[start : start + 9], I(0)) / 9 for start in range(0, 45, 9))
 
     return _OrganizedSourceAcceleration(
@@ -718,7 +780,9 @@ class _OrganizedSourceReflectionState:
     phase_offsets: tuple[Q, ...]
 
 
-def _lift_organized_source_reflection(*, form_coordinates, phase_coordinates):
+def _lift_organized_source_reflection(
+    *, form_coordinates: Iterable[RealInput], phase_coordinates: Iterable[RealInput]
+) -> _OrganizedSourceReflectionState:
     """Lift twenty forms and twenty deviations from the fixed offset origin.
 
     Coordinate order is child-major, then slots (0, 2, 3, 4). This chart
@@ -742,7 +806,9 @@ def _lift_organized_source_reflection(*, form_coordinates, phase_coordinates):
     )
 
 
-def _restrict_organized_source_reflection(*, form, phase_offsets):
+def _restrict_organized_source_reflection(
+    *, form: Iterable[RealInput], phase_offsets: Iterable[RealInput]
+) -> _OrganizedSourceReflectionState:
     """Restrict an admitted fine state; reject rather than project off-sector data.
 
     Real offsets belong to the declared continuous lift. Circularly equivalent
@@ -792,7 +858,9 @@ class _OrganizedSourceReflectionObservation:
     )
 
 
-def _observe_organized_source_reflection(*, form_coordinates, phase_coordinates):
+def _observe_organized_source_reflection(
+    *, form_coordinates: Iterable[RealInput], phase_coordinates: Iterable[RealInput]
+) -> _OrganizedSourceReflectionObservation:
     """Evaluate the exact conditional chart through the existing fine owner.
 
     The mathematical intertwining proof belongs to ORGANIZED_SOURCE_PORT.md;
@@ -806,7 +874,7 @@ def _observe_organized_source_reflection(*, form_coordinates, phase_coordinates)
         form=state.form, phase_offsets=state.phase_offsets
     )
 
-    def select(row):
+    def select(row: tuple[I, ...]) -> tuple[I, ...]:
         return tuple(row[i] for i in _REFLECTION_NODES)
 
     return _OrganizedSourceReflectionObservation(
@@ -863,25 +931,29 @@ class _OrganizedSourceCollective:
     )
 
 
-def _observe_organized_source_collective(*, form_means, phase_origins):
+def _observe_organized_source_collective(
+    *, form_means: Iterable[RealInput], phase_origins: Iterable[RealInput]
+) -> _OrganizedSourceCollective:
     """Evaluate the exact carrier restriction, not a generic mean closure."""
     values = _vector(form_means, "form_means", 5)
     origins = _vector(phase_origins, "phase_origins", 5)
     return _observe_admitted_collective(values, origins)
 
 
-def _observe_admitted_collective(values, origins):
+def _observe_admitted_collective(
+    values: tuple[Q, ...], origins: tuple[Q, ...]
+) -> _OrganizedSourceCollective:
     geometry = _derive_organized_source_port()
     gamma, k = geometry.gamma_bounds, geometry.clock_factor
     edges = tuple((a, b, Q(1)) for a, b in geometry.collective_edges)
     costs, gradient = _prepared_form_costs(form=values, weighted_edges=edges)
     current, potentials = [I(0) for _ in range(5)], []
     for a, b in geometry.collective_edges:
-        gap = I(origins[b] - origins[a])
-        edge_current = sin(gap)
+        edge_gap = I(origins[b] - origins[a])
+        edge_current = sin(edge_gap)
         current[a] += edge_current
         current[b] -= edge_current
-        potentials.append(1 - cos(gap))
+        potentials.append(1 - cos(edge_gap))
     dx = tuple(k * (-q + gamma * v) for q, v in zip(gradient, current))
     dt = tuple(k * gamma * q for q in gradient)
     difference, gap = values[4] - values[0], origins[4] - origins[0]
@@ -927,8 +999,12 @@ def _observe_admitted_collective(values, origins):
 
 
 def _reconstruct_organized_source_collective(
-    *, host_form_means, host_phase_origins, conserved_form_total, conserved_phase_total
-):
+    *,
+    host_form_means: Iterable[RealInput],
+    host_phase_origins: Iterable[RealInput],
+    conserved_form_total: RealInput,
+    conserved_phase_total: RealInput,
+) -> _OrganizedSourceCollective:
     """Recover donor means from sums of FIVE CHILD MEANS and four host means.
 
     The retained constants equal raw 45-node totals divided by nine. This
@@ -1009,11 +1085,11 @@ class _OrganizedSourceAttachment:
 
 def _assess_organized_source_attachment(
     *,
-    host_form_error_bounds,
-    host_phase_error_bounds,
-    donor_form_error_bound,
-    donor_phase_error_bound,
-):
+    host_form_error_bounds: Iterable[RealInput],
+    host_phase_error_bounds: Iterable[RealInput],
+    donor_form_error_bound: RealInput,
+    donor_phase_error_bound: RealInput,
+) -> _OrganizedSourceAttachment:
     """Rebuild both preparation histories before admitting their new contact."""
     host_rx = _vector(host_form_error_bounds, "host_form_error_bounds", 4)
     host_rt = _vector(host_phase_error_bounds, "host_phase_error_bounds", 4)
@@ -1171,7 +1247,9 @@ class _OrganizedSourceEmission:
     )
 
 
-def _source_emission_geometry(geometry):
+def _source_emission_geometry(
+    geometry: _OrganizedSourceGeometry,
+) -> tuple[bool, int, Q, Q, Q]:
     """Check the actual Cartesian support before using its gap certificate."""
     expected_cycles = {
         tuple(sorted((9 * child + slot, 9 * child + (slot + 1) % 9)))
@@ -1184,7 +1262,7 @@ def _source_emission_geometry(geometry):
     edges = geometry.weighted_edges
     actual = {tuple(sorted((a, b))) for a, b, _ in edges}
     degrees = tuple(sum(node in (a, b) for a, b, _ in edges) for node in range(45))
-    adjacency = [set() for _ in range(5)]
+    adjacency: list[set[int]] = [set() for _ in range(5)]
     for a, b in _COLLECTIVE_EDGES:
         adjacency[a].add(b)
         adjacency[b].add(a)
@@ -1227,11 +1305,11 @@ def _source_emission_geometry(geometry):
 
 def _assess_organized_source_emission(
     *,
-    host_form_error_bounds,
-    host_phase_error_bounds,
-    donor_form_error_bound,
-    donor_phase_error_bound,
-):
+    host_form_error_bounds: Iterable[RealInput],
+    host_phase_error_bounds: Iterable[RealInput],
+    donor_form_error_bound: RealInput,
+    donor_phase_error_bound: RealInput,
+) -> _OrganizedSourceEmission:
     """Re-admit the fixed source and bound every finite-duration AL form target.
 
     On the zero-form-mean leaf, Duhamel bounds the full form norm by the

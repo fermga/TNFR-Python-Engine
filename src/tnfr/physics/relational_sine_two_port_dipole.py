@@ -9,8 +9,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypedDict
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._fixed_rows import fixed_pair
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._exact_linear_algebra import exact_symmetric_semidefinite
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval, sin
@@ -40,7 +43,32 @@ _ETA_UPPER = Q(1, 9000000)
 _GAMMA_UPPER = Q(1, 3069)
 
 
-def _dipole_geometry():
+class _DipoleGeometry(TypedDict):
+    geometry: PhaseCycleGeometry
+    disconnected_edges: tuple[tuple[int, int], ...]
+    degrees_by_model: tuple[tuple[int, ...], tuple[int, ...]]
+    laplacians: tuple[tuple[tuple[Q, ...], ...], ...]
+    normalized_gap_slack_matrices: tuple[tuple[tuple[Q, ...], ...], ...]
+    normalized_upper_slack_matrices: tuple[tuple[tuple[Q, ...], ...], ...]
+    dipole: tuple[Q, ...]
+
+
+class _WarmupEnvelope(TypedDict):
+    phase_stiffness_lower_bound: Q
+    phase_stiffness_upper_bound: Q
+    lyapunov_position_lower_coefficient: Q
+    lyapunov_position_upper_coefficient: Q
+    lyapunov_decay_rate: Q
+    warmup_decay_exponent: Q
+    warmup_decay_power: int
+    warmup_decay_upper_bound: Q
+    initial_lyapunov_upper_bound: Q
+    returned_lyapunov_candidate: Q
+    warmup_form_norm_squared_candidate: Q
+    warmup_phase_norm_squared_candidate: Q
+
+
+def _dipole_geometry() -> _DipoleGeometry:
     """Verify both actual supports on their respective mean-free spaces."""
     geometry = _derive(_NODES, _EDGES)
     control = tuple(edge for edge in _EDGES if edge not in ((0, 9), (1, 10)))
@@ -99,10 +127,10 @@ def _dipole_geometry():
         laplacians.append(laplacian)
         lower_rows.append(lower)
         upper_rows.append(upper)
-    return dict(
+    return _DipoleGeometry(
         geometry=geometry,
         disconnected_edges=control,
-        degrees_by_model=tuple(degree_rows),
+        degrees_by_model=fixed_pair(degree_rows),
         laplacians=tuple(laplacians),
         normalized_gap_slack_matrices=tuple(lower_rows),
         normalized_upper_slack_matrices=tuple(upper_rows),
@@ -110,7 +138,7 @@ def _dipole_geometry():
     )
 
 
-def _warmup_envelope(duration):
+def _warmup_envelope(duration: Q) -> _WarmupEnvelope:
     """Pure rational bounds in Euclidean coordinates after the degree isometry."""
     mu, stiffness, lower, upper, rate = _sine_lyapunov_coefficients(
         eta_lower=_ETA_LOWER,
@@ -119,6 +147,16 @@ def _warmup_envelope(duration):
         gap_lower=_GAP,
         rate_upper=_RATE,
     )
+    if (
+        mu is None
+        or stiffness is None
+        or lower is None
+        or upper is None
+        or rate is None
+    ):
+        raise ArithmeticError(
+            "the fixed warmup geometry requires positive Lyapunov coefficients"
+        )
     exponent = rate * duration
     power = exponent.numerator // exponent.denominator
     if not 0 <= power <= 4096:
@@ -142,7 +180,7 @@ def _warmup_envelope(duration):
         rate_upper=_RATE,
         position_lower=lower,
     )
-    return dict(
+    return _WarmupEnvelope(
         phase_stiffness_lower_bound=mu,
         phase_stiffness_upper_bound=stiffness,
         lyapunov_position_lower_coefficient=lower,
@@ -293,7 +331,7 @@ class SineTwoPortDipole:
         "no_capture_producer_trajectory_autonomous_probe_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-two-port-dipole.v1", "report": _project(self)}
@@ -301,14 +339,14 @@ class SineTwoPortDipole:
 
 def assess_sine_two_port_dipole(
     *,
-    warmup_duration,
-    form_radius,
-    phase_radius,
-    phase_increment,
-    probe_duration,
-    readout_error_bound,
-    contrast_threshold,
-    work_allowance,
+    warmup_duration: RealInput,
+    form_radius: RealInput,
+    phase_radius: RealInput,
+    phase_increment: RealInput,
+    probe_duration: RealInput,
+    readout_error_bound: RealInput,
+    contrast_threshold: RealInput,
+    work_allowance: RealInput,
 ) -> SineTwoPortDipole:
     """Assess a supplied dipole after a finite conditional complete-law warmup.
 
@@ -395,32 +433,49 @@ def assess_sine_two_port_dipole(
     geometry_ok = False
     work_error = 4 * amplitude * y
     if target_ok:
+        if target.bulk_arc_turn_bounds is None:
+            raise ArithmeticError("admitted target requires bulk arc bounds")
         angles = (2 * pi * target.bulk_arc_turn_bounds[0], 4 * pi / 9)
         gap = cos(angles[1] - amplitude / 2) - cos(angles[0] - amplitude / 2)
         geometry_ok = gap.lo > Q(1, 32)
-        slopes = tuple(
+        slopes = fixed_pair(
             -gamma * (sin(b + amplitude) - sin(b - 2 * amplitude)) for b in angles
         )
-        ideal = tuple(value * horizon for value in slopes)
+        ideal = fixed_pair(value * horizon for value in slopes)
         contrast_ideal = 2 * gamma * horizon * sin(I(Q(3, 2) * amplitude)) * gap
-        nominal_work = tuple(
+        nominal_work = fixed_pair(
             3 * cos(b) - 2 * cos(b + amplitude) - cos(b - 2 * amplitude) for b in angles
         )
-        work_candidates = tuple(
+        work_candidates = fixed_pair(
             value + I(-work_error, work_error) for value in nominal_work
         )
-        energies = tuple(x**2 + y**2 + value.hi for value in work_candidates)
-    true = tuple(value + I(-error, error) for value in ideal) if warmed else None
+        energies = fixed_pair(x**2 + y**2 + value.hi for value in work_candidates)
+    if warmed and (
+        ideal is None
+        or contrast_ideal is None
+        or energies is None
+        or work_candidates is None
+    ):
+        raise ArithmeticError("strict warmup requires both model envelopes")
+    true = (
+        fixed_pair(value + I(-error, error) for value in ideal)
+        if warmed and ideal is not None
+        else None
+    )
     recorded = (
-        tuple(value + I(-2 * noise, 2 * noise) for value in true) if warmed else None
+        fixed_pair(value + I(-2 * noise, 2 * noise) for value in true)
+        if true is not None
+        else None
     )
     contrast = (
         contrast_ideal + I(-2 * error - 4 * noise, 2 * error + 4 * noise)
-        if warmed
+        if warmed and contrast_ideal is not None
         else None
     )
     response_margin = contrast.lo - threshold if contrast is not None else None
-    response = warmed and geometry_ok and response_margin > 0
+    response = (
+        warmed and geometry_ok and response_margin is not None and response_margin > 0
+    )
     heat_exponent = _GAP * duration
     heat_form = Q(7, 65536 * 2**128) if heat_exponent >= 128 else None
     heat_ok = heat_form is not None and heat_form <= x
@@ -434,17 +489,31 @@ def assess_sine_two_port_dipole(
         warmed and geometry_ok and heat_margin is not None and heat_margin > 0
     )
     works = work_candidates if warmed else None
-    work_margins = tuple(allowance - value.hi for value in works) if warmed else None
-    work_flags = (
-        tuple(value >= 0 for value in work_margins) if warmed else (False, False)
+    work_margins = (
+        fixed_pair(allowance - value.hi for value in works)
+        if works is not None
+        else None
     )
-    positive_work = tuple(value.lo > 0 for value in works) if warmed else (False, False)
+    work_flags = (
+        fixed_pair(value >= 0 for value in work_margins)
+        if work_margins is not None
+        else (False, False)
+    )
+    positive_work = (
+        fixed_pair(value.lo > 0 for value in works)
+        if works is not None
+        else (False, False)
+    )
     norm = x**2 + (y + 2 * amplitude) ** 2
     radius_margin = _RADIUS**2 - norm if warmed else None
-    storage_margins = tuple(_BARRIER - value for value in energies) if warmed else None
+    storage_margins = (
+        fixed_pair(_BARRIER - value for value in energies)
+        if warmed and energies is not None
+        else None
+    )
     identity_flags = (
-        tuple(radius_margin > 0 and margin > 0 for margin in storage_margins)
-        if warmed
+        fixed_pair(radius_margin > 0 and margin > 0 for margin in storage_margins)
+        if storage_margins is not None and radius_margin is not None
         else (False, False)
     )
     reasons = tuple(
@@ -468,7 +537,14 @@ def assess_sine_two_port_dipole(
         if not flag
     )
     return SineTwoPortDipole(
-        **dict(zip(labels, values)),
+        warmup_duration=duration,
+        form_radius=x,
+        phase_radius=y,
+        phase_increment=amplitude,
+        probe_duration=horizon,
+        readout_error_bound=noise,
+        contrast_threshold=threshold,
+        work_allowance=allowance,
         **geometry,
         **warmup,
         reference_model=model,

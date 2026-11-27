@@ -61,7 +61,10 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
 import mpmath
 
@@ -74,7 +77,7 @@ from .analytic_continuation import fetch_riemann_zeros, scan_critical_line_for_p
 
 
 def li_coefficients_from_zeros(
-    zeros_upper: Sequence[complex],
+    zeros_upper: Sequence[complex] | NDArray[np.complex128],
     n_max: int,
     *,
     dps: int = 50,

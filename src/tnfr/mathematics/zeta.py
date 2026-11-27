@@ -26,11 +26,17 @@ HAS_BACKEND = True
 HAS_MPMATH = True
 
 # We use mpmath for high precision (FFT-based arithmetic for large numbers)
+from mpmath import fp as _fixed_precision
 from mpmath import mp as _mp
+from mpmath import mpc
 
 # Retain the declared 25-digit arithmetic without changing caller precision.
 # Bind every function to this context rather than mpmath's shared singleton.
 mp = _mp.clone()
+# mpmath 1.3 clones omit the fixed-precision context that zetazero uses
+# for its initial brackets. The final refinement runs in our private context.
+if not hasattr(mp, "_fp"):
+    mp._fp = _fixed_precision
 mp.dps = 25
 mp_fabs = mp.fabs
 mp_gamma = mp.gamma
@@ -43,7 +49,7 @@ mp_zetazero = mp.zetazero
 
 
 @cache_tnfr_computation(level=CacheLevel.DERIVED_METRICS, dependencies=set())
-def zeta_zero(n: int) -> complex:
+def zeta_zero(n: int) -> mpc:
     """
     Return the n-th non-trivial zero of the Riemann Zeta function.
     """
@@ -85,7 +91,7 @@ def structural_potential(s: complex | float | Any) -> float:
     """
     z = zeta_function(s)
     mag = abs(z)
-    return float(mp_log(mag + 1e-20))
+    return float(mp_log(mag + 1e-20).real)
 
 
 @cache_tnfr_computation(level=CacheLevel.DERIVED_METRICS, dependencies=set())

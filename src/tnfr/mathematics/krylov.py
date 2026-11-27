@@ -27,7 +27,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from fractions import Fraction
 
-from ._exact_linear_algebra import _rational_matrix, _rational_vector
+from ._exact_linear_algebra import _ExactRowBasis, _rational_matrix, _rational_vector
 from ._integer_admission import _integer_argument
 
 __all__ = [
@@ -133,29 +133,14 @@ def krylov_dimension(L: Matrix, v: Vector) -> int:
     """``dim span{v, Lv, L²v, …}`` (exact incremental row reduction)."""
     matrix, vector = _system(L, v)
     n = len(vector)
-    pivots: list[tuple[int, list[Fraction]]] = []
-
-    def reduce(row: list[Fraction]) -> list[Fraction]:
-        row = list(row)
-        for col, prow in pivots:
-            if row[col] != 0:
-                factor = row[col]
-                row = [a - factor * b for a, b in zip(row, prow)]
-        return row
-
+    basis = _ExactRowBasis(n)
     w = list(vector)
-    dim = 0
-    for _ in range(n):
-        r = reduce(list(w))
-        nz = next((c for c in range(n) if r[c] != 0), None)
-        if nz is None:
-            break
-        r = [x / r[nz] for x in r]
-        pivots.append((nz, r))
-        dim += 1
-        if dim < n:
+    for dimension in range(n):
+        if not basis.add(w):
+            return dimension
+        if dimension + 1 < n:
             w = _matvec(matrix, w)
-    return dim
+    return n
 
 
 def hankel_rank(L: Matrix, v: Vector, *, count: int | None = None) -> int:

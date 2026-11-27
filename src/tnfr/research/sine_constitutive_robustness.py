@@ -12,11 +12,13 @@ import argparse
 import ast
 import io
 import zipfile
+from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from pathlib import Path
 
 from .._exact_time import exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval
 from ..physics.relational_sine_comparison import (
@@ -31,7 +33,7 @@ from ..physics.relational_sine_regional import _branches
 from ..utils.io import json_dumps, json_loads, safe_write
 from .artifact_io import _require
 from .artifact_io import exact_record as _exact
-from .artifact_io import read_bytes_bounded
+from .artifact_io import read_bytes_bounded, require_record
 from .artifact_io import sha256_bytes as _sha
 from .artifact_io import verify_archive_members as _verify_archive
 
@@ -72,30 +74,31 @@ _METHOD_FILES = (
 )
 
 
-def _method_path(name):
+def _method_path(name: str) -> Path:
     return PACKAGE_ROOT / name.removeprefix("src/tnfr/")
 
 
-def _interval(raw):
-    _require(type(raw) is dict and set(raw) == {"lo", "hi"}, "invalid interval record")
+def _interval(raw: object) -> I:
+    if type(raw) is not dict or set(raw) != {"lo", "hi"}:
+        raise ValueError("invalid interval record")
     lower, upper = _exact(raw["lo"]), _exact(raw["hi"])
     _require(lower <= upper, "interval endpoints are reversed")
     return I(lower, upper)
 
 
-def _box(raw):
-    _require(
-        type(raw) is list and len(raw) == 20, "twenty full-state coordinates required"
-    )
+def _box(raw: object) -> tuple[I, ...]:
+    if type(raw) is not list or len(raw) != 20:
+        raise ValueError("twenty full-state coordinates required")
     return tuple(_interval(value) for value in raw)
 
 
-def _row(raw, size):
-    _require(type(raw) is list and len(raw) == size, "invalid exact row dimension")
+def _row(raw: object, size: int) -> tuple[Q, ...]:
+    if type(raw) is not list or len(raw) != size:
+        raise ValueError("invalid exact row dimension")
     return tuple(_exact(value) for value in raw)
 
 
-def _function_ast(data, name):
+def _function_ast(data: bytes, name: str) -> str:
     module = ast.parse(data.decode("utf-8-sig"))
     definitions = [
         item
@@ -106,7 +109,9 @@ def _function_ast(data, name):
     return ast.dump(definitions[0], include_attributes=False)
 
 
-def _load_frozen_evidence(directory):
+def _load_frozen_evidence(
+    directory: str | Path,
+) -> tuple[dict[str, object], dict[str, object]]:
     """Verify exact known bytes without importing the archived package."""
     path = Path(directory) / "response-v1.evidence.zip"
     bundle = read_bytes_bounded(path, max_bytes=16 * 1024**2)
@@ -118,7 +123,7 @@ def _load_frozen_evidence(directory):
             len(archive.namelist()) == 3 and set(archive.namelist()) == set(_ENTRIES),
             "evidence inventory differs",
         )
-        content = {}
+        content: dict[str, bytes] = {}
         for name, (size, digest) in _ENTRIES.items():
             info = archive.getinfo(name)
             _require(
@@ -128,8 +133,10 @@ def _load_frozen_evidence(directory):
             data = archive.read(name)
             _require(_sha(data) == digest, "evidence entry digest differs")
             content[name] = data
-    record = json_loads(content["response-v1.json"])
-    protocol = json_loads(content["response-v1.protocol.json"])
+    record = require_record(json_loads(content["response-v1.json"]), "response")
+    protocol = require_record(
+        json_loads(content["response-v1.protocol.json"]), "protocol"
+    )
     _require(
         record["protocol_sha256"] == _ENTRIES["response-v1.protocol.json"][1],
         "protocol association differs",
@@ -138,11 +145,18 @@ def _load_frozen_evidence(directory):
         record["source_archive_sha256"] == _ENTRIES["response-v1.source.zip"][1],
         "source archive association differs",
     )
+    hashes = require_record(protocol["source_sha256"], "source hashes")
+    if not all(isinstance(value, str) for value in hashes.values()):
+        raise ValueError("source hashes must be strings")
     _verify_archive(
-        io.BytesIO(content["response-v1.source.zip"]), protocol["source_sha256"]
+        io.BytesIO(content["response-v1.source.zip"]),
+        {key: value for key, value in hashes.items() if isinstance(value, str)},
     )
     with zipfile.ZipFile(io.BytesIO(content["response-v1.source.zip"])) as archive:
-        declaration = json_loads(archive.read(protocol["declaration_path"]))
+        declaration_path = protocol["declaration_path"]
+        if not isinstance(declaration_path, str):
+            raise ValueError("declaration path must be text")
+        declaration = json_loads(archive.read(declaration_path))
         _require(declaration == protocol["declaration"], "archived declaration differs")
         for filename, function in _FLOW_FUNCTIONS:
             _require(
@@ -153,7 +167,12 @@ def _load_frozen_evidence(directory):
     return record, protocol
 
 
-def _rebuild_source(report, declaration):
+def _rebuild_source(report: dict[str, object], declaration: dict[str, object]) -> tuple[
+    SineExchangeComparison,
+    tuple[tuple[int, int], ...],
+    tuple[int, ...],
+    tuple[tuple[int, int], ...],
+]:
     """Admit primitive state, full support and actual normalized clock law."""
     expected = {
         "schema": "tnfr.sine-metric-connection-declaration.v1",
@@ -167,18 +186,19 @@ def _rebuild_source(report, declaration):
         all(declaration.get(key) == value for key, value in expected.items()),
         "unsupported complete reference declaration",
     )
-    source = report["source"]
+    source = require_record(report["source"], "source")
     nodes = source["nodes"]
-    _require(
-        type(nodes) is list
-        and all(type(v) is int for v in nodes)
-        and nodes == declaration["nodes"] == list(range(10)),
-        "unsupported source node order",
-    )
+    if (
+        type(nodes) is not list
+        or not all(type(v) is int for v in nodes)
+        or nodes != declaration["nodes"]
+        or nodes != list(range(10))
+    ):
+        raise ValueError("unsupported source node order")
     _require(
         source["law"] == "normalized_sine_reciprocal_exchange", "source law differs"
     )
-    model = source["reference_model"]
+    model = require_record(source["reference_model"], "source model")
     _require(
         set(model) == {"epi_weight", "phase_weight", "storage_scale", "phase_domain"},
         "model fields differ",
@@ -195,10 +215,10 @@ def _rebuild_source(report, declaration):
         1, epi_weight=0, phase_weight=1, phase_domain="regular"
     )
     edges = source["edges"]
-    _require(
-        edges == declaration["edges"] and type(edges) is list, "source support differs"
-    )
-    neighbors = [[] for _ in nodes]
+    if type(edges) is not list or edges != declaration["edges"]:
+        raise ValueError("source support differs")
+    neighbors: list[list[int]] = [[] for _ in nodes]
+    admitted_edges: list[tuple[int, int]] = []
     for edge in edges:
         _require(
             type(edge) is list
@@ -207,34 +227,36 @@ def _rebuild_source(report, declaration):
             "invalid source edge",
         )
         i, j = edge
+        admitted_edges.append((i, j))
         neighbors[i].append(j)
         neighbors[j].append(i)
     form, phase, capacity = (
         _row(source[key], 10) for key in ("epi", "phase", "capacity")
     )
     for key, actual in (("form", form), ("phase", phase), ("capacity", capacity)):
+        values = declaration[key]
+        if type(values) is not list or not all(type(value) is str for value in values):
+            raise ValueError("literal exact preparation required")
         _require(
-            type(declaration[key]) is list
-            and all(type(value) is str for value in declaration[key]),
-            "literal exact preparation required",
-        )
-        _require(
-            tuple(Q(value) for value in declaration[key]) == actual,
+            tuple(Q(value) for value in values) == actual,
             "source primitive differs from frozen preparation",
         )
     _require(capacity == (Q(1),) * 10, "unit held capacities required")
-    neighbors, _ = _admit_support(neighbors, capacity[:-1], reference_model)
+    admitted_neighbors, _ = _admit_support(neighbors, capacity[:-1], reference_model)
     state = _comparison_from_state(
         _sine_state_from_rows(
-            tuple(nodes), tuple(map(tuple, edges)), form, phase, capacity, neighbors
+            tuple(nodes),
+            tuple(admitted_edges),
+            form,
+            phase,
+            capacity,
+            admitted_neighbors,
         ),
         reference_model,
     )
     cycle = declaration["cycle_indices"]
-    _require(
-        type(cycle) is list and all(type(value) is int for value in cycle),
-        "invalid cycle indices",
-    )
+    if type(cycle) is not list or not all(type(value) is int for value in cycle):
+        raise ValueError("invalid cycle indices")
     state, edge_indices, indices, pairs, _ = _private_leaf_support(state, cycle)
     observed_cycle = report["cycle_indices"]
     _require(
@@ -246,23 +268,29 @@ def _rebuild_source(report, declaration):
     return state, edge_indices, indices, pairs
 
 
-def _check_chain(forecast, source, direction, count):
+def _check_chain(
+    forecast: dict[str, object],
+    source: SineExchangeComparison,
+    direction: int,
+    count: int,
+) -> list[dict[str, object]]:
     """Check consumed association/grid without replaying its Taylor proof."""
     _require(
         type(forecast["direction"]) is int and forecast["direction"] == direction,
         "forecast direction differs",
     )
+    recorded_source = require_record(forecast["source"], "forecast source")
     _require(
-        forecast["source"]["nodes"] == list(source.nodes), "forecast node order differs"
+        recorded_source["nodes"] == list(source.nodes), "forecast node order differs"
     )
     _require(
-        forecast["source"]["edges"] == [list(edge) for edge in source.edges]
-        and forecast["source"]["law"] == source.law
+        recorded_source["edges"] == [list(edge) for edge in source.edges]
+        and recorded_source["law"] == source.law
         and forecast["clock"]
         == "original structural t; direction times elapsed duration",
         "forecast support, law or clock differs",
     )
-    model = forecast["source"]["reference_model"]
+    model = require_record(recorded_source["reference_model"], "forecast model")
     _require(
         set(model) == {"epi_weight", "phase_weight", "storage_scale", "phase_domain"}
         and model["phase_domain"] == "regular"
@@ -279,17 +307,15 @@ def _check_chain(forecast, source, direction, count):
         ("capacity", source.capacity),
     ):
         _require(
-            _row(forecast["source"][name], 10) == values,
+            _row(recorded_source[name], 10) == values,
             "forecast source association differs",
         )
     center = _row(forecast["initial_center"], 20)
     _require(center == source.epi + source.phase, "forecast initial center differs")
     radius = _exact(forecast["initial_metric_radius"])
     steps = forecast["steps"]
-    _require(
-        type(steps) is list and len(steps) >= count,
-        "required validated prefix unavailable",
-    )
+    if type(steps) is not list or len(steps) < count:
+        raise ValueError("required validated prefix unavailable")
     for index, step in enumerate(steps[:count]):
         _require(
             _exact(step["time"]) == index and _exact(step["duration"]) == 1,
@@ -305,7 +331,7 @@ def _check_chain(forecast, source, direction, count):
             step["endpoint_radius"]
         )
         _require(radius >= 0, "negative endpoint radius")
-    return steps
+    return [require_record(step, "forecast step") for step in steps]
 
 
 @dataclass(frozen=True)
@@ -356,7 +382,7 @@ class SineConstitutiveRobustness:
         "no_new_trajectory_coefficient_scan_numerical_budget_retry_or_frozen_evidence_change",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         self.source.to_dict()
@@ -366,32 +392,45 @@ class SineConstitutiveRobustness:
         }
 
 
-def _assess_record(record, protocol, *, evidence_sha256, method_source_sha256):
+def _assess_record(
+    record: dict[str, object],
+    protocol: dict[str, object],
+    *,
+    evidence_sha256: tuple[tuple[str, str], ...],
+    method_source_sha256: tuple[tuple[str, str], ...],
+) -> SineConstitutiveRobustness:
     """Consume only the known loader's validated-enclosure premise."""
     _require(
         record["schema"] == "tnfr.sine-metric-connection-response.v1"
         and record["evaluation_error"] is None,
         "completed known response required",
     )
-    _require(
-        type(record["passed"]) is bool and not record["passed"],
-        "original qualified verdict differs",
-    )
+    passed = record["passed"]
+    if type(passed) is not bool or passed:
+        raise ValueError("original qualified verdict differs")
     _require(
         protocol["schema"] == "tnfr.sine-metric-connection-protocol.v1"
-        and record["response"]["schema"] == "tnfr.sine-metric-connection.v1",
+        and require_record(record["response"], "response")["schema"]
+        == "tnfr.sine-metric-connection.v1",
         "evidence schema differs",
     )
-    report = record["response"]["report"]
-    source, edges, indices, pairs = _rebuild_source(report, protocol["declaration"])
-    forward = _check_chain(report["forward"], source, 1, 237)
-    backward = _check_chain(report["backward"], source, -1, 234)
+    report = require_record(
+        require_record(record["response"], "response")["report"], "report"
+    )
+    declaration = require_record(protocol["declaration"], "declaration")
+    source, edges, indices, pairs = _rebuild_source(report, declaration)
+    forward_record = require_record(report["forward"], "forward")
+    forward = _check_chain(forward_record, source, 1, 237)
+    backward = _check_chain(
+        require_record(report["backward"], "backward"), source, -1, 234
+    )
     initial = _box(forward[0]["initial_box"])
-    delta = _exact(report["forward"]["initial_coordinate_radius"])
+    delta = _exact(forward_record["initial_coordinate_radius"])
+    declared_radius = declaration["initial_coordinate_radius"]
+    if not isinstance(declared_radius, (str, int, Q, float)):
+        raise ValueError("invalid declared preparation radius")
     _require(
-        delta
-        == Q(protocol["declaration"]["initial_coordinate_radius"])
-        == Q(1, 2**100),
+        delta == Q(declared_radius) == Q(1, 2**100),
         "frozen independent preparation radius differs",
     )
     _require(
@@ -412,10 +451,8 @@ def _assess_record(record, protocol, *, evidence_sha256, method_source_sha256):
         branch, _, number, margin = _branches(
             tuple(tube[10 + j] - tube[10 + i] for i, j in pairs)
         )
-        _require(
-            number == 1 and margin is not None and margin > 0,
-            "retained reference target not strictly acute winding one",
-        )
+        if number != 1 or margin is None or margin <= 0:
+            raise ValueError("retained reference target not strictly acute winding one")
         _require(
             target_offsets is None or target_offsets == branch,
             "reference target branches differ",
@@ -471,13 +508,15 @@ def _assess_record(record, protocol, *, evidence_sha256, method_source_sha256):
         ),
         evidence_sha256=evidence_sha256,
         method_source_sha256=method_source_sha256,
-        retained_protocol_passed=record["passed"],
+        retained_protocol_passed=passed,
         status="certified" if excluded else "unavailable",
         reasons=reasons,
     )
 
 
-def assess_sine_constitutive_robustness(evidence_directory=DEFAULT_EVIDENCE_DIRECTORY):
+def assess_sine_constitutive_robustness(
+    evidence_directory: str | Path = DEFAULT_EVIDENCE_DIRECTORY,
+) -> SineConstitutiveRobustness:
     """Audit the fixed eta=1/100 test once from the known frozen evidence bundle.
 
     Missing, altered or unsupported evidence rejects. The recorded producer's
@@ -496,7 +535,7 @@ def assess_sine_constitutive_robustness(evidence_directory=DEFAULT_EVIDENCE_DIRE
     )
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--evidence-directory", type=Path, default=DEFAULT_EVIDENCE_DIRECTORY

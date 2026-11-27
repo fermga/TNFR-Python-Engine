@@ -6,9 +6,11 @@ The old circulation reader supplies only a fixed target domain; no phase
 jump, response or control history is claimed to occur in this preparation.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ._mixed_circulation_readiness import (
     _assess_mixed_circulation_readiness,
     _MixedCirculationReadiness,
@@ -123,7 +125,11 @@ class _MixedMaturePartnerObstruction:
     )
 
 
-def _assess_mixed_mature_partner_obstruction(*, form_error_bounds, phase_error_bounds):
+def _assess_mixed_mature_partner_obstruction(
+    *,
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+) -> "_MixedMaturePartnerObstruction":
     """Rebuild actual sources and the fixed target before bounding reachability."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")
@@ -251,6 +257,7 @@ def _assess_mixed_mature_partner_obstruction(*, form_error_bounds, phase_error_b
     target_radius = 3 * (_AMPLITUDE + _TARGET_ERROR) + _PREFIX
     target_ok = (
         prefix_ok
+        and target is not None
         and target.phase_jump_amplitude == _AMPLITUDE
         and target.phase_jump_error_bound == _TARGET_ERROR
         and target.readout_error_bound == _OLD_READOUT

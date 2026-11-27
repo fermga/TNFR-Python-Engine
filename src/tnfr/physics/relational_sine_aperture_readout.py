@@ -7,14 +7,20 @@ increment to cancel the same accumulator baseline symbolically.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypeVar
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._fixed_rows import fixed_pair
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._interval_taylor import MAX_ORDER, Jet
 from ..mathematics._rational_interval import INTERVAL_METHOD, I
 from ..mathematics._validated_taylor import (
+    AutonomousField,
+    Domain,
     ValidatedBoxTaylorStep,
     validated_box_taylor_step,
 )
@@ -26,23 +32,27 @@ from .relational_sine_two_port_compatibility import _EDGES, _NODES
 __all__ = ("SineApertureReadout", "bound_sine_aperture_readout")
 
 
-def _affine_clock_sine_field(model, geometry, degrees, clock_slope):
+_FieldScalar = TypeVar("_FieldScalar", I, Jet)
+
+
+def _affine_clock_sine_field(
+    model: RelationalExchangeModel,
+    geometry: PhaseCycleGeometry,
+    degrees: Iterable[int],
+    clock_slope: Q,
+) -> tuple[AutonomousField, Domain]:
     """Augment the shared complete structural law with rate and integral rows."""
     structural, _ = _full_sine_field(model, geometry, degrees)
 
-    def flow(state):
+    def flow(state: tuple[_FieldScalar, ...]) -> tuple[_FieldScalar, ...]:
         nodal_rates = structural(state[:36])
-        slope = (
-            Jet.constant(clock_slope, state[0].order)
-            if isinstance(state[0], Jet)
-            else I(clock_slope)
-        )
+        slope = state[0] * 0 + clock_slope
         return tuple(state[36] * rate for rate in nodal_rates) + (
             slope,
             state[4] - state[5],
         )
 
-    def domain(_):
+    def domain(_: tuple[I, ...]) -> tuple[Q]:
         # This polynomial/sine field is smooth on all R^38, even if an
         # outward tube for rho includes zero. Positivity of the prescribed
         # affine clock is proved separately from its exact endpoint rates.
@@ -128,10 +138,10 @@ class SineApertureReadout:
     )
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         return self.status == "admitted"
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-aperture-readout.v1", "report": _project(self)}
@@ -139,13 +149,13 @@ class SineApertureReadout:
 
 def bound_sine_aperture_readout(
     *,
-    initial_form_bounds,
-    initial_phase_bounds,
-    phase_increments,
-    probe_duration,
-    initial_clock_rate,
-    clock_slope,
-    order,
+    initial_form_bounds: Iterable[Iterable[RealInput]],
+    initial_phase_bounds: Iterable[Iterable[RealInput]],
+    phase_increments: Iterable[RealInput],
+    probe_duration: RealInput,
+    initial_clock_rate: RealInput,
+    clock_slope: RealInput,
+    order: int,
 ) -> SineApertureReadout:
     """Enclose four boxcar averages under one supplied affine-clock history.
 
@@ -178,7 +188,7 @@ def bound_sine_aperture_readout(
         raise ValueError(
             "phase_increments must contain exactly two cumulative amplitudes"
         )
-    amplitudes = tuple(
+    amplitudes = fixed_pair(
         exact_or_represented_real(value, f"phase_increments[{index}]")
         for index, value in enumerate(raw_amplitudes)
     )

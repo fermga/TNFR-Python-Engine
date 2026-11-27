@@ -170,7 +170,7 @@ def _plan_local_dissonance(G: TNFRGraph, node: Any) -> _LocalDissonancePlan:
         operator="Dissonance",
         label="DeltaNFR state",
     )
-    probe = nx.Graph()
+    probe: nx.Graph[object] = nx.Graph()
     probe.graph.update(G.graph)
     for key in GRAPH_RUNTIME_CACHE_KEYS:
         probe.graph.pop(key, None)
@@ -337,7 +337,7 @@ class Dissonance(Operator):
 
             super()._execute(G, node, **kw)
 
-            dnfr_after = float(get_attr(G.nodes[node], ALIAS_DNFR, 0.0))
+            dnfr_after = float(get_attr(G.nodes[node], ALIAS_DNFR, 0))
             actual_magnitude = abs(dnfr_after - local_plan.dnfr_before)
             if (
                 dnfr_after != local_plan.dnfr_after

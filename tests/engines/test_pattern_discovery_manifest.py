@@ -21,6 +21,136 @@ def sample_network():
     return G
 
 
+def test_detector_options_reach_their_own_methods(sample_network, monkeypatch):
+    engine = TNFREmergentPatternEngine()
+    received = {}
+
+    def record(method):
+        def detector(graph, **parameters):
+            assert graph is sample_network
+            received[method] = parameters
+            return []
+
+        return detector
+
+    expected = {
+        "discover_eigenmode_resonances": {
+            "time_window": 2.5,
+            "frequency_resolution": 16,
+        },
+        "discover_spectral_cascades": {"cascade_depth": 3},
+        "discover_entropy_flow_patterns": {"history_length": 7},
+        "discover_topological_invariants": {},
+        "discover_fractal_scaling_patterns": {"scale_range": (1, 4)},
+    }
+    for method in expected:
+        monkeypatch.setattr(engine, method, record(method))
+    engine.discover_all_patterns(
+        sample_network,
+        time_window=2.5,
+        frequency_resolution=16,
+        cascade_depth=3,
+        history_length=7,
+        scale_range=(1, 4),
+    )
+    assert received == expected
+    engine.discover_all_patterns(sample_network)
+    assert received == {method: {} for method in expected}
+    with pytest.raises(TypeError, match="unrecognized"):
+        engine.discover_all_patterns(sample_network, unrecognized=True)
+
+
+@pytest.mark.parametrize(
+    ("graph", "trace", "determinant", "components", "diameter"),
+    [
+        (nx.path_graph(5), 8, 5, 1, 4),
+        (nx.cycle_graph(5), 10, 25, 1, 2),
+        (nx.disjoint_union(nx.path_graph(3), nx.empty_graph(2)), 4, 3, 3, None),
+        (nx.empty_graph(5), 0, 1, 5, None),
+    ],
+)
+def test_topology_uses_the_unweighted_combinatorial_laplacian(
+    graph, trace, determinant, components, diameter
+):
+    nx.set_edge_attributes(graph, 0.0, "weight")
+    (result,) = TNFREmergentPatternEngine().discover_topological_invariants(graph)
+    signature = result.mathematical_signature
+    assert signature["laplacian"] == "unweighted_combinatorial"
+    assert signature["spectral_trace"] == pytest.approx(trace)
+    assert signature["spectral_determinant"] == pytest.approx(determinant)
+    assert signature["num_components"] == components
+    assert signature["diameter"] == diameter
+
+
+def test_topological_snapshots_at_zero_time_have_full_temporal_overlap():
+    engine = TNFREmergentPatternEngine()
+    (left,) = engine.discover_topological_invariants(nx.path_graph(5))
+    (right,) = engine.discover_topological_invariants(nx.cycle_graph(10))
+    assert engine.analyze_pattern_interactions([left, right]) == {
+        (left.pattern_type, right.pattern_type): 0.5
+    }
+
+
+def test_topological_trace_counts_parallel_edges_and_cancels_loops():
+    graph = nx.MultiGraph()
+    graph.add_nodes_from(range(3))
+    graph.add_edges_from([(0, 1), (0, 1), (1, 1)])
+    (result,) = TNFREmergentPatternEngine().discover_topological_invariants(graph)
+    assert result.mathematical_signature["spectral_trace"] == pytest.approx(4)
+    assert result.mathematical_signature["spectral_determinant"] == pytest.approx(4)
+    assert result.mathematical_signature["euler_characteristic"] == 0
+
+
+def test_box_cover_matches_full_distances_with_only_bounded_searches(monkeypatch):
+    graph = nx.relabel_nodes(nx.path_graph(80), lambda node: (17 * node) % 83)
+    distances = dict(nx.all_pairs_shortest_path_length(graph))
+    scales = range(2, 10)
+    counts = []
+    for scale in scales:
+        uncovered = set(graph)
+        count = 0
+        while uncovered:
+            seed = next(iter(uncovered))
+            box = {node for node in uncovered if distances[seed][node] <= scale}
+            uncovered -= box
+            count += 1
+        counts.append(count)
+
+    monkeypatch.setattr(
+        "tnfr.engines.pattern_discovery.mathematical_patterns.HAS_SCIPY", False
+    )
+    searches = []
+    single_source = nx.single_source_shortest_path_length
+
+    def bounded(source, seed, *, cutoff):
+        searches.append(cutoff)
+        return single_source(source, seed, cutoff=cutoff)
+
+    def forbid_all_pairs(*args, **kwargs):
+        pytest.fail("the cover needs only bounded balls around its seeds")
+
+    monkeypatch.setattr(nx, "all_pairs_shortest_path_length", forbid_all_pairs)
+    monkeypatch.setattr(nx, "single_source_shortest_path_length", bounded)
+    result = TNFREmergentPatternEngine().discover_fractal_scaling_patterns(graph)
+    assert len(result) == 1
+    signature = result[0].mathematical_signature
+    assert signature["scales"] == list(scales)
+    assert signature["box_counts"] == counts
+    assert [searches.count(scale) for scale in scales] == counts
+
+
+def test_box_cover_requires_positive_scales_and_connected_undirected_support():
+    engine = TNFREmergentPatternEngine()
+    with pytest.raises(ValueError, match="positive"):
+        engine.discover_fractal_scaling_patterns(nx.path_graph(20), (0, 8))
+    assert engine.discover_fractal_scaling_patterns(nx.empty_graph(20)) == []
+    assert (
+        engine.discover_fractal_scaling_patterns(nx.path_graph(20).to_directed()) == []
+    )
+    assert engine.discover_fractal_scaling_patterns(nx.path_graph(4)) == []
+    assert engine.discover_fractal_scaling_patterns(nx.complete_graph(20)) == []
+
+
 def test_export_pattern_manifest_creates_files(sample_network):
     """Test that export_pattern_manifest creates manifest and summary files."""
     engine = TNFREmergentPatternEngine()

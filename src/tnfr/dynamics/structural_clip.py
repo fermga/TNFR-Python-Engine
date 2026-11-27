@@ -12,7 +12,10 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
 from .._exact_time import finite_represented_real
 from ..config.defaults_core import CORE_DEFAULTS, CoreDefaults
@@ -233,7 +236,7 @@ def structural_clip_array(
     hi: float = 1.0,
     mode: Literal["hard", "soft"] = "hard",
     k: float = CoreDefaults().CLIP_SOFT_K,
-):
+) -> NDArray[np.float64]:
     """Apply :func:`structural_clip` elementwise without mutating ``values``."""
     lower, upper, resolved_mode, steepness = _validated_contract(lo, hi, mode, k)
     if np is None:  # pragma: no cover - NumPy is an engine dependency

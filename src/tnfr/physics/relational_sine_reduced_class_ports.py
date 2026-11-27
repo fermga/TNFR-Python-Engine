@@ -9,10 +9,12 @@ solver. Public calculations admit primitives and rebuild consumed coefficients.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._exact_linear_algebra import ExactSquareMatrix, exact_matrix_product
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval, sin
 from ._sine_formed_contact import (
@@ -54,13 +56,13 @@ def _reduced_port_matrices() -> (
     )
 
 
-def _class_index(value, label):
+def _class_index(value: int, label: str) -> int:
     if type(value) is not int or value not in (1, 2):
         raise ValueError(f"{label} must be an ordinary integer in {{1, 2}}")
     return value
 
 
-def _state_row(values, label):
+def _state_row(values: Iterable[RealInput], label: str) -> tuple[Q, ...]:
     raw = _ordered(values, label, limit=11)
     if len(raw) != 10:
         raise ValueError(f"{label} must contain exactly ten values")
@@ -70,30 +72,40 @@ def _state_row(values, label):
     )
 
 
-def _exact_action(matrix, vector):
+def _exact_action(matrix: ExactSquareMatrix, vector: tuple[Q, ...]) -> tuple[Q, ...]:
     """Apply an already admitted rational matrix through the shared product."""
     return tuple(
         row[0] for row in exact_matrix_product(matrix, tuple((x,) for x in vector))
     )
 
 
-def _interval_action(matrix, vector):
+def _interval_action(matrix: ExactSquareMatrix, vector: tuple[I, ...]) -> tuple[I, ...]:
     return tuple(
         sum((value * vector[j] for j, value in enumerate(row) if value), I(0))
         for row in matrix
     )
 
 
-def _reduced_parameters(donor_class, receiver_class):
+def _reduced_parameters(
+    donor_class: int, receiver_class: int
+) -> tuple[ExactSquareMatrix, ExactSquareMatrix, ExactSquareMatrix, tuple[I, I], I]:
     """Rebuild fixed coefficients after the caller admits primitive classes."""
     a, donor, receiver = _reduced_port_matrices()
     pi = pi_interval()
     gamma = 1 / (1023 * pi)
-    coefficients = tuple(cos(2 * k * pi / 9) for k in (donor_class, receiver_class))
+    coefficients = cos(2 * donor_class * pi / 9), cos(2 * receiver_class * pi / 9)
     return a, donor, receiver, coefficients, gamma
 
 
-def _reduced_receiver_jets(*, a, donor, receiver, coefficients, gamma, phi):
+def _reduced_receiver_jets(
+    *,
+    a: ExactSquareMatrix,
+    donor: ExactSquareMatrix,
+    receiver: ExactSquareMatrix,
+    coefficients: tuple[I, ...],
+    gamma: I,
+    phi: Q,
+) -> "tuple[I, I, I, I]":
     """Differentiate the same composed surrogate rows at its ideal zero state.
 
     The linearized bridge includes cos(phi); phase's initial derivative is
@@ -106,7 +118,7 @@ def _reduced_receiver_jets(*, a, donor, receiver, coefficients, gamma, phi):
     a2u = _exact_action(a, au)
     a3u = _exact_action(a, a2u)
 
-    def stiffness(vector):
+    def stiffness(vector: tuple[Q, ...]) -> tuple[I, ...]:
         d, r = _exact_action(donor, vector), _exact_action(receiver, vector)
         bridge_gap = vector[0] - vector[5]
         return tuple(
@@ -173,7 +185,7 @@ class SineReducedClassPortState:
         "no_solver_contact_selector_or_full_state_reconstruction_claim",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -183,7 +195,12 @@ class SineReducedClassPortState:
 
 
 def evaluate_sine_reduced_class_ports(
-    *, donor_class, receiver_class, forms, phase_deviations, phase_origin_difference
+    *,
+    donor_class: int,
+    receiver_class: int,
+    forms: Iterable[RealInput],
+    phase_deviations: Iterable[RealInput],
+    phase_origin_difference: RealInput,
 ) -> SineReducedClassPortState:
     """Evaluate the supplied reduced component composition from original values.
 
@@ -304,7 +321,7 @@ class SineReducedClassPorts:
         "no_incoming_report_ideal_reset_solver_parameter_search_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-reduced-class-ports.v1", "report": _project(self)}
@@ -312,18 +329,18 @@ class SineReducedClassPorts:
 
 def assess_sine_reduced_class_ports(
     *,
-    formation_time,
-    relaxation_duration,
-    phase_origin_difference,
-    contact_duration,
-    form_error_bound,
-    phase_error_bound,
-    endpoint_radius,
-    readout_error_bound,
-    radius,
-    work_allowance,
-    decay_power,
-    error_fraction,
+    formation_time: RealInput,
+    relaxation_duration: RealInput,
+    phase_origin_difference: RealInput,
+    contact_duration: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    endpoint_radius: RealInput,
+    readout_error_bound: RealInput,
+    radius: RealInput,
+    work_allowance: RealInput,
+    decay_power: int,
+    error_fraction: RealInput,
 ) -> SineReducedClassPorts:
     """Certify a receiver-two contrast using freshly rebuilt reduced components.
 
@@ -435,7 +452,17 @@ def assess_sine_reduced_class_ports(
         if not condition
     )
     return SineReducedClassPorts(
-        **v,
+        formation_time=v["formation_time"],
+        relaxation_duration=v["relaxation_duration"],
+        phase_origin_difference=v["phase_origin_difference"],
+        contact_duration=v["contact_duration"],
+        form_error_bound=v["form_error_bound"],
+        phase_error_bound=v["phase_error_bound"],
+        endpoint_radius=v["endpoint_radius"],
+        readout_error_bound=v["readout_error_bound"],
+        radius=v["radius"],
+        work_allowance=v["work_allowance"],
+        error_fraction=v["error_fraction"],
         decay_power=decay_power,
         unprobed_handoff=handoff,
         joined_contact_bounds=joined,

@@ -6,6 +6,8 @@ It does not execute a graph, establish that
 the supplied phases are reachable, or exclude correlated invariant sets.
 """
 
+from __future__ import annotations
+
 import math
 from dataclasses import dataclass
 from fractions import Fraction
@@ -252,7 +254,9 @@ def observe_c6_pressure_lattice(
     return _observe_rebuilt_c6_pressure_lattice(reference, epi)
 
 
-def _pressure_at_gradient_index(reference, node, index):
+def _pressure_at_gradient_index(
+    reference: C6PressureLatticeReference, node: int, index: int
+) -> float:
     """Read the proved row formula on an already rebuilt source.
 
     Integer gradient intervals can overapproximate attainable tuples. This
@@ -267,7 +271,9 @@ def _pressure_at_gradient_index(reference, node, index):
     return _finite_binary64(reference.sources[node] + product, "indexed C6 pressure")
 
 
-def _observe_rebuilt_c6_pressure_lattice(reference, epi):
+def _observe_rebuilt_c6_pressure_lattice(
+    reference: C6PressureLatticeReference, epi: tuple[float, ...]
+) -> C6PressureLatticeObservation:
     """Read one supplied tuple after the public source has been revalidated."""
     values = _binary64_tuple(epi, "epi")
     if len(values) != 6:
@@ -410,7 +416,7 @@ class C6PressureSignSector:
     signed_pressure_margin: Fraction | None
 
 
-def _require_c6_node(node):
+def _require_c6_node(node: int) -> int:
     if type(node) is not int:
         raise TypeError("node must be an integer C6 index")
     if not 0 <= node < 6:
@@ -418,7 +424,9 @@ def _require_c6_node(node):
     return node
 
 
-def _derive_rebuilt_sign_sector(reference, node, sign):
+def _derive_rebuilt_sign_sector(
+    reference: C6PressureLatticeReference, node: int, sign: int
+) -> C6PressureSignSector:
     node = _require_c6_node(node)
     if type(sign) is not int:
         raise TypeError("sign must be the integer -1 or +1")
@@ -580,6 +588,8 @@ def observe_c6_pressure_sector_exit(
     )
     margin = maximum = bound = None
     if inside:
+        if sector.signed_pressure_margin is None:
+            raise RuntimeError("the nonempty sign sector has no pressure margin")
         if sign * Fraction(observation.pressure[node]) < sector.signed_pressure_margin:
             raise RuntimeError(
                 "the actual initial pressure violates its strict-sector lower bound"
@@ -712,7 +722,11 @@ def observe_c6_frozen_pressure_stencil(
         epi_lower=state.epi_lower,
         epi_upper=state.epi_upper,
     )
-    if initial_maximum is not None and initial_maximum > projected.max_confined_steps:
+    if (
+        initial_maximum is not None
+        and projected.max_confined_steps is not None
+        and initial_maximum > projected.max_confined_steps
+    ):
         raise RuntimeError(
             "the actual-carry stencil bound exceeds its uniform cell-width enclosure"
         )
@@ -723,7 +737,7 @@ def observe_c6_frozen_pressure_stencil(
         node,
         h,
         stencil,
-        tuple(state.epi[index] for index in stencil),
+        (state.epi[stencil[0]], state.epi[stencil[1]], state.epi[stencil[2]]),
         observation.gradient_indices[node],
         pressure,
         horizon.exact_increment[node],

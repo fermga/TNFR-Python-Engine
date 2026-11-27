@@ -7,10 +7,14 @@ No report installs a runtime law or identifies a physical realization.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypeVar
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._fixed_rows import fixed_pair
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._interval_taylor import MAX_ORDER, Jet
 from ..mathematics._interval_taylor import cos as jet_cos
@@ -110,7 +114,7 @@ class SineReplicaPulseAssessment:
         "structural_model_time_without_a_laboratory_clock_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -120,7 +124,11 @@ class SineReplicaPulseAssessment:
 
 
 def assess_sine_replica_pulse(
-    *, reference_model, form_half_difference, phase_half_difference, capacity
+    *,
+    reference_model: RelationalExchangeModel,
+    form_half_difference: RealInput,
+    phase_half_difference: RealInput,
+    capacity: RealInput,
 ) -> SineReplicaPulseAssessment:
     """Assess an exact prepared family without certifying a rounded graph.
 
@@ -180,7 +188,7 @@ def assess_sine_replica_pulse(
     exact_scale = 1 / (w * nu)
     small_period = I(exact_scale * base_period.lo, exact_scale * base_period.hi)
     period = None
-    unavailable = ("no_certified_nonstationary_libration",)
+    unavailable: tuple[str, ...] = ("no_certified_nonstationary_libration",)
     if status == "libration_certified":
         margin = cosine**2 if u == 0 else I(1 - ratio.hi, 1 - ratio.lo)
         period, unavailable = _elliptic_libration_period_bounds(small_period, margin)
@@ -287,7 +295,7 @@ class SineReplicaPulseVariation:
         "no_graph_membership_solver_trajectory_support_event_or_runtime_law_change",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -296,47 +304,55 @@ class SineReplicaPulseVariation:
         }
 
 
+_Scalar = TypeVar("_Scalar", I, Jet)
+
+
 def _replica_variation_blocks(
     *,
-    internal_cosine,
-    internal_sine,
-    double_internal_cosine,
-    laplacian,
-    mode_sines,
-    stiffness,
-    mobility,
-    coupling,
-):
+    internal_cosine: _Scalar,
+    internal_sine: _Scalar,
+    double_internal_cosine: _Scalar,
+    laplacian: tuple[I, ...],
+    mode_sines: tuple[I, ...],
+    stiffness: I,
+    mobility: Q | I,
+    coupling: I,
+) -> tuple[tuple[tuple[_Scalar, ...], ...], ...]:
     """Share the admitted real Fourier blocks between interval and jet readers."""
-    if isinstance(internal_cosine, Jet):
 
-        def constant(value):
+    def constant(value: int | Q | I) -> _Scalar:
+        if isinstance(internal_cosine, Jet):
             return Jet.constant(value, internal_cosine.order)
+        return I.coerce(value)
 
-    else:
-        constant = I.coerce
-    stiffness, mobility, coupling = map(constant, (stiffness, mobility, coupling))
+    stiffness_value = constant(stiffness)
+    mobility_value = constant(mobility)
+    coupling_value = constant(coupling)
     zero = constant(0)
     result = []
     for eigenvalue, mode_sine in zip(laplacian, mode_sines):
-        cross = -coupling * internal_cosine * internal_sine * mode_sine
-        collective_phase = -stiffness * internal_cosine**2 * eigenvalue / 2
-        internal_phase = -stiffness * (
+        cross = -coupling_value * internal_cosine * internal_sine * mode_sine
+        collective_phase = -stiffness_value * internal_cosine**2 * eigenvalue / 2
+        internal_phase = -stiffness_value * (
             double_internal_cosine + internal_sine**2 * eigenvalue / 2
         )
         result.append(
             (
                 (zero, collective_phase, zero, cross),
-                (mobility * eigenvalue / 2, zero, zero, zero),
+                (mobility_value * eigenvalue / 2, zero, zero, zero),
                 (zero, cross, zero, internal_phase),
-                (zero, zero, mobility, zero),
+                (zero, zero, mobility_value, zero),
             )
         )
     return tuple(result)
 
 
 def assess_sine_replica_pulse_variation(
-    *, reference_model, form_half_difference, phase_half_difference, capacity
+    *,
+    reference_model: RelationalExchangeModel,
+    form_half_difference: RealInput,
+    phase_half_difference: RealInput,
+    capacity: RealInput,
 ) -> SineReplicaPulseVariation:
     """Reduce the full fine variational field without integrating any block.
 
@@ -371,7 +387,9 @@ def assess_sine_replica_pulse_variation(
     a_nu = coefficients["form_rates"][0]
     b_nu = coefficients["phase_rates"][0]
 
-    def assemble_blocks(stiffness, mobility, coupling):
+    def assemble_blocks(
+        stiffness: I, mobility: I, coupling: I
+    ) -> tuple[tuple[tuple[I, ...], ...], ...]:
         return _replica_variation_blocks(
             internal_cosine=internal_cosine,
             internal_sine=internal_sine,
@@ -493,7 +511,7 @@ class SineReplicaPulseWorkResponse:
         "no_finite_kick_error_monodromy_stability_hall_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -504,12 +522,12 @@ class SineReplicaPulseWorkResponse:
 
 def assess_sine_replica_pulse_work_response(
     *,
-    reference_model,
-    form_half_difference,
-    phase_half_difference,
-    capacity,
-    scaled_duration,
-    order=10,
+    reference_model: RelationalExchangeModel,
+    form_half_difference: RealInput,
+    phase_half_difference: RealInput,
+    capacity: RealInput,
+    scaled_duration: RealInput,
+    order: int = 10,
 ) -> SineReplicaPulseWorkResponse:
     """Bound two matched work responses on one exact moving background.
 
@@ -557,7 +575,7 @@ def assess_sine_replica_pulse_work_response(
         )
     )
 
-    def field(state):
+    def field(state: tuple[_Scalar, ...]) -> tuple[_Scalar, ...]:
         u, delta = state[:2]
         if isinstance(delta, Jet):
             sine, cosine, double_cosine = (
@@ -581,12 +599,15 @@ def assess_sine_replica_pulse_work_response(
         for start in (2, 6):
             vector = state[start : start + 4]
             rates.extend(
-                sum((value * coefficient for value, coefficient in zip(vector, row)), 0)
+                sum(
+                    (value * coefficient for value, coefficient in zip(vector, row)),
+                    u * 0,
+                )
                 for row in block
             )
         return tuple(rates)
 
-    def domain(tube):
+    def domain(tube: tuple[I, ...]) -> tuple[Q]:
         return (pi.lo / 2 - tube[1].abs_max,)
 
     step, failed, reason = validated_taylor_step(
@@ -600,8 +621,10 @@ def assess_sine_replica_pulse_work_response(
     outputs = (10 * eigenvalue, I(20))
     response = contrast = response_sign = None
     if step is not None:
-        response = tuple(
-            tuple(outputs[row] * step.endpoint[start + 2 * row] for start in (2, 6))
+        response = fixed_pair(
+            fixed_pair(
+                outputs[row] * step.endpoint[start + 2 * row] for start in (2, 6)
+            )
             for row in range(2)
         )
         contrast = response[0][1] - response[1][0]
@@ -686,7 +709,7 @@ class SineReplicaPulseFiniteWorkResponse:
         "no_graph_capture_measurement_noise_physical_clock_or_hall_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -696,7 +719,7 @@ class SineReplicaPulseFiniteWorkResponse:
 
 
 def assess_sine_replica_pulse_finite_work_response(
-    *, probe_amplitude, order=10
+    *, probe_amplitude: RealInput, order: int = 10
 ) -> SineReplicaPulseFiniteWorkResponse:
     """Evaluate the fixed four-kick protocol and its prior analytic prediction.
 
@@ -737,7 +760,7 @@ def assess_sine_replica_pulse_finite_work_response(
     )
     edges = tuple(
         sorted(
-            tuple(sorted((2 * j + member, 2 * ((j + 1) % 5) + neighbor)))
+            fixed_pair(sorted((2 * j + member, 2 * ((j + 1) % 5) + neighbor)))
             for j in range(5)
             for member in range(2)
             for neighbor in range(2)
@@ -759,7 +782,7 @@ def assess_sine_replica_pulse_finite_work_response(
         for sign in signs
     )
 
-    def field(state):
+    def field(state: tuple[_Scalar, ...]) -> tuple[_Scalar, ...]:
         held_capacity = (
             Jet.constant(1, state[0].order) if isinstance(state[0], Jet) else I(1)
         )
@@ -773,7 +796,7 @@ def assess_sine_replica_pulse_finite_work_response(
 
     # The full sine law is smooth on real phase lifts. Acute identity is
     # covered separately by the analytic margin; it is not a solver domain.
-    def domain(_tube):
+    def domain(_tube: tuple[I, ...]) -> tuple[Q]:
         return (Q(1),)
 
     steps, failed_tubes, failure_reasons = [], [], []
@@ -791,8 +814,9 @@ def assess_sine_replica_pulse_finite_work_response(
         for port in ports:
             row = []
             for column in range(2):
-                positive = steps[2 * column].endpoint
-                negative = steps[2 * column + 1].endpoint
+                positive_step, negative_step = steps[2 * column], steps[2 * column + 1]
+                assert positive_step is not None and negative_step is not None
+                positive, negative = positive_step.endpoint, negative_step.endpoint
                 work = sum(
                     (
                         (port[i] - port[j])
@@ -804,8 +828,8 @@ def assess_sine_replica_pulse_finite_work_response(
                 # Preserve exact tiny amplitudes: dividing by I(2*epsilon)
                 # could manufacture a denominator containing zero.
                 row.append(work * (1 / (2 * epsilon)))
-            entries.append(tuple(row))
-        response = tuple(entries)
+            entries.append(fixed_pair(row))
+        response = fixed_pair(entries)
         contrast = response[0][1] - response[1][0]
         response_sign = 1 if contrast.lo > 0 else -1 if contrast.hi < 0 else 0
 
@@ -899,7 +923,7 @@ class SineReplicaStiffnessTraceCurve:
         "no_phase_clock_fit_trajectory_dataset_score_or_runtime_mutation",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -909,7 +933,7 @@ class SineReplicaStiffnessTraceCurve:
 
 
 def assess_sine_replica_stiffness_trace_curve(
-    *, trace_bounds, determinant_bounds
+    *, trace_bounds: Iterable[RealInput], determinant_bounds: Iterable[RealInput]
 ) -> SineReplicaStiffnessTraceCurve:
     """Screen three declared invariant observations, retaining uncertainty.
 
@@ -1024,7 +1048,7 @@ class SineReplicaPulseSplitting:
         "no_monodromy_solver_multiplier_sample_scan_trajectory_or_native_runtime_change",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -1034,7 +1058,7 @@ class SineReplicaPulseSplitting:
 
 
 def assess_sine_replica_pulse_splitting(
-    *, reference_model, capacity
+    *, reference_model: RelationalExchangeModel, capacity: RealInput
 ) -> SineReplicaPulseSplitting:
     """Enclose the proved leading splitting without selecting an amplitude.
 

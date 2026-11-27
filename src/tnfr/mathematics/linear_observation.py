@@ -7,12 +7,13 @@ Known affine sources can be projected once this linear space is admitted.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction
 from numbers import Integral
 
 from .._exact_time import exact_or_represented_real
-from ._exact_linear_algebra import _ordered
+from ._exact_linear_algebra import _ExactRowBasis, _ordered
 from ._exact_linear_algebra import _rational_matrix as _matrix
 from ._exact_linear_algebra import exact_matrix_inverse, exact_matrix_product
 from .krylov import exact_rank
@@ -130,7 +131,9 @@ class FormLossObservationBound:
     generator_norm_upper_bound: Fraction | None = None
 
 
-def _conservative_observation(generator, output_rows):
+def _conservative_observation(
+    generator: object, output_rows: object
+) -> tuple[Matrix, Matrix, Matrix]:
     """Admit the common conservative law, observation and transpose lift."""
     admitted = _matrix(generator, "generator")
     size = len(admitted)
@@ -147,7 +150,9 @@ def _conservative_observation(generator, output_rows):
     return admitted, output, preparation
 
 
-def _form_loss_parameters(damping, exchange, horizon):
+def _form_loss_parameters(
+    damping: object, exchange: object, horizon: object
+) -> tuple[Fraction, Fraction, Fraction]:
     """Admit one supplied two-channel target and comparison horizon."""
     gamma = exact_or_represented_real(damping, "damping")
     omega = exact_or_represented_real(exchange, "exchange")
@@ -160,7 +165,12 @@ def _form_loss_parameters(damping, exchange, horizon):
 
 
 def bound_form_loss_observation_error(
-    generator, output_rows, *, damping, exchange, horizon
+    generator: object,
+    output_rows: object,
+    *,
+    damping: object,
+    exchange: object,
+    horizon: object,
 ) -> FormLossObservationBound:
     """Bound unavoidable error against a declared single-pair form-loss law.
 
@@ -225,7 +235,12 @@ def bound_form_loss_observation_error(
 
 
 def bound_orthogonal_form_loss_observation_error(
-    generator, output_rows, *, damping, exchange, horizon
+    generator: object,
+    output_rows: object,
+    *,
+    damping: object,
+    exchange: object,
+    horizon: object,
 ) -> FormLossObservationBound:
     """Bound form-loss error without assuming equal-channel covariance.
 
@@ -271,7 +286,9 @@ def bound_orthogonal_form_loss_observation_error(
     )
 
 
-def derive_coordinate_memory(generator, visible_indices) -> LinearCoordinateMemory:
+def derive_coordinate_memory(
+    generator: object, visible_indices: Iterable[int | Integral]
+) -> LinearCoordinateMemory:
     """Partition a fixed linear law without discarding its hidden dynamics.
 
     J is a finite, ordered, nonempty square matrix with the shared exact-or-
@@ -311,7 +328,7 @@ def derive_coordinate_memory(generator, visible_indices) -> LinearCoordinateMemo
         raise ValueError("visible_indices must lie within the generator dimension")
     hidden = tuple(index for index in range(dimension) if index not in selected)
 
-    def block(rows, columns):
+    def block(rows: tuple[int, ...], columns: tuple[int, ...]) -> Matrix:
         return tuple(tuple(admitted[i][j] for j in columns) for i in rows)
 
     a, b = block(visible, visible), block(visible, hidden)
@@ -337,10 +354,7 @@ def derive_coordinate_memory(generator, visible_indices) -> LinearCoordinateMemo
 
 
 def derive_linear_observation(
-    generator,
-    output_rows,
-    *,
-    max_rank_calls=4096,
+    generator: object, output_rows: object, *, max_rank_calls: int = 4096
 ) -> LinearObservation:
     r"""Close the row space of O under a fixed positive-sign generator J.
 
@@ -356,7 +370,8 @@ def derive_linear_observation(
     row of rank one can require n+1 complete levels, through power n. A zero
     output requires the power-one check and yields an empty reduced state.
 
-    Rank invocations are bounded by a positive nonboolean max_rank_calls.
+    Each candidate row, candidate column and independent final rank check
+    consumes one unit of the positive nonboolean max_rank_calls budget.
     Exhaustion raises without a partial result or approximate fallback. The
     count does not bound input materialization, coefficient bit growth, memory
     or wall time; product counts exclude internal elimination operations.
@@ -376,7 +391,7 @@ def derive_linear_observation(
     n, m = len(a), len(r)
     rank_calls = product_calls = max_bits = 0
 
-    def retain(matrix):
+    def retain(matrix: Matrix) -> Matrix:
         nonlocal max_bits
         for row in matrix:
             for value in row:
@@ -387,32 +402,30 @@ def derive_linear_observation(
                 )
         return matrix
 
-    def rank(matrix):
+    def count_rank_call() -> None:
         nonlocal rank_calls
         if rank_calls >= max_rank_calls:
             raise ValueError("exact rank-call budget exhausted; realization incomplete")
         rank_calls += 1
-        return exact_rank(matrix)
 
-    def product(left, right):
+    def product(left: Matrix, right: Matrix) -> Matrix:
         nonlocal product_calls
         product_calls += 1
         return retain(exact_matrix_product(left, right))
 
     retain(a)
     retain(r)
-    basis, labels, levels = [], [], []
+    basis: list[Vector] = []
+    row_span = _ExactRowBasis(n)
+    labels: list[tuple[int, int]] = []
+    levels: list[LinearObservationLevel] = []
     level = r
     for power in range(n + 1):
         previous_rank = len(basis)
         selected = []
         for row_index, row in enumerate(level):
-            observed_rank = rank((*basis, row))
-            if observed_rank not in (len(basis), len(basis) + 1):
-                raise RuntimeError(
-                    "exact independent-row selection lost rank consistency"
-                )
-            if observed_rank > len(basis):
+            count_rank_call()
+            if row_span.add(row):
                 basis.append(row)
                 labels.append((power, row_index))
                 selected.append(row_index)
@@ -436,20 +449,18 @@ def derive_linear_observation(
     c = tuple(basis)
     dimension = len(c)
     output_rank = levels[0].rank_after
-    columns, chosen = [], []
+    chosen: list[int] = []
     zero, one = Fraction(0), Fraction(1)
     if dimension:
+        column_span = _ExactRowBasis(dimension)
         for j in range(n):
             column = tuple(row[j] for row in c)
-            observed_rank = rank((*columns, column))
-            if observed_rank not in (len(columns), len(columns) + 1):
-                raise RuntimeError("exact pivot-column selection lost rank consistency")
-            if observed_rank > len(columns):
-                columns.append(column)
+            count_rank_call()
+            if column_span.add(column):
                 chosen.append(j)
-            if len(columns) == dimension:
+            if len(chosen) == dimension:
                 break
-        if len(columns) != dimension:
+        if len(chosen) != dimension:
             raise RuntimeError(
                 "independent observation rows have no invertible column minor"
             )
@@ -478,8 +489,9 @@ def derive_linear_observation(
         tuple(one if i == j else zero for j in range(dimension))
         for i in range(dimension)
     )
+    count_rank_call()
     checks = {
-        "rank(C)=dimension": rank(c) == dimension,
+        "rank(C)=dimension": exact_rank(c) == dimension,
         "C T=I": (product(c, t) if dimension else ()) == identity,
         "C J=G C": ca == (product(g, c) if dimension else ()),
         "O=D C": r == (product(d, c) if dimension else ((zero,) * n,) * m),

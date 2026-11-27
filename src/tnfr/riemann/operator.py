@@ -68,7 +68,7 @@ def build_prime_path_graph(
     """
 
     primes = _first_primes(count)
-    G = nx.Graph()
+    G: nx.Graph[int] = nx.Graph()
 
     for idx, p in enumerate(primes):
         G.add_node(idx, label=p)
@@ -209,7 +209,7 @@ def build_prime_star_graph(
         If True, edge weights are |log p_i - log p_0|.
     """
     primes = _first_primes(count)
-    G = nx.Graph()
+    G: nx.Graph[int] = nx.Graph()
     for idx, p in enumerate(primes):
         G.add_node(idx, label=p)
     for idx in range(1, len(primes)):
@@ -239,7 +239,7 @@ def build_prime_complete_graph(
         If True, edge weights are |log p_i - log p_j|.
     """
     primes = _first_primes(count)
-    G = nx.Graph()
+    G: nx.Graph[int] = nx.Graph()
     for idx, p in enumerate(primes):
         G.add_node(idx, label=p)
     for i in range(len(primes)):
@@ -271,7 +271,7 @@ def build_prime_tree_graph(
         If True, edge weights are |log p_parent - log p_child|.
     """
     primes = _first_primes(count)
-    G = nx.Graph()
+    G: nx.Graph[int] = nx.Graph()
     for idx, p in enumerate(primes):
         G.add_node(idx, label=p)
     # BFS-order binary tree: children of node i are 2i+1 and 2i+2
@@ -315,7 +315,7 @@ def build_prime_random_graph(
     primes = _first_primes(count)
     rng = np.random.RandomState(seed)
 
-    G = nx.Graph()
+    G: nx.Graph[int] = nx.Graph()
     for idx, p in enumerate(primes):
         G.add_node(idx, label=p)
 
@@ -383,6 +383,7 @@ def build_tridiagonal_h_tnfr(
     log_p = np.array([np.log(float(p)) for p in primes])
     k = len(primes)
 
+    d: np.ndarray
     if k < 2:
         d = np.zeros(k)
         if k == 1:
@@ -405,7 +406,7 @@ def build_tridiagonal_h_tnfr(
     # Add potential: V_sigma = (sigma - 1/2) * diag(log p_i)
     delta = sigma - 0.5
     if abs(delta) > 0:
-        d = d + delta * log_p
+        return d + delta * log_p, -weights, log_p
 
     # Sub-diagonal = negative edge weights (symmetric tridiagonal)
     e = -weights
@@ -526,6 +527,7 @@ def build_tridiagonal_h_tnfr_complex(
     log_p = np.array([np.log(float(p)) for p in primes])
     k = len(primes)
 
+    d: np.ndarray
     if k < 2:
         d = np.zeros(k, dtype=complex)
         if k == 1:
@@ -546,7 +548,7 @@ def build_tridiagonal_h_tnfr_complex(
 
     delta_s = s - 0.5
     if abs(delta_s) > 0:
-        d = d + delta_s * log_p
+        return d + delta_s * log_p, -weights, log_p
 
     e = -weights  # real sub-diagonal
 

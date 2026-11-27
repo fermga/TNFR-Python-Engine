@@ -13,7 +13,8 @@ from __future__ import annotations
 
 import math
 import numbers
-from typing import Any
+from importlib import import_module
+from typing import Any, Callable, Protocol
 
 from .._optional_apps import bootstrap_application
 
@@ -59,24 +60,27 @@ def _bootstrap_primality_test() -> None:
     bootstrap_application("tnfr_primality", "primality-test")
 
 
-def _load_core() -> tuple[Any, Any, Any, Any]:
+class _PrimeTest(Protocol):
+    def __call__(self, n: int, /, *, tolerance: float) -> tuple[bool, float]: ...
+
+
+def _load_core() -> tuple[
+    _PrimeTest,
+    Callable[[int], float],
+    Callable[[int], dict[str, Any]],
+    Callable[[int], dict[str, Any]],
+]:
     """Lazy-load core primality functions, raising clear errors if missing."""
     from ..errors import TNFRUserError
 
     _bootstrap_primality_test()
     try:
-        from tnfr_primality import (
-            tnfr_component_breakdown,
-            tnfr_delta_nfr,
-            tnfr_is_prime,
-            tnfr_structural_triad,
-        )
-
+        module = import_module("tnfr_primality")
         return (
-            tnfr_is_prime,
-            tnfr_delta_nfr,
-            tnfr_component_breakdown,
-            tnfr_structural_triad,
+            module.tnfr_is_prime,
+            module.tnfr_delta_nfr,
+            module.tnfr_component_breakdown,
+            module.tnfr_structural_triad,
         )
     except ModuleNotFoundError as exc:
         raise TNFRUserError(

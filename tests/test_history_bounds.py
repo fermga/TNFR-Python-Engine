@@ -1,12 +1,64 @@
 """History bounds limit retained observations, never metric availability."""
 
 from collections import deque
+from types import MappingProxyType
 
 import networkx as nx
 import pytest
 
 from tnfr.constants import inject_defaults
-from tnfr.glyph_history import HistoryDict, ensure_history
+from tnfr.glyph_history import HistoryDict, append_metric, ensure_history
+
+
+@pytest.mark.parametrize("bound", (0, 2))
+def test_legacy_readonly_snapshots_normalize_in_bounded_and_unbounded_history(bound):
+    original = MappingProxyType(
+        {"A": MappingProxyType({"state": " STABLE "}), "B": {"state": "TRANSITION"}}
+    )
+    unchanged = MappingProxyType({"A": {"state": "stable"}})
+    graph = nx.Graph(
+        HISTORY_MAXLEN=bound, history={"nodal_diag": [original, unchanged]}
+    )
+    history = ensure_history(graph)
+    snapshots = history["nodal_diag"]
+    assert snapshots[0] == {"A": {"state": "stable"}, "B": {"state": "transition"}}
+    assert snapshots[1] is unchanged
+    assert (
+        original["A"]["state"] == " STABLE " and original["B"]["state"] == "TRANSITION"
+    )
+    assert ensure_history(graph)["nodal_diag"][0] is snapshots[0]
+
+
+def test_bounded_diagnostic_reads_do_not_revisit_retained_snapshots(monkeypatch):
+    from tnfr import glyph_history
+
+    visits = []
+    normalize = glyph_history.normalise_state_token
+
+    def count_visits(value):
+        visits.append(value)
+        return normalize(value)
+
+    monkeypatch.setattr(glyph_history, "normalise_state_token", count_visits)
+    graph = nx.Graph(
+        HISTORY_MAXLEN=4,
+        history={"nodal_diag": [{"A": {"state": " STABLE "}} for _ in range(4)]},
+    )
+    history = ensure_history(graph)
+    assert visits == [" STABLE "] * 4
+    visits.clear()
+    for _ in range(3):
+        assert ensure_history(graph)["nodal_diag"][0]["A"]["state"] == "stable"
+    assert visits == []
+
+    append_metric(history, "nodal_diag", {"B": {"state": "Transition"}})
+    assert ensure_history(graph)["nodal_diag"][-1]["B"]["state"] == "transition"
+    assert visits == ["Transition"]
+    visits.clear()
+
+    history["nodal_diag"] = deque([{"A": {"state": "STABLE"}}], maxlen=4)
+    assert ensure_history(graph)["nodal_diag"][0]["A"]["state"] == "stable"
+    assert visits == ["STABLE"]
 
 
 @pytest.mark.parametrize("invalid_bound", [True, 1.5, "2"])

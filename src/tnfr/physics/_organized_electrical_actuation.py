@@ -8,9 +8,11 @@ jump. These detached calculations run no numerical flow or observation word.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, pi_interval
 from ._organized_electrical_source import (
@@ -30,23 +32,23 @@ from ._sine_recovery_resources import (
 from .relational_observations import _ordered
 
 
-def _gamma():
+def _gamma() -> I:
     return Q(1, 1023) / pi_interval()
 
 
-def _over_gamma(value, gamma):
+def _over_gamma(value: Q, gamma: I) -> I:
     ends = (value / gamma.lo, value / gamma.hi)
     return I(min(ends), max(ends))
 
 
-def _duration(value):
+def _duration(value: RealInput) -> Q:
     normalized = _exact(value, "duration")
     if normalized <= 0:
         raise ValueError("duration must be strictly positive")
     return normalized
 
 
-def _source_boxes(values, label):
+def _source_boxes(values: Iterable[I], label: str) -> tuple[I, ...]:
     """Re-admit all five primitive enclosure coordinates before reduction."""
     raw = _ordered(values, label, limit=6)
     if len(raw) != 5:
@@ -89,7 +91,9 @@ class _OrganizedElectricalPulse:
     )
 
 
-def _evaluate_organized_electrical_pulse(*, elapsed, duration, amplitude, marked_child):
+def _evaluate_organized_electrical_pulse(
+    *, elapsed: RealInput, duration: RealInput, amplitude: RealInput, marked_child: int
+) -> _OrganizedElectricalPulse:
     """Enclose a fixed open-loop waveform during its closed pulse interval.
 
         The support is the precontact C9-by-C5 host. With r=elapsed/duration,
@@ -184,13 +188,13 @@ class _OrganizedElectricalPulseBounds:
 
 def _bound_organized_electrical_pulse(
     *,
-    initial_form_bound,
-    initial_hidden_form,
-    initial_hidden_phase,
-    outer_gap,
-    amplitude,
-    duration,
-):
+    initial_form_bound: RealInput,
+    initial_hidden_form: RealInput,
+    initial_hidden_phase: RealInput,
+    outer_gap: RealInput,
+    amplitude: RealInput,
+    duration: RealInput,
+) -> _OrganizedElectricalPulseBounds:
     """Bound one finite pulse from primitive fine and collective allowances.
 
     initial_form_bound is the actual fine infinity bound, hidden allowances
@@ -312,6 +316,7 @@ def _assess_organized_electrical_actuation() -> _OrganizedElectricalActuation:
     outer = _derive_organized_outer_resource_bounds(recovered_radius=radius)
     geometry, gamma = outer.geometry, _gamma()
     g = gamma.hi
+    assert outer.primitive_entry.endpoint_form_bounds is not None
     forms = _source_boxes(outer.primitive_entry.endpoint_form_bounds, "nominal_form")
     gaps = _source_boxes(
         outer.primitive_entry.capture.phase_edge_gap_bounds, "nominal_gap"
@@ -349,7 +354,7 @@ def _assess_organized_electrical_actuation() -> _OrganizedElectricalActuation:
         _exact(value, f"capacity[{index}]")
         for index, value in enumerate(geometry.held_capacities)
     )
-    flags = (
+    flags: tuple[tuple[str, bool], ...] = (
         ("five_independent_child_recoveries", recovery.recovery_certified is True),
         (
             "recovered_radius_matches",

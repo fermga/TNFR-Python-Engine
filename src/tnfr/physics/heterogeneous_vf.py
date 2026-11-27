@@ -27,11 +27,14 @@ capacity-pressure channel changes its equilibria, as analyzed in
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Callable
 
 import numpy as np
+from numpy.typing import ArrayLike
 
+from ..types import TNFRGraph
 from .directed_diffusion import (
     consensus_projection,
     directed_rw_laplacian,
@@ -69,7 +72,7 @@ VfSchedule = Callable[[float], np.ndarray]
 
 
 def _symmetric_conductance(
-    adjacency,
+    adjacency: ArrayLike,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     weights = np.asarray(adjacency, dtype=float)
     if (
@@ -112,7 +115,9 @@ class FixedMeasureComparison:
     left_residual: float
 
 
-def compare_fixed_stationary_measures(vf_diag, adjacency) -> FixedMeasureComparison:
+def compare_fixed_stationary_measures(
+    vf_diag: ArrayLike, adjacency: ArrayLike
+) -> FixedMeasureComparison:
     """Expose the change from ``pi`` to normalized ``pi/nu_f``."""
     pi = stationary_distribution(adjacency)
     eta = heterogeneous_stationary_distribution(vf_diag, adjacency)
@@ -138,7 +143,7 @@ class ConvexHullGeneratorCertificate:
 
 
 def certify_convex_hull_generator(
-    vf_diag, adjacency, *, tolerance: float = 1e-12
+    vf_diag: ArrayLike, adjacency: ArrayLike, *, tolerance: float = 1e-12
 ) -> ConvexHullGeneratorCertificate:
     """Certify the frozen generator ``-diag(nu_f)L`` as Markov-positive.
 
@@ -167,7 +172,7 @@ def certify_convex_hull_generator(
 
 
 def time_dependent_dirichlet_balance(
-    adjacency, state, capacity
+    adjacency: ArrayLike, state: ArrayLike, capacity: ArrayLike
 ) -> TimeDependentDirichletBalance:
     r"""Evaluate ``E' = -(Bx)^T M(t)(Bx)`` on fixed symmetric conductance.
 
@@ -223,8 +228,8 @@ class DirichletConvergenceCertificate:
 
 
 def certify_dirichlet_convergence(
-    adjacency,
-    state,
+    adjacency: ArrayLike,
+    state: ArrayLike,
     *,
     capacity_lower_bound: float,
     capacity_upper_bound: float,
@@ -314,7 +319,9 @@ class FiniteScheduleReadout:
     metric_derivative_status: str
 
 
-def finite_schedule_readout(graph, state, segments) -> FiniteScheduleReadout:
+def finite_schedule_readout(
+    graph: TNFRGraph, state: ArrayLike, segments: Iterable[tuple[float, ArrayLike]]
+) -> FiniteScheduleReadout:
     """Measure finite segment endpoints without claiming interval safety.
 
     Pressure is the exact isolated-channel value ``-L_rw x`` and potential is
@@ -382,12 +389,14 @@ def finite_schedule_readout(graph, state, segments) -> FiniteScheduleReadout:
     )
 
 
-def heterogeneous_generator(vf_diag, adjacency) -> np.ndarray:
+def heterogeneous_generator(vf_diag: ArrayLike, adjacency: ArrayLike) -> np.ndarray:
     r"""The time-frozen generator ``D_{ν_f} · L`` for a nodal frequency vector."""
     return np.diag(np.asarray(vf_diag, dtype=float)) @ directed_rw_laplacian(adjacency)
 
 
-def heterogeneous_stationary_distribution(vf_diag, adjacency) -> np.ndarray:
+def heterogeneous_stationary_distribution(
+    vf_diag: ArrayLike, adjacency: ArrayLike
+) -> np.ndarray:
     r"""Left invariant probability for fixed positive heterogeneous capacity.
 
     If ``pi.T @ L = 0`` and ``A = diag(nu_f) @ L``, then the normalized vector
@@ -405,7 +414,9 @@ def heterogeneous_stationary_distribution(vf_diag, adjacency) -> np.ndarray:
     return eta / eta.sum()
 
 
-def generator_commutator_norm(vf1, vf2, adjacency) -> float:
+def generator_commutator_norm(
+    vf1: ArrayLike, vf2: ArrayLike, adjacency: ArrayLike
+) -> float:
     r"""Return the numerical commutator norm ``‖[D₁L, D₂L]‖₂``.
 
     Common scalar capacities commute because both generators are multiples
@@ -450,7 +461,7 @@ def heterogeneous_schedule(n: int, base: float = 1.0, amp: float = 0.6) -> VfSch
     return vf
 
 
-def structural_time_mean(vf: VfSchedule, t_grid) -> np.ndarray:
+def structural_time_mean(vf: VfSchedule, t_grid: ArrayLike) -> np.ndarray:
     r"""Cumulative trapezoidal mean-capacity exposure from the grid origin.
 
     ``s̄(t) = ∫_{t_grid[0]}^t mean_i ν_f_i`` is a selected scalar summary.
@@ -463,14 +474,19 @@ def structural_time_mean(vf: VfSchedule, t_grid) -> np.ndarray:
     return np.concatenate([[0.0], np.cumsum(ds)])
 
 
-def _rk4_heterogeneous(laplacian, x0, vf: VfSchedule, t_grid) -> np.ndarray:
+def _rk4_heterogeneous(
+    laplacian: np.ndarray,
+    x0: ArrayLike,
+    vf: VfSchedule,
+    t_grid: Sequence[float] | np.ndarray,
+) -> np.ndarray:
     r"""RK4 of ``ẋ = −D_{ν_f}(t) L x`` on ``t_grid``."""
     x = np.asarray(x0, dtype=float).copy()
     out = [x.copy()]
     for i in range(len(t_grid) - 1):
         t, h = t_grid[i], t_grid[i + 1] - t_grid[i]
 
-        def f(tt, xx):
+        def f(tt: float, xx: np.ndarray) -> np.ndarray:
             return -(np.asarray(vf(tt)) * (laplacian @ xx))
 
         k1 = f(t, x)
@@ -482,7 +498,9 @@ def _rk4_heterogeneous(laplacian, x0, vf: VfSchedule, t_grid) -> np.ndarray:
     return np.array(out)
 
 
-def scalar_time_ansatz_residual(adjacency, x0, vf: VfSchedule, t_grid) -> float:
+def scalar_time_ansatz_residual(
+    adjacency: ArrayLike, x0: ArrayLike, vf: VfSchedule, t_grid: ArrayLike
+) -> float:
     r"""``max_t ‖x_RK4(t) − e^{−s̄(t)L} x₀‖`` for ``ẋ = −D_{ν_f}(t) L x``.
 
     The scalar clock-change ansatz uses mean-capacity exposure ``s̄``. For a
@@ -504,7 +522,7 @@ def scalar_time_ansatz_residual(adjacency, x0, vf: VfSchedule, t_grid) -> float:
     return resid
 
 
-def fixed_generator_abscissa(vf_diag, adjacency) -> float:
+def fixed_generator_abscissa(vf_diag: ArrayLike, adjacency: ArrayLike) -> float:
     r"""``α(−D_{ν_f} L)`` for a **fixed** positive nodal frequency.
 
     ``≤ 0`` means the frozen heterogeneous generator is stable (it preserves
@@ -512,7 +530,12 @@ def fixed_generator_abscissa(vf_diag, adjacency) -> float:
     return spectral_abscissa(-heterogeneous_generator(vf_diag, adjacency))
 
 
-def nonconsensus_transient_gain(adjacency, x0, vf: VfSchedule, t_grid) -> float:
+def nonconsensus_transient_gain(
+    adjacency: ArrayLike,
+    x0: ArrayLike,
+    vf: VfSchedule,
+    t_grid: Sequence[float] | np.ndarray,
+) -> float:
     r"""``sup_t ‖Q x(t)‖ / ‖Q x₀‖`` — heterogeneity-induced amplification of the
     non-consensus (reorganizing) component under ``ẋ = −D_{ν_f}(t) L x``."""
     laplacian = directed_rw_laplacian(adjacency)
@@ -525,7 +548,9 @@ def nonconsensus_transient_gain(adjacency, x0, vf: VfSchedule, t_grid) -> float:
     return max(float(np.linalg.norm(q @ x)) / base for x in traj)
 
 
-def piecewise_propagator(adjacency, segments) -> np.ndarray:
+def piecewise_propagator(
+    adjacency: ArrayLike, segments: Iterable[tuple[float, ArrayLike]]
+) -> np.ndarray:
     r"""Time-ordered propagator for fixed-capacity segments.
 
     Each segment is ``(duration, capacity_vector)`` and evolves with
@@ -544,7 +569,9 @@ def piecewise_propagator(adjacency, segments) -> np.ndarray:
     return propagator
 
 
-def within_initial_convex_hull(propagator, x0, *, tol: float = 1e-10) -> bool:
+def within_initial_convex_hull(
+    propagator: ArrayLike, x0: ArrayLike, *, tol: float = 1e-10
+) -> bool:
     r"""Whether a measured scalar propagator preserves an initial interval.
 
     This numerical predicate checks nonnegative row weights summing to one and
@@ -588,7 +615,11 @@ class HeterogeneousVfCertificate:
 
 
 def certify_heterogeneous_vf(
-    adjacency, x0, t_grid, *, tol: float = 1e-6
+    adjacency: ArrayLike,
+    x0: ArrayLike,
+    t_grid: Sequence[float] | np.ndarray,
+    *,
+    tol: float = 1e-6,
 ) -> HeterogeneousVfCertificate:
     r"""Contrast a common vs a heterogeneous ``ν_f`` schedule on ``ẋ = −D_{ν_f}L x``.
 

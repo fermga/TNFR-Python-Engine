@@ -7,9 +7,11 @@ neither a numerical trajectory nor a reset to that family is performed.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, atan, cos, pi_interval, sin
 from ._repeated_organized_composition import (
@@ -39,7 +41,7 @@ _ORIGINS = tuple(
 )
 
 
-def _predict_parent_gap(phase_gap) -> I:
+def _predict_parent_gap(phase_gap: RealInput) -> I:
     """Enclose ``2*atan(exp(-1)*tan(A/2))`` for an admitted ``0<=A<=1/20``.
 
     This is detached scalar arithmetic. It certifies no preparation, reached
@@ -55,7 +57,7 @@ def _predict_parent_gap(phase_gap) -> I:
     return 2 * atan(I(*_negative_exp_bounds(Q(1))) * sin(half) / cos(half))
 
 
-def _nominal_gap_bounds(initial, slow_time, eta_upper):
+def _nominal_gap_bounds(initial: Q, slow_time: Q, eta_upper: Q) -> I:
     """Evaluate the proved fixed-source pendulum envelopes, not its trajectory."""
     lower = _negative_exp_bounds((1 + 2 * eta_upper) * slow_time)[0]
     upper = _negative_exp_bounds(_RATE * (slow_time - eta_upper))[1]
@@ -160,7 +162,7 @@ class _OrganizedParentAcquisition:
 
 
 def _assess_organized_parent_acquisition(
-    *, form_error_bounds, phase_error_bounds
+    *, form_error_bounds: Iterable[RealInput], phase_error_bounds: Iterable[RealInput]
 ) -> _OrganizedParentAcquisition:
     """Rebuild the four children before assessing the unchanged analytic protocol.
 

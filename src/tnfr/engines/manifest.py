@@ -12,7 +12,7 @@ import json
 import math
 from pathlib import Path
 from statistics import fmean
-from typing import Any, Iterable, Mapping
+from typing import Any, Callable, Iterable, Mapping, cast
 
 import networkx as nx
 
@@ -120,7 +120,7 @@ def encode_graph(graph: nx.Graph) -> dict[str, Any]:
     ]
     edges = []
     source_edges = (
-        graph.edges(keys=True, data=True)
+        cast(nx.MultiGraph, graph).edges(keys=True, data=True)
         if graph.is_multigraph()
         else ((u, v, None, data) for u, v, data in graph.edges(data=True))
     )
@@ -173,7 +173,7 @@ def decode_graph(payload: dict[str, Any]) -> nx.Graph:
         if payload["multigraph"]
         else (nx.DiGraph if payload["directed"] else nx.Graph)
     )
-    graph = graph_type()
+    graph: nx.Graph = graph_type()
     graph.graph.update(_graph_attributes(payload["attributes"], "graph.attributes"))
     for index, record in enumerate(payload["nodes"]):
         path = f"graph.nodes[{index}]"
@@ -195,7 +195,7 @@ def decode_graph(payload: dict[str, Any]) -> nx.Graph:
         if source not in graph or target not in graph:
             raise ValueError("Manifest edge references an undeclared node")
         attributes = _graph_attributes(record["attributes"], f"{path}.attributes")
-        if graph.is_multigraph():
+        if isinstance(graph, nx.MultiGraph):
             key = _scalar_id(record["key"])
             if graph.has_edge(source, target, key):
                 raise ValueError("Duplicate edge key in manifest graph")
@@ -219,7 +219,7 @@ def collect_manifest_telemetry(graph: nx.Graph) -> dict[str, Any]:
     readout = graph.copy()
     telemetry: dict[str, Any] = {}
     errors = {}
-    computations = {
+    computations: dict[str, Callable[[], float | list[float] | None]] = {
         "coherence": lambda: float(compute_coherence(readout)),
         "sense_index": lambda: (
             fmean(compute_Si(readout, inplace=False).values()) if readout else 0.0
@@ -280,7 +280,7 @@ def write_manifest_bundle(
         (name, json.dumps(data, indent=2, allow_nan=False)) for name, data in files
     ]
     for name, data in encoded:
-        safe_write(output_dir / name, lambda handle, text=data: handle.write(text))
+        safe_write(output_dir / name, lambda handle: handle.write(data))
     return {
         "manifest_absolute": (output_dir / manifest_name).resolve(),
         "summary_absolute": (output_dir / summary_name).resolve(),

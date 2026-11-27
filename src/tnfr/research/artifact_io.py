@@ -14,8 +14,11 @@ import stat
 import zipfile
 from collections.abc import Mapping
 from fractions import Fraction
+from os import PathLike
 from pathlib import Path, PurePosixPath, PureWindowsPath
+from typing import BinaryIO, TypeAlias, TypedDict
 
+from .._report_types import JSONValue
 from ..utils.io import json_dumps, safe_write
 
 __all__ = (
@@ -38,13 +41,37 @@ _DEVICES = frozenset(("con", "prn", "aux", "nul", "conin$", "conout$")) | {
 }
 
 
-def _require(condition, message):
+DecodedValue: TypeAlias = (
+    str
+    | int
+    | float
+    | Fraction
+    | None
+    | tuple["DecodedValue", ...]
+    | dict[str, "DecodedValue"]
+)
+
+
+class _FileReceipt(TypedDict):
+    path: str
+    bytes: int
+    sha256: str
+
+
+def _require(condition: object, message: str) -> None:
     """Shared ValueError boundary retained by exact-record audit consumers."""
     if not condition:
         raise ValueError(message)
 
 
-def exact_record(value):
+def require_record(value: object, label: str) -> dict[str, object]:
+    """Admit an object with text keys at the decoded evidence boundary."""
+    if not isinstance(value, dict) or any(not isinstance(key, str) for key in value):
+        raise ValueError(f"{label} requires a mapping with text keys")
+    return value
+
+
+def exact_record(value: object) -> Fraction:
     """Admit an ordinary int/Fraction or exactly tagged integer numerator/denominator.
 
     Booleans, decimal strings, floats and nonpositive denominators are invalid.
@@ -62,20 +89,20 @@ def exact_record(value):
                 "fraction fields require integers and a positive denominator"
             )
         return Fraction(numerator, denominator)
-    if type(value) not in (int, Fraction):
+    if type(value) is not int and type(value) is not Fraction:
         raise ValueError("exact record requires an integer or fraction")
     return Fraction(value)
 
 
-def _tree_scalar(value):
-    if value is None or type(value) in (bool, int, str):
+def _tree_scalar(value: object) -> str | int | float | None:
+    if value is None or type(value) is bool or type(value) is int or type(value) is str:
         return value
     if type(value) is float and math.isfinite(value):
         return value
     raise TypeError("record tree requires finite JSON metadata or exact fractions")
 
 
-def encode_exact_tree(value):
+def encode_exact_tree(value: object) -> JSONValue:
     """Detach a finite JSON tree, spelling Fraction values with the shared tag.
 
     Metadata booleans remain booleans. Physical scalar admission belongs to
@@ -92,7 +119,7 @@ def encode_exact_tree(value):
     return _tree_scalar(value)
 
 
-def decode_exact_tree(value):
+def decode_exact_tree(value: object) -> DecodedValue:
     """Decode exact two-key fraction tags and detach JSON arrays as tuples.
 
     Other mappings remain ordinary metadata; consuming an exact coordinate
@@ -112,15 +139,13 @@ def decode_exact_tree(value):
     return _tree_scalar(value)
 
 
-def _limit(value, *, optional=False):
-    if optional and value is None:
-        return None
+def _limit(value: object) -> int:
     if type(value) is not int or value < 0:
         raise ValueError("byte limit must be a nonnegative ordinary integer")
     return value
 
 
-def read_bytes_bounded(path, *, max_bytes):
+def read_bytes_bounded(path: str | PathLike[str], *, max_bytes: int) -> bytes:
     """Read one file in bounded chunks; reject the first byte beyond the limit.
 
     The quota is an admission limit, not an allocation request. Temporary read
@@ -145,19 +170,21 @@ def read_bytes_bounded(path, *, max_bytes):
     return b"".join(chunks)
 
 
-def sha256_bytes(data):
+def sha256_bytes(data: bytes | bytearray | memoryview) -> str:
     """Hash supplied bytes without any text or newline normalization."""
     return hashlib.sha256(data).hexdigest()
 
 
-def file_receipt(path, *, label=None, max_bytes=None):
+def file_receipt(
+    path: str | PathLike[str], *, label: str | None = None, max_bytes: int | None = None
+) -> _FileReceipt:
     """Return path/size/digest from the same streamed read, without a stat race.
 
     The label is descriptive, not a contained-path certificate. Consumers
     resolving declared relative paths must apply their own root boundary.
     An omitted limit preserves streaming behavior for existing large files.
     """
-    limit = _limit(max_bytes, optional=True)
+    limit = None if max_bytes is None else _limit(max_bytes)
     path = Path(path)
     if label is None:
         label = path.as_posix()
@@ -180,12 +207,12 @@ def file_receipt(path, *, label=None, max_bytes=None):
     return {"path": label, "bytes": size, "sha256": digest.hexdigest()}
 
 
-def sha256_file(path, *, max_bytes=None):
+def sha256_file(path: str | PathLike[str], *, max_bytes: int | None = None) -> str:
     """Stream one file through the same byte-counted receipt owner."""
     return file_receipt(path, max_bytes=max_bytes)["sha256"]
 
 
-def validate_artifact_path(name):
+def validate_artifact_path(name: object) -> str:
     """Admit one canonical portable relative file name without rewriting it.
 
     Archives are never extracted here. This rejects path traversal and common
@@ -210,8 +237,11 @@ def validate_artifact_path(name):
 
 
 def verify_archive_members(
-    path_or_seekable, expected_hashes, *, max_bytes=_DEFAULT_ARCHIVE_LIMIT
-):
+    path_or_seekable: str | PathLike[str] | BinaryIO,
+    expected_hashes: Mapping[str, str],
+    *,
+    max_bytes: int = _DEFAULT_ARCHIVE_LIMIT,
+) -> None:
     """Verify exact safe inventory, expanded-byte budget, encoding and SHA-256.
 
     Accept a path or seekable binary object, as ``ZipFile`` does; do not extract
@@ -260,8 +290,14 @@ def verify_archive_members(
 
 
 def write_json_once(
-    path, payload, *, sort_keys=False, indent=2, base_dir=None, newline="\n"
-):
+    path: str | Path,
+    payload: object,
+    *,
+    sort_keys: bool = False,
+    indent: int | None = 2,
+    base_dir: str | Path | None = None,
+    newline: str | None = "\n",
+) -> None:
     """Serialize first, then exclusively create and sync an immutable JSON file.
 
     Uses shared ``safe_write`` in exclusive, non-atomic mode. Existing bytes

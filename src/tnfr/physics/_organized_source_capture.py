@@ -10,10 +10,14 @@ replaying the acquired source; their event and state premises differ.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypedDict
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_pair
 from ..mathematics._rational_interval import I, arg, cos, pi_interval, sin, sqrt
 from ._organized_source_port import (
     _ORIGINAL_CLOCK_FACTOR,
@@ -71,7 +75,7 @@ class _OrganizedSourceCaptureBarrier:
     )
 
 
-def _derive_organized_source_capture_barrier():
+def _derive_organized_source_capture_barrier() -> _OrganizedSourceCaptureBarrier:
     """Rebuild the actual fine support and its complete Jensen boundary."""
     geometry = _derive_organized_source_port()
     pi, alpha = pi_interval(), geometry.alpha_bounds
@@ -157,7 +161,12 @@ class _OrganizedSourceRawRetention:
     )
 
 
-def _assess_organized_source_raw_retention(*, form, phases, phase_turns):
+def _assess_organized_source_raw_retention(
+    *,
+    form: Iterable[RealInput],
+    phases: Iterable[RealInput],
+    phase_turns: Iterable[int],
+) -> _OrganizedSourceRawRetention:
     """Admit an exact continuous continuation from raw phase representatives.
 
     The function fixes the existing ninety-edge, unit-capacity source law and
@@ -193,7 +202,9 @@ def _assess_organized_source_raw_retention(*, form, phases, phase_turns):
         phase_turn_sum=turn_sum,
         lifted_phase_mean_bounds=mean,
         **chart,
-        form_squared_upper_bound=2 * _RETENTION_CEILING / gap if admitted else None,
+        form_squared_upper_bound=(
+            2 * _RETENTION_CEILING / gap if admitted and gap is not None else None
+        ),
         form_absolute_upper_bound=Q(3, 10) if admitted else None,
         retained_windings=(1,) * 5 if admitted else None,
         asymptotic_phase_lift_bounds=(
@@ -208,14 +219,31 @@ def _assess_organized_source_raw_retention(*, form, phases, phase_turns):
     )
 
 
-def _admit_organized_source_turns(phase_turns):
+def _admit_organized_source_turns(phase_turns: Iterable[int]) -> tuple[int, ...]:
     turns = _ordered(phase_turns, "phase_turns", limit=46)
     if len(turns) != 45 or any(type(turn) is not int for turn in turns):
         raise ValueError("phase_turns requires 45 ordinary integer coordinates")
     return turns
 
 
-def _organized_source_raw_chart(observation, turns):
+class _SourceChart(TypedDict):
+    barrier: _OrganizedSourceCaptureBarrier
+    phase_lift_bounds: tuple[I, ...]
+    edge_angle_bounds: tuple[I, ...]
+    energy_ceiling: Q
+    excess_bounds: I
+    spectral_gap_lower_bound: Q | None
+    geometry_certified: bool
+    in_acute_cell: bool
+    below_energy_ceiling: bool
+    domain_boundary_margin: Q
+    admitted: bool
+    unresolved_conditions: tuple[str, ...]
+
+
+def _organized_source_raw_chart(
+    observation: _OrganizedSourcePhaseState, turns: tuple[int, ...]
+) -> _SourceChart:
     """Share fixed-support lift, barrier and spectral admission from fresh state."""
     angles = observation.phases
     barrier = _derive_organized_source_capture_barrier()
@@ -313,8 +341,12 @@ class _OrganizedSourceRawCapacityRetention:
 
 
 def _assess_organized_source_raw_capacity_retention(
-    *, form, phases, phase_turns, capacities
-):
+    *,
+    form: Iterable[RealInput],
+    phases: Iterable[RealInput],
+    phase_turns: Iterable[int],
+    capacities: Iterable[RealInput],
+) -> _OrganizedSourceRawCapacityRetention:
     """Certify the declared positive shared-capacity law from primitive state.
 
     The phase row shares each node's held capacity; that premise is additional
@@ -342,20 +374,21 @@ def _assess_organized_source_raw_capacity_retention(
     )
     reference = observation.unit_capacity_reference
     chart = _organized_source_raw_chart(reference, turns)
-    geometric = chart.pop("admitted")
-    unresolved = chart.pop("unresolved_conditions")
+    geometric = chart["admitted"]
+    unresolved = chart["unresolved_conditions"]
+    gap = chart["spectral_gap_lower_bound"]
     phase_fields = _organized_source_weighted_phase_fields(angles, turns, weights)
     origin = phase_fields["weighted_phase_origin_bounds"]
     ratio = max(mobilities) / min(mobilities)
     bound = (
-        ratio * 2 * _RETENTION_CEILING / chart["spectral_gap_lower_bound"]
-        if geometric
-        else None
+        ratio * 2 * _RETENTION_CEILING / gap if geometric and gap is not None else None
     )
     rails = bound is not None and bound < 1
     if geometric and not rails:
         unresolved += ("capacity_ratio_does_not_certify_unit_form_rails",)
     admitted = geometric and rails
+    chart["admitted"] = admitted
+    chart["unresolved_conditions"] = unresolved
     return _OrganizedSourceRawCapacityRetention(
         observation=observation,
         phase_turns=turns,
@@ -365,9 +398,8 @@ def _assess_organized_source_raw_capacity_retention(
         capacity_ratio=ratio,
         geometric_retention_certified=geometric,
         form_rails_certified=rails,
-        admitted=admitted,
         form_squared_upper_bound=bound,
-        form_absolute_upper_bound=sqrt(I(bound)).hi if geometric else None,
+        form_absolute_upper_bound=sqrt(I(bound)).hi if bound is not None else None,
         retained_windings=(1,) * 5 if geometric else None,
         converges_to_target=True if geometric else None,
         asymptotic_phase_lift_bounds=(
@@ -383,11 +415,20 @@ def _assess_organized_source_raw_capacity_retention(
             if admitted
             else "unavailable"
         ),
-        unresolved_conditions=unresolved,
     )
 
 
-def _organized_source_weighted_phase_fields(angles, turns, weights):
+class _WeightedPhaseFields(TypedDict):
+    inverse_capacity_weight_sum: Q
+    weighted_raw_phase_sum: Q
+    weighted_phase_turn_sum: Q
+    weighted_carrier_slot_sum: Q
+    weighted_phase_origin_bounds: I
+
+
+def _organized_source_weighted_phase_fields(
+    angles: tuple[Q, ...], turns: tuple[int, ...], weights: tuple[Q, ...]
+) -> _WeightedPhaseFields:
     """Keep the lifted invariant and carrier subtraction in exact affine form."""
     weight_sum = sum(weights, Q(0))
     raw_sum = sum((w * angle for w, angle in zip(weights, angles)), Q(0))
@@ -458,8 +499,12 @@ class _OrganizedSourceWeightedMeanRetention:
 
 
 def _assess_organized_source_weighted_mean_retention(
-    *, form, phases, phase_turns, capacities
-):
+    *,
+    form: Iterable[RealInput],
+    phases: Iterable[RealInput],
+    phase_turns: Iterable[int],
+    capacities: Iterable[RealInput],
+) -> _OrganizedSourceWeightedMeanRetention:
     """Certify the fixed reciprocal law without imposing a zero form mean.
 
     At positive held capacities the conserved mean is
@@ -495,24 +540,25 @@ def _assess_organized_source_weighted_mean_retention(
     )
     reference = observation.unit_capacity_reference
     chart = _organized_source_raw_chart(reference, turns)
-    geometric = chart.pop("admitted")
-    unresolved = chart.pop("unresolved_conditions")
+    geometric = chart["admitted"]
+    unresolved = chart["unresolved_conditions"]
+    gap = chart["spectral_gap_lower_bound"]
     phase_fields = _organized_source_weighted_phase_fields(angles, turns, weights)
     origin = phase_fields["weighted_phase_origin_bounds"]
     ratio = max(mobilities) / min(mobilities)
     bound = radius = absolute = None
-    if geometric:
+    if geometric and gap is not None:
         if chart["excess_bounds"].hi < 0:
             raise ValueError("acute-cell excess upper bound cannot be negative")
-        bound = (
-            ratio * 2 * chart["excess_bounds"].hi / chart["spectral_gap_lower_bound"]
-        )
+        bound = ratio * 2 * chart["excess_bounds"].hi / gap
         radius = sqrt(I(bound)).hi
         absolute = abs(mean) + radius
     rails = absolute is not None and absolute < 1
     if geometric and not rails:
         unresolved += ("weighted_mean_and_excess_do_not_certify_unit_form_rails",)
     admitted = geometric and rails
+    chart["admitted"] = admitted
+    chart["unresolved_conditions"] = unresolved
     return _OrganizedSourceWeightedMeanRetention(
         observation=observation,
         phase_turns=turns,
@@ -524,7 +570,6 @@ def _assess_organized_source_weighted_mean_retention(
         capacity_ratio=ratio,
         geometric_retention_certified=geometric,
         form_rails_certified=rails,
-        admitted=admitted,
         centered_form_squared_upper_bound=bound,
         centered_form_absolute_upper_bound=radius,
         form_absolute_upper_bound=absolute,
@@ -544,7 +589,6 @@ def _assess_organized_source_weighted_mean_retention(
             if admitted
             else "unavailable"
         ),
-        unresolved_conditions=unresolved,
     )
 
 
@@ -579,7 +623,9 @@ class _OrganizedSourceReflectionRetention:
     )
 
 
-def _organized_source_offset_edge_angles(geometry, phase_offsets):
+def _organized_source_offset_edge_angles(
+    geometry: _OrganizedSourceGeometry, phase_offsets: tuple[Q, ...]
+) -> tuple[I, ...]:
     """Retain the fixed winding-one lift of already admitted carrier offsets.
 
     The caller owns normalized coordinates and the shared organized support.
@@ -597,7 +643,9 @@ def _organized_source_offset_edge_angles(geometry, phase_offsets):
     )
 
 
-def _assess_organized_source_reflection_retention(*, form, phase_offsets):
+def _assess_organized_source_reflection_retention(
+    *, form: Iterable[RealInput], phase_offsets: Iterable[RealInput]
+) -> _OrganizedSourceReflectionRetention:
     """Admit one state to the fixed joint winding-and-form-rail domain.
 
     Invalid primitives or a state outside the exact reflection chart reject.
@@ -694,8 +742,11 @@ class _OrganizedSourceReflectionCoherence:
 
 
 def _assess_organized_source_reflection_coherence(
-    *, form, phase_offsets, phase_locking_coefficient
-):
+    *,
+    form: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+    phase_locking_coefficient: RealInput,
+) -> _OrganizedSourceReflectionCoherence:
     """Assess one ideal mirrored Coherence phase map on the maintained domain.
 
     The caller supplies the phase coefficient; this observer installs no
@@ -727,14 +778,14 @@ def _assess_organized_source_reflection_coherence(
     geometry, offsets = fine.geometry, domain.state.phase_offsets
     edges, alpha = geometry.weighted_edges, geometry.alpha_bounds
 
-    def gap(a, b):
+    def gap(a: int, b: int) -> I:
         return alpha * ((b % 9) - (a % 9)) + offsets[b] - offsets[a]
 
     neighbors = tuple(
         tuple(b if a == target else a for a, b, _ in edges if target in (a, b))
         for target in (0, 1)
     )
-    real = tuple(
+    real = fixed_pair(
         sum((cos(gap(target, neighbor)) for neighbor in row), I(0))
         for target, row in enumerate(neighbors)
     )
@@ -749,7 +800,7 @@ def _assess_organized_source_reflection_coherence(
         )
     angle = arg(real[0], imaginary[0])
     errors = (angle, -angle)
-    zero_row = (I(0),) * 45
+    zero_row: tuple[I, ...] = (I(0),) * 45
     if coefficient == 0:
         displacement = (I(0), I(0))
         endpoint = tuple(I(value) for value in offsets)
@@ -782,7 +833,7 @@ def _assess_organized_source_reflection_coherence(
             ),
             I(0),
         )
-        isolated = tuple(
+        isolated = fixed_pair(
             sum(
                 (
                     cos(gap(target, neighbor))
@@ -853,8 +904,11 @@ class _OrganizedSourceSharedCapacityRetention:
 
 
 def _assess_organized_source_shared_capacity_retention(
-    *, form, phase_offsets, pair_capacity
-):
+    *,
+    form: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+    pair_capacity: RealInput,
+) -> _OrganizedSourceSharedCapacityRetention:
     """Transfer the fixed domain to an explicit shared-mobility continuation.
 
     The pair capacity is a normalized held value in [0, 1], not a request
@@ -963,11 +1017,11 @@ class _OrganizedSourceCapture:
 
 def _assess_organized_source_capture(
     *,
-    host_form_error_bounds,
-    host_phase_error_bounds,
-    donor_form_error_bound,
-    donor_phase_error_bound,
-):
+    host_form_error_bounds: Iterable[RealInput],
+    host_phase_error_bounds: Iterable[RealInput],
+    donor_form_error_bound: RealInput,
+    donor_phase_error_bound: RealInput,
+) -> _OrganizedSourceCapture:
     """Re-admit all ten primitives before rebuilding the actual source."""
     host_rx = _vector(host_form_error_bounds, "host_form_error_bounds", 4)
     host_rt = _vector(host_phase_error_bounds, "host_phase_error_bounds", 4)

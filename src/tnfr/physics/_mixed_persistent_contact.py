@@ -8,9 +8,11 @@ estimate give separate chart, identity and asymptotic conclusions. No source
 trajectory, new observation, convergence rate or physical unit is supplied.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import I, cos, pi_interval
 from ._mixed_common_form_storage import (
     _assess_mixed_common_form_storage,
@@ -132,7 +134,11 @@ class _MixedPersistentContact:
     clock: str = "tau=(1023/1024)*t; same complete law and unit A form port"
 
 
-def _assess_mixed_persistent_contact(*, form_error_bounds, phase_error_bounds):
+def _assess_mixed_persistent_contact(
+    *,
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+) -> "_MixedPersistentContact":
     """Rebuild only the source and premises used by the persistent theorem."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")

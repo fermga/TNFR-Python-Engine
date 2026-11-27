@@ -6,51 +6,119 @@ the connected-only reader remains a rejecting control. No flow is advanced.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from collections.abc import Hashable, Iterable, Mapping
+from datetime import datetime, timezone, tzinfo
 from fractions import Fraction as Q
+from typing import Protocol
 from unittest.mock import patch
+
+import networkx as nx
 
 from ..alias import get_attr, set_dnfr
 from ..constants.aliases import ALIAS_DNFR, ALIAS_EPI, ALIAS_THETA, ALIAS_VF
+from ..mathematics._rational_interval import I
 from ..operators import network_stage
 from ..operators.definitions import SelfOrganization
 from ..operators.grammar_debt import node_debt
 from ..operators.nodal_equation import observe_structural_acceleration
 from ..operators.word_execution import execute_network_operator_stage
 from ..physics.relational_sine_support import (
+    SineFrozenIsolateComparison,
     bound_relational_sine_frozen_isolates,
     bound_relational_sine_support_exchange,
 )
+from ._recorded_graph_containers import _TaggedMapping
 from .local_capacity_history import MODEL, PARENT, encode_result, refresh_pressure
-from .maintained_parent_thol import validate_live_parent
+from .maintained_parent_thol import RetainedParentAdmission, validate_live_parent
 from .retained_graph_state import record_graph_state, restore_recorded_graph_state
+
+
+class _MetabolicPrediction(Protocol):
+    @property
+    def neighbor_count(self) -> int: ...
+
+    @property
+    def mean_neighbor_epi(self) -> Q: ...
+
+    @property
+    def epi_gradient(self) -> Q: ...
+
+    @property
+    def phase_variance(self) -> I: ...
+
+    @property
+    def coupling_strength_mean(self) -> I: ...
+
+
+class _TholPrediction(Protocol):
+    @property
+    def child(self) -> str: ...
+
+    @property
+    def child_form_bounds(self) -> I: ...
+
+    @property
+    def child_capacity(self) -> Q: ...
+
+    @property
+    def child_phase(self) -> Q: ...
+
+    @property
+    def raw_pressure_bounds(self) -> I: ...
+
+    @property
+    def child_record_operator_step(self) -> int: ...
+
+    @property
+    def observed_acceleration(self) -> Q: ...
+
+    @property
+    def child_hierarchy_level(self) -> int: ...
+
+    @property
+    def child_hierarchy_path(self) -> tuple[int, ...]: ...
+
+    @property
+    def numerical_allowance(self) -> Q: ...
+
+    @property
+    def metabolic(self) -> _MetabolicPrediction: ...
+
+
+def _required_coordinate(data: Mapping[str, object], aliases: Iterable[str]) -> float:
+    value = get_attr(data, aliases)
+    if value is None:
+        raise TypeError("missing or unrepresentable THOL state coordinate")
+    return value
 
 
 class _EventClock:
     @classmethod
-    def now(cls, tz=None):
+    def now(cls, tz: tzinfo | None = None) -> datetime:
         return datetime(2030, 1, 2, 3, 4, 6, tzinfo=timezone.utc)
 
 
-def _primary(graph, nodes):
+def _primary(graph: nx.Graph, nodes: Iterable[Hashable]) -> tuple[tuple[Q, ...], ...]:
     return tuple(
         tuple(
-            Q(get_attr(graph.nodes[node], alias))
+            Q(_required_coordinate(graph.nodes[node], alias))
             for alias in (ALIAS_EPI, ALIAS_THETA, ALIAS_VF)
         )
         for node in nodes
     )
 
 
-def _pressure(graph, nodes):
-    return tuple(Q(get_attr(graph.nodes[node], ALIAS_DNFR)) for node in nodes)
+def _pressure(graph: nx.Graph, nodes: Iterable[Hashable]) -> tuple[Q, ...]:
+    return tuple(
+        Q(_required_coordinate(graph.nodes[node], ALIAS_DNFR)) for node in nodes
+    )
 
 
-def _contains(interval, value):
+def _contains(interval: I, value: Q | float) -> bool:
     return interval.lo <= Q(value) <= interval.hi
 
 
-def refresh_frozen_successor(graph):
+def refresh_frozen_successor(graph: nx.Graph) -> SineFrozenIsolateComparison:
     """Refresh each admitted component and explicitly assign isolate p=0.
 
     Reuse the original refined sine-pressure evaluator on each nontrivial
@@ -66,11 +134,15 @@ def refresh_frozen_successor(graph):
             component = graph.subgraph(nodes).copy()
             refresh_pressure(component)
             for node in nodes:
-                set_dnfr(graph, node, get_attr(component.nodes[node], ALIAS_DNFR))
+                set_dnfr(
+                    graph, node, _required_coordinate(component.nodes[node], ALIAS_DNFR)
+                )
     return source
 
 
-def evaluate_thol_event(admitted, prediction):
+def evaluate_thol_event(
+    admitted: RetainedParentAdmission, prediction: _TholPrediction
+) -> dict[str, object]:
     """Execute exactly one atomic stage after caller freezes all inputs.
 
     The admission object comes from the retained-evidence reader. Prediction
@@ -86,9 +158,9 @@ def evaluate_thol_event(admitted, prediction):
     old_edges = tuple((u, v, dict(data)) for u, v, data in graph.edges(data=True))
     old_history = tuple(graph.nodes[PARENT]["epi_time_history"])
     before_fields = bound_relational_sine_support_exchange(graph, reference_model=MODEL)
-    captured = []
+    captured: list[_TaggedMapping] = []
 
-    def handoff(successor):
+    def handoff(successor: nx.Graph) -> None:
         if captured:
             raise ValueError("one THOL event permits exactly one pressure handoff")
         captured.append(record_graph_state(successor))
@@ -116,8 +188,8 @@ def evaluate_thol_event(admitted, prediction):
     child_data = graph.nodes[child]
     parent = graph.nodes[PARENT]
     child_observation = observe_structural_acceleration(graph, child)
-    parent_raw = Q(get_attr(raw.nodes[PARENT], ALIAS_DNFR))
-    child_form = Q(get_attr(child_data, ALIAS_EPI))
+    parent_raw = Q(_required_coordinate(raw.nodes[PARENT], ALIAS_DNFR))
+    child_form = Q(_required_coordinate(child_data, ALIAS_EPI))
     primary_same = _primary(graph, old_nodes) == old_primary
     support_same = (
         tuple((u, v, dict(data)) for u, v, data in graph.edges(data=True)) == old_edges
@@ -150,20 +222,22 @@ def evaluate_thol_event(admitted, prediction):
             prediction.child_form_bounds, child_form
         ),
         "child_capacity_and_phase_predicted": (
-            Q(get_attr(child_data, ALIAS_VF)) == prediction.child_capacity
-            and Q(get_attr(child_data, ALIAS_THETA)) == prediction.child_phase
+            Q(_required_coordinate(child_data, ALIAS_VF)) == prediction.child_capacity
+            and Q(_required_coordinate(child_data, ALIAS_THETA))
+            == prediction.child_phase
         ),
         "raw_parent_pressure_predicted": _contains(
             prediction.raw_pressure_bounds, parent_raw
         ),
         "raw_other_pressures_unchanged": all(
             node == PARENT
-            or Q(get_attr(raw.nodes[node], ALIAS_DNFR)) == old_pressure[index]
+            or Q(_required_coordinate(raw.nodes[node], ALIAS_DNFR))
+            == old_pressure[index]
             for index, node in enumerate(old_nodes)
         ),
         "child_isolated_with_zero_pressure": graph.degree(child) == 0
-        and Q(get_attr(raw.nodes[child], ALIAS_DNFR))
-        == Q(get_attr(child_data, ALIAS_DNFR))
+        and Q(_required_coordinate(raw.nodes[child], ALIAS_DNFR))
+        == Q(_required_coordinate(child_data, ALIAS_DNFR))
         == 0,
         "hierarchy_committed": parent["sub_nodes"] == [child]
         and graph.graph["hierarchy"][PARENT] == [child]

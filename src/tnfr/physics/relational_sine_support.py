@@ -8,11 +8,18 @@ weighted data to the separate unit-support comparison and its theorems.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Hashable, Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
-from typing import Any
+from typing import Any, TypedDict, TypeVar
+
+from .._exact_time import RealInput
+from ..types import TNFRGraph
+
+_Value = TypeVar("_Value")
 
 from .._exact_time import exact_or_represented_real, finite_represented_real
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import (
     RelationalExchangeModel,
     _admit_relational_graph_structure,
@@ -46,7 +53,46 @@ _LAW = "conservative_sine_support_exchange"
 _FROZEN_ISOLATE_LAW = "conservative_sine_support_exchange_with_frozen_isolates"
 
 
-def _conservative_coefficients(model):
+class _CoupledEnvelope(TypedDict):
+    form_phase_lipschitz_upper_bounds: tuple[Q, ...]
+    phase_form_lipschitz_upper_bounds: tuple[Q, ...]
+    max_form_phase_lipschitz_upper_bound: Q
+    max_phase_form_lipschitz_upper_bound: Q
+    comparison_denominator: Q
+    form_error_supremum_upper_bound: Q | None
+    phase_error_supremum_upper_bound: Q | None
+    whole_window_form_error_bounds: tuple[Q, ...] | None
+    whole_window_phase_error_bounds: tuple[Q, ...] | None
+    status: str
+    unavailable_reasons: tuple[str, ...]
+    comparison_method: str
+
+
+class _PerturbationEnvelope(_CoupledEnvelope):
+    initial_form_storage_upper_bound: Q
+    initial_phase_storage_upper_bound: Q
+    initial_storage_upper_bound: Q
+
+
+class _ConductanceChanges(TypedDict):
+    conductance_upper_bounds: tuple[Q, ...]
+    reference_form_speed_upper_bounds: tuple[Q, ...]
+    reference_edge_form_contrast_upper_bounds: tuple[Q, ...]
+    phase_law_forcing_upper_bounds: tuple[Q, ...]
+    max_phase_law_forcing_upper_bound: Q
+
+
+class _CapturedRows(TypedDict):
+    reference_model: RelationalExchangeModel
+    nodes: tuple[Any, ...]
+    edges: tuple[tuple[Any, Any], ...]
+    conductances: tuple[Q, ...]
+    epi: tuple[Q, ...]
+    phase: tuple[Q, ...]
+    capacity: tuple[Q, ...]
+
+
+def _conservative_coefficients(model: RelationalExchangeModel) -> tuple[Q, Q, Q]:
     coefficients = _sine_model_coefficients(model)
     if coefficients[0] != 0:
         raise ValueError("support sine exchange requires exact zero form loss")
@@ -113,7 +159,7 @@ class SineSupportExchangeComparison:
         )
 
     def recurrence_bounds(
-        self, *, energy_ceiling, form_mean_bounds
+        self, *, energy_ceiling: RealInput, form_mean_bounds: Iterable[RealInput]
     ) -> SineSupportRecurrence:
         """Admit a compact invariant family for almost-everywhere recurrence.
 
@@ -170,7 +216,9 @@ class SineSupportExchangeComparison:
             for index, adjacent in enumerate(neighbors)
         )
 
-    def conditional_form_acceleration_bounds(self, *, form_radius) -> tuple[I, ...]:
+    def conditional_form_acceleration_bounds(
+        self, *, form_radius: RealInput
+    ) -> tuple[I, ...]:
         """Bound the complete-law acceleration on a centered-form ball.
 
         The rebuilt captured form must satisfy ``||x-mean(x)||_2 <= r``.
@@ -189,7 +237,9 @@ class SineSupportExchangeComparison:
             source, form_radius=form_radius
         )
 
-    def finite_form_response_bounds(self, *, duration) -> SineFiniteFormResponse:
+    def finite_form_response_bounds(
+        self, *, duration: RealInput
+    ) -> SineFiniteFormResponse:
         """Enclose finite form coordinates under this complete held law.
 
         For exchange coefficient w, bare sine incidence gives the global bound
@@ -245,7 +295,11 @@ class SineSupportExchangeComparison:
         )
 
     def initial_state_perturbation_bounds(
-        self, *, duration, form_error_bounds, phase_error_bounds
+        self,
+        *,
+        duration: RealInput,
+        form_error_bounds: Iterable[RealInput],
+        phase_error_bounds: Iterable[RealInput],
     ) -> SineInitialStatePerturbation:
         """Bound two full solutions differing only in their initial coordinates.
 
@@ -298,10 +352,10 @@ class SineSupportExchangeComparison:
     def state_and_conductance_perturbation_bounds(
         self,
         *,
-        duration,
-        form_error_bounds,
-        phase_error_bounds,
-        conductance_error_bounds,
+        duration: RealInput,
+        form_error_bounds: Iterable[RealInput],
+        phase_error_bounds: Iterable[RealInput],
+        conductance_error_bounds: Iterable[RealInput],
     ) -> SineStateConductancePerturbation:
         """Bound initial-coordinate and held-conductance perturbations.
 
@@ -356,7 +410,7 @@ class SineSupportExchangeComparison:
             **changed,
         )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Export freshly rebuilt bounds; primitive data do not authenticate capture."""
         from ..sdk.relational_reports import _project
 
@@ -421,7 +475,7 @@ class SineSupportRecurrence:
         "no_rank_spectrum_trajectory_events_or_change_to_native_execution",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Rebuild the source, family bounds and membership before exporting."""
         if type(self) is not SineSupportRecurrence:
             raise TypeError("a SineSupportRecurrence is required")
@@ -439,7 +493,12 @@ class SineSupportRecurrence:
         }
 
 
-def _support_recurrence_bounds(source, *, energy_ceiling, form_mean_bounds):
+def _support_recurrence_bounds(
+    source: SineSupportExchangeComparison,
+    *,
+    energy_ceiling: RealInput,
+    form_mean_bounds: Iterable[RealInput],
+) -> SineSupportRecurrence:
     source = _rebuild_sine_support_comparison(source)
     maximum = exact_or_represented_real(energy_ceiling, "energy_ceiling")
     if maximum <= 0:
@@ -458,7 +517,7 @@ def _support_recurrence_bounds(source, *, energy_ceiling, form_mean_bounds):
     positive_edges = tuple(
         index for index, weight in enumerate(source.conductances) if weight > 0
     )
-    neighbors = [[] for _ in source.nodes]
+    neighbors: list[list[int]] = [[] for _ in source.nodes]
     for index in positive_edges:
         i, j = edges[index]
         neighbors[i].append(j)
@@ -554,7 +613,7 @@ class SineFiniteFormResponse:
         "enclosure_status_does_not_certify_a_nonzero_response_or_operator_trigger",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Rebuild from primitive source and duration, discarding cached bounds."""
         if type(self) is not SineFiniteFormResponse:
             raise TypeError("a SineFiniteFormResponse is required")
@@ -618,7 +677,7 @@ class SineInitialStatePerturbation:
         "no_inputs_events_trajectory_acquisition_decay_or_operator_admission",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Rebuild bounds from the nominal source, duration and initial radii."""
         if type(self) is not SineInitialStatePerturbation:
             raise TypeError("a SineInitialStatePerturbation is required")
@@ -695,7 +754,7 @@ class SineStateConductancePerturbation:
         "no_operator_error_budget_admission_event_trajectory_acquisition_or_decay",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Rebuild from reference primitives and the declared uncertainty box."""
         if type(self) is not SineStateConductancePerturbation:
             raise TypeError("a SineStateConductancePerturbation is required")
@@ -715,7 +774,9 @@ class SineStateConductancePerturbation:
         }
 
 
-def _conditional_form_acceleration_from_admitted_source(source, *, form_radius):
+def _conditional_form_acceleration_from_admitted_source(
+    source: SineSupportExchangeComparison, *, form_radius: RealInput
+) -> tuple[I, ...]:
     """Evaluate the common envelope on a source freshly rebuilt by its caller.
 
     Public readers must re-admit their source before entering this helper.
@@ -753,8 +814,12 @@ def _conditional_form_acceleration_from_admitted_source(source, *, form_radius):
 
 
 def _perturbation_envelope(
-    source, horizon, form_errors, phase_errors, conductance_errors
-):
+    source: SineSupportExchangeComparison,
+    horizon: Q,
+    form_errors: tuple[Q, ...],
+    phase_errors: tuple[Q, ...],
+    conductance_errors: tuple[Q, ...],
+) -> tuple[_PerturbationEnvelope, _ConductanceChanges]:
     """Shared arithmetic after complete source and error-box admission."""
     size = len(source.nodes)
     edges, _ = _support_topology(source.nodes, source.edges)
@@ -810,32 +875,33 @@ def _perturbation_envelope(
         form_storage += weight * form_gap**2 / 2
         phase_cost = (1 - cos(I(source.phase[j] - source.phase[i]))).hi
         phase_storage += min(Q(2), phase_cost + phase_errors[i] + phase_errors[j])
-    common.update(
+    envelope = _PerturbationEnvelope(
+        **common,
         initial_form_storage_upper_bound=form_storage,
         initial_phase_storage_upper_bound=beta * phase_storage,
         initial_storage_upper_bound=form_storage + beta * phase_storage,
     )
-    changed = {
+    changed: _ConductanceChanges = {
         "conductance_upper_bounds": upper_weights,
         "reference_form_speed_upper_bounds": reference_speeds,
         "reference_edge_form_contrast_upper_bounds": reference_contrasts,
         "phase_law_forcing_upper_bounds": forcing,
         "max_phase_law_forcing_upper_bound": max(forcing),
     }
-    return common, changed
+    return envelope, changed
 
 
 def _coupled_supremum_envelope(
-    horizon,
-    form_errors,
-    phase_errors,
-    form_coefficients,
-    phase_coefficients,
+    horizon: Q,
+    form_errors: tuple[Q, ...],
+    phase_errors: tuple[Q, ...],
+    form_coefficients: tuple[Q, ...],
+    phase_coefficients: tuple[Q, ...],
     *,
-    form_forcing,
-    phase_forcing,
-    zero_error_by_uniqueness=False,
-):
+    form_forcing: tuple[Q, ...],
+    phase_forcing: tuple[Q, ...],
+    zero_error_by_uniqueness: bool = False,
+) -> _CoupledEnvelope:
     """Solve admitted nonnegative two-channel whole-window inequalities.
 
     Callers own source/law admission and proof of both coefficient and forcing
@@ -855,6 +921,10 @@ def _coupled_supremum_envelope(
         form_errors + phase_errors + form_forcing + phase_forcing
     ):
         raise ArithmeticError("zero-error uniqueness requires zero errors and forcing")
+    form_supremum: Q | None
+    phase_supremum: Q | None
+    form_bounds: tuple[Q, ...] | None
+    phase_bounds: tuple[Q, ...] | None
     if zero_error_by_uniqueness:
         form_supremum = phase_supremum = Q(0)
         form_bounds = phase_bounds = (Q(0),) * size
@@ -910,7 +980,12 @@ def _coupled_supremum_envelope(
     }
 
 
-def _support_topology(nodes, edges, *, require_connected=True):
+def _support_topology(
+    nodes: tuple[Hashable, ...],
+    edges: tuple[tuple[Hashable, ...], ...],
+    *,
+    require_connected: bool = True,
+) -> tuple[tuple[tuple[int, int], ...], tuple[tuple[int, ...], ...]]:
     """Admit ordered reciprocal bare support, retaining explicit isolates."""
     if type(nodes) is not tuple or len(nodes) < 2:
         raise ValueError("source nodes must be a complete tuple of at least two nodes")
@@ -928,7 +1003,7 @@ def _support_topology(nodes, edges, *, require_connected=True):
     unordered = tuple((min(i, j), max(i, j)) for i, j in index_edges)
     if any(i == j for i, j in unordered) or len(set(unordered)) != len(unordered):
         raise ValueError("source support must be simple and loop-free")
-    neighbors = [[] for _ in nodes]
+    neighbors: list[list[int]] = [[] for _ in nodes]
     for i, j in index_edges:
         neighbors[i].append(j)
         neighbors[j].append(i)
@@ -943,7 +1018,9 @@ def _support_topology(nodes, edges, *, require_connected=True):
     return index_edges, tuple(tuple(row) for row in neighbors)
 
 
-def _support_values(raw, label, size, *, nonnegative=False):
+def _support_values(
+    raw: Iterable[RealInput], label: str, size: int, *, nonnegative: bool = False
+) -> tuple[Q, ...]:
     raw = _ordered(raw, label, limit=size + 1)
     if len(raw) != size:
         raise ValueError(f"{label} must contain exactly {size} values")
@@ -956,8 +1033,15 @@ def _support_values(raw, label, size, *, nonnegative=False):
 
 
 def _support_comparison_from_rows(
-    *, reference_model, nodes, edges, conductances, epi, phase, capacity
-):
+    *,
+    reference_model: RelationalExchangeModel,
+    nodes: tuple[Hashable, ...],
+    edges: tuple[tuple[Hashable, Hashable], ...],
+    conductances: tuple[Q, ...],
+    epi: tuple[Q, ...],
+    phase: tuple[Q, ...],
+    capacity: tuple[Q, ...],
+) -> SineSupportExchangeComparison:
     """Re-admit primitive rows and derive every consumed field without a graph."""
     _, _, beta = _conservative_coefficients(reference_model)
     index_edges, neighbors = _support_topology(nodes, edges)
@@ -1002,7 +1086,9 @@ def _support_comparison_from_rows(
     )
 
 
-def _rebuild_sine_support_comparison(source):
+def _rebuild_sine_support_comparison(
+    source: SineSupportExchangeComparison,
+) -> SineSupportExchangeComparison:
     if type(source) is not SineSupportExchangeComparison:
         raise TypeError("a SineSupportExchangeComparison source is required")
     if source.law != _LAW:
@@ -1018,7 +1104,12 @@ def _rebuild_sine_support_comparison(source):
     )
 
 
-def _capture_support_rows(graph, reference_model, *, require_connected=True):
+def _capture_support_rows(
+    graph: TNFRGraph,
+    reference_model: RelationalExchangeModel,
+    *,
+    require_connected: bool = True,
+) -> _CapturedRows:
     """Capture all consumed primitives before any component is evaluated."""
     _conservative_coefficients(reference_model)
     _admit_relational_graph_structure(
@@ -1034,7 +1125,7 @@ def _capture_support_rows(graph, reference_model, *, require_connected=True):
         if weight < 0:
             raise ValueError("conductance must be nonnegative")
         conductances.append(weight)
-    return dict(
+    return _CapturedRows(
         reference_model=reference_model,
         nodes=nodes,
         edges=edges,
@@ -1045,7 +1136,9 @@ def _capture_support_rows(graph, reference_model, *, require_connected=True):
     )
 
 
-def bound_relational_sine_support_exchange(graph, *, reference_model):
+def bound_relational_sine_support_exchange(
+    graph: TNFRGraph, *, reference_model: RelationalExchangeModel
+) -> SineSupportExchangeComparison:
     """Capture weighted-form, bare-phase conservative exchange without mutation.
 
     With bare degree d, weighted gradient q=L_W*x and unweighted sine sum S,
@@ -1126,7 +1219,7 @@ class SineFrozenIsolateComparison:
             )
         )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Rebuild from full primitives, including isolated coordinates."""
         from ..sdk.relational_reports import _project
 
@@ -1139,8 +1232,15 @@ class SineFrozenIsolateComparison:
 
 
 def _frozen_isolate_comparison_from_rows(
-    *, reference_model, nodes, edges, conductances, epi, phase, capacity
-):
+    *,
+    reference_model: RelationalExchangeModel,
+    nodes: tuple[Hashable, ...],
+    edges: tuple[tuple[Hashable, Hashable], ...],
+    conductances: tuple[Q, ...],
+    epi: tuple[Q, ...],
+    phase: tuple[Q, ...],
+    capacity: tuple[Q, ...],
+) -> SineFrozenIsolateComparison:
     """Rebuild the supplied component law without trusting cached partitions."""
     _, _, beta = _conservative_coefficients(reference_model)
     index_edges, neighbors = _support_topology(nodes, edges, require_connected=False)
@@ -1153,22 +1253,7 @@ def _frozen_isolate_comparison_from_rows(
     components = _support_components(neighbors)
     isolates = tuple(row[0] for row in components if len(row) == 1)
     # Empty-neighbor sums vanish; zero rates are the supplied isolate law.
-    rows = {
-        "form_gradient": [Q(0)] * len(nodes),
-        "relative_resultant": [(I(0), I(0))] * len(nodes),
-        "inverse_phase_metric": [None] * len(nodes),
-        "dissipation": [Q(0)] * len(nodes),
-    }
-    for name in (
-        "phase_sources",
-        "pressure",
-        "form_rates",
-        "phase_rates",
-        "form_work",
-        "phase_work",
-        "node_balance_residual",
-    ):
-        rows[name] = [I(0)] * len(nodes)
+    component_reports: list[tuple[tuple[int, ...], SineSupportExchangeComparison]] = []
     form_storage, phase_storage = Q(0), I(0)
     for component in components:
         if len(component) == 1:
@@ -1184,13 +1269,25 @@ def _frozen_isolate_comparison_from_rows(
             phase=tuple(phase[i] for i in component),
             capacity=tuple(capacity[i] for i in component),
         )
-        for name, values in rows.items():
-            for index, value in zip(component, getattr(local, name)):
-                values[index] = value
+        component_reports.append((component, local))
         form_storage += local.form_storage
         phase_storage += local.phase_storage
-    continuous_loss = sum(rows["dissipation"], Q(0))
-    storage_rate = sum(rows["form_work"], I(0)) + sum(rows["phase_work"], I(0))
+
+    def gather(
+        getter: Callable[[SineSupportExchangeComparison], Sequence[_Value]],
+        default: _Value,
+    ) -> tuple[_Value, ...]:
+        values = [default] * len(nodes)
+        for component, local in component_reports:
+            for index, value in zip(component, getter(local)):
+                values[index] = value
+        return tuple(values)
+
+    dissipation = gather(lambda field: field.dissipation, Q(0))
+    form_work = gather(lambda field: field.form_work, I(0))
+    phase_work = gather(lambda field: field.phase_work, I(0))
+    continuous_loss = sum(dissipation, Q(0))
+    storage_rate = sum(form_work, I(0)) + sum(phase_work, I(0))
     return SineFrozenIsolateComparison(
         reference_model=reference_model,
         nodes=nodes,
@@ -1208,11 +1305,23 @@ def _frozen_isolate_comparison_from_rows(
         continuous_loss=continuous_loss,
         storage_rate=storage_rate,
         balance_residual=storage_rate + continuous_loss,
-        **{name: tuple(values) for name, values in rows.items()},
+        form_gradient=gather(lambda field: field.form_gradient, Q(0)),
+        relative_resultant=gather(lambda field: field.relative_resultant, (I(0), I(0))),
+        inverse_phase_metric=gather(lambda field: field.inverse_phase_metric, None),
+        dissipation=dissipation,
+        phase_sources=gather(lambda field: field.phase_sources, I(0)),
+        pressure=gather(lambda field: field.pressure, I(0)),
+        form_rates=gather(lambda field: field.form_rates, I(0)),
+        phase_rates=gather(lambda field: field.phase_rates, I(0)),
+        form_work=form_work,
+        phase_work=phase_work,
+        node_balance_residual=gather(lambda field: field.node_balance_residual, I(0)),
     )
 
 
-def _rebuild_frozen_isolate_comparison(source):
+def _rebuild_frozen_isolate_comparison(
+    source: SineFrozenIsolateComparison,
+) -> SineFrozenIsolateComparison:
     if type(source) is not SineFrozenIsolateComparison:
         raise TypeError("a SineFrozenIsolateComparison source is required")
     if source.law != _FROZEN_ISOLATE_LAW:
@@ -1228,7 +1337,9 @@ def _rebuild_frozen_isolate_comparison(source):
     )
 
 
-def bound_relational_sine_frozen_isolates(graph, *, reference_model):
+def bound_relational_sine_frozen_isolates(
+    graph: TNFRGraph, *, reference_model: RelationalExchangeModel
+) -> SineFrozenIsolateComparison:
     """Capture an explicitly supplied frozen-isolate extension without mutation.
 
     The original clock and connected weighted support law apply separately to

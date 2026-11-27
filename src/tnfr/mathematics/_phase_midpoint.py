@@ -75,9 +75,12 @@ def _pi_bounds() -> tuple[Fraction, Fraction]:
     return Fraction(lower_index, scale), Fraction(upper_index, scale)
 
 
+_Bounds = tuple[Fraction, Fraction]
+
+
 def _affine_interval(
-    rational: Fraction, coefficient, pi_bounds
-) -> tuple[Fraction, Fraction]:
+    rational: Fraction, coefficient: Fraction | int, pi_bounds: _Bounds
+) -> _Bounds:
     """Enclose rational+coefficient*pi, retaining an exact rational branch."""
     lower, upper = pi_bounds
     if coefficient >= 0:
@@ -85,17 +88,21 @@ def _affine_interval(
     return rational + coefficient * upper, rational + coefficient * lower
 
 
-def _positive(rational: Fraction, coefficient, pi_bounds) -> bool:
+def _positive(
+    rational: Fraction, coefficient: Fraction | int, pi_bounds: _Bounds
+) -> bool:
     return _affine_interval(rational, coefficient, pi_bounds)[0] > 0
 
 
-def _nonnegative(rational: Fraction, coefficient, pi_bounds) -> bool:
+def _nonnegative(
+    rational: Fraction, coefficient: Fraction | int, pi_bounds: _Bounds
+) -> bool:
     return (rational == 0 and coefficient == 0) or _positive(
         rational, coefficient, pi_bounds
     )
 
 
-def _oriented_turn(difference: Fraction, pi_bounds) -> int | None:
+def _oriented_turn(difference: Fraction, pi_bounds: _Bounds) -> int | None:
     """Certify a unique 2pi lift in the center's strict half-pi interval."""
     if 2 * abs(difference) < pi_bounds[0]:
         return 0
@@ -110,7 +117,7 @@ def _oriented_turn(difference: Fraction, pi_bounds) -> int | None:
 
 
 def _canonical_mean_coefficient(
-    rational: Fraction, coefficient: int, pi_bounds
+    rational: Fraction, coefficient: int, pi_bounds: _Bounds
 ) -> int | None:
     """Select the mathematical [0,2pi) branch before any float conversion."""
     # The translated half-open intervals are disjoint, so one certified
@@ -123,7 +130,9 @@ def _canonical_mean_coefficient(
     return None
 
 
-def _rounded_affine(rational: Fraction, coefficient: int, pi_bounds):
+def _rounded_affine(
+    rational: Fraction, coefficient: int, pi_bounds: _Bounds
+) -> tuple[float, _Bounds] | None:
     """Return a uniquely certified RN result and its rational enclosure.
 
     Fraction-to-float conversion supplies nearest-even rounding of exact

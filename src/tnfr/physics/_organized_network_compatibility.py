@@ -8,10 +8,13 @@ conditions, never rounded cycle angles or overlapping magnitude intervals.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_triple
 from ..mathematics._rational_interval import I, cos, pi_interval, sin
 from ._oriented_interface_constitutive import (
     _derive_oriented_contact,
@@ -29,11 +32,11 @@ _INTERNAL = tuple(
 )
 
 
-def _mixings(values):
+def _mixings(values: Iterable[RealInput]) -> tuple[Q, Q, Q]:
     raw = _ordered(values, "mixing", limit=4)
     if len(raw) != 3:
         raise ValueError("mixing requires three weights in contact order 01,12,20")
-    return tuple(_mixing(value) for value in raw)
+    return fixed_triple(_mixing(value) for value in raw)
 
 
 @dataclass(frozen=True)
@@ -77,7 +80,7 @@ class _OrganizedTriangle:
     )
 
 
-def _derive_organized_triangle(*, mixing):
+def _derive_organized_triangle(*, mixing: Iterable[RealInput]) -> _OrganizedTriangle:
     """Rebuild fixed support and contact data from three admitted weights."""
     values = _mixings(mixing)
     contacts = tuple(_derive_oriented_contact(mixing=s) for s in values)
@@ -150,7 +153,12 @@ class _OrganizedTriangleObservation:
     collective_phase_rate_bounds: tuple[I, ...]
 
 
-def _observe_organized_triangle(*, mixing, form, phase_phasors):
+def _observe_organized_triangle(
+    *,
+    mixing: Iterable[RealInput],
+    form: Iterable[RealInput],
+    phase_phasors: Iterable[Iterable[RealInput]],
+) -> _OrganizedTriangleObservation:
     """Admit joint primitive coordinates before any graph or interval work."""
     weights = _mixings(mixing)
     raw_form = _ordered(form, "form", limit=4)
@@ -159,7 +167,9 @@ def _observe_organized_triangle(*, mixing, form, phase_phasors):
         raise ValueError(
             "three component forms and absolute phase phasors are required"
         )
-    values = tuple(_exact(value, f"form[{r}]") for r, value in enumerate(raw_form))
+    values = fixed_triple(
+        _exact(value, f"form[{r}]") for r, value in enumerate(raw_form)
+    )
     phases = _admit_relative_phasors(raw_phase, "phase_phasors")
     geometry = _derive_organized_triangle(mixing=weights)
     relatives, currents, potentials = [], [], []
@@ -195,8 +205,8 @@ def _observe_organized_triangle(*, mixing, form, phase_phasors):
     phase_energy = geometry.internal_storage_bounds + contact_energy
     tree_phases = []
     for (cp, sp), beta in zip(phases, geometry.tree_phase_origins_bounds):
-        cb, sb = cos(beta), sin(beta)
-        tree_phases.append((cp * cb - sp * sb, sp * cb + cp * sb))
+        cosine, sine = cos(beta), sin(beta)
+        tree_phases.append((cp * cosine - sp * sine, sp * cosine + cp * sine))
     return _OrganizedTriangleObservation(
         geometry=geometry,
         form=values,

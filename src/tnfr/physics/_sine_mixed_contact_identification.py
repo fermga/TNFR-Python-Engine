@@ -8,10 +8,13 @@ overlap of necessary outer bounds is not observational equivalence.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_pair
 from ..mathematics._rational_interval import I, sin
 from ._sine_mixed_capture import _derive_mixed_constitutive_pair
 from ._sine_mixed_normalization import (
@@ -35,7 +38,9 @@ _FORCING_LOWER = Q(1, 10240000)
 _FORCING_WIDTH_LIMIT = Q(1, 10**12)
 
 
-def _contact_conductance_bounds(values):
+def _contact_conductance_bounds(
+    values: Iterable[Iterable[RealInput]],
+) -> tuple[tuple[Q, Q], ...]:
     """Detach nine ordered rational pairs without outward grid materialization."""
     raw = _ordered(values, "contact_conductance_bounds", limit=10)
     if len(raw) != 9:
@@ -49,7 +54,7 @@ def _contact_conductance_bounds(values):
     return bounds
 
 
-def _scaled_response_bounds(coefficient, lower, upper):
+def _scaled_response_bounds(coefficient: I, lower: Q, upper: Q) -> tuple[Q, Q]:
     """Keep rational endpoint products exact, including unresolved signs."""
     products = tuple(
         value * endpoint
@@ -142,12 +147,12 @@ class _SineMixedContactIdentification:
 
 def _assess_sine_mixed_contact_identification(
     *,
-    contact_conductance_bounds,
-    form_error_bound,
-    phase_error_bound,
-    registration_error_bound,
-    form_readout_error_bound,
-):
+    contact_conductance_bounds: Iterable[Iterable[RealInput]],
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    registration_error_bound: RealInput,
+    form_readout_error_bound: RealInput,
+) -> _SineMixedContactIdentification:
     """Rebuild conditional single-record sets from independently supplied bounds.
 
     All raw pairs and allowances are admitted before sources, geometry or
@@ -248,8 +253,13 @@ def _assess_sine_mixed_contact_identification(
         in_box and lower_margin >= 0 and width_margin >= 0 and positive_coefficients
     )
     record_premises = identity and form_limit and arithmetic_ok
-    disjoint = record_premises and (gap > 0 or reverse_gap > 0)
-    target = record_premises and margin > 0
+    disjoint = (
+        record_premises
+        and gap is not None
+        and reverse_gap is not None
+        and (gap > 0 or reverse_gap > 0)
+    )
+    target = record_premises and margin is not None and margin > 0
     # One admitted common unit-weight member suffices for a true intersection.
     # Unlike the sufficient envelopes, this argument needs no trig-width gate.
     unit_obstruction = identity and form_limit and contains_unit
@@ -307,8 +317,8 @@ def _assess_sine_mixed_contact_identification(
         geometry_certified=geometry_ok,
         both_joint_identities_certified=identity,
         registration_response_certified=registration_ok,
-        degree_coefficient_bounds=degree,
-        strength_coefficient_bounds=strength,
+        degree_coefficient_bounds=fixed_pair(degree),
+        strength_coefficient_bounds=fixed_pair(strength),
         forcing_bounds=forcing,
         forcing_lower_margin=lower_margin,
         forcing_width=width,

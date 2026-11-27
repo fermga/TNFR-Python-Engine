@@ -155,6 +155,7 @@ class ClassicalMechanicsMapper:
         # A single node needs a scalar nu_f, so this adapter uses reciprocal
         # mean mass. Per-body mappings belong in a graph adapter.
         time = _finite_real_scalar(t, "t")
+        assert system.masses is not None
         mass_ref, nu_f = _adapter_frequency(system.masses)
 
         epi_vector = np.concatenate([system.q, system.q_dot])
@@ -200,6 +201,7 @@ class ClassicalMechanicsMapper:
             )
 
         time = _finite_real_scalar(t, "t")
+        assert system.masses is not None
         mass_ref, nu_f = _adapter_frequency(system.masses)
 
         # Decode p as velocity through the declared classical masses.
@@ -365,7 +367,12 @@ class ClassicalForceTranslator:
         # we create copies.
 
         # Helper to evaluate gradient
-        def gradient(func, sys, var_name, idx):
+        def gradient(
+            func: Callable[[GeneralizedCoordinateSystem], float],
+            sys: GeneralizedCoordinateSystem,
+            var_name: str,
+            idx: int,
+        ) -> float:
             original = getattr(sys, var_name)[idx]
 
             try:

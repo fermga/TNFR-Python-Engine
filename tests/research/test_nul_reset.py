@@ -94,17 +94,20 @@ def test_power_of_two_neighbor_widths_do_not_become_symmetric():
 
 def test_subnormal_form_ties_use_the_shared_represented_endpoints():
     unit = math.ulp(0.0)
-    image = _image(form_bounds=(unit, 2 * unit, 3 * unit))
-    assert image.image_form == nul_reset.NulCoordinateBounds(Q(0), Q(unit), 2 * Q(unit))
+    image = _image(form_bounds=(3 * unit, 4 * unit, 5 * unit))
+    assert image.image_form == nul_reset.NulCoordinateBounds(*(2 * Q(unit),) * 3)
     assert image.image_form.lower != image.factor * image.source_form.lower
     assert image.image_form.upper != image.factor * image.source_form.upper
-    negative = _image(form_bounds=(-3 * unit, -2 * unit, -unit))
-    assert negative.image_form == nul_reset.NulCoordinateBounds(
-        -2 * Q(unit), -Q(unit), Q(0)
-    )
-    assert negative.proposals[-1].raw_epi_after == 0.0
-    assert math.copysign(1.0, negative.proposals[-1].raw_epi_after) == 1.0
-    assert math.copysign(1.0, negative.proposals[-1].epi_after) == 1.0
+    negative = _image(form_bounds=(-5 * unit, -4 * unit, -3 * unit))
+    assert negative.image_form == nul_reset.NulCoordinateBounds(*(-2 * Q(unit),) * 3)
+
+
+@pytest.mark.parametrize("sign", (-1.0, 1.0))
+def test_nonzero_subnormal_form_rounding_to_zero_rejects_the_entire_box(sign):
+    unit = math.ulp(0.0)
+    bounds = tuple(sorted(sign * value * unit for value in (1, 2, 3)))
+    with pytest.raises(ValueError, match="EPI product.*underflows to represented zero"):
+        _image(form_bounds=bounds)
 
 
 def test_common_density_admission_uses_the_worst_box_corner_not_the_nominal():
@@ -223,7 +226,9 @@ def test_positive_successor_theorem_requires_positive_input_capacity(capacity):
 
 
 def test_positive_source_capacity_underflow_is_an_explicit_successor_obstruction():
-    with pytest.raises(ValueError, match="positive represented successor capacity"):
+    with pytest.raises(
+        ValueError, match="capacity product.*underflows to represented zero"
+    ):
         _image(capacity=math.ulp(0.0))
 
 

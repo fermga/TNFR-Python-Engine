@@ -7,9 +7,11 @@ integrates a response nor resets a reached state to its registered target.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, pi_interval
 from ._organized_network_capture import (
@@ -78,7 +80,10 @@ class _AcquiredOrganizedTriangleCapture:
 
 
 def _assess_acquired_organized_triangle(
-    *, mixing, form_error_bound, phase_error_bound
+    *,
+    mixing: Iterable[RealInput],
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
 ) -> _AcquiredOrganizedTriangleCapture:
     """Admit primitives, rebuild source and certify both fixed contact controls.
 

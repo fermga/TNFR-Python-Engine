@@ -34,7 +34,7 @@ from ..constants.canonical import COUPLING_GENTLE, SHA_VF_FACTOR
 from ..dynamics.feedback import StructuralFeedbackLoop
 from ..errors import TNFRValueError
 from ..types import Glyph, TNFRGraph
-from ._argument_validation import strict_bool
+from ._argument_validation import finite_real, strict_bool
 from ._epi_domain import require_real_scalar_epi
 
 __all__ = [
@@ -139,27 +139,45 @@ def _emission_lifecycle_fields(
     data = graph.nodes[node]
     clear_keys: tuple[str, ...] = ()
     messages: list[str] = []
-    if bool(data.get("latent", False)):
-        silence_duration = data.get("silence_duration", 0.0)
-        max_silence = graph.graph.get("MAX_SILENCE_DURATION", float("inf"))
-        if silence_duration > max_silence:
-            messages.append(
-                f"Node {node} reactivating after extended silence "
-                f"(duration: {silence_duration:.2f}, "
-                f"max: {max_silence:.2f})"
+    if strict_bool(data.get("latent", False), operator="Emission", label="latent"):
+        silence_duration = finite_real(
+            data.get("silence_duration", 0.0),
+            operator="Emission",
+            label="silence_duration",
+            lower=0.0,
+        )
+        if "MAX_SILENCE_DURATION" in graph.graph:
+            max_silence = finite_real(
+                graph.graph["MAX_SILENCE_DURATION"],
+                operator="Emission",
+                label="MAX_SILENCE_DURATION",
+                lower=0.0,
             )
+            if silence_duration > max_silence:
+                messages.append(
+                    f"Node {node} reactivating after extended silence "
+                    f"(duration: {silence_duration:.2f}, "
+                    f"max: {max_silence:.2f})"
+                )
 
         preserved_epi = data.get("preserved_epi")
         if preserved_epi is not None:
-            epi_drift = abs(epi_before - preserved_epi)
-            if abs(preserved_epi) < 1e-6:
-                tolerance = StructuralFeedbackLoop.EPI_THRESHOLD
-                should_warn = epi_drift > tolerance
-            else:
-                tolerance = 0.01 * abs(preserved_epi)
-                should_warn = epi_drift > tolerance
-            if should_warn:
-                node_type = "initial" if abs(preserved_epi) < 1e-6 else "established"
+            preserved_epi = require_real_scalar_epi(
+                preserved_epi, operator="Emission", label="preserved_epi"
+            )
+            epi_drift = finite_real(
+                abs(epi_before - preserved_epi),
+                operator="Emission",
+                label="EPI latency drift",
+            )
+            is_initial = abs(preserved_epi) < 1e-6
+            tolerance = (
+                StructuralFeedbackLoop.EPI_THRESHOLD
+                if is_initial
+                else 0.01 * abs(preserved_epi)
+            )
+            if epi_drift > tolerance:
+                node_type = "initial" if is_initial else "established"
                 messages.append(
                     f"Node {node} ({node_type}) EPI drifted during silence "
                     f"(preserved: {preserved_epi:.3f}, "
@@ -276,12 +294,15 @@ def propose_silence_stage(
     timestamp = _require_timestamp(timestamp, operator="Silence")
     from . import get_factor
 
-    data = graph.nodes[node]
     factor = get_factor(dict(factors), "SHA_vf_factor", SHA_VF_FACTOR)
     vf_before, vf_after = silence_capacity_proposal(
         _raw_alias(graph, node, ALIAS_VF, 0.0), factor
     )
-    preserved_epi = float(get_attr(data, ALIAS_EPI, 0.0))
+    preserved_epi = require_real_scalar_epi(
+        _raw_alias(graph, node, ALIAS_EPI, 0.0),
+        operator="Silence",
+        label="preserved_epi",
+    )
     return SilenceStageProposal(
         node=node,
         vf_before=vf_before,

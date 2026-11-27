@@ -263,7 +263,7 @@ class UnifiedPatternDetector:
         list[PatternMatch]
             list of detected closure patterns
         """
-        patterns = []
+        patterns: list[PatternMatch] = []
 
         if not sequence:
             return patterns

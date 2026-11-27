@@ -8,9 +8,12 @@ No trajectory, support event, source reset or frozen producer is executed.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypeVar
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._rational_interval import I, cos, pi_interval, sqrt
@@ -20,8 +23,14 @@ from ._sine_constitutive_recovery import (
     _ConstitutiveRecovery,
 )
 from ._sine_preparation import _prepared_form_costs, _prepared_heat_error_radii
-from .relational_sine_comparison import bound_relational_sine_exchange
+from .relational_sine_comparison import (
+    SineExchangeComparison,
+    bound_relational_sine_exchange,
+)
 from .relational_sine_entry import SinePreparedEntry, certify_sine_prepared_entry
+
+_MeanValue = TypeVar("_MeanValue", Q, I)
+
 
 _RECOVERED_RADIUS = Q(1, 10**70)
 _PREPARATION_ALLOWANCE = Q(1, 10**10)
@@ -104,7 +113,9 @@ class _OrganizedOuterWindingObservation:
     balance_residual_bounds: I
 
 
-def _observe_organized_outer_winding(*, form, phase_offsets):
+def _observe_organized_outer_winding(
+    *, form: Iterable[RealInput], phase_offsets: Iterable[RealInput]
+) -> _OrganizedOuterWindingObservation:
     """Observe full rows from admitted signed forms and lifted carrier offsets."""
     values = _vector(form, "form", 45)
     offsets = _vector(phase_offsets, "phase_offsets", 45)
@@ -123,7 +134,7 @@ def _observe_organized_outer_winding(*, form, phase_offsets):
     loss = k * sum((g**2 for g in gradient), Q(0))
     direct = sum((g * x - s * t for g, s, x, t in zip(gradient, current, dx, dt)), I(0))
 
-    def means(row, zero):
+    def means(row: Sequence[_MeanValue], zero: _MeanValue) -> tuple[_MeanValue, ...]:
         return tuple(sum(row[9 * c : 9 * c + 9], zero) / 9 for c in range(5))
 
     form_storage = sum(costs, Q(0))
@@ -155,7 +166,7 @@ def _observe_organized_outer_winding(*, form, phase_offsets):
     )
 
 
-def _primitive_outer_source():
+def _primitive_outer_source() -> SineExchangeComparison:
     """Fresh primitive C5 source; no earlier report or evidence file is read."""
     import networkx as nx
 
@@ -346,7 +357,9 @@ class _OrganizedOuterResourceBounds:
     control_conditional_capture_certified: bool
 
 
-def _derive_organized_outer_resource_bounds(*, recovered_radius):
+def _derive_organized_outer_resource_bounds(
+    *, recovered_radius: RealInput
+) -> _OrganizedOuterResourceBounds:
     """Rebuild the fixed carrier and full-fine bounds for an admitted radius.
 
     This changes only the sufficient error allowance in the product proof.
@@ -367,7 +380,8 @@ def _derive_organized_outer_resource_bounds(*, recovered_radius):
         edge_turn_offsets=_PRIMITIVE_TURNS,
     )
     law_ok = (
-        primitive.geometry.nodes == tuple(range(5))
+        isinstance(primitive.source, SineExchangeComparison)
+        and primitive.geometry.nodes == tuple(range(5))
         and primitive.geometry.edges == _PRIMITIVE_EDGES
         and primitive.source.epi == _FORM_ORIGINS
         and primitive.source.phase == (Q(0),) * 5
@@ -417,6 +431,7 @@ def _derive_organized_outer_resource_bounds(*, recovered_radius):
     ) + tuple(value for _ in geometry.outer_edges for value in (None, outer_excess.lo))
     feasible = tuple(value is not None for value in faces)
     nominal_excess = 9 * (primitive.capture.storage_upper_bound - v5.lo)
+    assert primitive.endpoint_form_bounds is not None
     node_form = max(box.abs_max for box in primitive.endpoint_form_bounds)
     nominal_form_norm = 3 * sqrt(I(5)).hi * node_form
     # Along the carrier internal sine currents cancel, so ||S||<=2sqrt45<14.
@@ -517,7 +532,9 @@ def _derive_organized_outer_resource_bounds(*, recovered_radius):
     )
 
 
-def _assess_organized_outer_winding(*, form_error_bounds, phase_error_bounds):
+def _assess_organized_outer_winding(
+    *, form_error_bounds: Iterable[RealInput], phase_error_bounds: Iterable[RealInput]
+) -> _OrganizedOuterWinding:
     """Assess the frozen proof after admitting ten allowances in [0, 1e-10].
 
     Smaller allowances select subsets of the frozen source family. Larger

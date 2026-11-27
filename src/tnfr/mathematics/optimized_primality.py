@@ -14,9 +14,13 @@ import math
 import time
 from copy import deepcopy
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any, TypedDict
+
+if TYPE_CHECKING:
+    from numpy.typing import NDArray
 
 from .._exact_time import finite_represented_real
+from ..backends import TNFRBackend
 from ..backends.optimized_numpy import OptimizedNumPyBackend as OptimizedNumpyBackend
 from ..config.parsing import parse_bool
 from ..metrics.coherence import compute_coherence
@@ -75,6 +79,13 @@ class PrimalityResult:
     cache_hit: bool = False
 
 
+class _Sieve(TypedDict):
+    is_prime: NDArray[np.bool_]
+    primes: NDArray[np.intp]
+    min_prime_factor: NDArray[np.int32]
+    limit: int
+
+
 class OptimizedTNFRPrimality:
     """Sieve preprocessing and in-memory arithmetic/result dictionaries.
 
@@ -113,7 +124,7 @@ class OptimizedTNFRPrimality:
             f"cache_size={cache_size}, sieve_limit={sieve_limit}"
         )
 
-    def _init_backend(self):
+    def _init_backend(self) -> TNFRBackend:
         """Initialize the computational backend."""
         if self.backend_name == "auto":
             self.backend_name = "numpy"
@@ -128,7 +139,7 @@ class OptimizedTNFRPrimality:
             logger.warning(f"Backend {self.backend_name} not available, using numpy")
             return OptimizedNumpyBackend()
 
-    def _build_sieve(self, limit: int) -> dict[str, np.ndarray]:
+    def _build_sieve(self, limit: int) -> _Sieve:
         """Build optimized sieve for fast factorization."""
         start_time = time.perf_counter()
 
@@ -145,8 +156,8 @@ class OptimizedTNFRPrimality:
         # Minimum prime factor for each number
         min_prime_factor = np.arange(limit + 1, dtype=np.int32)
 
-        for p in primes:
-            p = int(p)
+        for raw_prime in primes:
+            p = int(raw_prime)
             if p * p <= limit:
                 for i in range(p * p, limit + 1, p):
                     if min_prime_factor[i] == i:  # First time we see this number
@@ -164,10 +175,14 @@ class OptimizedTNFRPrimality:
             "limit": limit,
         }
 
-    def _init_caches(self):
+    def _init_caches(self) -> None:
         """Initialize multi-tier caching system."""
-        self.result_cache = {}  # Simple dict cache for results
-        self.arithmetic_cache = {}  # Cache for arithmetic functions
+        self.result_cache: dict[tuple[int, float, bool], PrimalityResult] = (
+            {}
+        )  # Simple dict cache for results
+        self.arithmetic_cache: dict[tuple[int, float, float, float], float] = (
+            {}
+        )  # Cache for arithmetic functions
 
         # Statistics
         self.cache_hits = 0
@@ -376,7 +391,7 @@ class OptimizedTNFRPrimality:
             # Create minimal graph for structural computations
             import networkx as nx
 
-            G = nx.Graph()
+            G: nx.Graph[int] = nx.Graph()
             G.add_node(n)
 
             # Add some context nodes for field computation
@@ -430,7 +445,7 @@ class OptimizedTNFRPrimality:
         """
         threshold = _positive_threshold(threshold)
         include_metrics = parse_bool(include_metrics)
-        results = []
+        results: list[PrimalityResult] = []
 
         # Admit before equality/deduplication can hide Boolean or float inputs.
         sorted_numbers = sorted({_integer_argument(n, "n") for n in numbers})
@@ -475,13 +490,16 @@ class OptimizedTNFRPrimality:
             "sieve_coverage": self.sieve_data["limit"],
         }
 
-    def clear_caches(self):
+    def clear_caches(self) -> None:
         """Clear all caches and reset statistics."""
         self.result_cache.clear()
         self.arithmetic_cache.clear()
         self.cache_hits = 0
         self.cache_misses = 0
         logger.info("All caches cleared")
+
+
+_global_optimizer: OptimizedTNFRPrimality
 
 
 # Convenience functions for backward compatibility

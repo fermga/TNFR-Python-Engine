@@ -7,9 +7,11 @@ when its necessary work exceeds the budget; no forcing path is constructed.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import I
 from ._organized_parent_acquisition import (
     _assess_organized_parent_acquisition,
@@ -88,7 +90,7 @@ class _OrganizedParentContinuousActuation:
 
 
 def _assess_organized_parent_continuous_actuation(
-    *, form_error_bounds, phase_error_bounds
+    *, form_error_bounds: Iterable[RealInput], phase_error_bounds: Iterable[RealInput]
 ) -> _OrganizedParentContinuousActuation:
     """Test the fixed one-slow-unit, three-work-unit endpoint realization.
 

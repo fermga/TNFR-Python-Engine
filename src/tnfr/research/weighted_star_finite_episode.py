@@ -7,22 +7,32 @@ observations. Neither trace supplies events or an effective collective NFR.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from copy import deepcopy
 from fractions import Fraction as Q
 from math import pi, sin
 from time import perf_counter
+from typing import TypedDict, TypeVar
 
 from ..dynamics.integrators import rk4_coupled_step
-from ..mathematics._rational_interval import I, cos, pi_interval, sqrt
+from ..mathematics._interval_taylor import Jet
+from ..mathematics._rational_interval import I, IntervalValue, cos, pi_interval, sqrt
 from ..mathematics._validated_metric import (
     metric_taylor_observation_boxes,
     validated_metric_taylor_step,
 )
+from ..mathematics._validated_taylor import AutonomousField
 from ..physics._sine_flow import _held_sine_neighbor_field
-from ..physics.relational_sine_support import bound_relational_sine_support_exchange
+from ..physics.relational_sine_support import (
+    SineSupportExchangeComparison,
+    bound_relational_sine_support_exchange,
+)
 from ..physics.relational_sine_weighted_partition import (
+    SineWeightedPhaseOffsetPartition,
+    SineWeightedRadianState,
     assess_sine_weighted_phase_offset_partition,
 )
+from ._recorded_graph_containers import _TaggedMapping
 from .artifact_io import encode_exact_tree, exact_record
 from .retained_graph_state import record_graph_state, restore_recorded_graph_state
 from .weighted_star_contact import (
@@ -40,7 +50,96 @@ from .weighted_star_contact import (
 MULTIPLICITIES = tuple(map(len, COLLECTIVE_BLOCKS))
 
 
-def frozen_protocol():
+class _Branch(TypedDict):
+    name: str
+    gamma: Q
+
+
+class _Protocol(TypedDict):
+    schema: str
+    source: str
+    clock: str
+    numerical_method: str
+    certificate_method: str
+    stopping: str
+    selection: str
+    preparation_uncertainty: str
+    inputs: str
+    horizon: Q
+    integration_step: Q
+    certificate_step: Q
+    minimum_residence: Q
+    registration_threshold: Q
+    form_scale: Q
+    phase_scale_radians: Q
+    maximum_metric_radius: Q
+    maximum_rk4_metric_error: Q
+    certificate_order: int
+    certificate_bins: int
+    wall_budget_seconds: int
+    branches: tuple[_Branch, ...]
+
+
+class _Preparation(TypedDict):
+    schema: str
+    word: tuple[str, ...]
+    target: int
+    static_states: tuple[_TaggedMapping, ...]
+    event_count: int
+    primitive: dict[str, object]
+
+
+class _Bin(TypedDict):
+    start: Q
+    end: Q
+    box: tuple[dict[str, Q], ...]
+    registration: dict[str, Q]
+
+
+class _Step(TypedDict):
+    elapsed_start: Q
+    elapsed_end: Q
+    structural_start: Q
+    initial_radius: Q
+    endpoint_radius: Q
+    picard_margin: Q
+    growth_factor: Q
+    local_metric_error: Q
+    rk4_metric_error_upper: Q
+    initial_center: tuple[Q, ...]
+    endpoint_center: tuple[Q, ...]
+    domain_lower_bounds: tuple[Q, ...]
+    rk4_endpoint: tuple[Q, ...]
+    index: int
+    tube: tuple[dict[str, Q], ...]
+    local_remainder: tuple[dict[str, Q], ...]
+    bins: tuple[_Bin, ...]
+
+
+class _Result(TypedDict):
+    name: str
+    records: tuple[_Step, ...]
+    stop_reason: str | None
+
+
+class _Response(TypedDict):
+    schema: str
+    primitive_source: dict[str, object]
+    initial_center: tuple[Q, ...]
+    metric: tuple[tuple[Q, ...], ...]
+    multiplicities: tuple[int, ...]
+    branches: tuple[_Result, ...]
+    elapsed_wall_seconds: float
+    initial_registration: dict[str, Q]
+    physical_identification_claimed: bool
+    new_collective_NFR_claimed: bool
+
+
+_Element = TypeVar("_Element", I, Jet)
+_NumericRHS = Callable[[float, tuple[float, ...]], tuple[float, ...]]
+
+
+def frozen_protocol() -> _Protocol:
     """Prospective policy; changing it requires a separately named experiment."""
     return {
         "schema": "tnfr.weighted-star-registration-episode.v1",
@@ -71,20 +170,25 @@ def frozen_protocol():
     }
 
 
-def _admit_protocol(protocol):
+def _admit_protocol(protocol: _Protocol) -> None:
     # Canonical serialization distinguishes True from 1 and 1.0 from an exact
     # integer; Python mapping equality alone is not scalar admission.
     if encode_exact_tree(protocol) != encode_exact_tree(frozen_protocol()):
         raise ValueError("protocol differs from the frozen finite experiment")
+    supplied_fields: Mapping[str, object] = protocol
     for key, expected in frozen_protocol().items():
-        if type(expected) in (int, Q) and type(protocol[key]) is not type(expected):
+        if type(expected) in (int, Q) and type(supplied_fields[key]) is not type(
+            expected
+        ):
             raise ValueError("protocol scalar representation differs")
-    for supplied, expected in zip(protocol["branches"], frozen_protocol()["branches"]):
-        if type(supplied["gamma"]) is not Q or supplied != expected:
+    for supplied, expected_branch in zip(
+        protocol["branches"], frozen_protocol()["branches"]
+    ):
+        if type(supplied["gamma"]) is not Q or supplied != expected_branch:
             raise ValueError("growth policy differs")
 
 
-def _primitive_signature(source):
+def _primitive_signature(source: SineSupportExchangeComparison) -> dict[str, object]:
     return {
         "nodes": source.nodes,
         "edges": source.edges,
@@ -97,7 +201,7 @@ def _primitive_signature(source):
     }
 
 
-def prepare_source():
+def prepare_source() -> _Preparation:
     """Execute only the previously admitted static word, with its full context."""
     states, stages, _ = execute_contact_word(contact_source(*PROBES[0]))
     source = bound_relational_sine_support_exchange(states[-1], reference_model=MODEL)
@@ -111,7 +215,13 @@ def prepare_source():
     }
 
 
-def admit_preparation(preparation):
+def admit_preparation(
+    preparation: _Preparation,
+) -> tuple[
+    SineSupportExchangeComparison,
+    SineWeightedPhaseOffsetPartition,
+    SineWeightedRadianState,
+]:
     """Re-admit primitive law/state and the nominal reduction hypotheses.
 
     The immutable preparation and its separately tested static producer own
@@ -175,7 +285,9 @@ def admit_preparation(preparation):
     return source, partition, state
 
 
-def _metric(source, partition):
+def _metric(
+    source: SineSupportExchangeComparison, partition: SineWeightedPhaseOffsetPartition
+) -> tuple[tuple[Q, ...], ...]:
     blocks = partition.node_blocks
     size = len(COLLECTIVE_BLOCKS)
     matrices = [[[Q(0) for _ in range(size)] for _ in range(size)] for _ in range(2)]
@@ -201,14 +313,18 @@ def _metric(source, partition):
     )
 
 
-def prepare_fields(source, partition, branch):
+def prepare_fields(
+    source: SineSupportExchangeComparison,
+    partition: SineWeightedPhaseOffsetPartition,
+    branch: str,
+) -> tuple[AutonomousField, _NumericRHS]:
     """Retain actual representative degrees, capacities and both full rows."""
     if branch not in ("nonlinear", "tangent"):
         raise ValueError("unknown complete law")
     representatives = tuple(block[0] for block in partition.block_indices)
     degrees = tuple(source.degrees[i] for i in representatives)
     capacity = tuple(source.capacity[i] for i in representatives)
-    rows = []
+    row_list = []
     for index in representatives:
         row = []
         for target in range(len(representatives)):
@@ -224,23 +340,30 @@ def prepare_fields(source, partition, branch):
                     (
                         target,
                         len(neighbors),
-                        sum(weights[tuple(sorted((index, j)))] for j in neighbors),
+                        sum(
+                            (
+                                weights[(min(index, j), max(index, j))]
+                                for j in neighbors
+                            ),
+                            Q(0),
+                        ),
                     )
                 )
-        rows.append(tuple(row))
-    rows = tuple(rows)
+        row_list.append(tuple(row))
+    rows = tuple(row_list)
     mobility = tuple(nu / degree for nu, degree in zip(capacity, degrees, strict=True))
     nonlinear = _held_sine_neighbor_field(MODEL, degrees, capacity, rows)
 
-    def tangent(values):
+    def tangent(values: tuple[_Element, ...]) -> tuple[_Element, ...]:
         forms, phases = values[:5], values[5:]
+        zero = values[0] * 0
         return tuple(
-            sum((count * (phases[j] - phases[i]) for j, count, _ in row), 0)
+            sum((count * (phases[j] - phases[i]) for j, count, _ in row), zero)
             * mobility[i]
             / pi_interval()
             for i, row in enumerate(rows)
         ) + tuple(
-            sum((weight * (forms[i] - forms[j]) for j, _, weight in row), 0)
+            sum((weight * (forms[i] - forms[j]) for j, _, weight in row), zero)
             * mobility[i]
             / pi_interval()
             for i, row in enumerate(rows)
@@ -251,7 +374,7 @@ def prepare_fields(source, partition, branch):
     )
     float_mobility = tuple(float(value) for value in mobility)
 
-    def numerical(_time, values):
+    def numerical(_time: float, values: tuple[float, ...]) -> tuple[float, ...]:
         forms, phases = values[:5], values[5:]
         phase_current = sin if branch == "nonlinear" else lambda value: value
         return tuple(
@@ -269,7 +392,7 @@ def prepare_fields(source, partition, branch):
     return (nonlinear if branch == "nonlinear" else tangent), numerical
 
 
-def registration_bounds(values):
+def registration_bounds(values: Sequence[IntervalValue]) -> I:
     """Full ten-node Q via the exact multiplicity-weighted pair identity.
 
     Its equality to the circular observation uses the separately proved hub
@@ -289,7 +412,13 @@ def registration_bounds(values):
     )
 
 
-def storage_bounds(values, source, partition, *, tangent=False):
+def storage_bounds(
+    values: Iterable[IntervalValue],
+    source: SineSupportExchangeComparison,
+    partition: SineWeightedPhaseOffsetPartition,
+    *,
+    tangent: bool = False,
+) -> I:
     values = tuple(I.coerce(value) for value in values)
     result = I(0)
     for (left, right), weight in zip(source.edges, source.conductances, strict=True):
@@ -300,11 +429,16 @@ def storage_bounds(values, source, partition, *, tangent=False):
     return result
 
 
-def _interval_record(value):
+def _interval_record(value: I) -> dict[str, Q]:
     return {"lo": value.lo, "hi": value.hi}
 
 
-def evaluate_protocol(preparation, protocol, *, progress=None):
+def evaluate_protocol(
+    preparation: _Preparation,
+    protocol: _Protocol,
+    *,
+    progress: Callable[[str, int, _Step], object] | None = None,
+) -> _Response:
     """Evaluate once after external freeze; preserve every carried certificate."""
     _admit_protocol(protocol)
     started = perf_counter()
@@ -314,13 +448,14 @@ def evaluate_protocol(preparation, protocol, *, progress=None):
     if storage_bounds(initial, source, partition, tangent=True).hi >= Q(1, 2):
         raise ValueError("tangent source fails the retained global short-arc bound")
     h, dt = protocol["certificate_step"], protocol["integration_step"]
-    results = []
+    results: list[_Result] = []
     for branch in protocol["branches"]:
         flow, numerical = prepare_fields(source, partition, branch["name"])
         center, radius, trajectory = initial, Q(0), tuple(map(float, initial))
-        records, reason = [], None
+        records: list[_Step] = []
+        reason: str | None = None
 
-        def domain(box):
+        def domain(box: tuple[I, ...]) -> tuple[Q, ...]:
             if branch["name"] == "tangent":
                 return (Q(1),)
             return (1 - storage_bounds(box, source, partition).hi,)
@@ -371,7 +506,7 @@ def evaluate_protocol(preparation, protocol, *, progress=None):
             if numerical_error > protocol["maximum_rk4_metric_error"]:
                 reason = "frozen_RK4_error_allowance_exceeded"
                 break
-            record = {
+            record: _Step = {
                 "index": index,
                 "elapsed_start": elapsed,
                 "elapsed_end": elapsed + h,
@@ -391,12 +526,12 @@ def evaluate_protocol(preparation, protocol, *, progress=None):
                 "rk4_endpoint": tuple(Q(value) for value in trajectory),
                 "rk4_metric_error_upper": numerical_error,
                 "bins": tuple(
-                    {
-                        "start": elapsed + lo,
-                        "end": elapsed + hi,
-                        "box": tuple(map(_interval_record, box)),
-                        "registration": _interval_record(registration_bounds(box)),
-                    }
+                    _Bin(
+                        start=elapsed + lo,
+                        end=elapsed + hi,
+                        box=tuple(map(_interval_record, box)),
+                        registration=_interval_record(registration_bounds(box)),
+                    )
                     for lo, hi, box in bins
                 ),
             }
@@ -421,13 +556,13 @@ def evaluate_protocol(preparation, protocol, *, progress=None):
     }
 
 
-def _read_interval(record):
+def _read_interval(record: object) -> I:
     if type(record) is not dict or set(record) != {"lo", "hi"}:
         raise ValueError("invalid interval record")
     return I(exact_record(record["lo"]), exact_record(record["hi"]))
 
 
-def summarize_response(response, protocol):
+def summarize_response(response: _Response, protocol: _Protocol) -> dict[str, object]:
     """Rebuild Q from primitive observation boxes, never a cached verdict.
 
     This consumes an associated solver response. It does not authenticate its
@@ -465,7 +600,9 @@ def summarize_response(response, protocol):
                 )
             width = protocol["certificate_step"] / protocol["certificate_bins"]
             for bin_record in record["bins"]:
-                start, end = (exact_record(bin_record[key]) for key in ("start", "end"))
+                start, end = exact_record(bin_record["start"]), exact_record(
+                    bin_record["end"]
+                )
                 if start != expected or end != start + width:
                     raise ValueError(
                         "whole-time bins must be contiguous at the frozen width"

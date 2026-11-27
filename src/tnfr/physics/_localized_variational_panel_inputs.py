@@ -10,10 +10,12 @@ coefficient arithmetic enclosures retained here.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from time import perf_counter
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._interval_chebyshev import (
     _norm_upper_admitted,
@@ -24,6 +26,7 @@ from ..mathematics._rational_interval import INTERVAL_METHOD, I
 from ._localized_variational_inputs import (
     _admit_vector,
     _prepare_localized_variational_inputs,
+    _VariationalInputRows,
 )
 
 _DEGREE = 96
@@ -31,7 +34,7 @@ _GENERATOR_INTERPOLATION_ERROR = Q(1, 2**114)
 _SOURCE_INTERPOLATION_ERROR = Q(1, 2**109)
 
 
-def _panel_clock(start, duration):
+def _panel_clock(start: RealInput, duration: RealInput) -> tuple[Q, Q]:
     """Admit exact/represented affine-clock primitives before preparation."""
     start = _exact(start, "panel start")
     duration = _exact(duration, "panel duration")
@@ -42,16 +45,30 @@ def _panel_clock(start, duration):
     return start, duration
 
 
-def _sample_panel_inputs(evaluate, start, duration, nodes, node_count):
+def _sample_panel_inputs(
+    evaluate: Callable[[I], _VariationalInputRows],
+    start: Q,
+    duration: Q,
+    nodes: Sequence[I],
+    node_count: int,
+) -> tuple[
+    tuple[tuple[I, ...], ...],
+    tuple[tuple[I, ...], ...],
+    tuple[tuple[I, ...], ...],
+    tuple[I, ...],
+    tuple[float, ...],
+    Q,
+    Q,
+]:
     """Sample a locally supplied evaluator; return primitive tables only.
 
     This private wiring seam assigns no canonical identity or error bounds
     to an evaluator. The canonical entry point supplies its newly prepared
     closure and the shared Lobatto nodes. Tests may use manufactured inputs.
     """
-    form = [[] for _ in range(node_count)]
-    phase = [[] for _ in range(node_count)]
-    edge = [[] for _ in range(node_count)]
+    form: list[list[I]] = [[] for _ in range(node_count)]
+    phase: list[list[I]] = [[] for _ in range(node_count)]
+    edge: list[list[I]] = [[] for _ in range(node_count)]
     times, elapsed = [], []
     max_source_radius = max_edge_radius = Q(0)
     for node in nodes:
@@ -95,7 +112,11 @@ def _sample_panel_inputs(evaluate, start, duration, nodes, node_count):
     )
 
 
-def _coefficient_radius_bounds(form, phase, edge):
+def _coefficient_radius_bounds(
+    form: tuple[tuple[I, ...], ...],
+    phase: tuple[tuple[I, ...], ...],
+    edge: tuple[tuple[I, ...], ...],
+) -> tuple[Q, ...]:
     """Report arithmetic radii without replacing analytic interpolation tails."""
     source_radius = sum(
         (
@@ -151,7 +172,9 @@ class _LocalizedVariationalPanelInputs:
     )
 
 
-def _build_localized_variational_panel_inputs(*, start=0, duration=16):
+def _build_localized_variational_panel_inputs(
+    *, start: RealInput = 0, duration: RealInput = 16
+) -> _LocalizedVariationalPanelInputs:
     """Construct the fixed degree-96 input interpolants on one admitted panel.
 
     Only exact/represented scalar clock primitives are accepted. The panel

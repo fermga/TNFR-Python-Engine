@@ -36,6 +36,8 @@ Examples
 >>> print_bifurcation_hierarchy(G, node)
 """
 
+from typing import TYPE_CHECKING, NoReturn
+
 # Always available (no dependencies)
 from .hierarchy import get_hierarchy_info, print_bifurcation_hierarchy
 
@@ -61,7 +63,7 @@ except ImportError as _import_err:
     _import_error = _import_err
     from typing import Any as _Any
 
-    def _missing_viz_dependency(*args: _Any, **kwargs: _Any) -> None:
+    def _missing_viz_dependency(*args: _Any, **kwargs: _Any) -> NoReturn:
         missing_deps = []
         try:
             import matplotlib  # noqa: F401
@@ -80,10 +82,12 @@ except ImportError as _import_err:
                 "Install with: pip install tnfr[viz]"
             ) from _import_error
 
-    SequenceVisualizer = _missing_viz_dependency  # type: ignore[assignment]
-    plot_cascade_propagation = _missing_viz_dependency  # type: ignore[assignment]
-    plot_cascade_timeline = _missing_viz_dependency  # type: ignore[assignment]
-    plot_cascade_metrics_summary = _missing_viz_dependency  # type: ignore[assignment]
+    # Only the optional dependency failure path exposes the raising factory.
+    if not TYPE_CHECKING:
+        SequenceVisualizer = _missing_viz_dependency
+    plot_cascade_propagation = _missing_viz_dependency
+    plot_cascade_timeline = _missing_viz_dependency
+    plot_cascade_metrics_summary = _missing_viz_dependency
 
     __all__ = [
         "SequenceVisualizer",

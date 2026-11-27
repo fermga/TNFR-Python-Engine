@@ -7,19 +7,32 @@ or actual-source trajectory is replayed. Geometry observations certify only
 exclusion, conditional on the source chart and retained comparison theorem.
 """
 
+from __future__ import annotations
+
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass, replace
 from fractions import Fraction as Q
 from io import BytesIO
 from pathlib import Path
 from time import monotonic
+from typing import cast, overload
 
 from ..mathematics._comparison_flow import nonnegative_exponential_upper
 from ..mathematics._interval_taylor import MAX_ORDER, Jet
-from ..mathematics._rational_interval import INTERVAL_BITS, I, pi_interval, sqrt
+from ..mathematics._rational_interval import (
+    INTERVAL_BITS,
+    I,
+    IntervalValue,
+    pi_interval,
+    sqrt,
+)
 from ..mathematics._validated_taylor import validated_box_taylor_step
+from ..physics._sine_flow import _FieldValue, _HeldSineField
 from ..physics.relational_observations import _ordered
 from ..utils.io import json_loads
 from .artifact_io import (
+    DecodedValue,
+    _FileReceipt,
     decode_exact_tree,
     read_bytes_bounded,
     sha256_bytes,
@@ -47,6 +60,7 @@ from .replica_synchronized_comparison import CLOCK, _admitted_source
 from .replica_target_separation import (
     ARCHIVE_LIMIT,
     JSON_LIMIT,
+    ReplicaTimeCover,
     _integer,
     _inventory,
     _match,
@@ -70,18 +84,18 @@ REQUIRED_SOURCE_NAMES = (
 )
 
 
-def _require(condition, message):
+def _require(condition: object, message: str) -> None:
     if not condition:
         raise ValueError(message)
 
 
-def _ten_box(values):
+def _ten_box(values: Iterable[IntervalValue]) -> tuple[I, ...]:
     rows = _rows(values, 10, "collective state")
     endpoints = tuple(_endpoints(value, "collective coordinate") for value in rows)
     return tuple(I(*pair) for pair in endpoints)
 
 
-def synchronized_field():
+def synchronized_field() -> _HeldSineField:
     """Lift exact/interval coordinates or common-order jets into identical pairs.
 
     The complete fine field retains both rows and the original clock. Pair
@@ -90,25 +104,36 @@ def synchronized_field():
     """
     fine_field = complete_field()
 
-    def flow(values):
-        rows = _rows(values, 10, "collective field state")
-        if any(isinstance(value, Jet) for value in rows):
-            _require(all(isinstance(value, Jet) for value in rows), "mixed jet state")
-            order = rows[0].order
-            _require(
-                type(order) is int and 0 <= order <= MAX_ORDER, "invalid jet order"
-            )
-            _require(all(value.order == order for value in rows), "unequal jet orders")
-            endpoints = tuple(
-                tuple(_endpoints(value, "jet coefficient") for value in row.coeffs)
-                for row in rows
-            )
-            state = tuple(Jet(tuple(I(*pair) for pair in row)) for row in endpoints)
-        else:
-            state = _ten_box(rows)
+    def lifted_means(state: tuple[_FieldValue, ...]) -> tuple[_FieldValue, ...]:
         lifted = tuple(value for value in state for _ in range(2))
         rates = fine_field(lifted)
         return tuple((rates[2 * i] + rates[2 * i + 1]) / 2 for i in range(10))
+
+    @overload
+    def flow(values: Iterable[IntervalValue], /) -> tuple[I, ...]: ...
+
+    @overload
+    def flow(values: Iterable[Jet], /) -> tuple[Jet, ...]: ...
+
+    def flow(values: Iterable[IntervalValue | Jet], /) -> tuple[I | Jet, ...]:
+        rows = _ordered(values, "collective field state", limit=11)
+        _require(len(rows) == 10, "collective field state dimension differs")
+        if any(isinstance(value, Jet) for value in rows):
+            _require(all(isinstance(value, Jet) for value in rows), "mixed jet state")
+            jets = cast(tuple[Jet, ...], rows)
+            order = jets[0].order
+            _require(
+                type(order) is int and 0 <= order <= MAX_ORDER, "invalid jet order"
+            )
+            _require(all(value.order == order for value in jets), "unequal jet orders")
+            endpoints = tuple(
+                tuple(_endpoints(value, "jet coefficient") for value in row.coeffs)
+                for row in jets
+            )
+            return lifted_means(
+                tuple(Jet(tuple(I(*pair) for pair in row)) for row in endpoints)
+            )
+        return lifted_means(_ten_box(cast(tuple[IntervalValue, ...], rows)))
 
     return flow
 
@@ -128,7 +153,7 @@ class PredictionSource:
     equal_internal_storage_claimed: bool = False
 
 
-def declared_prediction_source():
+def declared_prediction_source() -> PredictionSource:
     """Enclose the intended memberwise means with one outward materialization.
 
     The physical fine errors average to at most the same epsilon. Additional
@@ -161,8 +186,8 @@ class PredictionAllowances:
     horizon_gap_upper: Q
     comparison_matrix: tuple[tuple[Q, ...], ...]
     initial_envelope: tuple[Q, ...]
-    receipts: tuple[dict, ...] = ()
-    final_state_receipt: dict | None = None
+    receipts: tuple[_FileReceipt, ...] = ()
+    final_state_receipt: _FileReceipt | None = None
     file_bound: bool = False
     prior_kernel_arithmetic_rebuilt: bool = True
     conditional_on_retained_comparison_theorem: bool = True
@@ -171,7 +196,7 @@ class PredictionAllowances:
     actual_trajectory_read: bool = False
 
 
-def admit_allowance_record(raw):
+def admit_allowance_record(raw: object) -> PredictionAllowances:
     """Re-admit source and two retained kernel records, never the old producer.
 
     Rebuilding the shared positive exponential is explicitly prior-certificate
@@ -196,9 +221,8 @@ def admit_allowance_record(raw):
         "initial_envelope",
         "bounds",
     }
-    _require(
-        type(record) is dict and required <= set(record), "incomplete allowance record"
-    )
+    if not (type(record) is dict and required <= set(record)):
+        raise ValueError("incomplete allowance record")
     source, cover, d, v = _admitted_source()
     _match(record["source"], asdict(source), "retained source")
     geometry = c5_modes()
@@ -240,11 +264,12 @@ def admit_allowance_record(raw):
     )
     for key, value in expected.items():
         _match(record[key], value, key)
-    errors = []
+    errors: list[Q] = []
     for raw_bound, time in zip(
         _rows(record["bounds"], 2, "fixed allowance bounds"), (Q(2), HORIZON)
     ):
-        _require(type(raw_bound) is dict, "invalid allowance bound")
+        if not (type(raw_bound) is dict):
+            raise ValueError("invalid allowance bound")
         kernel = nonnegative_exponential_upper(matrix, time)
         envelope = tuple(
             sum((entry * value for entry, value in zip(row, initial)), Q(0))
@@ -267,14 +292,17 @@ def admit_allowance_record(raw):
             _match(raw_bound[key], value, "retained bound." + key)
         errors.append(gap)
     _require(0 < errors[0] <= errors[1], "allowance ordering unavailable")
-    return PredictionAllowances(source, *errors, matrix, initial)
+    early_error, horizon_error = errors
+    return PredictionAllowances(source, early_error, horizon_error, matrix, initial)
 
 
-def read_allowances(repository, *, final_state_receipt):
+def read_allowances(
+    repository: str | Path, *, final_state_receipt: object
+) -> PredictionAllowances:
     """Bind the separately anchored prior certificate and its evaluated sources."""
     root, receipts = Path(repository).resolve(), {}
 
-    def bound_bytes(raw, limit=JSON_LIMIT):
+    def bound_bytes(raw: object, limit: int = JSON_LIMIT) -> bytes:
         row = _receipt(raw)
         path = (root / row["path"]).resolve()
         _require(path.is_relative_to(root), "allowance artifact escapes repository")
@@ -287,17 +315,17 @@ def read_allowances(repository, *, final_state_receipt):
         receipts[row["path"]] = row
         return data
 
-    def record(row):
+    def record(row: object) -> DecodedValue:
         return decode_exact_tree(json_loads(bound_bytes(row)))
 
     anchor = _receipt(final_state_receipt)
     _require(anchor["path"] == FINAL_STATE_PATH, "wrong allowance manifest")
     final = record(anchor)
-    _require(
+    if not (
         type(final) is dict
-        and final.get("schema") == "tnfr.replica-internal-comparison-final.v1",
-        "unsupported allowance manifest",
-    )
+        and final.get("schema") == "tnfr.replica-internal-comparison-final.v1"
+    ):
+        raise ValueError("unsupported allowance manifest")
     _require(
         {"artifacts", "evaluated_source", "evaluated_source_archive"} <= set(final),
         "incomplete allowance manifest",
@@ -315,10 +343,8 @@ def read_allowances(repository, *, final_state_receipt):
         all(name in artifacts for name in names), "missing retained allowance evidence"
     )
     plan = record(artifacts[names[0]])
-    _require(
-        type(plan) is dict and {"source", "source_archive"} <= set(plan),
-        "incomplete allowance source plan",
-    )
+    if not (type(plan) is dict and {"source", "source_archive"} <= set(plan)):
+        raise ValueError("incomplete allowance source plan")
     sources = _inventory(plan["source"])
     _require(
         all(name in sources for name in REQUIRED_SOURCE_NAMES),
@@ -342,10 +368,8 @@ def read_allowances(repository, *, final_state_receipt):
         if name.startswith("src/tnfr/") and name.endswith(".py"):
             bound_bytes(row)
     execution = record(artifacts[names[1]])
-    _require(
-        type(execution) is dict and "result" in execution,
-        "incomplete allowance execution record",
-    )
+    if not (type(execution) is dict and "result" in execution):
+        raise ValueError("incomplete allowance execution record")
     _require(
         _receipt(execution["result"]) == artifacts[CERTIFICATE_PATH],
         "allowance result association differs",
@@ -359,7 +383,7 @@ def read_allowances(repository, *, final_state_receipt):
     )
 
 
-def allowance_for_cell(index, allowances):
+def allowance_for_cell(index: int, allowances: PredictionAllowances) -> Q:
     """Select an already per-gap allowance over the complete closed cell."""
     index = _integer(index, "cell index")
     _require(0 <= index < CELL_COUNT, "cell index outside the fixed horizon")
@@ -384,7 +408,9 @@ class PredictionObservation:
     positive_acquisition_claimed: bool = False
 
 
-def observe_prediction(tube, error):
+def observe_prediction(
+    tube: Iterable[IntervalValue], error: Q | int
+) -> PredictionObservation:
     """Exclude only when every closed dilated lift assignment is impossible.
 
     E is already a gap error. Initial/source and numerical uncertainty are in
@@ -423,21 +449,21 @@ def observe_prediction(tube, error):
     )
 
 
-def prediction_time_cover(statuses):
+def prediction_time_cover(statuses: Iterable[str]) -> ReplicaTimeCover:
     """Fill every unevaluated suffix cell with unresolved coverage."""
     rows = _ordered(statuses, "prediction classifications", limit=CELL_COUNT + 1)
     _require(len(rows) <= CELL_COUNT, "too many prediction cells")
-    _require(
+    if not (
         all(
             type(value) is str and value in ("separated", "unresolved")
             for value in rows
-        ),
-        "invalid prediction classification",
-    )
+        )
+    ):
+        raise ValueError("invalid prediction classification")
     return time_cover(rows + ("unresolved",) * (CELL_COUNT - len(rows)))
 
 
-def prediction_attempt(final_state_receipt):
+def prediction_attempt(final_state_receipt: object) -> dict[str, object]:
     """Return the fixed numerical/source association written before work."""
     return dict(
         schema="tnfr.replica-synchronized-prediction.v1",
@@ -453,7 +479,9 @@ def prediction_attempt(final_state_receipt):
     )
 
 
-def prediction_outcome(observations, reason=None):
+def prediction_outcome(
+    observations: Iterable[PredictionObservation], reason: str | None = None
+) -> dict[str, object]:
     """Summarize only admitted completed cells, retaining any missing suffix."""
     observations = _ordered(
         observations, "prediction observations", limit=CELL_COUNT + 1
@@ -489,11 +517,13 @@ def prediction_outcome(observations, reason=None):
     )
 
 
-def _smooth_domain(_tube):
+def _smooth_domain(_tube: tuple[I, ...]) -> tuple[Q]:
     return (Q(1),)
 
 
-def run_prediction(output, repository, *, final_state_receipt):
+def run_prediction(
+    output: str | Path, repository: str | Path, *, final_state_receipt: object
+) -> dict[str, object]:
     """Run one fixed ten-coordinate predictor, preserving each complete cell.
 
     The parent enforces the hard900s deadline including evidence admission.

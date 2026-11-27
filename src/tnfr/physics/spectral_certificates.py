@@ -21,9 +21,11 @@ the audit counterexamples ``n = 209, 253, 299``.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from .spectral_projectors import (
     EigenspaceCluster,
@@ -41,13 +43,13 @@ __all__ = [
 ]
 
 
-def _orthonormal(basis) -> np.ndarray:
+def _orthonormal(basis: ArrayLike) -> np.ndarray:
     return orthonormal_basis(basis)
 
 
 def projector_score(
-    subspace_basis,
-    clusters,
+    subspace_basis: ArrayLike,
+    clusters: Iterable[EigenspaceCluster],
     *,
     min_abs_eigenvalue: float | None = None,
 ) -> float:
@@ -80,7 +82,7 @@ def projector_score(
     return best
 
 
-def invariant_subspace_residual(subspace_basis, matrix) -> float:
+def invariant_subspace_residual(subspace_basis: ArrayLike, matrix: ArrayLike) -> float:
     r"""Residual ``‖(I − Q Qᴴ) L Q‖₂`` for an orthonormal basis ``Q`` of ``S``.
 
     Zero (within numerical error) iff ``S`` is an exact ``L``-invariant
@@ -114,8 +116,8 @@ class SubspaceCertificate:
 
 
 def certify_invariant_subspace(
-    matrix,
-    subspace_basis,
+    matrix: ArrayLike,
+    subspace_basis: ArrayLike,
     *,
     tol: float | None = None,
     clusters: list[EigenspaceCluster] | None = None,

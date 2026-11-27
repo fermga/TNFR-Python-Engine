@@ -6,9 +6,13 @@ The pressure identity and canonical UM/SHA interpretation require the
 strict target-only cycle regime stated in ``CYCLE_SUPPORT_DYNAMICS.md``.
 """
 
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from fractions import Fraction
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _rational
 from ..constants import DEFAULTS
 from ..constants.canonical import COUPLING_GENTLE, SHA_VF_FACTOR, UM_THETA_PUSH
@@ -51,13 +55,13 @@ class CycleSupportBalance:
 
 
 def observe_cycle_support_balance(
-    epi,
-    capacity,
-    phase_offset_over_pi,
+    epi: Iterable[RealInput],
+    capacity: Iterable[RealInput],
+    phase_offset_over_pi: Iterable[RealInput],
     *,
-    epi_weight=None,
-    vf_weight=None,
-    phase_weight=None,
+    epi_weight: RealInput | None = None,
+    vf_weight: RealInput | None = None,
+    phase_weight: RealInput | None = None,
 ) -> CycleSupportBalance:
     """Observe the exact three-channel cycle reference without graph writes.
 
@@ -74,18 +78,20 @@ def observe_cycle_support_balance(
         raise ValueError("cycle support requires matching vectors of length >= 3")
     if any(value < 0 for value in nu):
         raise ValueError("capacity must be nonnegative")
-    supplied = (epi_weight, vf_weight, phase_weight)
-    if any(value is None for value in supplied):
-        defaults = normalize_weights(
-            DEFAULTS["DNFR_WEIGHTS"], ("phase", "epi", "vf", "topo")
+    optional = (epi_weight, vf_weight, phase_weight)
+    defaults: dict[str, float] = {}
+    if any(value is None for value in optional):
+        configured_weights = DEFAULTS["DNFR_WEIGHTS"]
+        if not isinstance(configured_weights, Mapping):
+            raise TypeError("DNFR_WEIGHTS must be a channel mapping")
+        defaults = normalize_weights(configured_weights, ("phase", "epi", "vf", "topo"))
+    e, f, w = (
+        _rational(defaults[channel] if value is None else value, label)
+        for channel, value, label in zip(
+            ("epi", "vf", "phase"),
+            optional,
+            ("epi_weight", "vf_weight", "phase_weight"),
         )
-        supplied = tuple(
-            defaults[name] if value is None else value
-            for name, value in zip(("epi", "vf", "phase"), supplied)
-        )
-    e, f, w = tuple(
-        _rational(value, name)
-        for value, name in zip(supplied, ("epi_weight", "vf_weight", "phase_weight"))
     )
     if e <= 0 or f < 0 or w < 0:
         raise ValueError("EPI weight must be positive; other weights nonnegative")
@@ -129,7 +135,12 @@ def _rebalance(value: CycleSupportBalance) -> CycleSupportBalance:
     )
 
 
-def _with_state(before, epi, capacity, phase):
+def _with_state(
+    before: "CycleSupportBalance",
+    epi: "Iterable[RealInput]",
+    capacity: "Iterable[RealInput]",
+    phase: "Iterable[RealInput]",
+) -> "CycleSupportBalance":
     return observe_cycle_support_balance(
         epi,
         capacity,
@@ -140,7 +151,7 @@ def _with_state(before, epi, capacity, phase):
     )
 
 
-def _unit(value, label: str) -> Fraction:
+def _unit(value: "RealInput", label: str) -> Fraction:
     result = _rational(value, label)
     if not 0 <= result <= 1:
         raise ValueError(f"{label} must lie in [0, 1]")
@@ -164,11 +175,11 @@ class CycleSupportReset:
 
 
 def observe_cycle_support_reset(
-    before,
+    before: "CycleSupportBalance",
     *,
-    eta=UM_THETA_PUSH,
-    vf_sync=COUPLING_GENTLE,
-    silence_factor=SHA_VF_FACTOR,
+    eta: "RealInput" = UM_THETA_PUSH,
+    vf_sync: "RealInput" = COUPLING_GENTLE,
+    silence_factor: "RealInput" = SHA_VF_FACTOR,
 ) -> CycleSupportReset:
     """Observe the exact support reset and its signed energy change.
 
@@ -213,7 +224,9 @@ class CycleSupportEuler:
     convex_step_condition: bool
 
 
-def observe_cycle_support_euler(before, *, dt) -> CycleSupportEuler:
+def observe_cycle_support_euler(
+    before: "CycleSupportBalance", *, dt: "RealInput"
+) -> CycleSupportEuler:
     """Observe one exact affine nodal Euler step with held structural support.
 
     The nonnegative quadratic energy term is the exact finite-step remainder,

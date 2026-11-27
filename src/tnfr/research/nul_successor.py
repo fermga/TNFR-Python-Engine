@@ -9,7 +9,9 @@ executed. Optional scalar-policy eligibility remains a separate shared check.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
+from fractions import Fraction
 
 from . import nul_reset
 from . import sine_capacity_metric as capacity_metric
@@ -29,22 +31,24 @@ class NulSuccessorRun:
     """
 
     reset: nul_reset.NulCapacityResetEnclosure
-    source_form: tuple
-    source_phase: tuple
-    source_capacity: tuple
-    successor_form: tuple
-    successor_phase: tuple
-    successor_capacity: tuple
-    nominal_form: tuple
-    nominal_phase: tuple
-    nominal_capacities: tuple
+    source_form: tuple[nul_reset.NulCoordinateBounds, ...]
+    source_phase: tuple[nul_reset.NulCoordinateBounds, ...]
+    source_capacity: tuple[nul_reset.NulCoordinateBounds, ...]
+    successor_form: tuple[nul_reset.NulCoordinateBounds, ...]
+    successor_phase: tuple[nul_reset.NulCoordinateBounds, ...]
+    successor_capacity: tuple[nul_reset.NulCoordinateBounds, ...]
+    nominal_form: tuple[Fraction, ...]
+    nominal_phase: tuple[Fraction, ...]
+    nominal_capacities: tuple[Fraction, ...]
     child_form: nul_reset.NulCoordinateBounds | None
     child_phase: nul_reset.NulCoordinateBounds | None
     family: metric.MetricFamily
     run: capacity_metric.CapacityMetricRun
 
 
-def _coordinate_batch(values, size, label):
+def _coordinate_batch(
+    values: object, size: int, label: str
+) -> tuple[nul_reset.NulCoordinateBounds, ...]:
     raw = metric._items(values, label, metric.MAX_METRIC_NODES)
     if len(raw) != size:
         raise ValueError(f"{label} has the wrong component dimension")
@@ -54,12 +58,19 @@ def _coordinate_batch(values, size, label):
     )
 
 
-def _represented_triple(bounds):
+def _represented_triple(
+    bounds: nul_reset.NulCoordinateBounds,
+) -> tuple[float, float, float]:
     # Each rational was admitted from a genuine float and round-trips exactly.
-    return tuple(float(value) for value in (bounds.lower, bounds.nominal, bounds.upper))
+    return float(bounds.lower), float(bounds.nominal), float(bounds.upper)
 
 
-def _nominal(values, actual, label, budget):
+def _nominal(
+    values: object,
+    actual: tuple[nul_reset.NulCoordinateBounds, ...],
+    label: str,
+    budget: metric._Budget,
+) -> tuple[Fraction, ...]:
     raw = metric._items(values, label, len(actual))
     if len(raw) != len(actual):
         raise ValueError(f"{label} has the wrong component dimension")
@@ -69,42 +80,44 @@ def _nominal(values, actual, label, budget):
     return admitted
 
 
-def _cells(values, size, label, budget):
+def _cells(
+    values: object, size: int, label: str, budget: metric._Budget
+) -> tuple[tuple[tuple[Fraction, Fraction], ...], ...]:
     raw = metric._items(values, label, metric.MAX_METRIC_CELLS)
     if not raw:
         raise ValueError(f"{label} requires a nonempty whole-cell sequence")
     return tuple(metric._pairs(cell, size, label, budget) for cell in raw)
 
 
-def _errors(bounds):
+def _errors(bounds: nul_reset.NulCoordinateBounds) -> tuple[Fraction, Fraction]:
     return bounds.lower_error, bounds.upper_error
 
 
 def bound_nul_successor_cells(
     *,
-    factor,
-    parent,
-    form_bounds,
-    phase_bounds,
-    capacity_bounds,
-    pressure_bounds,
-    edges,
-    conductances,
-    degrees,
-    reference_weight,
-    nominal_form,
-    nominal_phase,
-    nominal_capacities,
-    phase_cells,
-    form_cells,
-    edge_allowances,
-    durations,
-    child=None,
-    child_form_bounds=None,
-    child_phase_bounds=None,
-    epi_min=-1.0,
-    epi_max=1.0,
-):
+    factor: float,
+    parent: object,
+    form_bounds: object,
+    phase_bounds: object,
+    capacity_bounds: object,
+    pressure_bounds: tuple[float, float, float],
+    edges: Iterable[Iterable[int]],
+    conductances: Iterable[int | Fraction],
+    degrees: Iterable[int],
+    reference_weight: int | Fraction,
+    nominal_form: object,
+    nominal_phase: object,
+    nominal_capacities: object,
+    phase_cells: object,
+    form_cells: object,
+    edge_allowances: Iterable[int | Fraction],
+    durations: Iterable[int | Fraction],
+    child: object = None,
+    child_form_bounds: object = None,
+    child_phase_bounds: object = None,
+    epi_min: float = -1.0,
+    epi_max: float = 1.0,
+) -> NulSuccessorRun:
     """Bind one marked hard NUL image to its own conditional successor bound.
 
     Form, phase and capacity inputs are complete node-ordered triples
@@ -139,6 +152,8 @@ def bound_nul_successor_cells(
     source_phase = _coordinate_batch(phase_bounds, size, "phase_bounds")
     if any(bounds.lower <= 0 for bounds in source_capacity):
         raise ValueError("all source capacity lower endpoints must be positive")
+    child_form: nul_reset.NulCoordinateBounds | None
+    child_phase: nul_reset.NulCoordinateBounds | None
     if child is None:
         child_form = nul_reset._coordinate_bounds(child_form_bounds, "child form")
         child_phase = nul_reset._coordinate_bounds(child_phase_bounds, "child phase")
@@ -170,9 +185,13 @@ def bound_nul_successor_cells(
         for index, bounds in enumerate(source_capacity)
     )
     budget = metric._Budget()
-    nominal_form = _nominal(nominal_form, successor_form, "nominal_form", budget)
-    nominal_phase = _nominal(nominal_phase, source_phase, "nominal_phase", budget)
-    nominal_capacities = _nominal(
+    admitted_nominal_form = _nominal(
+        nominal_form, successor_form, "nominal_form", budget
+    )
+    admitted_nominal_phase = _nominal(
+        nominal_phase, source_phase, "nominal_phase", budget
+    )
+    admitted_nominal_capacities = _nominal(
         nominal_capacities, successor_capacity, "nominal_capacities", budget
     )
     phases = _cells(phase_cells, size, "phase_cells", budget)
@@ -181,12 +200,15 @@ def bound_nul_successor_cells(
         raise ValueError("phase and form cells must have the same count")
     if any(
         not lo <= value <= hi
-        for nominal, first in ((nominal_form, forms[0]), (nominal_phase, phases[0]))
+        for nominal, first in (
+            (admitted_nominal_form, forms[0]),
+            (admitted_nominal_phase, phases[0]),
+        )
         for value, (lo, hi) in zip(nominal, first)
     ):
         raise ValueError("first whole-cell boxes must contain the actual nominal image")
     context = metric.prepare_metric_context(
-        capacities=nominal_capacities,
+        capacities=admitted_nominal_capacities,
         edges=edges,
         conductances=conductances,
         degrees=degrees,
@@ -219,9 +241,9 @@ def bound_nul_successor_cells(
         successor_form,
         source_phase,
         successor_capacity,
-        nominal_form,
-        nominal_phase,
-        nominal_capacities,
+        admitted_nominal_form,
+        admitted_nominal_phase,
+        admitted_nominal_capacities,
         child_form,
         child_phase,
         family,

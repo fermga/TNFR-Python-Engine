@@ -12,11 +12,12 @@ None of these readers executes a trajectory or selects a support event.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from numbers import Integral
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
 from ..dynamics.relational import (
     RelationalExchangeModel,
     _relational_model_coefficients,
@@ -96,7 +97,7 @@ class RelationalCycleMemoryBounds:
     )
 
 
-def _direction(values, label):
+def _direction(values: Iterable[RealInput], label: str) -> tuple[Q, Q, Q, Q, Q]:
     direction = ordered_vector(_ordered(values, label, limit=6), label)
     if len(direction) != 5:
         raise ValueError(f"{label} must contain exactly five ordered coordinates")
@@ -105,7 +106,7 @@ def _direction(values, label):
     return direction
 
 
-def _scaled_bounds(interval, factor):
+def _scaled_bounds(interval: I, factor: Q) -> tuple[Q, Q]:
     """Scale enclosed transcendental constants without rounding exact inputs."""
     endpoints = factor * interval.lo, factor * interval.hi
     return min(endpoints), max(endpoints)
@@ -114,10 +115,10 @@ def _scaled_bounds(interval, factor):
 def bound_relational_cycle_memory(
     *,
     model: RelationalExchangeModel,
-    form_direction,
-    phase_direction,
-    capacity,
-    amplitude_radius,
+    form_direction: Iterable[RealInput],
+    phase_direction: Iterable[RealInput],
+    capacity: RealInput,
+    amplitude_radius: RealInput,
     target_sector: int = 1,
 ) -> RelationalCycleMemoryBounds:
     """Bound a declared C5 family's quadratic phase memory without evolution.
@@ -275,7 +276,7 @@ class RelationalFiniteMemoryCertificate:
 
 
 def certify_relational_cycle_memory(
-    *, amplitude=Q(1, 2**20)
+    *, amplitude: RealInput = Q(1, 2**20)
 ) -> RelationalFiniteMemoryCertificate:
     """Certify the fixed +/-form memory comparison without integrating it.
 
@@ -383,7 +384,7 @@ def certify_relational_cycle_memory(
             RelationalFiniteMemoryCase(
                 form_sign=sign,
                 asymptotic=asymptotic,
-                leading_phase_shift_bounds=leading,
+                leading_phase_shift_bounds=(leading[0], leading[1]),
                 limiting_phase_shift_bounds=phase_bounds,
                 readout_acute_margin_lower_bound=acute_margin,
                 left_contact_form_rate_bounds=left_rate,
@@ -417,7 +418,7 @@ def certify_relational_cycle_memory(
         remainder_factor=remainder_factor,
         phase_remainder_bound=remainder,
         proof_checks=checks,
-        cases=tuple(cases),
+        cases=(cases[0], cases[1]),
         phase_signs_separated=phase_separated,
         contact_signs_separated=contact_separated,
         status="unavailable" if reasons else "admitted",

@@ -5,11 +5,13 @@ the state derivative for the current chain rule; no state is advanced and
 no source association, invariant domain or closed collective law is inferred.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
-from ..mathematics._rational_interval import I, cos, pi_interval, sin
+from ..mathematics._rational_interval import I, IntervalValue, cos, pi_interval, sin
 from ._mixed_phase_sensitive_interface import _mixed_phase_sensitive_field
 from ._sine_coupling_successor import _derive_coupling_successor_geometry
 from .relational_observations import _ordered
@@ -77,8 +79,12 @@ class _MixedCycleCurrent:
 
 
 def _observe_mixed_cycle_current(
-    *, forms, phase_lifts, first_new_edge_conductances, second_new_edge_conductances
-):
+    *,
+    forms: Iterable[IntervalValue],
+    phase_lifts: Iterable[IntervalValue],
+    first_new_edge_conductances: Iterable[RealInput],
+    second_new_edge_conductances: Iterable[RealInput],
+) -> _MixedCycleCurrent:
     """Read the law-selected edge current and its instantaneous derivative.
 
     All 72 state coordinates and both complete held-weight vectors are
@@ -152,15 +158,17 @@ def _observe_mixed_cycle_current(
             "the carried support, unit cycle weights or template is unavailable"
         )
 
-    edges = []
+    edge_rows: list[tuple[int, int, Q, Q]] = []
     for offset, row in zip((0, 18), weights, strict=True):
         internal = geometry.internal_edges + tuple(
             (a, b, value)
             for (a, b), value in zip(geometry.new_edge_pairs, row, strict=True)
         )
-        edges.extend((a + offset, b + offset, value, Q(1)) for a, b, value in internal)
-    edges.extend((j, j + 18, Q(9), Q(9)) for j in range(18))
-    edges = tuple(sorted(edges))
+        edge_rows.extend(
+            (a + offset, b + offset, value, Q(1)) for a, b, value in internal
+        )
+    edge_rows.extend((j, j + 18, Q(9), Q(9)) for j in range(18))
+    edges = tuple(sorted(edge_rows))
 
     field = _mixed_phase_sensitive_field(
         first_new_edge_conductances=weights[0], second_new_edge_conductances=weights[1]
@@ -208,7 +216,7 @@ def _observe_mixed_cycle_current(
     )
     template = tuple(2 * pi * turn for turn in geometry.target_phase_turns) * 2
 
-    def means(values):
+    def means(values: "tuple[I, ...]") -> "tuple[I, ...]":
         return tuple(sum((values[j] for j in region), I(0)) / 9 for region in _REGIONS)
 
     return _MixedCycleCurrent(

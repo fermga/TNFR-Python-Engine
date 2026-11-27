@@ -16,13 +16,13 @@ import time
 from dataclasses import dataclass, field
 from enum import Enum
 from numbers import Real
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from ..alias import get_attr
-from ..constants.aliases import ALIAS_EPI, ALIAS_THETA, ALIAS_VF
+from ..alias import _node_scalar_epi, get_attr
+from ..constants.aliases import ALIAS_THETA, ALIAS_VF
 from ..errors import TNFRValueError
 from ..mathematics.unified_numerical import np
-from ..types import require_finite_real_scalar_epi
+from ..metrics.common import finite_mean_absolute
 from ..utils import angle_diff
 
 try:
@@ -31,7 +31,8 @@ try:
     HAS_NETWORKX = True
 except ImportError:
     HAS_NETWORKX = False
-    nx = None
+    if not TYPE_CHECKING:
+        nx = None
 
 try:
     from ..mathematics.spectral import get_laplacian_spectrum
@@ -59,33 +60,12 @@ except ImportError:
     HAS_SPECTRAL_STRUCTURAL_FUSION = False
 
 
-def _node_scalar_epi(G: Any, node: Any) -> float:
-    """Read one finite signed scalar EPI through canonical alias precedence."""
-
-    raw = get_attr(
-        G.nodes[node],
-        ALIAS_EPI,
-        0.0,
-        strict=True,
-        conv=lambda value: value,
-    )
-    return require_finite_real_scalar_epi(raw, f"node {node!r} EPI")
-
-
 def _finite_nonnegative_mean(values: list[float], label: str) -> float:
     """Average finite nonnegative values without overflowing their sum."""
 
-    if not values:
-        return 0.0
     if any(value < 0.0 or not math.isfinite(value) for value in values):
         raise TNFRValueError(f"{label} must contain finite nonnegative values")
-    scale = max(values)
-    if scale == 0.0:
-        return 0.0
-    result = scale * math.fsum(value / scale for value in values) / len(values)
-    if not math.isfinite(result):
-        raise TNFRValueError(f"{label} mean exceeds the finite scalar range")
-    return result
+    return finite_mean_absolute(values, name=label)
 
 
 def _finite_product(*values: float, label: str) -> float:
@@ -197,9 +177,9 @@ class TNFREmergentCentralizationEngine:
         self.enable_adaptive_topology = enable_adaptive_topology
 
         # Centralization state
-        self.discovered_patterns = []
-        self.current_coordination_nodes = {}
-        self.performance_history = []
+        self.discovered_patterns: list[CentralizationPattern] = []
+        self.current_coordination_nodes: dict[object, CentralizationNode] = {}
+        self.performance_history: list[CentralizationResult] = []
 
         # Operational thresholds (engine tuning, not TNFR physics)
         self.centrality_threshold = (
@@ -249,7 +229,7 @@ class TNFREmergentCentralizationEngine:
         Uses the magnitude of the Fiedler-vector component as a candidate
         coordination score.
         """
-        coordination_nodes = []
+        coordination_nodes: list[CentralizationNode] = []
 
         if not HAS_NETWORKX or not HAS_SPECTRAL or G is None:
             return coordination_nodes
@@ -329,7 +309,7 @@ class TNFREmergentCentralizationEngine:
 
         Ranks nodes by EPI magnitude concentration and local signed contrast.
         """
-        coordination_nodes = []
+        coordination_nodes: list[CentralizationNode] = []
 
         if not HAS_NETWORKX or G is None:
             return coordination_nodes
@@ -417,7 +397,7 @@ class TNFREmergentCentralizationEngine:
 
         Ranks nodes by frequency relative to this snapshot and their neighbors.
         """
-        coordination_nodes = []
+        coordination_nodes: list[CentralizationNode] = []
 
         if not HAS_NETWORKX or G is None:
             return coordination_nodes
@@ -502,7 +482,7 @@ class TNFREmergentCentralizationEngine:
         The affinity is an operational coordination score. It is distinct from
         both structural coherence C(t) and the Kuramoto order parameter.
         """
-        coordination_nodes = []
+        coordination_nodes: list[CentralizationNode] = []
 
         if not HAS_NETWORKX or G is None:
             return coordination_nodes
@@ -662,7 +642,7 @@ class TNFREmergentCentralizationEngine:
                     strategy=strategy,
                     coordination_nodes=coordination_nodes,
                     efficiency_gain=efficiency_gain,
-                    stability_measure=stability_measure,
+                    stability_measure=float(stability_measure),
                     adaptation_rate=NODAL_OPT_COUPLING_CANONICAL,  # Default adaptation rate
                     mathematical_basis=mathematical_basis,
                     load_distribution=load_distribution,
@@ -808,7 +788,7 @@ def discover_coordination_nodes(G: Any) -> list[CentralizationNode]:
     engine = create_emergent_centralization_engine()
     patterns = engine.discover_centralization_patterns(G)
 
-    all_coordination_nodes = []
+    all_coordination_nodes: list[CentralizationNode] = []
     for pattern in patterns:
         all_coordination_nodes.extend(pattern.coordination_nodes)
 

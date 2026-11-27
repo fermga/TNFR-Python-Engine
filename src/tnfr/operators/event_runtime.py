@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import math
 import warnings
-from collections.abc import Iterable, Mapping, MutableMapping
+from collections.abc import Callable, Iterable, Mapping, MutableMapping
 from dataclasses import dataclass, field, fields, replace
 from fractions import Fraction
 from functools import cached_property, partial
@@ -24,7 +24,7 @@ from types import (
     FunctionType,
     MethodType,
 )
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import networkx as nx
 
@@ -98,6 +98,8 @@ if TYPE_CHECKING:
         NodalFlowIntervalCertificate,
         NodalFlowStateSnapshot,
     )
+    from .definitions import Operator
+    from .grammar_execution import ValidatedSequence
 
 
 _HYBRID_EVENT_LOG = "hybrid_event_log"
@@ -2856,7 +2858,7 @@ def _materialize_physical_flow_partitions(
 def _prepare_word(
     schedule: OperatorEventSchedule,
     context: dict[str, Any] | None,
-) -> tuple[tuple[Any, ...], Any | None]:
+) -> tuple[tuple[Operator, ...], ValidatedSequence | None]:
     """Validate one canonical word from an already detached context."""
 
     if not schedule.operator_names:
@@ -3766,12 +3768,15 @@ def _integrator_binding_signature(
     )
 
 
+_Observation = TypeVar("_Observation")
+
+
 def _run_readonly_graph_observation(
     graph: nx.Graph,
-    operation: Any,
+    operation: Callable[[], _Observation],
     *,
     label: str,
-) -> Any:
+) -> _Observation:
     """Run one diagnostic read and reject any graph-owned side effect."""
 
     retained: list[Any] = []

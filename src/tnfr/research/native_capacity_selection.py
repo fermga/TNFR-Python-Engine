@@ -7,39 +7,61 @@ exact preparation, source freeze, stopping policy and resource budget.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from fractions import Fraction as Q
 from functools import lru_cache
+from typing import Literal, TypeVar, cast, overload
 
 from ..mathematics._comparison_flow import _ordered
 from ..mathematics._interval_taylor import Jet
-from ..mathematics._rational_interval import I, pi_interval
-from ..mathematics._validated_taylor import validated_taylor_step
+from ..mathematics._rational_interval import I, IntervalValue, pi_interval
+from ..mathematics._validated_taylor import (
+    StepResult,
+    ValidatedTaylorStep,
+    validated_taylor_step,
+)
 from ..physics import relational_transit as native
 
 __all__ = ("flow", "domain", "capture", "step")
 
 
-def _dynamic(value):
+_Scalar = TypeVar("_Scalar", I, Jet)
+
+
+def _dynamic(value: object) -> bool:
     if type(value) is not bool:
         raise TypeError("dynamic must be an explicit Boolean")
     return value
 
 
-def _state(values, *, allow_jets=False):
+@overload
+def _state(
+    values: Iterable[IntervalValue], *, allow_jets: bool = False
+) -> tuple[I, ...]: ...
+
+
+@overload
+def _state(values: Iterable[Jet], *, allow_jets: Literal[True]) -> tuple[Jet, ...]: ...
+
+
+def _state(
+    values: Iterable[IntervalValue | Jet], *, allow_jets: bool = False
+) -> tuple[I, ...] | tuple[Jet, ...]:
     rows = _ordered(values, "six-coordinate state")
     if len(rows) != 6:
         raise ValueError("state must contain exactly (q,r,a,b,s,t)")
     if any(isinstance(value, Jet) for value in rows):
         if not allow_jets or not all(isinstance(value, Jet) for value in rows):
             raise TypeError("field jets must occupy all six coordinates")
-        if len({value.order for value in rows}) != 1:
+        jets = cast(tuple[Jet, ...], rows)
+        if len({value.order for value in jets}) != 1:
             raise ValueError("all six field jets must have the same order")
-        return rows
-    return tuple(I.coerce(value) for value in rows)
+        return jets
+    return tuple(I.coerce(value) for value in cast(tuple[IntervalValue, ...], rows))
 
 
 @lru_cache(maxsize=128)
-def _domain(box):
+def _domain(box: tuple[I, ...]) -> tuple[Q, ...]:
     """Sufficient whole-box margins on the retained positive-real branch."""
     _, _, a, b, s, t = box
     u = 5 - 2 * s - 2 * t
@@ -54,7 +76,7 @@ def _domain(box):
     )
 
 
-def domain(box):
+def domain(box: Iterable[IntervalValue]) -> tuple[Q, ...]:
     """Return exact lower margins, including the central resultant and u.
 
     A nonpositive margin means this sufficient proof domain is unavailable;
@@ -66,7 +88,7 @@ def domain(box):
     return _domain(_state(box))
 
 
-def flow(state, *, dynamic):
+def flow(state: Iterable[_Scalar], *, dynamic: bool) -> tuple[_Scalar, ...]:
     """Enclose the complete field with interval or same-order jet inputs.
 
     Coefficients are fixed by the declared comparison. Multiplying the
@@ -94,7 +116,7 @@ def flow(state, *, dynamic):
     return rates + (0 * s, 0 * t)
 
 
-def capture(box):
+def capture(box: Iterable[IntervalValue]) -> dict[str, object]:
     """Classify the entire box by the retained strict capture inequalities.
 
     The selected sector is None unless domain, rectangle and storage all
@@ -124,7 +146,14 @@ def capture(box):
     }
 
 
-def step(box, *, dynamic, duration=Q(1, 8), order=14, time=Q(0)):
+def step(
+    box: Iterable[IntervalValue],
+    *,
+    dynamic: bool,
+    duration: Q | int = Q(1, 8),
+    order: int = 14,
+    time: Q | int = Q(0),
+) -> StepResult[ValidatedTaylorStep]:
     """Return the shared (certificate, failed tube, reason) without retry.
 
     The caller declares the total horizon. Every accepted step retains its

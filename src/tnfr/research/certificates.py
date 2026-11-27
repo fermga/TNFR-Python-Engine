@@ -16,7 +16,7 @@ from numbers import Real
 __all__ = ["NumericalCertificate", "certify_within_tolerance"]
 
 
-def _finite_real(value: Real, name: str) -> None:
+def _finite_real(value: object, name: str) -> None:
     if isinstance(value, bool) or not isinstance(value, Real):
         raise ValueError(f"{name} must be a finite real number, not a boolean")
     try:

@@ -42,6 +42,7 @@ operator histories remains open.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any, Mapping, Sequence
 
@@ -301,7 +302,9 @@ def _finite_hypot(values: Sequence[float], *, channel: str) -> float:
     return result
 
 
-def _label_match(attributes: tuple[str, ...]):
+def _label_match(
+    attributes: tuple[str, ...],
+) -> Callable[[Mapping[str, object], Mapping[str, object]], bool]:
     """Return an exact matcher that distinguishes missing attributes."""
     missing = object()
 
@@ -332,7 +335,7 @@ def _graph_matcher(
     *,
     node_labels: tuple[str, ...],
     edge_labels: tuple[str, ...],
-):
+) -> iso.GraphMatcher | iso.DiGraphMatcher:
     matcher_class = iso.DiGraphMatcher if left.is_directed() else iso.GraphMatcher
     kwargs: dict[str, Any] = {}
     if node_labels:

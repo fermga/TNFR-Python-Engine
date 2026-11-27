@@ -8,10 +8,13 @@ nor admits a physical measurement bridge, formation or retained identity.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_pair
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval
 from ._organized_collective_observation import (
     _MarkedC9PairObservation,
@@ -94,14 +97,14 @@ class _OrganizedFreePhaseKineticRecord:
 
 def _read_organized_free_phase_kinetic_record(
     *,
-    sample_times,
-    form_snapshots,
-    phase_snapshots,
-    form_error_bound,
-    phase_error_bound,
-    exposure_time_error_bound,
-    velocity_lipschitz_bound,
-    primitive_phase_speed_bound=None,
+    sample_times: Iterable[RealInput],
+    form_snapshots: Iterable[Iterable[RealInput]],
+    phase_snapshots: Iterable[Iterable[RealInput]],
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    exposure_time_error_bound: RealInput,
+    velocity_lipschitz_bound: RealInput,
+    primitive_phase_speed_bound: RealInput | None = None,
 ) -> _OrganizedFreePhaseKineticRecord:
     """Check independent primitive phases against the integrated kinetic row.
 
@@ -141,7 +144,9 @@ def _read_organized_free_phase_kinetic_record(
         raise ValueError("sample_times must strictly increase within [0,1]")
     count = len(times)
 
-    def snapshots(values, label):
+    def snapshots(
+        values: Iterable[Iterable[RealInput]], label: str
+    ) -> tuple[tuple[Q, ...], ...]:
         rows = _ordered(values, label, limit=count + 1)
         if len(rows) != count:
             raise ValueError(f"{label} must match the sample count")
@@ -189,7 +194,8 @@ def _read_organized_free_phase_kinetic_record(
         (
             frame.children[0].phase_mean_lift_bounds
             - frame.children[1].phase_mean_lift_bounds
-            if frame.available
+            if frame.children[0].phase_mean_lift_bounds is not None
+            and frame.children[1].phase_mean_lift_bounds is not None
             else None
         )
         for frame in observations
@@ -209,17 +215,19 @@ def _read_organized_free_phase_kinetic_record(
         product_defect = 2 * (1 - cos(product_residual))
         margins = None
         mean_available = False
-        if relative_phases[i] is None or relative_phases[i + 1] is None:
+        initial_phase, final_phase = relative_phases[i : i + 2]
+        reason: str | None
+        if initial_phase is None or final_phase is None:
             increment = residual = defect = None
             reason = "endpoint_marked_collar_unresolved"
         else:
-            increment = relative_phases[i + 1] - relative_phases[i]
+            increment = final_phase - initial_phase
             residual = increment - area
             defect = 2 * (1 - cos(residual))
             if ltheta is None:
                 reason = "independent_phase_speed_not_supplied"
             else:
-                margins = tuple(
+                margins = fixed_pair(
                     pi_interval().lo
                     - max(
                         (value - child.centered_phase_bounds[0]).abs_max
@@ -227,6 +235,7 @@ def _read_organized_free_phase_kinetic_record(
                     )
                     - 2 * ltheta * h
                     for child in observations[i].children
+                    if child.centered_phase_bounds is not None
                 )
                 mean_available = min(margins) > 0
                 reason = (
@@ -234,7 +243,8 @@ def _read_organized_free_phase_kinetic_record(
                 )
         status = (
             "incompatible_kinetic_record"
-            if product_defect.lo > 0 or (mean_available and defect.lo > 0)
+            if product_defect.lo > 0
+            or (mean_available and defect is not None and defect.lo > 0)
             else "inconclusive"
         )
         cells.append(

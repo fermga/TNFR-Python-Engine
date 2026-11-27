@@ -37,8 +37,9 @@ import html
 import json
 import math
 from dataclasses import dataclass, field
+from importlib import import_module
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Mapping, Protocol, Sequence
 
 try:
     import numpy as np
@@ -170,6 +171,14 @@ def _standardize(matrix: Sequence[Sequence[float]]) -> "np.ndarray":
     return (arr - mean) / std
 
 
+class _NearestNeighbors(Protocol):
+    def fit(self, coordinates: np.ndarray, /) -> object: ...
+
+    def kneighbors(
+        self, coordinates: np.ndarray, /
+    ) -> tuple[np.ndarray, np.ndarray]: ...
+
+
 def _knn_indices_distances(
     scaled: "np.ndarray", k: int
 ) -> tuple["np.ndarray", "np.ndarray"]:
@@ -180,9 +189,11 @@ def _knn_indices_distances(
     """
     n_neighbors = int(k) + 1
     try:
-        from sklearn.neighbors import NearestNeighbors
-
-        model = NearestNeighbors(n_neighbors=n_neighbors)
+        neighbors = import_module("sklearn.neighbors")
+        nearest_neighbors = getattr(neighbors, "NearestNeighbors", None)
+        if nearest_neighbors is None:
+            raise ImportError("sklearn.neighbors.NearestNeighbors is unavailable")
+        model: _NearestNeighbors = nearest_neighbors(n_neighbors=n_neighbors)
         model.fit(scaled)
         return model.kneighbors(scaled)
     except ImportError:
@@ -241,7 +252,7 @@ def build_knn_graph(
     scaled = _standardize(matrix) if standardize else np.asarray(matrix, dtype=float)
     distances, indices = _knn_indices_distances(scaled, k)
 
-    G = nx.Graph()
+    G: nx.Graph[int] = nx.Graph()
     extra = tuple(node_attributes or ())
     for node, record in enumerate(records):
         attrs: dict[str, Any] = {}

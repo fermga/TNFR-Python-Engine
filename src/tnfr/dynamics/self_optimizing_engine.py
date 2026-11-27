@@ -20,11 +20,11 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
-from typing import Any, Mapping, Sequence, cast
+from typing import TYPE_CHECKING, Any, Mapping, Sequence, TypedDict, cast
 
 from .._exact_time import finite_represented_real
-from ..alias import get_attr
-from ..constants.aliases import ALIAS_DNFR, ALIAS_EPI, ALIAS_VF
+from ..alias import _node_scalar_epi, get_attr
+from ..constants.aliases import ALIAS_DNFR, ALIAS_VF
 from ..constants.canonical import PI  # π ≈ 3.1416 (structural scale)
 
 # Operational engine-tuning knobs (not TNFR physics) → tnfr.constants.operational
@@ -49,7 +49,6 @@ from ..errors import TNFRValueError
 from ..mathematics.unified_numerical import np
 from ..metrics.common import finite_mean, finite_mean_absolute, finite_population_std
 from ..operators.grammar import glyph_function_name, validate_sequence
-from ..types import require_finite_real_scalar_epi
 from ..utils.io import json_dumps, safe_write
 
 try:
@@ -58,7 +57,8 @@ try:
     HAS_NETWORKX = True
 except ImportError:
     HAS_NETWORKX = False
-    nx = None
+    if not TYPE_CHECKING:
+        nx = None
 
 
 def _finite_measurement(
@@ -96,13 +96,6 @@ def _required_graph_scalar(
         qualifier = "nonnegative finite" if nonnegative else "finite"
         raise TNFRValueError(f"node {node!r} {label} must be a {qualifier} real scalar")
     return value
-
-
-def _node_scalar_epi(G: Any, node: Any) -> float:
-    """Read one finite signed scalar EPI through canonical alias precedence."""
-
-    raw = get_attr(G.nodes[node], ALIAS_EPI, 0.0, strict=True, conv=lambda value: value)
-    return require_finite_real_scalar_epi(raw, f"node {node!r} EPI")
 
 
 def _result_evidence(result: Any) -> dict[str, float | int]:
@@ -390,6 +383,19 @@ class SelfOptimizationResult:
         return tuple(str(review) for review in reviews)
 
 
+from typing_extensions import NotRequired
+
+
+class _AdaptiveConfig(TypedDict):
+    mean_structural_charge_drift: NotRequired[float]
+    mean_conservation_drift: NotRequired[float]
+    cache_size_mb: float
+    precision: str
+    backend_preference: str
+    parallel_threshold: int
+    spectral_threshold: int
+
+
 class TNFRSelfOptimizingEngine:
     """
     Recommend computational strategies from graph diagnostics and measurements.
@@ -419,7 +425,7 @@ class TNFRSelfOptimizingEngine:
         self.cumulative_improvements: defaultdict[str, float] = defaultdict(float)
 
         # Adaptive configuration
-        self.adaptive_config = {
+        self.adaptive_config: _AdaptiveConfig = {
             "cache_size_mb": 256.0,
             "precision": "float64",
             "backend_preference": "numpy",
@@ -432,9 +438,13 @@ class TNFRSelfOptimizingEngine:
 
         # Initialize engines if available
         if HAS_ENGINES:
-            self.unified_backend = TNFRUnifiedBackend()
-            self.orchestrator = TNFROptimizationOrchestrator()
-            self.pattern_engine = TNFREmergentPatternEngine()
+            self.unified_backend: "TNFRUnifiedBackend | None" = TNFRUnifiedBackend()
+            self.orchestrator: "TNFROptimizationOrchestrator | None" = (
+                TNFROptimizationOrchestrator()
+            )
+            self.pattern_engine: "TNFREmergentPatternEngine | None" = (
+                TNFREmergentPatternEngine()
+            )
         else:
             self.unified_backend = None
             self.orchestrator = None

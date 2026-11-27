@@ -189,7 +189,7 @@ def verify_spectrum_composition(a: int, b: int, k: int) -> float:
     eig_a = np.linalg.eigvals(_to_float(La))
     eig_b = np.linalg.eigvals(_to_float(Lb))
     eig_ab = sorted(np.linalg.eigvals(_to_float(Lab)), key=_sorted_key)
-    composed = sorted(composed_spectrum(eig_a, eig_b), key=_sorted_key)
+    composed = sorted(composed_spectrum(list(eig_a), list(eig_b)), key=_sorted_key)
     return max(abs(x - y) for x, y in zip(eig_ab, composed))
 
 

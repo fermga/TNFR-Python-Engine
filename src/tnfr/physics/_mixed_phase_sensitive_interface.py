@@ -5,12 +5,12 @@ complete field moves the relative phase mean; neither the old fixed gauges
 nor the exact form-only scalar law is imposed on this new response.
 """
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from ..mathematics._interval_taylor import Jet
-from ..mathematics._interval_taylor import sin as jet_sin
-from ..mathematics._rational_interval import I, cos, pi_interval, sin
+from .._exact_time import RealInput
+from ..mathematics._rational_interval import I, cos, pi_interval
 from ._mixed_reciprocal_partner import _nonnegative, _nonnegative_pair
 from ._mixed_registered_phase_probe import _derive_registered_phase_probe_geometry
 from ._mixed_renewed_interface import (
@@ -19,7 +19,7 @@ from ._mixed_renewed_interface import (
 )
 from ._mixed_resource_transfer_obstruction import _original_source_matches
 from ._mixed_two_channel_circulation import _mixed_two_channel_field
-from .relational_observations import _ordered
+from ._sine_flow import _FieldValue, _HeldSineField, _ordered_sine_field
 
 _DELTA = Q(1, 1024)
 _WEIGHT = Q(2, 10**60)
@@ -34,8 +34,10 @@ _PAIRS = tuple((j, 18 + j) for j in range(18))
 
 
 def _mixed_phase_sensitive_field(
-    *, first_new_edge_conductances, second_new_edge_conductances
-):
+    *,
+    first_new_edge_conductances: Iterable[RealInput],
+    second_new_edge_conductances: Iterable[RealInput],
+) -> _HeldSineField:
     """Add both reciprocal phase-port rows to the existing full form field.
 
     The same 72 coordinates, internal degree-nine laws and unit capacities
@@ -51,18 +53,9 @@ def _mixed_phase_sensitive_field(
     )
     gamma = 1 / (1023 * pi_interval())
 
-    def flow(values):
-        state = _ordered(values, "state", limit=73)
-        if len(state) != 72:
-            raise ValueError("state requires all 36 forms followed by all 36 phases")
-        jets = tuple(isinstance(value, Jet) for value in state)
-        if any(jets):
-            if not all(jets) or any(value.order != state[0].order for value in state):
-                raise ValueError("state Taylor jets must all have the same order")
-            sine = jet_sin
-        else:
-            state = tuple(I.coerce(value) for value in state)
-            sine = sin
+    def compute(
+        state: tuple[_FieldValue, ...], sine: Callable[[_FieldValue], _FieldValue], /
+    ) -> tuple[_FieldValue, ...]:
         rates = list(full(state))
         for donor, recipient in _PAIRS:
             current = sine(state[36 + recipient] - state[36 + donor]) * gamma
@@ -73,7 +66,9 @@ def _mixed_phase_sensitive_field(
             rates[36 + recipient] -= transport
         return tuple(rates)
 
-    return flow
+    return _ordered_sine_field(
+        72, "state requires all 36 forms followed by all 36 phases", compute
+    )
 
 
 @dataclass(frozen=True)
@@ -214,11 +209,11 @@ class _MixedPhaseSensitiveInterface:
 
 def _assess_mixed_phase_sensitive_interface(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    phase_sensitive_observation_error_bound,
-    form_only_observation_error_bound,
-):
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    phase_sensitive_observation_error_bound: "RealInput",
+    form_only_observation_error_bound: "RealInput",
+) -> "_MixedPhaseSensitiveInterface":
     """Re-admit the reached source and bound one fixed reciprocal phase task.
 
     The fresh previous reader owns the complete inherited source proof. This

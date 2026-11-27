@@ -7,10 +7,24 @@ the report nor reconstructs a live graph, model admission or execution history.
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable
 from dataclasses import fields, is_dataclass
 from fractions import Fraction
 from importlib import import_module
-from typing import Any
+from typing import TYPE_CHECKING, Any, overload
+
+from .._report_types import JSONValue
+
+if TYPE_CHECKING:
+    from _typeshed import DataclassInstance
+
+    from ..physics.relational_observations import (
+        RelationalAttachmentObservation,
+        RelationalPatternObservation,
+        RelationalRelocationObservation,
+        RelationalResetObservation,
+    )
+    from ..physics.support_transport import RegionalSupportCut, SupportTransportSnapshot
 
 __all__ = ("relational_report_to_dict",)
 
@@ -185,7 +199,9 @@ def _validate_label(value: Any) -> None:
     if isinstance(value, tuple):
         for item in value:
             _validate_label(item)
-    elif value is None or type(value) in (bool, int, str):
+    elif (
+        value is None or type(value) is bool or type(value) is int or type(value) is str
+    ):
         return
     elif type(value) is float and math.isfinite(value):
         return
@@ -195,7 +211,15 @@ def _validate_label(value: Any) -> None:
         )
 
 
-def _project(value: Any) -> Any:
+@overload
+def _project(value: DataclassInstance) -> dict[str, JSONValue]: ...
+
+
+@overload
+def _project(value: object) -> JSONValue: ...
+
+
+def _project(value: object) -> JSONValue:
     if isinstance(value, Fraction):
         return {
             "numerator": int(value.numerator),
@@ -207,7 +231,7 @@ def _project(value: Any) -> Any:
         }
     if isinstance(value, tuple):
         return [_project(item) for item in value]
-    if value is None or type(value) in (bool, int, str):
+    if value is None or type(value) is bool or type(value) is int or type(value) is str:
         return value
     if type(value) is float:
         if not math.isfinite(value):
@@ -219,20 +243,20 @@ def _project(value: Any) -> Any:
     )
 
 
-def _validate_label_groups(*groups):
+def _validate_label_groups(*groups: Iterable[object]) -> None:
     for labels in groups:
         for node in labels:
             _validate_label(node)
 
 
-def _validate_cut_labels(cut):
+def _validate_cut_labels(cut: RegionalSupportCut) -> None:
     _validate_label_groups(cut.nodes, cut.region, cut.environment)
     for a, b, _ in cut.cut_edges:
         _validate_label(a)
         _validate_label(b)
 
 
-def _validate_pattern_labels(report):
+def _validate_pattern_labels(report: RelationalPatternObservation) -> None:
     for region in report.regions:
         _validate_label_groups(region.nodes)
         if region.transport is not None:
@@ -244,7 +268,12 @@ def _validate_pattern_labels(report):
             _validate_cut_labels(region.boundary.cut)
 
 
-def _validate_support_change_labels(report, bridges, cuts, partitions=()):
+def _validate_support_change_labels(
+    report: RelationalAttachmentObservation | RelationalRelocationObservation,
+    bridges: Iterable[Iterable[object]],
+    cuts: Iterable[RegionalSupportCut],
+    partitions: Iterable[Iterable[object]] = (),
+) -> None:
     _validate_label_groups(*bridges, *partitions)
     for port in report.ports:
         _validate_label(port.before.node)
@@ -255,7 +284,9 @@ def _validate_support_change_labels(report, bridges, cuts, partitions=()):
         _validate_cut_labels(cut)
 
 
-def _reset_states(report):
+def _reset_states(
+    report: RelationalResetObservation,
+) -> tuple[SupportTransportSnapshot, ...]:
     """Share label validation for standalone and nested support budgets."""
     for edge in (*report.edges_before, *report.edges_after):
         for node in edge:
@@ -379,6 +410,10 @@ def relational_report_to_dict(report: Any) -> dict[str, Any]:
         )
         else report
     )
+    states: tuple[
+        SupportTransportSnapshot | RelationalSectorGeometry | RelationalExchangeField,
+        ...,
+    ]
     if isinstance(
         observation,
         (

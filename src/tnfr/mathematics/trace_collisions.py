@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import cmath
 import math
+from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 
 from .finite_fields import FiniteField
@@ -44,7 +45,7 @@ def power_image(field: FiniteField, k: int) -> set[int]:
     return field.kth_power_set(k)
 
 
-def trace_fiber_counts(field: FiniteField, subset) -> dict[int, int]:
+def trace_fiber_counts(field: FiniteField, subset: Iterable[int]) -> dict[int, int]:
     r"""Exact fiber counts ``{ a : N_a }`` of the trace over ``subset ⊆ F_q``."""
     counts = {a: 0 for a in range(field.p)}
     for h in subset:
@@ -52,18 +53,20 @@ def trace_fiber_counts(field: FiniteField, subset) -> dict[int, int]:
     return counts
 
 
-def observed_trace_values(field: FiniteField, subset) -> int:
+def observed_trace_values(field: FiniteField, subset: Iterable[int]) -> int:
     r"""``#{ a : N_a > 0 }`` — the number of trace values that stay observable."""
     return sum(1 for v in trace_fiber_counts(field, subset).values() if v > 0)
 
 
-def character_sum(field: FiniteField, subset, u: int) -> complex:
+def character_sum(field: FiniteField, subset: Iterable[int], u: int) -> complex:
     r"""``S(u) = Σ_{h∈subset} ψ(u · Tr(h))`` with ``ψ(t) = e^{2πi t / p}``."""
     p = field.p
     return sum(cmath.exp(2j * math.pi * (u * field.trace(h)) / p) for h in subset)
 
 
-def trace_fiber_counts_via_characters(field: FiniteField, subset) -> dict[int, int]:
+def trace_fiber_counts_via_characters(
+    field: FiniteField, subset: Collection[int]
+) -> dict[int, int]:
     r"""``N_a`` via the character formula (Fourier inversion on ``F_p``).
 
     ``N_a = (1/p) Σ_{u∈F_p} ψ(−u a) · S(u)``, rounded to the nearest integer.
@@ -77,7 +80,7 @@ def trace_fiber_counts_via_characters(field: FiniteField, subset) -> dict[int, i
     return out
 
 
-def character_formula_residual(field: FiniteField, subset) -> float:
+def character_formula_residual(field: FiniteField, subset: Collection[int]) -> float:
     r"""``max_a |N_a^{char} − N_a^{exact}|`` — the Fourier-inversion defect."""
     p = field.p
     exact = trace_fiber_counts(field, subset)
@@ -90,14 +93,14 @@ def character_formula_residual(field: FiniteField, subset) -> float:
 
 
 def trace_is_galois_invariant(
-    field: FiniteField, subset, *, tol: float = 1e-12
+    field: FiniteField, subset: Iterable[int], *, tol: float = 1e-12
 ) -> bool:
     r"""Whether ``Tr(h^p) = Tr(h)`` for every ``h`` — Galois/representation
     invariance of the trace observable (the collision histogram is intrinsic)."""
     return all(field.trace(field.power(h, field.p)) == field.trace(h) for h in subset)
 
 
-def uniform_deviation(field: FiniteField, subset) -> float:
+def uniform_deviation(field: FiniteField, subset: Iterable[int]) -> float:
     r"""Return max_a |N_a-|H|/p|, the deviation of static fiber counts from uniformity.
 
     Zero means equal fiber sizes, not injectivity or complete dynamical

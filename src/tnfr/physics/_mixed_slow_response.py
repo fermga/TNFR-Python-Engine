@@ -5,9 +5,11 @@ amplitude. Exact rational allowances price nonlinear forcing, the fast layer
 and the previously admitted actual/reference discrepancy. No response runs.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import I, cos, pi_interval
 from ._mixed_collective_relaxation import (
     _assess_mixed_collective_relaxation,
@@ -130,11 +132,11 @@ class _MixedSlowResponse:
 
 def _assess_mixed_slow_response(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    early_observation_error_bound,
-    late_observation_error_bound,
-):
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    early_observation_error_bound: "RealInput",
+    late_observation_error_bound: "RealInput",
+) -> "_MixedSlowResponse":
     """Rebuild a same-history slow family without evaluating its exponential."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")

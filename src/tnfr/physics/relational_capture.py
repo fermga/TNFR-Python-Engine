@@ -16,12 +16,14 @@ of earlier integration error or a frozen experimental verdict.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Callable, Mapping, TypedDict, TypeVar
 
 import networkx as nx
 
+from .._exact_time import RealInput
 from ..constants.aliases import ALIAS_EPI, ALIAS_THETA
 from ..dynamics.relational import (
     RelationalExchangeField,
@@ -38,6 +40,7 @@ from ..mathematics._phase_resultant_chamber import (
     certified_cosine_bounds,
 )
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, pi_interval, sqrt
+from ..types import TNFRGraph
 from .relational_observations import _detached_graph, _ordered
 from .winding_certificates import WindingCertificate, certify_phase_winding
 
@@ -88,7 +91,35 @@ _CAPTURE_RECTANGLES = (
 )
 
 
-def _capture_rectangle_candidates(a, b, affine):
+_Coordinate = TypeVar("_Coordinate", Q, I)
+_Margin = TypeVar("_Margin")
+_Item = TypeVar("_Item")
+_Result = TypeVar("_Result")
+
+
+def _map_pair(
+    pair: tuple[_Item, _Item], transform: Callable[[_Item], _Result]
+) -> tuple[_Result, _Result]:
+    return transform(pair[0]), transform(pair[1])
+
+
+_Cycle = tuple[Hashable, ...]
+_Edges = tuple[tuple[Hashable, Hashable], ...]
+_Bounds = tuple[Q, Q]
+
+
+class _AcuteGaps(TypedDict):
+    edge_turn_candidates: tuple[int, ...]
+    edge_gap_affine: tuple[tuple[Q, int], ...]
+    edge_gap_bounds: tuple[_Bounds, ...]
+    edge_acute_margin_bounds: tuple[tuple[_Bounds, _Bounds], ...]
+    edge_acute_admitted: tuple[bool, ...]
+    acute_admitted: bool
+
+
+def _capture_rectangle_candidates(
+    a: _Coordinate, b: _Coordinate, affine: Callable[[_Coordinate, Q], _Margin]
+) -> tuple[tuple[int, tuple[_Margin, ...]], ...]:
     """Evaluate all strict basin margins without choosing a target sector."""
     coordinates = (a, b)
     return tuple(
@@ -103,7 +134,7 @@ def _capture_rectangle_candidates(a, b, affine):
     )
 
 
-def _capture_rectangle_kind(sector):
+def _capture_rectangle_kind(sector: int | None) -> str | None:
     return next(
         (kind for value, kind, _ in _CAPTURE_RECTANGLES if value == sector), None
     )
@@ -177,11 +208,15 @@ class RelationalCaptureCertificate:
         return self.status == "admitted"
 
 
-def _cycles(field, cycles):
+def _cycles(
+    field: RelationalExchangeField, cycles: Iterable[Iterable[Hashable]]
+) -> tuple[tuple[_Cycle, _Cycle], tuple[tuple[int, ...], tuple[int, ...]]]:
     return _cycle_support(field.nodes, field.edges, cycles)
 
 
-def _cycle_support(nodes, edges, cycles):
+def _cycle_support(
+    nodes: tuple[Hashable, ...], edges: _Edges, cycles: Iterable[Iterable[Hashable]]
+) -> tuple[tuple[_Cycle, _Cycle], tuple[tuple[int, ...], tuple[int, ...]]]:
     rows = tuple(_ordered(row, "cycle") for row in _ordered(cycles, "cycles"))
     if len(rows) != 2 or any(len(row) != 5 for row in rows):
         raise ValueError("cycles must contain exactly two ordered five-node rings")
@@ -204,15 +239,17 @@ def _cycle_support(nodes, edges, cycles):
         raise ValueError(
             "support must be the two supplied cycles and bridges at matching positions 0 and 1"
         )
-    return rows, indices
+    return (rows[0], rows[1]), (indices[0], indices[1])
 
 
-def _phase_storage_bounds(field):
+def _phase_storage_bounds(field: RelationalExchangeField) -> tuple[Q, Q]:
     return _phase_storage_bounds_at(field.nodes, field.edges, field.phase)
 
 
-def _phase_storage_bounds_at(nodes, edges, phases):
-    phase = tuple(map(Q, phases))
+def _phase_storage_bounds_at(
+    nodes: tuple[Hashable, ...], edges: _Edges, phases: Iterable[float | Q]
+) -> tuple[Q, Q]:
+    phase = tuple(Q(value) for value in phases)
     position = {node: i for i, node in enumerate(nodes)}
     bounds = tuple(
         certified_cosine_bounds(phase[position[j]] - phase[position[i]])
@@ -225,7 +262,10 @@ def _phase_storage_bounds_at(nodes, edges, phases):
 
 
 def certify_relational_capture(
-    graph, *, model: RelationalExchangeModel, cycles
+    graph: TNFRGraph,
+    *,
+    model: RelationalExchangeModel,
+    cycles: Iterable[Iterable[Hashable]],
 ) -> RelationalCaptureCertificate:
     """Certify sufficient capture on one supplied exact reflected two-C5 state.
 
@@ -297,7 +337,9 @@ def certify_relational_capture(
     rectangle = bool(selected)
     rectangle_kind = _capture_rectangle_kind(rectangle_sector)
     phase_bounds = _phase_storage_bounds(field)
-    energy_bounds = tuple(field.form_storage + beta * value for value in phase_bounds)
+    energy_bounds = _map_pair(
+        phase_bounds, lambda value: field.form_storage + beta * value
+    )
     threshold = 7 * beta
     energy = energy_bounds[1] < threshold
     reasons = tuple(
@@ -333,7 +375,7 @@ def certify_relational_capture(
         storage_bounds=energy_bounds,
         capture_threshold=threshold,
         energy_admitted=energy,
-        winding=tuple(certify_phase_winding(detached, row) for row in cycles),
+        winding=_map_pair(cycles, lambda row: certify_phase_winding(detached, row)),
         target_sector=rectangle_sector if not reasons else None,
         status="unavailable" if reasons else "admitted",
         unavailable_reasons=reasons,
@@ -390,12 +432,15 @@ class RelationalConsensusCaptureCertificate:
     )
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         return self.status == "admitted"
 
 
 def certify_relational_consensus_capture(
-    graph, *, model: RelationalExchangeModel, cycles
+    graph: TNFRGraph,
+    *,
+    model: RelationalExchangeModel,
+    cycles: Iterable[Iterable[Hashable]],
 ) -> RelationalConsensusCaptureCertificate:
     """Certify a finite-time entry bound and subsequent ideal consensus capture.
 
@@ -437,7 +482,7 @@ def certify_relational_consensus_capture(
             (sqrt(I(Q(3, 2) * form)) / (3 * pi)).hi,
             (sqrt(I(form)) / (2 * pi)).hi,
         )
-        phase_margins = tuple(Q(1, 2) - value for value in phase_bounds)
+        phase_margins = _map_pair(phase_bounds, lambda value: Q(1, 2) - value)
         candidates = _capture_rectangle_candidates(
             I(-phase_bounds[0], phase_bounds[0]),
             I(-phase_bounds[1], phase_bounds[1]),
@@ -525,12 +570,15 @@ class RelationalConsensusFormationObstruction:
     )
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         return self.status == "admitted"
 
 
 def certify_relational_consensus_formation_obstruction(
-    graph, *, model: RelationalExchangeModel, cycles
+    graph: TNFRGraph,
+    *,
+    model: RelationalExchangeModel,
+    cycles: Iterable[Iterable[Hashable]],
 ) -> RelationalConsensusFormationObstruction:
     """Exclude maintained aligned unit winding for the full bounded form class.
 
@@ -653,7 +701,7 @@ class RelationalLocalCaptureCertificate:
         return self.status == "admitted"
 
 
-def _interval_square(interval):
+def _interval_square(interval: _Bounds) -> _Bounds:
     lower, upper = interval
     return (
         Q(0) if lower <= 0 <= upper else min(lower * lower, upper * upper),
@@ -661,7 +709,7 @@ def _interval_square(interval):
     )
 
 
-def _pi_cosine_bounds(coefficient, pi_bounds):
+def _pi_cosine_bounds(coefficient: Q, pi_bounds: _Bounds) -> _Bounds:
     # Enclose an ideal mathematical angle before applying the shared
     # cosine kernel. Its midpoint is rational; the exact radius follows from
     # the common pi enclosure and cosine's unit Lipschitz constant.
@@ -673,13 +721,13 @@ def _pi_cosine_bounds(coefficient, pi_bounds):
     return cosine_lower, cosine_upper
 
 
-def _twist_storage_bounds(pi_bounds):
+def _twist_storage_bounds(pi_bounds: _Bounds) -> _Bounds:
     cosine_lower, cosine_upper = _pi_cosine_bounds(Q(2, 5), pi_bounds)
     # The aligned bridges have zero cost and both rings have five twist edges.
     return 10 * (1 - cosine_upper), 10 * (1 - cosine_lower)
 
 
-def _cycle_barrier_constants(pi_bounds):
+def _cycle_barrier_constants(pi_bounds: _Bounds) -> tuple[_Bounds, _Bounds]:
     """C5 acute winding-one face cost, independently of a chosen law.
 
     One edge reaches pi/2; the other four sum to 3*pi/2. Convexity of
@@ -776,7 +824,7 @@ def certify_relational_seeded_formation_obstruction() -> (
     pi_bounds = _pi_bounds()
     cosine = _pi_cosine_bounds(Q(2, 5), pi_bounds)
     target = _twist_storage_bounds(pi_bounds)
-    source = tuple(value / 2 for value in target)
+    source = _map_pair(target, lambda value: value / 2)
     cases = []
     for count in (1, 2):
         bridge_upper = count * (1 + 2 * cosine[1])
@@ -809,7 +857,7 @@ def certify_relational_seeded_formation_obstruction() -> (
         twist_cosine_bounds=cosine,
         source_storage_bounds=source,
         target_minimum_storage_bounds=target,
-        cases=tuple(cases),
+        cases=(cases[0], cases[1]),
         obstruction_certified=obstruction,
         status="obstructed" if obstruction else "unavailable",
         unavailable_reasons=reasons,
@@ -817,7 +865,11 @@ def certify_relational_seeded_formation_obstruction() -> (
 
 
 def certify_relational_local_capture(
-    graph, *, model: RelationalExchangeModel, cycles, target_sector: int = 1
+    graph: TNFRGraph,
+    *,
+    model: RelationalExchangeModel,
+    cycles: Iterable[Iterable[Hashable]],
+    target_sector: int = 1,
 ) -> RelationalLocalCaptureCertificate:
     """Check the full-state local basin of a supplied two-ring target.
 
@@ -845,14 +897,13 @@ def certify_relational_local_capture(
     field = evaluate_relational_exchange(graph, model=model)
     cycles, indices = _cycles(field, cycles)
     form, phase = tuple(map(Q, field.epi)), tuple(map(Q, field.phase))
-    form_mean, phase_mean = sum(form) / len(form), sum(phase) / len(phase)
+    form_mean, phase_mean = sum(form, Q(0)) / len(form), sum(phase, Q(0)) / len(phase)
     centered_form = tuple(value - form_mean for value in form)
     reference = [Q(0)] * len(field.nodes)
     template = (Q(4, 5), Q(-4, 5), Q(-2, 5), Q(0), Q(2, 5))
     for row in indices:
         for index, coefficient in zip(row, template):
             reference[index] = target_sector * coefficient
-    reference = tuple(reference)
     affine = tuple(
         (value - phase_mean, -coefficient)
         for value, coefficient in zip(phase, reference)
@@ -864,13 +915,17 @@ def certify_relational_local_capture(
     )
     squares = tuple(_interval_square(interval) for interval in phase_error_bounds)
     form_norm = sum((value * value for value in centered_form), Q(0))
-    phase_norm_bounds = tuple(sum((row[k] for row in squares), Q(0)) for k in (0, 1))
-    quotient_bounds = tuple(form_norm + bound for bound in phase_norm_bounds)
+    phase_norm_bounds = _map_pair(
+        (0, 1), lambda k: sum((row[k] for row in squares), Q(0))
+    )
+    quotient_bounds = _map_pair(phase_norm_bounds, lambda bound: form_norm + bound)
     radius_threshold = Q(9, 800)
     radius = quotient_bounds[1] < radius_threshold
     phase_bounds = _phase_storage_bounds(field)
     e, _, beta = _relational_model_coefficients(field.model)
-    storage_bounds = tuple(field.form_storage + beta * value for value in phase_bounds)
+    storage_bounds = _map_pair(
+        phase_bounds, lambda value: field.form_storage + beta * value
+    )
     reference_storage = (
         _twist_storage_bounds(pi_bounds) if target_sector else (Q(0), Q(0))
     )
@@ -899,7 +954,7 @@ def certify_relational_local_capture(
         field=field,
         cycles=cycles,
         declared_target_sector=target_sector,
-        reference_phase_pi_coefficients=reference,
+        reference_phase_pi_coefficients=tuple(reference),
         form_mean=form_mean,
         phase_mean=phase_mean,
         centered_form=centered_form,
@@ -919,7 +974,7 @@ def certify_relational_local_capture(
         unit_capacity=unit_capacity,
         unit_storage_scale=unit_beta,
         positive_epi_weight=positive_epi,
-        winding=tuple(certify_phase_winding(detached, row) for row in cycles),
+        winding=_map_pair(cycles, lambda row: certify_phase_winding(detached, row)),
         target_sector=target_sector if not reasons else None,
         status="unavailable" if reasons else "admitted",
         unavailable_reasons=reasons,
@@ -1069,8 +1124,10 @@ class RelationalSectorCaptureCertificate:
         return self.status == "admitted"
 
 
-def _acute_gap_evidence(difference, pi_bounds):
-    midpoint = sum(pi_bounds) / 2
+def _acute_gap_evidence(
+    difference: Q, pi_bounds: _Bounds
+) -> tuple[int, tuple[Q, int], _Bounds, tuple[_Bounds, _Bounds], bool]:
+    midpoint = sum(pi_bounds, Q(0)) / 2
     # This rational quotient proposes an integer only. True-pi inequalities
     # below independently certify it; wide/unresolved intervals fail closed.
     turn = -((difference + midpoint) // (2 * midpoint))
@@ -1083,14 +1140,19 @@ def _acute_gap_evidence(difference, pi_bounds):
     return turn, affine, interval, margins, all(lower > 0 for lower, _ in margins)
 
 
-def _require_sector(target_sector):
+def _require_sector(target_sector: int) -> None:
     if type(target_sector) is not int:
         raise TypeError("target_sector must be a nonboolean integer")
     if target_sector not in (-1, 1):
         raise ValueError("target_sector must be -1 or 1")
 
 
-def _acute_period_evidence(edges, phases, cycles, pi_bounds):
+def _acute_period_evidence(
+    edges: _Edges,
+    phases: Mapping[Hashable, Q],
+    cycles: Iterable[_Cycle],
+    pi_bounds: tuple[Q, Q],
+) -> tuple[_AcuteGaps, tuple[int | None, ...]]:
     """Shared exact edge gaps and oriented periods, without winding telemetry."""
     evidence = tuple(
         _acute_gap_evidence(phases[right] - phases[left], pi_bounds)
@@ -1120,10 +1182,22 @@ def _acute_period_evidence(edges, phases, cycles, pi_bounds):
     }, tuple(periods)
 
 
-def _sector_geometry(nodes, edges, epi, phases, beta, cycles, target_sector):
+def _sector_geometry(
+    nodes: tuple[Hashable, ...],
+    edges: _Edges,
+    epi: tuple[float | Q, ...],
+    phases: tuple[float | Q, ...],
+    beta: float | Q,
+    cycles: Iterable[Iterable[Hashable]],
+    target_sector: int,
+) -> RelationalSectorGeometry:
     """One exact geometry kernel for admitted primitive snapshots."""
     cycles, _ = _cycle_support(nodes, edges, cycles)
-    epi, phases, beta = tuple(map(Q, epi)), tuple(map(Q, phases)), Q(beta)
+    epi, phases, beta = (
+        tuple(Q(value) for value in epi),
+        tuple(Q(value) for value in phases),
+        Q(beta),
+    )
     phase = dict(zip(nodes, phases))
     form = dict(zip(nodes, epi))
     form_storage = sum(
@@ -1134,13 +1208,13 @@ def _sector_geometry(nodes, edges, epi, phases, beta, cycles, target_sector):
     evidence, periods = _acute_period_evidence(
         edges, phase, (*cycles, bridge_cycle), pi_bounds
     )
-    ring_windings, bridge_winding = periods[:2], periods[2]
+    ring_windings, bridge_winding = (periods[0], periods[1]), periods[2]
     if bridge_winding not in (None, 0):
         raise ArithmeticError("four strictly acute gaps cannot have nonzero winding")
     acute = evidence["acute_admitted"]
     sector = ring_windings == (target_sector, target_sector) and bridge_winding == 0
     phase_bounds = _phase_storage_bounds_at(nodes, edges, phases)
-    storage_bounds = tuple(form_storage + beta * value for value in phase_bounds)
+    storage_bounds = _map_pair(phase_bounds, lambda value: form_storage + beta * value)
     first = _pi_cosine_bounds(Q(2, 5), pi_bounds)
     second, cycle_barrier = _cycle_barrier_constants(pi_bounds)
     cosines = ((Q(2, 5), first), (Q(3, 8), second))
@@ -1148,7 +1222,7 @@ def _sector_geometry(nodes, edges, epi, phases, beta, cycles, target_sector):
         5 - 5 * first[1] + cycle_barrier[0],
         5 - 5 * first[0] + cycle_barrier[1],
     )
-    barrier_bounds = tuple(beta * value for value in geometric_barrier_bounds)
+    barrier_bounds = _map_pair(geometric_barrier_bounds, lambda value: beta * value)
     storage_margin = barrier_bounds[0] - storage_bounds[1]
     normalized_margin = storage_margin / beta
     energy = storage_margin > 0
@@ -1210,7 +1284,11 @@ def _sector_geometry(nodes, edges, epi, phases, beta, cycles, target_sector):
 
 
 def observe_relational_sector_geometry(
-    graph, *, storage_scale, cycles, target_sector: int = 1
+    graph: TNFRGraph,
+    *,
+    storage_scale: RealInput,
+    cycles: Iterable[Iterable[Hashable]],
+    target_sector: int = 1,
 ) -> RelationalSectorGeometry:
     """Read exact acute-sector geometry without evaluating a dynamical law.
 
@@ -1242,7 +1320,11 @@ def observe_relational_sector_geometry(
 
 
 def certify_relational_sector_capture(
-    graph, *, model: RelationalExchangeModel, cycles, target_sector: int = 1
+    graph: TNFRGraph,
+    *,
+    model: RelationalExchangeModel,
+    cycles: Iterable[Iterable[Hashable]],
+    target_sector: int = 1,
 ) -> RelationalSectorCaptureCertificate:
     """Check sufficient ideal reference-law capture on an acute twist sector.
 
@@ -1322,7 +1404,9 @@ def certify_relational_sector_capture(
         future_phase_metric_lower_bounds=(
             geometry.sublevel_phase_metric_lower_bounds if not reasons else None
         ),
-        winding=tuple(certify_phase_winding(detached, row) for row in geometry.cycles),
+        winding=_map_pair(
+            geometry.cycles, lambda row: certify_phase_winding(detached, row)
+        ),
         target_sector=target_sector if not reasons else None,
         status="unavailable" if reasons else "admitted",
         unavailable_reasons=reasons,
@@ -1380,7 +1464,9 @@ class RelationalCycleCaptureCertificate:
         return self.status == "admitted"
 
 
-def _single_cycle_support(field, cycle):
+def _single_cycle_support(
+    field: RelationalExchangeField, cycle: Iterable[Hashable]
+) -> _Cycle:
     cycle = _ordered(cycle, "cycle", limit=6)
     if len(cycle) != 5:
         raise ValueError("cycle must contain exactly five ordered nodes")
@@ -1400,7 +1486,9 @@ def _single_cycle_support(field, cycle):
     return cycle
 
 
-def _cycle_capture_from_field(field, cycle, target_sector):
+def _cycle_capture_from_field(
+    field: RelationalExchangeField, cycle: Iterable[Hashable], target_sector: int
+) -> RelationalCycleCaptureCertificate:
     cycle = _single_cycle_support(field, cycle)
     pi_bounds = _pi_bounds()
     phase = {node: Q(value) for node, value in zip(field.nodes, field.phase)}
@@ -1408,9 +1496,11 @@ def _cycle_capture_from_field(field, cycle, target_sector):
     sector = periods[0] == target_sector
     phase_bounds = _phase_storage_bounds(field)
     e, _, beta = _relational_model_coefficients(field.model)
-    storage_bounds = tuple(field.form_storage + beta * value for value in phase_bounds)
+    storage_bounds = _map_pair(
+        phase_bounds, lambda value: field.form_storage + beta * value
+    )
     cosine, geometric = _cycle_barrier_constants(pi_bounds)
-    barrier = tuple(beta * value for value in geometric)
+    barrier = _map_pair(geometric, lambda value: beta * value)
     margin = barrier[0] - storage_bounds[1]
     energy = margin > 0
     positive_capacity = all(value > 0 for value in field.capacity)
@@ -1451,7 +1541,11 @@ def _cycle_capture_from_field(field, cycle, target_sector):
 
 
 def certify_relational_cycle_capture(
-    graph, *, model: RelationalExchangeModel, cycle, target_sector: int = 1
+    graph: TNFRGraph,
+    *,
+    model: RelationalExchangeModel,
+    cycle: Iterable[Hashable],
+    target_sector: int = 1,
 ) -> RelationalCycleCaptureCertificate:
     """Admit an acute C5 winding +/-1 and its sufficient native-law basin.
 
@@ -1510,7 +1604,11 @@ class RelationalDetachmentObservation:
 
 
 def observe_relational_detachment(
-    graph, *, model: RelationalExchangeModel, cycles, target_sector: int = 1
+    graph: TNFRGraph,
+    *,
+    model: RelationalExchangeModel,
+    cycles: Iterable[Iterable[Hashable]],
+    target_sector: int = 1,
 ) -> RelationalDetachmentObservation:
     """Observe removal of the two supplied formation bridges, without mutation.
 
@@ -1527,19 +1625,19 @@ def observe_relational_detachment(
     _require_sector(target_sector)
     before = evaluate_relational_exchange(graph, model=model)
     cycles, _ = _cycles(before, cycles)
-    bridges = tuple((cycles[0][index], cycles[1][index]) for index in (0, 1))
+    bridges = ((cycles[0][0], cycles[1][0]), (cycles[0][1], cycles[1][1]))
     source = _detached_graph(before)
     source.graph["GAMMA"] = {"type": "none"}
     detached = source.copy()
     detached.remove_edges_from(bridges)
-    components = tuple(
-        certify_relational_cycle_capture(
+    components = _map_pair(
+        cycles,
+        lambda cycle: certify_relational_cycle_capture(
             detached.subgraph(cycle).copy(),
             model=model,
             cycle=cycle,
             target_sector=target_sector,
-        )
-        for cycle in cycles
+        ),
     )
     # Preserve original node order for the reset snapshot while recording
     # each component's refreshed derived pressure. EPI/phase/capacity agree.
@@ -1551,31 +1649,24 @@ def observe_relational_detachment(
     reversed_changes = _field_changes(
         tuple(component.field for component in components), before
     )
-    changes = {
-        name: tuple(-value for value in reversed_changes[name])
-        for name in (
-            "form_rate_change",
-            "phase_rate_change",
-            "pressure_change",
-            "phase_metric_change",
-        )
-    }
-    changes.update(
-        {
-            "field_" + name: -reversed_changes[name]
-            for name in (
-                "form_storage_change",
-                "phase_storage_change",
-                "storage_change",
-            )
-        }
-    )
+    storage_change = -reversed_changes["storage_change"]
     return RelationalDetachmentObservation(
         before=before,
         components=components,
         removed_bridges=bridges,
         reset=reset,
-        **changes,
-        storage_reconciliation_residual=changes["field_storage_change"]
-        - reset.storage_change,
+        form_rate_change=tuple(
+            -value for value in reversed_changes["form_rate_change"]
+        ),
+        phase_rate_change=tuple(
+            -value for value in reversed_changes["phase_rate_change"]
+        ),
+        pressure_change=tuple(-value for value in reversed_changes["pressure_change"]),
+        phase_metric_change=tuple(
+            -value for value in reversed_changes["phase_metric_change"]
+        ),
+        field_form_storage_change=-reversed_changes["form_storage_change"],
+        field_phase_storage_change=-reversed_changes["phase_storage_change"],
+        field_storage_change=storage_change,
+        storage_reconciliation_residual=storage_change - reset.storage_change,
     )

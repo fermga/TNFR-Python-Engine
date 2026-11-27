@@ -14,10 +14,18 @@ and globally bounded contrast acceleration retain their separate scopes.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TYPE_CHECKING, TypeVar
+
+from .._exact_time import RealInput
+
+if TYPE_CHECKING:
+    from .relational_sine_composition import SinePreparedComposition
 
 from .._exact_time import exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval, sqrt
 from ..mathematics.krylov import exact_rank
@@ -49,7 +57,9 @@ __all__ = (
 )
 
 
-def _admit_common_phase_conservative_source(source):
+def _admit_common_phase_conservative_source(
+    source: SineExchangeComparison,
+) -> tuple[SineExchangeComparison, tuple[tuple[int, int], ...]]:
     """Admit the shared conservative law and exact common-phase preparation."""
     from ._sine_admission import _admit_sine_source, _sine_model_coefficients
 
@@ -67,7 +77,17 @@ def _admit_common_phase_conservative_source(source):
     return admitted, edges
 
 
-def _admit_conservative_cycle_source(source, cycle, *, induced_five=False):
+def _admit_conservative_cycle_source(
+    source: SineExchangeComparison,
+    cycle: Iterable[Hashable],
+    *,
+    induced_five: bool = False,
+) -> tuple[
+    SineExchangeComparison,
+    tuple[tuple[int, int], ...],
+    tuple[Hashable, ...],
+    tuple[int, ...],
+]:
     """Share full-source and uniform receiver admission before cycle bounds."""
     from .phase_cycle_geometry import _cycle_row
     from .relational_observations import _ordered
@@ -97,9 +117,14 @@ def _admit_conservative_cycle_source(source, cycle, *, induced_five=False):
     return admitted, edges, cycle, indices
 
 
-def _unit_laplacian_action(values, edges):
+_Coordinate = TypeVar("_Coordinate", Q, I)
+
+
+def _unit_laplacian_action(
+    values: tuple[_Coordinate, ...], edges: tuple[tuple[int, int], ...]
+) -> tuple[_Coordinate, ...]:
     """Apply the supplied unit-support Laplacian to admitted exact rows."""
-    gradient = [Q(0)] * len(values)
+    gradient = [value * 0 for value in values]
     for i, j in edges:
         difference = values[i] - values[j]
         gradient[i] += difference
@@ -107,7 +132,9 @@ def _unit_laplacian_action(values, edges):
     return tuple(gradient)
 
 
-def _conservative_kl_action(values, edges, degrees):
+def _conservative_kl_action(
+    values: tuple[Q, ...], edges: tuple[tuple[int, int], ...], degrees: tuple[int, ...]
+) -> tuple[Q, ...]:
     """Apply A=K L with the complete graph degrees, K=diag(1/d_i)."""
     return tuple(
         value / degree
@@ -158,7 +185,7 @@ class SineConservativeSourceGeometry:
         "cached_source_fields_unused_export_does_not_authenticate_preparation",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label_groups
 
         _validate_comparison_labels(self.source)
@@ -170,7 +197,7 @@ class SineConservativeSourceGeometry:
 
 
 def analyze_sine_conservative_source_geometry(
-    source, *, receiver
+    source: SineExchangeComparison, *, receiver: Iterable[Hashable]
 ) -> SineConservativeSourceGeometry:
     """Rebuild the exact source map without prescribing future nodal motion.
 
@@ -209,7 +236,7 @@ def analyze_sine_conservative_source_geometry(
         speed - sum((value * form for value, form in zip(row, contrasts)), Q(0))
         for speed, row in zip(velocity, matrix)
     )
-    groups = {}
+    groups: dict[tuple[Q, ...], list[int]] = {}
     for index, row in zip(indices, matrix):
         groups.setdefault(row, []).append(index)
     return SineConservativeSourceGeometry(
@@ -275,7 +302,7 @@ class SineConservativePhaseTransport:
         "cached_source_fields_unused_export_does_not_authenticate_preparation",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         _validate_comparison_labels(self.source)
@@ -286,7 +313,7 @@ class SineConservativePhaseTransport:
 
 
 def analyze_sine_conservative_phase_transport(
-    source, *, contrasts
+    source: SineExchangeComparison, *, contrasts: tuple[tuple[Q, ...], ...]
 ) -> SineConservativePhaseTransport:
     """Retain exact initial transport and all-time contrast acceleration bounds.
 
@@ -342,7 +369,7 @@ def analyze_sine_conservative_phase_transport(
         coefficients.append(edge_coefficients)
         bounds.append(sum(map(abs, edge_coefficients), Q(0)))
 
-    def projected(values):
+    def projected(values: tuple[Q, ...]) -> tuple[Q, ...]:
         return tuple(
             sum((coefficient * value for coefficient, value in zip(row, values)), Q(0))
             for row in contrasts
@@ -446,7 +473,7 @@ class SineConservativeWindingEntry:
     entry_box_branch_margin_lower_bound: Q | None = None
     entry_box_acute_margin_lower_bound: Q | None = None
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Project exact preparation and whole-time evidence with label admission."""
         from ..sdk.relational_reports import _project, _validate_label_groups
 
@@ -459,7 +486,12 @@ class SineConservativeWindingEntry:
 
 
 def certify_sine_conservative_winding_entry(
-    source, *, cycle, scaled_window, edge_turn_offsets, source_error_bound=0
+    source: SineExchangeComparison,
+    *,
+    cycle: Iterable[Hashable],
+    scaled_window: Iterable[RealInput],
+    edge_turn_offsets: Iterable[int],
+    source_error_bound: RealInput = 0,
 ) -> SineConservativeWindingEntry:
     """Bound finite regional winding acquisition under conservative exchange.
 
@@ -537,7 +569,7 @@ def certify_sine_conservative_winding_entry(
     )
     remainder = end**2 + error * (1 + 2 * end)
 
-    def affine_enclosure(origin, slope, radius):
+    def affine_enclosure(origin: Q, slope: Q, radius: Q) -> I:
         first, last = origin + start * slope, origin + end * slope
         return I(min(first, last) - radius, max(first, last) + radius)
 
@@ -698,7 +730,7 @@ class SineConservativeHandoff:
         "cached_source_fields_unused_export_does_not_authenticate_preparation",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label_groups
 
         _validate_comparison_labels(self.source)
@@ -709,7 +741,9 @@ class SineConservativeHandoff:
         }
 
 
-def assess_sine_conservative_handoff(source, *, cycle) -> SineConservativeHandoff:
+def assess_sine_conservative_handoff(
+    source: SineExchangeComparison, *, cycle: Iterable[Hashable]
+) -> SineConservativeHandoff:
     """Assess a prospective low-storage entry and finite acute-exit obstruction.
 
     Let omega be the absolute common initial receiver velocity difference on
@@ -888,11 +922,11 @@ class SinePreparedEntry:
     initial_zero_winding_certified: bool = False
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         """Return whether the reported acquisition conditions passed."""
         return self.status == "admitted"
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         """Validate nested labels and project the retained analytic evidence."""
         from ..sdk.relational_reports import _project
 
@@ -904,16 +938,16 @@ class SinePreparedEntry:
 
     def compose_with(
         self,
-        other,
+        other: SinePreparedEntry,
         *,
-        bridge,
-        left_initial_time,
-        right_initial_time,
-        edge_turn_offsets,
-        form_origin_difference=None,
-        phase_origin_difference=None,
-        work_allowance=None,
-    ):
+        bridge: Iterable[Hashable],
+        left_initial_time: RealInput,
+        right_initial_time: RealInput,
+        edge_turn_offsets: Iterable[int],
+        form_origin_difference: RealInput | None = None,
+        phase_origin_difference: RealInput | None = None,
+        work_allowance: RealInput | None = None,
+    ) -> SinePreparedComposition:
         """Assess a declared join of two synchronous analytic endpoints."""
         from .relational_sine_composition import assess_sine_prepared_composition
 
@@ -930,7 +964,7 @@ class SinePreparedEntry:
         )
 
 
-def _validate_sine_prepared_entry_labels(entry):
+def _validate_sine_prepared_entry_labels(entry: SinePreparedEntry) -> None:
     """Check label projection only, without trusting or replaying evidence."""
     from ..sdk.relational_reports import _validate_label, _validate_label_groups
 
@@ -944,8 +978,8 @@ def _validate_sine_prepared_entry_labels(entry):
 def certify_sine_prepared_entry(
     source: SineExchangeComparison | SineRelativePattern,
     *,
-    scaled_time,
-    edge_turn_offsets,
+    scaled_time: RealInput,
+    edge_turn_offsets: Iterable[int],
 ) -> SinePreparedEntry:
     """Bound an analytic full-state transit, then certify nonzero-sector capture.
 
@@ -978,6 +1012,7 @@ def certify_sine_prepared_entry(
     """
     preparation = _sine_preparation(source)
     admitted, geometry = preparation.admitted, preparation.geometry
+    assert admitted is not None  # Report-backed preparation retains its source.
     uncertain = preparation.uncertain
     form, phase = preparation.form, preparation.phase
     form_errors, phase_errors = preparation.form_errors, preparation.phase_errors

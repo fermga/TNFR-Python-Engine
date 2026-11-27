@@ -16,7 +16,7 @@ from copy import deepcopy
 from dataclasses import dataclass, field
 from enum import Enum
 from functools import wraps
-from typing import Any, Callable
+from typing import TYPE_CHECKING, Any, Callable, Concatenate, ParamSpec, TypeVar
 
 from ..mathematics.unified_numerical import np
 
@@ -26,7 +26,8 @@ try:
     HAS_NETWORKX = True
 except ImportError:
     HAS_NETWORKX = False
-    nx = None
+    if not TYPE_CHECKING:
+        nx = None
 
 # Operational engine-tuning knobs (not TNFR physics) → tnfr.constants.operational
 from ..constants.operational import (
@@ -141,6 +142,7 @@ def _graph_state_token(graph: Any, seen: set[int] | None = None) -> Any:
         )
         for node, data in graph.nodes(data=True)
     )
+    edges: tuple[tuple[object, ...], ...]
     if multigraph:
         edges = tuple(
             (
@@ -578,11 +580,19 @@ def get_unified_cache() -> TNFRUnifiedMultiModalCache:
     return _global_unified_cache
 
 
+_Args = ParamSpec("_Args")
+_Result = TypeVar("_Result")
+_Graph = TypeVar("_Graph")
+
+
 def cache_unified_computation(
     entry_type: CacheEntryType,
     mathematical_importance: float = 1.0,
-    parameters_func: Callable | None = None,
-):
+    parameters_func: Callable[_Args, dict[str, object]] | None = None,
+) -> Callable[
+    [Callable[Concatenate[_Graph, _Args], _Result]],
+    Callable[Concatenate[_Graph, _Args], _Result],
+]:
     """
     Decorator for caching unified computations.
 
@@ -596,11 +606,13 @@ def cache_unified_computation(
         return eigenvalues, eigenvectors
     """
 
-    def decorator(func: Callable) -> Callable:
+    def decorator(
+        func: Callable[Concatenate[_Graph, _Args], _Result],
+    ) -> Callable[Concatenate[_Graph, _Args], _Result]:
         @wraps(func)
-        def wrapper(G: Any, *args, **kwargs) -> Any:
+        def wrapper(G: _Graph, /, *args: _Args.args, **kwargs: _Args.kwargs) -> _Result:
             # Extract parameters for cache key
-            params = {}
+            params: dict[str, object] = {}
             if parameters_func:
                 params = parameters_func(*args, **kwargs)
             else:

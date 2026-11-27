@@ -10,10 +10,12 @@ external premises.
 from __future__ import annotations
 
 import logging
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._interval_taylor import MAX_ORDER
 from ..mathematics._rational_interval import INTERVAL_METHOD, I
@@ -120,10 +122,10 @@ class SineClassPortReadout:
     )
 
     @property
-    def admitted(self):
+    def admitted(self) -> bool:
         return self.status == "admitted"
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {"schema": "tnfr.sine-class-port-readout.v1", "report": _project(self)}
@@ -131,14 +133,16 @@ class SineClassPortReadout:
 
 def _admit_port_readout_inputs(
     *,
-    initial_form_bounds,
-    initial_phase_bounds,
-    port_impulse,
-    horizon,
-    time_step,
-    order,
-    max_steps,
-):
+    initial_form_bounds: Iterable[Iterable[Iterable[RealInput]]],
+    initial_phase_bounds: Iterable[Iterable[Iterable[RealInput]]],
+    port_impulse: Iterable[RealInput],
+    horizon: RealInput,
+    time_step: RealInput,
+    order: int,
+    max_steps: int,
+) -> tuple[
+    tuple[tuple[I, ...], ...], tuple[tuple[I, ...], ...], tuple[Q, ...], Q, Q, int, int
+]:
     """Normalize all consumed primitives before model or field construction."""
     channels = []
     for raw, label in (
@@ -165,7 +169,7 @@ def _admit_port_readout_inputs(
     impulses = _ordered(port_impulse, "port_impulse", limit=4)
     if len(impulses) != 3:
         raise ValueError("port_impulse must contain three signed scalars")
-    impulses = tuple(
+    admitted_impulses = tuple(
         exact_or_represented_real(value, "port_impulse") for value in impulses
     )
     duration = exact_or_represented_real(horizon, "horizon")
@@ -178,18 +182,19 @@ def _admit_port_readout_inputs(
         raise ValueError("order must be an ordinary integer in 1..16")
     if type(max_steps) is not int or not 1 <= max_steps <= _MAX_STEPS:
         raise ValueError("max_steps must be an ordinary integer in 1..8192")
-    return (*channels, impulses, duration, width, order, max_steps)
+    form, phase = channels
+    return (form, phase, admitted_impulses, duration, width, order, max_steps)
 
 
 def bound_sine_class_port_readout(
     *,
-    initial_form_bounds,
-    initial_phase_bounds,
-    port_impulse,
-    horizon,
-    time_step,
-    order,
-    max_steps,
+    initial_form_bounds: Iterable[Iterable[Iterable[RealInput]]],
+    initial_phase_bounds: Iterable[Iterable[Iterable[RealInput]]],
+    port_impulse: Iterable[RealInput],
+    horizon: RealInput,
+    time_step: RealInput,
+    order: int,
+    max_steps: int,
 ) -> SineClassPortReadout:
     """Enclose two single-event histories from seven mandatory primitive inputs.
 
@@ -211,7 +216,7 @@ def bound_sine_class_port_readout(
         order=order,
         max_steps=max_steps,
     )
-    geometry = _derive(_NODES, tuple(sorted(tuple(sorted(edge)) for edge in _EDGES)))
+    geometry = _derive(_NODES, tuple(sorted((min(i, j), max(i, j)) for i, j in _EDGES)))
     degrees = tuple(sum(i in edge for edge in geometry.edges) for i in _NODES)
     model = RelationalExchangeModel(
         1, epi_weight=Q(1023, 1024), phase_weight=Q(1, 1024), phase_domain="regular"
@@ -294,7 +299,7 @@ def bound_sine_class_port_readout(
     readings = tuple(
         (item.source_index, item.readout_bounds)
         for item in histories
-        if item.status == "admitted"
+        if item.status == "admitted" and item.readout_bounds is not None
     )
     ratio = total / width
     planned = 2 * ((ratio.numerator + ratio.denominator - 1) // ratio.denominator)
@@ -316,7 +321,7 @@ def bound_sine_class_port_readout(
         completed_source_count=len(readings),
         completed_source_readout_bounds=readings,
         endpoint_readout_bounds=(
-            tuple(value for _, value in readings) if len(readings) == 2 else None
+            (readings[0][1], readings[1][1]) if len(readings) == 2 else None
         ),
         failed_source_index=failed_source,
         unattempted_source_indices=tuple(

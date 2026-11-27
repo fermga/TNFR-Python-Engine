@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, cos, pi_interval, sqrt
 from ._sine_class_constitutive_acquisition import (
@@ -86,7 +87,12 @@ class _SineRecoveryResources:
 
 
 def _assess_sine_recovery_resources(
-    *, form_error_bound, phase_error_bound, quarter_dwell, endpoint_radius, decay_power
+    *,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    quarter_dwell: RealInput,
+    endpoint_radius: RealInput,
+    decay_power: RealInput,
 ) -> _SineRecoveryResources:
     """Certify a declared recovery budget after fresh primitive acquisition.
 
@@ -127,6 +133,10 @@ def _assess_sine_recovery_resources(
         rate_upper=_RATE,
         phase_hessian_upper=Q(1),
     )
+    if mu is None or lower is None or rate is None:
+        raise ArithmeticError(
+            "fixed recovery resources require positive Lyapunov stiffness and decay"
+        )
     initial = _sine_lyapunov_initial_upper(
         eta_upper=eta.hi,
         rate_upper=_RATE,

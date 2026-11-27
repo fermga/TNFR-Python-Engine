@@ -10,7 +10,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_triple
 from ..mathematics._rational_interval import INTERVAL_METHOD, I
 from ._organized_free_phase_probe import (
     _CHILD_SIZE,
@@ -102,14 +104,14 @@ class _OrganizedSmallResourceInformationBound:
 
 def _bound_organized_small_resource_information(
     *,
-    phase_offset,
-    form_error_bound,
-    phase_error_bound,
-    initial_form_contrast_error_bound,
-    phase_registration_error_bound,
-    endpoint_reading_error_bound,
-    exposure_time_error_bound,
-    relative_gain_error_bound,
+    phase_offset: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    initial_form_contrast_error_bound: RealInput,
+    phase_registration_error_bound: RealInput,
+    endpoint_reading_error_bound: RealInput,
+    exposure_time_error_bound: RealInput,
+    relative_gain_error_bound: RealInput,
 ) -> _OrganizedSmallResourceInformationBound:
     """Bound distinguishability without calculating either endpoint response.
 
@@ -199,7 +201,7 @@ def _bound_organized_small_resource_information(
         exposure_time_error_bound=eta,
         relative_gain_error_bound=gain,
         current_coefficients=coefficients,
-        current_derivative_bounds=derivative_bounds,
+        current_derivative_bounds=fixed_triple(derivative_bounds),
         gamma_bounds=gamma,
         contact_conductance_bounds=contact,
         nominal_horizon_bounds=2 / contact,

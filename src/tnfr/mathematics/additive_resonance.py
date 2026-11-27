@@ -19,6 +19,7 @@ nodal evolution, prime-generation mechanism or Goldbach theorem is supplied."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
@@ -172,7 +173,12 @@ def _control_indicator(kind: str, count: int, n: int, *, seed: int) -> np.ndarra
 
 
 def discrimination_z(
-    summary, indicator: np.ndarray, *, kind: str, n_controls: int, seed: int
+    summary: Callable[[np.ndarray], float],
+    indicator: np.ndarray,
+    *,
+    kind: str,
+    n_controls: int,
+    seed: int,
 ) -> float:
     r"""Compare one statistic with the selected finite control distribution.
 

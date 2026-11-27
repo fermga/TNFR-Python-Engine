@@ -9,11 +9,13 @@ Proof and scope: theory/TNFR_SCALE_GEOMETRY_AND_BRIDGE.md.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction
 
 import networkx as nx
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _rational
 from ._cycle_algebra import Matrix, Vector, dot
 from .geometry_realization import ExactPotentialGeometry, _potential_geometry
@@ -58,7 +60,7 @@ class P5HiddenFormSample:
     pressure_squared_upper: Vector
     potential_squared_upper: Vector
 
-    def within_tolerances(self, *, pressure, potential) -> bool:
+    def within_tolerances(self, *, pressure: RealInput, potential: RealInput) -> bool:
         """Sufficient nodewise absolute-error test, not a dynamical controller.
 
         False means these bounds do not establish the requested tolerances;
@@ -103,7 +105,12 @@ class P5HiddenFormBound:
     scope: str
 
 
-def bound_p5_hidden_form(initial_epi, *, times, capacity=1) -> P5HiddenFormBound:
+def bound_p5_hidden_form(
+    initial_epi: Iterable[RealInput],
+    *,
+    times: Iterable[RealInput],
+    capacity: RealInput = 1,
+) -> P5HiddenFormBound:
     """Bound the loss from setting r=s=0 in fixed pure-EPI P5 diffusion.
 
     Domain: unit undirected path 0--1--2--3--4, unit structural edge lengths,

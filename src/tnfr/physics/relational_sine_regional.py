@@ -10,14 +10,17 @@ without an enclosure, forecast, trajectory or presumed flat preparation.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 from math import isfinite
 
-from .._exact_time import exact_or_represented_real, exp_upper_float
+from .._exact_time import RealInput, exact_or_represented_real, exp_upper_float
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import (
     INTERVAL_METHOD,
     I,
+    RationalInterval,
     cos,
     pi_interval,
     sin,
@@ -52,31 +55,39 @@ __all__ = (
 )
 
 
-def _scalar(value, label):
+def _scalar(value: RealInput, label: str) -> Q:
     return exact_or_represented_real(value, label)
 
 
-def _interval(value, label):
+def _interval(value: RealInput | I, label: str) -> I:
     if isinstance(value, I):
         return I(_scalar(value.lo, label), _scalar(value.hi, label))
     return I(_scalar(value, label))
 
 
-def _interval_row(values, size, label):
+def _interval_row(
+    values: Iterable[RealInput | I], size: int, label: str
+) -> tuple[I, ...]:
     values = _ordered(values, label, limit=size + 1)
     if len(values) != size:
         raise ValueError(f"{label} must retain every full-state coordinate")
     return tuple(_interval(value, f"{label}[{i}]") for i, value in enumerate(values))
 
 
-def _unit_box(values, size, label, *, point_capacity=False):
+def _unit_box(
+    values: Iterable[RealInput | I],
+    size: int,
+    label: str,
+    *,
+    point_capacity: bool = False,
+) -> tuple[I, ...]:
     values = _interval_row(values, size, label)
     if not values[-1].contains(1) or point_capacity and values[-1] != I(1):
         raise ValueError(f"{label} must retain the held unit capacity")
     return values
 
 
-def _flow(box, forecast):
+def _flow(box: tuple[I, ...], forecast: SineForecast) -> tuple[I, ...]:
     return _sine_flow(
         box,
         neighbors=forecast.neighbors,
@@ -85,7 +96,7 @@ def _flow(box, forecast):
     )
 
 
-def _admit_forecast(forecast):
+def _admit_forecast(forecast: SineForecast) -> SineForecast:
     if not isinstance(forecast, SineForecast):
         raise TypeError("an exact SineForecast is required")
     if _sine_model_coefficients(forecast.model) != (0, 1, 1):
@@ -225,7 +236,12 @@ def _admit_forecast(forecast):
     return replace(normalized, steps=tuple(steps))
 
 
-def _cycle_on_support(neighbors, cycle_indices, *, induced):
+def _cycle_on_support(
+    neighbors: tuple[tuple[int, ...], ...],
+    cycle_indices: Iterable[int],
+    *,
+    induced: bool,
+) -> tuple[int, ...]:
     cycle = _ordered(cycle_indices, "cycle_indices", limit=6)
     size = len(neighbors)
     if (
@@ -246,11 +262,13 @@ def _cycle_on_support(neighbors, cycle_indices, *, induced):
     return cycle
 
 
-def _cycle(forecast, cycle_indices):
+def _cycle(forecast: SineForecast, cycle_indices: Iterable[int]) -> tuple[int, ...]:
     return _cycle_on_support(forecast.neighbors, cycle_indices, induced=True)
 
 
-def _branches(gaps):
+def _branches(
+    gaps: tuple[I, ...],
+) -> tuple[tuple[int, ...], tuple[I, ...], int, Q] | tuple[None, None, None, None]:
     pi = pi_interval()
     offsets, principal = [], []
     for gap in gaps:
@@ -263,12 +281,22 @@ def _branches(gaps):
             return None, None, None, None
         offsets.append(left)
         principal.append(shifted)
-    principal = tuple(principal)
+    principal_values = tuple(principal)
     margin = min(pi.lo / 2 - gap.abs_max for gap in principal)
-    return tuple(offsets), principal, -sum(offsets), margin
+    return tuple(offsets), principal_values, -sum(offsets), margin
 
 
-def _snapshot(box, forecast, cycle):
+def _snapshot(
+    box: tuple[RationalInterval, ...], forecast: SineForecast, cycle: tuple[int, ...]
+) -> tuple[
+    RationalInterval,
+    RationalInterval,
+    RationalInterval,
+    RationalInterval,
+    tuple[RationalInterval, ...],
+    RationalInterval,
+    tuple[RationalInterval, ...],
+]:
     size = len(forecast.neighbors)
     forms, phases = box[:size], box[size : 2 * size]
     members = set(cycle)
@@ -363,7 +391,7 @@ class SineRegionalChannelHistory:
         "no_source_selection_damping_new_trajectory_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -372,7 +400,9 @@ class SineRegionalChannelHistory:
         }
 
 
-def assess_sine_regional_channels(forecast, *, cycle_indices):
+def assess_sine_regional_channels(
+    forecast: SineForecast, *, cycle_indices: Iterable[int]
+) -> SineRegionalChannelHistory:
     """Integrate signed channel bounds without rerunning the supplied forecast.
 
     The same strict complete-law and endpoint-evidence admission used by the
@@ -528,7 +558,7 @@ class SineRegionalOrganization:
         "no_forcing_support_events_constitutive_selection_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -538,7 +568,11 @@ class SineRegionalOrganization:
 
 
 def assess_sine_regional_organization(
-    forecast, *, cycle_indices, minimum_duration, acute_margin
+    forecast: SineForecast,
+    *,
+    cycle_indices: Iterable[int],
+    minimum_duration: RealInput,
+    acute_margin: RealInput,
 ) -> SineRegionalOrganization:
     """Observe finite acute C5 winding or sufficient absence on supplied tubes.
 
@@ -559,11 +593,16 @@ def assess_sine_regional_organization(
     size = len(forecast.neighbors)
     initial = _snapshot(forecast.initial_box, forecast, cycle)
     endpoint = _snapshot(forecast.endpoint, forecast, cycle)
-    observations, windows = [], []
+    observations = []
+    windows: list[tuple[Q, Q]] = []
     run_start, run_end, run_offsets = None, None, None
 
-    def finish_run():
-        if run_start is not None and run_end - run_start >= minimum:
+    def finish_run() -> None:
+        if (
+            run_start is not None
+            and run_end is not None
+            and run_end - run_start >= minimum
+        ):
             windows.append((run_start, run_end))
 
     for step in forecast.steps:
@@ -709,7 +748,7 @@ class SineCycleBarrier:
     )
     finite_time_energy_bound_certified: bool = False
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         _validate_comparison_labels(self.source)
@@ -718,7 +757,14 @@ class SineCycleBarrier:
         return {"schema": "tnfr.sine-cycle-barrier.v1", "report": _project(self)}
 
 
-def _admit_unit_cycle_source(source, cycle):
+def _admit_unit_cycle_source(
+    source: SineExchangeComparison, cycle: Iterable[Hashable]
+) -> tuple[
+    SineExchangeComparison,
+    tuple[tuple[int, int], ...],
+    tuple[tuple[int, ...], ...],
+    tuple[int, ...],
+]:
     """Admit one live conservative unit source and a selected simple C5."""
     if not isinstance(source, SineExchangeComparison):
         raise TypeError("a SineExchangeComparison is required")
@@ -735,7 +781,7 @@ def _admit_unit_cycle_source(source, cycle):
         or any(node not in positions for node in labels)
     ):
         raise ValueError("cycle must contain five distinct full-source node labels")
-    rows = [[] for _ in source.nodes]
+    rows: list[list[int]] = [[] for _ in source.nodes]
     for i, j in edges:
         rows[i].append(j)
         rows[j].append(i)
@@ -746,7 +792,9 @@ def _admit_unit_cycle_source(source, cycle):
     return source, edges, neighbors, indices
 
 
-def assess_sine_cycle_barrier(source, *, cycle) -> SineCycleBarrier:
+def assess_sine_cycle_barrier(
+    source: SineExchangeComparison, *, cycle: Iterable[Hashable]
+) -> SineCycleBarrier:
     """Assess a supplied C5's wider winding sectors from conserved full storage.
 
     The complete source has zero loss, unit exchange/storage coefficients and
@@ -827,7 +875,7 @@ def assess_sine_cycle_barrier(source, *, cycle) -> SineCycleBarrier:
                 reasons=tuple(reasons),
             )
         )
-    reasons = tuple(
+    outcome_reasons = tuple(
         dict.fromkeys(reason for sector in sectors for reason in sector.reasons)
     )
     return SineCycleBarrier(
@@ -851,8 +899,8 @@ def assess_sine_cycle_barrier(source, *, cycle) -> SineCycleBarrier:
         strict_energy_bound_certified=strict,
         finite_time_energy_bound_certified=finite_time_bound,
         sectors=tuple(sectors),
-        status="certified" if not reasons else "unavailable",
-        reasons=reasons,
+        status="certified" if not outcome_reasons else "unavailable",
+        reasons=outcome_reasons,
     )
 
 
@@ -907,7 +955,7 @@ class SineCycleRetention:
         "no_formation_claim_source_selection_new_law_solver_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         _validate_comparison_labels(self.source)
@@ -917,7 +965,11 @@ class SineCycleRetention:
 
 
 def assess_sine_cycle_retention(
-    source, *, cycle, scaled_duration, source_error_bound=0
+    source: SineExchangeComparison,
+    *,
+    cycle: Iterable[Hashable],
+    scaled_duration: RealInput,
+    source_error_bound: RealInput = 0,
 ) -> SineCycleRetention:
     """Bound finite retention of an already acute unit-winding C5.
 
@@ -1000,13 +1052,13 @@ def assess_sine_cycle_retention(
     transports = None if speeds is None else tuple(duration * speed for speed in speeds)
     retained_margins = (
         None
-        if transports is None
+        if transports is None or margins is None
         else tuple(margin - transport for margin, transport in zip(margins, transports))
     )
     retention_margin = None if retained_margins is None else min(retained_margins)
     certified = initial and retention_margin is not None and retention_margin > 0
     reasons = []
-    if principal is None:
+    if principal is None or margins is None:
         reasons.append("initial_cycle_branches_not_certified")
     elif winding not in (-1, 1):
         reasons.append("initial_unit_winding_not_certified")
@@ -1109,7 +1161,7 @@ class SineReversiblePreparation:
         "no_backward_integrator_adaptive_source_scan_forecast_replay_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label
 
         _validate_comparison_labels(self.checkpoint)
@@ -1125,13 +1177,13 @@ class SineReversiblePreparation:
 
 
 def assess_sine_reversible_preparation(
-    forecast,
-    checkpoint,
+    forecast: SineForecast,
+    checkpoint: SineExchangeComparison,
     *,
-    cycle,
-    target_error_bound,
-    source_error_bound,
-    scaled_retention_duration=1,
+    cycle: Iterable[Hashable],
+    target_error_bound: RealInput,
+    source_error_bound: RealInput,
+    scaled_retention_duration: RealInput = 1,
 ) -> SineReversiblePreparation:
     """Read a fixed reversible forecast as a conditional robust preparation.
 
@@ -1257,7 +1309,7 @@ def assess_sine_reversible_preparation(
         if selected is not None
         else ("no_certificate_on_declared_grid" if complete else "unavailable")
     )
-    reasons = (
+    outcome_reasons = (
         ()
         if selected is not None
         else tuple(
@@ -1292,5 +1344,5 @@ def assess_sine_reversible_preparation(
         formation_time=None if selected is None else selected.time,
         horizon_complete=complete,
         outcome=outcome,
-        reasons=reasons,
+        reasons=outcome_reasons,
     )

@@ -7,10 +7,14 @@ It minimizes redundant data extraction and distance matrix computations.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
+
+from numpy.typing import NDArray
 
 from ..mathematics.unified_cache import CacheLevel, cache_tnfr_computation
 from ..mathematics.unified_numerical import np
+from ..types import NodeId, TNFRGraph
 from ._helpers import neighborhood_arrays
 from .canonical import (
     _get_dnfr,
@@ -80,12 +84,12 @@ def compute_structural_telemetry(G: Any) -> dict[str, Any]:
     dependencies={"graph_topology", "node_phase", "node_dnfr", "precision_mode"},
 )
 def _structural_telemetry_cached(
-    G,
-    node_order,
-    neighbor_order,
-    pressure_values,
-    coherence_vectorized,
-):
+    G: TNFRGraph,
+    node_order: tuple[NodeId, ...],
+    neighbor_order: tuple[tuple[NodeId, ...], ...],
+    pressure_values: tuple[float, ...],
+    coherence_vectorized: bool,
+) -> dict[str, Mapping[NodeId, float | None] | float]:
     """Cache the numerical paths and ordered inputs consumed by this read-out."""
     dtype = _get_precision_dtype()
     nodes = list(node_order)
@@ -105,9 +109,9 @@ def _structural_telemetry_cached(
     # We do this once for all fields
     observation, grad_phi, curv_phi = _phase_readout_bundle(G)
     _require_defined_curvature(observation)
-    phases = np.array(observation.primitive_phases, dtype=dtype)
+    phases: NDArray = np.array(observation.primitive_phases, dtype=dtype)
     dnfr_map = dict(zip(nodes, pressure_values))
-    dnfr_arr = np.array([dnfr_map[node] for node in nodes], dtype=dtype)
+    dnfr_arr: NDArray = np.array([dnfr_map[node] for node in nodes], dtype=dtype)
 
     # 3. Compute Gradient & Curvature (O(E))
     edge_src, edge_dst, degrees = neighborhood_arrays(G, nodes, dtype=dtype)

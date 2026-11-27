@@ -12,6 +12,10 @@ from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 from io import BytesIO
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import networkx as nx
 
 from .._exact_time import exact_or_represented_real, finite_represented_real
 from ..alias import get_attr, set_attr, set_dnfr
@@ -22,12 +26,18 @@ from ..operators.definitions import Expansion, SelfOrganization, Silence
 from ..operators.grammar_debt import U2_DEBT_KEY, node_debt
 from ..operators.grammar_dynamics import validate_candidate
 from ..operators.grammar_execution import ValidatedSequence
-from ..operators.nodal_equation import observe_structural_acceleration
+from ..operators.nodal_equation import (
+    StructuralAccelerationObservation,
+    observe_structural_acceleration,
+)
 from ..operators.preconditions.self_organization import (
     validate_self_organization_strict,
 )
+from ..physics.relational_sine_support import SineSupportExchangeComparison
 from ..utils.io import json_dumps, json_loads
 from .artifact_io import (
+    DecodedValue,
+    _FileReceipt,
     decode_exact_tree,
     encode_exact_tree,
     file_receipt,
@@ -45,7 +55,7 @@ from .local_capacity_history import (
     _fresh_pressure_bounds,
     capture,
 )
-from .local_capacity_history_certificate import certify_history
+from .local_capacity_history_certificate import HistoryCertificate, certify_history
 from .retained_graph_state import record_graph_state, restore_recorded_graph_state
 
 _MAX_BYTES = 32 * 1024**2
@@ -60,7 +70,7 @@ _FROZEN_NAMES = frozenset(
 )
 
 
-def _require(condition, message):
+def _require(condition: object, message: str) -> None:
     if not condition:
         raise ValueError(message)
 
@@ -73,43 +83,45 @@ class RetainedParentAdmission:
     The certificate applies to the retained pre-event history only.
     """
 
-    graph: object
-    source: object
-    endpoint: object
-    certificate: object
-    observation: object
+    graph: nx.Graph
+    source: SineSupportExchangeComparison
+    endpoint: SineSupportExchangeComparison
+    certificate: HistoryCertificate
+    observation: StructuralAccelerationObservation
     sequence: ValidatedSequence
     threshold: Q
     pressure_defects: tuple[I, ...]
     signature: str
-    receipts: tuple[dict, ...] = ()
+    receipts: tuple[_FileReceipt, ...] = ()
 
 
-def _represented(value, label):
+def _represented(value: object, label: str) -> Q:
     exact = exact_or_represented_real(value, label)
     _, represented = finite_represented_real(value, label)
     _require(exact == represented, f"{label} is not exactly represented in binary64")
     return represented
 
 
-def _signature(graph):
+def _signature(graph: nx.Graph) -> str:
     """Compare typed persistent state, excluding declared rebuildable caches."""
     record = record_graph_state(graph)
     data = dict(record)
     data["items"] = tuple(
-        row for row in record["items"] if not row[0].startswith("omitted_")
+        row
+        for row in record["items"]
+        if not (isinstance(row[0], str) and row[0].startswith("omitted_"))
     )
     return json_dumps(encode_exact_tree(data))
 
 
-def _clock(graph, expected):
+def _clock(graph: nx.Graph, expected: Q) -> None:
     _require(
         _represented(graph.graph.get("_t"), "structural clock") == expected,
         "recorded graph clock differs from its associated history time",
     )
 
 
-def _actual_prefix(graph):
+def _actual_prefix(graph: nx.Graph) -> None:
     data = graph.nodes[PARENT]
     _require(
         type(data.get("glyph_history")) in (list, tuple, deque)
@@ -123,7 +135,9 @@ def _actual_prefix(graph):
     )
 
 
-def _pressure_defects(graph, source):
+def _pressure_defects(
+    graph: nx.Graph, source: SineSupportExchangeComparison
+) -> tuple[I, ...]:
     defects = tuple(
         I(_represented(get_attr(graph.nodes[node], ALIAS_DNFR), "stored pressure"))
         - bound
@@ -138,19 +152,20 @@ def _pressure_defects(graph, source):
     return defects
 
 
-def _history_rows(history, label):
-    _require(
-        type(history) is tuple and len(history) == 3,
-        f"{label} requires three samples",
-    )
+def _history_rows(history: object, label: str) -> tuple[tuple[Q, Q], ...]:
+    if type(history) is not tuple or len(history) != 3:
+        raise ValueError(f"{label} requires three samples")
     admitted = []
     for row in history:
-        _require(type(row) is tuple and len(row) == 2, f"invalid {label} sample")
-        admitted.append(tuple(_represented(value, label) for value in row))
+        if type(row) is not tuple or len(row) != 2:
+            raise ValueError(f"invalid {label} sample")
+        admitted.append((_represented(row[0], label), _represented(row[1], label)))
     return tuple(admitted)
 
 
-def _live_trigger(graph, certificate):
+def _live_trigger(
+    graph: nx.Graph, certificate: HistoryCertificate
+) -> tuple[StructuralAccelerationObservation, ValidatedSequence, Q]:
     """Check live scalar/history and grammar contracts separately, read-only."""
     before = _signature(graph)
     observation = observe_structural_acceleration(graph, PARENT)
@@ -167,6 +182,7 @@ def _live_trigger(graph, certificate):
     _require(
         observation.available
         and observation.current_endpoint_matches_state
+        and observation.value is not None
         and observation.value > threshold
         and certificate.trigger_lower_bound > threshold,
         "the retained history does not certify the unchanged strict trigger",
@@ -178,7 +194,9 @@ def _live_trigger(graph, certificate):
     return observation, sequence, threshold
 
 
-def admit_retained_parent(response, *, frozen_preparation):
+def admit_retained_parent(
+    response: object, *, frozen_preparation: object
+) -> RetainedParentAdmission:
     """Restore and independently admit one retained pre-THOL temporal record.
 
     ``frozen_preparation`` is the graph record in the earlier ``source.json``.
@@ -186,11 +204,11 @@ def admit_retained_parent(response, *, frozen_preparation):
     :func:`load_retained_parent` for retained artifacts. Cached certificates,
     checks and report verdicts are deliberately not consumed as premises.
     """
-    _require(
-        type(response) is dict
-        and response.get("schema") == "tnfr.local-capacity-history-response.v1",
-        "unsupported retained history response",
-    )
+    if (
+        type(response) is not dict
+        or response.get("schema") != "tnfr.local-capacity-history-response.v1"
+    ):
+        raise ValueError("unsupported retained history response")
     frozen = restore_recorded_graph_state(frozen_preparation).graph
     prepared = restore_recorded_graph_state(response["preparation"]).graph
     source_graph = restore_recorded_graph_state(response["after_val"]).graph
@@ -265,7 +283,10 @@ def admit_retained_parent(response, *, frozen_preparation):
     for i, node in enumerate(endpoint.nodes):
         set_attr(expected.nodes[node], ALIAS_EPI, float(endpoint.epi[i]))
         set_attr(expected.nodes[node], ALIAS_THETA, float(endpoint.phase[i]))
-        set_dnfr(expected, node, get_attr(graph.nodes[node], ALIAS_DNFR))
+        pressure = get_attr(graph.nodes[node], ALIAS_DNFR)
+        if pressure is None:
+            raise ValueError("retained endpoint lacks stored pressure")
+        set_dnfr(expected, node, pressure)
     expected.graph["_t"] = float(TIMES[-1])
     expected.nodes[PARENT]["epi_time_history"] = tuple(
         (float(time), float(value)) for time, value in expected_history
@@ -288,7 +309,7 @@ def admit_retained_parent(response, *, frozen_preparation):
     )
 
 
-def validate_live_parent(admitted):
+def validate_live_parent(admitted: RetainedParentAdmission) -> RetainedParentAdmission:
     """Re-admit the mutable graph immediately before a separate event consumer.
 
     The signature retains typed persistent input association, not provenance
@@ -353,18 +374,18 @@ def validate_live_parent(admitted):
     )
 
 
-def _contained(root, name):
+def _contained(root: Path, name: str) -> Path:
     validate_artifact_path(name)
     path = (root / name).resolve()
     _require(path.is_relative_to(root), "artifact resolves outside its declared root")
     return path
 
 
-def _receipt(raw, name):
+def _receipt(raw: bytes, name: str) -> _FileReceipt:
     return {"path": name, "bytes": len(raw), "sha256": sha256_bytes(raw)}
 
 
-def _check_receipt(actual, declared):
+def _check_receipt(actual: _FileReceipt, declared: object) -> None:
     _require(
         type(declared) is dict
         and set(declared) == {"path", "bytes", "sha256"}
@@ -374,7 +395,27 @@ def _check_receipt(actual, declared):
     )
 
 
-def load_retained_parent(evidence_dir, *, repository_root):
+def _receipt_entries(raw: object) -> tuple[_FileReceipt, ...]:
+    if type(raw) is not tuple:
+        raise ValueError("receipt inventory must be an ordered tuple")
+    entries: list[_FileReceipt] = []
+    for item in raw:
+        if type(item) is not dict or set(item) != {"path", "bytes", "sha256"}:
+            raise ValueError("invalid evidence receipt")
+        name, size, digest = item.get("path"), item.get("bytes"), item.get("sha256")
+        if (
+            not isinstance(name, str)
+            or type(size) is not int
+            or not isinstance(digest, str)
+        ):
+            raise ValueError("invalid evidence receipt fields")
+        entries.append({"path": name, "bytes": size, "sha256": digest})
+    return tuple(entries)
+
+
+def load_retained_parent(
+    evidence_dir: str | Path, *, repository_root: str | Path
+) -> RetainedParentAdmission:
     """Verify bounded prior artifacts, then rebuild the retained live endpoint.
 
     The old archive is checked without extraction or import. Current source
@@ -383,16 +424,21 @@ def load_retained_parent(evidence_dir, *, repository_root):
     """
     root = Path(repository_root).resolve()
     directory = Path(evidence_dir).resolve()
-    raws, records, receipts = {}, {}, {}
+    raws: dict[str, bytes] = {}
+    records: dict[str, dict[str, DecodedValue]] = {}
+    receipts: dict[str, _FileReceipt] = {}
 
-    def read(name):
+    def read(name: str) -> dict[str, DecodedValue]:
         if name not in raws:
             raws[name] = read_bytes_bounded(
                 _contained(directory, name), max_bytes=_MAX_BYTES
             )
             receipts[name] = _receipt(raws[name], name)
         if name not in records:
-            records[name] = decode_exact_tree(json_loads(raws[name]))
+            data = decode_exact_tree(json_loads(raws[name]))
+            if not isinstance(data, dict):
+                raise ValueError(f"{name} must contain an evidence record")
+            records[name] = data
         return records[name]
 
     freeze = read("freeze.json")
@@ -401,7 +447,7 @@ def load_retained_parent(evidence_dir, *, repository_root):
         and freeze.get("evaluation_status_at_freeze") == "not_evaluated",
         "unsupported retained freeze",
     )
-    artifacts = freeze["artifacts"]
+    artifacts = _receipt_entries(freeze["artifacts"])
     _require(
         type(artifacts) is tuple
         and len(artifacts) == len(_FROZEN_NAMES)
@@ -415,7 +461,7 @@ def load_retained_parent(evidence_dir, *, repository_root):
         receipts[name] = _receipt(raw, name)
         _check_receipt(receipts[name], entry)
     prior_receipts = []
-    for entry in freeze["prior_artifacts"]:
+    for entry in _receipt_entries(freeze["prior_artifacts"]):
         receipt = file_receipt(
             _contained(root, entry["path"]), label=entry["path"], max_bytes=_MAX_BYTES
         )
@@ -427,14 +473,20 @@ def load_retained_parent(evidence_dir, *, repository_root):
         "unsupported source manifest",
     )
     entries = manifest["files"]
-    _require(
-        type(entries) is tuple
-        and len({entry["path"] for entry in entries}) == len(entries),
-        "duplicate source manifest entries",
-    )
+    if type(entries) is not tuple:
+        raise ValueError("source manifest entries must be an ordered tuple")
+    source_hashes: dict[str, str] = {}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ValueError("source manifest entry must be a record")
+        path, digest = entry["path"], entry["sha256"]
+        if not isinstance(path, str) or not isinstance(digest, str):
+            raise ValueError("invalid source manifest path or digest")
+        _require(path not in source_hashes, "duplicate source manifest entries")
+        source_hashes[path] = digest
     verify_archive_members(
         BytesIO(raws["source.zip"]),
-        {entry["path"]: entry["sha256"] for entry in entries},
+        source_hashes,
         max_bytes=_MAX_BYTES,
     )
     protocol, attempt, report = (

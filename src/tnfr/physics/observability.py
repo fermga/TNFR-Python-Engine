@@ -8,12 +8,15 @@ complete state basis, nor do they linearize wrapped phase fields implicitly.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable, Hashable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Callable, Mapping, Sequence
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from ..metrics.common import finite_mean
+from ..types import TNFRGraph
 from ._helpers import finite_real_scalar
 
 if TYPE_CHECKING:
@@ -152,7 +155,9 @@ def minimal_distinguishing_channels(
         raise ValueError("signature node order must contain distinct nodes")
     expected = 4 if left.tetrad_representation == "global" else 3 * size + 1
 
-    def numeric(values, name, count, *, missing=False):
+    def numeric(
+        values: Sequence[object], name: str, count: int, *, missing: bool = False
+    ) -> tuple[float, ...]:
         if len(values) != count:
             raise ValueError(f"{name} must align with the declared representation")
         result = []
@@ -223,10 +228,10 @@ def minimal_distinguishing_channels(
     for name, left_value, right_value in channels:
         if (left_value is None) != (right_value is None):
             raise ValueError("signatures must request the same observation channels")
-        if left_value is None:
+        if left_value is None or right_value is None:
             continue
         if name == "tetrad":
-            if not all(math.isfinite(v) for v in (*left_value, *right_value)):
+            if not all(math.isfinite(v) for v in (*tetrads[0], *tetrads[1])):
                 continue
         elif name != "history":
             left_value = numeric(left_value, name, size)
@@ -238,7 +243,7 @@ def minimal_distinguishing_channels(
     return tuple(differences)
 
 
-def _finite_matrix(value, name: str) -> np.ndarray:
+def _finite_matrix(value: ArrayLike, name: str) -> np.ndarray:
     if np.iscomplexobj(value):
         raise ValueError(f"{name} must be real")
     try:
@@ -250,7 +255,7 @@ def _finite_matrix(value, name: str) -> np.ndarray:
     return matrix
 
 
-def _finite_l2_norm(value, name: str) -> float:
+def _finite_l2_norm(value: ArrayLike, name: str) -> float:
     """Return a scale-safe Euclidean norm or reject an unrepresentable value."""
     vector = np.asarray(value, dtype=float)
     scale = float(np.max(np.abs(vector), initial=0.0))
@@ -329,7 +334,9 @@ def tetrad_observation_channels(
     return channels
 
 
-def _tetrad_field_channels(graph, representation, nodes):
+def _tetrad_field_channels(
+    graph: TNFRGraph, representation: str, nodes: Sequence[Hashable]
+) -> dict[str, np.ndarray]:
     from .canonical import (
         compute_phase_curvature,
         compute_phase_gradient,
@@ -405,7 +412,7 @@ def observation_signature(
         parse_bool, (include_capacity, include_pressure, include_history, include_form)
     )
 
-    def stored(node, aliases):
+    def stored(node: Hashable, aliases: Sequence[str]) -> object:
         if not any(alias in graph.nodes[node] for alias in aliases):
             raise ValueError(f"requested {aliases[0]} is missing at node {node!r}")
         return get_attr(
@@ -519,7 +526,7 @@ def epi_diffusion_reconstruction_certificate(
         raise ValueError(
             "EPI reconstruction certificate requires positive row strength"
         )
-    effective_graph = nx.Graph()
+    effective_graph: nx.Graph[Hashable] = nx.Graph()
     effective_graph.add_nodes_from(range(n))
     effective_graph.add_edges_from(
         (int(source), int(target))
@@ -713,7 +720,7 @@ def epi_diffusion_reconstruction_certificate(
 
 
 def finite_difference_observer_certificate(
-    state,
+    state: ArrayLike,
     observer: Callable[[np.ndarray], np.ndarray],
     *,
     step: float,
@@ -781,8 +788,8 @@ def finite_difference_observer_certificate(
 
 
 def linear_observability_certificate(
-    generator,
-    observer,
+    generator: ArrayLike,
+    observer: ArrayLike,
     *,
     tolerance: float | None = None,
     scope: str = "declared linear model",
@@ -827,7 +834,7 @@ def linear_observability_certificate(
 
 
 def observer_ablation_ranks(
-    generator,
+    generator: ArrayLike,
     channels: Mapping[str, np.ndarray],
     *,
     tolerance: float | None = None,
@@ -861,7 +868,7 @@ def observer_ablation_ranks(
 
 
 def transform_linear_observer(
-    generator, observer, basis
+    generator: ArrayLike, observer: ArrayLike, basis: ArrayLike
 ) -> tuple[np.ndarray, np.ndarray]:
     r"""Express ``(A,C)`` in an orthonormal state basis ``x = Q z``.
 

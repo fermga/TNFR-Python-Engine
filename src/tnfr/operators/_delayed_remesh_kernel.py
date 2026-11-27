@@ -492,7 +492,7 @@ def _build_evidence(
     bounded_mean = _weighted_mean(bounded_q, weights_q)
     ideal_mean_combination = (
         None
-        if current_mean is None
+        if current_mean is None or local_mean is None or global_mean is None
         else (beta_q * current_mean + gamma_q * local_mean + delta_q * global_mean)
     )
     current_energy = _disagreement(current_q, weights_q)
@@ -503,7 +503,7 @@ def _build_evidence(
     global_energy = _disagreement(global_q, weights_q)
     convex_bound = (
         None
-        if current_energy is None
+        if current_energy is None or local_energy is None or global_energy is None
         else beta_q * current_energy + gamma_q * local_energy + delta_q * global_energy
     )
     offset_uniform = None if not proposals else _all_equal(delayed_offset_q)
@@ -571,7 +571,7 @@ def _build_evidence(
         ),
         observed_binary64_mean_rounding_residual=(
             None
-            if ideal_mean is None
+            if ideal_mean is None or raw_mean is None
             else _diagnostic_float(
                 abs(raw_mean - ideal_mean),
                 "binary64 mean rounding residual",
@@ -593,10 +593,14 @@ def _build_evidence(
             bounded_energy, "bounded disagreement energy"
         ),
         observed_raw_disagreement_nonincreasing=(
-            None if current_energy is None else raw_energy <= current_energy
+            None
+            if current_energy is None or raw_energy is None
+            else raw_energy <= current_energy
         ),
         observed_bounded_disagreement_nonincreasing=(
-            None if current_energy is None else bounded_energy <= current_energy
+            None
+            if current_energy is None or bounded_energy is None
+            else bounded_energy <= current_energy
         ),
         ideal_raw_disagreement_energy=_optional_diagnostic_float(
             ideal_energy, "ideal raw disagreement energy"

@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, pi_interval, sqrt
 from ._organized_receiver_mechanism import (
@@ -87,7 +88,7 @@ class _OrganizedReceiverSlowAdmission:
 
 
 def _assess_organized_receiver_slow_admission(
-    *, form_error_bound, phase_error_bound
+    *, form_error_bound: RealInput, phase_error_bound: RealInput
 ) -> _OrganizedReceiverSlowAdmission:
     """Rebuild source and certify slow velocity without accepting cached reports."""
     rx = _exact(form_error_bound, "form_error_bound")

@@ -25,6 +25,7 @@ import threading
 import time
 from ctypes import wintypes as W
 from pathlib import Path
+from typing import BinaryIO
 
 __all__ = ["run_bounded_worker", "require_current_job_limits"]
 
@@ -125,9 +126,9 @@ _MAX_LOG_BYTES = 1 << 20
 _MAX_RECORD_BYTES = 1 << 19  # Two records, hence at most 1 MiB in total.
 
 
-def _winapi():
+def _winapi() -> C.CDLL:
     """Bind pointer-sized Win32 signatures; fail before launching if absent."""
-    if os.name != "nt":
+    if sys.platform != "win32" or os.name != "nt":
         raise OSError("Windows Job Objects are required; no soft-limit fallback")
     api = C.WinDLL("kernel32", use_last_error=True)
     ptr = C.c_void_p
@@ -202,19 +203,25 @@ def _winapi():
     return api
 
 
-def _require(ok, operation):
+def _last_error() -> int:
+    if sys.platform == "win32":
+        return C.get_last_error()
+    raise OSError("Windows Job Objects are required; no soft-limit fallback")
+
+
+def _require(ok: object, operation: str) -> None:
     if not ok:
-        raise OSError(C.get_last_error(), operation)
+        raise OSError(_last_error(), operation)
 
 
 class _DeadlineGuard:
     """Parent watchdog independent of stdout/file drainage, owning one handle."""
 
-    def __init__(self, api, job, deadline):
+    def __init__(self, api: C.CDLL, job: int, deadline: float) -> None:
         self.api, self.deadline = api, deadline
         self.cancel = threading.Event()
         self.fired = False
-        self.error = None
+        self.error: str | None = None
         duplicate = W.HANDLE()
         current = api.GetCurrentProcess()
         _require(
@@ -229,22 +236,24 @@ class _DeadlineGuard:
             api.CloseHandle(self.job)
             raise
 
-    def _watch(self):
+    def _watch(self) -> None:
         try:
             if not self.cancel.wait(max(0, self.deadline - time.monotonic())):
                 self.fired = True
                 if not self.api.TerminateJobObject(self.job, 1):
-                    self.error = f"TerminateJobObject: {C.get_last_error()}"
+                    self.error = f"TerminateJobObject: {_last_error()}"
         finally:
             self.api.CloseHandle(self.job)
 
-    def stop(self, total_deadline):
+    def stop(self, total_deadline: float) -> bool:
         self.cancel.set()
         self.thread.join(timeout=max(0, total_deadline - time.monotonic()))
         return not self.thread.is_alive()
 
 
-def _required_limits(api, job, process_memory_bytes):
+def _required_limits(
+    api: C.CDLL, job: int | None, process_memory_bytes: int
+) -> _ExtendedLimits:
     actual = _ExtendedLimits()
     _require(
         api.QueryInformationJobObject(job, 9, C.byref(actual), C.sizeof(actual), None),
@@ -262,7 +271,9 @@ def _required_limits(api, job, process_memory_bytes):
     return actual
 
 
-def require_current_job_limits(process_memory_bytes=1 << 30):
+def require_current_job_limits(
+    process_memory_bytes: int = 1 << 30,
+) -> dict[str, int | str | bool]:
     """Fail closed unless the current process has the required immediate Job.
 
     Call before source/target admission in every worker entry point. Windows
@@ -311,7 +322,14 @@ runpy.run_path(script, run_name='__main__')
 """
 
 
-def _launch(api, job, script, arguments, cwd, process):
+def _launch(
+    api: C.CDLL,
+    job: int,
+    script: Path,
+    arguments: tuple[str, ...],
+    cwd: Path,
+    process: _Process,
+) -> tuple[int, str]:
     """Create suspended; caller owns process handles even if verification fails."""
     handles = []
     attributes = None
@@ -326,7 +344,7 @@ def _launch(api, job, script, arguments, cwd, process):
         _require(api.SetHandleInformation(reader, 1, 0), "Protect pipe reader")
         null = api.CreateFileW("NUL", 0x80000000, 3, C.byref(sa), 3, 0x80, None)
         if null in (None, _INVALID_HANDLE):
-            raise OSError(C.get_last_error(), "Open NUL")
+            raise OSError(_last_error(), "Open NUL")
         handles.append(null)
         size = C.c_size_t()
         api.InitializeProcThreadAttributeList(None, 2, 0, C.byref(size))
@@ -403,6 +421,8 @@ def _launch(api, job, script, arguments, cwd, process):
         )
         if not belongs.value:
             raise OSError("New suspended worker is not in the bounded job")
+        if reader.value is None:
+            raise OSError("bounded pipe has no reader handle")
         result = (reader.value, str(image))
         handles.remove(reader.value)
         return result
@@ -419,13 +439,15 @@ def _launch(api, job, script, arguments, cwd, process):
             api.CloseHandle(handle)
 
 
-def _drain(api, pipe, log, written, limit):
+def _drain(
+    api: C.CDLL, pipe: int, log: BinaryIO, written: int, limit: int
+) -> tuple[int, bool, bool]:
     """Read a bounded chunk without a blocking stdout reader or unbounded RAM."""
     available = W.DWORD()
     if not api.PeekNamedPipe(pipe, None, 0, None, C.byref(available), None):
-        if C.get_last_error() == 109:  # ERROR_BROKEN_PIPE: all writers closed.
+        if _last_error() == 109:  # ERROR_BROKEN_PIPE: all writers closed.
             return written, False, True
-        raise OSError(C.get_last_error(), "PeekNamedPipe")
+        raise OSError(_last_error(), "PeekNamedPipe")
     count = min(available.value, 4096, limit - written + 1)
     if not count:
         return written, False, False
@@ -439,7 +461,7 @@ def _drain(api, pipe, log, written, limit):
     return written + len(retained), len(retained) != len(data), False
 
 
-def _write_record(path, payload):
+def _write_record(path: Path, payload: object) -> None:
     """Admit the exact shared serialization size before its immutable write."""
     from ..utils.io import json_dumps
     from .artifact_io import encode_exact_tree, write_json_once
@@ -451,15 +473,15 @@ def _write_record(path, payload):
 
 
 def run_bounded_worker(
-    script,
+    script: str | Path,
     *,
-    arguments=(),
-    cwd,
-    attempt_dir,
-    wall_seconds=3600,
-    process_memory_bytes=1 << 30,
-    log_limit_bytes=1 << 20,
-):
+    arguments: tuple[str, ...] | list[str] = (),
+    cwd: str | Path,
+    attempt_dir: str | Path,
+    wall_seconds: float = 3600,
+    process_memory_bytes: int = 1 << 30,
+    log_limit_bytes: int = 1 << 20,
+) -> dict[str, object]:
     """Run one current-interpreter worker, or fail closed with immutable evidence.
 
     The monotonic total budget begins on entry. All source/target readmission and
@@ -570,7 +592,7 @@ def run_bounded_worker(
                     status = "timeout"
                 else:
                     if api.ResumeThread(process.hThread) == 0xFFFFFFFF:
-                        raise OSError(C.get_last_error(), "ResumeThread")
+                        raise OSError(_last_error(), "ResumeThread")
                     resumed, status = True, "running"
                 while status == "running":
                     if time.monotonic() >= deadline:
@@ -592,10 +614,8 @@ def run_bounded_worker(
                         more = api.PeekNamedPipe(
                             reader, None, 0, None, C.byref(available), None
                         )
-                        if not more and C.get_last_error() != 109:
-                            raise OSError(
-                                C.get_last_error(), "PeekNamedPipe after exit"
-                            )
+                        if not more and _last_error() != 109:
+                            raise OSError(_last_error(), "PeekNamedPipe after exit")
                         if more and available.value:
                             continue
                         exit_code = W.DWORD()
@@ -611,7 +631,7 @@ def run_bounded_worker(
                     elif waited == 258:
                         time.sleep(min(0.01, max(0, deadline - time.monotonic())))
                     else:
-                        raise OSError(C.get_last_error(), "WaitForSingleObject")
+                        raise OSError(_last_error(), "WaitForSingleObject")
     except BaseException as exc:
         error = f"{type(exc).__name__}: {exc}"[:2048]
         status = "enforcement_unavailable" if not resumed else "supervisor_failed"

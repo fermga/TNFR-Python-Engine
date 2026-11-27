@@ -160,7 +160,7 @@ def _derive_simple_cycle_order(G: nx.Graph) -> tuple[Any, ...]:
     if n_nodes < 3 or G.number_of_edges() != n_nodes:
         raise ValueError(error)
 
-    if G.is_directed():
+    if isinstance(G, nx.DiGraph):
         if any(G.in_degree(node) != 1 or G.out_degree(node) != 1 for node in nodes):
             raise ValueError(error)
         start = nodes[0]

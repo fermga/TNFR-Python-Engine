@@ -7,9 +7,11 @@ an acquired source enters its sufficient neighborhood, or give an entry time.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, cos, pi_interval, sin
 from ._organized_parent_reservoir_exchange import (
@@ -24,13 +26,13 @@ _ENERGY_BARRIER = Q(1, 768)
 _REGISTRATION_GAP = Q(1, 4)
 
 
-def _leakage(value):
+def _leakage(value: str) -> str:
     if type(value) is not str or value not in ("zero", "original"):
         raise ValueError("leakage must be 'zero' or 'original'")
     return value
 
 
-def _equilibrium_gap_bounds(retained_quantity):
+def _equilibrium_gap_bounds(retained_quantity: RealInput) -> I:
     """Enclose the unique root of sin(B)+2B=J/3 for exact |J|<=3.
 
     Monotonicity has global derivative at least one. A sine enclosure that
@@ -125,7 +127,11 @@ class _ParentReservoirMemory:
 
 
 def _assess_parent_reservoir_memory(
-    *, form, phase_offsets, reservoir_state, leakage
+    *,
+    form: Iterable[RealInput],
+    phase_offsets: Iterable[RealInput],
+    reservoir_state: RealInput,
+    leakage: str,
 ) -> _ParentReservoirMemory:
     """Classify a supplied full state without reducing or resetting its means."""
     selected = _leakage(leakage)
@@ -166,7 +172,7 @@ def _assess_parent_reservoir_memory(
     available = means and in_range
     threshold = Q(3, 2) + 3 * sin(I(_REGISTRATION_GAP))
 
-    def parent_registration(parent):
+    def parent_registration(parent: int) -> str:
         if not chart:
             return "unavailable"
         maximum = max(
@@ -234,7 +240,7 @@ def _assess_parent_reservoir_memory(
         equilibrium_storage_bounds=target_storage,
         registration_threshold_bounds=threshold,
         equilibrium_registration=registration,
-        state_parent_registration=tuple(parent_registration(p) for p in range(2)),
+        state_parent_registration=(parent_registration(0), parent_registration(1)),
         phase_distance_squared_bounds=distance,
         relative_energy_bounds=energy,
         phase_ball_margin=phase_margin,

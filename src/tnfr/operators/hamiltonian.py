@@ -526,6 +526,7 @@ def _dense_coherence_affinity(
     if len(source_nodes) != size or set(source_nodes) != set(requested):
         raise RuntimeError("coherence affinity node support changed during assembly")
 
+    matrix: np.ndarray
     if isinstance(payload, list):
         if not payload:
             matrix = np.zeros((size, size), dtype=complex)
@@ -534,7 +535,7 @@ def _dense_coherence_affinity(
             for row, column, weight in payload:
                 if not 0 <= row < size or not 0 <= column < size:
                     raise ValueError("sparse coherence affinity index is out of range")
-                matrix[row, column] = weight
+                matrix[int(row), int(column)] = weight
         else:
             matrix = np.asarray(payload, dtype=complex)
     else:

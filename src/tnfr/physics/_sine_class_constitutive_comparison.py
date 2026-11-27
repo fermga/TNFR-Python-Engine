@@ -8,11 +8,14 @@ install no law and supply no trajectory, finite response or acquisition bound.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypeVar
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
-from ..mathematics._interval_taylor import MAX_ORDER
+from ..mathematics._interval_taylor import MAX_ORDER, Jet
 from ..mathematics._rational_interval import I
 from ._sine_class_neighbor_nonadditivity import _derive_neighbor_onset, _NeighborOnset
 from .phase_response import _admit_relative_phasors
@@ -41,7 +44,12 @@ def _current_fourier_coefficients(deformation: object) -> tuple[tuple[int, Q], .
     )
 
 
-def _edge_law(cosine, sine, coefficient):
+_EdgeScalar = TypeVar("_EdgeScalar", Q, I, Jet)
+
+
+def _edge_law(
+    cosine: _EdgeScalar, sine: _EdgeScalar, coefficient: Q
+) -> tuple[_EdgeScalar, tuple[_EdgeScalar, _EdgeScalar, _EdgeScalar, _EdgeScalar]]:
     """Exact potential and current derivatives on an admitted unit phasor."""
     c3, s3 = 4 * cosine**3 - 3 * cosine, sine * (4 * cosine**2 - 1)
     c9, s9 = 4 * c3**3 - 3 * c3, s3 * (4 * c3**2 - 1)
@@ -56,7 +64,7 @@ def _edge_law(cosine, sine, coefficient):
     return potential, derivatives
 
 
-def _current_derivative_bound(deformation, derivative_order):
+def _current_derivative_bound(deformation: object, derivative_order: int) -> Q:
     """Global current derivative bound; order 0..16 is a computation policy."""
     coefficient = _deformation(deformation)
     if type(derivative_order) is not int or not 0 <= derivative_order <= MAX_ORDER:
@@ -110,7 +118,12 @@ class _ConstitutiveState:
     )
 
 
-def _observe_constitutive_state(*, form, phase_phasors, deformation):
+def _observe_constitutive_state(
+    *,
+    form: Iterable[RealInput],
+    phase_phasors: Iterable[Iterable[RealInput]],
+    deformation: RealInput,
+) -> _ConstitutiveState:
     """Re-admit a complete primitive state before computing the alternative law."""
     coefficient = _deformation(deformation)
     raw_form = _ordered(form, "form", limit=28)
@@ -213,8 +226,12 @@ class _ConstitutiveOnset:
 
 
 def _derive_constitutive_onset(
-    *, mediator_class, deformation, donor_amplitude, receiver_amplitude
-):
+    *,
+    mediator_class: int,
+    deformation: Q,
+    donor_amplitude: RealInput,
+    receiver_amplitude: RealInput,
+) -> _ConstitutiveOnset:
     """Derive the actual mixed edge weights after admitting every primitive."""
     coefficient = _deformation(deformation)
     donor = _exact(donor_amplitude, "donor_amplitude")
@@ -236,7 +253,7 @@ def _derive_constitutive_onset(
         upper += max(products)
         difference -= row[0] * coefficient
     amplitude = donor * receiver * (donor + receiver)
-    products = tuple(
+    amplitude_products = tuple(
         gamma**4 * amplitude * value
         for gamma in (geometry.gamma_bounds.lo, geometry.gamma_bounds.hi)
         for value in (lower, upper)
@@ -257,6 +274,9 @@ def _derive_constitutive_onset(
         ),
         common_mixed_amplitude_factor=amplitude,
         normalized_mixed_coefficient_bounds=(lower, upper),
-        mixed_time_four_coefficient_bounds=(min(products), max(products)),
+        mixed_time_four_coefficient_bounds=(
+            min(amplitude_products),
+            max(amplitude_products),
+        ),
         deformation_time_four_coefficient_bounds=(min(changes), max(changes)),
     )

@@ -9,16 +9,23 @@ Every candidate retains all fifty-three principal branch inequalities.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TYPE_CHECKING
+
+from .._exact_time import RealInput
+
+if TYPE_CHECKING:
+    import networkx as nx
 
 from .._exact_time import exact_or_represented_real
 from ..mathematics._rational_interval import I, arg, cos, pi_interval, sin, sqrt
-from .maintained_successor_chamber import predict_successor_chamber
+from .maintained_successor_chamber import SuccessorChamber, predict_successor_chamber
 from .maintained_successor_stationary import SELECTED_SHIFTS, SELECTED_SUPPORT
 
 
-def _core_embedding():
+def _core_embedding() -> tuple[tuple[tuple[Q, ...], ...], tuple[Q, ...]]:
     # Coordinates (parent, sibling, A2, B0, B1, B2), with A0 fixed at zero.
     matrix = [[Q(0)] * 6 for _ in range(21)]
     offsets = [Q(0)] * 21
@@ -76,7 +83,7 @@ class PrincipalCore:
 class SuccessorCoreEvaluation:
     """Fresh primitive-source association and detached candidate observations."""
 
-    chamber: object
+    chamber: SuccessorChamber
     candidate: PrincipalCore
 
 
@@ -103,11 +110,13 @@ class PrincipalReduction:
 
 @dataclass(frozen=True)
 class SuccessorReductionEvaluation:
-    chamber: object
+    chamber: SuccessorChamber
     reduction: PrincipalReduction
 
 
-def _box(values, size, radius):
+def _box(
+    values: Sequence[RealInput | I], size: int, radius: RealInput
+) -> tuple[I, ...]:
     if type(values) not in (tuple, list) or len(values) != size:
         raise ValueError(f"candidate requires {size} coordinates")
     radius = exact_or_represented_real(radius, "candidate radius")
@@ -124,7 +133,7 @@ def _box(values, size, radius):
     )
 
 
-def _admit_model(edges, shifts):
+def _admit_model(edges: tuple[tuple[int, int], ...], shifts: tuple[int, ...]) -> None:
     if (
         type(edges) is not tuple
         or any(
@@ -142,7 +151,13 @@ def _admit_model(edges, shifts):
         raise ValueError("principal reduction requires the complete selected branches")
 
 
-def _evaluate_core(coordinates, *, edges, shifts, radius=0):
+def _evaluate_core(
+    coordinates: Sequence[RealInput | I],
+    *,
+    edges: tuple[tuple[int, int], ...],
+    shifts: tuple[int, ...],
+    radius: RealInput = 0,
+) -> PrincipalCore:
     """Rebuild every fine observation from admitted coordinates and branches.
 
     Principal cuts reject. Nonacute chain gaps remain visible through their
@@ -194,7 +209,7 @@ def _evaluate_core(coordinates, *, edges, shifts, radius=0):
         differences,
         margins,
         gaps,
-        tuple(pi / 2 - value for value in gaps),
+        (pi / 2 - gaps[0], pi / 2 - gaps[1]),
         potential,
         tuple(gradient),
         tuple(map(tuple, hessian)),
@@ -204,7 +219,9 @@ def _evaluate_core(coordinates, *, edges, shifts, radius=0):
     )
 
 
-def evaluate_successor_core(graph, coordinates, *, radius=0):
+def evaluate_successor_core(
+    graph: nx.Graph, coordinates: Sequence[RealInput | I], *, radius: RealInput = 0
+) -> SuccessorCoreEvaluation:
     """Observe a detached core candidate after rebuilding the selected reset."""
     chamber = predict_successor_chamber(graph)
     candidate = _evaluate_core(
@@ -213,7 +230,13 @@ def evaluate_successor_core(graph, coordinates, *, radius=0):
     return SuccessorCoreEvaluation(chamber, candidate)
 
 
-def _evaluate_reduction(coordinates, *, edges, shifts, radius=0):
+def _evaluate_reduction(
+    coordinates: Sequence[RealInput | I],
+    *,
+    edges: tuple[tuple[int, int], ...],
+    shifts: tuple[int, ...],
+    radius: RealInput = 0,
+) -> PrincipalReduction:
     _admit_model(edges, shifts)
     values = _box(coordinates, 4, radius)
     a, m, b, n = values
@@ -298,11 +321,19 @@ def _evaluate_reduction(coordinates, *, edges, shifts, radius=0):
         for i in range(4)
     )
     return PrincipalReduction(
-        values, tuple(resultants), tuple(middle), potential, gradient, hessian, core
+        values,
+        (resultants[0], resultants[1]),
+        (middle[0], middle[1]),
+        potential,
+        gradient,
+        hessian,
+        core,
     )
 
 
-def evaluate_successor_reduction(graph, coordinates, *, radius=0):
+def evaluate_successor_reduction(
+    graph: nx.Graph, coordinates: Sequence[RealInput | I], *, radius: RealInput = 0
+) -> SuccessorReductionEvaluation:
     """Observe the four-coordinate candidate without searching or certifying it."""
     chamber = predict_successor_chamber(graph)
     reduction = _evaluate_reduction(

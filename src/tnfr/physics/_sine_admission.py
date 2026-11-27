@@ -9,9 +9,12 @@ and avoid cycles through report adapters.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import replace
+from fractions import Fraction
+from typing import TYPE_CHECKING, TypeVar, cast
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
 from ..dynamics.relational import (
     RelationalExchangeModel,
     _relational_model_coefficients,
@@ -19,8 +22,19 @@ from ..dynamics.relational import (
 from ..mathematics._rational_interval import I
 from .relational_observations import _ordered
 
+if TYPE_CHECKING:
+    from .phase_cycle_geometry import PhaseCycleGeometry
+    from .relational_sine_comparison import SineExchangeComparison
+    from .relational_sine_pattern import SineRelativeForecast, SineRelativePattern
 
-def _require_regular_sine_model(model):
+
+_SourceT = TypeVar(
+    "_SourceT",
+    bound="SineExchangeComparison | SineRelativePattern | SineRelativeForecast",
+)
+
+
+def _require_regular_sine_model(model: RelationalExchangeModel) -> None:
     """Require the declared reference model before inspecting its coefficients."""
     if (
         not isinstance(model, RelationalExchangeModel)
@@ -29,7 +43,9 @@ def _require_regular_sine_model(model):
         raise ValueError("an explicit regular reference model is required")
 
 
-def _sine_model_coefficients(model, *, positive_loss=False):
+def _sine_model_coefficients(
+    model: RelationalExchangeModel, *, positive_loss: bool = False
+) -> tuple[Fraction, Fraction, Fraction]:
     """Admit authoritative represented coefficients without renormalization.
 
     The basic complete sine law admits zero loss. Analytic weighted preparation
@@ -46,7 +62,9 @@ def _sine_model_coefficients(model, *, positive_loss=False):
     return loss, exchange, beta
 
 
-def _admit_sine_source(source):
+def _admit_sine_source(
+    source: _SourceT,
+) -> tuple[_SourceT, tuple[tuple[int, int], ...]]:
     """Revalidate consumed primitives without trusting derived report fields.
 
     This consumer does not authenticate a capture or replay a forecast. It
@@ -102,7 +120,7 @@ def _admit_sine_source(source):
     if any(left == right for left, right in edges) or len(set(edges)) != len(edges):
         raise ValueError("source support must be simple and loop-free")
     size = len(nodes)
-    neighbors = [[] for _ in nodes]
+    neighbors: list[list[int]] = [[] for _ in nodes]
     for left, right in edges:
         neighbors[left].append(right)
         neighbors[right].append(left)
@@ -122,19 +140,21 @@ def _admit_sine_source(source):
     ):
         raise ValueError("source degrees must match its complete support")
 
-    def values(raw, label, *, nonnegative=False):
-        raw = _ordered(raw, label, limit=size + 1)
-        if len(raw) != size:
+    def values(
+        raw: Iterable[RealInput], label: str, *, nonnegative: bool = False
+    ) -> tuple[Fraction, ...]:
+        ordered = _ordered(raw, label, limit=size + 1)
+        if len(ordered) != size:
             raise ValueError(f"{label} must contain one value per source node")
         result = tuple(
             exact_or_represented_real(value, f"{label}[{i}]")
-            for i, value in enumerate(raw)
+            for i, value in enumerate(ordered)
         )
         if nonnegative and any(value < 0 for value in result):
             raise ValueError(f"{label} must be nonnegative")
         return result
 
-    def validate_neighbors(rows):
+    def validate_neighbors(rows: object) -> None:
         if (
             type(rows) is not tuple
             or len(rows) != size
@@ -148,6 +168,7 @@ def _admit_sine_source(source):
             raise ValueError("source neighbor rows must match its complete support")
 
     capacity = values(pattern.capacity, "capacity", nonnegative=True)
+    admitted: SineExchangeComparison | SineRelativePattern | SineRelativeForecast
     if isinstance(pattern, SineExchangeComparison):
         admitted = replace(
             pattern,
@@ -221,6 +242,8 @@ def _admit_sine_source(source):
         # This association check does not authenticate or replay solver history.
         if not endpoint[-1].contains(capacity[-1]):
             raise ValueError("forecast endpoint capacity must contain its held value")
+        if not isinstance(admitted, SineRelativePattern):
+            raise TypeError("forecast pattern must be a SineRelativePattern")
         admitted = replace(
             source,
             pattern=admitted,
@@ -234,10 +257,11 @@ def _admit_sine_source(source):
                 end_time=times[2],
             ),
         )
-    return admitted, edges
+    # Each branch rebuilds the input dataclass with replace, preserving its class.
+    return cast(_SourceT, admitted), edges
 
 
-def _sector_source_admission(source):
+def _sector_source_admission(source: _SourceT) -> tuple[_SourceT, PhaseCycleGeometry]:
     """Apply the sector geometry's work budget after shared source admission."""
     from .phase_cycle_geometry import _derive
     from .relational_sine_pattern import SineRelativeForecast

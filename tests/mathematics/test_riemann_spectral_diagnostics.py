@@ -112,3 +112,18 @@ def test_empirical_distance_rejects_unavailable_measure(bad):
         wasserstein_1_distance([0.0], bad)
     with pytest.raises(ValueError):
         wasserstein_1_distance(bad, [0.0])
+
+
+def test_zeta_zero_uses_private_precision_for_refinement():
+    import mpmath
+
+    from tnfr.mathematics.zeta import mp as private_context
+    from tnfr.mathematics.zeta import zeta_zero
+
+    with mpmath.workdps(53):
+        zero = zeta_zero(1)
+        reference = mpmath.zetazero(1)
+        assert isinstance(zero, private_context.mpc)
+        assert abs(reference - zero) < mpmath.mpf("1e-23")
+        assert private_context.dps == 25
+        assert mpmath.mp.dps == 53

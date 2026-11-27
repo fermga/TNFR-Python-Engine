@@ -137,9 +137,10 @@ def twisted_theta(
     q = int(chi.modulus)
     half_a = mpmath.mpf("0.5") * (mpmath.mpf("0.5") + mpmath.mpf(a))
     with mpmath.workdps(dps):
-        val = mpmath.im(mpmath.loggamma(mpmath.mpc(half_a, T / 2.0))) + (
-            T / 2.0
-        ) * mpmath.log(mpmath.mpf(q) / mpmath.pi)
+        val = (
+            mpmath.im(mpmath.loggamma(mpmath.mpc(half_a, T / 2.0)))
+            + (T / 2.0) * mpmath.log(mpmath.mpf(q) / mpmath.pi).real
+        )
     return float(val)
 
 

@@ -5,6 +5,7 @@ quotients need not be the adjacency and degree of a new simple macro graph.
 This observer supplies no phase law, weighted EPI closure or causal certificate.
 """
 
+from collections.abc import Hashable, Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 
@@ -48,7 +49,9 @@ class QuotientStructure:
     scope: str
 
 
-def _checked_snapshot(snapshot):
+def _checked_snapshot(
+    snapshot: "SupportTransportSnapshot",
+) -> "SupportTransportSnapshot":
     """Reuse primitive validation and reject inconsistent derived caches."""
     source = _rebuild(snapshot)
     for field in (
@@ -62,13 +65,15 @@ def _checked_snapshot(snapshot):
         if supplied != getattr(source, field):
             raise ValueError(f"snapshot {field} differs from rebuilt support data")
     for field in ("dirichlet_energy", "energy_rate"):
-        supplied = exact_or_represented_real(getattr(snapshot, field), field)
-        if supplied != getattr(source, field):
+        scalar = exact_or_represented_real(getattr(snapshot, field), field)
+        if scalar != getattr(source, field):
             raise ValueError(f"snapshot {field} differs from rebuilt support data")
     return source
 
 
-def observe_quotient_structure(snapshot, blocks) -> QuotientStructure:
+def observe_quotient_structure(
+    snapshot: "SupportTransportSnapshot", blocks: "Iterable[Iterable[Hashable]]"
+) -> QuotientStructure:
     r"""Derive exact support counts, conductance and capacity normalization.
 
     The ordered partition is a strict reduction to at least two blocks.
@@ -104,7 +109,8 @@ def observe_quotient_structure(snapshot, blocks) -> QuotientStructure:
     for i, row in enumerate(source.support_neighbors):
         if any(i not in source.support_neighbors[j] for j in row):
             raise ValueError("quotient structure requires reciprocal unique support")
-    strengths, adjacency = [zero] * size, [set() for _ in source.nodes]
+    strengths = [zero] * size
+    adjacency: list[set[int]] = [set() for _ in source.nodes]
     aggregate = [[zero] * count for _ in partition]
     for i, j, weight in source.conductance:
         strengths[i] += weight
@@ -124,10 +130,10 @@ def observe_quotient_structure(snapshot, blocks) -> QuotientStructure:
 
     profiles = []
     for row in source.support_neighbors:
-        profile = [0] * count
+        counts = [0] * count
         for j in row:
-            profile[node_blocks[j]] += 1
-        profiles.append(tuple(profile))
+            counts[node_blocks[j]] += 1
+        profiles.append(tuple(counts))
     multiplicity, capacities = [], []
     for row in indices:
         profile, capacity = profiles[row[0]], source.capacity[row[0]]
@@ -155,9 +161,9 @@ def observe_quotient_structure(snapshot, blocks) -> QuotientStructure:
     effective = tuple(s / h for s, h in zip(cross_strengths, macro_metric, strict=True))
     scales = tuple(nu / eff for nu, eff in zip(capacities, effective, strict=True))
 
-    def gradient(values):
+    def gradient(values: Sequence[Fraction | int]) -> tuple[Fraction, ...]:
         return tuple(
-            sum((n * values[b] for b, n in enumerate(row)), zero) / degree[a]
+            sum((n * Fraction(values[b]) for b, n in enumerate(row)), zero) / degree[a]
             - values[a]
             for a, row in enumerate(multiplicity)
         )

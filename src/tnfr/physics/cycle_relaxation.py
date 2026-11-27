@@ -11,16 +11,18 @@ declared phase-pressure response without selecting or installing either law.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, Set
+from collections.abc import Hashable, Iterable, Mapping, Set
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import islice
 from numbers import Integral
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._fixed_rows import fixed_pair
 from ..mathematics._comparison_flow import decay_convolution_upper
 from ..mathematics._phase_midpoint import _affine_interval, _oriented_turn, _pi_bounds
 from ..operators._phase_gate import resolve_u3_phase_limits
+from ..types import TNFRGraph
 from .forcing_realization import (
     NonEpiForcingObservation,
     _validated_forcing_decomposition,
@@ -32,6 +34,7 @@ from .structural_diffusion import (
     _exact_flow_gap_from_rationals,
     _exact_real_laplacian_gap_lower_bound,
 )
+from .support_transport import SupportTransportSnapshot
 
 __all__ = [
     "CycleRelaxationEnvelope",
@@ -121,7 +124,9 @@ class CycleRelaxationEnvelope:
         "shared_exponential_work_limit_4096_and_outward_64_bit_exponent_grid",
     )
 
-    def _phase_orbit_coordinates(self):
+    def _phase_orbit_coordinates(
+        self,
+    ) -> tuple[tuple[Fraction, Fraction], tuple[tuple[Fraction, Fraction], ...]]:
         """Split the admitted lift into a common offset and centered shape."""
         prefixes = [(Fraction(0), Fraction(0))]
         for rational, coefficient in self.gap_affine[:-1]:
@@ -133,7 +138,9 @@ class CycleRelaxationEnvelope:
                 )
             )
         count = len(prefixes)
-        mean = tuple(sum(row[j] for row in prefixes) / count for j in (0, 1))
+        mean = tuple(
+            sum((row[j] for row in prefixes), Fraction(0)) / count for j in (0, 1)
+        )
         offset = (
             self.capture.phase[self.cycle_indices[0]] + mean[0],
             mean[1],
@@ -185,7 +192,7 @@ class CycleRelaxationEnvelope:
         from admitted gaps, not rounded production curvature observations.
         """
         return tuple(
-            tuple(
+            fixed_pair(
                 -(
                     exact_or_represented_real(right, "gap coefficient")
                     - exact_or_represented_real(left, "gap coefficient")
@@ -407,7 +414,7 @@ def compare_cycle_restoring_responses(
         phase_laplacian_gap_lower_bound=phase_gap,
         pressure_to_current_ratio_bounds=ratio_bounds,
         current_response_mobility_bounds=(coupling, coupling),
-        pressure_response_mobility_bounds=pressure_mobility,
+        pressure_response_mobility_bounds=fixed_pair(pressure_mobility),
         current_decay_rate_lower_bound=current_rate,
         pressure_class_decay_rate_lower_bound=pressure_mobility[0]
         * cosine
@@ -421,7 +428,16 @@ def compare_cycle_restoring_responses(
     )
 
 
-def _cycle_response_inputs(envelope):
+def _cycle_response_inputs(
+    envelope: CycleRelaxationEnvelope,
+) -> tuple[
+    Fraction,
+    Fraction,
+    Fraction,
+    Fraction,
+    tuple[Fraction, ...],
+    tuple[tuple[Fraction, Fraction], ...],
+]:
     """Check the shared initial scalar state and affine phase coordinates.
 
     These checks retain coefficient, vector and coordinate consistency;
@@ -504,7 +520,9 @@ def _cycle_response_inputs(envelope):
     return capacity, epi_weight, phase_weight, mean, strengths, shape
 
 
-def _pressure_response_mean_limit(envelope, coupling):
+def _pressure_response_mean_limit(
+    envelope: CycleRelaxationEnvelope, coupling: Fraction
+) -> tuple[Fraction, Fraction]:
     """Derive one conditional affine-pi label from shared checked inputs."""
     capacity, _, phase_weight, mean, strengths, shape = _cycle_response_inputs(envelope)
     factor = capacity * phase_weight / (coupling * sum(strengths, Fraction(0)))
@@ -521,7 +539,9 @@ def _pressure_response_mean_limit(envelope, coupling):
     return mean - factor * weighted_shape[0], -factor * weighted_shape[1]
 
 
-def _ordered_cycle(source, cycle_order):
+def _ordered_cycle(
+    source: SupportTransportSnapshot, cycle_order: Iterable[Hashable]
+) -> tuple[tuple[Hashable, ...], tuple[int, ...]]:
     if isinstance(cycle_order, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError("cycle_order must be an ordered sequence of graph nodes")
     try:
@@ -544,7 +564,7 @@ def _ordered_cycle(source, cycle_order):
     return order, cycle
 
 
-def _times(values):
+def _times(values: Iterable[RealInput]) -> tuple[Fraction, ...]:
     if isinstance(values, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError("times must be an ordered sequence")
     try:
@@ -561,12 +581,18 @@ def _times(values):
     return times
 
 
-def _duhamel_upper(first_rate, second_rate, time, first_exp, second_exp):
+def _duhamel_upper(
+    first_rate: Fraction,
+    second_rate: Fraction,
+    time: Fraction,
+    first_exp: tuple[Fraction, Fraction],
+    second_exp: tuple[Fraction, Fraction],
+) -> Fraction:
     """Retain the cycle adapter while sharing the prepared decay arithmetic."""
     return decay_convolution_upper(first_rate, second_rate, time, first_exp, second_exp)
 
 
-def _decay_bounds(exponent):
+def _decay_bounds(exponent: Fraction) -> tuple[Fraction, Fraction]:
     """Reuse the shared exponential owner on outward dyadic exponents.
 
     Mathematical pi enclosures can give rates with large denominators. Round
@@ -589,7 +615,9 @@ def _decay_bounds(exponent):
     return _negative_exp_bounds(upper_exponent)[0], lower_bounds[1]
 
 
-def _relaxation_upper(initial, tail, rate, time):
+def _relaxation_upper(
+    initial: Fraction, tail: Fraction, rate: Fraction, time: Fraction
+) -> Fraction:
     """Enclose tail+(initial-tail)*exp(-rate*time) with its signed factor."""
     if not time or initial == tail:
         return initial
@@ -598,7 +626,9 @@ def _relaxation_upper(initial, tail, rate, time):
     return tail + difference * (upper if difference > 0 else lower)
 
 
-def _integrated_relaxation_upper(initial, tail, rate, time):
+def _integrated_relaxation_upper(
+    initial: Fraction, tail: Fraction, rate: Fraction, time: Fraction
+) -> Fraction:
     """Enclose the integral of the nonnegative exponential envelope."""
     if not time or initial == tail:
         return initial * time
@@ -614,9 +644,9 @@ def _integrated_relaxation_upper(initial, tail, rate, time):
 def bound_cycle_capacity_forcing(
     envelope: CycleRelaxationEnvelope,
     *,
-    capacity_bounds,
-    phase_radius,
-    times,
+    capacity_bounds: Iterable[RealInput],
+    phase_radius: RealInput,
+    times: Iterable[RealInput],
 ) -> CycleCapacityForcingBudget:
     """Bound a prospectively declared capacity interval on the retained cycle.
 
@@ -816,7 +846,11 @@ def bound_cycle_capacity_forcing(
 
 
 def bound_cycle_relaxation(
-    graph, cycle_order, *, coupling_strength, times
+    graph: TNFRGraph,
+    cycle_order: Iterable[Hashable],
+    *,
+    coupling_strength: RealInput,
+    times: Iterable[RealInput],
 ) -> CycleRelaxationEnvelope:
     """Bound acute-sector maintenance and the driven form relaxation.
 

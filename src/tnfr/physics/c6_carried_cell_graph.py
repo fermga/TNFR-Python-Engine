@@ -6,6 +6,8 @@ compatible carries. Acyclicity after removing self-loops nevertheless gives
 a sound finite escape theorem when each held pressure is nonzero.
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from fractions import Fraction as F
 
@@ -22,6 +24,7 @@ from .c6_pressure_lattice import (
 )
 from .nodal_remainder import (
     NodalRemainderCellHorizon,
+    NodalRemainderItinerary,
     derive_nodal_remainder_cell_horizon,
     derive_nodal_remainder_itinerary,
 )
@@ -77,7 +80,13 @@ class C6CarriedCellGraph:
         return False
 
 
-def _itinerary(reference, source, target, timestep, pressure):
+def _itinerary(
+    reference: C6PressureLatticeReference,
+    source: tuple[float, ...],
+    target: tuple[float, ...],
+    timestep: float,
+    pressure: tuple[float, ...],
+) -> NodalRemainderItinerary:
     return derive_nodal_remainder_itinerary(
         epi_states=(source, target),
         timesteps=(timestep,),
@@ -88,7 +97,12 @@ def _itinerary(reference, source, target, timestep, pressure):
     )
 
 
-def _maximal_residence(reference, epi, timestep, pressure):
+def _maximal_residence(
+    reference: C6PressureLatticeReference,
+    epi: tuple[float, ...],
+    timestep: float,
+    pressure: tuple[float, ...],
+) -> NodalRemainderCellHorizon:
     # The zero-area itinerary exposes the exact legal grid endpoints of
     # each source cell, including band clipping and nearest-even ties.
     cells = _itinerary(reference, epi, epi, 0.0, pressure).coordinates
@@ -130,7 +144,9 @@ def _maximal_residence(reference, epi, timestep, pressure):
     return horizon
 
 
-def _topological_order(adjacency):
+def _topological_order(
+    adjacency: tuple[tuple[bool, ...], ...],
+) -> tuple[int, ...] | None:
     count = len(adjacency)
     indegree = [
         sum(adjacency[j][i] for j in range(count) if j != i) for i in range(count)
@@ -210,16 +226,18 @@ def derive_c6_carried_cell_graph(
         item.first_exit_step is not None for item in residence
     ):
         values = [0] * len(rows)
-        for source in reversed(order):
+        for source_index in reversed(order):
             remaining = max(
                 (
                     values[j]
-                    for j, edge in enumerate(graph[source])
-                    if j != source and edge
+                    for j, edge in enumerate(graph[source_index])
+                    if j != source_index and edge
                 ),
                 default=0,
             )
-            values[source] = residence[source].first_exit_step + remaining
+            first_exit = residence[source_index].first_exit_step
+            assert first_exit is not None  # Established for every residence above.
+            values[source_index] = first_exit + remaining
         bounds = tuple(values)
     return C6CarriedCellGraph(
         ref,

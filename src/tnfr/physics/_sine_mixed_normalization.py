@@ -8,12 +8,16 @@ does not import the native resultant-phase law. No trajectory is integrated.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import cast, overload
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._interval_taylor import Jet
-from ..mathematics._rational_interval import I, sin
+from ..mathematics._rational_interval import I, IntervalValue, sin
+from ._sine_flow import _FieldValue, _HeldSineField
 from ._sine_mixed_capture import _derive_mixed_constitutive_pair
 from ._sine_mixed_conductance import (
     _assess_sine_mixed_conductance,
@@ -40,7 +44,9 @@ _EARLY_TIME = Q(1, 32)
 _EARLY_TARGET = Q(5, 10**13)
 
 
-def _mixed_normalization_field(*, contact_conductances, loss_normalization):
+def _mixed_normalization_field(
+    *, contact_conductances: Iterable[RealInput], loss_normalization: str
+) -> _HeldSineField:
     """Compile either complete law without changing capacity or phase transport.
 
     The callable consumes all 18 forms and then all 18 phase lifts, as shared
@@ -70,12 +76,10 @@ def _mixed_normalization_field(*, contact_conductances, loss_normalization):
     )
     correction = tuple(Q(1, 3) - 1 / strength for strength in strengths)
 
-    def flow(values):
-        state = _ordered(values, "state", limit=2 * size + 1)
-        rates = degree_field(state)
-        forms = state[:size]
-        if not isinstance(forms[0], Jet):
-            forms = tuple(I.coerce(value) for value in forms)
+    def corrected(
+        forms: tuple[_FieldValue, ...],
+        rates: tuple[_FieldValue, ...],
+    ) -> tuple[_FieldValue, ...]:
         gradient = _laplacian(directed, forms)
         return (
             tuple(
@@ -83,6 +87,24 @@ def _mixed_normalization_field(*, contact_conductances, loss_normalization):
                 for value, q, factor in zip(rates[:size], gradient, correction)
             )
             + rates[size:]
+        )
+
+    @overload
+    def flow(values: Iterable[IntervalValue], /) -> tuple[I, ...]: ...
+
+    @overload
+    def flow(values: Iterable[Jet], /) -> tuple[Jet, ...]: ...
+
+    def flow(values: Iterable[IntervalValue] | Iterable[Jet], /) -> tuple[I | Jet, ...]:
+        state = _ordered(values, "state", limit=2 * size + 1)
+        if state and isinstance(state[0], Jet):
+            jets = cast(tuple[Jet, ...], state)
+            rates = degree_field(jets)
+            return corrected(jets[:size], rates)
+        scalars = cast(tuple[IntervalValue, ...], state)
+        interval_rates = degree_field(scalars)
+        return corrected(
+            tuple(I.coerce(value) for value in scalars[:size]), interval_rates
         )
 
     return flow
@@ -187,12 +209,12 @@ class _SineMixedNormalization:
 
 def _assess_sine_mixed_normalization(
     *,
-    contact_conductances,
-    form_error_bound,
-    phase_error_bound,
-    registration_error_bound,
-    form_readout_error_bound,
-):
+    contact_conductances: Iterable[RealInput],
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    registration_error_bound: RealInput,
+    form_readout_error_bound: RealInput,
+) -> _SineMixedNormalization:
     """Admit primitives before rebuilding either law's conditional conclusion.
 
     Nonnegative out-of-protocol inputs yield unavailable conclusions; malformed
@@ -315,8 +337,12 @@ def _assess_sine_mixed_normalization(
             else _EARLY_TARGET - max(abs(value) for value in recorded)
         )
     early_premises = in_box and geometry_ok and waiting_ok and form_limit
-    early_ok = selected and early_premises and early_margin > 0
-    null_ok = equivalent and early_premises and early_margin > 0
+    early_ok = (
+        selected and early_premises and early_margin is not None and early_margin > 0
+    )
+    null_ok = (
+        equivalent and early_premises and early_margin is not None and early_margin > 0
+    )
     early_status = (
         "certified_nonzero_response"
         if early_ok

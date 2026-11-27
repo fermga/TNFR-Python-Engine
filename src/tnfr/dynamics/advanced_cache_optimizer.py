@@ -26,7 +26,9 @@ import time
 from collections import deque
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any
+from typing import TYPE_CHECKING, Any, Callable, ParamSpec, TypeVar
+
+from typing_extensions import TypedDict, Unpack
 
 try:
     import networkx as nx
@@ -34,7 +36,8 @@ try:
     HAS_NETWORKX = True
 except ImportError:
     HAS_NETWORKX = False
-    nx = None
+    if not TYPE_CHECKING:
+        nx = None
 
 # Operational engine-tuning knobs (not TNFR physics) → tnfr.constants.operational
 from ..constants.operational import (
@@ -160,7 +163,7 @@ class TNFRAdvancedCacheOptimizer:
 
         # Pattern tracking for predictive optimization
         self._computation_patterns: dict[str, ComputationPattern] = {}
-        self._recent_computations = deque(maxlen=100)
+        self._recent_computations: deque[str] = deque(maxlen=100)
         self._prefetch_queue: set[str] = set()
 
         # Performance tracking
@@ -635,7 +638,16 @@ class TNFRAdvancedCacheOptimizer:
 
 
 # Factory function for easy access
-def create_advanced_cache_optimizer(**kwargs) -> TNFRAdvancedCacheOptimizer:
+class _CacheOptimizerOptions(TypedDict, total=False):
+    enable_predictive_prefetch: bool
+    enable_cross_engine_sharing: bool
+    enable_pattern_compression: bool
+    max_patterns: int
+
+
+def create_advanced_cache_optimizer(
+    **kwargs: Unpack[_CacheOptimizerOptions],
+) -> TNFRAdvancedCacheOptimizer:
     """Create advanced cache optimization engine."""
     return TNFRAdvancedCacheOptimizer(**kwargs)
 
@@ -653,11 +665,17 @@ def get_cache_optimizer() -> TNFRAdvancedCacheOptimizer:
 
 
 # Decorator for automatic computation recording
-def record_computation(computation_name: str):
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
+
+
+def record_computation(
+    computation_name: str,
+) -> Callable[[Callable[_P, _R]], Callable[_P, _R]]:
     """Decorator to automatically record computations for pattern analysis."""
 
-    def decorator(func):
-        def wrapper(*args, **kwargs):
+    def decorator(func: Callable[_P, _R]) -> Callable[_P, _R]:
+        def wrapper(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             optimizer = get_cache_optimizer()
             optimizer.record_computation(computation_name)
             return func(*args, **kwargs)

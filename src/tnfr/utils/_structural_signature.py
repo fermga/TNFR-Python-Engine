@@ -203,6 +203,7 @@ def _slot_state(
                 raise StructuralSignatureError(
                     "slot descriptor is not a built-in member"
                 )
+            slot_value: tuple[str] | tuple[str, object]
             try:
                 observed = _descriptor_get(descriptor, value, type(value))
             except AttributeError:

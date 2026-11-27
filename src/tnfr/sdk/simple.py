@@ -13,13 +13,44 @@ The executable introduction is ``examples/01_foundations/01_hello_world.py``.
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Hashable, Iterable, Mapping
 from dataclasses import asdict, dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from ..dynamics.relational import (
+        RelationalConsensusTangent,
+        RelationalExchangeField,
+        RelationalExchangeModel,
+        RelationalExchangeStep,
+        RelationalUniformTangent,
+    )
+    from ..metrics.observations import StructuralObservation
+    from ..physics.form_geometry import RegionalFormObservation
+    from ..physics.relational_capture import (
+        RelationalCaptureCertificate,
+        RelationalConsensusCaptureCertificate,
+        RelationalConsensusFormationObstruction,
+        RelationalCycleCaptureCertificate,
+        RelationalDetachmentObservation,
+        RelationalLocalCaptureCertificate,
+        RelationalSectorCaptureCertificate,
+        RelationalSectorGeometry,
+    )
+    from ..physics.relational_observations import (
+        RelationalAttachmentObservation,
+        RelationalPatternObservation,
+        RelationalRelocationObservation,
+        RelationalResetObservation,
+    )
+    from ..physics.relational_sine_scale import SinePairEmissionAssessment
+    from ..physics.relational_transit import RelationalTransitCertificate
+    from ..physics.source_relative_form import SourceRelativeFormObservation
+
 
 import networkx as nx
 
-from .._exact_time import finite_represented_real
+from .._exact_time import RealInput, finite_represented_real
 from ..constants import DEFAULTS
 from ..constants.aliases import ALIAS_DEPI, ALIAS_DNFR, ALIAS_EPI, ALIAS_THETA, ALIAS_VF
 from ..constants.canonical import HIGH_COHERENCE_THRESHOLD as COHERENCE_STRONG
@@ -65,7 +96,9 @@ SENSE_INDEX_EXCELLENT = 0.8
 # cut the engine's stability tracker uses (metrics/coherence). The per-node
 # micro-NFR equilibrium (nodal_state) and the region macro-NFR equilibrium
 # (Network.nfr) share this single canonical tolerance.
-_EPS_DNFR_STABLE_DEFAULT = float(DEFAULTS["EPS_DNFR_STABLE"])
+_EPS_DNFR_STABLE_DEFAULT = finite_represented_real(
+    DEFAULTS["EPS_DNFR_STABLE"], "EPS_DNFR_STABLE"
+)[0]
 
 
 def _raw_alias_value(data: dict[str, Any], aliases: tuple[str, ...]) -> Any:
@@ -306,7 +339,9 @@ class TetradSnapshot:
         if n == 0:
             return "Tetrad: empty"
 
-        def field_mean(data, *, magnitude=False):
+        def field_mean(
+            data: Mapping[Hashable, float], *, magnitude: bool = False
+        ) -> str:
             if not data:
                 return "UNAVAILABLE"
             try:
@@ -337,7 +372,12 @@ class TetradSnapshot:
             PHI_S_VON_KOCH_THRESHOLD,
         )
 
-        def field_within(data, threshold, *, nonnegative=False):
+        def field_within(
+            data: Mapping[Hashable, float],
+            threshold: float,
+            *,
+            nonnegative: bool = False,
+        ) -> bool:
             if not data:
                 return False
             values = [
@@ -646,7 +686,10 @@ class NodalStateReport:
     def observed_d2epi_dt2(self) -> float | None:
         """Observed acceleration, separate from the legacy numeric fallback."""
         return (
-            self.acceleration_observation.value if self.acceleration_available else None
+            self.acceleration_observation.value
+            if self.acceleration_observation is not None
+            and self.acceleration_observation.available
+            else None
         )
 
     def __post_init__(self) -> None:
@@ -1590,7 +1633,11 @@ class Network:
         nu_f = trigger.nu_f
         delta_nfr = trigger.delta_nfr
         acceleration = observe_structural_acceleration(self.G, node)
-        d2epi_dt2 = acceleration.value if acceleration.available else 0.0
+        d2epi_dt2 = (
+            acceleration.value
+            if acceleration.available and acceleration.value is not None
+            else 0.0
+        )
 
         return NodalStateReport(
             node=node,
@@ -1740,13 +1787,13 @@ class Network:
             j_dnfr=j_dnfr,
         )
 
-    def tetrad_observation(self):
+    def tetrad_observation(self) -> StructuralObservation:
         """Return the tetrad in the optional cross-domain provenance envelope."""
         from ..metrics.observations import observe_graph_tetrad
 
         return observe_graph_tetrad(self.tetrad())
 
-    def fields(self) -> dict[str, dict[str, float]]:
+    def fields(self) -> dict[str, dict[Hashable, float] | float]:
         """Compute all canonical + extended fields as flat per-node dicts.
 
         Returns
@@ -2209,7 +2256,7 @@ class Network:
         )
         zero_pressure_fraction = (
             sum(1 for value in dnfr if is_structural_equilibrium(value)) / n
-            if pressure_available and n
+            if dnfr is not None and n
             else None
         )
         equilibrium_fraction = (
@@ -2219,15 +2266,15 @@ class Network:
                 if is_structural_equilibrium(pressure, rate)
             )
             / n
-            if dynamic_available and n
+            if dnfr is not None and depi is not None and n
             else None
         )
         mean_abs_dnfr = (
             finite_mean_absolute(dnfr, name="nfr dnfr")
-            if pressure_available and n
+            if dnfr is not None and n
             else None
         )
-        if dynamic_available and n:
+        if dnfr is not None and depi is not None and n:
             mean_abs_depi = finite_mean_absolute(depi, name="nfr depi")
             coherence = structural_coherence(mean_abs_dnfr, mean_abs_depi)
             mean_local_coherence = finite_mean_absolute(
@@ -2302,7 +2349,7 @@ class Network:
             ),
         }
 
-    def nfr_observation(self):
+    def nfr_observation(self) -> StructuralObservation:
         """Return the graph NFR readout with explicit observation provenance."""
         from ..metrics.observations import StructuralObservation
 
@@ -2317,7 +2364,9 @@ class Network:
             _identity_labels=tuple(self.G),
         )
 
-    def regional_form(self, regions):
+    def regional_form(
+        self, regions: Iterable[Iterable[Hashable]]
+    ) -> RegionalFormObservation:
         """Observe form in supplied ordered triples without evolving the graph.
 
         Returns an immutable ``RegionalFormObservation`` with exact scaled
@@ -2330,7 +2379,12 @@ class Network:
 
         return observe_regional_form(self.G, regions)
 
-    def source_relative_form(self, regions, *, held_source_rate):
+    def source_relative_form(
+        self,
+        regions: Iterable[Iterable[Hashable]],
+        *,
+        held_source_rate: Iterable[RealInput],
+    ) -> SourceRelativeFormObservation:
         """Observe complete source-relative contrasts with a declared held source.
 
         Supply the independent form-rate source in graph node order, not a
@@ -2344,7 +2398,9 @@ class Network:
             self.G, regions, held_source_rate=held_source_rate
         )
 
-    def relational_exchange(self, model):
+    def relational_exchange(
+        self, model: RelationalExchangeModel
+    ) -> RelationalExchangeField:
         """Evaluate the explicitly selected relational model without mutation.
 
         The shared owner refreshes its native two-channel pressure on a
@@ -2363,7 +2419,9 @@ class Network:
 
         return evaluate_relational_exchange(self.G, model=model)
 
-    def relational_uniform_tangent(self, model):
+    def relational_uniform_tangent(
+        self, model: RelationalExchangeModel
+    ) -> RelationalUniformTangent:
         """Observe the declared law's derivative at uniform represented form.
 
         The report retains the native field and represented offset residuals.
@@ -2374,7 +2432,9 @@ class Network:
 
         return evaluate_relational_uniform_tangent(self.G, model=model)
 
-    def relational_consensus_tangent(self, model):
+    def relational_consensus_tangent(
+        self, model: RelationalExchangeModel
+    ) -> RelationalConsensusTangent:
         """Observe the native Jacobian at phase consensus with arbitrary form.
 
         Exact captured phase equality admits the shared derivative; the
@@ -2385,7 +2445,14 @@ class Network:
 
         return evaluate_relational_consensus_tangent(self.G, model=model)
 
-    def relational_pattern(self, model, *, reference_phase, regions, cycles=()):
+    def relational_pattern(
+        self,
+        model: RelationalExchangeModel,
+        *,
+        reference_phase: Mapping[Hashable, RealInput],
+        regions: Iterable[Iterable[Hashable]],
+        cycles: Iterable[Iterable[Hashable]] = (),
+    ) -> RelationalPatternObservation:
         """Observe supplied regions and phase lifts under the selected joint law.
 
         Retains complete centered coordinates, separate form/phase norms and
@@ -2412,7 +2479,13 @@ class Network:
             cycles=cycles,
         )
 
-    def relational_attachment(self, other, model, *, bridge):
+    def relational_attachment(
+        self,
+        other: Network,
+        model: RelationalExchangeModel,
+        *,
+        bridge: Iterable[Hashable],
+    ) -> RelationalAttachmentObservation:
         """Compare two admitted networks with one supplied hypothetical bridge.
 
         The shared observer requires disjoint components and independently
@@ -2432,7 +2505,13 @@ class Network:
             self.G, other.G, model=model, bridge=bridge
         )
 
-    def relational_relocation(self, model, *, remove_bridge, add_bridge):
+    def relational_relocation(
+        self,
+        model: RelationalExchangeModel,
+        *,
+        remove_bridge: Iterable[Hashable],
+        add_bridge: Iterable[Hashable],
+    ) -> RelationalRelocationObservation:
         """Observe a supplied bridge relocation without modifying this network.
 
         Removing the ordered old bridge must separate two nontrivial connected
@@ -2448,7 +2527,9 @@ class Network:
             self.G, model=model, remove_bridge=remove_bridge, add_bridge=add_bridge
         )
 
-    def relational_reset(self, after, *, storage_scale):
+    def relational_reset(
+        self, after: Network, *, storage_scale: RealInput
+    ) -> RelationalResetObservation:
         """Compare joint state/support storage with a supplied endpoint network.
 
         The shared observer retains weighted form and bare-support phase
@@ -2466,8 +2547,14 @@ class Network:
         return observe_relational_reset(self.G, after.G, storage_scale=storage_scale)
 
     def relational_sine_pair_emission(
-        self, reference_model, *, pairs, pair_index, boost, phase_turns=None
-    ):
+        self,
+        reference_model: RelationalExchangeModel,
+        *,
+        pairs: Iterable[Iterable[Hashable]],
+        pair_index: int,
+        boost: RealInput,
+        phase_turns: Iterable[int] | None = None,
+    ) -> SinePairEmissionAssessment:
         """Assess structural AL outcomes on an exact unordered sine pair.
 
         The shared owner captures the conservative normalized-sine comparison
@@ -2488,7 +2575,9 @@ class Network:
             phase_turns=phase_turns,
         )
 
-    def relational_capture(self, model, *, cycles):
+    def relational_capture(
+        self, model: RelationalExchangeModel, *, cycles: Iterable[Iterable[Hashable]]
+    ) -> RelationalCaptureCertificate:
         """Check the sufficient exact reflected two-ring capture theorem.
 
         The shared observer retains fresh native fields, exact symmetry
@@ -2501,7 +2590,9 @@ class Network:
 
         return certify_relational_capture(self.G, model=model, cycles=cycles)
 
-    def relational_consensus_capture(self, model, *, cycles):
+    def relational_consensus_capture(
+        self, model: RelationalExchangeModel, *, cycles: Iterable[Iterable[Hashable]]
+    ) -> RelationalConsensusCaptureCertificate:
         """Bound ideal relaxation from a reflected phase-consensus preparation.
 
         The shared owner checks the fixed native law, support and form budget,
@@ -2514,7 +2605,9 @@ class Network:
 
         return certify_relational_consensus_capture(self.G, model=model, cycles=cycles)
 
-    def relational_consensus_formation_obstruction(self, model, *, cycles):
+    def relational_consensus_formation_obstruction(
+        self, model: RelationalExchangeModel, *, cycles: Iterable[Iterable[Hashable]]
+    ) -> RelationalConsensusFormationObstruction:
         """Exclude aligned unit winding from bounded full-form phase consensus.
 
         The shared owner retains arbitrary form on the declared two-ring
@@ -2532,8 +2625,15 @@ class Network:
         )
 
     def relational_transit_capture(
-        self, *, model, cycles, horizon, time_step, order=12, requested_sector=1
-    ):
+        self,
+        *,
+        model: RelationalExchangeModel,
+        cycles: Iterable[Iterable[Hashable]],
+        horizon: RealInput,
+        time_step: RealInput,
+        order: int = 12,
+        requested_sector: int | None = 1,
+    ) -> RelationalTransitCertificate:
         """Enclose a conditional continuous transit into a protected basin.
 
         The shared owner validates its reflected two-ring model premises and
@@ -2556,7 +2656,13 @@ class Network:
             requested_sector=requested_sector,
         )
 
-    def relational_local_capture(self, model, *, cycles, target_sector=1):
+    def relational_local_capture(
+        self,
+        model: RelationalExchangeModel,
+        *,
+        cycles: Iterable[Iterable[Hashable]],
+        target_sector: int = 1,
+    ) -> RelationalLocalCaptureCertificate:
         """Check a full-state local basin without projecting approximate symmetry.
 
         This certificate requires two supplied five-node rings with bridges
@@ -2573,7 +2679,13 @@ class Network:
             self.G, model=model, cycles=cycles, target_sector=target_sector
         )
 
-    def relational_cycle_capture(self, model, *, cycle, target_sector=1):
+    def relational_cycle_capture(
+        self,
+        model: RelationalExchangeModel,
+        *,
+        cycle: Iterable[Hashable],
+        target_sector: int = 1,
+    ) -> RelationalCycleCaptureCertificate:
         """Check the sufficient acute winding basin on one supplied unit C5.
 
         Exact phase lifts and cosine bounds test the single-ring energy
@@ -2587,7 +2699,13 @@ class Network:
             self.G, model=model, cycle=cycle, target_sector=target_sector
         )
 
-    def relational_detachment(self, model, *, cycles, target_sector=1):
+    def relational_detachment(
+        self,
+        model: RelationalExchangeModel,
+        *,
+        cycles: Iterable[Iterable[Hashable]],
+        target_sector: int = 1,
+    ) -> RelationalDetachmentObservation:
         """Assess removal of the two matching bridges without executing it.
 
         The supplied two-ring support is observed before the hypothetical
@@ -2602,7 +2720,13 @@ class Network:
             self.G, model=model, cycles=cycles, target_sector=target_sector
         )
 
-    def relational_sector_geometry(self, *, storage_scale, cycles, target_sector=1):
+    def relational_sector_geometry(
+        self,
+        *,
+        storage_scale: RealInput,
+        cycles: Iterable[Iterable[Hashable]],
+        target_sector: int = 1,
+    ) -> RelationalSectorGeometry:
         """Observe the two-ring acute sector and storage barrier without a law.
 
         Only supplied unit support, signed form, circular phase and the positive
@@ -2620,7 +2744,13 @@ class Network:
             target_sector=target_sector,
         )
 
-    def relational_sector_capture(self, model, *, cycles, target_sector=1):
+    def relational_sector_capture(
+        self,
+        model: RelationalExchangeModel,
+        *,
+        cycles: Iterable[Iterable[Hashable]],
+        target_sector: int = 1,
+    ) -> RelationalSectorCaptureCertificate:
         """Check a full acute-sector energy barrier around an aligned twist.
 
         Exact pi-affine edge gaps and cycle periods establish the sector;
@@ -2638,7 +2768,13 @@ class Network:
             self.G, model=model, cycles=cycles, target_sector=target_sector
         )
 
-    def step_relational(self, model, *, dt, t=None):
+    def step_relational(
+        self,
+        model: RelationalExchangeModel,
+        *,
+        dt: float,
+        t: float | None = None,
+    ) -> RelationalExchangeStep:
         """Commit one admitted joint Euler step and return its detached evidence.
 
         Uses the shared relational owner, with explicit structural duration,
@@ -3143,7 +3279,7 @@ class TNFR:
         from ..rng import validate_seed
 
         seed = validate_seed(seed)
-        G = nx.Graph()
+        G: nx.Graph[int] = nx.Graph()
         for i in range(num_nodes):
             create_nfr(i, graph=G, epi=0.0, vf=1.0, theta=0.0)
         return Network(G, name, seed=seed)

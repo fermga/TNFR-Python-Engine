@@ -307,7 +307,7 @@ def build_element_radial_pattern(Z: int, *, seed: int = 42) -> nx.Graph:
     if Z < 1:
         Z = 1
 
-    G = nx.Graph()
+    G: nx.Graph[int] = nx.Graph()
     nucleus = 0
     G.add_node(nucleus, role="nucleus")
 

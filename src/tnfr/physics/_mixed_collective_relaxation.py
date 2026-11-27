@@ -6,9 +6,11 @@ without multiplying it by time. Nominal tangent modes remain distinct from
 nonlinear actual response. No trajectory, eigenvalue solver or record runs.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import I, cos, pi_interval
 from ._mixed_persistent_contact import (
     _assess_mixed_persistent_contact,
@@ -136,11 +138,11 @@ class _MixedCollectiveRelaxation:
 
 def _assess_mixed_collective_relaxation(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    full_observation_error_bound,
-    form_only_observation_error_bound,
-):
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    full_observation_error_bound: "RealInput",
+    form_only_observation_error_bound: "RealInput",
+) -> "_MixedCollectiveRelaxation":
     """Rebuild filtered actual output and one fixed matched simpler model."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")

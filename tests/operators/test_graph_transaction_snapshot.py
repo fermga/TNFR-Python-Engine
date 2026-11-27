@@ -13,7 +13,7 @@ from decimal import Decimal
 from enum import Enum
 from functools import partial
 from random import Random
-from types import MappingProxyType
+from types import MappingProxyType, ModuleType
 
 import networkx as nx
 import pytest
@@ -566,6 +566,44 @@ def test_snapshot_restores_python_function_owned_state_and_bindings() -> None:
     assert audit == {"calls": 0}
     assert closure_log == []
     assert observed_closure_calls() == 0
+
+
+@pytest.mark.parametrize("attribute", ("__module__", "__doc__"))
+def test_snapshot_restores_mutable_function_metadata(attribute):
+    def refresh(graph):
+        pass
+
+    graph = nx.Graph()
+    graph.graph["compute_delta_nfr"] = refresh
+    original = {"changes": []}
+    setattr(refresh, attribute, original)
+    snapshot = GraphTransactionSnapshot(graph)
+
+    original["changes"].append("changed")
+    setattr(refresh, attribute, None)
+    snapshot.restore(graph)
+
+    assert getattr(refresh, attribute) is original
+    assert original == {"changes": []}
+
+
+def test_snapshot_restores_module_binding_without_rolling_back_external_namespace():
+    def refresh(graph):
+        pass
+
+    module = ModuleType("callback_owner")
+    module.events = []
+    refresh.__module__ = module
+    graph = nx.Graph()
+    graph.graph["compute_delta_nfr"] = refresh
+    snapshot = GraphTransactionSnapshot(graph)
+
+    module.events.append("external")
+    refresh.__module__ = None
+    snapshot.restore(graph)
+
+    assert refresh.__module__ is module
+    assert module.events == ["external"]
 
 
 def test_snapshot_restores_bound_method_receiver_and_live_graph_alias() -> None:

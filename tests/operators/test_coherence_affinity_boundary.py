@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import math
+import multiprocessing
+from concurrent.futures import ProcessPoolExecutor
 from copy import deepcopy
 from fractions import Fraction
+from functools import partial
 
 import networkx as nx
 import numpy as np
@@ -59,6 +62,23 @@ def test_affinity_is_not_a_psd_or_trace_definition_of_canonical_coherence() -> N
     assert np.linalg.eigvalsh(matrix)[0] == pytest.approx(1.0 - np.sqrt(2.0))
     assert np.trace(matrix) / len(matrix) == 1.0
     assert compute_coherence(graph) == pytest.approx(0.5)
+
+
+def test_python_affinity_with_spawned_workers_matches_serial(monkeypatch) -> None:
+    import tnfr.metrics.coherence as affinity
+
+    graph = _configured_path()
+    graph.nodes["right"]["phase"] = math.pi
+    expected = coherence_matrix(graph, use_numpy=False, n_jobs=1, _record_history=False)
+    monkeypatch.setattr(
+        affinity,
+        "ProcessPoolExecutor",
+        partial(ProcessPoolExecutor, mp_context=multiprocessing.get_context("spawn")),
+    )
+    assert (
+        coherence_matrix(graph, use_numpy=False, n_jobs=2, _record_history=False)
+        == expected
+    )
 
 
 def test_hamiltonian_builder_handles_dense_three_by_three_affinity() -> None:

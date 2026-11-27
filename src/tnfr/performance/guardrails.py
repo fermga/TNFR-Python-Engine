@@ -13,7 +13,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from time import perf_counter
-from typing import Any, Callable
+from typing import Any, Callable, ParamSpec, TypeVar
+
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
 
 __all__ = [
     "PerformanceRegistry",
@@ -64,7 +67,9 @@ class PerformanceRegistry:
         }
 
 
-def perf_guard(label: str, registry: PerformanceRegistry | None) -> Callable:
+def perf_guard(
+    label: str, registry: PerformanceRegistry | None
+) -> Callable[[Callable[_P, _R]], Callable[_P, _R]]:
     """Decorator adding a single perf_counter measurement if registry provided.
 
     Parameters
@@ -75,8 +80,8 @@ def perf_guard(label: str, registry: PerformanceRegistry | None) -> Callable:
         Active registry; if None instrumentation is skipped.
     """
 
-    def decorator(fn: Callable) -> Callable:
-        def wrapped(*args, **kwargs):  # type: ignore[override]
+    def decorator(fn: Callable[_P, _R]) -> Callable[_P, _R]:
+        def wrapped(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             if registry is None:
                 return fn(*args, **kwargs)
             start = perf_counter()

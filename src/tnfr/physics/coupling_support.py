@@ -5,19 +5,25 @@ the full pressure graph. Exact detached balances, current readouts and actual
 operator admission are separate. No function below evolves EPI or a graph.
 """
 
-from collections.abc import Mapping, Set
+from __future__ import annotations
+
+from collections.abc import Hashable, Iterable, Mapping, Set
 from dataclasses import dataclass
 from fractions import Fraction
+from typing import TypeVar
 
-from .._exact_time import exact_or_represented_real, finite_represented_real
+from .._exact_time import RealInput, exact_or_represented_real, finite_represented_real
 from ..alias import get_attr
 from ..constants.aliases import ALIAS_THETA
-from ..types import Glyph
+from ..types import Glyph, TNFRGraph
 from ._cycle_algebra import Matrix, Vector, dot, ordered_vector
 from ._exact_linear_algebra import exact_square_matrix_product
 from .support_transport import SupportTransportSnapshot, _energy, _laplacian
 from .support_transport import _support_components as _components
 from .support_transport import observe_support_transport
+
+_T = TypeVar("_T")
+
 
 __all__ = [
     "CompatibleCapacityBalance",
@@ -31,7 +37,7 @@ __all__ = [
 ]
 
 
-def _ordered(values, label):
+def _ordered(values: Iterable[_T], label: str) -> tuple[_T, ...]:
     if isinstance(values, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError(f"{label} must be an ordered sequence")
     try:
@@ -40,7 +46,7 @@ def _ordered(values, label):
         raise TypeError(f"{label} must be an ordered sequence") from exc
 
 
-def _node_order(nodes):
+def _node_order(nodes: Iterable[Hashable]) -> tuple[Hashable, ...]:
     result = _ordered(nodes, "nodes")
     if not result:
         raise ValueError(
@@ -51,7 +57,9 @@ def _node_order(nodes):
     return result
 
 
-def _neighbor_rows(neighbors, size, *, allow_empty):
+def _neighbor_rows(
+    neighbors: Iterable[Iterable[int]], size: int, *, allow_empty: bool
+) -> tuple[tuple[int, ...], ...]:
     rows = tuple(
         _ordered(row, "neighbor row") for row in _ordered(neighbors, "neighbors")
     )
@@ -100,10 +108,10 @@ class CompatibleCapacityBalance:
 
 def derive_compatible_capacity_balance(
     *,
-    nodes,
-    neighbors,
-    capacity,
-    coupling_factor,
+    nodes: Iterable[Hashable],
+    neighbors: Iterable[Iterable[int]],
+    capacity: Iterable[RealInput],
+    coupling_factor: RealInput,
 ) -> CompatibleCapacityBalance:
     """Derive component means, fixed points and a capacity Dirichlet balance.
 
@@ -142,7 +150,7 @@ def derive_compatible_capacity_balance(
     )
     components = _components(rows)
 
-    def means(values):
+    def means(values: "tuple[Fraction, ...]") -> "tuple[Fraction, ...]":
         return tuple(
             sum((degrees[i] * values[i] for i in component), Fraction(0))
             / sum(degrees[i] for i in component)
@@ -223,7 +231,7 @@ class CouplingSupportObservation:
     balance: CompatibleCapacityBalance | None
 
 
-def observe_coupling_support(G) -> CouplingSupportObservation:
+def observe_coupling_support(G: "TNFRGraph") -> CouplingSupportObservation:
     """Read the actual U3 capacity graph without changing nodes or caches.
 
     Scope is a nonempty simple undirected loop-free graph with enabled UM capacity
@@ -355,8 +363,8 @@ class AntipodalRegionPhaseBalance:
 
 def derive_antipodal_region_phase_balance(
     *,
-    coupling_phase_factor,
-    coherence_phase_factor,
+    coupling_phase_factor: "RealInput",
+    coherence_phase_factor: "RealInput",
 ) -> AntipodalRegionPhaseBalance:
     """Derive the exact local phase response of all-target UM followed by IL.
 
@@ -415,7 +423,9 @@ def derive_antipodal_region_phase_balance(
         phase_factor=alpha,
     )
 
-    def restrict(matrix):
+    def restrict(
+        matrix: "tuple[tuple[Fraction, ...], ...]",
+    ) -> "tuple[tuple[Fraction, ...], ...]":
         basis = ((1, 1, 0, 0, -1, -1), (0, 0, 1, -1, 0, 0))
         columns = tuple(tuple(dot(row, vector) for row in matrix) for vector in basis)
         for column in columns:
@@ -478,10 +488,7 @@ class AntipodalRegionPhaseResponse:
 
 
 def observe_antipodal_region_phase_response(
-    reference,
-    *,
-    interior,
-    bridge,
+    reference: AntipodalRegionPhaseBalance, *, interior: RealInput, bridge: RealInput
 ) -> AntipodalRegionPhaseResponse:
     """Apply the rederived exact Jacobians to a declared tangent direction.
 
@@ -499,7 +506,7 @@ def observe_antipodal_region_phase_response(
     coupled = tuple(dot(row, before) for row in reference.coupling_matrix)
     after = tuple(dot(row, coupled) for row in reference.coherence_matrix)
 
-    def embed(values):
+    def embed(values: "tuple[Fraction, ...]") -> "tuple[Fraction, ...]":
         a, b = values
         return a, a, b, -b, -a, -a
 

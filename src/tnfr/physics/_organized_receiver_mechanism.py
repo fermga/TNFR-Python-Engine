@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import I, cos, pi_interval, sin, sqrt
 from ._organized_network_capture import (
@@ -101,7 +102,7 @@ class _OrganizedReceiverMechanism:
 
 
 def _assess_organized_receiver_mechanism(
-    *, form_error_bound, phase_error_bound
+    *, form_error_bound: RealInput, phase_error_bound: RealInput
 ) -> _OrganizedReceiverMechanism:
     """Rebuild the fixed-source mechanism from admitted primitive allowances."""
     rx = _exact(form_error_bound, "form_error_bound")
@@ -125,7 +126,7 @@ def _assess_organized_receiver_mechanism(
         Q(0),
     )
     contact = sum(costs, Q(0)) - internal
-    gradient_l1 = sum(abs(value) for value in gradient)
+    gradient_l1 = sum((abs(value) for value in gradient), Q(0))
     correction = gradient_l1 * rx + 108 * (rx**2 + rt**2)
     pi = pi_interval()
     gamma = geometry.gamma_bounds

@@ -48,6 +48,7 @@ def _copy_deepcopyable_attributes(attributes: Any) -> dict[Any, Any]:
 def _detached_probe_graph(graph: "nx.Graph") -> "nx.Graph":
     """Build a logical operator probe without monitors, caches, or locks."""
 
+    probe: nx.Graph
     if graph.is_multigraph():
         probe = nx.MultiDiGraph() if graph.is_directed() else nx.MultiGraph()
     else:
@@ -61,7 +62,7 @@ def _detached_probe_graph(graph: "nx.Graph") -> "nx.Graph":
     probe.graph.update(_copy_deepcopyable_attributes(graph_attributes))
     for node, data in graph.nodes(data=True):
         probe.add_node(node, **_copy_deepcopyable_attributes(data))
-    if graph.is_multigraph():
+    if isinstance(graph, nx.MultiGraph):
         for left, right, key, data in graph.edges(keys=True, data=True):
             probe.add_edge(
                 left,

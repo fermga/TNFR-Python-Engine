@@ -7,10 +7,12 @@ two coordinates per retained node. No trajectory or contact event is run.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._fixed_rows import fixed_triple
 from ..mathematics._comparison_flow import (
     MAX_COMPARISON_DIMENSION,
     MAX_NONNEGATIVE_EXPONENTIAL_STEP,
@@ -19,7 +21,7 @@ from ..mathematics._comparison_flow import (
 )
 from ..mathematics._exact_linear_algebra import exact_matrix_product
 from ..mathematics._rational_interval import I
-from ._sine_flow import _held_quarter_sine_field
+from ._sine_flow import _held_quarter_sine_field, _QuarterSineField
 from ._sine_preparation import _prepared_coordinate_vector
 from .relational_observations import _ordered
 from .relational_sine_support import _support_topology
@@ -52,7 +54,7 @@ class _RetainedBoundaryPreparation:
     arithmetic_observation_weights: tuple[Q, ...]
     inverse_capacity_observation_weights: tuple[Q, ...]
 
-    def make_reduced_field(self):
+    def make_reduced_field(self) -> _QuarterSineField:
         """Re-admit stored primitives and compile only the retained rows.
 
         No cached indices, matrices, rates or verdicts are consumed. The
@@ -145,18 +147,18 @@ class _PreparedSineRetainedBoundary(_RetainedBoundaryPreparation):
 
 def _admit_retained_boundary(
     *,
-    nodes,
-    edges,
-    conductances,
-    capacity,
-    gamma,
-    retained_nodes,
-    observation_nodes,
-    retained_initial_form,
-    retained_initial_phase,
-    hidden_reference_form,
-    hidden_reference_phase,
-):
+    nodes: Iterable[Hashable],
+    edges: Iterable[Iterable[Hashable]],
+    conductances: Iterable[RealInput],
+    capacity: Iterable[RealInput],
+    gamma: RealInput,
+    retained_nodes: Iterable[Hashable],
+    observation_nodes: Iterable[Hashable],
+    retained_initial_form: Iterable[RealInput],
+    retained_initial_phase: Iterable[RealInput],
+    hidden_reference_form: Iterable[RealInput],
+    hidden_reference_phase: Iterable[RealInput],
+) -> _RetainedBoundaryPreparation:
     """Normalize primitive associations without sine or exponential work."""
     nodes = _ordered(nodes, "nodes", limit=MAX_COMPARISON_DIMENSION + 1)
     size = len(nodes)
@@ -259,7 +261,9 @@ def _admit_retained_boundary(
     )
 
 
-def _field_from_preparation(preparation, *, full=False):
+def _field_from_preparation(
+    preparation: _RetainedBoundaryPreparation, *, full: bool = False
+) -> _QuarterSineField:
     """Compile from freshly admitted primitive rows, never an incoming report."""
     return _held_quarter_sine_field(
         capacity=preparation.capacity,
@@ -274,7 +278,9 @@ def _field_from_preparation(preparation, *, full=False):
     )
 
 
-def _boundary_matrix_vector(matrix, vector):
+def _boundary_matrix_vector(
+    matrix: tuple[tuple[Q, ...], ...], vector: tuple[Q, ...]
+) -> tuple[Q, ...]:
     return tuple(
         row[0]
         for row in exact_matrix_product(matrix, tuple((value,) for value in vector))
@@ -283,24 +289,24 @@ def _boundary_matrix_vector(matrix, vector):
 
 def _prepared_sine_retained_boundary(
     *,
-    nodes,
-    edges,
-    conductances,
-    capacity,
-    gamma,
-    retained_nodes,
-    observation_nodes,
-    retained_initial_form,
-    retained_initial_phase,
-    hidden_reference_form,
-    hidden_reference_phase,
-    hidden_form_error_bounds,
-    hidden_phase_error_bounds,
-    elapsed_time,
-    reading_error_bound,
-    tolerance,
-    inverse_capacity_reading_error_bound=None,
-    inverse_capacity_tolerance=None,
+    nodes: Iterable[Hashable],
+    edges: Iterable[Iterable[Hashable]],
+    conductances: Iterable[RealInput],
+    capacity: Iterable[RealInput],
+    gamma: RealInput,
+    retained_nodes: Iterable[Hashable],
+    observation_nodes: Iterable[Hashable],
+    retained_initial_form: Iterable[RealInput],
+    retained_initial_phase: Iterable[RealInput],
+    hidden_reference_form: Iterable[RealInput],
+    hidden_reference_phase: Iterable[RealInput],
+    hidden_form_error_bounds: Iterable[RealInput],
+    hidden_phase_error_bounds: Iterable[RealInput],
+    elapsed_time: RealInput,
+    reading_error_bound: RealInput,
+    tolerance: RealInput,
+    inverse_capacity_reading_error_bound: RealInput | None = None,
+    inverse_capacity_tolerance: RealInput | None = None,
 ) -> _PreparedSineRetainedBoundary:
     """Certify a smaller clamped-boundary predictor for one fixed support.
 
@@ -430,8 +436,8 @@ def _prepared_sine_retained_boundary(
         a + b + c for a, b, c in zip(initialization_error, drift_error, feedback_error)
     )
 
-    def project(weights):
-        return tuple(
+    def project(weights: tuple[Q, ...]) -> tuple[Q, Q, Q]:
+        return fixed_triple(
             sum((weight * value for weight, value in zip(weights, vector)), Q(0))
             for vector in (initialization_error, drift_error, feedback_error)
         )

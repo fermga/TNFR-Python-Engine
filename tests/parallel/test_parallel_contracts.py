@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import math
+import sys
+from fractions import Fraction
 
 import networkx as nx
 import pytest
@@ -17,6 +19,7 @@ from tnfr.parallel.distributed import (
     _merge_si_chunks,
 )
 from tnfr.parallel.engine import TNFRParallelEngine
+from tnfr.parallel.partitioner import _PartitionGeometry
 
 
 def _graph(graph_type=nx.Graph):
@@ -171,10 +174,10 @@ def test_partitioner_spatial_index_respects_phase_wrap():
     phases = {0: math.pi - 0.01, 1: -math.pi + 0.01, 2: 0.0}
     nx.set_node_attributes(graph, 1.0, ALIAS_VF[0])
     nx.set_node_attributes(graph, phases, ALIAS_THETA[0])
-    partitioner._build_spatial_index(graph)
+    geometry = _PartitionGeometry.from_graph(graph, spatial=True)
 
-    index_by_node = {node: index for index, node in partitioner._node_index_map.items()}
-    coords = partitioner._kdtree.data
+    index_by_node = geometry.order
+    coords = geometry.tree.data
     wrap_distance = math.dist(coords[index_by_node[0]], coords[index_by_node[1]])
     opposite_distance = math.dist(coords[index_by_node[0]], coords[index_by_node[2]])
     assert wrap_distance < opposite_distance
@@ -220,3 +223,117 @@ def test_partitioner_canonical_zero_precedes_invalid_legacy_aliases():
     partitions = partitioner.partition_network(graph)
     assert len(partitions) == 1
     assert partitioner._compute_community_coherence(graph, {0}, 1) == pytest.approx(1.0)
+
+
+@pytest.mark.parametrize("spatial", [False, True])
+def test_partition_captures_each_coordinate_once_per_call(monkeypatch, spatial):
+    from tnfr.parallel import partitioner as owner
+
+    graph = nx.path_graph(30)
+    original = owner._coordinates
+    visits = []
+
+    def observe(graph, node):
+        visits.append(node)
+        return original(graph, node)
+
+    monkeypatch.setattr(owner, "_coordinates", observe)
+    partitioner = FractalPartitioner(use_spatial_index=spatial, adaptive=False)
+    partitioner.partition_network(graph)
+    assert visits == list(graph)
+    visits.clear()
+    graph.nodes[0][ALIAS_VF[0]] = -1.0
+    with pytest.raises(ValueError, match="nonnegative"):
+        partitioner.partition_network(graph)
+    assert visits == [0]
+
+
+@pytest.mark.parametrize("frequency", [sys.float_info.max, math.ulp(0.0)])
+def test_spatial_index_admits_very_large_and_tiny_finite_frequency_scales(frequency):
+    partitioner = FractalPartitioner(adaptive=False)
+    if not partitioner.use_spatial_index:
+        pytest.skip("SciPy KDTree is unavailable")
+    graph = nx.path_graph(4)
+    nx.set_node_attributes(graph, frequency, ALIAS_VF[0])
+    geometry = _PartitionGeometry.from_graph(graph, spatial=True)
+    assert list(geometry.tree.data[:, 0]) == [0.0] * len(graph)
+    assert set.union(
+        *(nodes for nodes, _ in partitioner.partition_network(graph))
+    ) == set(graph)
+    graph.nodes[0][ALIAS_VF[0]] = 0.0
+    geometry = _PartitionGeometry.from_graph(graph, spatial=True)
+    assert list(geometry.tree.data[:, 0]) == pytest.approx(
+        [-math.sqrt(3)] + [1 / math.sqrt(3)] * 3
+    )
+
+
+def test_spatial_query_with_more_tied_points_than_neighbors_respects_limit():
+    graph = nx.empty_graph(60)
+    if not FractalPartitioner().use_spatial_index:
+        pytest.skip("SciPy KDTree is unavailable")
+    geometry = _PartitionGeometry.from_graph(graph, spatial=True)
+    for node in graph:
+        choices = geometry.candidates(graph, node, set(graph), k=3)
+        assert len(choices) == 3
+        assert node not in choices
+
+
+def test_community_affinity_of_opposing_extreme_phase_coordinates_is_finite():
+    graph = nx.path_graph(2)
+    magnitude = sys.float_info.max
+    nx.set_node_attributes(graph, {0: magnitude, 1: -magnitude}, ALIAS_THETA[0])
+    p = FractalPartitioner(use_spatial_index=False)
+    cosine_of_twice_phase = 1.0 - 2.0 * math.sin(magnitude) ** 2
+    assert p._compute_community_affinity(graph, {0}, 1) == pytest.approx(
+        0.6 + 0.4 * cosine_of_twice_phase, abs=1e-15
+    )
+    assert set.union(*(nodes for nodes, _ in p.partition_network(graph))) == set(graph)
+
+
+@pytest.mark.parametrize("alias", [ALIAS_THETA[0], ALIAS_VF[0]])
+def test_partitioner_rejects_nonzero_input_lost_in_binary64(alias):
+    graph = nx.empty_graph(1)
+    graph.nodes[0][alias] = Fraction(1, 2**1200)
+    with pytest.raises(ValueError, match="underflows"):
+        FractalPartitioner(use_spatial_index=False).partition_network(graph)
+
+
+@pytest.mark.parametrize(
+    "pair", [(1e15, math.nextafter(1e15, math.inf)), (0.0, 4e-162)]
+)
+def test_two_distinct_frequencies_have_unit_standardized_distance_from_the_mean(pair):
+    if not FractalPartitioner().use_spatial_index:
+        pytest.skip("SciPy KDTree is unavailable")
+    graph = nx.path_graph(2)
+    nx.set_node_attributes(graph, dict(enumerate(pair)), ALIAS_VF[0])
+    geometry = _PartitionGeometry.from_graph(graph, spatial=True)
+    assert list(geometry.tree.data[:, 0]) == [-1.0, 1.0]
+
+
+def test_interleaved_partitions_keep_their_own_neighbor_index(monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    p = FractalPartitioner(max_partition_size=3, adaptive=False)
+    if not p.use_spatial_index:
+        pytest.skip("SciPy KDTree is unavailable")
+
+    def graph_for(label, size):
+        graph = nx.empty_graph([(label, i) for i in range(size)])
+        for node in graph:
+            graph.nodes[node]["phase"] = math.pi * (node[1] % 2)
+        return graph
+
+    graphs = (graph_for("left", 9), graph_for("right", 12))
+    expected = [[nodes for nodes, _ in p.partition_network(graph)] for graph in graphs]
+    arrivals = Barrier(2)
+    detect = p._detect_tnfr_communities
+
+    def interleave(graph, geometry):
+        arrivals.wait(timeout=10)
+        return detect(graph, geometry)
+
+    monkeypatch.setattr(p, "_detect_tnfr_communities", interleave)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        runs = list(pool.map(p.partition_network, graphs))
+    assert [[nodes for nodes, _ in run] for run in runs] == expected

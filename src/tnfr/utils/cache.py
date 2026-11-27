@@ -296,8 +296,7 @@ class CacheManager:
         encoder: Callable[[Any], Any] | None = None,
         decoder: Callable[[Any], Any] | None = None,
     ) -> None:
-        """Register `
-        ame`` with ``factory`` and optional lifecycle hooks."""
+        """Register a named cache with its factory and optional lifecycle hooks."""
 
         if lock_factory is None:
             lock_factory = threading.RLock
@@ -1116,7 +1115,7 @@ def _same_node_snapshot(previous: tuple[Any, ...], current: tuple[Any, ...]) -> 
 
 
 def _node_set_checksum_no_nodes(
-    G: nx.Graph,
+    G: GraphLike,
     graph: Any,
     *,
     presorted: bool,
@@ -1127,7 +1126,7 @@ def _node_set_checksum_no_nodes(
 
 
 def node_set_checksum(
-    G: nx.Graph,
+    G: GraphLike,
     nodes: Iterable[Any] | None = None,
     *,
     presorted: bool = False,
@@ -1223,7 +1222,7 @@ def _update_node_cache(
 
 
 def _refresh_node_list_cache(
-    G: nx.Graph,
+    G: GraphLike,
     graph: Any,
     *,
     sort_nodes: bool,
@@ -1248,7 +1247,7 @@ def _refresh_node_list_cache(
     return nodes
 
 
-def _cache_node_list(G: nx.Graph) -> tuple[Any, ...]:
+def _cache_node_list(G: GraphLike) -> tuple[Any, ...]:
     """Validate one ordered snapshot and reuse graph-owned derived maps.
 
     NetworkX permits mutations without TNFR version hooks, including filtered
@@ -1279,14 +1278,14 @@ def _cache_node_list(G: nx.Graph) -> tuple[Any, ...]:
     return cache.nodes
 
 
-def cached_node_list(G: nx.Graph) -> tuple[Any, ...]:
+def cached_node_list(G: GraphLike) -> tuple[Any, ...]:
     """Public wrapper returning the cached node tuple for ``G``."""
 
     return _cache_node_list(G)
 
 
 def _ensure_node_map(
-    G: TNFRGraph,
+    G: GraphLike,
     *,
     attrs: tuple[str, ...],
     sort: bool = False,
@@ -1324,13 +1323,13 @@ def _ensure_node_map(
     return cast(dict[NodeId, int], getattr(cache, attrs[0]))
 
 
-def ensure_node_index_map(G: TNFRGraph) -> dict[NodeId, int]:
+def ensure_node_index_map(G: GraphLike) -> dict[NodeId, int]:
     """Return cached node-to-index mapping for ``G``."""
 
     return _ensure_node_map(G, attrs=("idx",), sort=False)
 
 
-def ensure_node_offset_map(G: TNFRGraph) -> dict[NodeId, int]:
+def ensure_node_offset_map(G: GraphLike) -> dict[NodeId, int]:
     """Return cached node-to-offset mapping for ``G``."""
 
     sort = bool(G.graph.get("SORT_NODES", False))

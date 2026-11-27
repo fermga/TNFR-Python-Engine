@@ -206,6 +206,7 @@ def _total_charge_from_density(charge: Mapping[Any, float]) -> float:
             finite_represented_real(value, "charge density")[0]
             for value in charge.values()
         )
+        total: float | Fraction
         try:
             total = math.fsum(values)
         except OverflowError:

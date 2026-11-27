@@ -16,7 +16,7 @@ trigonometry, modular phase arithmetic or a physical-unit identification.
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import combinations, product
@@ -287,13 +287,19 @@ def _owned_law() -> tuple[NativeMutationLaw, ExecutionPremises]:
     ):
         raise ValueError("current defaults leave the declared two-call domain")
 
-    def normalized(weights, channels, expected):
+    def normalized(
+        weights: Mapping[str, object],
+        channels: tuple[str, str, str],
+        expected: tuple[str, ...],
+    ) -> tuple[Q, Q, Q]:
         if set(weights) != set(expected):
             raise ValueError("default weight channels leave the supported law")
         exact = {name: _exact(value, name) for name, value in weights.items()}
         if min(exact.values()) < 0 or sum(exact.values()) <= 0:
             raise ValueError("default diagnostic weights must be nonnegative")
-        return tuple(exact[name] / sum(exact.values()) for name in channels)
+        total = sum(exact.values(), Q(0))
+        a, b, c = channels
+        return exact[a] / total, exact[b] / total, exact[c] / total
 
     pressure = normalized(
         cfg.DNFR_WEIGHTS, ("epi", "vf", "phase"), ("epi", "vf", "phase", "topo")
@@ -356,7 +362,7 @@ def _owned_law() -> tuple[NativeMutationLaw, ExecutionPremises]:
     ):
         raise ValueError("current defaults leave the supported scalar law")
 
-    def codes(values):
+    def codes(values: Iterable[str]) -> set[str]:
         return {FUNCTION_TO_GLYPH[value].value for value in values}
 
     destab, stabilizers, handlers = map(
@@ -407,33 +413,35 @@ def _owned_law() -> tuple[NativeMutationLaw, ExecutionPremises]:
     return law, premises
 
 
-def _constant(value=Q(0)):
+def _constant(value: Q = Q(0)) -> AffineExpression:
     return AffineExpression((Q(0),) * 5, value)
 
 
-def _add(*expressions):
+def _add(*expressions: AffineExpression) -> AffineExpression:
     return AffineExpression(
         tuple(
-            sum(expression.coefficients[i] for expression in expressions)
+            sum((expression.coefficients[i] for expression in expressions), Q(0))
             for i in range(5)
         ),
-        sum(expression.constant for expression in expressions),
+        sum((expression.constant for expression in expressions), Q(0)),
     )
 
 
-def _scale(expression, value):
+def _scale(expression: AffineExpression, value: int | Q) -> AffineExpression:
     return AffineExpression(
         tuple(value * x for x in expression.coefficients), value * expression.constant
     )
 
 
-def _laplacian(values):
+def _laplacian(values: Sequence[Q]) -> tuple[Q, ...]:
     return tuple(
         (values[(i - 1) % 5] + values[(i + 1) % 5]) / 2 - values[i] for i in range(5)
     )
 
 
-def _affine_laplacian(values):
+def _affine_laplacian(
+    values: Sequence[AffineExpression],
+) -> tuple[AffineExpression, ...]:
     return tuple(
         _add(
             _scale(values[(i - 1) % 5], Q(1, 2)),
@@ -444,7 +452,7 @@ def _affine_laplacian(values):
     )
 
 
-def _gains(law, old, branch):
+def _gains(law: NativeMutationLaw, old: tuple[Q, Q], branch: str) -> tuple[Q, Q]:
     p = law.phase_policy
     if branch == "stable":
         targets = p.kG_min, p.kL_min
@@ -458,10 +466,10 @@ def _gains(law, old, branch):
     )
     if not (p.kG_min <= result[0] <= p.kG_max and p.kL_min <= result[1] <= p.kL_max):
         raise ValueError("gain update leaves the declared rails")
-    return result
+    return result[0], result[1]
 
 
-def _phase(values, gains):
+def _phase(values: Sequence[Q], gains: tuple[Q, Q]) -> tuple[Q, ...]:
     g, local = gains
     return tuple(
         (1 - g - local) * values[i]
@@ -470,7 +478,15 @@ def _phase(values, gains):
     )
 
 
-def _controller_obligation(law, step, branch, values, traces, old, new):
+def _controller_obligation(
+    law: NativeMutationLaw,
+    step: int,
+    branch: str,
+    values: Sequence[Q],
+    traces: tuple[tuple[str, ...], ...],
+    old: tuple[Q, Q],
+    new: tuple[Q, Q],
+) -> ControllerObligation:
     disruptive = {getattr(value, "value", value) for value in DISRUPTORS}
     load = Q(
         sum(code in disruptive for trace in traces for code in trace),
@@ -505,7 +521,23 @@ def _controller_obligation(law, step, branch, values, traces, old, new):
     )
 
 
-def _prepare(spec):
+_AffineRow = tuple[AffineExpression, ...]
+_Prepared = tuple[
+    NativeMutationSlice,
+    NativeMutationLaw,
+    ExecutionPremises,
+    _AffineRow,
+    _AffineRow,
+    tuple[_AffineRow, _AffineRow, _AffineRow],
+    tuple[Q, ...],
+    tuple[Q, ...],
+    tuple[Q, ...],
+    tuple[ControllerObligation, ControllerObligation],
+    tuple[ParameterCheck, ...],
+]
+
+
+def _prepare(spec: NativeMutationSlice) -> _Prepared:
     if not isinstance(spec, NativeMutationSlice):
         raise TypeError("expected primitive NativeMutationSlice")
     law, premises = _owned_law()
@@ -627,21 +659,23 @@ def _prepare(spec):
     )
 
 
-def _key(key):
+def _key(key: CellKey) -> CellKey:
     if not isinstance(key, CellKey):
         raise TypeError("expected CellKey")
 
-    def peak(value, allowed, name):
+    def peak(
+        value: tuple[int, int], allowed: Iterable[tuple[int, int]], name: str
+    ) -> tuple[int, int]:
         if (
             not isinstance(value, (tuple, list))
             or len(value) != 2
             or any(type(x) is not int for x in value)
         ):
             raise ValueError(f"{name} requires integer block and sign")
-        value = tuple(value)
-        if value not in allowed:
+        pair = value[0], value[1]
+        if pair not in allowed:
             raise ValueError(f"{name} is not a canonical signed peak owner")
-        return value
+        return pair
 
     source = peak(key.source_peak, _SOURCE_PEAKS, "source peak")
     successor = (
@@ -652,7 +686,9 @@ def _key(key):
     return CellKey(source, successor)
 
 
-def _si_bases(spec, law, phases):
+def _si_bases(
+    spec: NativeMutationSlice, law: NativeMutationLaw, phases: Sequence[Q]
+) -> tuple[Q, ...]:
     """Shared fresh Si terms before subtracting the pressure ratio."""
     alpha, beta, gamma = law.stability
     maximum = max(spec.capacities)
@@ -663,12 +699,19 @@ def _si_bases(spec, law, phases):
     )
 
 
-def _cell(prepared, key):
+def _cell(prepared: _Prepared, key: CellKey) -> CompiledCell:
     spec, law, _, pressure, successor, boundaries, first, *_ = prepared
     key = _key(key)
     rows = []
 
-    def row(label, expression, rhs=Q(0), *, strict=False, unit="pressure"):
+    def row(
+        label: str,
+        expression: AffineExpression,
+        rhs: Q = Q(0),
+        *,
+        strict: bool = False,
+        unit: str = "pressure",
+    ) -> None:
         rows.append(
             LinearConstraint(
                 label, expression.coefficients, rhs - expression.constant, strict, unit
@@ -685,7 +728,9 @@ def _cell(prepared, key):
                 unit="form",
             )
 
-    def peak_rows(prefix, values, owner):
+    def peak_rows(
+        prefix: str, values: _AffineRow, owner: tuple[int, int]
+    ) -> AffineExpression:
         index, sign = owner
         peak = _scale(values[index], sign)
         row(f"{prefix}.peak.positive", _scale(peak, -1), strict=True)
@@ -715,7 +760,9 @@ def _cell(prepared, key):
         unit="form/time",
     )
 
-    def il_rows(prefix, values, bases, peak):
+    def il_rows(
+        prefix: str, values: _AffineRow, bases: Sequence[Q], peak: AffineExpression
+    ) -> None:
         for i in range(1, 5):
             for sign, name in ((1, "positive"), (-1, "negative")):
                 row(
@@ -759,7 +806,9 @@ def _cell(prepared, key):
     return CompiledCell(key, tuple(rows), direction)
 
 
-def _mask_boundary(law, bases, boundary):
+def _mask_boundary(
+    law: NativeMutationLaw, bases: Sequence[Q], boundary: str
+) -> MaskBoundaryProjection:
     """Eliminate normalized pressure by exact intervals of sums.
 
     This internal arithmetic helper receives only freshly rebuilt terms from
@@ -780,7 +829,7 @@ def _mask_boundary(law, bases, boundary):
     for peak in peaks:
         checks = list(common)
 
-        def require(label, lhs, rhs, relation="<="):
+        def require(label: str, lhs: Q, rhs: Q, relation: str = "<=") -> None:
             checks.append(ParameterCheck(f"{boundary}.{label}", lhs, rhs, relation))
 
         if peak is None:
@@ -789,10 +838,12 @@ def _mask_boundary(law, bases, boundary):
         elif peak[0] == 0:
             case = "source_target"
             require("target_ratio", target, Q(1))
-            require("surrounding_sum", Q(1), sum(budgets))
+            require("surrounding_sum", Q(1), sum(budgets, Q(0)))
         else:
             block, sign = peak
-            rest = sum(value for i, value in enumerate(budgets, start=1) if i != block)
+            rest = sum(
+                (value for i, value in enumerate(budgets, start=1) if i != block), Q(0)
+            )
             require(f"peak.b{block}.budget", Q(1), budgets[block - 1])
             if boundary == "source":
                 require("target_ratio", target, Q(1))

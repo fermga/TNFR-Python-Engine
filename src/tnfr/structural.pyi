@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any, Iterable, Sequence
+from typing import Any, Iterable, Sequence, TypeVar
 
 from tnfr.validation import NFRValidator
 from tnfr.validation import validate_sequence as validate_sequence
@@ -29,6 +29,8 @@ from .operators.definitions import Transition as Transition
 from .operators.registry import OPERATORS as OPERATORS
 from .types import DeltaNFRHook, NodeId, TNFRGraph
 
+_Node = TypeVar("_Node", bound=NodeId)
+
 __all__ = [
     "create_nfr",
     "create_math_nfr",
@@ -52,16 +54,16 @@ __all__ = [
 ]
 
 def create_nfr(
-    name: str,
+    name: _Node,
     *,
     epi: float = 0.0,
     vf: float = 1.0,
     theta: float = 0.0,
     graph: TNFRGraph | None = None,
     dnfr_hook: DeltaNFRHook = ...,
-) -> tuple[TNFRGraph, str]: ...
+) -> tuple[TNFRGraph, _Node]: ...
 def create_math_nfr(
-    name: str,
+    name: _Node,
     *,
     epi: float = 0.0,
     vf: float = 1.0,
@@ -84,7 +86,7 @@ def create_math_nfr(
     state_projector: BasicStateProjector | None = None,
     dynamics_engine: MathematicalDynamicsEngine | None = None,
     validator: NFRValidator | None = None,
-) -> tuple[TNFRGraph, str]: ...
+) -> tuple[TNFRGraph, _Node]: ...
 def run_sequence(
     G: TNFRGraph,
     node: NodeId,

@@ -32,6 +32,7 @@ set is exactly the primes; completeness unproven"* (claim ``NT-P07`` OPEN).
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from fractions import Fraction
 from itertools import combinations
@@ -342,7 +343,7 @@ def abundance_class(n: int) -> str:
 
 
 def pressure_by_class(
-    lo: int, hi: int, classifier=factor_class
+    lo: int, hi: int, classifier: Callable[[int], str] = factor_class
 ) -> dict[str, dict[str, float]]:
     r"""Per-class pressure statistics ``{class: {count, mean, min, max}}``."""
     buckets: dict[str, list[float]] = {}

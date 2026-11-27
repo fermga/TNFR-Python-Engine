@@ -7,10 +7,12 @@ and a global winding obstruction; it installs no runtime or trajectory law.
 
 from __future__ import annotations
 
+from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, pi_interval
 from .relational_sine_comparison import (
     SineExchangeComparison,
@@ -110,7 +112,7 @@ class SaddleStorageDiscriminator:
         "no_retained_response_is_authenticated_recomputed_or_rewritten",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project, _validate_label_groups
 
         _validate_comparison_labels(self.source)
@@ -124,7 +126,11 @@ class SaddleStorageDiscriminator:
 
 
 def assess_saddle_storage_discriminator(
-    source, *, cycle, initial_coordinate_radius, epsilon=Q(1, 2**32)
+    source: SineExchangeComparison,
+    *,
+    cycle: Iterable[Hashable],
+    initial_coordinate_radius: RealInput,
+    epsilon: RealInput = Q(1, 2**32),
 ) -> SaddleStorageDiscriminator:
     """Compare a rebuilt sine preparation with one explicit smooth alternative.
 

@@ -12,8 +12,8 @@ from tnfr.physics.remesh_history_stability import (
 
 @dataclass(frozen=True, slots=True)
 class RuntimeRemeshHistoryBridgeObservation:
-    cycle_result: EventRemeshCycleResult = field(..., repr=False)
-    exact_transition: UniformRemeshHistoryTransitionObservation = field(..., repr=False)
+    cycle_result: EventRemeshCycleResult = field(repr=False)
+    exact_transition: UniformRemeshHistoryTransitionObservation = field(repr=False)
     nodes: tuple[Hashable, ...]
     exact_metric_weights: ExactVector
     exact_history: ExactHistory
@@ -51,7 +51,7 @@ class RuntimeRemeshHistoryBridgeObservation:
     raw_binary64_replay_identified: bool
     bounded_binary64_replay_identified: bool
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
     def _proof_fields_are_intact(self) -> bool: ...
     @property
     def scope(self) -> str: ...

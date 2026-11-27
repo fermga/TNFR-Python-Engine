@@ -10,7 +10,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._fixed_rows import fixed_pair
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import INTERVAL_METHOD, I
 from ._sine_lyapunov import (
     _sine_lyapunov_coefficients,
@@ -90,7 +92,7 @@ class SineFormedClassMaintenance:
         "no_trajectory_solver_probe_count_scan_autonomous_event_or_physical_identity",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -101,15 +103,15 @@ class SineFormedClassMaintenance:
 
 def assess_sine_formed_class_maintenance(
     *,
-    formation_time,
-    probe_time,
-    probe_duration,
-    phase_increment,
-    form_error_bound,
-    phase_error_bound,
-    readout_error_bound,
-    radius,
-    common_dwell,
+    formation_time: RealInput,
+    probe_time: RealInput,
+    probe_duration: RealInput,
+    phase_increment: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    readout_error_bound: RealInput,
+    radius: RealInput,
+    common_dwell: RealInput,
 ) -> SineFormedClassMaintenance:
     """Assess a common repeated probe with a nonlinear uniform return bound.
 
@@ -166,8 +168,10 @@ def assess_sine_formed_class_maintenance(
     gap, rate = Q(1, 5), Q(2)
     coercivities = reference.coercivity_lower_bounds_by_class
     cosine = (
-        min(coercivities) / gap
-        if all(value is not None and value > 0 for value in coercivities)
+        min(coercivities[0], coercivities[1]) / gap
+        if coercivities[0] is not None
+        and coercivities[1] is not None
+        and min(coercivities[0], coercivities[1]) > 0
         else None
     )
     mu, upper_stiffness, lower_position, upper_position, lyapunov_rate = (
@@ -181,7 +185,7 @@ def assess_sine_formed_class_maintenance(
     )
     forms = reference.warmup_form_norm_upper_bounds
     phases = reference.warmup_target_phase_radius_upper_bounds
-    initial_values = tuple(
+    initial_values = fixed_pair(
         _sine_lyapunov_initial_upper(
             eta_upper=eta.hi,
             rate_upper=rate,
@@ -197,11 +201,15 @@ def assess_sine_formed_class_maintenance(
     flags = (False, False)
     trapped = all(reference.recovery_certified_by_class)
     if lyapunov_rate is not None and trapped:
+        if lower_position is None:
+            raise ArithmeticError(
+                "a certified decay rate requires positive lower stiffness"
+            )
         exponent = lyapunov_rate * dwell
         if exponent > _MAX_RATIONAL_EXPONENT:
             raise ValueError("lyapunov_decay_rate*common_dwell must not exceed4096")
         decay = I(*_negative_exp_bounds(exponent))
-        thresholds = tuple(
+        thresholds = fixed_pair(
             min(eta.lo * gap * x**2 / 16, lower_position * theta**2 / (4 * rate))
             for x, theta in zip(forms, phases)
         )
@@ -217,14 +225,16 @@ def assess_sine_formed_class_maintenance(
             for value in initial_values
         )
         returned, form_squares, phase_squares = tuple(zip(*returned_rows))
-        energy_margins = tuple(I(q - value) for q, value in zip(thresholds, returned))
-        form_margins = tuple(
+        energy_margins = fixed_pair(
+            I(q - value) for q, value in zip(thresholds, returned)
+        )
+        form_margins = fixed_pair(
             I(x**2 / 4 - value) for x, value in zip(forms, form_squares)
         )
-        phase_margins = tuple(
+        phase_margins = fixed_pair(
             I(theta**2 / 4 - value) for theta, value in zip(phases, phase_squares)
         )
-        flags = tuple(
+        flags = fixed_pair(
             form_margins[i].lo > 0 and phase_margins[i].lo > 0 for i in (0, 1)
         )
     reasons = tuple(

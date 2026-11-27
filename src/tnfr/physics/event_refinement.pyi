@@ -16,6 +16,9 @@ from ..operators.event_timing import ScheduledOperatorEvent
 from ..operators.network_stage import MutationStageDecisionObservation
 from .mutation_trigger import MutationTriggerCertificate
 
+_OBSERVATION_SCOPE: str
+_COMPARISON_SCOPE: str
+
 @dataclass(frozen=True, slots=True)
 class EventLocalZHIRPrejumpObservation:
     event_identity: tuple[int, int, int, str, str]
@@ -52,8 +55,8 @@ class EventLocalZHIRPrejumpObservation:
     exact_jump_at_pre_flow_endpoint: bool
     binary64_jump_at_pre_flow_endpoint: bool
     endpoint_subtraction_matches_declared_duration: bool
-    scope: str = field(default=..., init=False)
-    _proof_stamp: tuple[Any, ...] = field(...)
+    scope: str = field(default=_OBSERVATION_SCOPE, init=False)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
     binary64_initial_epi: tuple[float, ...] = ()
     binary64_endpoint_epi: tuple[float, ...] = ()
     binary64_capacity: tuple[float, ...] = ()
@@ -100,18 +103,18 @@ class EventLocalZHIRHeldPressureComparison:
     strict_threshold_separation: bool
     _event_local_gate_invariance_certified: bool = field(repr=False)
     physical_pressure_reevaluated_partition_established: bool = field(
-        default=..., init=False
+        default=False, init=False
     )
-    diffusion_modal_decisions_applicable: bool = field(default=..., init=False)
-    diffusion_modal_decisions_established: bool = field(default=..., init=False)
-    solver_accuracy_certified: bool = field(default=..., init=False)
-    solver_order_certified: bool = field(default=..., init=False)
-    physical_refinement_equivalence_certified: bool = field(default=..., init=False)
-    future_or_repeated_behavior_certified: bool = field(default=..., init=False)
-    u4_readiness_certified: bool = field(default=..., init=False)
-    adaptive_policy_certified: bool = field(default=..., init=False)
-    scope: str = field(default=..., init=False)
-    _proof_stamp: tuple[Any, ...] = field(...)
+    diffusion_modal_decisions_applicable: bool = field(default=False, init=False)
+    diffusion_modal_decisions_established: bool = field(default=False, init=False)
+    solver_accuracy_certified: bool = field(default=False, init=False)
+    solver_order_certified: bool = field(default=False, init=False)
+    physical_refinement_equivalence_certified: bool = field(default=False, init=False)
+    future_or_repeated_behavior_certified: bool = field(default=False, init=False)
+    u4_readiness_certified: bool = field(default=False, init=False)
+    adaptive_policy_certified: bool = field(default=False, init=False)
+    scope: str = field(default=_COMPARISON_SCOPE, init=False)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
 
     def _proof_fields_are_intact(self) -> bool: ...
     @property
@@ -179,7 +182,7 @@ class EventLocalZHIRPhysicalPrejumpObservation:
     terminal_window_equals_parent_horizon: bool
     exact_jump_at_parent_endpoint: bool
     binary64_jump_at_parent_endpoint: bool
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
 
     def _proof_fields_are_intact(self) -> bool: ...
     @property
@@ -213,7 +216,7 @@ class ExecutedEventLocalZHIRPhysicalPrejumpObservation:
         field(repr=False)
     )
     trigger_certificates: tuple[MutationTriggerCertificate, ...] = field(repr=False)
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
 
     def _proof_fields_are_intact(self) -> bool: ...
     @property
@@ -283,7 +286,7 @@ class EventLocalZHIRPhysicalRefinementComparison:
     physical_refined_composite_binary64_maximum_modal_factor: float | None
     physical_refined_composite_modal_stable: bool | None
     modal_stability_decisions_agree: bool | None
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
 
     def _proof_fields_are_intact(self) -> bool: ...
     @property

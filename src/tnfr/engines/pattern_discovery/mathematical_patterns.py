@@ -15,15 +15,17 @@ import importlib.util
 import math
 import time
 from collections import defaultdict
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Mapping, TypedDict
 
-from ...alias import get_attr
-from ...constants.aliases import ALIAS_EPI
+from typing_extensions import Unpack
+
+from ...alias import _node_scalar_epi
 from ...mathematics.unified_numerical import np
-from ...types import require_finite_real_scalar_epi
+from ...metrics.common import finite_mean_absolute
 
 # Import canonical constants for Phase 6 magic number elimination
 # Import PHASE 6 EXTENDED Canonical Constants for magic number elimination
@@ -52,7 +54,6 @@ try:
     HAS_NETWORKX = True
 except ImportError:
     HAS_NETWORKX = False
-    nx = None
 
 HAS_SCIPY = importlib.util.find_spec("scipy") is not None
 
@@ -243,25 +244,12 @@ def _augment_signature(
     return enriched
 
 
-def _node_scalar_epi(G: Any, node: Any) -> float:
-    """Read one finite signed scalar EPI through canonical alias precedence."""
-
-    raw = get_attr(G.nodes[node], ALIAS_EPI, 0.0, strict=True, conv=lambda value: value)
-    return require_finite_real_scalar_epi(raw, f"node {node!r} EPI")
-
-
 def _finite_nonnegative_mean(values: list[float]) -> float | None:
     """Return a stable mean, or ``None`` if any value is not representable."""
 
-    if not values:
-        return 0.0
     if any(value < 0.0 or not math.isfinite(value) for value in values):
         return None
-    scale = max(values)
-    if scale == 0.0:
-        return 0.0
-    result = scale * math.fsum(value / scale for value in values) / len(values)
-    return result if math.isfinite(result) else None
+    return finite_mean_absolute(values, name="edge EPI contrast")
 
 
 def _finite_squared_norm(values: np.ndarray) -> float | None:
@@ -280,10 +268,12 @@ def _finite_squared_norm(values: np.ndarray) -> float | None:
     return result if math.isfinite(result) else None
 
 
-def _graph_epi_signal(G: Any) -> np.ndarray:
+def _graph_epi_signal(G: Any, nodes: Iterable[Any] | None = None) -> np.ndarray:
     """Return the live signed scalar-EPI chart in graph iteration order."""
 
-    return np.asarray([_node_scalar_epi(G, node) for node in G.nodes()], dtype=float)
+    if nodes is None:
+        nodes = G.nodes()
+    return np.asarray([_node_scalar_epi(G, node) for node in nodes], dtype=float)
 
 
 class EmergentPatternType(Enum):
@@ -340,6 +330,22 @@ class PatternDiscoveryResult:
     execution_time: float
 
 
+class _EngineOptions(TypedDict, total=False):
+    enable_caching: bool
+    analysis_depth: str
+
+
+class _EigenmodeOptions(TypedDict, total=False):
+    time_window: float
+    frequency_resolution: int
+
+
+class _DiscoveryOptions(_EigenmodeOptions, total=False):
+    cascade_depth: int
+    history_length: int
+    scale_range: tuple[int, int]
+
+
 class TNFREmergentPatternEngine:
     """
     Compute scoped pattern scores from a TNFR graph snapshot.
@@ -358,11 +364,13 @@ class TNFREmergentPatternEngine:
 
         # Discovery state. Class methods are live snapshot readers; the
         # module-level convenience function may use the unified cache.
-        self.discovered_patterns = {}
+        self.discovered_patterns: dict[str, EmergentPattern] = {}
 
         # Performance tracking
         self.total_discoveries = 0
-        self.pattern_statistics = defaultdict(int)
+        self.pattern_statistics: defaultdict[EmergentPatternType, int] = defaultdict(
+            int
+        )
 
     def discover_eigenmode_resonances(
         self, G: Any, time_window: float = 10.0, frequency_resolution: int = 100
@@ -378,7 +386,7 @@ class TNFREmergentPatternEngine:
         arguments and do not affect this snapshot calculation. No temporal
         samples or frequency grid are constructed from them.
         """
-        patterns = []
+        patterns: list[EmergentPattern] = []
 
         if not HAS_SCIPY:
             return patterns
@@ -503,7 +511,7 @@ class TNFREmergentPatternEngine:
         Fit a power law to one graph-spectral EPI power distribution. The
         result is a snapshot fit, not evidence of a temporal energy cascade.
         """
-        patterns = []
+        patterns: list[EmergentPattern] = []
 
         if not HAS_PHYSICS_FIELDS:
             return patterns
@@ -632,14 +640,15 @@ class TNFREmergentPatternEngine:
 
         A single state contains no entropy-production or temporal-flow evidence.
         """
-        patterns = []
-        node_count = len(G.nodes()) if hasattr(G, "nodes") else 0
+        patterns: list[EmergentPattern] = []
+        nodes = tuple(G.nodes()) if hasattr(G, "nodes") else ()
+        node_count = len(nodes)
         if node_count < 2:
             return patterns
         max_entropy = np.log(node_count)
 
         # Extract current state entropy
-        epi_array = _graph_epi_signal(G)
+        epi_array = _graph_epi_signal(G, nodes)
 
         # Normalize magnitudes after scaling, so several maximum finite
         # EPI coordinates cannot overflow the intermediate sum.
@@ -650,259 +659,203 @@ class TNFREmergentPatternEngine:
             scaled_total = math.fsum(float(value) for value in scaled_magnitudes)
             prob_dist = scaled_magnitudes / scaled_total
 
-            # Compute Shannon entropy
-            entropy = -np.sum(prob_dist * np.log(prob_dist + 1e-12))
+            # Zero probabilities contribute zero to both information measures.
+            positive = prob_dist[prob_dist > 0.0]
+            entropy = np.sum(-positive * np.log(positive))
+            kl_divergence = np.sum(positive * np.log(positive / (1.0 / node_count)))
 
-            # Compute relative entropy (KL divergence from uniform)
-            uniform_dist = np.ones_like(prob_dist) / len(prob_dist)
-            kl_divergence = np.sum(prob_dist * np.log(prob_dist / uniform_dist + 1e-12))
-
-            # Analyze entropy gradient across network
-            if HAS_NETWORKX:
-                edge_contrasts = []
-                for edge in G.edges():
-                    u, v = edge
-                    epi_u = _node_scalar_epi(G, u)
-                    epi_v = _node_scalar_epi(G, v)
-                    edge_contrasts.append(abs(epi_u - epi_v))
+            if (
+                HAS_NETWORKX
+                and entropy > PATTERNS_ENTROPY_THRESHOLD_CANONICAL
+                and kl_divergence > PATTERNS_DIVERGENCE_THRESHOLD_CANONICAL
+            ):
+                epi_by_node = dict(zip(nodes, map(float, epi_array)))
+                edge_contrasts = [
+                    abs(epi_by_node[u] - epi_by_node[v]) for u, v in G.edges()
+                ]
                 entropy_gradient = _finite_nonnegative_mean(edge_contrasts)
-
-                # Record a nonuniform amplitude-distribution diagnostic.
-                if (
-                    entropy > PATTERNS_ENTROPY_THRESHOLD_CANONICAL
-                    and kl_divergence > PATTERNS_DIVERGENCE_THRESHOLD_CANONICAL
-                ):
-                    field_info = _field_snapshot(G)
-                    integration_hint = _make_integration_hint(
-                        "entropy_flow",
+                field_info = _field_snapshot(G)
+                integration_hint = _make_integration_hint(
+                    "entropy_flow",
+                    {
+                        "entropy": float(entropy),
+                        "kl_divergence": float(kl_divergence),
+                        "mean_edge_epi_contrast": entropy_gradient,
+                    },
+                )
+                pattern = EmergentPattern(
+                    pattern_type=EmergentPatternType.ENTROPY_FLOW,
+                    discovery_confidence=min(entropy / max_entropy, 1.0),
+                    mathematical_signature=_augment_signature(
                         {
-                            "entropy": float(entropy),
-                            "kl_divergence": float(kl_divergence),
+                            "shannon_entropy": entropy,
+                            "kl_divergence": kl_divergence,
                             "mean_edge_epi_contrast": entropy_gradient,
+                            "max_entropy": max_entropy,
+                            "normalized_amplitude_entropy": entropy / max_entropy,
+                            "temporal_evidence": False,
+                            "squared_epi_norm": _finite_squared_norm(epi_array),
                         },
-                    )
-                    pattern = EmergentPattern(
-                        pattern_type=EmergentPatternType.ENTROPY_FLOW,
-                        discovery_confidence=min(entropy / max_entropy, 1.0),
-                        mathematical_signature=_augment_signature(
-                            {
-                                "shannon_entropy": entropy,
-                                "kl_divergence": kl_divergence,
-                                "mean_edge_epi_contrast": entropy_gradient,
-                                "max_entropy": max_entropy,
-                                "normalized_amplitude_entropy": entropy / max_entropy,
-                                "temporal_evidence": False,
-                                "squared_epi_norm": _finite_squared_norm(epi_array),
-                            },
-                            field_snapshot=field_info if field_info else None,
-                            integration_hint=integration_hint,
-                        ),
-                        temporal_scale=1.0,
-                        spatial_scale=int(np.sqrt(node_count)),
-                        prediction_horizon=None,
-                        compression_ratio=None,
-                        physical_interpretation=(
-                            "Snapshot amplitude entropy with mean edge EPI contrast"
-                        ),
-                        applications=[
-                            "amplitude_distribution_analysis",
-                            "snapshot_comparison",
-                        ],
-                    )
-                    patterns.append(pattern)
+                        field_snapshot=field_info if field_info else None,
+                        integration_hint=integration_hint,
+                    ),
+                    temporal_scale=1.0,
+                    spatial_scale=int(np.sqrt(node_count)),
+                    prediction_horizon=None,
+                    compression_ratio=None,
+                    physical_interpretation=(
+                        "Snapshot amplitude entropy with mean edge EPI contrast"
+                    ),
+                    applications=[
+                        "amplitude_distribution_analysis",
+                        "snapshot_comparison",
+                    ],
+                )
+                patterns.append(pattern)
 
         return patterns
 
     def discover_topological_invariants(self, G: Any) -> list[EmergentPattern]:
+        """Report topology descriptors of a fixed undirected graph.
+
+        Parallel edges count separately and edge attributes are ignored. For
+        the unweighted combinatorial Laplacian, loops cancel in D - A. The
+        spectral determinant field is the product of its positive eigenvalues
+        (one for the empty product), when representable in binary64.
         """
-        Report identities and descriptors of the current graph topology.
+        if not HAS_NETWORKX or not HAS_SPECTRAL or len(G) < 3 or G.is_directed():
+            return []
+        num_nodes = len(G)
+        num_edges = G.number_of_edges()
+        try:
+            eigenvalues, _ = get_laplacian_spectrum(
+                G, weight=None, operator="combinatorial"
+            )
+        except (
+            ValueError,
+            ArithmeticError,
+            nx.NetworkXException,
+            np.linalg.LinAlgError,
+        ):
+            return []
 
-        They remain fixed only while topology is held fixed; this detector does
-        not establish a conservation law for topology-changing dynamics.
-        """
-        patterns = []
-
-        if not HAS_NETWORKX:
-            return patterns
-
-        # Compute basic topological invariants
-        num_nodes = len(G.nodes())
-        num_edges = len(G.edges())
-
-        # Euler characteristic of the graph as a 1D cell complex.
-        if num_nodes > 2:
-            try:
-                # Attempt to compute number of faces for planar graphs
-                # For non-planar, this is just a connectivity measure
-                euler_char = num_nodes - num_edges
-
-                # Degree sequence invariant
-                degrees = [G.degree(node) for node in G.nodes()]
-                degree_sequence_invariant = (
-                    np.sum(np.array(degrees) ** 2) / (2 * num_edges)
-                    if num_edges > 0
-                    else 0
-                )
-
-                # Spectral invariants
-                if HAS_SPECTRAL:
-                    eigenvalues, _ = get_laplacian_spectrum(G)
-                    # Should equal sum of degrees
-                    spectral_trace = np.sum(eigenvalues)
-
-                    # Spectral determinant: product of positive eigenvalues.
-                    # Direct np.prod can overflow for larger graphs (warning:
-                    # overflow encountered in reduce). Use log-domain
-                    # aggregation to preserve ordering and avoid warnings.
-                    positive_eigs = eigenvalues[eigenvalues > 1e-10]
-                    if positive_eigs.size == 0:
-                        spectral_determinant = 0.0
-                    else:
-                        log_det = float(np.sum(np.log(positive_eigs)))
-                        max_log = float(np.log(np.finfo(float).max))
-                        spectral_determinant = (
-                            float(np.exp(log_det)) if log_det <= max_log else None
-                        )
-
-                    # Verify the Laplacian trace identity for this snapshot.
-                    degree_sum_check = abs(spectral_trace - np.sum(degrees)) < 1e-10
-
-                    if degree_sum_check:
-                        pattern = EmergentPattern(
-                            pattern_type=(EmergentPatternType.TOPOLOGICAL_INVARIANT),
-                            discovery_confidence=1.0,
-                            mathematical_signature={
-                                "euler_characteristic": euler_char,
-                                "normalized_degree_second_moment": (
-                                    degree_sequence_invariant
-                                ),
-                                "spectral_trace": spectral_trace,
-                                "spectral_determinant": spectral_determinant,
-                                "num_components": (nx.number_connected_components(G)),
-                                "diameter": (
-                                    nx.diameter(G) if nx.is_connected(G) else None
-                                ),
-                            },
-                            temporal_scale=0.0,
-                            spatial_scale=num_nodes,
-                            prediction_horizon=None,
-                            compression_ratio=None,
-                            physical_interpretation=(
-                                "Fixed-topology graph identities and descriptors"
-                            ),
-                            applications=[
-                                "invariant_checking",
-                                "topology_verification",
-                                "fixed_topology_identity_checks",
-                            ],
-                        )
-                        patterns.append(pattern)
-
-            except Exception:
-                pass  # Skip if topological calculations fail
-
-        return patterns
+        # A non-loop edge contributes one to each endpoint's diagonal.
+        trace = float(np.sum(eigenvalues))
+        expected_trace = 2 * (num_edges - nx.number_of_selfloops(G))
+        components = nx.number_connected_components(G)
+        positive = eigenvalues[eigenvalues > 0]
+        if len(positive) != num_nodes - components or not math.isclose(
+            trace, expected_trace, rel_tol=1e-12, abs_tol=1e-10
+        ):
+            return []
+        log_det = float(np.sum(np.log(positive)))
+        determinant = (
+            math.exp(log_det) if log_det <= math.log(np.finfo(float).max) else None
+        )
+        degree_moment = (
+            sum(degree * degree for _, degree in G.degree()) / (2 * num_edges)
+            if num_edges
+            else 0.0
+        )
+        return [
+            EmergentPattern(
+                pattern_type=EmergentPatternType.TOPOLOGICAL_INVARIANT,
+                discovery_confidence=1.0,
+                mathematical_signature={
+                    "euler_characteristic": num_nodes - num_edges,
+                    "normalized_degree_second_moment": degree_moment,
+                    "laplacian": "unweighted_combinatorial",
+                    "spectral_trace": trace,
+                    "spectral_determinant": determinant,
+                    "num_components": components,
+                    "diameter": nx.diameter(G) if components == 1 else None,
+                },
+                temporal_scale=0.0,
+                spatial_scale=num_nodes,
+                prediction_horizon=None,
+                compression_ratio=None,
+                physical_interpretation="Fixed-topology graph identities and descriptors",
+                applications=[
+                    "invariant_checking",
+                    "topology_verification",
+                    "fixed_topology_identity_checks",
+                ],
+            )
+        ]
 
     def discover_fractal_scaling_patterns(
         self, G: Any, scale_range: tuple[int, int] = (2, 10)
     ) -> list[EmergentPattern]:
-        """
-        Discover fractal self-similarity in network structure.
+        """Fit an order-dependent greedy box cover on a connected undirected graph.
 
-        Apply a greedy, node-order-dependent box-cover scaling heuristic to the
-        current graph. A good fit is evidence for this estimator only.
+        Each seed covers its positive integer radius in unweighted hops.
+        A fit requires at least three radii and differing box counts. Its
+        dimension describes this finite estimator and its seed order.
         """
-        patterns = []
+        patterns: list[EmergentPattern] = []
 
-        if not HAS_NETWORKX or not HAS_SCIPY:
+        if not HAS_NETWORKX or np is None:
             return patterns
 
-        # Analyze scaling of various network properties
         min_scale, max_scale = scale_range
+        if min_scale <= 0:
+            raise ValueError("box-cover scales must be positive")
+        scales = range(min_scale, min(max_scale, len(G) // 2))
+        if len(scales) < 3 or G.is_directed() or not nx.is_connected(G):
+            return patterns
 
-        # Box-counting dimension for network structure
-        scales = range(min_scale, min(max_scale, len(G.nodes()) // 2))
+        # Each seed covers its unweighted graph ball. Keep the original set
+        # iteration policy, and explore only distances the current box consumes.
         box_counts = []
-
         for scale in scales:
-            # Simple box-counting: partition nodes into boxes of size 'scale'
-            # and count non-empty boxes
-            try:
-                if nx.is_connected(G):
-                    # Use shortest path distances for partitioning
-                    distances = dict(nx.all_pairs_shortest_path_length(G))
+            uncovered = set(G)
+            count = 0
+            while uncovered:
+                seed = next(iter(uncovered))
+                ball = nx.single_source_shortest_path_length(G, seed, cutoff=scale)
+                uncovered.difference_update(ball)
+                count += 1
+            box_counts.append(count)
 
-                    # Find maximal sets of nodes within distance 'scale'
-                    boxes = []
-                    uncovered = set(G.nodes())
+        if min(box_counts) == max(box_counts):
+            return patterns
+        log_scales = np.log(np.array(scales))
+        log_boxes = np.log(np.array(box_counts))
+        slope, intercept = np.polyfit(log_scales, log_boxes, 1)
+        r_squared = np.corrcoef(log_scales, log_boxes)[0, 1] ** 2
 
-                    while uncovered:
-                        seed = next(iter(uncovered))
-                        box = {seed}
+        # Good fractal scaling
+        if (
+            r_squared > PATTERNS_RSQUARED_HIGH_CANONICAL
+            and abs(slope) > PATTERNS_SLOPE_MINIMAL_CANONICAL
+        ):
+            fractal_dim = -slope  # Negative because N(r) ~ r^(-D)
 
-                        for node in list(uncovered):
-                            if (
-                                node in distances[seed]
-                                and distances[seed][node] <= scale
-                            ):
-                                box.add(node)
-
-                        boxes.append(box)
-                        uncovered -= box
-
-                    box_counts.append(len(boxes))
-
-            except Exception:
-                box_counts.append(1)  # Fallback
-
-        # Fit fractal dimension
-        if len(box_counts) >= 3:
-            log_scales = np.log(np.array(scales[: len(box_counts)]))
-            log_boxes = np.log(np.array(box_counts))
-
-            # Fractal dimension from slope
-            slope, intercept = np.polyfit(log_scales, log_boxes, 1)
-            # Guard against zero-variance inputs (uniform box counts /
-            # single-scale collapse): np.corrcoef would emit a divide-by-zero
-            # RuntimeWarning and return nan. Without scale variance there is
-            # no fractal scaling to fit.
-            if np.std(log_scales) <= 0.0 or np.std(log_boxes) <= 0.0:
-                r_squared = 0.0
-            else:
-                r_squared = np.corrcoef(log_scales, log_boxes)[0, 1] ** 2
-
-            # Good fractal scaling
-            if (
-                r_squared > PATTERNS_RSQUARED_HIGH_CANONICAL
-                and abs(slope) > PATTERNS_SLOPE_MINIMAL_CANONICAL
-            ):
-                fractal_dim = -slope  # Negative because N(r) ~ r^(-D)
-
-                pattern = EmergentPattern(
-                    pattern_type=EmergentPatternType.FRACTAL_SCALING,
-                    discovery_confidence=r_squared,
-                    mathematical_signature={
-                        "fractal_dimension": fractal_dim,
-                        "scaling_prefactor": np.exp(intercept),
-                        "scale_range": scale_range,
-                        "r_squared": r_squared,
-                        "box_counts": box_counts,
-                        "scales": list(scales[: len(box_counts)]),
-                    },
-                    temporal_scale=1.0,
-                    spatial_scale=int(np.mean(scales)),
-                    prediction_horizon=None,
-                    compression_ratio=None,
-                    physical_interpretation=(
-                        "Greedy box-cover scaling fit with estimated dimension "
-                        f"{fractal_dim:.2f}"
-                    ),
-                    applications=[
-                        "greedy_box_cover_diagnostic",
-                        "multi_scale_snapshot_analysis",
-                    ],
-                )
-                patterns.append(pattern)
+            pattern = EmergentPattern(
+                pattern_type=EmergentPatternType.FRACTAL_SCALING,
+                discovery_confidence=r_squared,
+                mathematical_signature={
+                    "fractal_dimension": fractal_dim,
+                    "scaling_prefactor": np.exp(intercept),
+                    "scale_range": scale_range,
+                    "r_squared": r_squared,
+                    "box_counts": box_counts,
+                    "scales": list(scales),
+                },
+                temporal_scale=1.0,
+                spatial_scale=int(np.mean(scales)),
+                prediction_horizon=None,
+                compression_ratio=None,
+                physical_interpretation=(
+                    "Greedy box-cover scaling fit with estimated dimension "
+                    f"{fractal_dim:.2f}"
+                ),
+                applications=[
+                    "greedy_box_cover_diagnostic",
+                    "multi_scale_snapshot_analysis",
+                ],
+            )
+            patterns.append(pattern)
 
         return patterns
 
@@ -926,12 +879,9 @@ class TNFREmergentPatternEngine:
                 ) / max(pattern1.spatial_scale, pattern2.spatial_scale)
 
                 temporal_overlap = 1.0
-                if pattern1.temporal_scale != float(
-                    "inf"
-                ) and pattern2.temporal_scale != float("inf"):
-                    temporal_overlap = min(
-                        pattern1.temporal_scale, pattern2.temporal_scale
-                    ) / max(pattern1.temporal_scale, pattern2.temporal_scale)
+                times = (pattern1.temporal_scale, pattern2.temporal_scale)
+                if times[0] != times[1] and max(times) != math.inf:
+                    temporal_overlap = min(times) / max(times)
 
                 # Combined interaction strength
                 interaction_strength = (
@@ -947,7 +897,9 @@ class TNFREmergentPatternEngine:
 
         return interactions
 
-    def discover_all_patterns(self, G: Any, **kwargs) -> PatternDiscoveryResult:
+    def discover_all_patterns(
+        self, G: Any, **options: Unpack[_DiscoveryOptions]
+    ) -> PatternDiscoveryResult:
         """
         Comprehensive pattern discovery across all pattern types.
         """
@@ -955,12 +907,33 @@ class TNFREmergentPatternEngine:
 
         all_patterns = []
 
-        # Discover each pattern type
-        all_patterns.extend(self.discover_eigenmode_resonances(G, **kwargs))
-        all_patterns.extend(self.discover_spectral_cascades(G, **kwargs))
-        all_patterns.extend(self.discover_entropy_flow_patterns(G, **kwargs))
-        all_patterns.extend(self.discover_topological_invariants(G, **kwargs))
-        all_patterns.extend(self.discover_fractal_scaling_patterns(G, **kwargs))
+        eigenmode: _EigenmodeOptions = {}
+        if "time_window" in options:
+            eigenmode["time_window"] = options["time_window"]
+        if "frequency_resolution" in options:
+            eigenmode["frequency_resolution"] = options["frequency_resolution"]
+        unknown = options.keys() - _DiscoveryOptions.__annotations__.keys()
+        if unknown:
+            raise TypeError(f"Unexpected pattern option {min(unknown)!r}")
+
+        all_patterns.extend(self.discover_eigenmode_resonances(G, **eigenmode))
+        cascade = (
+            {"cascade_depth": options["cascade_depth"]}
+            if "cascade_depth" in options
+            else {}
+        )
+        all_patterns.extend(self.discover_spectral_cascades(G, **cascade))
+        entropy = (
+            {"history_length": options["history_length"]}
+            if "history_length" in options
+            else {}
+        )
+        all_patterns.extend(self.discover_entropy_flow_patterns(G, **entropy))
+        all_patterns.extend(self.discover_topological_invariants(G))
+        fractal = (
+            {"scale_range": options["scale_range"]} if "scale_range" in options else {}
+        )
+        all_patterns.extend(self.discover_fractal_scaling_patterns(G, **fractal))
 
         # Analyze pattern interactions
         pattern_interactions = self.analyze_pattern_interactions(all_patterns)
@@ -1170,7 +1143,9 @@ class TNFREmergentPatternEngine:
 
 
 # Factory functions for easy access
-def create_emergent_pattern_engine(**kwargs) -> TNFREmergentPatternEngine:
+def create_emergent_pattern_engine(
+    **kwargs: Unpack[_EngineOptions],
+) -> TNFREmergentPatternEngine:
     """Create emergent pattern discovery engine."""
     return TNFREmergentPatternEngine(**kwargs)
 
@@ -1184,7 +1159,9 @@ def create_emergent_pattern_engine(**kwargs) -> TNFREmergentPatternEngine:
     if HAS_UNIFIED_CACHE
     else lambda *args, **kwargs: lambda f: f
 )
-def discover_mathematical_patterns(G: Any, **kwargs) -> PatternDiscoveryResult:
+def discover_mathematical_patterns(
+    G: Any, **kwargs: Unpack[_DiscoveryOptions]
+) -> PatternDiscoveryResult:
     """Convenience function for comprehensive pattern discovery."""
     engine = create_emergent_pattern_engine()
     return engine.discover_all_patterns(G, **kwargs)

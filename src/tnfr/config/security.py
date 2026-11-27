@@ -22,7 +22,7 @@ import secrets
 import time
 import warnings
 from datetime import datetime, timedelta, timezone
-from typing import Any, Callable
+from typing import Any, Callable, overload
 from urllib.parse import quote, unquote, urlparse, urlunparse
 
 from .parsing import parse_bool
@@ -34,6 +34,18 @@ class ConfigurationError(Exception):
 
 class SecurityAuditWarning(UserWarning):
     """Warning for security audit findings that don't stop execution."""
+
+
+@overload
+def get_env_variable(
+    name: str, default: str, required: bool = False, secret: bool = False
+) -> str: ...
+
+
+@overload
+def get_env_variable(
+    name: str, default: str | None = None, required: bool = False, secret: bool = False
+) -> str | None: ...
 
 
 def get_env_variable(

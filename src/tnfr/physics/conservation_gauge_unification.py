@@ -570,6 +570,7 @@ def compute_grammar_symmetry_mapping(
     ):
         u6_issue = "matching nonempty current and reference phi_s fields are required"
     if u6_applicable:
+        assert reference_phi_s is not None
         u6_drift = (
             float(
                 np.mean(

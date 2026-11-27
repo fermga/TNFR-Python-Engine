@@ -7,12 +7,15 @@ trajectory, support event, preparation or operator selector.
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
 from functools import lru_cache
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from .._exact_time import exp_unit_bounds
+from .._fixed_rows import fixed_pair
 from ..mathematics._comparison_flow import scalar_affine_upper
 from ..mathematics._rational_interval import I, cos, pi_interval, sin, sqrt
 from ._sine_constitutive_inheritance import _assess_acquired_constitutive_inheritance
@@ -28,13 +31,13 @@ _RESOLUTION = Q(1, 10**7)
 _INTERFACES = ("matching", "symmetric")
 
 
-def _interface(value):
+def _interface(value: str) -> str:
     if type(value) is not str or value not in _INTERFACES:
         raise ValueError("interface must be 'matching' or 'symmetric'")
     return value
 
 
-def _radii(form_radius, phase_radius):
+def _radii(form_radius: RealInput, phase_radius: RealInput) -> tuple[Q, Q]:
     rx, rt = _exact(form_radius, "form_radius"), _exact(phase_radius, "phase_radius")
     if min(rx, rt) < 0:
         raise ValueError("initial residual sup radii must be nonnegative")
@@ -69,7 +72,7 @@ class _RepeatedCompositionGeometry:
     )
 
 
-def _derive_repeated_composition(*, interface):
+def _derive_repeated_composition(*, interface: str) -> _RepeatedCompositionGeometry:
     name = _interface(interface)
     internal = tuple(
         (9 * child + j, 9 * child + (j + 1) % 9, Q(1))
@@ -161,7 +164,12 @@ class _RepeatedCompositionObservation:
     )
 
 
-def _bounded_sine_edge_fields(*, phase_offsets, weighted_edges, alpha_bounds):
+def _bounded_sine_edge_fields(
+    *,
+    phase_offsets: Sequence[I | Q],
+    weighted_edges: Iterable[tuple[int, int, Q]],
+    alpha_bounds: I,
+) -> tuple[tuple[I, ...], tuple[I, ...], tuple[I, ...]]:
     """Enclose currents and potentials for caller-admitted lifted offsets.
 
     Offsets may be exact rationals or outward intervals from a prescribed
@@ -170,7 +178,7 @@ def _bounded_sine_edge_fields(*, phase_offsets, weighted_edges, alpha_bounds):
     """
 
     @lru_cache(maxsize=128)
-    def trigonometry(gap):
+    def trigonometry(gap: I) -> tuple[I, I]:
         # Reuse arithmetic only within this calculation, never a state verdict.
         return sin(gap), cos(gap)
 
@@ -187,7 +195,9 @@ def _bounded_sine_edge_fields(*, phase_offsets, weighted_edges, alpha_bounds):
     return tuple(current), tuple(potential), tuple(edge_currents)
 
 
-def _observe_repeated_composition(*, interface, form, phase_offsets):
+def _observe_repeated_composition(
+    *, interface: str, form: Iterable[RealInput], phase_offsets: Iterable[RealInput]
+) -> _RepeatedCompositionObservation:
     """Observe complete exact detached state without projecting it to a source."""
     name = _interface(interface)
     values = _vector(form, "form", _SIZE)
@@ -205,12 +215,13 @@ def _observe_repeated_composition(*, interface, form, phase_offsets):
     dx = tuple(k * (-q + gamma * s) for q, s in zip(gradient, current))
     dy = tuple(k * gamma * q for q in gradient)
 
-    def means(vector, size):
+    def means(vector: tuple[Q, ...], size: int) -> tuple[Q, ...]:
         return tuple(
-            sum(vector[start : start + size]) / size for start in range(0, 36, size)
+            sum(vector[start : start + size], Q(0)) / size
+            for start in range(0, 36, size)
         )
 
-    def rate_means(vector, size):
+    def rate_means(vector: tuple[I, ...], size: int) -> tuple[I, ...]:
         return tuple(
             sum(vector[start : start + size], I(0)) / size
             for start in range(0, 36, size)
@@ -244,12 +255,12 @@ def _observe_repeated_composition(*, interface, form, phase_offsets):
         phase_rate_bounds=dy,
         child_form_means=means(values, 9),
         child_phase_offset_means=means(offsets, 9),
-        parent_form_means=xmeans,
-        parent_phase_offset_means=tmeans,
+        parent_form_means=fixed_pair(xmeans),
+        parent_phase_offset_means=fixed_pair(tmeans),
         child_form_rate_bounds=rate_means(dx, 9),
         child_phase_rate_bounds=rate_means(dy, 9),
-        parent_form_rate_bounds=rate_means(dx, 18),
-        parent_phase_rate_bounds=rate_means(dy, 18),
+        parent_form_rate_bounds=fixed_pair(rate_means(dx, 18)),
+        parent_phase_rate_bounds=fixed_pair(rate_means(dy, 18)),
         parent_form_residual_sup=rx,
         parent_phase_residual_sup=rt,
         outer_mean_current_bounds=outer_current,
@@ -333,7 +344,9 @@ class _RepeatedCompositionAdmission:
     )
 
 
-def _assess_repeated_composition(*, form_radius, phase_radius):
+def _assess_repeated_composition(
+    *, form_radius: RealInput, phase_radius: RealInput
+) -> _RepeatedCompositionAdmission:
     """Admit the fixed finite interaction from declared initial sup radii."""
     rx, rt = _radii(form_radius, phase_radius)
     geometry = tuple(
@@ -389,12 +402,12 @@ def _assess_repeated_composition(*, form_radius, phase_radius):
         phase_drift_bound=phase_drift,
         nonlinear_reduction_error_bound=reduction,
         explicit_response_error_bound=error,
-        nominal_response_bounds=response,
+        nominal_response_bounds=fixed_pair(response),
         nominal_contrast_bounds=contrast,
         contrast_margin=contrast_margin,
         contrast_resolution_margin=contrast_resolution_margin,
         resolution_margin=resolution_margin,
-        outer_attachment_nominal_work_bounds=tuple(
+        outer_attachment_nominal_work_bounds=fixed_pair(
             18 * (1 - item.kappa_bounds * cos(I(_DELTA))) for item in geometry
         ),
         outer_attachment_work_residual_bound=36 * (rx**2 + rt**2),
@@ -432,7 +445,9 @@ class _AcquiredRepeatedComposition:
     )
 
 
-def _assess_acquired_repeated_composition(*, form_error_bounds, phase_error_bounds):
+def _assess_acquired_repeated_composition(
+    *, form_error_bounds: Iterable[RealInput], phase_error_bounds: Iterable[RealInput]
+) -> _AcquiredRepeatedComposition:
     """Carry two independently prepared parents, with declared new phase origins."""
     rx = _vector(form_error_bounds, "form_error_bounds", 2)
     rt = _vector(phase_error_bounds, "phase_error_bounds", 2)

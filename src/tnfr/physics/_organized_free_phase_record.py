@@ -8,15 +8,17 @@ authenticates the supplied preparation, law or observation error evidence.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Set
+from collections.abc import Iterable, Mapping, Set
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
 from ..mathematics._rational_interval import (
     EXP_NEG_UNIT_METHOD,
     INTERVAL_METHOD,
     I,
+    RationalInterval,
     cos,
     exp_neg_unit,
     pi_interval,
@@ -108,7 +110,7 @@ class _OrganizedFreePhaseRecordBudget:
     )
 
 
-def _positive_count(value, label):
+def _positive_count(value: int, label: str) -> int:
     if type(value) is not int:
         raise TypeError(f"{label} must be a positive ordinary integer")
     if value <= 0:
@@ -118,16 +120,16 @@ def _positive_count(value, label):
 
 def _bound_organized_free_phase_record(
     *,
-    form_error_bound,
-    phase_error_bound,
-    sample_intervals,
-    quadrature_subdivisions,
-    raw_form_error_bound,
-    exposure_time_error_bound,
-    kinetic_relative_error_bound,
-    initial_phase_readout_error_bound,
-    numerical_coefficient_error_bound,
-    harmonic,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    sample_intervals: int,
+    quadrature_subdivisions: int,
+    raw_form_error_bound: RealInput,
+    exposure_time_error_bound: RealInput,
+    kinetic_relative_error_bound: RealInput,
+    initial_phase_readout_error_bound: RealInput,
+    numerical_coefficient_error_bound: RealInput,
+    harmonic: int,
 ) -> _OrganizedFreePhaseRecordBudget:
     """Rebuild a sufficient finite-record budget from primitive allowances.
 
@@ -302,7 +304,7 @@ class _OrganizedFreePhaseRecord:
     conditional_on_preparation_and_observation: bool = True
 
 
-def _record_scalars(values, label):
+def _record_scalars(values: Iterable[RealInput], label: str) -> tuple[Q, ...]:
     if isinstance(values, (str, bytes, bytearray, Mapping, Set)):
         raise TypeError(f"{label} requires an ordered sequence of real scalars")
     try:
@@ -319,7 +321,7 @@ def _record_scalars(values, label):
 class _FreePhaseReconstruction:
     """Rebuild interval cell formulas from already admitted raw primitives."""
 
-    def __init__(self, raw, gamma_hat):
+    def __init__(self, raw: tuple[Q, ...], gamma_hat: Q) -> None:
         self.intervals = len(raw) - 1
         self.step = Q(1, self.intervals)
         self.gamma_squared = gamma_hat**2
@@ -340,7 +342,9 @@ class _FreePhaseReconstruction:
             prefix.append(prefix[-1] + (left + right) * self.step / 2)
         self.prefix = tuple(prefix)
 
-    def at(self, time, *, cell=None, heat=None):
+    def at(
+        self, time: Q, *, cell: int | None = None, heat: I | None = None
+    ) -> tuple[RationalInterval, RationalInterval, RationalInterval]:
         if cell is None:
             cell = min((time * self.intervals).__floor__(), self.intervals - 1)
         if heat is None:
@@ -361,21 +365,21 @@ class _FreePhaseReconstruction:
 
 def _read_organized_free_phase_record(
     *,
-    sample_times,
-    raw_form_samples,
-    gamma_hat,
-    initial_phase_readout,
-    form_error_bound,
-    phase_error_bound,
-    quadrature_subdivisions,
-    raw_form_error_bound,
-    exposure_time_error_bound,
-    kinetic_relative_error_bound,
-    initial_phase_readout_error_bound,
-    numerical_coefficient_error_bound,
-    harmonic,
-    max_endpoint_iterations=128,
-    max_quadrature_evaluations=1000000,
+    sample_times: Iterable[RealInput],
+    raw_form_samples: Iterable[RealInput],
+    gamma_hat: RealInput,
+    initial_phase_readout: RealInput,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    quadrature_subdivisions: int,
+    raw_form_error_bound: RealInput,
+    exposure_time_error_bound: RealInput,
+    kinetic_relative_error_bound: RealInput,
+    initial_phase_readout_error_bound: RealInput,
+    numerical_coefficient_error_bound: RealInput,
+    harmonic: int,
+    max_endpoint_iterations: int = 128,
+    max_quadrature_evaluations: int = 1000000,
 ) -> _OrganizedFreePhaseRecord:
     """Enclose the admitted harmonic readout from an exact uniform-grid record.
 
@@ -423,7 +427,17 @@ def _read_organized_free_phase_record(
         harmonic=harmonic,
     )
 
-    def result(status, reason, **observed):
+    def result(
+        status: str,
+        reason: str,
+        *,
+        endpoint_bounds: I | None = None,
+        observation_bounds: I | None = None,
+        coefficient_bounds: I | None = None,
+        numerical_error_upper_bound: Q | None = None,
+        endpoint_iterations: int = 0,
+        quadrature_evaluations: int = 0,
+    ) -> _OrganizedFreePhaseRecord:
         return _OrganizedFreePhaseRecord(
             sample_times=times,
             raw_form_samples=raw,
@@ -434,7 +448,12 @@ def _read_organized_free_phase_record(
             max_quadrature_evaluations=work_limit,
             status=status,
             reason=reason,
-            **observed,
+            endpoint_bounds=endpoint_bounds,
+            observation_bounds=observation_bounds,
+            coefficient_bounds=coefficient_bounds,
+            numerical_error_upper_bound=numerical_error_upper_bound,
+            endpoint_iterations=endpoint_iterations,
+            quadrature_evaluations=quadrature_evaluations,
         )
 
     pi = pi_interval()
@@ -548,7 +567,7 @@ def _read_organized_free_phase_record(
     step = budget.quadrature_step
     decay = exp_neg_unit(step)
     half_decay = exp_neg_unit(step / 2)
-    heat = None
+    heat = reconstruction.heat[0]
     for index in range(used_panels):
         left, right = Q(index, panel_count), min(Q(index + 1, panel_count), stop)
         midpoint = (left + right) / 2
@@ -572,24 +591,22 @@ def _read_organized_free_phase_record(
     fixed_endpoint_observation = (total - boundary) / pi
     endpoint_error = endpoint_lipschitz * endpoint.radius
     observation = fixed_endpoint_observation + I(-endpoint_error, endpoint_error)
-    common = dict(
+    if observation.radius > target:
+        status = "unresolved_numeric"
+        reason = "numerical enclosure exceeds the coefficient allowance"
+        coefficient = None
+    else:
+        status = "certified"
+        reason = "conditional readout within the declared numerical allowance"
+        model_error = budget.coefficient_error_upper_bound - target
+        coefficient = observation + I(-model_error, model_error)
+    return result(
+        status,
+        reason,
+        coefficient_bounds=coefficient,
         endpoint_bounds=endpoint,
         observation_bounds=observation,
         numerical_error_upper_bound=observation.radius,
         endpoint_iterations=iterations,
         quadrature_evaluations=used_panels,
-    )
-    if observation.radius > target:
-        return result(
-            "unresolved_numeric",
-            "numerical enclosure exceeds the coefficient allowance",
-            **common,
-        )
-    model_error = budget.coefficient_error_upper_bound - target
-    coefficient = observation + I(-model_error, model_error)
-    return result(
-        "certified",
-        "conditional readout within the declared numerical allowance",
-        coefficient_bounds=coefficient,
-        **common,
     )

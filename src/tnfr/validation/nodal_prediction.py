@@ -134,7 +134,7 @@ class NodalCalibrationError(ValueError):
         super().__init__(reason)
 
 
-def _graph(labels: tuple[str, ...], conductance: Any) -> Any:
+def _graph(labels: tuple[str, ...], conductance: Any) -> nx.Graph[str]:
     matrix = np.asarray(conductance, dtype=float)
     if (
         matrix.shape != (len(labels), len(labels))
@@ -143,7 +143,7 @@ def _graph(labels: tuple[str, ...], conductance: Any) -> Any:
         or not np.array_equal(matrix, matrix.T)
     ):
         raise ValueError("conductance must be finite, symmetric and nonnegative")
-    graph = nx.Graph()
+    graph: nx.Graph[str] = nx.Graph()
     graph.add_nodes_from(labels)
     for i, source in enumerate(labels):
         for j in range(i, len(labels)):

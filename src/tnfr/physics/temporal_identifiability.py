@@ -318,10 +318,8 @@ def _stable_numerical_rank(
         return 0
     scaled = matrix / scale
     candidate = scaled - scaled[0] if centred else scaled
-    rank_kwargs: dict[str, float] = {}
-    if tolerance is not None:
-        rank_kwargs["tol"] = float(tolerance / scale)
-    return int(np.linalg.matrix_rank(candidate, **rank_kwargs))
+    scaled_tolerance = None if tolerance is None else float(tolerance / scale)
+    return int(np.linalg.matrix_rank(candidate, tol=scaled_tolerance))
 
 
 def _validated_feature_scales(
@@ -701,10 +699,10 @@ def _state_matrix(graph: Any, nodes: Sequence[Any]) -> Any:
     return np.asarray(
         [
             [
-                float(get_attr(graph.nodes[node], ALIAS_EPI, 0.0)),
-                float(get_attr(graph.nodes[node], ALIAS_VF, 0.0)),
-                float(get_attr(graph.nodes[node], ALIAS_DNFR, 0.0)),
-                float(get_attr(graph.nodes[node], ALIAS_THETA, 0.0)),
+                float(get_attr(graph.nodes[node], ALIAS_EPI, 0)),
+                float(get_attr(graph.nodes[node], ALIAS_VF, 0)),
+                float(get_attr(graph.nodes[node], ALIAS_DNFR, 0)),
+                float(get_attr(graph.nodes[node], ALIAS_THETA, 0)),
             ]
             for node in nodes
         ],

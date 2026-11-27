@@ -32,7 +32,7 @@ class ExecutedP2HalfReceptionRemeshSequenceCertificate:
     exact_active_history_suffixes: tuple[tuple[ExactPair, ...], ...]
     exact_final_post_remesh_energy: Fraction
     conditions: tuple[tuple[str, bool], ...]
-    _proof_stamp: tuple[Any, ...] = field(...)
+    _proof_stamp: tuple[Any, ...] = field(default=(), repr=False, compare=False)
     def _proof_fields_are_intact(self) -> bool: ...
     @property
     def scope(self) -> str: ...

@@ -96,7 +96,7 @@ def validate_self_organization_strict(
     G: TNFRGraph,
     node: Any,
     *,
-    tau=None,
+    tau: float | None = None,
     emit_warnings: bool = True,
 ) -> None:
     """Check the optional public THOL gate without changing graph state.

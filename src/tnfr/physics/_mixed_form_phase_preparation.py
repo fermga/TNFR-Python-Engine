@@ -6,11 +6,15 @@ the existing contact estimates by a domain lemma, not by claiming that their
 old instantaneous phase jump or preparation history occurred.
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import overload
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
-from ..mathematics._rational_interval import I, cos, pi_interval, sin
+from ..mathematics._interval_taylor import Jet
+from ..mathematics._rational_interval import I, IntervalValue, cos, pi_interval, sin
 from ._mixed_circulation_readiness import (
     _assess_mixed_circulation_readiness,
     _MixedCirculationReadiness,
@@ -19,6 +23,7 @@ from ._mixed_reciprocal_partner import _nonnegative, _nonnegative_pair
 from ._mixed_registered_phase_probe import _derive_registered_phase_probe_geometry
 from ._mixed_two_channel_circulation import _MixedTwoChannelCirculation
 from ._sine_coupling_successor import _coupling_successor_field
+from ._sine_flow import _HeldSineField
 from ._sine_lyapunov import _sine_common_quadratic_coefficients
 
 _AMPLITUDE = Q(1, 8192)
@@ -38,13 +43,15 @@ _ENDPOINT = Q(1, 2**30)
 _RECORD_FLOOR = Q(1503, 400000000)
 
 
-def _bias_constants():
+def _bias_constants() -> "tuple[I, I]":
     """Enclose ideal model constants without replacing their values by midpoints."""
     pi = pi_interval()
     return 1 / (1023 * pi), 1 + 2 * cos(pi / 9)
 
 
-def _mixed_phase_bias_field(*, new_edge_conductances, target_phase_gap):
+def _mixed_phase_bias_field(
+    *, new_edge_conductances: Iterable[RealInput], target_phase_gap: RealInput
+) -> _HeldSineField:
     """Add the fixed balanced form bias; retain all 36 internal evolution rows.
 
     The signed target belongs to the frozen positive or negative amplitude
@@ -69,8 +76,14 @@ def _mixed_phase_bias_field(*, new_edge_conductances, target_phase_gap):
     gamma, coefficient = _bias_constants()
     first_input = -gamma * coefficient * sin(I(target)) / 9
 
-    def flow(values):
-        rates = internal(values)
+    @overload
+    def flow(values: Iterable[IntervalValue], /) -> tuple[I, ...]: ...
+
+    @overload
+    def flow(values: Iterable[Jet], /) -> tuple[Jet, ...]: ...
+
+    def flow(values: Iterable[IntervalValue] | Iterable[Jet], /) -> tuple[I | Jet, ...]:
+        rates: tuple[I | Jet, ...] = internal(values)
         return (
             tuple(
                 value + (first_input if i < 9 else -first_input)
@@ -191,11 +204,11 @@ class _MixedFormPhasePreparation:
 
 def _assess_mixed_form_phase_preparation(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    target_gap_error_bound,
-    readout_error_bound,
-):
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    target_gap_error_bound: "RealInput",
+    readout_error_bound: "RealInput",
+) -> "_MixedFormPhasePreparation":
     """Rebuild source and fixed-control bounds before admitting contact reuse."""
     forms = _nonnegative_pair(form_error_bounds, "form_error_bounds")
     phases = _nonnegative_pair(phase_error_bounds, "phase_error_bounds")
@@ -360,6 +373,7 @@ def _assess_mixed_form_phase_preparation(
     )
     response_ok = (
         contact_ok
+        and contact is not None
         and readout <= _READOUT_CAP
         and contact.finite_identity_certified
         and contact.circulation_certified

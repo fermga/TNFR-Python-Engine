@@ -287,7 +287,7 @@ Core nodal behavior is in [core_physics/](tests/core_physics), operators in
 [CLI integration](tests/cli) checks the same study recipe through Python and
 the module entry point, including malformed input, diagnostic availability,
 output replacement and logging isolation. Catalog checks do not execute a study.
-[conftest.py](tests/conftest.py) and [utils.py](tests/utils.py) own shared helpers.
+[conftest.py](tests/conftest.py) owns shared fixtures and per-test state resets.
 The [core scope map](tests/core_physics/README.md) identifies the engine tests
 that replace retired self-contained illustrations.
 
@@ -408,6 +408,29 @@ python -m pydocstyle src/tnfr
 python -m mypy src/tnfr
 python -m pyright src/tnfr
 ```
+
+Mypy checks the Python version of the interpreter running the command, using
+the dependency stubs installed in that environment. CI checks the supported
+floor on Python 3.10. To reproduce the typing job, create and activate a
+Python 3.10 virtual environment and set `PYTHONPATH` to the checkout's
+`src` directory, as in [CI](.github/workflows/ci.yml).
+
+```sh
+python -m pip install ".[test,typecheck]"
+python -m mypy src/tnfr
+python -m mypy src/tnfr/operators/network_stage.py src/tnfr/operators/resonance.py src/tnfr/operators/dissonance_selection.py src/tnfr/operators/__init__.pyi
+python -m pytest -q tests/mathematics/test_backend_typing.py
+```
+
+CI requires the whole-engine mypy check, the staged-operator check and the
+backend consumer test. The consumer test exercises accepted and rejected
+uses of the public API.
+
+The archived witnesses pin the source bytes of `research/local_capacity_history.py`
+and `research/local_capacity_history_certificate.py`. Their adjacent `.pyi`
+files supply the contracts checked by mypy. The frozen-source and research
+tests exercise the implementations. For the SymPy and mpmath declarations,
+[typings/README.md](typings/README.md) gives the runtime comparison command.
 
 Pass affected files for a focused edit where supported. Black and isort use
 88 columns; pydocstyle uses NumPy conventions. CI's advisory checks are listed

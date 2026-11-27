@@ -15,11 +15,18 @@ Riemann S(T) in a finite symmetry complement follows."""
 from __future__ import annotations
 
 import warnings
+from collections.abc import Hashable, Mapping, Sequence
 from dataclasses import dataclass
+from typing import TypeVar
 
 from ..alias import get_attr
+from ..operators.definitions_base import Operator
+from ..types import TNFRGraph
 from .operator_equivariance import _CHANNELS, _isolate_graph_caches, _test_cases
 from .symmetry_sectors import is_orbit_constant
+
+_Node = TypeVar("_Node", bound=Hashable)
+
 
 __all__ = [
     "WordEquivarianceResult",
@@ -31,7 +38,7 @@ __all__ = [
 ]
 
 
-def _apply_word(word, H, node) -> None:
+def _apply_word(word: Sequence[type[Operator]], H: TNFRGraph, node: Hashable) -> None:
     """Apply the operator sequence ``word`` (classes) at ``node`` on ``H``."""
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
@@ -39,7 +46,14 @@ def _apply_word(word, H, node) -> None:
             cls()(H, node)
 
 
-def word_equivariance_residual(word, G, sigma: dict, node, *, channels=None):
+def word_equivariance_residual(
+    word: Sequence[type[Operator]],
+    G: TNFRGraph,
+    sigma: Mapping[_Node, _Node],
+    node: _Node,
+    *,
+    channels: Sequence[Sequence[str]] | None = None,
+) -> float:
     r"""Residual ``max_{u,ch} |A[u] − B[σ(u)]|`` for ``W@node`` vs ``W@σ(node)``.
 
     ``A`` applies the whole word ``W`` at ``node``; ``B`` applies it at
@@ -63,13 +77,20 @@ def word_equivariance_residual(word, G, sigma: dict, node, *, channels=None):
     for u in G.nodes():
         su = sigma[u]
         for ch in channels:
-            a = float(get_attr(A.nodes[u], ch, 0.0))
-            b = float(get_attr(B.nodes[su], ch, 0.0))
+            a = float(get_attr(A.nodes[u], ch, 0))
+            b = float(get_attr(B.nodes[su], ch, 0))
             resid = max(resid, abs(a - b))
     return resid
 
 
-def composition_closure_holds(word, G, sigma: dict, node, *, tol: float = 1e-6):
+def composition_closure_holds(
+    word: Sequence[type[Operator]],
+    G: TNFRGraph,
+    sigma: Mapping[_Node, _Node],
+    node: _Node,
+    *,
+    tol: float = 1e-6,
+) -> tuple[float, float, bool]:
     r"""Return the word residual, worst prefix residual and finite tolerance verdict.
 
     Every selected prefix is probed independently. Passing them is numerical
@@ -83,7 +104,9 @@ def composition_closure_holds(word, G, sigma: dict, node, *, tol: float = 1e-6):
     return full, worst_prefix, worst_prefix < tol and full < tol
 
 
-def word_preserves_fix(word, G, *, tol: float = 1e-6):
+def word_preserves_fix(
+    word: Sequence[type[Operator]], G: TNFRGraph, *, tol: float = 1e-6
+) -> tuple[bool, float]:
     r"""Return ``(is_fixed, spread)`` for the supplied sequential node sweep.
 
     Each factor visits all nodes in insertion order, then the selected scalar
@@ -105,7 +128,7 @@ def word_preserves_fix(word, G, *, tol: float = 1e-6):
     residual = 0.0
     fixed = True
     for ch in _CHANNELS:
-        field = {nd: float(get_attr(H.nodes[nd], ch, 0.0)) for nd in H.nodes()}
+        field = {nd: float(get_attr(H.nodes[nd], ch, 0)) for nd in H.nodes()}
         if not is_orbit_constant(G, field, tol=tol):
             fixed = False
         vals = list(field.values())
@@ -124,7 +147,7 @@ class WordEquivarianceResult:
     is_equivariant: bool
 
 
-def canonical_words():
+def canonical_words() -> list[tuple[str, tuple[str, ...], list[type[Operator]]]]:
     r"""Selected audit fragments and closed words (name, glyphs, classes).
 
     These explicit probe inputs cover short compositions and a U1b closure.
@@ -154,7 +177,7 @@ def canonical_words():
     ]
 
 
-def audit_word_equivariance(*, tol: float = 1e-6):
+def audit_word_equivariance(*, tol: float = 1e-6) -> list[WordEquivarianceResult]:
     r"""Compare selected words on the finite pointed equivariance fixtures.
 
     Returns one :class:`WordEquivarianceResult` per word, reporting the worst

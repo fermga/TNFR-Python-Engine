@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from fractions import Fraction as Q
 from functools import lru_cache
 
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import (
     RelationalExchangeModel,
     _relational_model_coefficients,
@@ -26,12 +27,12 @@ __all__ = (
 )
 
 
-def _opposite_polynomial(value):
+def _opposite_polynomial(value: Q) -> Q:
     return 16 * value**3 - 8 * value + 1
 
 
 @lru_cache(maxsize=1)
-def _opposite_root_and_angle():
+def _opposite_root_and_angle() -> tuple[I, I]:
     """Isolate the unique root in (1/8,1/7), then enclose 2*acos(root).
 
     The polynomial is strictly decreasing on this interval. Angle bisection
@@ -93,7 +94,7 @@ class RelationalReflectedEquilibriumCertificate:
         "no_formation_global_regular_continuation_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -102,7 +103,9 @@ class RelationalReflectedEquilibriumCertificate:
         }
 
 
-def certify_relational_reflected_equilibrium(family, *, model, orientation=1):
+def certify_relational_reflected_equilibrium(
+    family: str, *, model: RelationalExchangeModel, orientation: int = 1
+) -> RelationalReflectedEquilibriumCertificate:
     """Enclose one of seven analytically selected regular equilibria.
 
     Families are consensus, aligned_twist, aligned_saddle and opposite_twist.

@@ -19,8 +19,8 @@ __all__ = [
 DEFAULT_SPECTRAL_EXPECTATION_FLOOR: float
 DEFAULT_C_MIN: float
 
-ComplexMatrix = npt.NDArray[np.complexfloating[np.float64, np.float64]]
-ComplexVector = npt.NDArray[np.complexfloating[np.float64, np.float64]]
+ComplexMatrix = npt.NDArray[np.complex128]
+ComplexVector = npt.NDArray[np.complex128]
 
 @dataclass
 class SpectralExpectationOperator:

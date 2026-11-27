@@ -21,8 +21,10 @@ import hashlib
 import weakref
 from dataclasses import dataclass, replace
 from numbers import Integral
-from types import MappingProxyType
+from types import MappingProxyType, ModuleType
 from typing import Any, Mapping
+
+from typing_extensions import TypedDict, Unpack
 
 from .._exact_time import finite_represented_real
 from ..alias import get_attr
@@ -60,7 +62,9 @@ def _finite_epi(value: Any, name: str) -> float:
 
 
 try:
-    import networkx as nx
+    import networkx as _networkx
+
+    nx: ModuleType | None = _networkx
 
     HAS_NETWORKX = True
 except ImportError:
@@ -131,7 +135,7 @@ class NodalEquationOptimizer:
             raise TNFRValueError("enable_cache must be Boolean.")
         if (
             isinstance(max_cache_size, bool)
-            or not isinstance(max_cache_size, Integral)
+            or not isinstance(max_cache_size, (int, Integral))
             or int(max_cache_size) <= 0
         ):
             raise TNFRValueError("max_cache_size must be a positive integer.")
@@ -534,9 +538,9 @@ class NodalEquationOptimizer:
             ],
         }
 
-    def get_optimization_stats(self) -> dict[str, Any]:
+    def get_optimization_stats(self) -> dict[str, bool | int | float]:
         """Get statistics about current optimizations."""
-        stats = {
+        stats: dict[str, bool | int | float] = {
             "cached_graphs": len(self._optimization_states),
             "cache_enabled": self.enable_cache,
             "spectral_available": HAS_SPECTRAL,
@@ -570,7 +574,14 @@ class NodalEquationOptimizer:
 
 
 # Factory function for easy access
-def create_nodal_optimizer(**kwargs) -> NodalEquationOptimizer:
+class _NodalOptimizerOptions(TypedDict, total=False):
+    enable_cache: bool
+    max_cache_size: int
+
+
+def create_nodal_optimizer(
+    **kwargs: Unpack[_NodalOptimizerOptions],
+) -> NodalEquationOptimizer:
     """Create a nodal equation optimizer with default settings."""
     return NodalEquationOptimizer(**kwargs)
 

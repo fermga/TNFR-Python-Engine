@@ -1,17 +1,4 @@
-"""TNFR Pattern Cookbook - Validated recipes organized by domain.
-
-This module provides programmatic access to the TNFR Pattern Cookbook,
-a comprehensive library of pre-validated operator sequences with health
-metrics, use cases, and domain-specific context.
-
-Examples
---------
->>> from tnfr.recipes import TNFRCookbook
->>> cookbook = TNFRCookbook()
->>> recipe = cookbook.get_recipe("therapeutic", "crisis_intervention")
->>> print(f"{recipe.name}: Health {recipe.health_metrics.overall_health:.3f}")
-Crisis Intervention: Health 0.786
-"""
+"""Search and inspect structural words from the packaged SDK registry."""
 
 from .cookbook import CookbookRecipe, RecipeVariation, TNFRCookbook
 

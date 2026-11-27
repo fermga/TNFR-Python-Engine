@@ -7,8 +7,10 @@ nor authenticates execution, preparation or model selection.
 
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TYPE_CHECKING
 
 from .._exact_time import exact_or_represented_real
+from .._fixed_rows import fixed_pair
 from ..mathematics._comparison_flow import _exact
 from ..mathematics._rational_interval import INTERVAL_METHOD, I
 from ._sine_class_readout_evidence import (
@@ -21,6 +23,9 @@ from ._sine_class_readout_evidence import (
     _require,
 )
 from .relational_sine_class_mediation import _EDGES
+
+if TYPE_CHECKING:
+    from .relational_sine_class_port_readout import SineClassPortReadout
 
 
 @dataclass(frozen=True)
@@ -36,7 +41,18 @@ class _PortReadoutEvidence:
     unattempted_source_indices: tuple[int, ...]
 
 
-def _reconstruct_port_readout(report, admitted_inputs) -> _PortReadoutEvidence:
+def _reconstruct_port_readout(
+    report: "SineClassPortReadout",
+    admitted_inputs: tuple[
+        tuple[tuple[I, ...], ...],
+        tuple[tuple[I, ...], ...],
+        tuple[Q, ...],
+        Q,
+        Q,
+        int,
+        int,
+    ],
+) -> _PortReadoutEvidence:
     """Rebuild observations after matching independently admitted primitive inputs."""
     forms, phases, impulse, total, width, order, cap = admitted_inputs
     nodes = tuple(range(27))
@@ -256,7 +272,7 @@ def _reconstruct_port_readout(report, admitted_inputs) -> _PortReadoutEvidence:
         "cached completed readings differ",
     )
     complete = len(readings) == 2
-    endpoints = tuple(value for _, value in readings) if complete else None
+    endpoints = fixed_pair(value for _, value in readings) if complete else None
     actual = report.endpoint_readout_bounds
     _require(
         (None if actual is None else _interval_vector(actual, 2, "endpoint readings"))

@@ -13,6 +13,7 @@ Integration with Extended Canonical Hexad for comprehensive TNFR analysis.
 from typing import Any
 
 import networkx as nx
+from typing_extensions import TypedDict, Unpack
 
 from ..mathematics.unified_numerical import np
 
@@ -153,7 +154,14 @@ def compute_spectral_kurtosis(G: nx.Graph, normalized: bool = True) -> float:
         return 0.0
 
 
-def compute_standard_spectral_suite(G: nx.Graph, **kwargs) -> dict[str, Any]:
+class _VarianceOptions(TypedDict, total=False):
+    vf_attr: str
+    radius: int
+
+
+def compute_standard_spectral_suite(
+    G: nx.Graph, **kwargs: Unpack[_VarianceOptions]
+) -> dict[str, dict[Any, float] | float]:
     """
     Compute standard spectral metrics suite.
 
@@ -164,7 +172,7 @@ def compute_standard_spectral_suite(G: nx.Graph, **kwargs) -> dict[str, Any]:
     Returns:
         Dictionary containing all computed metrics.
     """
-    results = {}
+    results: dict[str, dict[Any, float] | float] = {}
 
     # 1. VF Variance (Standard)
     results["vf_variance"] = compute_vf_variance(G, **kwargs)

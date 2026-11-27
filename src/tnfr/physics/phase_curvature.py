@@ -12,16 +12,20 @@ Existing telemetry consumers can propagate its explicit domain failure.
 from __future__ import annotations
 
 import math
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from numbers import Integral
 from typing import Any
 
-from .._exact_time import finite_represented_real
+from numpy.typing import DTypeLike, NDArray
+
+from .._exact_time import RealInput, finite_represented_real
 from ..mathematics.phasor_resultant import (
     RepresentedPhasorResultant,
     reduce_phasor_components,
 )
 from ..mathematics.unified_numerical import compute_phase_difference, np
+from ..types import NodeId
 from ._helpers import wrap_angle
 
 __all__ = (
@@ -34,7 +38,7 @@ __all__ = (
 class UndefinedPhaseCurvatureError(ValueError):
     """A nonempty neighborhood has zero represented phasor resultant."""
 
-    def __init__(self, nodes: tuple[Any, ...]):
+    def __init__(self, nodes: tuple[Any, ...]) -> None:
         self.nodes = nodes
         super().__init__(
             f"Phase curvature is undefined at nodes {nodes!r}: exact represented "
@@ -84,14 +88,21 @@ class PhaseCurvatureObservation:
     )
 
 
-def _materialize_phases(values):
+def _materialize_phases(values: Iterable[RealInput]) -> tuple[float, ...]:
     return tuple(
         finite_represented_real(value, f"phase[{index}]")[0]
         for index, value in enumerate(values)
     )
 
 
-def _observe_neighborhoods(nodes, neighbors, phases, *, dtype, precision_mode):
+def _observe_neighborhoods(
+    nodes: tuple[NodeId, ...],
+    neighbors: tuple[tuple[int, ...], ...],
+    phases: Iterable[RealInput],
+    *,
+    dtype: DTypeLike,
+    precision_mode: str,
+) -> PhaseCurvatureObservation:
     """Shared graph/array kernel on already validated ordered neighborhoods."""
     phases = _materialize_phases(phases)
     theta = np.asarray(phases, dtype=np.float64)
@@ -153,30 +164,36 @@ def _observe_neighborhoods(nodes, neighbors, phases, *, dtype, precision_mode):
     )
 
 
-def _require_defined_curvature(observation):
+def _require_defined_curvature(observation: PhaseCurvatureObservation) -> None:
     undefined = tuple(row.node for row in observation.rows if row.curvature is None)
     if undefined:
         raise UndefinedPhaseCurvatureError(undefined)
 
 
 def _observe_phase_arrays(
-    theta_arr, edge_src, edge_dst, degrees, *, dtype, precision_mode
-):
+    theta_arr: Sequence[RealInput] | NDArray,
+    edge_src: Sequence[int] | NDArray,
+    edge_dst: Sequence[int] | NDArray,
+    degrees: Sequence[RealInput] | NDArray,
+    *,
+    dtype: DTypeLike,
+    precision_mode: str,
+) -> PhaseCurvatureObservation:
     """Validate the public array adapter's unique-neighbor incidence contract."""
-    if np.ndim(theta_arr) != 1 or np.ndim(degrees) != 1:
+    if np.asarray(theta_arr).ndim != 1 or np.asarray(degrees).ndim != 1:
         raise ValueError("phases and neighbor counts must be one-dimensional")
     n = len(theta_arr)
     if len(degrees) != n or np.ndim(edge_src) != 1 or np.ndim(edge_dst) != 1:
         raise ValueError("phase incidence arrays have incompatible shapes")
     if len(edge_src) != len(edge_dst):
         raise ValueError("phase source and destination arrays must align")
-    neighbors = [[] for _ in range(n)]
+    neighbors: list[list[int]] = [[] for _ in range(n)]
     seen = set()
     for source, target in zip(edge_src, edge_dst):
         if any(
             isinstance(i, (bool, np.bool_))
             or not isinstance(i, Integral)
-            or not 0 <= i < n
+            or not 0 <= int(i) < n
             for i in (source, target)
         ):
             raise ValueError("phase incidence indices must be in-range integers")

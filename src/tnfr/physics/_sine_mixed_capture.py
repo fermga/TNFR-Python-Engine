@@ -11,7 +11,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
+from .._fixed_rows import fixed_pair
 from ..mathematics._rational_interval import I, cos, pi_interval, sqrt
 from ._sine_constitutive_recovery import (
     _assess_constitutive_recovery,
@@ -71,7 +73,7 @@ class _MixedConstitutivePair:
     )
 
 
-def _derive_mixed_constitutive_pair():
+def _derive_mixed_constitutive_pair() -> _MixedConstitutivePair:
     """Build the one fixed heterogeneous geometry from exact primitive data."""
     nodes = tuple(range(18))
     permutation = tuple((5 * (j - 4) + 4) % 9 for j in range(9))
@@ -202,8 +204,11 @@ class _SineMixedCapture:
 
 
 def _assess_sine_mixed_capture(
-    *, form_error_bound, phase_error_bound, observation_error_bound
-):
+    *,
+    form_error_bound: RealInput,
+    phase_error_bound: RealInput,
+    observation_error_bound: RealInput,
+) -> _SineMixedCapture:
     """Rebuild fixed mixed capture from primitive source/readout allowances.
 
     All raw values admit before geometry, sources or interval arithmetic.
@@ -321,7 +326,7 @@ def _assess_sine_mixed_capture(
         phase_error_bound=rt,
         observation_error_bound=noise,
         geometry=geometry,
-        recoveries=recoveries,
+        recoveries=fixed_pair(recoveries),
         source_allowances_within_protocol=source_limits,
         observation_allowance_within_protocol=noise_limit,
         source_certified=source_ok,

@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from ..mathematics._rational_interval import I, cos, pi_interval
 from ._composition_compatible_constitutive import (
     _CompositionCompatibleLaw,
@@ -56,7 +57,9 @@ class _ConstitutiveIdentityBarriers:
     )
 
 
-def _assess_constitutive_identity_barriers(*, deformation):
+def _assess_constitutive_identity_barriers(
+    *, deformation: RealInput
+) -> _ConstitutiveIdentityBarriers:
     """Rebuild the primitive law and admit the narrower boundary theorem."""
     law = _derive_composition_compatible_law(deformation=deformation)
     e = law.deformation
@@ -77,7 +80,7 @@ def _assess_constitutive_identity_barriers(*, deformation):
         and slope.lo > 23
     )
     change = e * slope if admitted else None
-    boundary = baseline + change if admitted else None
+    boundary = baseline + change if change is not None else None
     return _ConstitutiveIdentityBarriers(
         law=law,
         sine_boundary_storage_bounds=baseline,
@@ -88,7 +91,7 @@ def _assess_constitutive_identity_barriers(*, deformation):
         opposite_face_exclusion_lower_bound=opposite,
         boundary_storage_bounds=boundary,
         barrier_change_bounds=change,
-        donor_target_margin_bounds=boundary - target if admitted else None,
+        donor_target_margin_bounds=boundary - target if boundary is not None else None,
         geometric_minimum_certified=admitted,
         status="certified_geometric_boundary_minimum" if admitted else "unavailable",
         unresolved_conditions=(

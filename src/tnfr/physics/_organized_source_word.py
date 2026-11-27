@@ -9,10 +9,11 @@ and callback contracts; no uniform platform trigonometry bound is inferred.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
 from fractions import Fraction as Q
 
-from .._exact_time import bounded_represented_real
+from .._exact_time import RealInput, bounded_represented_real
 from .._exact_time import exact_or_represented_real as _exact
 from .._exact_time import finite_represented_real
 from ..mathematics._rational_interval import I, arg, cos, pi_interval, sin, sqrt
@@ -92,21 +93,21 @@ class _OrganizedSourceWordDomain:
 
 def _assess_organized_source_word_domain(
     *,
-    form,
-    phases,
-    phase_turns,
-    radius,
-    reception_mix,
-    phase_coefficient,
-    pressure_retention,
-    silence_capacity,
-    reception_epi_ceiling,
-    reception_pressure_ceiling,
-    silence_min_capacity,
-    reception_form_error=Q(0),
-    coherence_phase_error=Q(0),
-    pressure_error=Q(0),
-):
+    form: Iterable[RealInput],
+    phases: Iterable[RealInput],
+    phase_turns: Iterable[int],
+    radius: RealInput,
+    reception_mix: RealInput,
+    phase_coefficient: RealInput,
+    pressure_retention: RealInput,
+    silence_capacity: RealInput,
+    reception_epi_ceiling: RealInput,
+    reception_pressure_ceiling: RealInput,
+    silence_min_capacity: RealInput,
+    reception_form_error: RealInput = Q(0),
+    coherence_phase_error: RealInput = Q(0),
+    pressure_error: RealInput = Q(0),
+) -> _OrganizedSourceWordDomain:
     """Bound a complete primary word on independent form/phase perturbations.
 
     ``radius`` bounds each input form and declared real lift coordinate.
@@ -258,10 +259,21 @@ def _assess_organized_source_word_domain(
         )
         if not passed
     )
-    common = dict(
+    common = _OrganizedSourceWordDomain(
+        unresolved_conditions=(),
         source=source,
         phase_turns=turns,
-        **parameters,
+        radius=parameters["radius"],
+        reception_mix=parameters["reception_mix"],
+        phase_coefficient=parameters["phase_coefficient"],
+        pressure_retention=parameters["pressure_retention"],
+        silence_capacity=parameters["silence_capacity"],
+        reception_epi_ceiling=parameters["reception_epi_ceiling"],
+        reception_pressure_ceiling=parameters["reception_pressure_ceiling"],
+        silence_min_capacity=parameters["silence_min_capacity"],
+        reception_form_error=parameters["reception_form_error"],
+        coherence_phase_error=parameters["coherence_phase_error"],
+        pressure_error=parameters["pressure_error"],
         final_capacities=capacities,
         center_form_after_reception=center_form,
         resultant_real_bounds=tuple(real),
@@ -276,7 +288,7 @@ def _assess_organized_source_word_domain(
         capacity_ratio=1 / kappa,
     )
     if unresolved:
-        return _OrganizedSourceWordDomain(**common, unresolved_conditions=unresolved)
+        return replace(common, unresolved_conditions=unresolved)
 
     changes = [I(0) for _ in angles]
     for n, re, im in zip(_TARGETS, real, imaginary):
@@ -303,8 +315,8 @@ def _assess_organized_source_word_domain(
         for i, j, _ in geometry.weighted_edges
     )
     if any(edge.abs_max >= pi.lo / 2 for edge in final_angles):
-        return _OrganizedSourceWordDomain(
-            **common,
+        return replace(
+            common,
             unresolved_conditions=("successor_acute_cell_unavailable",),
             center_phase_lift_after_coherence_bounds=center_phase,
             phase_radius=b,
@@ -337,6 +349,7 @@ def _assess_organized_source_word_domain(
     upper = center_excess.hi + df + dv
     if upper < 0:
         raise ValueError("negative storage excess bound contradicts the fixed carrier")
+    assert gap is not None
     centered_bound = 2 * upper / (kappa * gap)
     rail_bound = mean_bound + sqrt(I(centered_bound)).hi
     unresolved += tuple(
@@ -351,8 +364,8 @@ def _assess_organized_source_word_domain(
         if not passed
     )
     admitted = not unresolved
-    return _OrganizedSourceWordDomain(
-        **common,
+    return replace(
+        common,
         unresolved_conditions=unresolved,
         admitted=admitted,
         center_phase_lift_after_coherence_bounds=tuple(center_phase),

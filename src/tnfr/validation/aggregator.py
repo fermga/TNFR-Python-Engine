@@ -243,7 +243,9 @@ def run_structural_validation(
             max_grad = max(grad_map.values())
             field_availability["phase_gradient"] = True
             if all(value is not None for value in curvature_map.values()):
-                max_k_phi = max(abs(value) for value in curvature_map.values())
+                max_k_phi = max(
+                    abs(value) for value in curvature_map.values() if value is not None
+                )
                 field_availability["phase_curvature"] = True
             else:
                 field_errors["phase_curvature"] = (
@@ -337,11 +339,17 @@ def run_structural_validation(
     thresholds_exceeded: dict[str, bool] = {}
     threshold_status = {"delta_phi_s": u6_status}
     threshold_reasons = {"delta_phi_s": u6_reason}
-    normalized_thresholds = {}
+    normalized_thresholds: dict[str, float] = {}
 
     def assess(
-        name, value, raw_threshold, *, scale=1.0, inclusive=True, path_length=False
-    ):
+        name: str,
+        value: float | None,
+        raw_threshold: float,
+        *,
+        scale: float | None = 1.0,
+        inclusive: bool = True,
+        path_length: bool = False,
+    ) -> bool:
         """Admit a configured comparison; unavailable is not a passing flag."""
         try:
             threshold = finite_represented_real(raw_threshold, name)[0]

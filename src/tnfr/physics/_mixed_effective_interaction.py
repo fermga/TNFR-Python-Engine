@@ -6,13 +6,13 @@ for both admitted preparations. Analytical comparison bounds carry the same
 predicted member through a bookkeeping seam; no state or trajectory is read.
 """
 
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
 from .._exact_time import exact_or_represented_real as _exact
-from ..mathematics._interval_taylor import Jet
-from ..mathematics._interval_taylor import sin as jet_sin
-from ..mathematics._rational_interval import I, pi_interval, sin
+from ..mathematics._rational_interval import I, pi_interval
 from ._mixed_reciprocal_partner import _nonnegative, _nonnegative_pair
 from ._mixed_registered_phase_probe import _derive_registered_phase_probe_geometry
 from ._mixed_relative_registration import (
@@ -20,7 +20,7 @@ from ._mixed_relative_registration import (
     _MixedRelativeRegistration,
 )
 from ._mixed_resource_transfer_obstruction import _original_source_matches
-from .relational_observations import _ordered
+from ._sine_flow import _FieldValue, _HeldSineField, _ordered_sine_field
 
 _DELTA = Q(1, 1024)
 _WEIGHT, _ETA, _MATURE = Q(2, 10**60), Q(2, 10**69), Q(1, 2**28)
@@ -34,7 +34,7 @@ _NOISE = Q(1, 10**9)
 _PAIRS = tuple((j, 18 + j) for j in range(18))
 
 
-def _mixed_effective_interaction_field():
+def _mixed_effective_interaction_field() -> _HeldSineField:
     """Compile the same two rows for every admitted phase registration.
 
     State is exactly ``(Q, psi)``. The circular sine is evaluated on the
@@ -43,25 +43,18 @@ def _mixed_effective_interaction_field():
     """
     gamma = 1 / (1023 * pi_interval())
 
-    def flow(values):
-        state = _ordered(values, "state", limit=3)
-        if len(state) != 2:
-            raise ValueError("state requires aggregate form and relative phase")
-        jets = tuple(isinstance(value, Jet) for value in state)
-        if any(jets):
-            if not all(jets) or any(value.order != state[0].order for value in state):
-                raise ValueError("state Taylor jets must all have the same order")
-            sine = jet_sin
-        else:
-            state = tuple(I.coerce(value) for value in state)
-            sine = sin
+    def compute(
+        state: tuple[_FieldValue, ...], sine: Callable[[_FieldValue], _FieldValue], /
+    ) -> tuple[_FieldValue, ...]:
         aggregate, phase = state
         return (
             -2 * aggregate - sine(phase) * (18 * gamma),
             aggregate * (2 * gamma / 9),
         )
 
-    return flow
+    return _ordered_sine_field(
+        2, "state requires aggregate form and relative phase", compute
+    )
 
 
 @dataclass(frozen=True)
@@ -80,8 +73,12 @@ class _EffectiveErrorTransfer:
 
 
 def _effective_error_transfer(
-    *, initial_form_error, initial_phase_error, moment_error, duration
-):
+    *,
+    initial_form_error: "RealInput",
+    initial_phase_error: "RealInput",
+    moment_error: "RealInput",
+    duration: "RealInput",
+) -> "_EffectiveErrorTransfer":
     """Price damping, phase feedback and the unresolved matching moment.
 
     All four inputs are normalized before any comparison or arithmetic.
@@ -248,11 +245,11 @@ class _MixedEffectiveInteraction:
 
 def _assess_mixed_effective_interaction(
     *,
-    form_error_bounds,
-    phase_error_bounds,
-    registered_observation_error_bound,
-    aligned_observation_error_bound,
-):
+    form_error_bounds: "Iterable[RealInput]",
+    phase_error_bounds: "Iterable[RealInput]",
+    registered_observation_error_bound: "RealInput",
+    aligned_observation_error_bound: "RealInput",
+) -> "_MixedEffectiveInteraction":
     """Re-admit both preparations and carry one finite nonlinear prediction.
 
     Previous endpoint, affine, obstruction and global verdicts are unused.

@@ -8,29 +8,63 @@ not prove that a multiprocessing path executed.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable, Sequence
+from importlib import import_module
 from numbers import Integral, Real
-from typing import TYPE_CHECKING, Any, Mapping
+from types import TracebackType
+from typing import TYPE_CHECKING, Any, Mapping, Protocol, cast
 
 if TYPE_CHECKING:  # pragma: no cover
     from ..types import TNFRGraph
 
+_SiWorker = Callable[[list[Any], Any, Mapping[str, Any]], dict[Any, float]]
+
+
+class _RemoteWorker(Protocol):
+    def remote(
+        self, nodes: list[Any], graph: Any, options: Mapping[str, Any], /
+    ) -> object: ...
+
+
+class _Ray(Protocol):
+    def is_initialized(self) -> bool: ...
+    def init(self, **options: Any) -> object: ...
+    def shutdown(self) -> None: ...
+    def remote(self, worker: _SiWorker, /) -> _RemoteWorker: ...
+    def get(self, futures: list[object], /) -> list[dict[Any, float]]: ...
+
+
+class _Client(Protocol):
+    def close(self) -> object: ...
+
+
+class _Dask(Protocol):
+    def delayed(
+        self, worker: _SiWorker, /
+    ) -> Callable[[list[Any], Any, Mapping[str, Any]], object]: ...
+    def compute(self, *tasks: object) -> tuple[dict[Any, float], ...]: ...
+
+
+ray: _Ray | None
+dask: _Dask | None
+Client: Callable[..., _Client] | None
 try:
-    import ray
+    ray = cast(_Ray, import_module("ray"))
 
     HAS_RAY = True
 except ImportError:
     HAS_RAY = False
-    ray = None  # type: ignore
+    ray = None
 
 try:
-    import dask
-    from dask.distributed import Client
+    dask = cast(_Dask, import_module("dask"))
+    Client = import_module("dask.distributed").Client
 
     HAS_DASK = True
 except ImportError:
     HAS_DASK = False
-    dask = None  # type: ignore
-    Client = None  # type: ignore
+    dask = None
+    Client = None
 
 _VALID_BACKENDS = frozenset({"auto", "ray", "dask", "multiprocessing"})
 
@@ -88,7 +122,7 @@ def _compute_si_chunk(
 
 def _merge_si_chunks(
     expected_nodes: list[Any],
-    chunk_results: list[Mapping[Any, Any]] | tuple[Mapping[Any, Any], ...],
+    chunk_results: Sequence[Mapping[Any, Any]],
 ) -> dict[Any, float]:
     """Merge disjoint chunks and reject duplicate, missing, or foreign nodes."""
     expected = set(expected_nodes)
@@ -124,7 +158,7 @@ class TNFRDistributedEngine:
 
     def __init__(self, backend: str = "auto"):
         self.backend = self._select_backend(backend)
-        self._client = None
+        self._client: _Client | None = None
         self._ray_initialized = False
 
     def _select_backend(self, backend: str) -> str:
@@ -147,11 +181,16 @@ class TNFRDistributedEngine:
 
     def initialize_cluster(self, **cluster_config: Any) -> None:
         """Initialize the selected optional scheduler."""
-        if self.backend == "ray" and HAS_RAY:
+        if self.backend == "ray" and HAS_RAY and ray is not None:
             if not ray.is_initialized():
                 ray.init(**cluster_config)
                 self._ray_initialized = True
-        elif self.backend == "dask" and HAS_DASK and self._client is None:
+        elif (
+            self.backend == "dask"
+            and HAS_DASK
+            and Client is not None
+            and self._client is None
+        ):
             self._client = Client(**cluster_config)
         elif cluster_config:
             raise ValueError(
@@ -160,7 +199,7 @@ class TNFRDistributedEngine:
 
     def shutdown_cluster(self) -> None:
         """Release scheduler resources owned by this engine."""
-        if self.backend == "ray" and HAS_RAY and self._ray_initialized:
+        if self.backend == "ray" and ray is not None and self._ray_initialized:
             ray.shutdown()
             self._ray_initialized = False
         elif self.backend == "dask" and self._client is not None:
@@ -192,7 +231,7 @@ class TNFRDistributedEngine:
     def _compute_si_ray(
         self, graph: TNFRGraph, chunk_size: int, **kwargs: Any
     ) -> dict[str, Any]:
-        if not HAS_RAY:
+        if not HAS_RAY or ray is None:
             raise ImportError("Ray required for distributed computation")
         compute_kwargs = _distributed_compute_kwargs(kwargs)
         nodes = list(graph)
@@ -212,17 +251,17 @@ class TNFRDistributedEngine:
     def _compute_si_dask(
         self, graph: TNFRGraph, chunk_size: int, **kwargs: Any
     ) -> dict[str, Any]:
-        if not HAS_DASK:
+        if not HAS_DASK or dask is None:
             raise ImportError("Dask required for distributed computation")
-        from dask import compute, delayed
 
         compute_kwargs = _distributed_compute_kwargs(kwargs)
         nodes = list(graph)
         chunks = [nodes[i : i + chunk_size] for i in range(0, len(nodes), chunk_size)]
         tasks = [
-            delayed(_compute_si_chunk)(chunk, graph, compute_kwargs) for chunk in chunks
+            dask.delayed(_compute_si_chunk)(chunk, graph, compute_kwargs)
+            for chunk in chunks
         ]
-        values = _merge_si_chunks(nodes, compute(*tasks))
+        values = _merge_si_chunks(nodes, dask.compute(*tasks))
         return {
             "si_values": values,
             "backend": "dask",
@@ -282,8 +321,13 @@ class TNFRDistributedEngine:
         }
         return results
 
-    def __enter__(self):
+    def __enter__(self) -> TNFRDistributedEngine:
         return self
 
-    def __exit__(self, exc_type, exc_val, exc_tb):
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         self.shutdown_cluster()

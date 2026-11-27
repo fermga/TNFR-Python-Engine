@@ -134,6 +134,8 @@ from dataclasses import dataclass
 
 from ..mathematics.unified_numerical import np
 from .lyapunov_spectral_positivity import (
+    PerturbationBound,
+    UnitaryFlowReport,
     _matrix_exponential_skew,
     operator_norm,
     resolvent_schatten_norms,
@@ -179,7 +181,7 @@ def twisted_compute_spectrum(
 
 def twisted_kato_rellich_lower_bound(
     bundle: TwistedPrimeLadderHamiltonian,
-) -> dict[str, float]:
+) -> PerturbationBound:
     r"""Quantitative Kato-Rellich lower bound on the perturbed χ-twisted spectrum.
 
     Returns the explicit numbers entering
@@ -236,7 +238,7 @@ def twisted_verify_unitary_flow(
     n_states: int = 8,
     times: tuple[float, ...] = (0.5, 1.0, 2.0),
     seed: int = 0,
-) -> dict[str, float]:
+) -> UnitaryFlowReport:
     r"""Numerically certify unitarity of :math:`U(t) = e^{-it\hat H}` for the χ-twisted Hamiltonian.
 
     For a self-adjoint :math:`\hat H`, the propagator is unitary at

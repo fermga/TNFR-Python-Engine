@@ -26,7 +26,9 @@ Matrix = tuple[Vector, ...]
 _MAX_SITES = 32
 
 
-def _vector(values, label: str, *, size: int | None = None, nonnegative=False):
+def _vector(
+    values: object, label: str, *, size: int | None = None, nonnegative: bool = False
+) -> Vector:
     result = _rational_vector(values, label)
     if not 1 <= len(result) <= _MAX_SITES:
         raise ValueError(f"{label} must contain between 1 and {_MAX_SITES} entries")
@@ -37,7 +39,7 @@ def _vector(values, label: str, *, size: int | None = None, nonnegative=False):
     return result
 
 
-def _diffusion(values) -> Matrix:
+def _diffusion(values: object) -> Matrix:
     rows = _ordered(values, "diffusion_matrix")
     if not 1 <= len(rows) <= _MAX_SITES:
         raise ValueError(f"diffusion_matrix must have between 1 and {_MAX_SITES} rows")
@@ -57,14 +59,14 @@ def _diffusion(values) -> Matrix:
     return matrix
 
 
-def _positive(value, label: str) -> Fraction:
+def _positive(value: object, label: str) -> Fraction:
     result = exact_or_represented_real(value, label)
     if result <= 0:
         raise ValueError(f"{label} must be positive")
     return result
 
 
-def _nonnegative(value, label: str) -> Fraction:
+def _nonnegative(value: object, label: str) -> Fraction:
     result = exact_or_represented_real(value, label)
     if result < 0:
         raise ValueError(f"{label} must be nonnegative")
@@ -87,7 +89,7 @@ class ChemicalObservationModel:
     f: Fraction
     delta: Fraction
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         object.__setattr__(self, "diffusion_matrix", _diffusion(self.diffusion_matrix))
         for name in ("epsilon_u", "epsilon_w", "q"):
             object.__setattr__(self, name, _positive(getattr(self, name), name))
@@ -103,7 +105,7 @@ class ChemicalState:
     v: Vector
     w: Vector
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         u = _vector(self.u, "u", nonnegative=True)
         v = _vector(self.v, "v", size=len(u), nonnegative=True)
         w = _vector(self.w, "w", size=len(u), nonnegative=True)
@@ -124,7 +126,7 @@ class ChemicalOutputJet:
     y2: Vector
     y3: Vector
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         y = _vector(self.y, "y", nonnegative=True)
         object.__setattr__(self, "y", y)
         for name in ("y1", "y2", "y3"):
@@ -133,7 +135,7 @@ class ChemicalOutputJet:
             )
 
 
-def _admit_model(model) -> ChemicalObservationModel:
+def _admit_model(model: object) -> ChemicalObservationModel:
     if not isinstance(model, ChemicalObservationModel):
         raise TypeError("model must be a ChemicalObservationModel")
     # Frozen records can still be forged or altered through low-level access.
@@ -158,7 +160,13 @@ def _product(matrix: Matrix, vector: Vector) -> Vector:
     )
 
 
-def chemical_output_jet(model, u, v, w, illumination) -> ChemicalOutputJet:
+def chemical_output_jet(
+    model: ChemicalObservationModel,
+    u: Vector,
+    v: Vector,
+    w: Vector,
+    illumination: object,
+) -> ChemicalOutputJet:
     """Evaluate ``(v, v', v'', v''')`` from re-admitted primitive state.
 
     The supplied field is
@@ -196,7 +204,14 @@ def chemical_output_jet(model, u, v, w, illumination) -> ChemicalOutputJet:
     return ChemicalOutputJet(v, y1, y2, tuple(a - b for a, b in zip(ddu, y2)))
 
 
-def reconstruct_chemical_state(model, y, y1, y2, *, y3=None) -> ChemicalState:
+def reconstruct_chemical_state(
+    model: ChemicalObservationModel,
+    y: object,
+    y1: object,
+    y2: object,
+    *,
+    y3: object = None,
+) -> ChemicalState:
     """Recover state algebraically from an ideal full-site output jet.
 
     At a regular site ``u != q``, derivatives through order two determine
@@ -235,7 +250,7 @@ def reconstruct_chemical_state(model, y, y1, y2, *, y3=None) -> ChemicalState:
             raise ValueError(
                 f"inconsistent singular chemical output at site {i}: numerator != 0"
             )
-        if third is None or rate == 0:
+        if third is None or ldu is None or rate == 0:
             raise ValueError(
                 f"unsupported singular reconstruction at site {i}: "
                 "y3 and nonzero u' required by this inverse"

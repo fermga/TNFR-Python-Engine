@@ -8,6 +8,7 @@ from typing import Mapping
 
 from .strategy import (
     BackendName,
+    FailureRisk,
     OperationResult,
     OperatorName,
     PartitionBlock,
@@ -54,7 +55,7 @@ class _BaseCpuStrategy:
         delta_nfr = self.delta_nfr_factor * ctx.block_size
         phi_drift = self.phi_s_drift_factor * ctx.block_size
         # When coherence is high, risk is lower.
-        risk = "low"
+        risk: FailureRisk = "low"
         if ctx.structural_fields.phase_gradient > _PHASE_GRADIENT_MEDIUM_RISK:
             risk = "medium"
         if ctx.structural_fields.phase_gradient > _PHASE_GRADIENT_HIGH_RISK:

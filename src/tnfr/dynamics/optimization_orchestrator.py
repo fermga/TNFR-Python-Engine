@@ -19,7 +19,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import Enum
 from numbers import Integral, Real
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+from typing_extensions import TypedDict, Unpack
 
 from ..alias import get_attr
 from ..constants.aliases import ALIAS_EPI, ALIAS_VF
@@ -37,14 +39,15 @@ try:
     HAS_NETWORKX = True
 except ImportError:
     HAS_NETWORKX = False
-    nx = None
+    if not TYPE_CHECKING:
+        nx = None
 
 # Import all optimization engines
 try:
     from .adelic import AdelicDynamics
-    from .fft_engine import create_fft_engine
-    from .nodal_optimizer import create_nodal_optimizer
-    from .structural_cache import get_structural_cache
+    from .fft_engine import FFTDynamicsEngine, create_fft_engine
+    from .nodal_optimizer import NodalEquationOptimizer, create_nodal_optimizer
+    from .structural_cache import StructuralCoherenceCache, get_structural_cache
 
     HAS_OPTIMIZATION_ENGINES = True
 except ImportError:
@@ -75,6 +78,18 @@ class OptimizationStrategy(Enum):
 
 FFT_EPI_DIFFUSION_OPERATION = "epi_diffusion"
 FFT_EPI_DIFFUSION_PRESSURE_MODEL = "epi_diffusion"
+
+
+class _OptimizationOptions(TypedDict, total=False):
+    pressure_model: str
+    num_steps: int
+    dt: float
+    nodal_residual_tolerance: float
+    t_start: float
+    t_end: float
+    landscape_resolution: int
+    verification_samples: int
+    adelic_interpolation_tolerance: float
 
 
 def validate_fft_epi_diffusion_dispatch(
@@ -287,10 +302,14 @@ class TNFROptimizationOrchestrator:
 
         # Initialize optimization engines
         if HAS_OPTIMIZATION_ENGINES:
-            self.nodal_optimizer = create_nodal_optimizer()
-            self.structural_cache = get_structural_cache()
-            self.fft_engine = create_fft_engine()
-            self.adelic_engine = AdelicDynamics()
+            self.nodal_optimizer: "NodalEquationOptimizer | None" = (
+                create_nodal_optimizer()
+            )
+            self.structural_cache: "StructuralCoherenceCache | None" = (
+                get_structural_cache()
+            )
+            self.fft_engine: "FFTDynamicsEngine | None" = create_fft_engine()
+            self.adelic_engine: "AdelicDynamics | None" = AdelicDynamics()
         else:
             self.nodal_optimizer = None
             self.structural_cache = None
@@ -441,7 +460,11 @@ class TNFROptimizationOrchestrator:
         return best_strategy
 
     def execute_optimization(
-        self, G: Any, operation: str, strategy: OptimizationStrategy, **kwargs
+        self,
+        G: Any,
+        operation: str,
+        strategy: OptimizationStrategy,
+        **kwargs: Unpack[_OptimizationOptions],
     ) -> OptimizationResult:
         """Execute one strategy and attach measured timing and verification."""
 
@@ -501,7 +524,7 @@ class TNFROptimizationOrchestrator:
         return result
 
     def _execute_fft_optimization(
-        self, G: Any, operation: str, **kwargs
+        self, G: Any, operation: str, **kwargs: Unpack[_OptimizationOptions]
     ) -> OptimizationResult:
         """Execute the graph-spectral EPI-diffusion realization atomically."""
 
@@ -538,7 +561,9 @@ class TNFROptimizationOrchestrator:
             details = dict(fft_results)
             raw_residual = fft_results.get("max_nodal_residual")
             try:
-                max_nodal_residual = float(raw_residual)
+                max_nodal_residual = (
+                    float(raw_residual) if raw_residual is not None else float("nan")
+                )
             except (OverflowError, TypeError, ValueError):
                 max_nodal_residual = float("nan")
             equation_verified = bool(
@@ -597,7 +622,7 @@ class TNFROptimizationOrchestrator:
                     transaction.restore_after_failure(G, failure)
 
     def _execute_nodal_optimization(
-        self, G: Any, operation: str, **kwargs
+        self, G: Any, operation: str, **kwargs: Unpack[_OptimizationOptions]
     ) -> OptimizationResult:
         """Compute and verify one detached simultaneous nodal proposal."""
 
@@ -739,7 +764,7 @@ class TNFROptimizationOrchestrator:
         )
 
     def _execute_adelic_optimization(
-        self, G: Any, operation: str, **kwargs
+        self, G: Any, operation: str, **kwargs: Unpack[_OptimizationOptions]
     ) -> OptimizationResult:
         """Precompute an adelic trace grid and verify interpolation residuals."""
 
@@ -859,7 +884,7 @@ class TNFROptimizationOrchestrator:
         )
 
     def _execute_structural_optimization(
-        self, G: Any, operation: str, **kwargs
+        self, G: Any, operation: str, **kwargs: Unpack[_OptimizationOptions]
     ) -> OptimizationResult:
         """Verify one structural-field cache miss followed by an exact hit."""
 
@@ -910,7 +935,7 @@ class TNFROptimizationOrchestrator:
         )
 
     def _execute_hybrid_optimization(
-        self, G: Any, operation: str, **kwargs
+        self, G: Any, operation: str, **kwargs: Unpack[_OptimizationOptions]
     ) -> OptimizationResult:
         """Run compatible components and require every verification to pass."""
 
@@ -949,7 +974,7 @@ class TNFROptimizationOrchestrator:
             )
             component_memories.append(memory)
         measured_memory = (
-            float(sum(component_memories))
+            float(sum(value for value in component_memories if value is not None))
             if component_memories
             and all(
                 isinstance(value, Real)
@@ -1031,7 +1056,7 @@ class TNFROptimizationOrchestrator:
         G: Any,
         operation: str = "general",
         strategy: OptimizationStrategy | None = None,
-        **kwargs,
+        **kwargs: Unpack[_OptimizationOptions],
     ) -> OptimizationResult:
         """
         Profile, select, and execute one graph-computation strategy.
@@ -1099,8 +1124,12 @@ def get_orchestrator() -> TNFROptimizationOrchestrator:
     return _global_orchestrator
 
 
+class _OperationOptions(_OptimizationOptions, total=False):
+    strategy: OptimizationStrategy | None
+
+
 def optimize_tnfr_operation(
-    G: Any, operation: str = "general", **kwargs
+    G: Any, operation: str = "general", **kwargs: Unpack[_OperationOptions]
 ) -> OptimizationResult:
     """Convenience function for TNFR optimization."""
     orchestrator = get_orchestrator()

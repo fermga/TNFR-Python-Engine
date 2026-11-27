@@ -11,6 +11,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from fractions import Fraction as Q
 
+from .._exact_time import RealInput
+from .._report_types import RelationalReportProjection
 from ..mathematics._rational_interval import INTERVAL_METHOD, I
 from ._sine_class_contrast import _contrast_decision
 from .relational_sine_class_mediation import _CONTACTS, _EDGES, _NODES
@@ -134,7 +136,7 @@ class SineClassNonlinearOrganization:
         "no_source_acquisition_cached_verdict_response_fitting_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -145,16 +147,16 @@ class SineClassNonlinearOrganization:
 
 def bound_sine_class_nonlinear_organization(
     *,
-    first_probe_amplitude,
-    second_probe_amplitude,
-    delay,
-    total_duration,
-    endpoint_radius,
-    readout_error_bound,
-    radius,
-    contact_work_allowance,
-    first_probe_work_allowance,
-    second_probe_work_allowance,
+    first_probe_amplitude: RealInput,
+    second_probe_amplitude: RealInput,
+    delay: RealInput,
+    total_duration: RealInput,
+    endpoint_radius: RealInput,
+    readout_error_bound: RealInput,
+    radius: RealInput,
+    contact_work_allowance: RealInput,
+    first_probe_work_allowance: RealInput,
+    second_probe_work_allowance: RealInput,
 ) -> SineClassNonlinearOrganization:
     """Bound the fixed class contrast from ten primitives and no response data.
 
@@ -179,15 +181,12 @@ def bound_sine_class_nonlinear_organization(
     # primitives through the existing helper, not a supplied class selector.
     values = _admit_probe_primitives(1, raw, Q(2))
     a, b, s, t, eps, delta = (
-        values[key]
-        for key in (
-            "first_probe_amplitude",
-            "second_probe_amplitude",
-            "delay",
-            "total_duration",
-            "endpoint_radius",
-            "readout_error_bound",
-        )
+        values["first_probe_amplitude"],
+        values["second_probe_amplitude"],
+        values["delay"],
+        values["total_duration"],
+        values["endpoint_radius"],
+        values["readout_error_bound"],
     )
     gamma, cosines = _parameters((1, 2, 1))
     g = gamma.hi

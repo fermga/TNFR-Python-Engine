@@ -13,12 +13,19 @@ an affine boundary face, with exact pi-dependent edge constraints retained.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TYPE_CHECKING
+
+from .._exact_time import RealInput
+
+if TYPE_CHECKING:
+    import networkx as nx
 
 from .._exact_time import exact_or_represented_real
 from ..mathematics._rational_interval import I, cos, pi_interval, sin
-from .maintained_successor_chamber import predict_successor_chamber
+from .maintained_successor_chamber import SuccessorChamber, predict_successor_chamber
 
 # A numerical static calculation proposed these dyadic data before the exact
 # checker. Their provenance is not a premise: the residual and inverse defect
@@ -47,7 +54,7 @@ FACE_INVERSE = tuple(
 FACE_RADIUS = Q(1, 1 << 24)
 
 
-def _face_embedding():
+def _face_embedding() -> tuple[tuple[tuple[int, ...], ...], tuple[Q, ...]]:
     """Return theta=A*y+c*pi for y=(parent, sibling, A-gap, B-origin, B-gap)."""
     matrix = [[0] * 5 for _ in range(21)]
     offsets = [Q(0) for _ in range(21)]
@@ -65,7 +72,7 @@ def _face_embedding():
 PHASE_MATRIX, PHASE_PI_COEFFICIENTS = _face_embedding()
 
 
-def _selected_support():
+def _selected_support() -> tuple[tuple[int, int], ...]:
     """Symbolic actual support; checked against a freshly rebuilt UM result."""
     edges = []
     for origin in (0, 10):
@@ -74,7 +81,7 @@ def _selected_support():
                 left = origin + 2 * pair + member
                 for next_member in range(2):
                     right = origin + 2 * ((pair + 1) % 5) + next_member
-                    edges.append(tuple(sorted((left, right))))
+                    edges.append((min(left, right), max(left, right)))
     edges.extend(
         (
             (0, 1),
@@ -153,13 +160,13 @@ class AffineFaceCertificate:
 class SuccessorStationaryCertificate:
     """Primitive-source association and a conditional mathematical exclusion."""
 
-    chamber: object
+    chamber: SuccessorChamber
     face: AffineFaceCertificate
     source_form_storage: I
     conditional_source_form_storage: I
 
 
-def _vector(values, label, size):
+def _vector(values: Sequence[RealInput], label: str, size: int) -> tuple[Q, ...]:
     if type(values) not in (tuple, list) or len(values) != size:
         raise ValueError(f"{label} requires {size} coordinates")
     return tuple(
@@ -168,7 +175,11 @@ def _vector(values, label, size):
     )
 
 
-def _affine_values(matrix, offsets, parameters):
+def _affine_values(
+    matrix: tuple[tuple[int, ...], ...],
+    offsets: tuple[Q, ...],
+    parameters: tuple[I, ...],
+) -> tuple[I, ...]:
     p = pi_interval()
     return tuple(
         sum((coefficient * value for coefficient, value in zip(row, parameters)), I(0))
@@ -177,7 +188,9 @@ def _affine_values(matrix, offsets, parameters):
     )
 
 
-def _gradient_and_hessian(coefficients, differences):
+def _gradient_and_hessian(
+    coefficients: tuple[tuple[int, ...], ...], differences: tuple[I, ...]
+) -> tuple[tuple[I, ...], tuple[tuple[I, ...], ...]]:
     gradient = [I(0) for _ in range(5)]
     hessian = [[I(0) for _ in range(5)] for _ in range(5)]
     for row, difference in zip(coefficients, differences, strict=True):
@@ -190,8 +203,13 @@ def _gradient_and_hessian(coefficients, differences):
 
 
 def _certify_face(
-    *, edges, shifts, center=FACE_CENTER, radius=FACE_RADIUS, inverse=FACE_INVERSE
-):
+    *,
+    edges: tuple[tuple[int, int], ...],
+    shifts: tuple[int, ...],
+    center: Sequence[RealInput] = FACE_CENTER,
+    radius: RealInput = FACE_RADIUS,
+    inverse: Sequence[Sequence[RealInput]] = FACE_INVERSE,
+) -> AffineFaceCertificate:
     """Verify a supplied rational witness on precisely the selected support.
 
     Wrong support/branches and invalid scalar domains reject. A finite but poor
@@ -249,7 +267,7 @@ def _certify_face(
         for i in range(5)
     )
     eta = max(value.abs_max for value in preconditioned)
-    q = max(sum(value.abs_max for value in row) for row in contraction)
+    q = max(sum((value.abs_max for value in row), Q(0)) for row in contraction)
     image_radius = eta + q * radius
     inclusion = q < 1 and image_radius < radius
     active = tuple(
@@ -299,7 +317,7 @@ def _certify_face(
     )
 
 
-def certify_successor_stationary(graph):
+def certify_successor_stationary(graph: nx.Graph) -> SuccessorStationaryCertificate:
     """Rebuild state, ideal reset and whole chamber before admitting the proof.
 
     The ideal and conditional numerical-envelope resets have the same branches
@@ -312,7 +330,7 @@ def certify_successor_stationary(graph):
     face = _certify_face(edges=chamber.edges, shifts=chamber.ideal.shifts)
     epi = chamber.reset.epi
 
-    def storage(conductances):
+    def storage(conductances: tuple[I, ...]) -> I:
         return sum(
             (
                 weight * (epi[left] - epi[right]) ** 2 / 2

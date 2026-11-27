@@ -8,16 +8,19 @@ No graph, trajectory, support event or new evolution law is constructed.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from fractions import Fraction as Q
+from typing import TypedDict
 
-from .._exact_time import exact_or_represented_real
+from .._exact_time import RealInput, exact_or_represented_real
+from .._report_types import RelationalReportProjection
 from ..dynamics.relational import RelationalExchangeModel
 from ..mathematics._phase_midpoint import _pi_bounds
 from ..mathematics._rational_interval import INTERVAL_METHOD, I, pi_interval, sqrt
 from ._cycle_algebra import ordered_vector
 from ._sine_admission import _sine_model_coefficients
-from .phase_cycle_geometry import PhaseCycleState
+from .phase_cycle_geometry import PhaseCycleGeometry, PhaseCycleState
 from .phase_cycle_geometry import _derive as _derive_phase_geometry
 from .phase_cycle_geometry import reconstruct_phase_cycle_state
 from .relational_capture import _cycle_barrier_constants, _twist_storage_bounds
@@ -36,6 +39,44 @@ __all__ = (
     "SineReceiverTransferAdmission",
     "assess_sine_mediated_formation",
 )
+
+
+class _PreparationGeometry(TypedDict):
+    nodes: tuple[int, ...]
+    edges: tuple[tuple[int, int], ...]
+    neighbors: tuple[tuple[int, ...], ...]
+    degrees: tuple[int, ...]
+    cycles: tuple[tuple[int, ...], tuple[int, ...]]
+    mediator: int
+    ports: tuple[int, int]
+    initial_epi: tuple[Q, ...]
+    initial_phase_turns: tuple[Q, ...]
+    capacity: tuple[Q, ...]
+    initial_geometry: PhaseCycleState
+    target_phase_turns: tuple[Q, ...]
+    target_geometry: PhaseCycleState
+
+
+_AdmittedPreparation = tuple[Q, Q, Q, Q, _PreparationGeometry, Q]
+
+
+class _EarlyLossBounds(TypedDict):
+    exclusion_time: Q | None
+    form_speed_upper_bounds: tuple[Q, ...] | None
+    mediator_gradient_speed_upper_bound: Q | None
+    nodal_gradient_speed_upper_bounds: tuple[Q, ...] | None
+    receiver_gap_speed_upper_bound: Q | None
+    receiver_gap_drift_upper_bound: Q | None
+    receiver_acute_time_margin_lower_bound: Q | None
+    loss_integration_time: Q | None
+    early_loss_lower_bound: Q | None
+    nodal_loss_integration_times: tuple[Q, ...] | None
+    nodal_early_loss_lower_bounds: tuple[Q, ...] | None
+    full_early_loss_lower_bound: Q | None
+    directional_loss_bound: SineDirectionalLossBound
+    combined_early_loss_lower_bound: Q | None
+    post_time_entry_deficit_lower_bound: Q | None
+    early_loss_exclusion_certified: bool
 
 
 @dataclass(frozen=True)
@@ -78,7 +119,7 @@ class SineDirectionalLossBound:
     )
 
     @property
-    def available(self):
+    def available(self) -> bool:
         return self.status == "available"
 
 
@@ -112,7 +153,7 @@ class SinePhaseActionBound:
     )
 
     @property
-    def available(self):
+    def available(self) -> bool:
         return self.status == "available"
 
 
@@ -274,11 +315,11 @@ class SineMediatedFormation:
     maintained_target_obstruction: SineMaintainedTargetObstruction | None = None
 
     @property
-    def passes_necessary_conditions(self):
+    def passes_necessary_conditions(self) -> bool:
         return self.status == "passes_necessary_conditions"
 
     @property
-    def formation_unresolved(self):
+    def formation_unresolved(self) -> bool:
         return self.status != "excluded"
 
     def receiver_transfer(self) -> SineReceiverTransferAdmission:
@@ -328,7 +369,7 @@ class SineMediatedFormation:
         """
         return _receiver_localization(self)
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -423,10 +464,10 @@ class SineReceiverExcitation:
     full_phase_budget_status: str = "unavailable"
 
     @property
-    def available(self):
+    def available(self) -> bool:
         return self.status == "available"
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -492,7 +533,7 @@ class SineReceiverLocalization:
         "above_sufficient_threshold_is_not_certified_not_a_transfer_verdict",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -601,7 +642,7 @@ class SineReceiverTransferAdmission:
     receiver_barrier_time_loss_product_lower_bound: Q | None = None
     receiver_localization: SineReceiverLocalization | None = None
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -657,7 +698,7 @@ class SineDonorWellRetention:
         "above_sufficient_threshold_is_not_certified_not_a_transfer_verdict",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -721,7 +762,7 @@ class SineDonorDissipativeCapture:
         "no_horizon_parameter_search_clock_change_or_physical_identification",
     )
 
-    def to_dict(self):
+    def to_dict(self) -> RelationalReportProjection:
         from ..sdk.relational_reports import _project
 
         return {
@@ -730,7 +771,9 @@ class SineDonorDissipativeCapture:
         }
 
 
-def _donor_preparation_forms(amplitude, profile, donor_epi):
+def _donor_preparation_forms(
+    amplitude: Q, profile: str, donor_epi: Iterable[RealInput] | None
+) -> tuple[Q, ...]:
     """Resolve supplied forms once without coercing exact model coordinates."""
     if not isinstance(profile, str) or profile not in (
         "localized",
@@ -750,7 +793,9 @@ def _donor_preparation_forms(amplitude, profile, donor_epi):
     return (2 * amplitude if profile == "balanced" else Q(0),) * 5
 
 
-def _reconstruct_phase_geometry(geometry, turns):
+def _reconstruct_phase_geometry(
+    geometry: PhaseCycleGeometry, turns: tuple[Q, ...]
+) -> PhaseCycleState:
     """Admit exact circular target/preparation currents through one owner."""
     state = reconstruct_phase_cycle_state(
         geometry,
@@ -763,14 +808,16 @@ def _reconstruct_phase_geometry(geometry, turns):
     return state
 
 
-def _preparation_geometry(amplitude, contrast, donor_epi):
+def _preparation_geometry(
+    amplitude: Q, contrast: Q, donor_epi: tuple[Q, ...]
+) -> _PreparationGeometry:
     """Resolved donor forms share complete-support exact phase reconstruction."""
     nodes = tuple(range(11))
     cycles = (tuple(range(5)), tuple(range(5, 10)))
     edges = tuple(
         sorted(
             [
-                tuple(sorted((left, right)))
+                (min(left, right), max(left, right))
                 for row in cycles
                 for left, right in zip(row, row[1:] + row[:1])
             ]
@@ -781,7 +828,7 @@ def _preparation_geometry(amplitude, contrast, donor_epi):
     initial_turns = tuple(Q(j, 5) for j in range(5)) + (Q(0),) * 6
     target_turns = tuple(Q(j, 5) for j in range(5)) * 2 + (Q(0),)
 
-    neighbors = [[] for _ in nodes]
+    neighbors: list[list[int]] = [[] for _ in nodes]
     for i, j in edges:
         neighbors[i].append(j)
         neighbors[j].append(i)
@@ -789,7 +836,7 @@ def _preparation_geometry(amplitude, contrast, donor_epi):
     capacity = tuple(
         1 + contrast if i == 6 else 1 - contrast if i == 9 else Q(1) for i in nodes
     )
-    return dict(
+    return _PreparationGeometry(
         nodes=nodes,
         edges=edges,
         neighbors=tuple(tuple(row) for row in neighbors),
@@ -806,12 +853,14 @@ def _preparation_geometry(amplitude, contrast, donor_epi):
     )
 
 
-def _formation_coefficients(model):
+def _formation_coefficients(model: RelationalExchangeModel) -> tuple[Q, Q, Q]:
     """Admit the consumed coefficients before exact arithmetic."""
     return _sine_model_coefficients(model, positive_loss=True)
 
 
-def _validated_formation_preparation(source):
+def _validated_formation_preparation(
+    source: SineMediatedFormation,
+) -> _AdmittedPreparation:
     """Rebuild consumed preparation data without a field or horizon evaluation.
 
     Public records carry evidence but are not authenticated. Resolve primitive
@@ -832,8 +881,7 @@ def _validated_formation_preparation(source):
         amplitude, source.profile, forms[:5] if source.profile == "explicit" else None
     )
     preparation = _preparation_geometry(amplitude, contrast, donor)
-    scalar_vectors = ("initial_epi", "initial_phase_turns", "capacity")
-    for name in scalar_vectors:
+    for name in ("initial_epi", "initial_phase_turns", "capacity"):
         actual = ordered_vector(getattr(source, name), name)
         if actual != preparation[name]:
             raise ValueError(f"{name} does not match the declared preparation")
@@ -872,7 +920,7 @@ def _validated_formation_preparation(source):
     return e, w, beta, contrast, preparation, form_storage
 
 
-def _preparation_gradient(preparation):
+def _preparation_gradient(preparation: _PreparationGeometry) -> tuple[Q, ...]:
     """Derive the full form gradient from actual admitted primitive forms."""
     forms = preparation["initial_epi"]
     return tuple(
@@ -881,7 +929,7 @@ def _preparation_gradient(preparation):
     )
 
 
-def _silent_donor_preparation(preparation):
+def _silent_donor_preparation(preparation: _PreparationGeometry) -> bool:
     forms = preparation["initial_epi"]
     return (
         forms[10] == forms[0] == 0
@@ -890,7 +938,9 @@ def _silent_donor_preparation(preparation):
     )
 
 
-def _preparation_invariants(preparation):
+def _preparation_invariants(
+    preparation: _PreparationGeometry,
+) -> tuple[tuple[Q, ...], Q, Q, Q]:
     weights = tuple(
         Q(degree) / nu
         for degree, nu in zip(preparation["degrees"], preparation["capacity"])
@@ -904,7 +954,9 @@ def _preparation_invariants(preparation):
     return weights, mass, form_sum, phase_sum
 
 
-def _fixed_transfer_law_failures(source, e, w, beta, contrast):
+def _fixed_transfer_law_failures(
+    source: SineMediatedFormation, e: Q, w: Q, beta: Q, contrast: Q
+) -> tuple[str, ...]:
     """Shared domain of the fixed-law transfer and dissipative capture proofs."""
     return tuple(
         reason
@@ -921,7 +973,9 @@ def _fixed_transfer_law_failures(source, e, w, beta, contrast):
     )
 
 
-def _receiver_excitation(source, admitted=None):
+def _receiver_excitation(
+    source: SineMediatedFormation, admitted: _AdmittedPreparation | None = None
+) -> SineReceiverExcitation:
     """Retain exact source parity before applying the separate tangent theorem."""
     if admitted is None:
         admitted = _validated_formation_preparation(source)
@@ -933,8 +987,9 @@ def _receiver_excitation(source, admitted=None):
     even = (d0, d0 + s1, d0 + s2, d0 + s2, d0 + s1) + (Q(0),) * 5 + (h,)
     odd = (Q(0), a1, a2, -a2, -a1) + (Q(0),) * 6
 
-    def component_evidence(values):
-        component = dict(preparation, initial_epi=values)
+    def component_evidence(values: tuple[Q, ...]) -> tuple[Q, Q]:
+        component = preparation.copy()
+        component["initial_epi"] = values
         gradient = _preparation_gradient(component)
         storage = sum(
             ((values[i] - values[j]) ** 2 / 2 for i, j in preparation["edges"]),
@@ -1006,7 +1061,9 @@ def _receiver_excitation(source, admitted=None):
     )
 
 
-def _receiver_localization(source, admitted=None):
+def _receiver_localization(
+    source: SineMediatedFormation, admitted: _AdmittedPreparation | None = None
+) -> SineReceiverLocalization:
     """Apply the fixed regional Lyapunov theorem to the actual preparation."""
     if admitted is None:
         admitted = _validated_formation_preparation(source)
@@ -1046,18 +1103,22 @@ def _receiver_localization(source, admitted=None):
     )
 
 
-def _budget_status(margin):
+def _budget_status(margin: I) -> str:
     if margin.hi <= 0:
         return "excluded"
     return "passed" if margin.lo > 0 else "unresolved"
 
 
-def _max_edge_mobility(capacity, degrees, cycle):
+def _max_edge_mobility(
+    capacity: tuple[Q, ...], degrees: tuple[int, ...], cycle: tuple[int, ...]
+) -> Q:
     mobility = tuple(nu / degree for nu, degree in zip(capacity, degrees))
     return max(mobility[i] + mobility[j] for i, j in zip(cycle, cycle[1:] + cycle[:1]))
 
 
-def _phase_action_time_bound(e, w, beta, allowance, cost):
+def _phase_action_time_bound(
+    e: Q, w: Q, beta: Q, allowance: I, cost: Q
+) -> tuple[Q | None, tuple[str, ...]]:
     """Bound time from independently proved squared phase excursions in pi units."""
     reasons = []
     if allowance.hi <= 0:
@@ -1073,7 +1134,9 @@ def _phase_action_time_bound(e, w, beta, allowance, cost):
     return lower, tuple(reasons)
 
 
-def _phase_action_bound(preparation, e, w, beta, allowance, time):
+def _phase_action_bound(
+    preparation: _PreparationGeometry, e: Q, w: Q, beta: Q, allowance: I, time: Q | None
+) -> SinePhaseActionBound:
     """Combine exact model coefficients with an outward allowed-loss bound."""
     maximum = _max_edge_mobility(
         preparation["capacity"], preparation["degrees"], preparation["cycles"][1]
@@ -1092,7 +1155,9 @@ def _phase_action_bound(preparation, e, w, beta, allowance, time):
     )
 
 
-def _maintained_target_obstruction(e, w, beta, contrast, form_storage, twist):
+def _maintained_target_obstruction(
+    e: Q, w: Q, beta: Q, contrast: Q, form_storage: Q, twist: I
+) -> SineMaintainedTargetObstruction:
     """Apply the ratio-scoped global theorem to the admitted effective law."""
     ratio = w / e
     ratio_limit = Q(3, 2)
@@ -1137,7 +1202,9 @@ def _maintained_target_obstruction(e, w, beta, contrast, form_storage, twist):
     )
 
 
-def _donor_well_retention(source, admitted=None):
+def _donor_well_retention(
+    source: SineMediatedFormation, admitted: _AdmittedPreparation | None = None
+) -> SineDonorWellRetention:
     """Apply the exact source-to-well threshold using the shared W owner."""
     if admitted is None:
         admitted = _validated_formation_preparation(source)
@@ -1161,7 +1228,7 @@ def _donor_well_retention(source, admitted=None):
         critical_phase_storage=Q(7, 2),
         critical_form_storage_bounds=(25 * sqrt(I(5)) - 55) / 16,
         initial_functional_bounds=initial,
-        escape_margin_bounds=None if reasons else Q(7, 2) - initial,
+        escape_margin_bounds=None if initial is None else Q(7, 2) - initial,
         exact_retention_polynomial_margin=polynomial,
         retained_phase_turns=preparation["initial_phase_turns"],
         retained_geometry=preparation["initial_geometry"],
@@ -1174,7 +1241,9 @@ def _donor_well_retention(source, admitted=None):
     )
 
 
-def _donor_dissipative_capture(source, admitted=None):
+def _donor_dissipative_capture(
+    source: SineMediatedFormation, admitted: _AdmittedPreparation | None = None
+) -> SineDonorDissipativeCapture:
     """Apply fixed-window full-law capture without reusing cached gradients."""
     if admitted is None:
         admitted = _validated_formation_preparation(source)
@@ -1235,7 +1304,7 @@ def _donor_dissipative_capture(source, admitted=None):
     )
 
 
-def _receiver_transfer(source):
+def _receiver_transfer(source: SineMediatedFormation) -> SineReceiverTransferAdmission:
     """Reuse one exact preparation with a separately declared maintained endpoint."""
     admitted = _validated_formation_preparation(source)
     e, w, beta, contrast, preparation, form_storage = admitted
@@ -1266,7 +1335,7 @@ def _receiver_transfer(source):
     allowance = I(form_storage) + beta * (twist - face)
     functional = functional_margin = cost = lower = deficit = None
     entry_status = "unavailable"
-    action_reasons = ("transfer_law_hypotheses_unavailable",)
+    action_reasons: tuple[str, ...] = ("transfer_law_hypotheses_unavailable",)
     entry_excluded = early_excluded = False
     receiver_barrier = running_work = donor_first = simultaneous_excluded = None
     receiver_time_loss = None
@@ -1282,6 +1351,7 @@ def _receiver_transfer(source):
         simultaneous_excluded = algebraic_gap <= 0 or algebraic_gap**2 <= 125
         excitation = _receiver_excitation(source, admitted)
         if excitation.full_phase_budget_status == "available":
+            assert excitation.actual_full_phase_storage_upper_bound is not None
             donor_first = (
                 donor_first or excitation.donor_potential_barrier_first_required is True
             )
@@ -1374,7 +1444,7 @@ def _receiver_transfer(source):
     )
 
 
-def _positive_part_square_integral(magnitude, speed, time):
+def _positive_part_square_integral(magnitude: Q, speed: Q, time: Q) -> tuple[Q, Q]:
     """Integrate max(0, magnitude-speed*t)^2 with exact bound coefficients."""
     stop = min(time, magnitude / speed)
     integral = (
@@ -1383,7 +1453,14 @@ def _positive_part_square_integral(magnitude, speed, time):
     return stop, integral
 
 
-def _directional_loss_bound(preparation, gradient, e, w, beta, time):
+def _directional_loss_bound(
+    preparation: _PreparationGeometry,
+    gradient: tuple[Q, ...],
+    e: Q,
+    w: Q,
+    beta: Q,
+    time: Q | None,
+) -> SineDirectionalLossBound:
     """Retain exact full-support moments before bounding a finite-time loss."""
     capacity = preparation["capacity"]
     mobility = tuple(
@@ -1412,16 +1489,16 @@ def _directional_loss_bound(preparation, gradient, e, w, beta, time):
             cosh_method = "factorial_geometric_series"
     rayleigh = first / norm if norm else None
     gamma_squared = second / norm if norm else None
-    gamma_upper = sqrt(I(gamma_squared)).hi if norm else None
-    linear = e * rayleigh if norm else None
+    gamma_upper = sqrt(I(gamma_squared)).hi if gamma_squared is not None else None
+    linear = e * rayleigh if rayleigh is not None else None
     quadratic = (
         (cosh_upper / 2) * gamma_upper * ab_upper * spectral
-        if norm and cosh_upper is not None
+        if gamma_upper is not None and cosh_upper is not None
         else None
     )
     ratio = (
         1 - linear * time - quadratic * time**2
-        if norm and time is not None and quadratic is not None
+        if linear is not None and time is not None and quadratic is not None
         else None
     )
     reasons = []
@@ -1435,6 +1512,7 @@ def _directional_loss_bound(preparation, gradient, e, w, beta, time):
         reasons.append("positive_norm_ratio_not_certified")
     loss = None
     if not reasons:
+        assert time is not None and linear is not None and quadratic is not None
         integral = (
             time
             - linear * time**2
@@ -1466,12 +1544,21 @@ def _directional_loss_bound(preparation, gradient, e, w, beta, time):
 
 
 def _early_loss_bounds(
-    preparation, gradient, e, w, beta, energy_upper, form_storage, time, face, action
-):
+    preparation: _PreparationGeometry,
+    gradient: tuple[Q, ...],
+    e: Q,
+    w: Q,
+    beta: Q,
+    energy_upper: Q,
+    form_storage: Q,
+    time: Q | None,
+    face: I,
+    action: SinePhaseActionBound,
+) -> _EarlyLossBounds:
     """Global energy bounds imply a finite-time obstruction without integration."""
     directional = _directional_loss_bound(preparation, gradient, e, w, beta, time)
     if time is None:
-        return dict(
+        return _EarlyLossBounds(
             exclusion_time=None,
             form_speed_upper_bounds=None,
             mediator_gradient_speed_upper_bound=None,
@@ -1523,7 +1610,7 @@ def _early_loss_bounds(
     combined_loss = max(full_loss, directional.loss_lower_bound or Q(0))
     mediator = preparation["mediator"]
     deficit = beta * face.lo + combined_loss - form_storage
-    return dict(
+    return _EarlyLossBounds(
         exclusion_time=time,
         form_speed_upper_bounds=speeds,
         mediator_gradient_speed_upper_bound=gradient_speeds[mediator],
@@ -1547,12 +1634,12 @@ def _early_loss_bounds(
 
 def assess_sine_mediated_formation(
     *,
-    model,
-    amplitude,
-    capacity_contrast,
-    exclusion_time=None,
-    profile="localized",
-    donor_epi=None,
+    model: RelationalExchangeModel,
+    amplitude: RealInput,
+    capacity_contrast: RealInput,
+    exclusion_time: RealInput | None = None,
+    profile: str = "localized",
+    donor_epi: Iterable[RealInput] | None = None,
 ) -> SineMediatedFormation:
     """Assess declared donor/flat-receiver profiles without a response run.
 
