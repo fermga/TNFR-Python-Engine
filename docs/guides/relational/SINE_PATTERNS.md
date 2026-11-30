@@ -523,8 +523,8 @@ This displays retained outputs; the
 checks their primitive state, event, observation and numerical associations.
 An absent optional whole-window acute certificate does not invalidate the
 global inverse, and provides no maintenance or recovery claim. The
-[execution plan](../../../theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-alone admits any subsequent assessment. Earlier single-pulse records cannot
+[research program](../../../theory/RESEARCH_PROGRAM.md#research-current-question)
+selects any subsequent assessment. Earlier single-pulse records cannot
 supply the middle or final reading of a different event schedule.
 
 <a id="sine-two-port-readout"></a>
@@ -639,9 +639,7 @@ common offset and a tiny increment can lose the signal in rounded displays.
 The [protocol](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/sine_formed_classes/two-port-inference-v1.protocol.json),
 [source archive](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/sine_formed_classes/two-port-inference-v1.source.zip)
 and [manifest](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/sine_formed_classes/two-port-inference-v1.manifest.json)
-preserve source, budgets and verdicts. The
-[execution plan](../../../theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-owns subsequent admission.
+preserve the source, budgets and verdicts for that evaluation.
 
 <a id="sine-two-port-dipole"></a>
 ### Inspect a common interior phase probe and its finite warmup

@@ -18,9 +18,6 @@ from ..rng import validate_graph_seed
 from ..types import Glyph, TNFRGraph
 from .registry import OperatorMetaAuto
 
-# Metaclass removed – canonical operator set is immutable (see registry).
-# Historical dynamic auto-registration deprecated for TNFR grammar purity.
-
 __all__ = ["Operator"]
 
 _PREPARED_OPERATOR_STATE_KEY = "_prepared_operator_state"
@@ -36,8 +33,8 @@ class Operator(metaclass=OperatorMetaAuto):
     """
 
     name: ClassVar[str] = "operator"
-    # Canonical base class – dynamic registration disabled
-    __register__ = False  # retained only for backward compatibility guards
+    # Keep the base class out of the legacy name lookup.
+    __register__ = False
     glyph: ClassVar[Glyph | None] = None
 
     def __call__(self, G: TNFRGraph, node: Any, **kw: Any) -> None:
@@ -108,12 +105,20 @@ class Operator(metaclass=OperatorMetaAuto):
         # before delegating to the low-level glyph dispatcher. Resolve the
         # effective branch's active numerical factors here so a rejected
         # factor cannot leave those preparatory writes behind.
-        from .factor_contracts import resolve_runtime_operator_factors
+        # An exact class may own that preflight as the first operation of
+        # its execution method. An overriding subclass must opt in afresh.
+        execute = self._execute
+        preflight_owner = type(self).__dict__.get("_factor_preflight_executor")
+        if (
+            preflight_owner is None
+            or getattr(execute, "__func__", None) is not preflight_owner
+        ):
+            from .factor_contracts import resolve_runtime_operator_factors
 
-        resolve_runtime_operator_factors(
-            G.graph.get("GLYPH_FACTORS"), self.glyph, G.graph
-        )
-        self._execute(G, node, **kw)
+            resolve_runtime_operator_factors(
+                G.graph.get("GLYPH_FACTORS"), self.glyph, G.graph
+            )
+        execute(G, node, **kw)
 
     def _validate_application_preconditions(
         self,

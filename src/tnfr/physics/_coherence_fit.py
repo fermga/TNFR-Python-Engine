@@ -39,10 +39,10 @@ FIT_DESCRIPTION = (
 class CoherenceFitDiagnostics:
     """Descriptive log-fit evidence; no goodness-of-fit threshold is imposed.
 
-    ``slope`` uses the declared path-distance unit. ``normalized_slope`` and
-    the singular values refer to the actual fit on distance/distance_scale.
-    Rank and residuals describe that numerical regression, not independent
-    statistical samples or confidence intervals. Missing quantities are None.
+    ``slope`` uses the path-distance unit. ``normalized_slope`` multiplies it
+    by ``distance_scale``. Singular values describe the column-normalized
+    design on (distance - distance_offset)/distance_scale. Only the dyadic
+    reduction is exact; distance and logarithm inputs remain represented data.
     """
 
     value: float | None
@@ -60,6 +60,7 @@ class CoherenceFitDiagnostics:
     distance_scale: float | None = None
     normalized_slope: float | None = None
     log_residuals: tuple[float, ...] = ()
+    distance_offset: float | None = None
 
 
 @dataclass(frozen=True)
@@ -181,6 +182,21 @@ def _graph_distance_rows(
     yield from structural_distance_rows(graph, sources, fixed_metric=True)
 
 
+def _dyadic_grid(values: Iterable[float]) -> tuple[list[int], int]:
+    """Express finite binary64 values in a common power-of-two unit."""
+    ratios = [float(v).as_integer_ratio() for v in values]
+    denominator = max(d for _, d in ratios)
+    return [p * (denominator // d) for p, d in ratios], denominator
+
+
+def _finite_ratio(numerator: int, denominator: int) -> float | None:
+    """Round a signed ratio once, allowing a diagnostic outside binary64."""
+    try:
+        return numerator / denominator
+    except OverflowError:
+        return None
+
+
 def _fit_bins(
     bins: Iterable[tuple[float, int, float]],
     count: int,
@@ -209,58 +225,74 @@ def _fit_bins(
     # least-squares rounding residual turn it into a huge finite decay length.
     if min(means) == max(means):
         return unavailable("constant_bin_means")
-    scale = max(distances)
-    x = np.asarray(distances, dtype=float) / scale
-    y = np.log(np.asarray(means, dtype=float))
-    try:
-        if diagnostics:
-            coefficients, _, rank, singular, rcond = np.polyfit(x, y, 1, full=True)
-            slope, intercept = coefficients
-        else:
-            slope, intercept = np.polyfit(x, y, 1)
-    except np.linalg.LinAlgError:
-        return unavailable("linear_algebra_failure")
-    status = "fitted"
+    # An affine change of origin leaves the least-squares slope invariant.
+    # log1p retains small contrasts between nearby positive bin products.
+    reference = min(means)
+    log_contrasts = np.log1p((np.asarray(means) - reference) / reference)
+    radii, r_den = _dyadic_grid(distances)
+    ordinates, y_den = _dyadic_grid(log_contrasts)
+    origin = min(radii)
+    offsets = [r - origin for r in radii]
+    n = len(offsets)
+    sx, sy = sum(offsets), sum(ordinates)
+    # Integer cross-moments distinguish true zero covariance from a tiny
+    # represented trend without an arbitrary cutoff. Distinct bin keys give
+    # positive variance. This pass is over retained bins, never graph pairs.
+    cross = n * sum(x * y for x, y in zip(offsets, ordinates)) - sx * sy
+    spread = n * sum(x * x for x in offsets) - sx * sx
+    slope_numerator = cross * r_den
+    slope_denominator = spread * y_den
     value = None
-    if not math.isfinite(slope) or slope >= 0:
-        status = "nonnegative_or_nonfinite_slope"
-    else:
-        with np.errstate(over="ignore", under="ignore", invalid="ignore"):
-            candidate = float(scale / -slope)
-        if math.isfinite(candidate) and candidate > 0:
+    status = "nonnegative_or_nonfinite_slope"
+    if cross < 0:
+        candidate = _finite_ratio(slope_denominator, -slope_numerator)
+        if candidate is not None and candidate > 0:
             value = candidate
+            status = "fitted"
         else:
             status = "unrepresentable_length"
     if not diagnostics:
         return value if value is not None else float("nan")
 
+    # Recover errors in the observed window. Extrapolating a rounded
+    # intercept back from r=0 would discard precision for tightly spaced radii.
+    denom = n * slope_denominator
     residuals = tuple(
-        float(observed - (slope * r + intercept)) for r, observed in zip(x, y)
+        ((n * y - sy) * spread - cross * (n * x - sx)) / denom
+        for x, y in zip(offsets, ordinates)
     )
-    finite_residuals = all(math.isfinite(value) for value in residuals)
-    rss = math.fsum(value * value for value in residuals) if finite_residuals else None
-    mean_log = math.fsum(float(value) for value in y) / len(y)
-    tss = math.fsum((float(value) - mean_log) ** 2 for value in y)
+    rss = math.fsum(e * e for e in residuals)
+    tss = math.fsum(((n * y - sy) / (n * y_den)) ** 2 for y in ordinates)
     # Do not clip descriptive R² or treat its value as an acceptance policy.
-    r_squared = 1.0 - rss / tss if rss is not None and tss > 0 else None
-    with np.errstate(over="ignore", under="ignore", invalid="ignore"):
-        dimensional_slope = float(slope / scale)
+    r_squared = 1.0 - rss / tss if tss > 0 else None
+    intercept = _finite_ratio(sy * spread - cross * (sx + n * origin), denom)
+    scale = max(distances)
+    x = (np.asarray(distances) - min(distances)) / scale
+    design = np.column_stack((x / np.linalg.norm(x), np.full(n, 1 / math.sqrt(n))))
+    rcond = n * np.finfo(float).eps
+    try:
+        singular = tuple(float(s) for s in np.linalg.svd(design, compute_uv=False))
+    except np.linalg.LinAlgError:
+        singular = ()
     return CoherenceFitDiagnostics(
         value=value,
         available=value is not None,
         status=status,
         selected_distances=selected,
-        slope=dimensional_slope if math.isfinite(dimensional_slope) else None,
-        intercept=float(intercept) if math.isfinite(intercept) else None,
+        slope=_finite_ratio(slope_numerator, slope_denominator),
+        intercept=math.log(reference) + intercept if intercept is not None else None,
         residual_sum_squares=rss,
-        residual_rms=math.sqrt(rss / len(y)) if rss is not None else None,
+        residual_rms=math.sqrt(rss / n),
         r_squared=r_squared,
-        design_rank=int(rank),
-        singular_values=tuple(float(value) for value in singular),
+        design_rank=(
+            int(sum(s > rcond * singular[0] for s in singular)) if singular else None
+        ),
+        singular_values=singular,
         rcond=float(rcond),
         distance_scale=scale,
-        normalized_slope=float(slope) if math.isfinite(slope) else None,
-        log_residuals=residuals if finite_residuals else (),
+        normalized_slope=_finite_ratio(cross * max(radii), slope_denominator),
+        log_residuals=residuals,
+        distance_offset=min(distances),
     )
 
 

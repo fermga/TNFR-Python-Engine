@@ -1,10 +1,9 @@
 """TNFR temporal-interface analysis for phase-native time series.
 
-This module extends TNFR Structural Interface Theory from the *static spatial*
-setting (records -> k-NN graph -> injected binary phase) to the *temporal*
-setting that the framework is actually designed for: a real, time-observed
-signal whose phase is measured (not injected) and whose structural-field tetrad
-is tracked as the system approaches a transition.
+This adapter estimates phase from a real-valued signal and reads the
+structural tetrad on a delay-embedding graph for each time window.
+The declared signal transformations determine the graph and the available
+observations. A transition index, when supplied, sets an evaluation boundary.
 
 Pipeline
 --------
@@ -22,13 +21,9 @@ Scope and honesty
 - Default whole-record processing is retrospective. Prospective processing
   transforms only the declared warmup/window/latency block available at each
   emission time; it does not certify a future event or physical regime.
-- The classical EWS baselines (variance, lag-1 autocorrelation) are the
-  established indicators of an approaching bifurcation.  They are included so
-  the comparison is fair: any TNFR claim must beat or match them, not a strawman.
-- Critical slowing down is a property of systems *slowly* approaching a fold/
-  transcritical/Hopf bifurcation.  When a signal does not approach such a
-  bifurcation, neither the classical indicators nor the TNFR tetrad are expected
-  to show a rising trend; a null/flat result is a correct, honest outcome.
+- Variance and lag-1 autocorrelation provide signal baselines. Their measured
+  trends and the tetrad trends describe the supplied windows. Inferring a
+  bifurcation requires independent evidence about the generating dynamics.
 - All functions are read-only telemetry: the only graph mutation is the
   construction of new graphs and the setting of the requested node attributes
   (``phase``/``theta`` and ``dnfr``) at build time.
@@ -37,7 +32,7 @@ References
 ----------
 - ``src/tnfr/validation/structural_interface.py`` — static spatial counterpart
 - ``src/tnfr/physics/fields.py`` — canonical tetrad field functions
-- AGENTS.md §"Telemetry & Structural Field Tetrad"
+- ``docs/STRUCTURAL_FIELDS_TETRAD.md`` — estimator provenance and units
 - Scheffer et al., "Early-warning signals for critical transitions",
   Nature 461 (2009); Dakos et al., PLoS ONE 7(7):e41010 (2012).
 """

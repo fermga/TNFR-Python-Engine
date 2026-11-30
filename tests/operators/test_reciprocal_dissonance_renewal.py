@@ -79,7 +79,7 @@ def _context(graph, word, debt):
     assert tuple(graph.edges(data=True)) == (("A", "B", {"weight": 1.0}),)
 
 
-def _prepare(forms, pressures, capacity, threshold=None):
+def _prepare(forms, pressures, capacity, threshold=None, *, initial_clock=0.0):
     graph = nx.Graph()
     for node, form, pressure in zip(PAIR, forms, pressures, strict=True):
         graph.add_node(
@@ -97,7 +97,7 @@ def _prepare(forms, pressures, capacity, threshold=None):
     graph.add_edge(*PAIR, weight=1.0)
     inject_defaults(graph)
     graph.graph.update(
-        _t=0.0,
+        _t=initial_clock,
         DT_MIN=0.0,
         INTEGRATOR_METHOD="euler",
         GAMMA={"type": "none"},

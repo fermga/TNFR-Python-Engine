@@ -174,8 +174,12 @@ def export_to_json(
     >>> network = TNFRNetwork().add_nodes(10).connect_nodes(0.3)
     >>> export_to_json(network, "network.json")
     """
-    filepath = Path(filepath)
+    payload = _encode_export_json(network_data, indent=indent, ensure_ascii=False)
+    safe_write(Path(filepath), lambda stream: stream.write(payload))
 
+
+def _encode_export_json(network_data: Any, *, indent: int, ensure_ascii: bool) -> str:
+    """Serialize and admit the exact destination payload before any write."""
     # Convert to dict if needed
     if hasattr(network_data, "export_to_dict"):
         data = network_data.export_to_dict()
@@ -186,19 +190,22 @@ def export_to_json(
 
     # Serialize before opening a destination, then reuse the shared atomic
     # writer. Failed serialization cannot truncate an existing report.
+    separators = (",", ":")
+    if not ensure_ascii:
+        separators = (",", ": ") if indent is not None else (", ", ": ")
     payload = json_dumps(
         data,
         indent=indent,
-        ensure_ascii=False,
+        ensure_ascii=ensure_ascii,
         allow_nan=False,
-        separators=(",", ": ") if indent is not None else (", ", ": "),
+        separators=separators,
     )
 
     # Check actual encoded names recursively instead of duplicating the
     # encoder's int/float/bool/None conversion rules. The hook need not retain
     # a second decoded object tree, and validation precedes any file writes.
     json.loads(payload, object_pairs_hook=_reject_duplicate_keys)
-    safe_write(filepath, lambda stream: stream.write(payload))
+    return payload
 
 
 def import_from_json(filepath: Path | str) -> Any:

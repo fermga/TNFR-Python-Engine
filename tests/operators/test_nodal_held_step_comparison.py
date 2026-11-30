@@ -12,7 +12,7 @@ import pytest
 from tnfr.alias import get_attr
 from tnfr.config.defaults_core import CORE_DEFAULTS
 from tnfr.constants import DNFR_PRIMARY, EPI_PRIMARY, THETA_PRIMARY, VF_PRIMARY
-from tnfr.constants.aliases import ALIAS_EPI
+from tnfr.constants.aliases import ALIAS_DNFR, ALIAS_EPI, ALIAS_VF
 from tnfr.dynamics import integrators
 from tnfr.dynamics.structural_clip import get_clip_stats
 from tnfr.errors import TNFRValueError
@@ -20,6 +20,7 @@ from tnfr.operators.definitions import Coherence, Emission
 from tnfr.operators.nodal_equation import (
     DEFAULT_NODAL_EQUATION_TOLERANCE,
     NodalEquationViolation,
+    compute_expected_depi_dt,
     validate_nodal_equation,
 )
 from tnfr.operators.preconditions import OperatorPreconditionError
@@ -37,6 +38,51 @@ def _graph(*, epi=0.82, capacity=1.0, pressure=0.08):
         }
     )
     return graph
+
+
+@pytest.mark.parametrize(
+    "aliases,value",
+    [
+        (ALIAS_VF, True),
+        (ALIAS_VF, -0.25),
+        (ALIAS_DNFR, "0.5"),
+        (ALIAS_DNFR, math.nan),
+        (ALIAS_DNFR, Fraction(1, 10**400)),
+    ],
+)
+def test_prediction_shares_held_comparison_admission(aliases, value):
+    graph = _graph(epi=0.0)
+    graph.nodes[0][aliases[0]] = value
+    graph.nodes[0][aliases[1]] = 0.5  # A later spelling cannot repair the input.
+    with pytest.raises(TNFRValueError):
+        compute_expected_depi_dt(graph, 0)
+    with pytest.raises(TNFRValueError):
+        validate_nodal_equation(graph, 0, 0.0, 0.0, 1.0)
+
+
+@pytest.mark.parametrize("missing", [VF_PRIMARY, DNFR_PRIMARY])
+def test_prediction_requires_both_factors_even_when_the_other_is_zero(missing):
+    graph = _graph(capacity=0.0, pressure=0.0)
+    del graph.nodes[0][missing]
+    with pytest.raises(TNFRValueError):
+        compute_expected_depi_dt(graph, 0)
+
+
+@pytest.mark.parametrize(
+    "capacity,pressure",
+    [(0.5, -math.ulp(0.0)), (1e308, 2.0)],
+)
+def test_prediction_rejects_loss_of_a_nonzero_rate(capacity, pressure):
+    graph = _graph(capacity=capacity, pressure=pressure)
+    with pytest.raises(TNFRValueError, match="expected rate"):
+        compute_expected_depi_dt(graph, 0)
+
+
+def test_prediction_preserves_real_zero_and_nonzero_subnormal_signed_rates():
+    graph = _graph(capacity=1.0, pressure=-math.ulp(0.0))
+    assert compute_expected_depi_dt(graph, 0) == -math.ulp(0.0)
+    graph.nodes[0][VF_PRIMARY] = 0.0
+    assert compute_expected_depi_dt(graph, 0) == 0.0
 
 
 @pytest.mark.parametrize(

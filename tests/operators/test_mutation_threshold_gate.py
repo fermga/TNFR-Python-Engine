@@ -144,6 +144,25 @@ def test_runtime_gate_requires_finite_active_structural_capacity(nu_f):
         validate_mutation_runtime_gate(node_data, {})
 
 
+@pytest.mark.parametrize(
+    ("nu_f", "minimum"),
+    [(True, 0.0), ("1.0", 0.0), (1.0, True), (1.0, Fraction(1, 10**400))],
+)
+def test_readiness_reports_the_same_malformed_capacity_as_runtime(nu_f, minimum):
+    graph = _graph()
+    graph.nodes[0][ALIAS_VF[0]] = nu_f
+    graph.graph["ZHIR_MIN_VF"] = minimum
+    before = deepcopy(dict(graph.nodes[0]))
+
+    with pytest.raises(OperatorPreconditionError) as error:
+        validate_mutation_capacity(graph.nodes[0], graph.graph)
+    report = diagnose_mutation_readiness(graph, 0)
+    assert not report["ready"]
+    assert not report["checks"]["minimum_vf"]["passed"]
+    assert report["checks"]["minimum_vf"]["reason"] == str(error.value)
+    assert graph.nodes[0] == before
+
+
 def test_explicit_capacity_floor_tightens_the_runtime_gate():
     node_data = {"epi_history": [0.0, 0.2], ALIAS_VF[0]: 0.4}
 

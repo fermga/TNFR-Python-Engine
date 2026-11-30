@@ -3377,7 +3377,7 @@ them as reference-dependent outputs; semantic-state descent is not whole-graph
 equivariance. Retaining sufficient state likewise proves neither a smaller
 autonomous macro-node nor an autonomous occurrence law. This admission result
 returns the question to source-bound identity and complete action, while the
-[execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+[research program](RESEARCH_PROGRAM.md#research-current-question)
 alone chooses the next proof obligation.
 
 <a id="native-mutation-pair-closure"></a>

@@ -1257,14 +1257,13 @@ radii, and scaled retention duration. The source center is constructed from
 each endpoint, with its enclosure error retained in the forward-inclusion
 bound. A reversed midpoint by itself does not certify a preparation.
 
-The [shared instrument](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/benchmarks/conservative_regional_organization.py)
-supports this workflow through a declaration whose `evaluation_kind` is
-`reversible_preparation`. Freeze the declaration and source archive with
-`--prepare` before the single evaluation. The declaration owns the fixed
-grid, numerical budget, target, source-radius rule and first-success rule;
-the [research plan](../../../theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-owns permission to schedule a new candidate. Reading a saved response does
-not authorize rerunning or tuning it.
+The [archived instrument](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/benchmarks/conservative_regional_organization.py)
+used a declaration with `evaluation_kind="reversible_preparation"`. Its
+`--prepare` step froze the declaration and source archive before the single
+evaluation. The fixed grid, numerical budget, target, source-radius rule and
+first-success rule belong to that record. The
+[research program](../../../theory/RESEARCH_PROGRAM.md#research-current-question)
+selects any new candidate before evaluation.
 
 Inspect `outcome`, `horizon_complete`, `selected_step_index` and all `steps`.
 Only `certified` establishes the conditional source-to-retention inclusion.

@@ -29,6 +29,8 @@ Compare different network topologies:
 
 from __future__ import annotations
 
+from secrets import randbits
+
 from ..constants.operational import NODAL_OPT_COUPLING_CANONICAL
 from ..mathematics.unified_numerical import np
 
@@ -254,7 +256,8 @@ class TNFRExperimentBuilder:
             list of topologies to compare. If None, uses
             ["random", "ring", "small_world"].
         random_seed : int, optional
-            Random seed for reproducibility across all networks.
+            Common preparation seed. When omitted, one seed is drawn and
+            recorded as preparation_seed on each result graph.
 
         Returns
         -------
@@ -274,16 +277,17 @@ class TNFRExperimentBuilder:
 
         results = {}
 
+        preparation_seed = random_seed
         for topology in topologies:
+            if preparation_seed is None:
+                preparation_seed = randbits(32)
             network = TNFRNetwork(
                 f"topology_study_{topology}",
-                config=NetworkConfig(random_seed=random_seed),
+                config=NetworkConfig(random_seed=preparation_seed),
             )
 
             network.add_nodes(node_count)
-            network.connect_nodes(
-                SDK_COUPLING_STRENGTH_WEAK, topology
-            )  # Canonical weak coupling
+            network.connect_nodes(SDK_COUPLING_STRENGTH_WEAK, topology)
             network.apply_sequence("basic_activation", repeat=steps)
 
             results[topology] = network.measure()
@@ -299,20 +303,20 @@ class TNFRExperimentBuilder:
         coupling_levels: int = 5,
         random_seed: int | None = None,
     ) -> dict[float, NetworkResults]:
-        """Study phase transitions by varying coupling strength.
+        """Compare random graph supports at different edge probabilities.
 
-        Investigates how network coherence changes as coupling strength
-        increases, potentially revealing critical phase transitions in
-        TNFR network dynamics.
+        Each arm starts from the same nodal preparation. The legacy coupling
+        keywords control the probability of an edge. Present edges have unit
+        default weight.
 
         Parameters
         ----------
         nodes : int, default=50
             Number of nodes in the network.
         initial_coupling : float, default=0.1
-            Starting coupling strength.
-        final_coupling : float, default=0.9
-            Final coupling strength.
+            Starting edge probability.
+        final_coupling : float, default=0.5
+            Final edge probability.
         steps_per_level : int, default=5
             Number of evolution steps at each coupling level.
         coupling_levels : int, default=5
@@ -323,33 +327,39 @@ class TNFRExperimentBuilder:
         Returns
         -------
         dict[float, NetworkResults]
-            Mapping from coupling strength to network results.
+            Mapping from edge probability to network results.
 
         Examples
         --------
         >>> transition = TNFRExperimentBuilder.phase_transition_study(nodes=60)
         >>> for coupling, res in sorted(transition.items()):
-        ...     print(f"Coupling {coupling:.2f}: C(t)={res.coherence:.3f}")
+        ...     print(f"Edge probability {coupling:.2f}: C(t)={res.coherence:.3f}")
         """
 
         initial_coupling = probability(initial_coupling)
         final_coupling = probability(final_coupling)
         coupling_levels = nonnegative_integer(coupling_levels, "coupling_levels")
         steps_per_level = nonnegative_integer(steps_per_level, "steps_per_level")
-        coupling_values = np.linspace(initial_coupling, final_coupling, coupling_levels)
+        edge_probabilities = np.linspace(
+            initial_coupling, final_coupling, coupling_levels
+        )
         results = {}
 
-        for coupling in coupling_values:
+        preparation_seed = random_seed
+        for edge_probability in map(float, edge_probabilities):
+            if preparation_seed is None:
+                preparation_seed = randbits(32)
             network = TNFRNetwork(
-                f"phase_study_{coupling:.2f}",
-                config=NetworkConfig(random_seed=random_seed),
+                f"phase_study_{edge_probability:.2f}",
+                config=NetworkConfig(random_seed=preparation_seed),
             )
 
             network.add_nodes(nodes)
-            network.connect_nodes(float(coupling), "random")
+            network.connect_nodes(edge_probability, "random")
+            network.graph.graph["edge_probability"] = edge_probability
             network.apply_sequence("network_sync", repeat=steps_per_level)
 
-            results[float(coupling)] = network.measure()
+            results[edge_probability] = network.measure()
 
         return results
 

@@ -1608,7 +1608,7 @@ remain identified as a separate detached branch. Enlarging a complete-cell
 family inside the same gradient class
 cannot evade B41. Repeating the node-4 sign search or seeking a fixed strict
 linear separator over the full certified class cannot remove those
-obstructions. This is parked research, not the current G3 gate. Detailed
+obstructions. This line of research is parked. Detailed
 proofs and shared owners remain centralized in the winding
 note; none of these blocks advances the saved B40 endpoint.
 B2.d.44 now excludes the

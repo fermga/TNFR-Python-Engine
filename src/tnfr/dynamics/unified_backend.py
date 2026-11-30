@@ -565,6 +565,7 @@ class TNFRUnifiedBackend:
             )
 
         from .integrators import (
+            _gamma_integration_policy,
             _validate_clock_grid,
             prepare_integration_params,
             update_epi_via_nodal_equation,
@@ -578,7 +579,12 @@ class TNFRUnifiedBackend:
             # the shared integrator actually advances. No state/source callback
             # is evaluated while checking this fixed supplied schedule.
             _validate_clock_grid(
-                initial_time, dt_step, num_steps * subdivisions, method
+                initial_time,
+                dt_step,
+                num_steps * subdivisions,
+                require_midpoint=bool(graph)
+                and method == "rk4"
+                and _gamma_integration_policy(graph, method)[1],
             )
         else:
             # A zero-step report consumes its clock but no state or solver law.

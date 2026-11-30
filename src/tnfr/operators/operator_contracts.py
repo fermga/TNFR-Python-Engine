@@ -177,12 +177,12 @@ class ContractContext(Enum):
     the context label is not a physical or dynamical theorem.
     """
 
-    NETWORK = "network"  # declared network read-out, retaining refresh semantics
+    NETWORK = "network"  # graph fixture; each observable has its own event boundary
     NODE = "node"  # node-local channel (e.g. local OZ pressure)
     IDENTITY = "identity"  # structural identity (EPI sign/kind preserved)
     PHASE = "phase"  # phase channel (θ transformed)
     STATE = "state"  # any state variable changed (regime shift)
-    ADVISORY = "advisory"  # verified at network scale elsewhere
+    ADVISORY = "advisory"  # node request; delayed network execution has its own probe
 
 
 # Diagnostic relation between each channel and the structural-field tetrad.
@@ -328,7 +328,7 @@ OPERATOR_CONTRACTS: dict[str, OperatorContract] = {
         name=RESONANCE,
         english_name="Resonance",
         glyph="RA",
-        purpose="Propagates an EPI across couplings without altering identity.",
+        purpose="Blends compatible neighbours' EPI into the target while preserving its identity.",
         primary_channel=StateChannel.EPI,
         primary_direction=EffectDirection.REORGANIZE,
         scale=OperatorScale.NODE,
@@ -387,11 +387,11 @@ OPERATOR_CONTRACTS: dict[str, OperatorContract] = {
         name=COUPLING,
         english_name="Coupling",
         glyph="UM",
-        purpose="Synchronizes phase with neighbours (φᵢ ≈ φⱼ), reducing pressure.",
+        purpose="Couples compatible phases with optional stored-pressure relief.",
         primary_channel=StateChannel.THETA,
         primary_direction=EffectDirection.REORGANIZE,
         scale=OperatorScale.NODE,
-        postcondition="|ΔNFR| not increased (mutual stabilization)",
+        postcondition="EPI preserved; stored |ΔNFR| not increased at the event",
         context=ContractContext.NETWORK,
         nodal_expression="U'M ⇒ φᵢ(t) → φⱼ(t) (phase synchronization)",
         pdf_reference="TNFR.pdf §2.2.1 U'M — Acoplamiento",
@@ -449,7 +449,7 @@ OPERATOR_CONTRACTS: dict[str, OperatorContract] = {
         name=SELF_ORGANIZATION,
         english_name="SelfOrganization",
         glyph="THOL",
-        purpose="Autopoietic reorganization: forms sub-EPIs while preserving global form.",
+        purpose="Reorganizes parent pressure from EPI history and can create nested sub-EPIs.",
         primary_channel=StateChannel.DELTA_NFR,
         primary_direction=EffectDirection.REORGANIZE,
         scale=OperatorScale.NODE,

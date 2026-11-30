@@ -168,6 +168,40 @@ def test_phase_uses_circular_difference_and_explicit_represented_boundary():
     assert at.eligible and not below.eligible
 
 
+@pytest.mark.parametrize(
+    "target,eta",
+    [
+        (3.0, math.nextafter(0.5, 0.0)),
+        (1.0, math.ulp(0.0)),
+        (math.ulp(0.0), 0.375),
+        (sys.float_info.max, math.nextafter(1.0, 0.0)),
+    ],
+)
+def test_both_rounded_capacity_bounds_match_the_exact_contrast(target, eta):
+    t, e = Fraction.from_float(target), Fraction.from_float(eta)
+    maximum = sys.float_info.max
+    candidates = {0.0, target, maximum}
+    for bound in ((1 - e) * t, t / (1 - e)):
+        nearest = float(min(bound, Fraction.from_float(maximum)))
+        candidates.update((math.nextafter(nearest, 0.0), nearest))
+        if nearest < maximum:
+            candidates.add(math.nextafter(nearest, math.inf))
+
+    graph = nx.Graph()
+    graph.add_node("target", theta=0.0, nu_f=target)
+    expected = []
+    for node, value in enumerate(sorted(candidates)):
+        graph.add_node(node, theta=0.0, nu_f=value)
+        graph.add_edge("target", node)
+        s = Fraction.from_float(value)
+        if abs(s - t) <= e * max(s, t):
+            expected.append(node)
+    result = observe_reception_compatibility(
+        graph, "target", ReceptionCompatibilityPolicy(0.0, eta)
+    )
+    assert result.selected_sources == tuple(expected)
+
+
 @pytest.mark.parametrize("field", ["max_phase_gap", "max_relative_capacity_gap"])
 @pytest.mark.parametrize(
     "invalid",

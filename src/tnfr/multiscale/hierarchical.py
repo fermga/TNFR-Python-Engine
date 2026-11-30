@@ -16,7 +16,7 @@ from typing import Any, Iterable, Sequence
 
 import networkx as nx
 
-from ..alias import set_dnfr
+from ..alias import get_theta_attr, set_dnfr
 from ..constants.aliases import ALIAS_DEPI, ALIAS_DNFR
 from ..dynamics import (
     dnfr_epi_vf_mixed,
@@ -24,7 +24,12 @@ from ..dynamics import (
     update_epi_via_nodal_equation,
 )
 from ..mathematics.unified_numerical import np
-from ..metrics.common import _stored_metric_scalar, _stored_metric_values, finite_mean
+from ..metrics.common import (
+    _finite_scalar,
+    _stored_metric_scalar,
+    _stored_metric_values,
+    finite_mean,
+)
 from ..types import DeltaNFR, NodeId, TNFRGraph
 from ..utils import angle_diff, get_logger
 
@@ -92,12 +97,15 @@ class EvolutionResult:
     total_coherence : float
         Canonical coherence over the union of all scale-node channels
     cross_scale_coupling : float
-        Measure of cross-scale synchronization
+        Historical projection of measured synchrony, with zero when unavailable.
+    cross_scale_synchrony : float or None
+        Measured phase synchrony; None when a scale has no resolvable direction.
     """
 
     scale_results: dict[str, Any]
     total_coherence: float = 0.0
     cross_scale_coupling: float = 0.0
+    cross_scale_synchrony: float | None = None
 
 
 class HierarchicalTNFRNetwork:
@@ -398,10 +406,12 @@ class HierarchicalTNFRNetwork:
             scale_name: {"coherence": self._scale_coherence(graph)}
             for scale_name, graph in self.networks_by_scale.items()
         }
+        synchrony = self._compute_cross_scale_synchrony()
         return EvolutionResult(
             scale_results=results,
             total_coherence=self.compute_total_coherence(),
-            cross_scale_coupling=self._compute_cross_scale_synchrony(),
+            cross_scale_coupling=0.0 if synchrony is None else synchrony,
+            cross_scale_synchrony=synchrony,
         )
 
     def _evolve_sequential(self) -> None:
@@ -518,22 +528,29 @@ class HierarchicalTNFRNetwork:
 
         return float(compute_coherence(G))
 
-    def _compute_cross_scale_synchrony(self) -> float:
-        """Compute cross-scale phase synchronization."""
+    def _compute_cross_scale_synchrony(self) -> float | None:
+        """Observe equally weighted scale directions using authoritative phases."""
         if len(self.networks_by_scale) < 2:
-            return 0.0
-
-        # Simplified: compare mean phases across scales
+            return None
         scale_mean_phases = []
-        for G in self.networks_by_scale.values():
-            phases = [G.nodes[n]["phase"] for n in G.nodes()]
-            if phases:
-                # Use circular mean for phases
-                mean_phase = np.angle(np.mean(np.exp(1j * np.array(phases))))
-                scale_mean_phases.append(mean_phase)
-
-        if len(scale_mean_phases) < 2:
-            return 0.0
+        for graph in self.networks_by_scale.values():
+            phases = [
+                get_theta_attr(
+                    data,
+                    None,
+                    strict=True,
+                    conv=lambda raw: _finite_scalar(raw, name="phase"),
+                )
+                for _, data in graph.nodes(data=True)
+            ]
+            if not phases or any(phase is None for phase in phases):
+                return None
+            x = math.fsum(math.cos(phase) for phase in phases)
+            y = math.fsum(math.sin(phase) for phase in phases)
+            # A cancelled resultant has no resolvable binary64 argument.
+            if math.hypot(x, y) <= len(phases) * math.ulp(1.0):
+                return None
+            scale_mean_phases.append(math.atan2(y, x))
 
         # Compute phase coherence between scales from shortest-arc separation.
         phase_diffs = []

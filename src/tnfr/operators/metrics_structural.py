@@ -13,46 +13,10 @@ from ..utils import angle_diff
 from .metrics_core import ALIAS_D2EPI, ALIAS_DNFR, ALIAS_EPI, ALIAS_THETA, ALIAS_VF
 from .metrics_core import get_node_attr as _get_node_attr
 
-# --- Regime classification thresholds ---
-_VF_LATENT_THRESHOLD = 0.05  # νf below this → latent node
-_EPI_RESONANT_THRESHOLD = 0.5  # EPI above this (+ high νf) → resonant
-_VF_RESONANT_THRESHOLD = 0.8  # νf above this (+ high EPI) → resonant
 _PHASE_COHERENCE_COUPLING = 0.5  # phase coherence above → network coupled
 _NEIGHBOR_CHANGE_THRESHOLD = 0.05  # neighbor delta above → significant
 _PHASE_SHIFT_THRESHOLD = 0.5  # |Δθ| above → phase change event
 _SIGNIFICANT_PHASE_SHIFT = 0.3  # |Δθ| above → regime transition type
-
-
-def _detect_regime_from_state(epi: float, vf: float, latent: bool) -> str:
-    """Detect structural regime from node state.
-
-    Helper function for transition_metrics to classify regime without
-    accessing the Transition operator directly.
-
-    Parameters
-    ----------
-    epi : float
-        EPI value
-    vf : float
-        νf value
-    latent : bool
-        Latent flag
-
-    Returns
-    -------
-    str
-        Regime classification: "latent", "active", or "resonant"
-
-    Notes
-    -----
-    Matches logic in Transition._detect_regime (definitions.py).
-    """
-    if latent or vf < _VF_LATENT_THRESHOLD:
-        return "latent"
-    elif epi > _EPI_RESONANT_THRESHOLD and vf > _VF_RESONANT_THRESHOLD:
-        return "resonant"
-    else:
-        return "active"
 
 
 def expansion_metrics(
@@ -1048,12 +1012,14 @@ def transition_metrics(
     vf_before: float,
     theta_before: float,
     epi_before: float | None = None,
+    *,
+    latency_duration: float | None = None,
 ) -> dict[str, Any]:
     """NAV - Transition metrics: regime classification, phase shift, frequency scaling.
 
-    Collects comprehensive transition metrics including regime origin/destination,
-    phase shift magnitude (properly wrapped), transition type classification, and
-    structural preservation ratios as specified in TNFR.pdf Table 2.3.
+    Classifies regimes using the runtime NAV rule and measures the wrapped phase
+    shift. Ratios use signed nonzero baselines. An undefined or unrepresentable
+    ratio is recorded as None.
 
     Parameters
     ----------
@@ -1069,6 +1035,8 @@ def transition_metrics(
         Phase value before operator application
     epi_before : float, optional
         EPI value before operator application (for preservation tracking)
+    latency_duration : float, optional
+        Seconds measured from the start of the latency closed by this event.
 
     Returns
     -------
@@ -1118,7 +1086,8 @@ def transition_metrics(
 
     **Transition type**:
 
-    - **reactivation**: From latent state (SHA → NAV flow)
+    - **reactivation**: NAV used the latent-regime branch. Low capacity alone
+      also selects this branch. A measured duration requires a timed latency.
     - **phase_shift**: Significant phase change (|Δθ| > 0.3 rad)
     - **regime_change**: Regime switch without significant phase shift
 
@@ -1149,27 +1118,42 @@ def transition_metrics(
     operators.definitions.Transition._detect_regime : Regime detection logic
     """
 
-    # Get current state (after transformation)
-    epi_after = _get_node_attr(G, node, ALIAS_EPI)
-    dnfr_after = _get_node_attr(G, node, ALIAS_DNFR)
-    vf_after = _get_node_attr(G, node, ALIAS_VF)
-    theta_after = _get_node_attr(G, node, ALIAS_THETA)
+    import math
+
+    from .._exact_time import finite_represented_real
+    from ..types import require_finite_real_scalar_epi
+    from .transition import Transition
+
+    def observed_ratio(after: float, before: float) -> float | None:
+        if before == 0.0:
+            return None
+        value = after / before
+        if not math.isfinite(value) or (value == 0.0 and after != 0.0):
+            return None
+        return value
+
+    epi_after, vf_after, dnfr_after, theta_after, latent = Transition._read_state(
+        G, node
+    )
+    if epi_before is not None:
+        epi_before = require_finite_real_scalar_epi(epi_before, "NAV initial EPI")
+    vf_before = finite_represented_real(vf_before, "NAV initial capacity")[0]
+    dnfr_before = finite_represented_real(dnfr_before, "NAV initial pressure")[0]
+    theta_before = finite_represented_real(theta_before, "NAV initial phase")[0]
 
     # === REGIME CLASSIFICATION ===
     # Get regime origin from node attribute (stored by Transition operator before super().__call__)
     regime_origin = G.nodes[node].get("_regime_before", None)
     if regime_origin is None:
         # Fallback: detect regime from before state
-        regime_origin = _detect_regime_from_state(
-            epi_before or epi_after,
+        regime_origin = Transition._regime_from_state(
+            epi_after if epi_before is None else epi_before,
             vf_before,
             False,  # Cannot access latent flag from before
         )
 
     # Detect destination regime
-    regime_destination = _detect_regime_from_state(
-        epi_after, vf_after, G.nodes[node].get("latent", False)
-    )
+    regime_destination = Transition._regime_from_state(epi_after, vf_after, latent)
 
     # === TRANSITION TYPE CLASSIFICATION ===
     # Calculate phase shift (properly wrapped)
@@ -1184,17 +1168,13 @@ def transition_metrics(
         transition_type = "regime_change"
 
     # === STRUCTURAL SCALING FACTORS ===
-    vf_scaling = vf_after / vf_before if vf_before > 0 else 1.0
-    dnfr_damping = dnfr_after / dnfr_before if abs(dnfr_before) > 1e-9 else 1.0
+    vf_scaling = observed_ratio(vf_after, vf_before)
+    dnfr_damping = observed_ratio(dnfr_after, dnfr_before)
 
     # === EPI PRESERVATION ===
-    epi_preservation = None
-    if epi_before is not None and epi_before > 0:
-        epi_preservation = epi_after / epi_before
-
-    # === LATENCY DURATION ===
-    # Get from node if transitioning from silence
-    latency_duration = G.nodes[node].get("silence_duration", None)
+    epi_preservation = (
+        observed_ratio(epi_after, epi_before) if epi_before is not None else None
+    )
 
     return {
         # === CORE (existing, preserved) ===

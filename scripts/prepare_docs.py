@@ -228,6 +228,7 @@ def prepare() -> Path:
         "scripts",
         "src/tnfr",
         "tests",
+        "typings",
     ):
         _stage_tree(relative, source_inventory=source_inventory)
 

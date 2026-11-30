@@ -15,6 +15,7 @@ class NetworkConfig:
     auto_stabilization: bool
     default_vf_range: tuple[float, float]
     default_epi_range: tuple[float, float]
+    execution_seed: Optional[int]
 
     def __init__(
         self,
@@ -23,6 +24,7 @@ class NetworkConfig:
         auto_stabilization: bool = True,
         default_vf_range: tuple[float, float] = (0.1, 1.0),
         default_epi_range: tuple[float, float] = (0.1, 0.9),
+        execution_seed: Optional[int] = ...,
     ) -> None: ...
 
 class NetworkResults:

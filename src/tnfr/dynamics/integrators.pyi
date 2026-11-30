@@ -1,15 +1,16 @@
 from __future__ import annotations
 
-def _validate_clock_grid(
-    t0: float, dt_step: float, steps: int, method: str
-) -> float: ...
-
 from collections.abc import Callable
 from typing import Any, Literal
 
 from tnfr.types import TNFRGraph
 
 __all__: tuple[str, ...]
+
+def _gamma_integration_policy(graph: TNFRGraph, method: str) -> tuple[bool, bool]: ...
+def _validate_clock_grid(
+    t0: float, dt_step: float, steps: int, *, require_midpoint: bool = ...
+) -> float: ...
 
 class AbstractIntegrator:
     def integrate(

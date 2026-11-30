@@ -64,6 +64,7 @@ from ._resonance_identity import (
     RA_RUNTIME_AMPLIFICATION_TRIGGER,
     normalize_resonance_epi_kind,
     resonance_capacity_proposal,
+    resonance_event_metrics,
     resonance_identity_failures,
     resonance_neighbor_circular_mean,
     resonance_proposed_epi_kind,
@@ -185,6 +186,15 @@ from .remesh import (
     apply_topological_remesh,
     plan_network_remesh,
 )
+from .waiting_emission import (
+    EmissionFloorVisitResult,
+    ResonanceLocalOpportunityResult,
+    ResonanceWaitingEmissionResult,
+    execute_emission_to_floor_visit,
+    execute_native_waiting_emission,
+    execute_resonance_local_opportunity,
+    execute_resonance_waiting_emission,
+)
 
 _remesh_doc = (
     "Trigger a remesh once the stability window is satisfied.\n\n"
@@ -221,8 +231,18 @@ from .derived_expansion import (
     execute_derived_expansion_stage,
 )
 from .dissonance_selection import (
+    BatchArrivalDecision,
+    CompetingEmissionDissonanceFloorResult,
+    CompetingEmissionResonanceResult,
+    DissonanceArrivalDecision,
+    EmissionDissonanceFloorResult,
     PressureRequestedDissonance,
     ResonanceDissonanceDecision,
+    execute_batch_arrival_decision,
+    execute_competing_emission_to_dissonance_floor,
+    execute_competing_emission_with_resonance,
+    execute_dissonance_arrival_decision,
+    execute_emission_to_dissonance_floor,
     execute_pressure_requested_dissonance,
     execute_resonance_with_dissonance_decision,
 )
@@ -395,8 +415,18 @@ __all__ = [
     "ReceptionCompatibilityPolicy",
     "execute_eligible_reception_stage",
     "observe_reception_compatibility",
+    "BatchArrivalDecision",
+    "DissonanceArrivalDecision",
+    "CompetingEmissionDissonanceFloorResult",
+    "CompetingEmissionResonanceResult",
+    "EmissionDissonanceFloorResult",
     "PressureRequestedDissonance",
     "ResonanceDissonanceDecision",
+    "execute_batch_arrival_decision",
+    "execute_competing_emission_to_dissonance_floor",
+    "execute_competing_emission_with_resonance",
+    "execute_dissonance_arrival_decision",
+    "execute_emission_to_dissonance_floor",
     "execute_pressure_requested_dissonance",
     "execute_resonance_with_dissonance_decision",
     "DerivedExpansionDispatch",
@@ -416,6 +446,13 @@ __all__ = [
     "execute_native_positive_window",
     "EmissionEpisodeResult",
     "execute_emission_episode",
+    "EmissionFloorVisitResult",
+    "execute_emission_to_floor_visit",
+    "execute_native_waiting_emission",
+    "ResonanceLocalOpportunityResult",
+    "execute_resonance_local_opportunity",
+    "ResonanceWaitingEmissionResult",
+    "execute_resonance_waiting_emission",
     "EmissionEpisodeObservation",
     "observe_emission_episode",
     "NativeEmissionWindowSource",
@@ -1263,15 +1300,12 @@ def _op_RA(node: NodeProtocol, gf: GlyphFactors) -> None:  # RA — Resonance
     # may reorganize the scalar value, but its canonical contract forbids a
     # strict nonzero sign inversion and forbids replacing an established kind.
     raw_vf = _raw_runtime_value(node, ALIAS_VF, "vf")
+    epi_before_scalar = require_real_scalar_epi(
+        _raw_runtime_value(node, ALIAS_EPI, "EPI"),
+        operator="Resonance",
+        label="target EPI state",
+    )
     epi_before = node.EPI
-    from ..types import real_scalar_epi
-
-    epi_before_scalar = real_scalar_epi(epi_before)
-    if epi_before_scalar is None:
-        raise TNFRValueError(
-            "Resonance identity requires a raw scalar or uniform-real BEPI target",
-            context={"operator": "Resonance", "failed_condition": "scalar_epi"},
-        )
     raw_kind: Any = node.epi_kind
     if hasattr(node, "G") and hasattr(node, "n"):
         raw_kind = get_attr(
@@ -1286,16 +1320,11 @@ def _op_RA(node: NodeProtocol, gf: GlyphFactors) -> None:  # RA — Resonance
     if neigh:
         neighbor_value_kinds_list: list[tuple[float, str]] = []
         for neighbor in neigh:
-            scalar = real_scalar_epi(neighbor.EPI)
-            if scalar is None:
-                raise TNFRValueError(
-                    "Resonance identity requires raw scalar or uniform-real "
-                    "BEPI neighbors",
-                    context={
-                        "operator": "Resonance",
-                        "failed_condition": "scalar_neighbor_epi",
-                    },
-                )
+            scalar = require_real_scalar_epi(
+                _raw_runtime_value(neighbor, ALIAS_EPI, "EPI"),
+                operator="Resonance",
+                label="neighbor EPI state",
+            )
             raw_neighbor_kind: Any = neighbor.epi_kind
             if hasattr(neighbor, "G") and hasattr(neighbor, "n"):
                 raw_neighbor_kind = get_attr(
@@ -1312,7 +1341,7 @@ def _op_RA(node: NodeProtocol, gf: GlyphFactors) -> None:  # RA — Resonance
         epi_bar = neighbor_epi_unweighted_mean(
             value for value, _kind in neighbor_value_kinds
         )
-        unclipped_epi = neighbor_epi_blend_value(epi_before, epi_bar, diff)
+        unclipped_epi = neighbor_epi_blend_value(epi_before_scalar, epi_bar, diff)
         from ..dynamics.structural_clip import structural_clip
 
         epi_min, epi_max, clip_mode, steepness = _operator_epi_clip_policy(graph_attrs)
@@ -1396,8 +1425,6 @@ def _op_RA(node: NodeProtocol, gf: GlyphFactors) -> None:  # RA — Resonance
     if neigh:
         _set_epi_with_boundary_check(node, proposed_epi, apply_clip=False)
     node.epi_kind = proposed_kind
-    epi_bar_result = epi_bar
-    kind_result = proposed_kind
 
     # Configured capacity amplification is conditional on the compatible-
     # neighbor EPI trigger; its coefficient is not derived by the nodal law.
@@ -1405,33 +1432,25 @@ def _op_RA(node: NodeProtocol, gf: GlyphFactors) -> None:  # RA — Resonance
         node.vf = proposed_vf
 
     # CANONICAL EFFECT 2: align only with the U3-admissible propagation subset.
-    phase_strengthened = bool(neigh and proposed_theta != theta_before)
     if neigh:
         node.theta = proposed_theta
-
-    # The hard gate above establishes both independent identity clauses.
-    identity_preserved = True
 
     # Collect propagation metrics if enabled (optional telemetry)
     collect_metrics = bool(node.graph.get("COLLECT_RA_METRICS", False))
     if collect_metrics:
-        metrics = {
-            "operator": "RA",
-            "epi_propagated": epi_bar_result,
-            "vf_amplification": node.vf / vf_before if vf_before > 0 else 1.0,
-            "neighbors_influenced": len(neigh),
-            "identity_preserved": identity_preserved,
-            "epi_before": epi_before,
-            "epi_after": float(node.EPI),
-            "vf_before": vf_before,
-            "vf_after": node.vf,
-            "phase_before": theta_before,
-            "phase_after": node.theta if hasattr(node, "theta") else None,
-            "phase_alignment_strengthened": phase_strengthened,
-        }
-        if "ra_metrics" not in node.graph:
-            node.graph["ra_metrics"] = []
-        node.graph["ra_metrics"].append(metrics)
+        metrics = resonance_event_metrics(
+            node=getattr(node, "n", None),
+            compatible_neighbor_count=len(neigh),
+            neighbor_epi_mean=epi_bar,
+            neighbor_phase_mean=neighbor_phase_mean,
+            epi_before=epi_before,
+            epi_after=float(node.EPI),
+            vf_before=vf_before,
+            vf_after=node.vf,
+            phase_before=theta_before,
+            phase_after=getattr(node, "theta", None),
+        )
+        node.graph.setdefault("ra_metrics", []).append(metrics)
 
     # Record the signed network C(t) change if optional telemetry is enabled
     if track_coherence and c_before is not None and hasattr(node, "G"):
@@ -1857,11 +1876,27 @@ def _op_NAV(node: NodeProtocol, gf: GlyphFactors) -> None:  # NAV — Transition
     >>> round(node.dnfr, 2)
     -0.5
     """
+    from ._argument_validation import finite_real
     from .factor_contracts import _resolve_transition_flags
+    from .preconditions import OperatorPreconditionError
 
     strict, random_mode = _resolve_transition_flags(node.graph)
-    dnfr = _finite_operator_scalar(node.dnfr, "NAV DeltaNFR state")
-    vf = _finite_operator_scalar(node.vf, "NAV nu_f state")
+    try:
+        dnfr = finite_real(
+            _raw_runtime_value(node, ALIAS_DNFR, "dnfr"),
+            operator="Transition",
+            label="DeltaNFR state",
+        )
+        vf = finite_real(
+            _raw_runtime_value(node, ALIAS_VF, "vf"),
+            operator="Transition",
+            label="nu_f state",
+            lower=0.0,
+        )
+    except OperatorPreconditionError as exc:
+        # The raw handler exposes value errors. Request boundaries that own
+        # precondition policy keep their own error before reaching this code.
+        raise TNFRValueError(str(exc), context={"operator": "NAV"}) from exc
     if strict:
         base = vf
     else:
@@ -2004,6 +2039,7 @@ def _apply_glyph_obj_impl(
     glyph: Glyph | str,
     *,
     window: int | None = None,
+    _admitted_window: int | None = None,
     _prepared_operator_state: Any = None,
 ) -> None:
     """Apply a canonical name or glyph to a :class:`NodeProtocol` object.
@@ -2014,7 +2050,11 @@ def _apply_glyph_obj_impl(
     from .grammar_debt import require_grammar_state
 
     g, op = _resolve_glyph_operation(glyph)
-    window = _validated_execution_window(node, window)
+    window = (
+        _admitted_window
+        if _admitted_window is not None
+        else _validated_execution_window(node, window)
+    )
     validate_graph_seed(node)
     require_grammar_state(node._glyph_storage())
     # Resolve the current operator's complete factor domain before any channel,
@@ -2126,15 +2166,30 @@ def _apply_glyph_impl(
             raise TypeError("Reception requires a canonical pre-state snapshot")
         source_nodes = _prepared_operator_state.source_nodes
     validate_affine_epi_graph_input(G, n, glyph, source_nodes=source_nodes)
-    if glyph in (Glyph.IL, Glyph.OZ):
+    if glyph in (Glyph.IL, Glyph.OZ, Glyph.NAV):
         from ._argument_validation import finite_node_real
 
         finite_node_real(
             G.nodes[n],
             ALIAS_DNFR,
             0.0,
-            operator="Coherence" if glyph is Glyph.IL else "Dissonance",
+            operator={
+                Glyph.IL: "Coherence",
+                Glyph.OZ: "Dissonance",
+                Glyph.NAV: "Transition",
+            }[glyph],
             label="DeltaNFR state",
+        )
+    if glyph is Glyph.NAV:
+        from ._argument_validation import finite_node_real
+
+        finite_node_real(
+            G.nodes[n],
+            ALIAS_VF,
+            0.0,
+            operator="Transition",
+            label="nu_f state",
+            lower=0.0,
         )
     if glyph is Glyph.EN and _prepared_operator_state is None:
         from ._reception_kernel import capture_reception_read_snapshot
@@ -2182,7 +2237,7 @@ def _apply_glyph_impl(
     _apply_glyph_obj_impl(
         node,
         glyph,
-        window=window,
+        _admitted_window=window,
         _prepared_operator_state=_prepared_operator_state,
     )
 

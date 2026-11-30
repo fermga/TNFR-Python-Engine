@@ -117,6 +117,7 @@ def executed():
     )
 
 
+@pytest.mark.admitted_research
 def test_actual_joint_response_stays_within_prospective_nonlinear_envelopes(executed):
     prediction = executed.prediction
     for sample, capture in zip(prediction.samples, executed.captures, strict=True):
@@ -135,6 +136,7 @@ def test_actual_joint_response_stays_within_prospective_nonlinear_envelopes(exec
         assert capture.stored_pressure_residual == (0,) * 6
 
 
+@pytest.mark.admitted_research
 def test_reserved_times_retain_slow_structure_after_faster_disturbances(executed):
     prediction = executed.prediction
     for n in RESERVED:
@@ -155,6 +157,7 @@ def test_reserved_times_retain_slow_structure_after_faster_disturbances(executed
     assert np.max(np.abs(executed.staging)) < 2e-15
 
 
+@pytest.mark.admitted_research
 def test_regional_budgets_retain_bridge_flux_and_nonlinear_mean_drift(executed):
     for pair in executed.regional:
         for budget in pair:

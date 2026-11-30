@@ -261,9 +261,16 @@ def test_invalid_preflight_has_no_invented_target_decision():
     graph = _source()
     graph.graph["AL_MAX_LAG"] = True
     trace = []
-    with pytest.raises(TypeError):
-        _run(graph, trace)
+    epi = []
+    with pytest.raises(TypeError) as caught:
+        apply_native_operator_batch(
+            graph, graph.graph["history"], decision_trace=trace, epi_trace=epi
+        )
     assert trace == []
+    (batch,) = epi
+    assert batch.dispatches == () and not batch.completed
+    assert batch.failure_type == type(caught.value).__name__
+    assert graph.graph["history"]["since_AL"] == dict.fromkeys(graph, 0)
 
 
 def test_opaque_selector_is_called_once_and_none_is_explicitly_skipped():
@@ -465,3 +472,66 @@ def test_instance_shadowed_builtin_hook_is_opaque_without_changing_call_contract
     assert _state(observed) == _state(legacy)
     assert all(item.selector_kind == item.selection.kind == "opaque" for item in trace)
     assert all(item.selection.base_candidate is None for item in trace)
+
+
+@pytest.mark.parametrize("error_type", [RuntimeError, KeyboardInterrupt])
+@pytest.mark.parametrize("phase", ["selection", "dispatch"])
+def test_interruption_records_active_cut_and_preserves_prefix(
+    monkeypatch, phase, error_type
+):
+    error = error_type("synthetic interruption")
+    selected, dispatched = [], []
+
+    def select(graph, node):
+        selected.append(node)
+        if phase == "selection" and node == 1:
+            raise error
+        return "IL"
+
+    invoke = selectors.apply_glyph
+
+    def dispatch(graph, node, glyph, **kwargs):
+        dispatched.append(node)
+        if phase == "dispatch" and node == 1:
+            raise error
+        return invoke(graph, node, glyph, **kwargs)
+
+    graph = _source(selector=select)
+    monkeypatch.setattr(selectors, "apply_glyph", dispatch)
+    decisions, epi = [], []
+    with pytest.raises(error_type) as caught:
+        apply_native_operator_batch(
+            graph, graph.graph["history"], decision_trace=decisions, epi_trace=epi
+        )
+    assert caught.value is error
+    assert selected == ([0, 1] if phase == "selection" else [0, 1, 2])
+    assert dispatched == ([] if phase == "selection" else [0, 1])
+    assert decisions[1].status == "failed" and decisions[1].failure_stage == phase
+    assert decisions[1].failure_type == error_type.__name__
+    assert decisions[1].applied_glyph is None and decisions[2].status == "not_reached"
+    assert decisions[0].applied_glyph == (None if phase == "selection" else "IL")
+    assert graph.graph["history"]["since_AL"] == dict.fromkeys(graph, 1)
+    (batch,) = epi
+    assert not batch.completed and batch.failure_type == error_type.__name__
+    assert [entry.node for entry in batch.dispatches] == dispatched
+
+
+def test_observation_formatting_cannot_mask_an_interruption():
+    class UnprintableInterrupt(BaseException):
+        def __str__(self):
+            raise BaseException("observer formatting interrupted")
+
+    error = UnprintableInterrupt()
+
+    def select(graph, node):
+        raise error
+
+    graph = _source(selector=select)
+    decisions, epi = [], []
+    with pytest.raises(UnprintableInterrupt) as caught:
+        apply_native_operator_batch(
+            graph, graph.graph["history"], decision_trace=decisions, epi_trace=epi
+        )
+    assert caught.value is error
+    assert decisions[0].failure_message == "<exception message unavailable>"
+    assert epi[0].failure_type == "UnprintableInterrupt"

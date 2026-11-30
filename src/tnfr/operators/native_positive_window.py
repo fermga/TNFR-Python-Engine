@@ -16,6 +16,8 @@ from typing import TYPE_CHECKING, Any, TypeVar
 from ..types import HistoryState, TNFRGraph
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from ..dynamics.native_epi_source import (
         NativeEPIEndpoint,
         NativeEPIBatchObservation,
@@ -123,6 +125,8 @@ class _NativeSourceBinding:
         self.nodes = tuple(graph.nodes)
         self.storage = tuple(graph.nodes[node] for node in self.nodes)
         self.reception_crossing: _PeerReceptionCrossing | None = None
+        self.leaf_resonance_changes: dict[Any, bool] | None = None
+        self.dissonance_dispatch: Callable[[TNFRGraph, Any, int], None] | None = None
 
     def require_bindings(self, selector: GlyphSelector | None = None) -> None:
         from .. import operators

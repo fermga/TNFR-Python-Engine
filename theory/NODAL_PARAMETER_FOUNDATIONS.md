@@ -564,6 +564,55 @@ derives its conserved coordinate, response-slope boundary and conditional
 restoration criterion. These results test a proposed relation; they do not
 select it or transfer to independently prepared capacities.
 
+<a id="capacity-identification-by-pressure-intervention"></a>
+#### Separating capacity and pressure with an admitted THOL intervention
+
+One instantaneous EPI slope supplies a product. Two matched branches can
+separate its factors when a structural operation supplies a calibrated pressure
+increment. Copy the same scalar state, time and prepared history. Advance the
+first branch using held pressure. Apply an admitted, subthreshold THOL to the
+second branch, then advance it for the same duration. THOL retains the parent's
+EPI and capacity and changes its pressure by `u = g * A_hat`, with the gain
+`g` declared in the chosen chart and the signed acceleration reconstructed
+from timestamped EPI samples. Thus `[g] = [p] [t]^2 / [EPI]`.
+The interval begins after the jump. With constant capacity, retained pressure,
+zero added forcing, and interior, unprojected evolution, the measured slopes
+obey
+
+```text
+r0 = nu*p,  r1 = nu*(p+u)
+nu = (r1-r0)/u                  for u != 0
+p  = r0/nu                      for nu > 0
+```
+
+The Jacobian of `(r0,r1)` with respect to `(nu,p)`, for fixed known `u`, has
+determinant `-nu*u`. With zero increment both readings coincide. With zero
+capacity a known nonzero increment still identifies capacity as zero, while
+any admitted initial pressure gives the same EPI endpoints. Slope errors
+bounded by `e0,e1` give capacity error at most `(e0+e1)/abs(u)` when the
+increment is known exactly. Small increments therefore amplify slope errors.
+An intervening pressure refresh, a saturated endpoint or an unresolved
+represented increment requires a new observation model.
+
+The regression executes public THOL with its grammar and preconditions, then
+measures both slopes from Euler endpoints. On a two-node path, the prepared
+`(nu,p)` pairs `(1/4,1/2)` and `(1/2,1/4)` both yield `r0=1/8`. With
+`A_hat=1/8` and `g=1/4`, the treated slopes are respectively `17/128` and
+`9/64`. The dyadic values are exactly represented. The zero-capacity control
+uses the admitted configuration `THOL_MIN_VF=0` and two positive pressures.
+These identify parameters of this prepared local engine experiment. The
+gain, clock, supplied histories and pressure retention are explicit premises.
+See the [THOL pressure law](THOL_PRESSURE_FEEDBACK.md) and
+[capacity intervention controls](../tests/physics/test_constitutive_capacity_scope.py).
+
+The [instantaneous rate diagnostic](../src/tnfr/operators/nodal_equation.py)
+and the optional held-step comparison require two present finite factors,
+nonnegative capacity and a finite product that preserves a nonzero rate.
+The [numerical evaluator](../src/tnfr/dynamics/canonical.py) reports the
+represented binary64 product, which may round to zero. A zero endpoint
+increment can also occur when a small nonzero increment rounds away on
+addition to EPI. Neither supplies evidence of an exact stationary state.
+
 <a id="pressure-clock-full-state-closure"></a>
 ### 3.3 Pressure, clock and capacity charts must transform the whole law
 

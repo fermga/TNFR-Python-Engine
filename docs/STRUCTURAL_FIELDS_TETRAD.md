@@ -7,7 +7,7 @@ kinematic bounds, selected thresholds, and open reconstruction claims is
 centralized in
 [Mathematical Scope of Structural Diagnostics and Grammar](../theory/DIAGNOSTIC_AND_GRAMMAR_SCOPE.md).
 
-The historical four-channel view contains structural potential Φ_s, phase-gradient magnitude
+The canonical four-channel view contains structural potential Φ_s, phase-gradient magnitude
 |∇φ|, circular curvature K_φ, and coherence length ξ_C. They complement the
 structural triad and global C(t)/Si measurements. They do not by themselves
 reconstruct every graph state or determine its evolution. Three channels are
@@ -343,10 +343,11 @@ pairs follow outgoing reachable paths. Distinct-node zero distances are
 omitted, so zero-length edges describe a pseudometric rather than a separating
 undirected metric. Directed distances can be asymmetric.
 
-The declared fit policy requires ten positive-distance pairs, two pairs per
-exact represented distance bin, and three bins with mean product above `1e-9`.
-Only a finite negative log-linear slope giving a finite positive length is
-accepted; this is not a goodness-of-fit test. Below 1000 nodes every pair is
+The fit requires at least ten positive-distance pairs in the sample and at
+least three eligible bins. Each eligible bin must contain at least two pairs
+at the same represented distance and have mean product above `1e-9`.
+A negative log-linear slope admits a fit when its decay length is a representable
+positive number. Goodness of fit is assessed separately. Below 1000 nodes every pair is
 used. Larger graphs use the same deterministic insertion-order source sample
 in both backends. Node/source order is part of the fit cache key; the outer
 telemetry cache also binds neighbor order and the numerical path. Pressure,
@@ -360,7 +361,14 @@ endpoint-role covariance and semivariogram. Directed roles distinguish source
 and target; undirected endpoints are symmetrized. Bin `fit_included` records
 local count/floor eligibility; the separate global `fit.status` may still
 reject the fit. The fit report includes slope, intercept, log residuals, R²
-and numerical rank, with no new quality threshold or spectral substitution.
+and numerical rank. The slope uses centered cross-moments of the represented
+distances and log-product contrasts. This distinguishes decay, growth and
+zero trend even when the radii are adjacent floating-point values. The rank
+and singular values describe the design after subtracting `distance_offset`
+and normalizing its columns. A decay length can be representable even when
+the slope exceeds binary64 range. In that case `fit.available` is true and
+`fit.slope` is `None`. The spatial resolution of the input remains a
+separate property of the observation.
 
 For use, import from the shared field facade:
 
@@ -514,7 +522,8 @@ raises; an empty phase sample retains its explicit legacy zero convention.
 | compute_phase_gradient(G) | Per-node wrapped mismatch magnitude |
 | compute_phase_curvature(G) | Per-node circular curvature; raises on undefined represented direction |
 | observe_phase_curvature(G) | Immutable per-node resultant evidence, availability and independent gradient |
-| estimate_coherence_length(G) | Scalar correlation estimate with spectral fallback |
+| estimate_coherence_length_with_provenance(G) | Estimate with its method, units and availability |
+| estimate_coherence_length(G) | Scalar fitted length or dimensionless spectral scale; NaN when neither is available |
 | compute_k_phi_multiscale_variance(G, scales) | Research utility for scale-dependent curvature variance |
 | fit_k_phi_asymptotic_alpha(var_by_scale) | Fit a variance-decay exponent |
 | k_phi_multiscale_safety(G, ...) | Configured multiscale diagnostic |

@@ -6,6 +6,56 @@ modules own execution; mathematical derivations remain with their theory owners.
 See the [common contract hub](../API_CONTRACTS.md) for shared scalar/solver
 admission and the [CLI and SDK guide](../CLI_AND_SDK.md) for usage.
 
+## Dispatch boundaries for the thirteen canonical operators
+
+The local glyph acts on its target. The native selector can request that glyph
+and keeps its completed prefix on interruption. A public class applies grammar,
+optional policy, lifecycle and monitors. A network stage owns a transaction and
+proposes updates from its declared pre-state. The following boundaries apply
+to the operator actually chosen by grammar. A fallback records its own glyph.
+
+| Glyph | Structural action and admission | Boundary to check |
+| --- | --- | --- |
+| AL | Adds the active boost to signed EPI under the clipping policy | A saturated node can retain its form. Public activation also records its lineage. |
+| EN | Reads admitted incoming forms and mixes them with the target | The shared stage freezes its sources. A public callback can change a live source before capture. |
+| IL | Scales signed pressure | An invalid first pressure alias rejects before adapter conversion. |
+| OZ | Amplifies pressure or selects its configured noise branch | A disabled branch supplies no admission requirement for its unused gain. |
+| UM | Couples phase-compatible neighbors and can use an explicitly admitted potential partner | Candidate admission controls creation of a new edge. Frozen stage proposals govern shared writes. |
+| RA | Transmits form over the compatible neighbors selected by U3 | Incompatible phases cannot supply the read set. |
+| SHA | Attenuates capacity under the declared factor | Public latency metadata follows the executed glyph. |
+| VAL | Expands form and follows the active scale contract | A finite gain can still produce an unrepresentable proposal. |
+| NUL | Contracts form with the corresponding densification rule | Explicit reciprocal factors must agree. |
+| THOL | Updates pressure from curvature evidence | An admitted parent can additionally produce a child in the public or staged workflow. Direct native pressure dispatch has its own scope. |
+| ZHIR | Mutates phase when the structural gate and context allow it | Retained OZ context and qualifying curvature are independently required by the configured gate. |
+| NAV | Rebalances signed pressure against nonnegative capacity | Every executing route checks the first raw aliases before jitter or a NAV history entry. A failed native batch can still have selector bookkeeping. |
+| REMESH | The node-level operation records an advisory | Delayed network mixing has its own lag, support, clipping and transaction requirements. |
+
+The [execution matrix](../../tests/operators/test_engine_operator_dispatch_matrix.py)
+exercises a real primitive, public class, native dispatch and network stage for
+each registry member. Its native request is supplied to isolate execution. The
+[Transition controls](../../tests/operators/test_transition_precondition_admission.py)
+also exercise selection by the ordinary native policy.
+[Child birth](../../tests/operators/test_thol_birth_state_image.py),
+[potential partner admission](../../tests/operators/test_coupling_potential_relation.py)
+and [delayed mixing](../../tests/operators/test_delayed_remesh_contract.py)
+cover those additional, distinct actions.
+
+### REMESH samples and topology replay
+
+Ordinary pre-jump history stores the represented scalar EPI at sampling time.
+Changing the live BEPI array or mapping afterwards cannot change that row or
+its receipt. Each row keeps its original ordered set of nodes. Delayed mixing
+requires exact support on the rows it consumes. After a change of population
+the new samples must first reach the required lags.
+
+Topological REMESH draws from candidates in graph node order, uses that order
+to resolve nearest-neighbor ties and inserts edges in order of endpoint positions.
+Community detection also operates on those positions. Replaying an older
+rewired topology can require the original revision and Python hash seed because
+the previous candidate lists depended on set iteration. The scalar MST uses
+sorted adjacent coordinates when every cut has a unique binary64 minimum.
+Duplicate coordinates and rounded distance ties use graph-order Kruskal.
+
 ## Operator-event timeline
 
 ### Schedules and transaction boundaries
@@ -571,6 +621,270 @@ contract. Both preserve ordinary history-based Mutation and native policies.
 The [selection argument](../../theory/NATIVE_OPERATOR_DYNAMICS.md#operator-growth-conditional-selection)
 defines this explicit policy and its remaining source-word/clock dependencies.
 
+<a id="local-il-crossing-policy"></a>
+### Retaining a local Coherence crossing until a joint Resonance
+
+On a prepared, strictly admitted, phase-aligned unit pair,
+`install_pressure_crossing_policy(graph, targets, request_below=cut)`
+in [pressure_crossing](../../src/tnfr/operators/pressure_crossing.py)
+enrolls the edge once. Installation starts with empty local records.
+An exact pointwise Coherence (IL) stage records the target's source step
+when its signed pressure crosses from at least the cut to positive pressure
+below it. A low-to-low IL can carry that source. The consumer checks the
+intervening local grammar history within its retained window. This path
+assumes exclusive access, state-preserving observers and no external
+pressure writes or refresh.
+
+A normal exact two-target Resonance (RA) checks the pending sources at
+completion. A form below the configured Dissonance (OZ) floor defers
+dispatch. At an eligible completion, at least one pending member can
+request the joint strict OZ. Both members participate. Only requesting
+members spend a source step. The returned network-stage result describes
+the RA. Inspect the local `pending_pressure_crossing` and
+`last_consumed_pressure_crossing` records and the actual OZ history to
+identify the sibling action. Failure of the OZ transaction restores the
+sources and its graph writes while retaining the completed RA. Use one
+dispatcher on the enrolled edge. The explicit level-vote entry points
+reject mixing the two policies before committing another stage.
+The [prepared comparison](../../theory/EMISSION_EPISODES.md#retained-il-pressure-crossing)
+documents the initial pressures, opportunity and stopping boundary.
+
+<a id="dissonance-arrival-decision"></a>
+### A receiver decision on a committed Dissonance arrival
+
+`execute_dissonance_arrival_decision(graph, source, receiver, *, propagate_to_network=True)`
+offers the source one default-selector reading from freshly measured Sense
+Index. An OZ proposal runs a strict, frequency-weighted singleton stage.
+A contribution from that successful stage to the named receiver opens one
+receiver selection. When the Transition validator and live grammar admit
+the proposed NAV, the direct Transition glyph executes. Other proposals are recorded and end the
+respective offer. The caller supplies the initial opportunity and owns
+the graph throughout the call.
+
+The returned record distinguishes source proposal, committed source
+stage, matching arrival, receiver proposal and applied receiver action.
+The singleton stage uses `require_exact_operator=True` and
+`capture_contributions=True`. Its result then exposes the frozen
+`dissonance_contributions` from that commit. Capture defaults to off.
+Reading the result again has no execution effect. Older identical
+arrivals at the same structural time cannot open a receiver decision.
+Each selector measures a detached population snapshot. Both decisions
+leave population waiting counts and structural time unchanged. This
+entry point requires strict operator preconditions and enabled grammar
+in raise mode. A receiver rejection or dispatch failure preserves the
+source commit and rolls back any graph-owned receiver dispatch effects. See the
+[matched-pressure comparison](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#fresh-dissonance-receiver-opportunity)
+for how to distinguish a receiver action from a potential selector answer.
+
+<a id="batch-arrival-recipient-action"></a>
+### One recipient decision at the end of a native batch
+
+`execute_batch_arrival_decision(graph, *, propagate_to_network=True, decision_trace=None)`
+in `tnfr.operators` measures population Si and starts one native batch.
+Supply a graph with its own native history, the built-in default selector,
+strict operator preconditions and enabled grammar in raise mode. Native
+waits and live admission govern its ordered dispatches.
+Each selected and admitted OZ uses an exact strict singleton
+stage with contribution capture and frequency-weighted transport. Setting
+`propagate_to_network=False` keeps its local action. The optional native
+decision trace covers this batch. Use the returned record for the closing
+decision. The graph is exclusively owned for the duration of the call.
+
+Only fresh contributions from this successfully completed batch can open
+the decision. One distinct recipient gets one default-selector reading
+on a fresh detached snapshot of the population. Multiple contributions
+to the same recipient still give it one opportunity. Zero or multiple
+distinct recipients end the call without a local reading. The receiver
+can execute the directly registered NAV or RA after its own precondition
+and live grammar checks. Another proposal is recorded as an abstention.
+The closing action updates local operator history and leaves the batch
+waiting counts and model time at their post-batch values.
+
+The regular batch retains its sequential commit boundaries. If it fails,
+its committed prefix survives and the closure is unavailable. A closing
+dispatch failure propagates after restoring its transaction to the
+post-batch cut. Reading the returned contributions or an existing inbox
+has no execution effect. This law gives the caller one initial opportunity
+and consumes its fresh delivery evidence inside that call. See the
+[matched fresh and stored receipts](../../theory/EMISSION_EPISODES.md#batch-arrival-recipient-action).
+
+<a id="emission-dissonance-floor"></a>
+### A source decision on the first upward form-floor crossing
+
+`execute_emission_to_dissonance_floor(graph, source, receiver, *, horizon)`
+in `tnfr.operators` runs one held Emission (AL) on the two named nodes.
+Both must have positive form rates. Other nodes must have stationary
+form rows. The source must begin strictly below the configured signed
+Dissonance (OZ) floor. The caller supplies the graph, the roles, a
+positive duration limit and exclusive access throughout the invocation.
+
+The call stops at the earlier of the source's first hit and the horizon.
+It compares a rational horizon exactly before converting the selected
+duration to binary64. Rounding a short horizon up to a hit would create
+a source decision outside the requested interval.
+An exact hit at the horizon opens the [arrival decision](#dissonance-arrival-decision).
+A horizon reached below the floor ends the episode without a selector
+visit. The executor checks the represented elapsed time, absolute clock
+and source form against the held affine row. The attained endpoint and
+the real AL episode must agree before any decision can run. This entry
+point requires hard clipping. Each moving row's calculated form must
+stay within the chart maximum and strictly below the AL latent ceiling.
+With soft clipping, agreement at two endpoints alone cannot establish
+an unprojected affine path between them.
+
+The result retains the episode, the represented floor, the calculated
+first-hit delay and the optional decision. A delay beyond the horizon
+is a prediction conditional on continued holding. An AL admission or
+verification failure restores entry. A later OZ refusal retains the
+completed AL. A NAV refusal also retains the source's committed OZ.
+The [two-arm comparison](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#emission-dissonance-floor-crossing)
+specifies the observable words and times.
+
+<a id="competing-emission-dissonance-floor"></a>
+### First decision among two emitting nodes
+
+`execute_competing_emission_to_dissonance_floor(graph, node_a, node_b, *, horizon)`
+in `tnfr.operators` gives both named nodes the [same signed floor](#emission-dissonance-floor).
+Each must start strictly below it with a positive held rate. The call
+compares both crossing delays as exact rationals. Equal delays raise
+before any writes, even when the tie lies beyond the horizon. A unique
+first hit at or before the horizon gives that node one source offer.
+The other emitter can receive a decision only through a fresh OZ delivery.
+If the first hit lies beyond the horizon, AL completes with no source offer.
+
+The result associates its two delays with the episode's targets in
+argument order. `source` identifies the node that actually reached the
+floor first within the interval. On a horizon-only return both
+`source` and `decision` are `None`. Both observed endpoints must agree
+with their held rows before either selector runs. The verified AL, the
+source OZ and the receiver NAV retain separate commit boundaries.
+The [comparison](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#competing-emission-floor-crossing)
+shows how to distinguish a winning node's proposal from its executed word.
+
+<a id="competing-emission-resonance"></a>
+### Resonance selected by the first emitter
+
+`execute_competing_emission_with_resonance(graph, node_a, node_b, *, horizon, resume_on_reset=False, reset_reception_policy=None)`
+in `tnfr.operators` extends the [first-crossing rule](#competing-emission-dissonance-floor).
+The caller supplies the two AL targets and owns the graph throughout the call.
+If the winner's measured proposal is Resonance (RA), the executor applies
+one strict neighbor stage to that node at the crossing clock. The stage
+checks grammar and live preconditions on the completed AL state. U3 selects
+the phase-compatible neighbors whose forms enter the RA update. A refused
+or failed RA leaves the verified AL and its clock in place.
+
+The result's `crossing` holds the original decision. Its `resonance` field
+holds the completed RA stage, or `None` for any other outcome, including a
+horizon-only stop and an OZ delivery. Reading either field is passive.
+The stage result records the glyph, schedule and processed-node count.
+The [phase-swap comparison](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#selected-resonance-floor-return)
+reads the accepted neighbor from the actual proposal and checks its form
+against the committed RA metrics.
+
+With `resume_on_reset=True`, a completed RA that moves its emitter
+from the signed floor to strictly below it can initiate one further
+held AL. The executor reuses the completed AL's targets and the
+unspent part of the original horizon. It admits the episode on the
+live post-RA state. Its `continuation` field holds this completed AL.
+The field is `None` when the switch is off, time is exhausted or the
+reset did not occur. A rejected continuation preserves the completed
+crossing and RA. The switch requires a boolean. An interior passage
+during the continuation produces no further visit or decision.
+[Triangle experiment](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#triangle-resonance-emission-renewal)
+
+Alternatively, supply a `ReceptionCompatibilityPolicy` in
+`reset_reception_policy`. Immediately after a fresh RA reset, the
+executor evaluates each distinct outgoing neighbour's incoming EN source
+selection. Exactly one neighbour must accept the winner, and that
+neighbour must select it alone. Only then does the executor offer one
+strict Reception there at the same clock, including a hit at the horizon.
+The result's `reception` holds the completed dispatch or `None` in
+the absence of delivery. A refused EN preserves the crossing and RA.
+The policy and `resume_on_reset=True` are mutually exclusive. The
+returned report is passive. [Addressed Reception study](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#triangle-addressed-reception)
+
+<a id="emission-floor-visit"></a>
+### A later floor crossing can open one native visit
+
+`tnfr.operators.execute_emission_to_floor_visit(graph, *, horizon)`
+starts a supplied two-target held Emission (AL) on a closed unit pair.
+Both nodes start strictly below the signed floor with positive held
+rates on the hard form chart. Use the builtin default selector, separate
+graph-owned AL and EN wait dictionaries, strict preconditions, enabled
+grammar in raise mode and exclusive graph access. The exact affine
+delays are returned in graph order.
+
+The horizon limits how long the episode can run. A unique first hit
+ends AL and opens one native visit at that clock, including when the
+hit equals the horizon. An earlier cutoff ends AL alone. Both the
+elapsed time and absolute endpoint clock must be exactly representable.
+The winning row must attain the floor exactly at a hit. A row still
+below the floor may round only while its actual Euler endpoint remains
+strictly below it. Ties and ambiguous rounded endpoints reject before
+AL. The [original paired crossing](#competing-emission-dissonance-floor)
+continues to require exact endpoints for both competing rows.
+
+The result holds `episode`, `exact_floor`, `exact_crossing_delays`,
+`source` and the ordered tuple of native `decisions`. At an early cutoff
+`source` is `None` and the tuple is empty. At a hit the ordinary batch
+increments the waits and selects from the live memory and stored Sense
+Indices. The member reaching the floor can differ from the member due
+for AL. A native rejection preserves the verified episode and any earlier
+native returns in graph order. Reading the result offers no further visit.
+[Comparison from acquired waits](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#positive-time-floor-visit)
+
+<a id="resonance-local-opportunity"></a>
+### A local Emission wait from a completed Resonance
+
+`tnfr.operators.execute_resonance_local_opportunity(graph, *, horizon)`
+offers the two members of a closed unit pair a [first-crossing Emission
+episode](#competing-emission-resonance) under exclusive graph access. A
+unique first hit may select and complete Resonance (RA) at either member.
+On that return the call increments the winner's Emission (AL) wait once
+if the new value is at most `AL_MAX_LAG`. It leaves the other member's
+AL wait, both Reception (EN) waits and the structural clock at the
+post-crossing values. The [research comparison](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#resonance-local-opportunity)
+owns this proposed counting law and its scope.
+
+Supply the builtin default selector, strict grammar in raise mode and
+separate graph-owned AL and EN counter dictionaries. A missing member
+entry in either dictionary denotes zero. The result reports the
+underlying crossing and the credited `owner`. A cutoff before a hit
+or a different selected glyph yields `owner=None`. Equal delays reject
+before the initial episode. If the winner's next count exceeds its limit,
+the completed AL and RA remain committed and the local increment is
+refused. Reading the result is passive. A separate call to the native
+batch supplies each subsequent joint visit.
+
+<a id="resonance-waiting-emission"></a>
+### One native waiting visit after a committed Resonance
+
+`tnfr.operators.execute_resonance_waiting_emission(graph, *, horizon)`
+uses the stored node order of a simple undirected unit pair. The caller
+supplies the initial held Emission (AL) and exclusive access. The horizon
+bounds the [first crossing](#competing-emission-resonance). If its last
+member wins and executes Resonance (RA), the call offers the pair one
+[native waiting visit](#a-native-waiting-emission-on-the-last-member-of-a-pair)
+at that clock. An intact builtin default selector and the waiting entry's
+grammar and memory conditions apply to the visit. The first member's RA,
+other glyphs and a stop before a hit return without a visit.
+
+The executor measures both sense indices on the post-RA state and
+publishes the two readings together before native selection. The first
+member acts at the visit clock. A waiting request on the last member
+must pass grammar and held-AL admission on the resulting state. The
+configured gain and live rate determine how long a completed AL lasts,
+which can take the final clock beyond the initial horizon. An error
+during the diagnostic refresh retains the committed crossing and RA.
+A terminal refusal retains the peer action and the incremented visit
+counts at the same clock.
+
+On success, `crossing` records the initial crossing and its optional
+RA, and `emission` holds the completed waiting episode. A return that
+opens no visit has `emission=None`. Reading the result is passive. The
+[paired comparison](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#resonance-waiting-emission)
+shows how to distinguish a requested episode from a completed one.
+
 ### Native Resonance and entry into Reception compatibility
 
 `execute_native_emission_with_reception_crossing(graph, policy, duration=...)`
@@ -597,7 +911,8 @@ the EN stage's own pre-jump reading as the return level. A positive
 held rate determines the delay. The binary64 clock must represent both
 the delay and the absolute endpoint exactly, and AL must be admissible
 for both members. The call refreshes Si before each attempted window.
-At the return the ordinary native machinery handles the endpoint.
+With the default `recovery_action="native"` the ordinary native machinery
+handles the endpoint.
 
 The result exposes `first`, optional `continuation` and `reason`.
 On success `duration` is measured from the end of the first window.
@@ -608,7 +923,56 @@ A strict second-window refusal propagates and restores the state just
 after the first. The [timing derivation](../../theory/EMISSION_EPISODES.md#reception-return-timing)
 specifies which clock and endpoint the rule uses.
 
+With `receive_changed_resonance=True`, the recovery window can also open
+one EN at the original receiver while its unit edge stays eligible. The
+original donor must actually return a locally selected RA that changes
+its represented signed scalar EPI. The call keeps the change only until
+completion of the native RA/IL batch, verifies the donor and lets the
+receiver read its current form on the edge under the ordinary strict EN
+contract. A successful delivery sets `continuation.reason` to
+`"changed_resonance"`. The top-level reason is still `"returned"`.
+An eligible form-preserving RA yields `"already_compatible"`. The default
+is `False`. The first window always uses the crossing rule. The option
+adds no later window, waiting count or elapsed time. A failure during
+delivery uses the second window's existing rollback boundary.
+[Derivation and matched controls](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#changed-form-on-compatible-edge).
+
+With `recovery_action="observe"`, the authenticated return AL ends before
+either member's second native decision. With `recovery_action="receive"`,
+the same endpoint opens one strict EN on the receiver identified by the
+first EN. Its original donor must still be the unique compatible source.
+These modes return `reason="returned"` and the actual `recovery_episode`
+on success, with `continuation=None`. Only the receiving mode also returns
+a committed `recovery_reception`. A change of form invalidates the receiver's
+old physical samples. Neither mode rearms the rule. Combining either with
+`receive_changed_resonance=True` raises before the first window. Second-stage
+failures restore the completed first window.
+[Recovery comparison](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#direct-reception-at-recovery)
+
 <a id="scale-stage-configuration"></a>
+### A native waiting Emission on the last member of a pair
+
+`tnfr.operators.execute_native_waiting_emission(graph, *, method=None, n_jobs=1)`
+offers one visit to a simple undirected unit pair, in the graph's node order
+(B, A). It returns an `EmissionEpisodeResult`. The entry requires exclusive
+access, a builtin native selector, enabled canonical grammar in `raise` mode
+and separate builtin dictionaries for the two waiting counters.
+
+B executes its ordinary turn at the entry clock. A must then have a native
+waiting request for Emission (AL) and pass live grammar admission. After B,
+A's configured gain divided by its positive held rate gives the duration.
+Both the duration and the absolute endpoint must be exactly representable.
+B's form row must be stationary and the whole interval must fit the
+strict, unprojected AL chart. The caller supplies no duration or target.
+
+Success advances the clock, appends one AL to A's word, counts one activation
+in its lineage and consumes the native wait. If the last turn refuses, B's
+returned action and the advanced visit counts remain at the entry clock.
+An earlier failure in B follows ordinary native execution. Another call
+offers a new visit and reads the current counters. The
+[paired controls](../../theory/EMISSION_EPISODES.md#native-waiting-emission)
+compare both boundaries with the ordinary point-action batch.
+
 ### Scale-stage configuration and strict policies
 
 VAL/NUL direct and all-target stages reuse the

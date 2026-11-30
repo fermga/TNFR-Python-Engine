@@ -29,7 +29,13 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "src"))
 
 from tnfr.alias import set_attr
-from tnfr.constants.aliases import ALIAS_DEPI, ALIAS_DNFR, ALIAS_THETA, ALIAS_VF
+from tnfr.constants.aliases import (
+    ALIAS_DEPI,
+    ALIAS_DNFR,
+    ALIAS_EPI_KIND,
+    ALIAS_THETA,
+    ALIAS_VF,
+)
 from tnfr.physics.integrity import (
     IntegrityReport,
     MonitorMode,
@@ -195,6 +201,21 @@ class TestBeforeAfterCycle:
 class TestPostconditions:
     """Test that operator-specific postconditions are checked."""
 
+    def test_unavailable_postcondition_cannot_be_reported_as_passed(self, monkeypatch):
+        from tnfr.physics.integrity import POSTCONDITIONS
+
+        def unavailable(*args):
+            raise ValueError("missing evidence")
+
+        graph = _make_graph()
+        monitor = enable_integrity_monitor(graph, mode=MonitorMode.OBSERVE)
+        monitor.before_operator(graph, 0)
+        monkeypatch.setitem(POSTCONDITIONS, "silence", unavailable)
+        with pytest.warns(UserWarning, match="missing evidence"):
+            report = monitor.after_operator(graph, 0, "Silence")
+        assert not report.postcondition_ok and not report.postcondition_evaluated
+        assert "missing evidence" in report.postcondition_detail
+
     def test_coherence_postcondition_passes_on_stable(self) -> None:
         """IL postcondition: C(t) must not decrease."""
         G = _make_graph()
@@ -212,6 +233,16 @@ class TestPostconditions:
         # State unchanged → EPI unchanged
         report = monitor.after_operator(G, 0, "Silence")
         assert report.postcondition_ok is True
+
+    @pytest.mark.parametrize("name", ["Expansion", "Contraction", "Emission"])
+    def test_nonfinite_capacity_cannot_satisfy_a_scalar_contract(self, name):
+        graph = _make_graph()
+        monitor = enable_integrity_monitor(graph, mode=MonitorMode.OBSERVE)
+        monitor.before_operator(graph, 0)
+        set_attr(graph.nodes[0], ALIAS_VF, float("nan"))
+        report = monitor.after_operator(graph, 0, name)
+        assert not report.postcondition_ok
+        assert "Invalid vf" in report.postcondition_detail
 
     def test_silence_postcondition_fails_on_changed_epi(self) -> None:
         """SHA postcondition detects EPI change."""
@@ -507,13 +538,37 @@ class TestPostconditions:
         assert report.postcondition_ok is False
         assert "No state change" in report.postcondition_detail
 
-    def test_recursivity_postcondition_always_passes(self) -> None:
-        """REMESH: Advisory glyph always passes postcondition."""
+    def test_recursivity_advisory_preserves_structural_state(self) -> None:
         G = _make_graph()
         monitor = enable_integrity_monitor(G, mode=MonitorMode.OBSERVE)
         monitor.before_operator(G, 0)
         report = monitor.after_operator(G, 0, "Recursivity")
         assert report.postcondition_ok is True
+
+        monitor.before_operator(G, 0)
+        G.nodes[0]["EPI"] += 0.25
+        assert not monitor.after_operator(G, 0, "Recursivity").postcondition_ok
+
+    @pytest.mark.parametrize("channel", ["theta", "delta_nfr"])
+    def test_silence_detects_changed_phase_or_stored_pressure(self, channel) -> None:
+        graph = _make_graph()
+        monitor = enable_integrity_monitor(graph, mode=MonitorMode.OBSERVE)
+        monitor.before_operator(graph, 0)
+        aliases = ALIAS_THETA if channel == "theta" else ALIAS_DNFR
+        set_attr(graph.nodes[0], aliases, 0.875)
+        assert not monitor.after_operator(graph, 0, "Silence").postcondition_ok
+
+    @pytest.mark.parametrize(
+        ("old", "new", "kind", "passes"),
+        [(1e-200, -1e-200, "A", False), (1.0, 0.0, "A", True), (1.0, 1.0, "B", False)],
+    )
+    def test_resonance_observes_runtime_identity(self, old, new, kind, passes) -> None:
+        graph = _make_graph()
+        graph.nodes[0].update(EPI=old, epi_kind="A")
+        monitor = enable_integrity_monitor(graph, mode=MonitorMode.OBSERVE)
+        monitor.before_operator(graph, 0)
+        graph.nodes[0].update(EPI=new, epi_kind=kind)
+        assert monitor.after_operator(graph, 0, "Resonance").postcondition_ok is passes
 
     # ── Full coverage: all 13 operators registered ────────────────────
 
@@ -898,6 +953,81 @@ class TestOperatorContractAudit:
         assert audit.all_satisfied, audit.summary()
         assert audit.n_satisfied == 13
         assert audit.violations == ()
+
+    @pytest.mark.parametrize("glyph", ["ZHIR", "NAV", "THOL", "RA"])
+    def test_one_faulty_target_fails_a_catalog_row(self, monkeypatch, glyph) -> None:
+        from tnfr.operators.definitions import (
+            Mutation,
+            Resonance,
+            SelfOrganization,
+            Transition,
+        )
+
+        cls = {
+            "ZHIR": Mutation,
+            "NAV": Transition,
+            "THOL": SelfOrganization,
+            "RA": Resonance,
+        }[glyph]
+        real_call = cls.__call__
+
+        def one_fault(operator, graph, node, **kwargs):
+            before = dict(graph.nodes[node])
+            real_call(operator, graph, node, **kwargs)
+            if node != 3:
+                return
+            data = graph.nodes[node]
+            # Preserve glyph history, corrupt just the claimed event.
+            if glyph == "RA":
+                set_attr(data, ALIAS_EPI_KIND, "replaced", conv=str)
+            else:
+                aliases = {
+                    "THOL": (ALIAS_DNFR,),
+                    "ZHIR": (ALIAS_THETA,),
+                    "NAV": (ALIAS_THETA, ALIAS_VF, ALIAS_DNFR),
+                }[glyph]
+                for names in aliases:
+                    set_attr(data, names, before[names[0]])
+
+        monkeypatch.setattr(cls, "__call__", one_fault)
+        audit = audit_operator_contracts(n_nodes=4)
+        assert [row.glyph for row in audit.violations] == [glyph]
+        assert "node 3" in audit.violations[0].detail
+
+    def test_missing_network_echo_cannot_pass_on_the_advisory(
+        self, monkeypatch
+    ) -> None:
+        monkeypatch.setattr(
+            "tnfr.operators.remesh.apply_network_remesh", lambda graph: None
+        )
+        audit = audit_operator_contracts(n_nodes=4)
+        assert [row.glyph for row in audit.violations] == ["REMESH"]
+        assert "delayed EPI echoes 0/4" in audit.violations[0].detail
+
+    def test_audit_exact_history_arithmetic_and_nested_birth(self) -> None:
+        audit = audit_operator_contracts(n_nodes=4, seed=11, tol=0.0)
+        assert audit.all_satisfied, audit.summary()
+        assert "one nested birth" in next(
+            row.detail for row in audit.results if row.glyph == "THOL"
+        )
+
+    def test_stimulated_reception_must_do_more_than_hold_its_invariants(
+        self, monkeypatch
+    ):
+        from tnfr.operators.definitions import Reception
+        from tnfr.constants.aliases import ALIAS_EPI
+
+        real_call = Reception.__call__
+
+        def hold_form(operator, graph, node, **kwargs):
+            before = graph.nodes[node][ALIAS_EPI[0]]
+            real_call(operator, graph, node, **kwargs)
+            graph.nodes[node][ALIAS_EPI[0]] = before
+
+        monkeypatch.setattr(Reception, "__call__", hold_form)
+        audit = audit_operator_contracts(n_nodes=4)
+        assert [row.glyph for row in audit.violations] == ["EN"]
+        assert "no epi response" in audit.violations[0].detail
 
     def test_all_thirteen_glyphs_present(self) -> None:
         audit = audit_operator_contracts()

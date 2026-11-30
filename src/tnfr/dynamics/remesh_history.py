@@ -43,6 +43,7 @@ def append_remesh_epi_history_snapshot(
     post-jump output.
     """
 
+    from ..operators._epi_domain import require_real_scalar_epi
     from ..operators.network_stage import (
         _networkx_runtime_layout,
         _runtime_mapping_items,
@@ -77,7 +78,12 @@ def append_remesh_epi_history_snapshot(
             ),
             0.0,
         )
-        snapshot_items.append((node, value))
+        snapshot_items.append(
+            (
+                node,
+                require_real_scalar_epi(value, operator="REMESH", label="pre-jump EPI"),
+            )
+        )
     return _append_remesh_epi_history_snapshot_from_materialized(
         graph,
         history_maxlen=maxlen,

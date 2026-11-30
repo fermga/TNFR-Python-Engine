@@ -13,12 +13,20 @@ from ..dynamics.integrators import _node_state
 from ..errors import TNFRValueError
 from ..metrics.sense_index import compute_Si
 from ..utils._structural_signature import proof_stamps_are_identical
+from ._argument_validation import strict_bool
 from ._reception_compatibility import ReceptionCompatibilityPolicy
+from .emission_episode import EmissionEpisodeResult, execute_emission_episode
 from .native_emission_window import (
     NativeResonanceReceptionDispatch,
+    _execute_peer_reception_window,
     execute_native_emission_with_reception_crossing,
 )
-from .network_stage import GraphTransactionSnapshot
+from .native_positive_window import _MISSING
+from .network_stage import GraphTransactionSnapshot, ReceptionStageObservation
+from .reception_selection import (
+    EligibleReceptionDispatch,
+    execute_eligible_reception_stage,
+)
 from .retained_organization import _protected_state, _signature
 
 __all__ = ("NativeReceptionReturnDispatch", "execute_native_reception_return")
@@ -43,6 +51,8 @@ class NativeReceptionReturnDispatch:
     receiver: Any = None
     reference_epi: float | None = None
     duration: float | None = None
+    recovery_episode: EmissionEpisodeResult | None = None
+    recovery_reception: EligibleReceptionDispatch | None = None
 
 
 def _exact_float(value: Fraction) -> float | None:
@@ -117,6 +127,45 @@ def _require_completed_decisions(
         raise RuntimeError("Reception return decisions disagree with native dispatch")
 
 
+def _read_at_recovery(
+    graph: Any,
+    policy: ReceptionCompatibilityPolicy,
+    first_read: ReceptionStageObservation,
+    episode: EmissionEpisodeResult,
+) -> EligibleReceptionDispatch:
+    """Read the original peer once from the just-recovered receiver."""
+    from ..dynamics._operator_form_history import (
+        capture_native_form_history,
+        finish_native_form_history,
+    )
+
+    node = first_read.node
+    sources = first_read.source_nodes
+    if sources is None or len(sources) != 1:
+        raise RuntimeError("Reception recovery requires one recorded donor")
+    (donor,) = sources
+    donor_epi = episode.exact_epi_after[episode.nodes.index(donor)]
+    before = capture_native_form_history(graph.nodes[node], "EN")
+    reception = execute_eligible_reception_stage(
+        graph,
+        node,
+        policy,
+        execution_kwargs={"track_sources": False, "validate_preconditions": True},
+    )
+    stage = reception.stage_result
+    if stage is None or reception.compatibility.selected_sources != (donor,):
+        raise RuntimeError("Reception recovery lost its original eligible source")
+    (reading,) = stage.reception_observations
+    if (
+        reading.target_epi_before != first_read.target_epi_before
+        or reading.neighbor_epi_values != (donor_epi,)
+        or graph.graph["_t"] != episode.final_time
+    ):
+        raise RuntimeError("Reception did not read the recovered endpoint")
+    finish_native_form_history(graph.nodes[node], before)
+    return reception
+
+
 def execute_native_reception_return(
     graph: Any,
     policy: ReceptionCompatibilityPolicy,
@@ -124,6 +173,8 @@ def execute_native_reception_return(
     initial_duration: Any,
     method: str | None = None,
     n_jobs: int | None = 1,
+    receive_changed_resonance: bool = False,
+    recovery_action: Literal["native", "observe", "receive"] = "native",
 ) -> NativeReceptionReturnDispatch:
     """Supply the first window; a downward peer Reception may time one more.
 
@@ -139,11 +190,38 @@ def execute_native_reception_return(
     without attempting another window. A successful return records the held
     AL endpoint before native actions. The continuation's native decisions
     distinguish a selected glyph, a forced lag request and an abstention.
-    Any later crossing belongs to the ordinary native window. Strict AL and
-    grammar rejections propagate. A stale source during the second Si read or
-    an inconsistent produced endpoint raises RuntimeError. Every second-window
-    failure restores the graph to its state immediately after the first window.
+    A fresh compatibility crossing retains the ordinary second-window rule.
+    With receive_changed_resonance enabled, a returned RA by the original
+    donor can also deliver its changed signed form once to the original
+    receiver when the edge admits the donor on both sides of RA. The peer
+    reads the live donor form through strict EN at batch completion. The
+    return ends after this window.
+
+    With recovery_action="observe" the same held AL ends at recovery, before
+    either member receives a second native decision. With "receive", reaching
+    that endpoint offers exactly one strict EN to the receiver of the first
+    EN on its still-compatible edge. The return owns the timing and address;
+    choosing this occurrence rule is explicit. Both modes return the actual
+    recovery episode and leave continuation empty. Only the latter adds a
+    recovery_reception. Changed-Resonance delivery requires "native".
+    Strict AL and grammar rejections propagate.
+    A stale source during the second Si read or an inconsistent endpoint
+    raises RuntimeError. Every second-window failure restores the graph to
+    its state immediately after the first window.
     """
+    strict_bool(
+        receive_changed_resonance,
+        operator="Reception",
+        label="receive_changed_resonance",
+    )
+    if type(recovery_action) is not str or recovery_action not in (
+        "native",
+        "observe",
+        "receive",
+    ):
+        raise ValueError("recovery_action must be 'native', 'observe' or 'receive'")
+    if recovery_action != "native" and receive_changed_resonance:
+        raise ValueError("receive_changed_resonance requires a native recovery action")
     measurement = GraphTransactionSnapshot(graph)
     initial_clock = _signature(graph, graph.graph.get("_t", 0.0))
     try:
@@ -225,11 +303,22 @@ def execute_native_reception_return(
                     "AL precondition failed: EPI reached its latent ceiling during return",
                     context={"epi": float(projected), "epi_threshold": ceiling},
                 )
-        continuation = execute_native_emission_with_reception_crossing(
-            graph, policy, duration=duration, method=method, n_jobs=n_jobs
-        )
-        _require_completed_decisions(continuation, nodes)
-        episode = continuation.window.source_result.episode_result
+        continuation = None
+        if recovery_action == "native":
+            continuation = _execute_peer_reception_window(
+                graph,
+                policy,
+                duration=duration,
+                method=method,
+                n_jobs=n_jobs,
+                changed_form_receiver=node if receive_changed_resonance else _MISSING,
+            )
+            _require_completed_decisions(continuation, nodes)
+            episode = continuation.window.source_result.episode_result
+        else:
+            episode = execute_emission_episode(
+                graph, nodes, duration=duration, method=method, n_jobs=n_jobs
+            )
         index = nodes.index(node)
         if (
             episode.nodes != nodes
@@ -240,6 +329,30 @@ def execute_native_reception_return(
             or episode.exact_epi_after[index] != exact_reference
         ):
             raise RuntimeError("Held AL did not produce the authenticated EN return")
+        if recovery_action != "native":
+            if (
+                not episode._proof_fields_are_intact()
+                or not reading._proof_fields_are_intact()
+                or episode.targets != nodes
+                or _node_state(graph.nodes[node])[3] != reference
+                or graph.graph["_t"] != end
+            ):
+                raise RuntimeError("Reception recovery endpoint is stale")
+            reception = (
+                _read_at_recovery(graph, policy, reading, episode)
+                if recovery_action == "receive"
+                else None
+            )
+            return NativeReceptionReturnDispatch(
+                first,
+                None,
+                "returned",
+                node,
+                reference,
+                duration,
+                recovery_episode=episode,
+                recovery_reception=reception,
+            )
         return NativeReceptionReturnDispatch(
             first, continuation, "returned", node, reference, duration
         )

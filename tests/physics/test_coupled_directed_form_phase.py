@@ -733,6 +733,7 @@ def test_episode_peak_discriminates_predeclared_observation_thresholds(model):
     assert profile.subs(u, 1) == s.limit(profile, u, 0, dir="+") == 0
 
 
+@pytest.mark.admitted_research
 @pytest.mark.parametrize("scenario", ("strong", "weak", "disconnected"))
 def test_reserved_episode_predictions_use_fresh_pressure_and_shared_steps(
     model, scenario
@@ -1289,6 +1290,7 @@ def imperfect_component_execution(imperfect_component_model):
     return euler, tuple(retained)
 
 
+@pytest.mark.admitted_research
 def test_imperfect_port_scalar_execution_retains_exact_arithmetic_defects(
     imperfect_component_model,
     imperfect_component_execution,
@@ -1314,6 +1316,7 @@ def test_imperfect_port_scalar_execution_retains_exact_arithmetic_defects(
         assert run["phase"] == (0,) * 12
 
 
+@pytest.mark.admitted_research
 def test_reserved_imperfect_port_response_exceeds_solver_uncertainty(
     imperfect_component_model,
     imperfect_component_execution,

@@ -24,7 +24,8 @@ def _field(mapping: Any, key: str, default: Any) -> Any:
     return _runtime_mapping_known_value(mapping, key, default)
 
 
-def _form(node_data: Any) -> float:
+def read_native_scalar_form(node_data: Any) -> float:
+    """Read the explicit signed scalar at one native dispatch boundary."""
     for alias in ALIAS_EPI:
         value = _field(node_data, alias, _MISSING)
         if value is not _MISSING:
@@ -40,7 +41,7 @@ def capture_native_form_history(node_data: Any, glyph: Any) -> float | None:
         return None
     if _field(node_data, _PHYSICAL_HISTORY, None) is None:
         return None
-    return _form(node_data)
+    return read_native_scalar_form(node_data)
 
 
 def finish_native_form_history(node_data: Any, before: float | None) -> bool:
@@ -53,7 +54,7 @@ def finish_native_form_history(node_data: Any, before: float | None) -> bool:
     if before is None:
         return False
     try:
-        changed = _form(node_data) != before
+        changed = read_native_scalar_form(node_data) != before
     except (OverflowError, TypeError, ValueError):
         changed = True
     if not changed or _field(node_data, _PHYSICAL_HISTORY, None) is None:

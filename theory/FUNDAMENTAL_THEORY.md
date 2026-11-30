@@ -34,8 +34,11 @@ The [operator realization audit](STRUCTURAL_OPERATORS.md#continuous-operator-rea
 states this obligation for the current contact research; it also applies to
 any other continuous, reduced or hybrid model making that canonical claim.
 
-The tetrad is a selected diagnostic interface; complete state reconstruction
-and universal minimality are not established. Hypotheses and counterexamples
+The tetrad is a selected diagnostic interface. Equal full readings can admit
+different responses to the same operator. Some state parameters can instead
+be recovered on a specified intervention domain. See the
+[addressed pressure control](THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity).
+Universal minimality remains open. Hypotheses and counterexamples
 for diagnostics and grammar are centralized in
 [DIAGNOSTIC_AND_GRAMMAR_SCOPE.md](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md), which governs
 the interpretation of grammar calibration and field thresholds here.
@@ -783,8 +786,9 @@ law or sustain contrast.
 
 ## 3. Structural Field Tetrad
 
-TNFR exposes four canonical diagnostic channels. They complement the structural
-triad, frequency, and graph state; they do not determine the full dynamics.
+TNFR exposes four canonical diagnostic channels. They complement the nodal
+state, graph and operator history. The full dynamics require the laws and
+state consumed by their execution.
 Their computation and storage depend on the selected telemetry path.
 
 ### 3.1 Structural Potential ($\Phi_s$)
@@ -799,6 +803,41 @@ compatibility fallback, then unit length. The sum includes only reachable
 distinct nodes at strictly positive finite distance; zero-distance pairs are
 omitted under the shared read-out convention. U6 monitors its change under a declared policy; the
 aggregation alone does not prove stability.
+
+<a id="historical-matrix-potential"></a>
+#### The matrix potential in the manuscript
+
+The [May 2025 manuscript](https://github.com/fermga/TNFR-Python-Engine/blob/6e1ffb8ffbadb667b11230c6af9f670d5f9d48b7/theory/TNFR.pdf)
+(printed pp. 244–245) measures reciprocity within the internal matrix
+`W` of a single node. For `n≥2` its `C` and `σ` are the means over all ordered pairs
+`i≠j` of `1−|W_ij−W_ji|` and `exp(−|W_ij−W_ji|)`, respectively. It then
+writes `Φ=C+σ` and `V=−α C−β σ`. Holding every other entry fixed, put
+`δ=W_ij−W_ji`. Both orders of the pair contribute equally. For `δ≠0`,
+
+```text
+∂V/∂W_ij = [2 / (n(n−1))] [α + β exp(−|δ|)] sign(δ).
+```
+
+The displayed derivative on p. 245 omits the prefactor, which equals one
+only for two nodes. At equality the two one-sided derivatives disagree
+when `α,β>0`. Varying the two entries together would hold their difference
+fixed and tests a different direction. For example, at `δ=1/2` and
+`α=β=1`, the partial derivative is about 1.60653 for a two-row matrix and
+0.53551 for a three-row matrix. The optional neighbor term later on p. 245
+is outside this derivative. Also, the manuscript's notation
+`V(Φ)` requires care. For `α=β` the reduction follows directly. With
+distinct coefficients and two independently variable unequal positive gaps,
+the gradients of `C` and `σ` are independent (only the latter weights the
+gaps exponentially). A local level set of `C+σ` can therefore contain
+different values of `V`.
+
+Equation (4) above instead observes signed nodal pressure on a metric
+graph. It can vary at fixed `W` when a single THOL changes a peer's
+pressure. The historical derivative supplies no evolution law for that
+field. Likewise, differentiating the current unforced smooth nodal row
+gives only `x''=ν_f' p+ν_f p'`. Using the historical second-order ansatz
+would require separate laws for its matrix and glyph terms. At an operator
+event, the appropriate quantities are the jump and the two one-sided rates.
 
 ### 3.2 Phase Gradient ($|\nabla\phi|$)
 
@@ -974,7 +1013,7 @@ Model comparisons and research applications (each retains its own assumptions):
 | Domain | Regime condition | Telemetry priorities | Governing reduction | Verification |
 |--------|-----------------|---------------------|-------------------|-------------|
 | Overdamped drift | Specified restoring pressure and frequency | Structural velocity and pressure | First-order mobility law; frequency is not inverse mass | Requires the stated pressure law |
-| Instantaneous EPI stationarity | $\Delta\mathrm{NFR}=0$ | Structural velocity | Zero unforced EPI derivative; full equilibrium also needs the other state laws | Direct nodal identity |
+| Instantaneous EPI stationarity | $\nu_f\Delta\mathrm{NFR}=0$ | Structural velocity | Either factor can annul the unforced rate. Full equilibrium also needs the other state laws. | Direct nodal identity |
 | Discrete-mode analogy | Bounded graph with specified boundary conditions | Graph spectrum | Standing graph modes; no quantum-state identification | Spectral calculations |
 | Spectral factorization | Specified Paley/residue graph construction | Graph-spectral and available field diagnostics | Partitioned periodicity detection under that construction | [Number-theory scope](TNFR_NUMBER_THEORY.md) |
 

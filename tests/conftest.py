@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -15,6 +16,11 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     """Expose CLI flag to force a specific mathematics backend."""
 
     parser.addoption(
+        "--run-admitted-research",
+        action="store_true",
+        help="Select prospective research tests after independent protocol admission.",
+    )
+    parser.addoption(
         "--math-backend",
         action="store",
         default=None,
@@ -25,6 +31,10 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 def pytest_configure(config: pytest.Config) -> None:
     """Propagate backend selection from CLI or environment before tests import."""
 
+    config.addinivalue_line(
+        "markers",
+        "admitted_research: prospective evaluation with independent scientific admission",
+    )
     requested = config.getoption("math_backend")
     env_override = os.getenv("TNFR_TEST_MATH_BACKEND")
     choice = requested or env_override
@@ -37,6 +47,36 @@ def pytest_configure(config: pytest.Config) -> None:
     from tnfr.mathematics import backend as backend_module  # imported lazily
 
     backend_module._BACKEND_CACHE.clear()
+
+
+_TESTS = Path(__file__).resolve().parent
+_CONSUMED = frozenset(
+    line
+    for line in (_TESTS / "consumed_trajectories.txt").read_text("utf8").splitlines()
+    if line and not line.startswith("#")
+)
+
+
+def pytest_collection_modifyitems(
+    config: pytest.Config, items: list[pytest.Item]
+) -> None:
+    """Stop consumed preparations before their fixtures, even under explicit selection."""
+    opt_in = config.getoption("--run-admitted-research")
+    for item in items:
+        if item.path.is_relative_to(_TESTS):
+            path = item.path.relative_to(_TESTS.parent).as_posix()
+            name = getattr(item, "originalname", None) or item.name
+            if f"{path}::{name}" in _CONSUMED:
+                item.add_marker(
+                    pytest.mark.skip(reason="Scientific trajectory already consumed")
+                )
+                continue
+        if item.get_closest_marker("admitted_research") and not opt_in:
+            item.add_marker(
+                pytest.mark.skip(
+                    reason="Prospective evaluation requires explicit selection"
+                )
+            )
 
 
 @pytest.fixture(scope="session")

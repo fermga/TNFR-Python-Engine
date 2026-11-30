@@ -377,6 +377,9 @@ def require_finite_real_scalar_epi(value: Any, label: str = "EPI") -> float:
     underflow to zero, including components of serialized BEPI values.
     """
 
+    if type(value) is float and math.isfinite(value):
+        # The input already is the represented coordinate, including signed zero.
+        return value
     numpy_bool = getattr(np, "bool_", None)
     if isinstance(value, bool) or (
         numpy_bool is not None and isinstance(value, numpy_bool)
@@ -417,6 +420,13 @@ def require_finite_real_scalar_epi(value: Any, label: str = "EPI") -> float:
         ) from exc
     if scalar is None or not math.isfinite(scalar):
         raise TNFRValueError(f"{label} must be a finite uniform-real EPI value")
+    if scalar == 0.0:
+        # The BEPI constructor canonicalizes zeros in newly allocated arrays.
+        # Serialized rows retain the sign of their admitted representative.
+        if type(value) is dict:
+            return value["continuous"][0]
+        if type(value) is tuple:
+            return value[0][0]
     return float(scalar)
 
 
@@ -433,7 +443,7 @@ def _represented_real_epi_component(value: Any, label: str) -> float:
         imaginary = 0.0
     if imaginary != 0.0:
         raise ValueError(f"{label} must be real")
-    return finite_represented_real(value, label)[0]
+    return finite_represented_real(value, label, preserve_signed_zero=True)[0]
 
 
 def serialize_bepi(value: Any) -> dict[str, tuple[complex, ...] | tuple[float, ...]]:

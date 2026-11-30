@@ -32,9 +32,66 @@ from tnfr.metrics.common import (
     structural_coherence,
 )
 from tnfr.metrics.core import _metrics_step
+from tnfr.trace import si_weights_field
 from tnfr.utils.numeric import _clipped_ratio, _norm01, similarity_abs
 from tnfr.validation.rules import _norm_attr, _si, get_norm, normalized_dnfr
 from tnfr.validation.soft_filters import acceleration_norm
+
+
+def test_si_trace_follows_the_restored_weight_configuration():
+    graph = nx.empty_graph(2)
+    for node, capacity in enumerate((1.0, 2.0)):
+        graph.nodes[node].update(nu_f=capacity, delta_nfr=1.0, theta=0.0)
+    for alpha, gamma, expected_index in (
+        (1.0, 0.0, 0.5),
+        (0.0, 1.0, 0.0),
+        (1.0, 0.0, 0.5),
+    ):
+        weights = {"alpha": alpha, "beta": 0.0, "gamma": gamma}
+        graph.graph["SI_WEIGHTS"] = weights
+        assert sense_index.compute_Si(graph, inplace=False)[0] == expected_index
+        assert si_weights_field(graph) == {
+            "si_weights": weights,
+            "si_sensitivity": {
+                "dSi_dvf_norm": alpha,
+                "dSi_dphase_disp": 0.0,
+                "dSi_ddnfr_norm": -gamma,
+            },
+        }
+
+
+@pytest.mark.parametrize("invalid", [False, -1.0, "1", Fraction(1, 10**500), None])
+def test_si_rejects_invalid_coefficients_before_replacing_trace_or_scores(invalid):
+    graph = nx.path_graph(2)
+    sense_index.compute_Si(graph)
+    before = si_weights_field(graph)
+    scores = [graph.nodes[node]["Si"] for node in graph]
+    graph.graph["SI_WEIGHTS"] = {"alpha": invalid}
+    with pytest.raises((TypeError, ValueError)):
+        sense_index.compute_Si(graph)
+    assert si_weights_field(graph) == before
+    assert [graph.nodes[node]["Si"] for node in graph] == scores
+
+
+def test_chunked_si_preserves_node_order_and_bounds_its_phase_workspace(monkeypatch):
+    graph = nx.path_graph(("c", "a", "b", "d", "e"))
+    graph.add_node("isolated")
+    for i, (_, data) in enumerate(graph.nodes(data=True), start=1):
+        data.update(nu_f=i / 8, delta_nfr=-1 / i, theta=i / 4)
+    expected = sense_index.compute_Si(graph, inplace=False)
+    allocated = []
+    original = sense_index.np.empty
+
+    def report_workspace(shape, **kwargs):
+        if isinstance(shape, tuple) and shape[0] == 2:
+            allocated.append(shape[1])
+        return original(shape, **kwargs)
+
+    monkeypatch.setattr(sense_index.np, "empty", report_workspace)
+    observed = sense_index.compute_Si(graph, inplace=False, chunk_size=2)
+    assert allocated == [2]
+    assert tuple(observed) == tuple(graph)
+    assert observed == expected
 
 
 @pytest.mark.parametrize("use_numpy", [True, False])

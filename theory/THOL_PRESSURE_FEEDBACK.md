@@ -213,6 +213,85 @@ contains the THOL increment include its direct contribution. Refresh
 boundaries are consequently part of the causal specification, not a
 presentation detail.
 
+<a id="potential-calibrated-capacity"></a>
+### 4.1 Measuring capacity with an addressed pressure change
+
+The same held-flow contrast has an inverse use. Compare two copies of a
+prepared state, one with an admitted Self-organization (THOL) on parent
+`i` and one without it. Select the pressure-only branch, with no birth and
+fixed metric and support. Let `u` be the change in the parent's stored
+pressure. In this section `Δ` means treated minus control at the same
+boundary. Use the canonical inverse-square structural potential (exponent 2).
+At an observer `j ≠ i` with positive finite distance `d(j,i)`,
+
+```text
+ΔΦ_s(i) = 0,          ΔΦ_s(j) = u / d(j,i)².
+Δx_i(h) = h ν_i u,    ν_i = Δx_i(h) / [h d(j,i)² ΔΦ_s(j)].
+```
+
+The second line needs a known positive duration, held pressure and capacity,
+an unclipped unforced segment and a nonzero measured contrast. It uses the
+endpoint forms and an independently computed field difference. The local
+gain or the pressure value can be withheld from the calculation. At the
+observer its potential changes immediately even when its own EPI trajectory
+is identical in both copies. A nonzero field reading there establishes
+observability of the parent's write. Actual return influence requires a law
+that consumes such information and changes the receiver's evolution.
+
+The observation has units `[p]/[distance]²`, so the quotient has units
+`[x]/([t][p])`. A zero increment, unreachable observer, intervening refresh
+that erases the write, unknown extra pressure writers or branch-dependent
+forcing can invalidate the identification. With known `h,d`, suppose the
+errors in the endpoint contrast and the inferred pressure increment are at
+most `ε_x, ε_u`. When `ε_u < |u|`, direct division bounds the capacity
+error by `(ε_x/h + |ν_i| ε_u)/(|u|−ε_u)`. In particular a distant observer
+amplifies an absolute potential error by `d²` when inferring pressure.
+
+For a collective readout `X = Σ w_i x_i` with fixed known weights on the
+same members, the matched contrasts obey
+
+```text
+y_k = ΔX_k(h)/h = Σ_i w_i u_ki ν_i .
+```
+
+An independently calibrated pattern of pressure changes supplies one row
+of this linear system. Its kernel gives the capacity differences invisible
+to the chosen probes. Full column rank recovers unrestricted capacities.
+On a constrained family, only differences between admitted preparations
+need to be separated. One common pressure change on two equally weighted
+members reveals their mean capacity; an addressed change can reveal which
+member has which capacity. Identifying this response coefficient does not
+establish that the observed members constitute an autonomous collective NFR.
+
+**Executable control.** Take two connected members at metric distance 2,
+forms 1/2, phase zero, stored pressures 1/4, and capacities 1/2 and 3/2
+in either order. Supply IL→OZ context and timestamped parent samples
+(3/4, 1/2, 1/2) at times (0,1,2). With gain 1/4 and birth threshold 1/2,
+THOL writes `u=1/16`. The peer's potential changes by 1/64 while its own
+form contrast is zero. After a held interval of 1/4, the target form
+contrasts are respectively 1/128 and 3/128. The full tetrad agrees
+*between capacity assignments* both before the intervention and immediately
+after it. On this two-node graph the fourth reading is a dimensionless
+spectral fallback. Applying THOL to both members instead gives the same
+mean form contrast 1/64 under either assignment. The single-target to
+two-target mean contrast ratios are 1/4 and 3/4, independent of a common
+clock scale and gain in this comparison. The histories, clock and target
+choices are supplied. [Engine controls](../tests/physics/test_operator_calibrated_capacity.py)
+
+The same ambiguity survives when the coherence length is actually fitted.
+On the unit six-node path take all forms 1/2, phases `i/8`, pressures
+`(0,0,1/8,1/4,3/8,1/2)`, and capacities `(1,2,1,1,1,1)` or the same
+assignment with the first two exchanged. All six initial form rates and
+all four diagnostic channels agree. Dissonance (OZ), with admitted
+AL→IL history, noise disabled and network propagation off, seeds pressure
+1/10 at an addressed resting member. In the two assignments the full
+post-event fields still agree with one another. Over a held quarter-step,
+the measured mean rate of the first two forms is respectively 0.05 or 0.10
+after OZ at the first member, and 0.15 in both assignments after OZ at both.
+This exercises a second public operator and the distance-fit route for
+`ξ_C`. Both the chosen targets and the time interval belong to the probe.
+[Dissonance control](../tests/physics/test_operator_calibrated_capacity.py)
+
 ## 5. Falsification criteria for a stronger feedback claim
 
 A claim that THOL's hierarchy sustains parent-component structure through

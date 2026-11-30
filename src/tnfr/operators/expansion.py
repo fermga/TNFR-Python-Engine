@@ -1,11 +1,10 @@
 """Expansion (VAL) operator.
 
 Purpose: apply the configured capacity and optional form scale.
-Effect: raises vf; edge-aware mode also scales/projects EPI.
+Effect: scales vf; edge-aware mode also scales/projects EPI.
 Stored pressure, phase and support are unchanged. Grammar: destabilizer (U2).
 Optional strict thresholds and U2 admission do not prove convergence.
-Typical: VAL -> IL (stabilize); OZ -> VAL (dissonance then expand).
-Avoid: repeated VAL without stabilization; immediate VAL -> NUL.
+An immediately following NUL retains the stabilization debt introduced by VAL.
 """
 
 from __future__ import annotations

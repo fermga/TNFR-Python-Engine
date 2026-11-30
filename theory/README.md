@@ -4,10 +4,9 @@
 
 <!-- Navigation generated from theory/research_catalog.json; edit chapter metadata there. -->
 
-The [research program](RESEARCH_PROGRAM.md#research-current-question) owns the
-objective, current question and priorities. The chapters below own definitions,
-conditional results and proofs. This index helps choose a reading route; it
-does not introduce another research plan.
+To resume the investigation, open the [current question](RESEARCH_PROGRAM.md#research-current-question).
+It names the last verified result, the next comparison and the evidence needed
+to run it. Use the chapters below for definitions, derivations and scope.
 
 ## A short reading route
 
@@ -16,13 +15,15 @@ does not introduce another research plan.
 | What are the state, complete laws and levels of evidence? | [Conceptual core](CONCEPTUAL_CORE.md), with the [glossary](GLOSSARY.md) for definitions and dependencies |
 | What makes a collection an organized object? | [Emergence and ontology](EMERGENT_ONTOLOGY.md): formation, identity, maintenance and collective prediction |
 | What would justify a physical interpretation? | [Physical correspondence atlas](PHYSICAL_REGIME_CORRESPONDENCES.md), including the [electromagnetic prerequisite audit](PHYSICAL_REGIME_CORRESPONDENCES.md#electromagnetic-emergence-audit) |
-| How do these distinctions apply to an interacting pair? | [Marked-pair identity](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/nodal/ORGANIZED_COMPOSITE_RELAXATION.md#mixed-pair-identity) and its [source-associated prediction](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/nodal/ORGANIZED_COMPOSITE_RELAXATION.md#mixed-collective-sensitivity); follow the linked premises for the complete construction |
+| What do the thirteen operators and their grammar allow? | [Operator expressivity](OPERATOR_EXPRESSIVITY.md) and [grammar](UNIFIED_GRAMMAR_RULES.md) |
+| What does the tetrad observe, and what can an operator reveal? | [Observing and probing](CONCEPTUAL_CORE.md#observing-probing-and-organizing), with an [engine example using pressure and EPI](THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity) |
 | Where are a result's implementation, contract and checks? | [Theory-to-execution map](THEORY_TO_EXECUTION.md) and [technical documentation](../docs/README.md) |
 
-Each complete law retains its own source, state and observation contract.
-The worked pair is a conditional construction, not a replacement for those
-foundations or a demonstrated physical identification. Use the full catalog
-for other models and proofs; their presence does not schedule an experiment.
+For worked examples, follow the [prepared two-ring organization](nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision),
+[feedback on a directed triangle](nodal/OPERATOR_PULSE_CLOSURE.md#triangle-organization-feedback)
+or [link repair and competing requests on an acquired triangle](COUPLING_COMPOSITION.md#acquired-triangle-single-loss).
+Each chapter identifies the preparation and the operator or continuous law
+responsible for the reported behavior.
 
 Open and edit the linked canonical Markdown files directly, or read the
 compiled site. `theory/research_catalog.json` owns the catalog metadata;
@@ -66,6 +67,7 @@ ownership. The catalog and compatibility routes below are generated.
 | Chapter | Source |
 | --- | --- |
 | [Structural operators](STRUCTURAL_OPERATORS.md) | Maintained technical chapter |
+| [Expressivity and limits of the structural operators](OPERATOR_EXPRESSIVITY.md) | Maintained technical chapter |
 | [Coupling participation between connected organizations](COUPLING_COMPOSITION.md) | Maintained technical chapter |
 | [Recursivity: structure, memory and post-birth participation](REMESH_STRUCTURE_AND_MEMORY.md) | Maintained technical chapter |
 | [NUL synthesis and response sufficiency](NUL_SYNTHESIS.md) | Maintained technical chapter |
@@ -387,8 +389,6 @@ ownership. The catalog and compatibility routes below are generated.
 
 ## Published index links
 
-Old index links land here; use the [current execution map](RESEARCH_PROGRAM.md#theory-to-execution).
-
 <a id="catalog-maintenance"></a>
 <a id="choose-a-question"></a>
 <a id="collective-state-geometry-and-constitutive-alternatives"></a>
@@ -404,3 +404,8 @@ Old index links land here; use the [current execution map](RESEARCH_PROGRAM.md#t
 <a id="sine-comparison-environmental-state-and-recovery"></a>
 <a id="theory-to-execution"></a>
 <a id="tnfr-theory-reading-routes-mathematical-owners-and-implementation"></a>
+
+Older index bookmarks lead to this section. Open the [execution map](THEORY_TO_EXECUTION.md)
+for code and tests, the [active research question](RESEARCH_PROGRAM.md#research-current-question)
+for priorities or the [historical sources](RESEARCH_PROGRAM.md#historical-aliases-and-maintenance)
+to read a retired plan in its original form.

@@ -3128,13 +3128,12 @@ class Network:
         }
 
     def audit_operators(self) -> dict[str, Any]:
-        """Proactively MEASURE all 13 operator-contract fidelities.
+        """Run finite checks for the 13 operators on fresh deterministic graphs.
 
-        Unlike :meth:`integrity_check` (which inspects the current network
-        state), this applies each of the 13 canonical operators in its
-        correct canonical context and measures whether its postcondition
-        contract (AGENTS.md §Operators) is satisfied — the measured-not-
-        asserted operator-fidelity audit.
+        Each requested target is checked at its operation boundary. For
+        Recursivity the audit also executes the distinct network operation
+        with known local and global EPI history. Use :meth:`integrity_check`
+        to inspect evidence from an operation on this instance.
 
         Returns
         -------

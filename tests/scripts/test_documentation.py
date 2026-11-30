@@ -977,6 +977,12 @@ def test_staging_preserves_inline_and_reference_link_destinations(
     (examples / "guide.md").write_text(original, encoding="utf-8")
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs" / "README.md").write_text("# Documentation\n", encoding="utf-8")
+    typing_guide = Path("typings/README.md")
+    (tmp_path / typing_guide).parent.mkdir()
+    guide_title = "# Type declarations\n"
+    (tmp_path / typing_guide).write_text(guide_title, encoding="utf-8")
+    testing_link = f"[Type declarations]({typing_guide.as_posix()})\n"
+    (tmp_path / "TESTING.md").write_text(testing_link, encoding="utf-8")
     (tmp_path / "src" / "tnfr").mkdir(parents=True)
 
     output = staging.prepare()
@@ -994,6 +1000,8 @@ def test_staging_preserves_inline_and_reference_link_destinations(
     assert "~~~markdown\n[Other example](../docs/)\n~~~\n" in rendered
     assert (output / "index.md").is_file()
     assert not (output / "README.md").exists()
+    assert (output / "TESTING.md").read_text(encoding="utf-8") == testing_link
+    assert (output / typing_guide).read_text(encoding="utf-8") == guide_title
     assert (examples / "guide.md").read_text(encoding="utf-8") == original
 
 

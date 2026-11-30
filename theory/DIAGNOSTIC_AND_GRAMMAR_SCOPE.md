@@ -260,11 +260,13 @@ The [shared Si owner](../src/tnfr/metrics/sense_index.py) computes
 
 `Si_i=clip(alpha*|nu_i|/nu_max + beta*(1-disp_i) + gamma*(1-|p_i|/p_max))`,
 
-with clamped normalized components, wrapped phase dispersion, configured
-normalized weights and graph-wide absolute maxima. A zero maximum uses
-denominator one; both current Si backends refresh maxima from the effective
-stored aliases before normalization. Thus Si is a
-defined structural read-out. Its formula discards pressure sign, and common
+with wrapped phase dispersion and graph-wide absolute maxima. Each call
+admits the current capacity and pressure aliases. A zero maximum gives a
+zero relative magnitude. Missing weight fields inherit the configured
+defaults. The three coefficients must be finite and nonnegative, and an
+all-zero declaration gives each channel weight 1/3. The trace records the
+normalized weights used in that call and the corresponding slopes of the
+unclipped score. The formula discards pressure sign, and common
 positive capacity rescaling preserves the normalized capacity term. It is
 not a complete dynamical coordinate or a proved stability certificate.
 Writing default coefficients in terms of pi supplies reproducible values
@@ -302,12 +304,15 @@ That branch includes Si similarity in a configured link compatibility score;
 U3 and final admission remain separate. No Si-dependent phase evolution is
 inferred from the mere existence of Si sensitivities.
 
-`step(..., use_Si=False)` skips refresh, not the consumers of stored Si.
-It is therefore not an implementation of telemetry-independent dynamics.
-The present scope clarification changes no runtime behavior. For the primary
-research line, retain Si as a read-out; do not use its weights, thresholds or
-counter policy to fill an unexplained causal step. Its existing controllers
-remain available as explicitly conditional engineering models.
+`step(..., use_Si=False)` skips the refresh. Enabled consumers still use
+the stored value. A model using Si to choose an action must specify who
+computed it, from which state, when it was stored, and which policy reads
+it. In the [paired Emission controls](EMISSION_EPISODES.md#waiting-emission-sense-reading),
+refreshing A's index changed an executed operator at fixed physical samples.
+In the [post-Resonance comparison](nodal/OPERATOR_PULSE_CLOSURE.md#post-resonance-selector-reset),
+the freshly measured default inputs agreed even though the emitter finished
+on opposite sides of the same form threshold.
+The index formula alone supplies neither a decision rule nor a visit time.
 
 The built-in selectors validate the stored decision inputs and use one shared
 snapshot/kernel across execution backends. Each new batch renews its pressure
@@ -382,6 +387,138 @@ The [fresh-law occurrence comparison](NATIVE_OPERATOR_DYNAMICS.md#native-selecto
 holds local state and pressure fixed while disconnected capacities change
 actual Coherence into Dissonance through graph-wide normalization. Its matched
 maxima control accounts separately for remote capacity-pressure contrast.
+
+<a id="isolated-pair-selected-oz-delivery-bound"></a>
+### A delivery bound on one isolated unit edge
+
+Can two members alone open the [batch-arrival opportunity](EMISSION_EPISODES.md#batch-arrival-recipient-action)?
+Consider a simple two-node population on one unit edge with positive
+capacities, fresh population Si, its default weights, unforced native
+choices, live grammar in raise mode and state-preserving observers.
+Use the triangle's deterministic OZ gain `g=(pi+1)/pi`, strict source
+pressure ceiling 0.8, phase gate pi/2, frequency weighting and delivery
+floor 0.05. Work in ideal arithmetic on the circle, with the stated
+coefficients. This comparison concerns one batch under this policy.
+
+Let `u=|wrapped phase difference|/pi`. Only `0<=u<=1/2` can deliver.
+On this edge the neighbor mean phase is just the other phase. The member
+with maximum capacity has Si at least `alpha>0.5` and can only request IL.
+If the other requests OZ, its capacity ratio `r=v_source/v_max` obeys
+`alpha*r+beta*(1-u)<=0.25`, since the remaining pressure term is
+nonnegative. IL preserves both phases and capacities and changes only its
+own pressure, so doing IL first does not relax this constraint at dispatch.
+
+The frequency factor is at most r and the phase factor is `1-2*u`.
+Put `T=0.25`. Completing the square gives the upper bound
+
+```text
+r*(1-2*u) <= (T-beta+beta*u)*(1-2*u)/alpha
+           <= (2*T-beta)^2/(8*alpha*beta).
+```
+
+The source pressure jump is at most `0.8*(g-1)`. Multiplication bounds
+the deliverable magnitude by approximately 0.02301 (rounded upward),
+below the floor of 0.05. Thus the pair can request OZ but cannot use
+this mechanism to deliver to its peer on that batch. This is an
+analytical bound, not an exhaustive binary64 run. The selector weights,
+unit edge, phase and frequency policies, source ceiling and unforced
+choices matter to the conclusion. Raising a coupling weight, relaxing
+the floor or supplying a different action changes the question.
+
+In a larger population the capacity maximum in Si can belong to a third
+node, while transport still compares the capacities of the two edge
+endpoints. These two ratios then need not agree. Removing an edge while
+retaining that population tests a different effect from removing a node.
+The [Si calculation](../src/tnfr/metrics/sense_index.py),
+[strict pressure ceiling](../src/tnfr/operators/preconditions/dissonance.py)
+and [transport factors](../src/tnfr/dynamics/propagation.py) specify the
+three inputs to the bound.
+
+<a id="batch-arrival-lateral-edge"></a>
+### Can a lateral connection open a decision on an unchanged signal edge?
+
+**Prospective comparison.** Use the [batch-arrival law](EMISSION_EPISODES.md#batch-arrival-recipient-action)
+on two fresh preparations. A is the prospective source, C the receiver
+and B the high-capacity member. In both, keep unit edges A-C and B-C.
+The triangle also has unit edge A-B; the open path is A-C-B. Preserve
+the insertion order A,B,C and C's ordered neighbors. In that node order
+use capacities (3/4,6,1), pressures (1/2,0,5/512), phases (0,2*pi/3,0)
+and forms (1/4,11/32,11/32). Retain the previous word, kind, zero waits,
+default selector, factor and strict grammar policies, seed 43, binary64
+and structural time 1. Supply one batch on each graph. There is no flow,
+intermediate update, second visit or change to any threshold.
+
+A has normalized capacity 1/8 and pressure magnitude 1 on each initial
+snapshot. Its neighbor phase mean is pi/3 in the triangle and zero on
+the path. C has the same neighbors throughout. Both of B's triangle
+neighbors have phase zero, as does its sole path neighbor C. Thus only
+A's initial Si should differ. Predict the following primary dispatches
+and the closing action under fresh frequency-weighted transport.
+
+| Support | A's initial Si and action | B and C in the batch | Actual delivery predicted | Closing action predicted |
+| --- | --- | --- | --- | --- |
+| Triangle | `alpha/8 + 2*beta/3` ≈ 0.21692, OZ | IL, RA | A to C only | NAV on C |
+| Path A-C-B | `alpha/8 + beta` ≈ 0.27797, NAV | IL, RA | None | None |
+
+The configured low Si boundary is 0.25. On the triangle, A acts first
+and its OZ pressure jump is `(g-1)/2` with `g=(pi+1)/pi`. Edge A-C
+is aligned and has capacity weight 3/4, giving a contribution near
+0.11936621, above 0.05. A-B lies outside the pi/2 transport gate.
+After the batch, C should hold `5/512 + 3*(g-1)/8` against the pressure
+maximum `g/2`. Its relative pressure near 0.19591 exceeds 0.133 in
+the intermediate Si band. The caller never requests another visit.
+On the path A's NAV changes its own pressure without sending an OZ
+contribution. C still executes its ordinary RA in both preparations.
+Count the target, timing within the batch and committed state of NAV;
+counting occurrences of the glyph alone cannot distinguish these paths.
+
+Retain both first selection traces, initial support and population
+references, all addressed contributions, any fresh closing selection and
+the state and histories at return. Check grammar and waits by role.
+Freeze protocol and evaluator before one fail-fast scientific run.
+Budget two graphs, six primary dispatches and at most one closing
+action. A mismatch leaves its prediction unconfirmed; preserve the cut.
+
+**Observed response.** In the triangle A's initial Si was
+0.21692067573325313 and A executed OZ. It sent 0.11936620731892153 to C
+and nothing to B. C completed its first RA; its fresh relative pressure
+at the close was 0.19590512621084716 and Si was 0.3004354444121536.
+C then executed NAV, reaching pressure 0.6178719062061906. On the path
+A's initial Si was 0.2779718265377062. Its ordinary NAV took A to
+pressure 0.599287110174226 without a delivery. C completed RA, retained
+pressure 5/512 and had no closing opportunity. B executed IL in both.
+The six primary dispatches and one closing action all passed live grammar
+at time 1. The maxima were matched at first selection; A's later pressure
+updates differed. B affected A's first reading before B took a turn.
+
+There is a finite analytical margin. Let s be A's initial capacity, with
+the same other readings, geometry, policy and B still at the capacity
+maximum. For high relative source pressure the path selects NAV and
+the triangle OZ whenever
+
+```text
+6*(0.25-beta)/alpha < s <= 6*(0.25-2*beta/3)/alpha.
+```
+
+The endpoints are about 0.52875 and 1.01165. On this interval the
+aligned A-C increment `(g-1)/2 * min(s,1)/max(s,1)` also exceeds
+the delivery floor and takes C's relative pressure above 0.133. These
+are inequalities for the declared branch; only s=3/4 was run. More
+generally, with A and C at phase zero and B at phase phi on the
+principal lift `|phi|<pi`, connecting B changes A's dispersion by
+`|phi|/(2*pi)`. Equal phases remove this selector contrast. The effect
+depends on the phase attached to the neighbor and its structural role.
+For instance, deleting B-C instead would leave A's initial Si and its
+OZ delivery to C intact in the same preparation, even though a cycle
+would again be absent. This last statement concerns the source and
+delivery, and was not a third trajectory.
+
+The [evaluator](../tests/operators/test_batch_arrival_lateral_edge.py)
+records both first selections and the executed endpoint of every role.
+Local evidence `artifacts/batch-arrival-lateral-edge-20261130/result.xml`
+has SHA-256 `bf8dfd5aa16a780c0fcb8daf6cbf8e4ec818fa6d9a0353aa4c803c291915f56a`.
+The pre-run archive has SHA-256
+`938ad1de9f9d6fbfd3a1ba3cbe7ed5bdfaf85bc15dc5666a71d96e0a2ba03f81`.
 
 ## 8. Grammar derivation: premises, language and trajectories
 
@@ -606,7 +743,7 @@ The strict-U3 witness in §10 disproves the proposed rank implication while its
 finite fixed-source set is locally rigid. The U5 witness in §11 separates exact
 macro closure from coherence ordering. Both remain reusable counterexamples;
 neither selects a phase/capacity/support law or establishes NFR maintenance.
-The [execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+The [research program](RESEARCH_PROGRAM.md#research-current-question)
 alone assigns current work.
 
 <a id="13-structural-grammar-refactor-and-the-full-nodal-system"></a>
@@ -692,10 +829,8 @@ instantaneous U3 gate or a U6 threshold alone cannot stand in for this joint
 claim. Reuse the existing exact quotient/memory tests to ask whether a proposed
 macro observation closes; use the tetrad to report its geometric and
 correlation consequences without imposing a diagnostic target as a new force.
-These are constitutive admission requirements. The
-[single execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md) owns their
-current priority; this scope note does not open another trajectory campaign
-or promote a configured selector to emergent physics.
+These are constitutive admission requirements. A configured selector
+still needs an independent realization to support an emergence claim.
 
 <a id="14-constitutive-closure-audit-from-the-nodal-law"></a>
 ## 14. Constitutive closure of the nodal law
@@ -837,9 +972,7 @@ state which estimator they use. No complete tetrad-autonomy theorem follows.
 <a id="what-is-now-derived-and-what-must-come-next"></a>
 ### Derived constraints and independent premises
 
-These constraints classify complete-law dependencies. The
-[execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-selects which implication to investigate.
+These constraints classify complete-law dependencies.
 
 The variational calculation supplies useful positive constraints: the EPI
 law fixes the x-dependent part of a compatible potential, requiring reciprocal
@@ -938,9 +1071,7 @@ a shared consensus tangent and independently retained constituent identities.
 Its current/potential comparison consumes already retained primitive phases;
 operator-resultant use does not derive a first-moment pressure restriction.
 This is a source-specific application of existing nonselection, not a new
-default law or universal all-operator realization. The
-[sole execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-owns subsequent tasks.
+default law or universal all-operator realization.
 
 The existing [parameter ledger](NODAL_PARAMETER_FOUNDATIONS.md#2-parameter-and-dependency-ledger)
 identifies the missing premises. The
@@ -999,8 +1130,6 @@ derivative, regularity, source or trapping bounds. Match every consumed
 hypothesis before inheriting a certificate; otherwise derive it for the new
 complete law. A local response coefficient alone is not a finite-response
 separation with an admitted error budget.
-The [execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-selects the investigation; this admission criterion creates no parallel queue.
 
 <a id="law-selection-and-boundary-information"></a>
 ### Law distinction, independent premises and retained boundary information
@@ -1093,8 +1222,6 @@ nor an all-times retention certificate. Its dynamical reflection is also
 not the stationary sector assumed in the older reflection obstruction.
 
 The following dependencies retain those distinct complete-law scopes.
-Task activation and prospective protocols belong only to the
-[execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate).
 
 | Question | What the existing evidence permits | Missing admission |
 | --- | --- | --- |
@@ -1106,9 +1233,8 @@ Task activation and prospective protocols belong only to the
 The stationary target question concerns a **stable organization
 in the original complete marked class under the original unit-strength
 law**. Its unresolved status does not obstruct every supplied contact law:
-the weighted comparison has its own source-to-target obligations. The
-[execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-selects the next dependency. Identity retention alone need not approach
+the weighted comparison has its own source-to-target obligations.
+Identity retention alone need not approach
 a stable point; the separate basin theorem establishes that stronger
 conclusion for its declared source intervals and strength.
 The ontology distinguishes formation, finite interaction and
@@ -1325,8 +1451,7 @@ still lacks independent preparation and measurement coverage. Capture
 does not supply those missing observations, a laboratory clock or a
 unique microscopic law.
 
-The [execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-owns the single next gate and its complete-law scope. Endpoint capture
+Endpoint capture
 and the local transition distinguish retained identity from law-dependent
 registration. They do not select nature's law, globally classify the
 intermediate models, admit their sources or supply autonomous occurrence.
@@ -1477,14 +1602,13 @@ deferred unit-strength stationary classification and capacity/support models.
 These certificates do not derive an independently justified occurrence
 selector or select a unique complete law. This is a boundary of their stated
 premises, not a proof that such a mechanism cannot exist.
-The [constitutive entry condition](research/FIVE_STAGE_EXECUTION_PLAN.md#new-constitutive-evidence-admission)
-requires a named new premise or observation, its independent basis and the
+The [constitutive admission criteria](RESEARCH_PROGRAM.md#research-admission)
+require a named new premise or observation, its independent basis and the
 retained alternative it can exclude. For an autonomous generative claim, the
 input may instead be a justified source/occurrence mechanism with its own
 capability; it need not select the current. Physical comparison need not await
 unique law selection or substrate origin once its own bridge is admitted.
-The [sole queue](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-selects a bounded foundational implication to investigate. Further numerical
+Further numerical
 precision does not fill a missing constitutive or occurrence premise. A named
 conditional capability, such as
 [localized identity transport](EMERGENT_ONTOLOGY.md#localized-identity-transport),

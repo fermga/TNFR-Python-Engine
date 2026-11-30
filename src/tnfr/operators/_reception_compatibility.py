@@ -8,13 +8,15 @@ It does not admit EPI, grammar, activity or the ensuing operator event.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from fractions import Fraction
 from typing import Any
 
 from .._exact_time import (
     bounded_represented_real,
     finite_represented_real,
+    fraction_lower_float,
+    fraction_upper_float,
     represented_fraction,
 )
 from ..alias import get_attr
@@ -83,10 +85,21 @@ def _selected_sources(
     phases: tuple[float, ...],
     capacities: tuple[float, ...],
 ) -> tuple[tuple[Any, ...], str]:
-    """Compare represented capacities exactly, without division or tolerance."""
+    """Compare every finite candidate with the same exact acceptance interval."""
 
-    eta = Fraction.from_float(policy.max_relative_capacity_gap)
-    target = Fraction.from_float(target_capacity)
+    eta = policy.max_relative_capacity_gap
+    if eta == 1.0:
+        lower, upper = 0.0, math.inf
+    elif eta == 0.0:
+        lower = upper = target_capacity
+    else:
+        # For t,s >= 0, |s-t| <= eta*max(s,t) iff q*t <= s <= t/q.
+        # Round the lower bound up and the upper bound down: membership of
+        # a binary64 source is then identical to the exact rational test.
+        q = 1 - Fraction.from_float(eta)
+        target = Fraction.from_float(target_capacity)
+        lower = fraction_upper_float(q * target)
+        upper = fraction_lower_float(target / q)
     selected = []
     for candidate, phase, capacity in zip(candidates, phases, capacities):
         # Evaluate every phase gap even when capacity alone excludes this source:
@@ -94,10 +107,7 @@ def _selected_sources(
         gap = abs(angle_diff(phase, target_phase))
         if not math.isfinite(gap):
             raise ValueError("Reception circular phase gap must be finite")
-        source = Fraction.from_float(capacity)
-        if gap <= policy.max_phase_gap and abs(source - target) <= eta * max(
-            source, target
-        ):
+        if gap <= policy.max_phase_gap and lower <= capacity <= upper:
             selected.append(candidate)
     if not candidates:
         return (), "no_candidates"
@@ -257,9 +267,12 @@ def observe_reception_compatibility(
         selected_sources=selected,
         reason=reason,
     )
-    return replace(
-        decision, _proof_stamp=_reception_compatibility_payload_stamp(decision)
+    # The fresh record has already validated its payload. Seal this instance
+    # before publication; consumers still reconstruct the decision on reuse.
+    object.__setattr__(
+        decision, "_proof_stamp", _reception_compatibility_payload_stamp(decision)
     )
+    return decision
 
 
 def reception_compatibility_matches_graph(

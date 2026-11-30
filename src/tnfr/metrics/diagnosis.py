@@ -562,21 +562,18 @@ def _diagnosis_step(
         rloc_values = [sync.get(node, 0.0) for node in nodes]
     else:
         trig = get_trig_cache(G)
+        cos_map, sin_map = trig.cos, trig.sin
         if matrix_np is not None:
-            cos_weight = np.fromiter(
-                (trig.cos[n] for n in coherence_nodes), dtype=float
-            )
-            sin_weight = np.fromiter(
-                (trig.sin[n] for n in coherence_nodes), dtype=float
-            )
+            cos_weight = np.fromiter((cos_map[n] for n in coherence_nodes), dtype=float)
+            sin_weight = np.fromiter((sin_map[n] for n in coherence_nodes), dtype=float)
             weighted = _weighted_phase_sync_vectorized(
                 matrix_np, cos_weight, sin_weight
             )
             sync = dict(zip(coherence_nodes, map(float, weighted)))
             rloc_values = [sync.get(node, 0.0) for node in nodes]
         elif supports_vector:
-            cos_arr = np.fromiter((trig.cos[n] for n in nodes), dtype=float)
-            sin_arr = np.fromiter((trig.sin[n] for n in nodes), dtype=float)
+            cos_arr = np.fromiter((cos_map[n] for n in nodes), dtype=float)
+            sin_arr = np.fromiter((sin_map[n] for n in nodes), dtype=float)
             rloc_values = _unweighted_phase_sync_vectorized(
                 nodes, neighbors_map, cos_arr, sin_arr, node_index_map
             )
@@ -598,8 +595,8 @@ def _diagnosis_step(
                             weight_matrix=weight_matrix,
                             weight_index=node_index_map,
                             neighbors_map=neighbors_map,
-                            cos_map=trig.cos,
-                            sin_map=trig.sin,
+                            cos_map=cos_map,
+                            sin_map=sin_map,
                         ),
                     )
                     for idx in range(0, len(nodes), chunk_size)
@@ -614,8 +611,8 @@ def _diagnosis_step(
                     weight_matrix=weight_matrix,
                     weight_index=node_index_map,
                     neighbors_map=neighbors_map,
-                    cos_map=trig.cos,
-                    sin_map=trig.sin,
+                    cos_map=cos_map,
+                    sin_map=sin_map,
                 )
             )
 

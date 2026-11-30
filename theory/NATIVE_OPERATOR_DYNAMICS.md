@@ -92,6 +92,78 @@ It does not derive the controller, its lag limits or Emission's form increment f
 the nodal identity. In particular, it does not transfer the closed sine law's
 conserved form to this hybrid path or establish physical particle formation.
 
+<a id="native-receiver-choice-after-dissonance"></a>
+### Does an arriving Dissonance change the receiver's next action?
+
+**Comparison fixed before evaluation.** Start from the
+[frequency-weighted triangle](EMISSION_EPISODES.md#frequency-weighted-dissonance-growth)
+with forms (1/4, 11/32, 11/32), capacities (2, 6, 1), pressures
+(1/2, 0, 1/32) and phases (0, 2 pi/3, 0) in A, B, C order. Keep unit
+edges, A's prefix AL IL OZ IL, the peers' AL IL, zero acceleration and
+structural time 1. Set both waiting counts to zero on every node. Use
+seed 43, strict public Dissonance (OZ), its default gain `g=(pi+1)/pi`,
+OZ noise off and the fixture's factor policy. Toggle only propagation of
+A's OZ in frequency-weighted mode. Recompute the Sense Index once per
+arm, then offer one ordinary default-selector visit, with canonical
+grammar in raise mode, one worker and a passive decision trace. All
+three requests use the pre-dispatch readings. Dispatch is in A, B, C order.
+
+The normalization maximum should be A's post-OZ pressure `g/2` in both
+arms. Out-of-phase B cannot receive the signal. For aligned C the
+capacity factor is 1/2, so C's pressure should be 1/32 without delivery
+and `1/32+(g-1)/4` with delivery. The corresponding normalized values
+are about 0.04741 and 0.16814, straddling the cutoff 0.133. For Sense
+Index weights `alpha,beta,gamma` the predicted C reading is
+`alpha/6 + 2*beta/3 + gamma*(1-normalized_pressure)`. Both readings
+lie between 0.25 and 0.5. No waiting count is due.
+
+Predict Transition (NAV) on A and Coherence (IL) on B in both arms.
+Their direct glyphs preserve the phases and forms available to C. With
+delivery disabled, predict Resonance (RA) on C: its only U3-compatible
+neighbor A has form 1/4. C should move toward that form, increase its
+capacity and retain its pressure. With delivery enabled, predict NAV on
+C. Its positive pressure should move toward capacity 1 with the default
+midpoint mix and bounded seeded jitter. Its form, capacity and phase
+should stay fixed. The pressure cutoff acts on the population maximum
+at selection, before A's own NAV can write a different pressure.
+
+The budget is two public OZ applications and two supplied native visits
+at time 1, with no intervening flow or pressure refresh. Compare receipt,
+measured inputs, requested glyph, grammar decision, returned glyph and
+actual state changes. Close on distinct completed actions, a common
+action or a named mismatch, including a failure before C is reached.
+
+**Observed receiver response.** The [paired native decision trace](../tests/operators/test_dissonance_arrival_selection.py)
+recorded the default selector's proposal, live grammar acceptance and
+returned glyph in all six dispatches. A's post-OZ pressure, 0.65915494,
+was the normalization maximum in both preparations. C's two Sense Index
+readings stayed in the same decision band.
+
+| OZ delivered to C | C pressure before the visit | C normalized pressure | C Sense Index | C's returned glyph | Final C form | Final C capacity | Final C pressure |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| No | 0.03125000 | 0.04740919 | 0.30406242 | RA | 0.32882922 | 1.03978874 | 0.03125000 |
+| Yes | 0.11082747 | 0.16813569 | 0.29702412 | NAV | 0.34375000 | 1.00000000 | 0.58882536 |
+
+A executed NAV and ended at pressure 1.30386458 in both arms. B executed
+IL at zero pressure. The form trace still showed the original three forms
+just before C's dispatch, and all phases were preserved. With delivery
+disabled, C's RA blended its form with A's and raised its capacity. With
+delivery enabled, C's NAV changed pressure at fixed form and capacity.
+The clock stayed at 1 and each waiting count had advanced to one when the
+request was chosen. The opposed decisions therefore came from crossing
+the native pressure cutoff after the propagated increment. The selector
+uses pressure, measured Sense Index and population normalizers. The
+source label in the receipt is available to the observer.
+
+This pair establishes a causal link from a supplied public OZ on A to
+C's executed response at an offered visit. The direct native OZ glyph
+updates its source locally. The [conditional source offer](STRUCTURAL_OPERATORS.md#source-selected-dissonance-offer)
+checks when A's measured state requests the propagating stage.
+
+The [same-visit comparison](EMISSION_EPISODES.md#selected-dissonance-dispatch-slot)
+places the strict stage at the dispatch of one already selected OZ. It
+tracks the neighbor's pending action and the effect of an unresolved OZ.
+
 <a id="native-mutation-request-participation"></a>
 ### Native Mutation request and relational participation
 

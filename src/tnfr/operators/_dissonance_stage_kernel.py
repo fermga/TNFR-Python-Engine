@@ -17,7 +17,6 @@ from dataclasses import dataclass
 from typing import Any
 
 from ..constants.aliases import ALIAS_DNFR
-from ..dynamics.propagation import _prepare_dissonance_propagation
 from ..errors import TNFRValueError
 from ..types import Glyph
 from ._argument_validation import finite_node_real
@@ -147,6 +146,8 @@ def propose_dissonance_stage(
     OZ magnitude postcondition is reported separately from the merged pressure:
     signed incoming increments may cancel a negative local proposal.
     """
+
+    from ..dynamics.propagation import _prepare_dissonance_propagation
 
     targets_tuple = tuple(targets)
     rank = {node: index for index, node in enumerate(snapshot.nodes)}

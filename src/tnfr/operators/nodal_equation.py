@@ -93,7 +93,16 @@ class NodalEquationViolation(Exception):
         )
 
 
-from .metrics_core import get_node_attr as _get_node_attr
+def _admitted_nodal_rate(vf: Any, dnfr: Any) -> tuple[float, float, float]:
+    """Validate the represented factors and rate used by both diagnostics."""
+    capacity = _finite_real_scalar(vf, "vf")
+    pressure = _finite_real_scalar(dnfr, "dnfr")
+    if capacity < 0.0:
+        raise TNFRValueError("vf must be nonnegative.")
+    expected = _finite_real_scalar(capacity * pressure, "expected rate")
+    if capacity != 0.0 and pressure != 0.0 and expected == 0.0:
+        raise TNFRValueError("expected rate is nonzero but underflows to zero.")
+    return capacity, pressure, expected
 
 
 def compute_expected_depi_dt(G: TNFRGraph, node: NodeId) -> float:
@@ -114,15 +123,23 @@ def compute_expected_depi_dt(G: TNFRGraph, node: NodeId) -> float:
     float
         Expected rate of EPI change (∂EPI/∂t)
 
+    Raises
+    ------
+    TNFRValueError
+        A factor is missing or malformed, capacity is negative, or the
+        represented product overflows or loses a nonzero rate to zero.
+
     Notes
     -----
     The declared structural clock and capacity units determine pressure units:
     ``[DeltaNFR] = [EPI] / ([nu_f] [time])``. Their product is a form rate;
     this prediction supplies neither a laboratory clock nor observed history.
     """
-    vf = _get_node_attr(G, node, ALIAS_VF)
-    dnfr = _get_node_attr(G, node, ALIAS_DNFR)
-    return vf * dnfr
+    data = G.nodes[node]
+    _, _, expected = _admitted_nodal_rate(
+        _first_present(data, ALIAS_VF), _first_present(data, ALIAS_DNFR)
+    )
+    return expected
 
 
 def validate_nodal_equation(
@@ -201,12 +218,9 @@ def _validate_held_nodal_step(
     before = _canonical_epi_scalar(epi_before, "epi_before")
     after = _canonical_epi_scalar(epi_after, "epi_after")
     step = _finite_real_scalar(dt, "dt")
-    capacity = _finite_real_scalar(vf, "vf")
-    pressure = _finite_real_scalar(dnfr, "dnfr")
     if step <= 0.0:
         raise TNFRValueError("dt must be strictly positive.")
-    if capacity < 0.0:
-        raise TNFRValueError("vf must be nonnegative.")
+    capacity, pressure, expected = _admitted_nodal_rate(vf, dnfr)
     if tolerance is None:
         tolerance = configuration.get(
             "NODAL_EQUATION_TOLERANCE", DEFAULT_NODAL_EQUATION_TOLERANCE
@@ -224,11 +238,8 @@ def _validate_held_nodal_step(
 
     measured_delta = after - before
     measured = _finite_real_scalar(measured_delta / step, "measured rate")
-    expected = _finite_real_scalar(capacity * pressure, "expected rate")
     if measured_delta != 0.0 and measured == 0.0:
         raise TNFRValueError("measured rate is nonzero but underflows to zero.")
-    if capacity != 0.0 and pressure != 0.0 and expected == 0.0:
-        raise TNFRValueError("expected rate is nonzero but underflows to zero.")
     theoretical = _finite_real_scalar(
         euler_update(before, step, expected), "Euler EPI proposal"
     )

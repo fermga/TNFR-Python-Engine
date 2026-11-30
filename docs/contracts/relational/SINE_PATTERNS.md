@@ -2341,8 +2341,9 @@ retention. Contact work and occurrence remain supplied premises. The separate
 [contact assessment](#sine-formed-class-contact) supplies a finite comparison
 and actual-family handoff under its additional declared premises; it executes
 no live support event.
-The [execution plan](../../../theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-owns task status and the freeze boundary.
+The [research program](../../../theory/RESEARCH_PROGRAM.md#research-current-question)
+selects any subsequent assessment. The [evidence guide](../../guides/RESEARCH_EVIDENCE.md)
+specifies how to freeze its source and protocol.
 
 Existing consumers have distinct reuse boundaries:
 

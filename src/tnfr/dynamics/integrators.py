@@ -65,6 +65,7 @@ from ..constants.canonical import (
 )
 from ..errors.contextual import NetworkConfigError, TNFRUserError, TNFRValueError
 from ..gamma import (
+    _gamma_params,
     _get_gamma_spec,
     _uses_builtin_gamma,
     eval_gamma,
@@ -143,7 +144,35 @@ def _integration_clip_policy(graph: TNFRGraph) -> ClipPolicy:
         ) from exc
 
 
-def _validate_clock_grid(t0: float, dt_step: float, steps: int, method: str) -> float:
+def _advance_circular_phase(theta: float, increment: float) -> float:
+    """Compose two represented angles and return the [0, 2π) chart."""
+    if increment == 0.0 and 0.0 <= theta < math.tau:
+        return theta
+    # Argument reduction in sin/cos preserves large lifts. Adding an increment
+    # before reducing the lift can swallow it, even for a full radian.
+    initial = math.atan2(math.sin(theta), math.cos(theta))
+    change = math.atan2(math.sin(increment), math.cos(increment))
+    angle = (initial + change) % math.tau
+    return 0.0 if angle == math.tau else angle
+
+
+def _gamma_integration_policy(graph: TNFRGraph, method: str) -> tuple[bool, bool]:
+    """Return builtin dispatch and whether this law consumes an RK4 stage clock."""
+    spec = _get_gamma_spec(graph, strict=True, cache=False)
+    builtin = _uses_builtin_gamma(spec)
+    if method != "rk4" or not graph:
+        return builtin, False
+    if not builtin:
+        return False, True
+    if spec.get("type", "none") == "harmonic":
+        beta, omega = _gamma_params(spec, beta=0.0, omega=1.0)
+        return True, omega != 0.0 and beta != 0.0
+    return True, False
+
+
+def _validate_clock_grid(
+    t0: float, dt_step: float, steps: int, *, require_midpoint: bool = False
+) -> float:
     """Validate the repeated-add clock actually used, without storing a grid."""
     current = t0
     for _ in range(steps):
@@ -154,13 +183,13 @@ def _validate_clock_grid(t0: float, dt_step: float, steps: int, method: str) -> 
                 value=following,
                 reason="Every positive solver substep must advance a finite represented clock",
             )
-        if method == "rk4" and dt_step > 0:
+        if require_midpoint and dt_step > 0:
             midpoint = current + dt_step / INTEGRATORS_HALF_STEP_CANONICAL
-            if not math.isfinite(midpoint):
+            if not current < midpoint < following:
                 raise NetworkConfigError(
                     parameter="t",
                     value=midpoint,
-                    reason="RK4 stage times must be finite",
+                    reason="A time-dependent RK4 midpoint must lie inside its represented substep",
                 )
         current = following
     return current
@@ -564,7 +593,7 @@ def prepare_integration_params(
             )
         steps = max(1, int(math.floor(ratio)))
     dt_step = dt / steps if steps else 0.0
-    _validate_clock_grid(t, dt_step, steps, method_value)
+    _validate_clock_grid(t, dt_step, steps)
 
     return dt_step, steps, t, cast(Literal["euler", "rk4"], method_value)
 
@@ -891,7 +920,7 @@ def _integrate_vectorized_step(
     nodes = list(G.nodes)
     n_nodes = len(nodes)
     if n_nodes == 0:
-        return _validate_clock_grid(t0, dt_step, steps, method)
+        return _validate_clock_grid(t0, dt_step, steps)
 
     # 1. Extract state into arrays
     vf, dnfr, dEPI, epi = (
@@ -1030,7 +1059,11 @@ class DefaultIntegrator(AbstractIntegrator):
         clip_policy = _integration_clip_policy(graph)
         # Validate all nodal inputs before resolving forcing can populate caches.
         states = [_node_state(nd) for nd in graph.nodes.values()]
-        builtin_gamma = _uses_builtin_gamma(_get_gamma_spec(graph, strict=True))
+        builtin_gamma, require_midpoint = _gamma_integration_policy(
+            graph, resolved_method
+        )
+        if require_midpoint:
+            _validate_clock_grid(t0, dt_step, steps, require_midpoint=True)
         if np is not None and builtin_gamma:
             t_final = _integrate_vectorized_step(
                 graph, dt_step, steps, t0, resolved_method, np, clip_policy, states
@@ -1284,9 +1317,8 @@ def _update_extended_nodal_system(
                         mode=clip_mode,
                         k=clip_k,
                     )
-                new_theta = _finite_output(theta + phase_rate * dt_step, "theta") % (
-                    2 * math.pi
-                )
+                increment = _finite_output(phase_rate * dt_step, "phase increment")
+                new_theta = _advance_circular_phase(theta, increment)
                 new_dnfr = _finite_output(dnfr + pressure_rate * dt_step, "delta_nfr")
                 if new_dnfr != dnfr:
                     new_dnfr = max(

@@ -37,12 +37,12 @@ state. None of these readers supplies an occurrence law by returning a report.
 | [Conservative sine regional and collective dynamics](relational/SINE_REGIONAL_DYNAMICS.md) | Regional storage and currents, conservative winding acquisition and retention, compatible collective families, actual contact feedback and forecast-derived organization. |
 | [Retained sine pair state, identification and pulses](relational/SINE_PAIR_DYNAMICS.md) | Sufficient unordered/mixed pair state and cancellation inversion, capacities and support symmetry, pairing observations and windows, emission/transfer and doubled-C5 pulse response. |
 
-Existing section links remain available through this index. The [execution plan](../../theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate) alone assigns research work.
+The [research program](../../theory/RESEARCH_PROGRAM.md#research-current-question) selects the active question.
 
 ## Detached collective-organization instruments
 
 The [collective NFR ontology](../../theory/EMERGENT_ONTOLOGY.md#generative-bound-organization)
-and [theory-to-execution map](../../theory/README.md#theory-to-execution) route
+and [theory-to-execution map](../../theory/THEORY_TO_EXECUTION.md) route
 acquired composite identities and prepared references to their private
 analytical assessors and tests. Each consumes its own complete-law contract;
 they are separate from public SDK report dispatch and native relational
@@ -70,7 +70,7 @@ for stationary geometry and the separately declared zero-origin outer-zero
 control. A finite envelope or a stationary target does not supply actual
 source capture. Use the [maintenance proof owner](../../theory/nodal/ORGANIZED_CONTACT_MAINTENANCE.md)
 for its admitted sources and asymptotic conclusions, and the
-[theory-to-execution map](../../theory/README.md#theory-to-execution) for
+[theory-to-execution map](../../theory/THEORY_TO_EXECUTION.md) for
 assessors under other contact strengths. Do not transfer their verdicts to
 the fixed interface consumed by this reader.
 These readers accept no incoming report as a substitute for primitive premises.

@@ -8,6 +8,7 @@ from ..mathematics.unified_numerical import compute_circular_mean, np
 from ..metrics.trig import neighbor_phase_mean
 from ..types import NodeId, TNFRGraph
 from ..utils import angle_diff
+from ._resonance_identity import resonance_sign_identity_compatible
 from .metrics_core import ALIAS_DNFR, ALIAS_EPI, ALIAS_THETA, ALIAS_VF
 from .metrics_core import get_node_attr as _get_node_attr
 
@@ -252,14 +253,12 @@ def coupling_metrics(
 def resonance_metrics(
     G: TNFRGraph, node: NodeId, epi_before: float, vf_before: float | None = None
 ) -> dict[str, object]:
-    """RA - Resonance metrics: EPI propagation, νf amplification, phase strengthening.
+    """Observe the target and its current graph neighborhood after Resonance.
 
-    Canonical TNFR resonance metrics include:
-    - EPI propagation effectiveness
-    - νf amplification (structural frequency increase)
-    - Phase alignment strengthening
-    - Identity preservation validation
-    - Network coherence contribution
+    The mean and alignment here use the post-event neighborhood. A committed
+    RA event's ``ra_metrics`` entry records the compatible inputs used for the
+    actual update. The legacy ``identity_preserved`` field in this summary
+    checks the EPI sign only. The event gate also checks an established kind.
 
     Parameters
     ----------
@@ -275,12 +274,9 @@ def resonance_metrics(
     Returns
     -------
     dict
-        Resonance-specific metrics including:
-        - EPI propagation metrics
-        - νf amplification ratio (canonical effect)
-        - Phase alignment quality
-        - Identity preservation status
-        - Network coherence contribution
+        Target EPI change, capacity ratio, post-event phase alignment and
+        sign compatibility. ``propagation_successful`` is a legacy proximity
+        heuristic (absolute target/neighbor-mean gap below 0.5).
     """
     epi_after = _get_node_attr(G, node, ALIAS_EPI)
     vf_after = _get_node_attr(G, node, ALIAS_VF)
@@ -310,7 +306,7 @@ def resonance_metrics(
         phase_alignment = 0.0
 
     # Identity preservation check (sign should be preserved)
-    identity_preserved = epi_before * epi_after >= 0
+    identity_preserved = resonance_sign_identity_compatible(epi_before, epi_after)
 
     return {
         "operator": "Resonance",
@@ -323,12 +319,11 @@ def resonance_metrics(
         "resonance_strength": resonance_strength,
         "propagation_successful": neighbor_count > 0
         and abs(epi_after - neighbor_epi_mean) < 0.5,
-        # Canonical TNFR effects
-        "vf_amplification": vf_amplification,  # Canonical: νf increases through resonance
+        "vf_amplification": vf_amplification,
         "vf_before": vf_before if vf_before is not None else vf_after,
         "vf_after": vf_after,
-        "phase_alignment": phase_alignment,  # Canonical: phase strengthens
-        "identity_preserved": identity_preserved,  # Canonical: EPI identity maintained
+        "phase_alignment": phase_alignment,
+        "identity_preserved": identity_preserved,
     }
 
 

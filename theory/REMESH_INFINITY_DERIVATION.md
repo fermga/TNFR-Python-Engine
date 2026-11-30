@@ -1853,6 +1853,6 @@ The following problems remain open:
    catalog generation and irreducibility within it.
 
 These are mathematical boundaries, not a second research queue. The
-[execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+[research program](RESEARCH_PROGRAM.md#research-current-question)
 alone selects follow-up work. The model map in §20 retains the usable
 results; the direct checks in §22 retain their execution evidence.

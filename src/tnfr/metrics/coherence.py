@@ -122,7 +122,7 @@ from sys import float_info
 from typing import Any, MutableMapping, TypeAlias, cast
 
 from .._exact_time import bounded_represented_real
-from ..alias import collect_attr, collect_theta_attr, get_attr, set_attr
+from ..alias import get_attr, set_attr
 from ..config.selector_thresholds import resolve_selector_thresholds
 from ..constants import get_param
 
@@ -132,6 +132,7 @@ from ..constants.aliases import ALIAS_DEPI, ALIAS_DNFR, ALIAS_DSI
 from ..constants.aliases import ALIAS_DVF as ALIAS_DVF  # noqa: F401
 from ..constants.aliases import ALIAS_EPI, ALIAS_SI, ALIAS_VF
 from ..errors import TNFRValueError
+from ..config.parsing import parse_bool
 from ..glyph_history import append_metric, ensure_history
 from ..mathematics.unified_numerical import np
 from ..observers import (
@@ -152,6 +153,7 @@ from ..types import (
     ParallelWijPayload,
     SigmaVector,
     TNFRGraph,
+    require_finite_real_scalar_epi,
 )
 from ..utils import (
     CallbackEvent,
@@ -172,12 +174,13 @@ from .common import (
     _dispersion_coherence,
     _equilibrium_tolerances,
     _finite_scalar,
+    _materialize_weight_mapping,
     _stored_metric_values,
     compute_coherence,
     is_structural_equilibrium,
     min_max_range,
 )
-from .trig_cache import TrigCache, compute_theta_trig, get_trig_cache
+from .trig_cache import TrigCache, _get_trig_cache, compute_theta_trig, get_trig_cache
 
 logger = get_logger(__name__)
 
@@ -537,8 +540,9 @@ def compute_wij_phase_epi_vf_si(
         trig_local = compute_theta_trig(pairs)
         index_iter = nodes if nodes is not None else range(len(th_vals))
         if trig is not None and nodes is not None:
-            cos_vals = [trig.cos.get(n, trig_local.cos[n]) for n in nodes]
-            sin_vals = [trig.sin.get(n, trig_local.sin[n]) for n in nodes]
+            cos_map, sin_map = trig.cos, trig.sin
+            cos_vals = [cos_map.get(n, trig_local.cos[n]) for n in nodes]
+            sin_vals = [sin_map.get(n, trig_local.sin[n]) for n in nodes]
         else:
             cos_vals = [trig_local.cos[i] for i in index_iter]
             sin_vals = [trig_local.sin[i] for i in index_iter]
@@ -768,7 +772,7 @@ def _parallel_wij_worker(
     ]
 
 
-def _wij_loops(
+def _wij_pairs(
     G: TNFRGraph,
     nodes: Sequence[NodeId],
     node_to_index: Mapping[NodeId, int],
@@ -779,9 +783,8 @@ def _wij_loops(
     vf_min: float,
     vf_max: float,
     neighbors_only: bool,
-    self_diag: bool,
     n_jobs: int | None = 1,
-) -> CoherenceMatrixDense:
+) -> Iterable[tuple[int, int, float]]:
     n = len(nodes)
     cos_vals = inputs.cos_vals
     sin_vals = inputs.sin_vals
@@ -806,7 +809,6 @@ def _wij_loops(
     inputs.si_vals = si_vals
     inputs.cos_vals = cos_vals_list
     inputs.sin_vals = sin_vals_list
-    wij = [[1.0 if (self_diag and i == j) else 0.0 for j in range(n)] for i in range(n)]
     weights = (
         float(wnorm["phase"]),
         float(wnorm["epi"]),
@@ -826,6 +828,7 @@ def _wij_loops(
                 continue
             seen.add(pair)
             pair_list.append(pair)
+        pair_list.sort()
     else:
         for i in range(n):
             for j in range(i + 1, n):
@@ -852,8 +855,8 @@ def _wij_loops(
                 epi_range,
                 vf_range,
             )
-            wij[i][j] = wij[j][i] = wij_ij
-        return wij
+            yield i, j, wij_ij
+        return
 
     approx_chunk = math.ceil(total_pairs / max_workers) if max_workers else None
     chunk_size = resolve_chunk_size(
@@ -880,9 +883,7 @@ def _wij_loops(
             chunk = pair_list[start : start + chunk_size]
             futures.append(executor.submit(_parallel_wij_worker, chunk))
         for future in futures:
-            for i, j, value in future.result():
-                wij[i][j] = wij[j][i] = value
-    return wij
+            yield from future.result()
 
 
 def _compute_stats(
@@ -1095,12 +1096,26 @@ def _finalize_wij(
     }
 
     if record_history:
-        hist = ensure_history(G)
-        cfg = get_param(G, "COHERENCE")
-        append_metric(hist, cfg.get("history_key", "W_sparse"), W)
-        append_metric(hist, cfg.get("Wi_history_key", "W_i"), Wi)
-        append_metric(hist, cfg.get("stats_history_key", "W_stats"), stats)
+        _record_affinity(G, W, Wi, stats)
     return list(nodes), W
+
+
+def _record_affinity(
+    G: TNFRGraph, W: CoherenceMatrixPayload, Wi: list[float], stats: dict[str, Any]
+) -> None:
+    hist = ensure_history(G)
+    cfg = get_param(G, "COHERENCE")
+    append_metric(hist, cfg.get("history_key", "W_sparse"), W)
+    append_metric(hist, cfg.get("Wi_history_key", "W_i"), Wi)
+    append_metric(hist, cfg.get("stats_history_key", "W_stats"), stats)
+
+
+def _affinity_flag(raw: Any, name: str) -> bool:
+    if isinstance(raw, (str, bool)) or isinstance(raw, Integral) and raw in (0, 1):
+        return parse_bool(raw)
+    if np is not None and isinstance(raw, np.bool_):
+        return bool(raw)
+    raise ValueError(f"{name} must be an explicit Boolean")
 
 
 def coherence_matrix(
@@ -1160,7 +1175,7 @@ def coherence_matrix(
     """
 
     cfg = get_param(G, "COHERENCE")
-    if not cfg.get("enabled", True):
+    if not _affinity_flag(cfg.get("enabled", True), "enabled"):
         return None, None
 
     node_to_index: Mapping[NodeId, int] = ensure_node_index_map(G)
@@ -1177,10 +1192,20 @@ def coherence_matrix(
 
     # Precompute indices to avoid repeated list.index calls within loops
 
-    th_vals = collect_theta_attr(G, nodes, 0.0)
-    epi_vals = collect_attr(G, nodes, ALIAS_EPI, 0.0)
-    vf_vals = collect_attr(G, nodes, ALIAS_VF, 0.0)
-    si_vals = collect_attr(G, nodes, ALIAS_SI, 0.0)
+    trig = get_trig_cache(G)
+    th_vals = list(trig.theta_values)
+    epi_vals = [
+        get_attr(
+            G.nodes[node],
+            ALIAS_EPI,
+            0.0,
+            strict=True,
+            conv=require_finite_real_scalar_epi,
+        )
+        for node in nodes
+    ]
+    vf_vals = list(_stored_metric_values(G, nodes, ALIAS_VF))
+    si_vals = list(_stored_metric_values(G, nodes, ALIAS_SI))
     if use_np:
         assert np is not None
         si_vals = np.clip(si_vals, 0.0, 1.0)
@@ -1189,23 +1214,23 @@ def coherence_matrix(
     epi_min, epi_max = min_max_range(epi_vals)
     vf_min, vf_max = min_max_range(vf_vals)
 
-    wdict = dict(cfg.get("weights", {}))
-    for k in ("phase", "epi", "vf", "si"):
-        wdict.setdefault(k, 0.0)
-    wnorm = normalize_weights(wdict, ("phase", "epi", "vf", "si"), default=0.0)
+    fields = ("phase", "epi", "vf", "si")
+    wdict = _materialize_weight_mapping(
+        cfg.get("weights", {}), fields, name="affinity weights"
+    )
+    wnorm = normalize_weights(wdict, fields, default=0.0)
 
     scope = str(cfg.get("scope", "neighbors")).lower()
-    neighbors_only = scope != "all"
-    self_diag = bool(cfg.get("self_on_diag", True))
+    if scope not in {"all", "neighbors"}:
+        raise ValueError("affinity scope must be all or neighbors")
+    neighbors_only = scope == "neighbors"
+    self_diag = _affinity_flag(cfg.get("self_on_diag", True), "self_on_diag")
     mode = "dense" if _force_dense else str(cfg.get("store_mode", "sparse")).lower()
-    thr = float(cfg.get("threshold", 0.0))
+    thr = _finite_scalar(cfg.get("threshold", 0.0), name="affinity threshold")
     if mode not in ("sparse", "dense"):
-        mode = "sparse"
-    trig = get_trig_cache(G)
-    cos_map, sin_map = trig.cos, trig.sin
-    trig_local = compute_theta_trig(zip(nodes, th_vals))
-    cos_vals = [cos_map.get(n, trig_local.cos[n]) for n in nodes]
-    sin_vals = [sin_map.get(n, trig_local.sin[n]) for n in nodes]
+        raise ValueError("affinity storage mode must be sparse or dense")
+    cos_vals = list(trig.cos_values)
+    sin_vals = list(trig.sin_values)
     inputs = SimilarityInputs(
         th_vals=th_vals,
         epi_vals=epi_vals,
@@ -1214,6 +1239,48 @@ def coherence_matrix(
         cos_vals=cos_vals,
         sin_vals=sin_vals,
     )
+    if neighbors_only and mode == "sparse":
+        pairs = _wij_pairs(
+            G,
+            nodes,
+            node_to_index,
+            inputs,
+            wnorm,
+            epi_min,
+            epi_max,
+            vf_min,
+            vf_max,
+            True,
+            n_jobs=1 if use_np else parallel_jobs,
+        )
+        triples: CoherenceMatrixSparse = []
+        row_sums = [float(self_diag)] * n
+        pair_count = 0
+        lo, hi = 1.0, 0.0
+        edge_weights: list[float] = []
+        for i, j, value in pairs:
+            if _record_history:
+                row_sums[i] += value
+                row_sums[j] += value
+                edge_weights.append(value)
+                pair_count += 1
+                lo, hi = min(lo, value), max(hi, value)
+            if value != 0.0 and value >= thr:
+                triples.extend(((i, j, value), (j, i, value)))
+        triples.sort()
+        if _record_history:
+            count = n * (n - 1)
+            stats = {
+                "min": lo if count and 2 * pair_count == count else 0.0,
+                "max": hi,
+                "mean": (2 * math.fsum(edge_weights) / count) if count else 0.0,
+                "n_edges": count,
+                "mode": mode,
+                "scope": scope,
+            }
+            denom = max(1, n if self_diag else n - 1)
+            _record_affinity(G, triples, [total / denom for total in row_sums], stats)
+        return nodes, triples
     if use_np:
         assert np is not None
         wij_matrix = _wij_vectorized(
@@ -1237,7 +1304,7 @@ def coherence_matrix(
             wij_matrix = cast(FloatMatrix, np.where(adj, wij_matrix, 0.0))
         wij: FloatMatrix | CoherenceMatrixDense = wij_matrix
     else:
-        wij = _wij_loops(
+        pairs = _wij_pairs(
             G,
             nodes,
             node_to_index,
@@ -1248,9 +1315,15 @@ def coherence_matrix(
             vf_min,
             vf_max,
             neighbors_only,
-            self_diag,
             n_jobs=parallel_jobs,
         )
+        dense = [[0.0] * n for _ in range(n)]
+        if self_diag:
+            for i in range(n):
+                dense[i][i] = 1.0
+        for i, j, value in pairs:
+            dense[i][j] = dense[j][i] = value
+        wij = dense
 
     return _finalize_wij(
         G,
@@ -1288,7 +1361,7 @@ def local_phase_sync_weighted(
     i = node_to_index.get(n) if node_to_index is not None else None
     if i is None:
         i = nodes_order.index(n)
-    trig = get_trig_cache(G)
+    trig = _get_trig_cache(G)
     return _local_phase_sync_from_trig(G, n, i, nodes_order, W_row, trig)
 
 
@@ -1305,7 +1378,7 @@ def _all_local_phase_sync_weighted(
     rows = _partition_sparse_phase_sync_weights(weights, len(nodes_order))
     if not nodes_order:
         return {}
-    trig = get_trig_cache(G)
+    trig = _get_trig_cache(G)
     return {
         node: _local_phase_sync_from_trig(
             G, node, index, nodes_order, weights if rows is None else rows[index], trig

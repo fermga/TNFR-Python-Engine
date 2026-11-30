@@ -3,6 +3,7 @@
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
+from fractions import Fraction
 
 import networkx as nx
 import numpy as np
@@ -408,3 +409,84 @@ def test_structural_validation_normalizes_flags_and_severity_at_both_boundaries(
     for admitted in (constructed, policy):
         assert admitted.validate_invariants is False
         assert admitted.min_severity is InvariantSeverity.WARNING
+
+
+@pytest.mark.parametrize(
+    "settings",
+    [
+        {"INIT_EPI_VALUE": True},
+        {"INIT_EPI_VALUE": Fraction(1, 10**400)},
+        {"INIT_SI_MIN": 2, "INIT_SI_MAX": 2},
+        {"THETA_WRAP": "false", "INIT_THETA_MIN": 4, "INIT_THETA_MAX": 4},
+        {"INIT_RANDOM_PHASE": "not-a-flag"},
+    ],
+)
+def test_invalid_initialization_preserves_nodes_and_unresolved_seed(
+    monkeypatch, settings
+):
+    import random
+
+    graph = nx.path_graph(2)
+    graph.graph.update(RANDOM_SEED=None, **settings)
+    monkeypatch.setattr(
+        random.SystemRandom, "getrandbits", lambda *_: pytest.fail("unexpected entropy")
+    )
+    before = deepcopy(dict(graph.nodes(data=True)))
+    with pytest.raises((ValueError, TypeError, TNFRConfigError)):
+        init_node_attrs(graph)
+    assert graph.graph["RANDOM_SEED"] is None
+    assert dict(graph.nodes(data=True)) == before
+
+
+def test_extreme_phase_interval_is_finite_and_preserves_other_draws():
+    import math
+
+    records = []
+    for bound in (1.0, 1.7e308):
+        graph = nx.path_graph(2)
+        graph.graph.update(
+            RANDOM_SEED=37,
+            INIT_THETA_MIN=-bound,
+            INIT_THETA_MAX=bound,
+            INIT_SI_MIN=0.25,
+            INIT_SI_MAX=0.25,
+            INIT_EPI_VALUE=-1.25,
+        )
+        init_node_attrs(graph)
+        for _, data in graph.nodes(data=True):
+            assert math.isfinite(data["theta"]) and -bound <= data["theta"] <= bound
+            assert data["Si"] == 0.25 and data["EPI"] == -1.25
+        records.append([get_attr(d, ALIAS_VF) for _, d in graph.nodes(data=True)])
+    assert records[0] == records[1]
+
+
+def test_inherited_capacity_is_validated_only_when_consumed():
+    graph = nx.path_graph(2)
+    graph.graph.update(RANDOM_SEED=None, INIT_VF_MODE="keep")
+    graph.nodes[1][ALIAS_VF[0]] = "invalid"
+    with pytest.raises((TypeError, ValueError)):
+        init_node_attrs(graph)
+    assert dict(graph.nodes(data=True)) == {0: {}, 1: {ALIAS_VF[0]: "invalid"}}
+    assert graph.graph["RANDOM_SEED"] is None
+    init_node_attrs(graph, override=False)
+    assert graph.nodes[1][ALIAS_VF[0]] == "invalid"
+
+
+@pytest.mark.parametrize("flag", ["false", "true", None, 1])
+def test_initialization_rejects_ambiguous_override_before_entropy_or_mutation(
+    flag, monkeypatch
+):
+    import random
+
+    graph = nx.Graph()
+    graph.add_node(0, EPI=0.375)
+    graph.graph["RANDOM_SEED"] = None
+    monkeypatch.setattr(
+        random.SystemRandom,
+        "getrandbits",
+        lambda *_: pytest.fail("entropy before admission"),
+    )
+    with pytest.raises(TypeError, match="override"):
+        init_node_attrs(graph, override=flag)
+    assert graph.nodes[0] == {"EPI": 0.375}
+    assert graph.graph == {"RANDOM_SEED": None}

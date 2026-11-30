@@ -2,9 +2,10 @@
 
 Use this guide to inspect retained research artifacts and prepare their original
 source for a separately admitted execution. An audit, a freeze, a prepared
-workspace and an evaluated response are different records. None changes the
-[research queue](../../theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-or independently establishes acquisition, scientific truth or physical identity.
+workspace and an evaluated response are different records. The
+[research program](../../theory/RESEARCH_PROGRAM.md#research-current-question)
+selects the active question. Acquisition and physical identification require
+their own evidence.
 
 ## Shared owners and scientific responsibilities
 

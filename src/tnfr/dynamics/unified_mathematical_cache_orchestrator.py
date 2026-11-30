@@ -1,33 +1,15 @@
-"""
-TNFR Unified Mathematical Cache Orchestrator
+"""Experimental compatibility dispatcher for structural fields and spectral services.
 
-This engine implements the deepest level of cache unification that emerges
-from the mathematical structure of nodal equation. It orchestrates:
-
-1. Mathematical Dependency Tracking: Cache invalidation follows mathematical
-   dependencies: structural fields depend on eigendecompositions, FFT operations
-   depend on spectral bases, coordination nodes depend on centrality metrics.
-
-2. Cross-Scale Cache Coherence: Manages cache across temporal scales (dt steps),
-   spatial scales (node/edge/graph), and computational scales (local/distributed).
-
-3. Predictive Mathematical Prefetching: Uses nodal equation structure to
-   predict which computations will be needed next, pre-warming caches accordingly.
-
-4. Emergent Cache Topology: Cache layout emerges from network topology via
-   spectral centrality - high-centrality nodes become natural cache coordinators.
-
-5. Mathematical Consistency Guarantees: Ensures cached results maintain
-   TNFR mathematical invariants and grammar compliance across all engines.
-
-Status: EXPERIMENTAL UNIFIED CACHE ORCHESTRATOR
+Structural aliases return the full detached field entry. Historical FFT query
+names return the spectral basis; new callers should request spectral_basis.
+Lookup counts describe the owner selected for this call. An elapsed duration
+does not establish a time or memory saving.
 """
 
-import hashlib
+import warnings
 import threading
 import time
-from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING, Any
 
@@ -57,12 +39,6 @@ try:
     HAS_ALL_CACHES = True
 except ImportError:
     HAS_ALL_CACHES = False
-
-from ..alias import get_attr
-from ..constants.aliases import ALIAS_EPI, ALIAS_THETA, ALIAS_VF
-
-# Operational engine-tuning knob (not TNFR physics) → tnfr.constants.operational
-from ..constants.operational import UNIFIED_CACHE_MIN_COHERENCE_CANONICAL
 
 # Import mathematical engines
 try:
@@ -112,15 +88,14 @@ class CacheOrchestrationResult:
     cache_topology_adaptations: int = 0
     total_time_saved: float = 0.0
     total_memory_saved_mb: float = 0.0
+    elapsed_seconds: float = 0.0
 
 
 class TNFRUnifiedMathematicalCacheOrchestrator:
     """
-    Master orchestrator for all TNFR cache systems with mathematical coherence.
-
-    This engine sits above all other cache systems and ensures mathematical
-    consistency, optimal resource allocation, and predictive optimization
-    based on the deep structure of the nodal equation.
+    Route supported operations to their data owners. The legacy consistency
+    switch is accepted for source compatibility. Each owner always checks its
+    mathematical input dependencies before reuse.
     """
 
     def __init__(
@@ -165,48 +140,11 @@ class TNFRUnifiedMathematicalCacheOrchestrator:
             self.fusion_engine = None
             self.centralization_engine = None
 
-        # Mathematical dependency graph
-        self._dependency_graph: dict[str, set[str]] = defaultdict(set)
-        self._cache_signatures: dict[str, MathematicalCacheEntry] = {}
-
         # Performance tracking
         self.orchestration_stats = CacheOrchestrationResult()
 
         # Thread safety
         self._lock = threading.RLock()
-
-        self._build_mathematical_dependency_graph()
-
-    def _build_mathematical_dependency_graph(self) -> None:
-        """Build dependency graph based on TNFR mathematics."""
-        # Spectral basis dependencies
-        self._dependency_graph["eigendecomposition"].update(
-            [
-                "structural_potential",
-                "phase_gradient",
-                "phase_curvature",
-                "coherence_length",
-                "fft_convolution",
-                "fft_filtering",
-                "harmonic_analysis",
-            ]
-        )
-
-        # Structural field dependencies
-        self._dependency_graph["phase_gradient"].add("phase_curvature")
-        self._dependency_graph["structural_potential"].update(
-            ["coordination_centrality"]
-        )
-
-        # FFT arithmetic dependencies
-        self._dependency_graph["fft_convolution"].update(
-            ["spectral_filtering", "harmonic_analysis"]
-        )
-
-        # Coordination dependencies
-        self._dependency_graph["coordination_centrality"].update(
-            ["cache_placement", "load_distribution"]
-        )
 
     def orchestrate_computation(
         self,
@@ -215,152 +153,83 @@ class TNFRUnifiedMathematicalCacheOrchestrator:
         parameters: dict[str, Any],
         force_recompute: bool = False,
     ) -> tuple[Any, CacheOrchestrationResult]:
-        """
-        Orchestrate a computation across all cache systems with mathematical coherence.
+        """Delegate reuse to the selected owner; unsupported parameters fail explicitly."""
+        start = time.perf_counter()
+        observation = CacheOrchestrationResult()
+        data: Any
+        if parameters:
+            raise ValueError(
+                f"unsupported parameters for {computation_type}: {sorted(parameters)!r}"
+            )
+        if G is None:
+            raise ValueError("a graph is required")
 
-        This is the main entry point for unified cache management.
-        """
-        start_time = time.perf_counter()
-        result_data = None
-        orchestration_result = CacheOrchestrationResult()
+        def record_lookup(hit: bool) -> None:
+            observation.total_cache_hits += int(hit)
+            observation.total_cache_misses += int(not hit)
 
         with self._lock:
-            # 1. Generate mathematical signature
-            signature = self._generate_mathematical_signature(
-                G, computation_type, parameters
-            )
+            if computation_type in {
+                "structural_potential",
+                "phase_gradient",
+                "phase_curvature",
+                "structural_fields",
+            }:
+                from .structural_cache import HAS_NETWORKX, HAS_PHYSICS
 
-            # 2. Check mathematical cache coherence
-            if not force_recompute and self.enable_mathematical_consistency:
-                cached_result = self._check_mathematical_cache_coherence(signature)
-                if cached_result is not None:
-                    orchestration_result.total_cache_hits += 1
-                    return cached_result, orchestration_result
-
-            # 3. Predictive prefetch based on mathematical structure
-            if self.enable_predictive_prefetch:
-                prefetch_stats = self._predictive_mathematical_prefetch(
-                    G, computation_type
+                if self.structural_cache is None or not (HAS_PHYSICS and HAS_NETWORKX):
+                    raise RuntimeError("structural field service unavailable")
+                if self.enable_adaptive_topology:
+                    observation.cache_topology_adaptations = self._adapt_cache_topology(
+                        G
+                    )
+                basis = None
+                if self.enable_predictive_prefetch and self.fusion_engine is not None:
+                    basis = self.fusion_engine._ensure_spectral_basis(
+                        G, force_recompute=force_recompute
+                    )
+                    observation.predictive_prefetch_successes = int(basis is not None)
+                data = self.structural_cache.get_structural_fields(
+                    G,
+                    force_recompute=force_recompute,
+                    spectral_basis=basis,
+                    _on_lookup=record_lookup,
                 )
-                orchestration_result.predictive_prefetch_successes += prefetch_stats
-
-            # 4. Adaptive cache topology based on network structure
-            if self.enable_adaptive_topology:
-                topology_adaptations = self._adapt_cache_topology(G)
-                orchestration_result.cache_topology_adaptations += topology_adaptations
-
-            # 5. Execute computation with cross-cache coordination
-            result_data, computation_stats = (
-                self._execute_with_cross_cache_coordination(
-                    G, computation_type, parameters, signature
+            elif computation_type in {
+                "spectral_basis",
+                "fft_convolution",
+                "harmonic_analysis",
+                "spectral_filtering",
+            }:
+                if self.fft_cache is None:
+                    raise RuntimeError("spectral basis service unavailable")
+                if computation_type != "spectral_basis":
+                    warnings.warn(
+                        f"{computation_type} returned a spectral basis; request spectral_basis",
+                        DeprecationWarning,
+                        stacklevel=2,
+                    )
+                data = self.fft_cache.get_spectral_basis(
+                    G, force_recompute=force_recompute, _on_lookup=record_lookup
                 )
+            elif computation_type == "cache_optimization":
+                if self.cache_optimizer is None:
+                    raise RuntimeError("cache optimization service unavailable")
+                data = self.cache_optimizer.optimize_cache_strategy(
+                    G, [CacheOptimizationStrategy.CROSS_ENGINE_SHARING]
+                )
+            else:
+                raise ValueError(f"unsupported TNFR computation: {computation_type}")
+            observation.elapsed_seconds = time.perf_counter() - start
+            totals = self.orchestration_stats
+            totals.total_cache_hits += observation.total_cache_hits
+            totals.total_cache_misses += observation.total_cache_misses
+            totals.predictive_prefetch_successes += (
+                observation.predictive_prefetch_successes
             )
-
-            # 6. Update mathematical dependency tracking
-            self._update_mathematical_dependencies(
-                signature, computation_type, result_data
-            )
-
-            # 7. Aggregate statistics
-            orchestration_result.total_cache_misses += 1
-            orchestration_result.cross_cache_sharing_events += computation_stats.get(
-                "sharing_events", 0
-            )
-            orchestration_result.total_time_saved += computation_stats.get(
-                "time_saved", 0.0
-            )
-            orchestration_result.total_memory_saved_mb += computation_stats.get(
-                "memory_saved", 0.0
-            )
-
-            orchestration_result.total_time_saved += time.perf_counter() - start_time
-
-        return result_data, orchestration_result
-
-    def _generate_mathematical_signature(
-        self, G: Any, computation_type: str, parameters: dict[str, Any]
-    ) -> str:
-        """Generate signature based on mathematical properties."""
-        if not HAS_NETWORKX or G is None:
-            return f"{computation_type}_no_graph"
-
-        # Graph topology signature
-        nodes = sorted(G.nodes())
-        edges = sorted(G.edges())
-        topology_sig = f"n{len(nodes)}_e{len(edges)}"
-
-        # Mathematical properties signature
-        node_properties = []
-        for node in nodes[:5]:  # Sample first 5 nodes for efficiency
-            props = G.nodes[node]
-            epi = get_attr(props, ALIAS_EPI, 0.0)
-            vf = get_attr(props, ALIAS_VF, 1.0)
-            phase = get_attr(props, ALIAS_THETA, 0.0)
-            node_properties.append(f"{epi:.3f}_{vf:.3f}_{phase:.3f}")
-
-        props_sig = "_".join(node_properties)
-
-        # Parameters signature
-        params_sig = "_".join(f"{k}={v}" for k, v in sorted(parameters.items())[:3])
-
-        combined = f"{computation_type}_{topology_sig}_{props_sig}_{params_sig}"
-        return hashlib.md5(combined.encode(), usedforsecurity=False).hexdigest()[:16]
-
-    def _check_mathematical_cache_coherence(self, signature: str) -> Any | None:
-        """Check if cached result exists and maintains mathematical coherence."""
-        entry = self._cache_signatures.get(signature)
-        if entry is None:
-            return None
-
-        # Check mathematical consistency requirements
-        if self.enable_mathematical_consistency:
-            consistency_check = self._verify_mathematical_consistency(entry)
-            self.orchestration_stats.mathematical_consistency_checks += 1
-            if not consistency_check:
-                # Invalidate inconsistent cache entry
-                del self._cache_signatures[signature]
-                return None
-
-        entry.access_count += 1
-        entry.last_accessed = time.time()
-        return entry.data
-
-    def _verify_mathematical_consistency(self, entry: MathematicalCacheEntry) -> bool:
-        """Verify that cached entry maintains mathematical invariants."""
-        # For now, simple time-based invalidation
-        # In full implementation, would check mathematical invariants
-        return (time.time() - entry.last_accessed) < 300.0  # 5 minute TTL
-
-    def _predictive_mathematical_prefetch(self, G: Any, computation_type: str) -> int:
-        """Predictively prefetch computations based on mathematical structure."""
-        if not self.fusion_engine or G is None:
-            return 0
-
-        prefetch_count = 0
-
-        # Predict spectral operations if we're doing structural computations
-        if computation_type in [
-            "structural_potential",
-            "phase_gradient",
-            "phase_curvature",
-        ]:
-            # Pre-warm spectral basis
-            try:
-                self.fusion_engine.compute_structural_fields(G, force_recompute=False)
-                prefetch_count += 1
-            except Exception:
-                pass
-
-        # Predict structural computations if we're doing centralization
-        if computation_type in ["spectral_centralization", "coordination_analysis"]:
-            try:
-                if self.centralization_engine:
-                    self.centralization_engine._prefetch_spectral_state(G)
-                    prefetch_count += 1
-            except Exception:
-                pass
-
-        return prefetch_count
+            totals.cache_topology_adaptations += observation.cache_topology_adaptations
+            totals.elapsed_seconds += observation.elapsed_seconds
+        return data, observation
 
     def _adapt_cache_topology(self, G: Any) -> int:
         """Adapt cache placement based on network topology."""
@@ -382,83 +251,6 @@ class TNFRUnifiedMathematicalCacheOrchestrator:
 
         return 0
 
-    def _execute_with_cross_cache_coordination(
-        self, G: Any, computation_type: str, parameters: dict[str, Any], signature: str
-    ) -> tuple[Any, dict[str, Any]]:
-        """Execute computation with coordination across all cache systems."""
-        stats = {"sharing_events": 0, "time_saved": 0.0, "memory_saved": 0.0}
-
-        # Route to appropriate cache system based on computation type
-        if computation_type in [
-            "structural_potential",
-            "phase_gradient",
-            "phase_curvature",
-        ]:
-            if self.fusion_engine:
-                result = self.fusion_engine.compute_structural_fields(G)
-                stats["sharing_events"] += 1
-                stats["time_saved"] += 0.01  # Estimated time savings
-                return result, stats
-
-        elif computation_type in [
-            "fft_convolution",
-            "harmonic_analysis",
-            "spectral_filtering",
-        ]:
-            if self.fft_cache:
-                # Use FFT cache coordinator
-                try:
-                    spectral_basis = self.fft_cache.get_spectral_basis(G)
-                    stats["sharing_events"] += 1
-                    return spectral_basis, stats
-                except Exception:
-                    pass
-
-        elif computation_type in ["cache_optimization"]:
-            if self.cache_optimizer:
-                try:
-                    optimization_results = self.cache_optimizer.optimize_cache_strategy(
-                        G, [CacheOptimizationStrategy.CROSS_ENGINE_SHARING]
-                    )
-                    stats["sharing_events"] += len(optimization_results)
-                    return optimization_results, stats
-                except Exception:
-                    pass
-
-        # Fallback: create dummy result
-        return f"computed_{computation_type}_{signature}", stats
-
-    def _update_mathematical_dependencies(
-        self, signature: str, computation_type: str, result_data: Any
-    ) -> None:
-        """Update mathematical dependency tracking."""
-        # Determine dependencies for this computation
-        dependencies = set()
-        for dep_type, dependent_computations in self._dependency_graph.items():
-            if computation_type in dependent_computations:
-                dependencies.add(dep_type)
-
-        # Create cache entry with mathematical metadata
-        entry = MathematicalCacheEntry(
-            data=result_data,
-            computation_signature=signature,
-            mathematical_dependencies=dependencies,
-            coherence_requirements={
-                "min_coherence": UNIFIED_CACHE_MIN_COHERENCE_CANONICAL
-            },  # = 0.62 (operational; default requirement)
-        )
-
-        self._cache_signatures[signature] = entry
-
-        # Limit cache size
-        if len(self._cache_signatures) > 1000:
-            # Remove oldest entries
-            oldest_entries = sorted(
-                self._cache_signatures.items(), key=lambda x: x[1].last_accessed
-            )[:100]
-            for old_sig, _ in oldest_entries:
-                del self._cache_signatures[old_sig]
-
     def get_orchestration_statistics(self) -> dict[str, Any]:
         """Get comprehensive orchestration statistics."""
         return {
@@ -470,8 +262,9 @@ class TNFRUnifiedMathematicalCacheOrchestrator:
             "topology_adaptations": self.orchestration_stats.cache_topology_adaptations,
             "total_time_saved": self.orchestration_stats.total_time_saved,
             "total_memory_saved_mb": self.orchestration_stats.total_memory_saved_mb,
-            "cached_signatures": len(self._cache_signatures),
-            "mathematical_dependencies": len(self._dependency_graph),
+            "cached_signatures": 0,
+            "elapsed_seconds": self.orchestration_stats.elapsed_seconds,
+            "mathematical_dependencies": 0,  # this dispatcher owns no shared reuse key
             "available_systems": {
                 "global_cache": self.global_cache is not None,
                 "unified_cache": self.unified_cache is not None,
@@ -486,10 +279,11 @@ class TNFRUnifiedMathematicalCacheOrchestrator:
     def clear_all_caches(self) -> None:
         """Clear all cache systems for clean slate."""
         with self._lock:
-            self._cache_signatures.clear()
-
             if self.structural_cache:
                 self.structural_cache.clear_cache()
+
+            if self.fft_cache:
+                self.fft_cache.reset_local()
 
             # Reset orchestration stats
             self.orchestration_stats = CacheOrchestrationResult()
@@ -524,8 +318,4 @@ def orchestrate_tnfr_computation(
     result, stats = orchestrator.orchestrate_computation(
         G, computation_type, parameters or {}, **kwargs
     )
-    return result, (
-        stats.get_orchestration_statistics()
-        if hasattr(stats, "get_orchestration_statistics")
-        else {}
-    )
+    return result, asdict(stats)

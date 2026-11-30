@@ -2,11 +2,10 @@
 
 Examples exercise organized mathematical objects, their evolution, interaction
 and observation under explicit laws. Choose a capability and its assumptions
-before running an instrument. The [theory index](../theory/README.md) owns
-definitions and mathematical scope; the
-[execution plan](../theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-owns research priorities. File numbers are stable identifiers, not a required
-learning order or a sequence of research milestones.
+before running an instrument. File numbers are stable identifiers. The
+[theory index](../theory/README.md) locates the chapters that define each
+model. The [research program](../theory/RESEARCH_PROGRAM.md#research-current-question)
+selects the active question.
 
 ## Begin with an organized mathematical object
 

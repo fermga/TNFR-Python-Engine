@@ -41,7 +41,7 @@ except ImportError:
     HAS_NETWORKX = False
     nx = None
 
-from ..utils.cache import _compute_dependency_hash
+from ..utils.cache import _compute_dependency_hash, _node_repr
 
 # Import Physics Fields
 try:
@@ -134,7 +134,7 @@ class StructuralCoherenceCache:
         """
         if not HAS_NETWORKX or G is None:
             return "empty"
-        return _compute_dependency_hash(
+        channels = _compute_dependency_hash(
             G,
             {
                 "graph_topology",
@@ -143,8 +143,12 @@ class StructuralCoherenceCache:
                 "node_phase",
                 "node_dnfr",
                 "node_depi",
+                "precision_mode",
             },
         )
+
+        ordered = tuple(_node_repr(node) for node in G)
+        return hashlib.sha256(repr((channels, ordered)).encode("utf-8")).hexdigest()
 
     def get_structural_fields(
         self,
@@ -152,6 +156,8 @@ class StructuralCoherenceCache:
         force_recompute: bool = False,
         interpolate_threshold: float = STRUCT_CACHE_INTERPOLATE_CANONICAL,  # = 0.1 (operational)
         spectral_basis: Any | None = None,
+        *,
+        _on_lookup: Callable[[bool], None] | None = None,
     ) -> StructuralCacheEntry:
         """
         Return a defensive structural snapshot under an exact state key.
@@ -168,12 +174,21 @@ class StructuralCoherenceCache:
 
         # Check direct cache hit
         if not force_recompute and topology_hash in self._structural_cache:
-            self.hits += 1
             entry = self._structural_cache[topology_hash]
+            state_time = self._read_state_time(G)
+            if spectral_basis is None:
+                entry.spectral_basis_signature = ""
+                entry.eigenvalues = None
+                entry.eigenvectors = None
+            else:
+                self._attach_spectral_basis(entry, spectral_basis, G)
+            entry.state_time = state_time
             self._structural_cache.move_to_end(topology_hash)
-            self._attach_spectral_basis(entry, spectral_basis, G)
-            entry.state_time = self._read_state_time(G)
-            return self._copy_entry(entry)
+            result = self._copy_entry(entry)
+            self.hits += 1
+            if _on_lookup is not None:
+                _on_lookup(True)
+            return result
 
         # Check for interpolation opportunities
         if self.enable_interpolation and not force_recompute:
@@ -191,6 +206,8 @@ class StructuralCoherenceCache:
 
         # Cache with LRU eviction
         self._cache_with_eviction(topology_hash, entry)
+        if _on_lookup is not None:
+            _on_lookup(False)
 
         return self._copy_entry(entry)
 

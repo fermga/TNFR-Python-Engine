@@ -1,9 +1,8 @@
 r"""Sense Index computation for TNFR networks.
 
 The **Sense Index** (:math:`\text{Si}`) is a configurable structural diagnostic.
-It blends three structural signals: frequency :math:`\nu_f`
-(reorganization rate), phase coupling :math:`\theta` (network synchrony), and
-reorganization pressure :math:`\Delta\text{NFR}`.
+It combines relative nodal capacity, alignment with the circular mean of
+neighbor phases and relative pressure magnitude.
 
 Diagnostic definition
 -----------------------
@@ -17,13 +16,13 @@ The Sense Index is defined as a weighted combination:
 
 **Component definitions**:
 
-1. **Normalized frequency** :math:`\nu_{f,\text{norm}}`:
+1. **Relative capacity** :math:`\nu_{f,\text{norm}}`:
 
    .. math::
        \nu_{f,\text{norm}} = \frac{|\nu_f|}{\nu_{f,\max}}
 
-   Measures how fast a node reorganizes relative to network maximum.
-   Range: [0, 1] where 1 = maximum reorganization rate.
+   A value of one means the node attains the positive network maximum.
+   Its unforced rate of form change also depends on its signed pressure.
 
 2. **Phase dispersion** :math:`\text{disp}_\theta`:
 
@@ -36,7 +35,7 @@ The Sense Index is defined as a weighted combination:
        \bar{\theta} = \text{atan2}\left(\sum_{j \in N(i)} \sin\theta_j, \sum_{j \in N(i)} \cos\theta_j\right)
 
    Measures phase misalignment with neighbors.
-   Range: [0, 1] where 0 = perfect synchrony, 1 = maximum dispersion.
+   A defined mean gives zero for alignment and one for opposite phase.
 
 3. **Normalized reorganization magnitude** :math:`|\Delta\text{NFR}|_{\text{norm}}`:
 
@@ -44,7 +43,8 @@ The Sense Index is defined as a weighted combination:
        |\Delta\text{NFR}|_{\text{norm}} = \frac{|\Delta\text{NFR}|}{\Delta\text{NFR}_{\max}}
 
    Measures structural pressure relative to network maximum.
-   Range: [0, 1] where 0 = equilibrium, 1 = maximum pressure.
+   Zero denotes zero stored pressure. One denotes the positive maximum
+   of the stored pressure magnitudes.
 
 **Structural weights**:
 
@@ -85,17 +85,9 @@ Implementation Map
 - :func:`compute_Si_node` : Single-node Si calculation
 - :func:`get_Si_weights` : Extract or default Si weights from graph
 
-**Helper Functions**:
-
-- :func:`_compute_si_python_chunk` : Parallel worker for chunked computation
-- :func:`_SiStructuralCache` : Cache for aligned :math:`\nu_f` and :math:`\Delta\text{NFR}` arrays
-
-**Performance**:
-
-- Uses NumPy vectorization for networks with >10 nodes
-- Parallel computation for networks with >1000 nodes
-- Trigonometric caching to avoid redundant phase calculations
-
+The NumPy path reuses aligned phase and edge arrays with call-local scratch. With
+NumPy unavailable, the Python path can send node chunks to worker processes
+when the configured worker count exceeds one.
 Theoretical References
 ----------------------
 
@@ -165,15 +157,12 @@ Notes
 
 **Sensitivity analysis**:
 
-The module can compute partial derivatives :math:`\frac{\partial \text{Si}}{\partial x}`
-for :math:`x \in \{\nu_{f,\text{norm}}, \text{disp}_\theta, |\Delta\text{NFR}|_{\text{norm}}\}`
-when `return_sensitivities=True` is passed to `compute_Si`.
+The normalized weights and the slopes of the unclipped score with respect
+to relative capacity, phase dispersion and relative pressure are available
+through `tnfr.trace.si_weights_field` after computing the index.
 
-**Edge cases**:
-
-- If a node has no neighbors, :math:`\bar{\theta} = \theta` (zero dispersion)
-- If :math:`\nu_{f,\max} = 0`, normalization defaults to 0 (frozen network)
-- If :math:`\Delta\text{NFR}_{\max} = 0`, normalization defaults to 0 (equilibrium network)
+For an isolated node the phase dispersion is zero. A zero network maximum
+sets the corresponding normalized capacity or pressure term to zero.
 """
 
 from __future__ import annotations
@@ -182,7 +171,7 @@ import math
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from time import perf_counter
-from typing import Any, Callable, Iterable, Iterator, Mapping, MutableMapping, cast
+from typing import Any, Iterable, Iterator, Mapping, MutableMapping, cast
 
 from ..alias import set_attr
 from ..constants.aliases import ALIAS_DNFR, ALIAS_SI, ALIAS_VF
@@ -193,22 +182,19 @@ from ..utils import (
     angle_diff,
     angle_diff_array,
     clamp01,
-    edge_version_cache,
-    normalize_weights,
     resolve_chunk_size,
-    stable_json,
 )
 from ..utils.numeric import _clipped_ratio
-from .buffer_cache import ensure_numpy_buffers
 from .common import (
     _coerce_jobs,
     _get_vf_dnfr_max,
+    _finite_scalar,
     _stored_metric_scalar,
     ensure_neighbors_map,
-    merge_graph_weights,
+    merge_and_normalize_weights,
 )
 from .trig import neighbor_phase_mean_bulk, neighbor_phase_mean_list
-from .trig_cache import get_trig_cache
+from .trig_cache import _get_trig_cache
 
 PHASE_DISPERSION_KEY = "dSi_dphase_disp"
 _SI_APPROX_BYTES_PER_NODE = 64
@@ -216,156 +202,6 @@ _VALID_SENSITIVITY_KEYS = frozenset(
     {"dSi_dvf_norm", PHASE_DISPERSION_KEY, "dSi_ddnfr_norm"}
 )
 __all__ = ("get_Si_weights", "compute_Si_node", "compute_Si")
-
-
-class _SiStructuralCache:
-    """Cache aligned ``νf`` and ``ΔNFR`` arrays for vectorised Si."""
-
-    __slots__ = ("node_ids", "vf_values", "dnfr_values", "vf_snapshot", "dnfr_snapshot")
-
-    def __init__(self, node_ids: tuple[Any, ...]):
-        self.node_ids = node_ids
-        self.vf_values: Any | None = None
-        self.dnfr_values: Any | None = None
-        self.vf_snapshot: list[float] = []
-        self.dnfr_snapshot: list[float] = []
-
-    def rebuild(
-        self,
-        node_ids: Iterable[Any],
-        node_data: Mapping[Any, NodeAttrMap],
-    ) -> tuple[Any, Any]:
-        node_tuple = tuple(node_ids)
-        count = len(node_tuple)
-        if count == 0:
-            self.node_ids = node_tuple
-            self.vf_values = np.zeros(0, dtype=float)
-            self.dnfr_values = np.zeros(0, dtype=float)
-            self.vf_snapshot = []
-            self.dnfr_snapshot = []
-            return self.vf_values, self.dnfr_values
-
-        vf_arr = np.fromiter(
-            (_stored_metric_scalar(node_data[n], ALIAS_VF) for n in node_tuple),
-            dtype=float,
-            count=count,
-        )
-        dnfr_arr = np.fromiter(
-            (_stored_metric_scalar(node_data[n], ALIAS_DNFR) for n in node_tuple),
-            dtype=float,
-            count=count,
-        )
-
-        self.node_ids = node_tuple
-        self.vf_values = vf_arr
-        self.dnfr_values = dnfr_arr
-        self.vf_snapshot = [float(value) for value in vf_arr]
-        self.dnfr_snapshot = [float(value) for value in dnfr_arr]
-        return self.vf_values, self.dnfr_values
-
-    def ensure_current(
-        self,
-        node_ids: Iterable[Any],
-        node_data: Mapping[Any, NodeAttrMap],
-    ) -> tuple[Any, Any]:
-        node_tuple = tuple(node_ids)
-        if node_tuple != self.node_ids:
-            return self.rebuild(node_tuple, node_data)
-
-        for idx, node in enumerate(node_tuple):
-            nd = node_data[node]
-            vf = _stored_metric_scalar(nd, ALIAS_VF)
-            if vf != self.vf_snapshot[idx]:
-                return self.rebuild(node_tuple, node_data)
-            dnfr = _stored_metric_scalar(nd, ALIAS_DNFR)
-            if dnfr != self.dnfr_snapshot[idx]:
-                return self.rebuild(node_tuple, node_data)
-
-        return self.vf_values, self.dnfr_values
-
-
-def _build_structural_cache(
-    node_ids: Iterable[Any],
-    node_data: Mapping[Any, NodeAttrMap],
-) -> _SiStructuralCache:
-    cache = _SiStructuralCache(tuple(node_ids))
-    cache.rebuild(node_ids, node_data)
-    return cache
-
-
-def _ensure_structural_arrays(
-    G: GraphLike,
-    node_ids: Iterable[Any],
-    node_data: Mapping[Any, NodeAttrMap],
-) -> tuple[Any, Any]:
-    node_key = tuple(node_ids)
-
-    def builder() -> _SiStructuralCache:
-        return _build_structural_cache(node_key, node_data)
-
-    cache = edge_version_cache(G, ("_si_structural", node_key), builder)
-    return cache.ensure_current(node_key, node_data)
-
-
-def _ensure_si_buffers(
-    G: GraphLike,
-    *,
-    count: int,
-) -> tuple[Any, Any, Any]:
-    """Return reusable NumPy buffers sized for ``count`` nodes.
-
-    Allocates three computation buffers used in Si vectorization:
-    1. phase_dispersion: Phase alignment metric per node
-    2. raw_si: Intermediate Si values before clamping
-    3. si_values: Final Si values after normalization
-
-    These buffers are reused across computation steps to minimize allocation
-    overhead in the hot path. Cache key: ``("_si_buffers", count, 3)``
-    """
-    return ensure_numpy_buffers(
-        G, key_prefix="_si_buffers", count=count, buffer_count=3
-    )
-
-
-def _ensure_chunk_workspace(
-    G: GraphLike,
-    *,
-    mask_count: int,
-) -> tuple[Any, Any]:
-    """Return reusable scratch buffers sized to the masked neighbours.
-
-    Allocates workspace for chunked phase dispersion computation:
-    1. chunk_theta: Theta values for current chunk
-    2. chunk_values: Intermediate values for current chunk
-
-    Used when processing large neighbor sets in chunks to manage memory.
-    Cache key: ``("_si_chunk_workspace", mask_count, 2)``
-    """
-    return ensure_numpy_buffers(
-        G, key_prefix="_si_chunk_workspace", count=mask_count, buffer_count=2
-    )
-
-
-def _ensure_neighbor_bulk_buffers(
-    G: GraphLike,
-    *,
-    count: int,
-) -> tuple[Any, Any, Any, Any, Any]:
-    """Return reusable buffers for bulk neighbour phase aggregation.
-
-    Allocates five buffers for neighbor accumulation in vectorized Si:
-    1. neighbor_cos_sum: Sum of cos(theta) from neighbors
-    2. neighbor_sin_sum: Sum of sin(theta) from neighbors
-    3. neighbor_counts: Number of neighbors per node
-    4. mean_cos_buf: Mean cos(theta) per node
-    5. mean_sin_buf: Mean sin(theta) per node
-
-    These enable efficient neighbor phase mean computation without Python loops.
-    Cache key: ``("_si_neighbor_buffers", count, 5)``
-    """
-    return ensure_numpy_buffers(
-        G, key_prefix="_si_neighbor_buffers", count=count, buffer_count=5
-    )
 
 
 def _normalise_si_sensitivity_mapping(
@@ -416,74 +252,13 @@ def _normalise_si_sensitivity_mapping(
     return normalised
 
 
-def _cache_weights(G: GraphLike) -> tuple[float, float, float]:
-    """Normalise and persist Si weights attached to the graph coherence.
-
-    Parameters
-    ----------
-    G : GraphLike
-        Graph structure whose global Si sensitivities must be harmonised.
-
-    Returns
-    -------
-    tuple[float, float, float]
-        Ordered tuple ``(alpha, beta, gamma)`` with normalised Si weights.
-
-    Raises
-    ------
-    ValueError
-        Propagated if the graph stores unsupported sensitivity keys.
-
-    Examples
-    --------
-    >>> import networkx as nx
-    >>> G = nx.Graph()
-    >>> G.graph["SI_WEIGHTS"] = {"alpha": 0.2, "beta": 0.5, "gamma": 0.3}
-    >>> tuple(round(v, 2) for v in _cache_weights(G))
-    (0.2, 0.5, 0.3)
-    """
-
-    w = merge_graph_weights(G, "SI_WEIGHTS")
-    cfg_key = stable_json(w)
-
-    existing = G.graph.get("_Si_sensitivity")
-    if isinstance(existing, Mapping):
-        migrated = _normalise_si_sensitivity_mapping(existing, warn=True)
-        if migrated != existing:
-            G.graph["_Si_sensitivity"] = migrated
-
-    def builder() -> tuple[float, float, float]:
-        weights = normalize_weights(w, ("alpha", "beta", "gamma"), default=0.0)
-        alpha = weights["alpha"]
-        beta = weights["beta"]
-        gamma = weights["gamma"]
-        G.graph["_Si_weights"] = weights
-        G.graph["_Si_weights_key"] = cfg_key
-        G.graph["_Si_sensitivity"] = {
-            "dSi_dvf_norm": alpha,
-            PHASE_DISPERSION_KEY: -beta,
-            "dSi_ddnfr_norm": -gamma,
-        }
-        return alpha, beta, gamma
-
-    return edge_version_cache(G, ("_Si_weights", cfg_key), builder)
-
-
 def get_Si_weights(G: GraphLike) -> tuple[float, float, float]:
-    """Expose the normalised Si weights associated with ``G``.
+    """Read the configured weights and publish the matching trace coefficients.
 
-    Parameters
-    ----------
-    G : GraphLike
-        Graph that carries optional ``SI_WEIGHTS`` metadata.
+    Missing fields inherit their defaults. Nonnegative finite coefficients
+    are normalized over the three channels. An all-zero declaration selects
+    the shared uniform mixture.
 
-    Returns
-    -------
-    tuple[float, float, float]
-        The ``(alpha, beta, gamma)`` weights after normalisation.
-
-    Examples
-    --------
     >>> import networkx as nx
     >>> G = nx.Graph()
     >>> G.graph["SI_WEIGHTS"] = {"alpha": 2.0, "beta": 1.0, "gamma": 1.0}
@@ -491,12 +266,25 @@ def get_Si_weights(G: GraphLike) -> tuple[float, float, float]:
     (0.5, 0.25, 0.25)
     """
 
-    return _cache_weights(G)
+    weights = merge_and_normalize_weights(G, "SI_WEIGHTS", ("alpha", "beta", "gamma"))
+    existing = G.graph.get("_Si_sensitivity")
+    if isinstance(existing, Mapping):
+        _normalise_si_sensitivity_mapping(existing, warn=True)
+
+    alpha, beta, gamma = weights["alpha"], weights["beta"], weights["gamma"]
+    G.graph["_Si_weights"] = weights
+    G.graph["_Si_sensitivity"] = {
+        "dSi_dvf_norm": alpha,
+        PHASE_DISPERSION_KEY: -beta,
+        "dSi_ddnfr_norm": -gamma,
+    }
+    G.graph.pop("_Si_weights_key", None)  # Retire cache metadata on older graphs.
+    return alpha, beta, gamma
 
 
 def compute_Si_node(
     n: Any,
-    nd: dict[str, Any],
+    nd: NodeAttrMap,
     *,
     alpha: float,
     beta: float,
@@ -513,21 +301,19 @@ def compute_Si_node(
     ----------
     n : Any
         Node identifier whose structural perception is computed.
-    nd : dict[str, Any]
-        Mutable node attributes containing cached structural magnitudes.
+    nd : Mapping[str, Any]
+        Stored capacity and pressure. In-place writes require mutable attributes.
     alpha : float
-        Normalised weight applied to the node's structural frequency, boosting
-        Si when the node reorganises faster than the network baseline.
+        Normalised weight on capacity relative to its supplied maximum. The
+        three weights must be nonnegative and sum to one within 1e-14.
     beta : float
-        Normalised weight applied to the phase alignment term so that tighter
-        synchrony raises the index.
+        Normalised weight on alignment with the mean neighbor phase.
     gamma : float
-        Normalised weight applied to the ΔNFR attenuation term, rewarding nodes
-        that keep internal turbulence under control.
+        Normalised weight on the complement of relative pressure magnitude.
     vfmax : float
-        Maximum structural frequency used for normalisation.
+        Nonnegative maximum. A zero scale uses divisor one, as in graph Si.
     dnfrmax : float
-        Maximum |ΔNFR| used for normalisation.
+        Nonnegative maximum |ΔNFR|, with the same zero-scale convention.
     phase_dispersion : float, optional
         Phase dispersion ratio in ``[0, 1]`` for the node against its
         neighbours. The value must be supplied by the caller.
@@ -571,16 +357,33 @@ def compute_Si_node(
     if phase_dispersion is None:
         raise TypeError("Missing required keyword-only argument: 'phase_dispersion'")
 
+    alpha = _finite_scalar(alpha, name="alpha")
+    beta = _finite_scalar(beta, name="beta")
+    gamma = _finite_scalar(gamma, name="gamma")
+    if (
+        min(alpha, beta, gamma) < 0
+        or max(alpha, beta, gamma) > 1
+        or not math.isclose(alpha + beta + gamma, 1.0, rel_tol=1e-14)
+    ):
+        raise ValueError("Si coefficients must be nonnegative normalized weights")
+    phase_dispersion = _finite_scalar(phase_dispersion, name="phase_dispersion")
+    if not 0.0 <= phase_dispersion <= 1.0:
+        raise ValueError("phase_dispersion must be in [0, 1]")
+    vfmax = _finite_scalar(vfmax, name="vfmax")
+    dnfrmax = _finite_scalar(dnfrmax, name="dnfrmax")
+    if min(vfmax, dnfrmax) < 0:
+        raise ValueError("Si maxima must be nonnegative")
+
     vf = _stored_metric_scalar(nd, ALIAS_VF)
-    vf_norm = _clipped_ratio(vf, vfmax, absolute=True)
+    vf_norm = _clipped_ratio(vf, vfmax or 1.0, absolute=True)
 
     dnfr = _stored_metric_scalar(nd, ALIAS_DNFR)
-    dnfr_norm = _clipped_ratio(dnfr, dnfrmax, absolute=True)
+    dnfr_norm = _clipped_ratio(dnfr, dnfrmax or 1.0, absolute=True)
 
     Si = alpha * vf_norm + beta * (1.0 - phase_dispersion) + gamma * (1.0 - dnfr_norm)
     Si = clamp01(Si)
     if inplace:
-        set_attr(nd, ALIAS_SI, Si)
+        set_attr(cast(MutableMapping[str, Any], nd), ALIAS_SI, Si)
     return Si
 
 
@@ -609,7 +412,7 @@ def _compute_si_python_chunk(
     sin_th : dict[Any, float]
         Cached sine values keyed by node identifiers.
     alpha : float
-        Normalised weight for structural frequency.
+        Normalised weight for relative capacity.
     beta : float
         Normalised weight for phase dispersion.
     gamma : float
@@ -702,23 +505,18 @@ def compute_Si(
     chunk_size: int | None = None,
     profile: MutableMapping[str, Any] | None = None,
 ) -> dict[Any, float] | Any:
-    """Compute the Si metric for each node by integrating structural drivers.
+    """Compute the configured Sense Index from the current nodal observations.
 
-    Si (sense index) quantifies how effectively a node sustains coherent
-    reorganisation within the TNFR triad. The metric aggregates three
-    structural contributions: the node's structural frequency (weighted by
-    ``alpha``), its phase alignment with neighbours (weighted by ``beta``),
-    and the attenuation of disruptive ΔNFR (weighted by ``gamma``). The
-    weights therefore bias Si towards faster reorganisation, tighter phase
-    coupling, or reduced dissonance respectively, depending on the scenario.
-
+    The three terms measure relative capacity, alignment with neighboring
+    phases and the complement of relative pressure magnitude. The default
+    weights and any graph overrides determine their relative contributions.
     Parameters
     ----------
     G : GraphLike
-        Graph that exposes ``νf`` (structural frequency), ``ΔNFR`` and phase
+        Graph that exposes nodal capacity, structural pressure and phase
         attributes for each node.
     inplace : bool, default: True
-        If ``True`` the resulting Si values are written back to ``G``.
+        If ``True``, write the results into mutable node attributes.
     n_jobs : int or None, optional
         Maximum number of worker processes for the pure-Python fallback. Use
         ``None`` to auto-detect the configuration.
@@ -770,6 +568,28 @@ def compute_Si(
     {'a': 0.784, 'b': 0.809}
     """
 
+    timings: dict[str, Any] | None = {} if profile is not None else None
+    result = _observe_si(
+        G, inplace=inplace, n_jobs=n_jobs, chunk_size=chunk_size, profile=timings
+    )
+    # A user-provided mapping may run arbitrary callbacks. Publish after the
+    # observation so no support witness spans a callback boundary.
+    if profile is not None and timings is not None:
+        for key, value in timings.items():
+            profile[key] = (
+                value if key == "path" else float(profile.get(key, 0.0)) + value
+            )
+    return result
+
+
+def _observe_si(
+    G: GraphLike,
+    *,
+    inplace: bool,
+    n_jobs: int | None,
+    chunk_size: int | None,
+    profile: dict[str, Any] | None,
+) -> dict[Any, float] | Any:
     if profile is not None:
         for key in (
             "cache_rebuild",
@@ -800,9 +620,8 @@ def compute_Si(
         def _profile_mark_path(path: str) -> None:
             return None
 
-    neighbors = ensure_neighbors_map(G)
     alpha, beta, gamma = get_Si_weights(G)
-    trig = get_trig_cache(G)
+    trig = _get_trig_cache(G)
     cos_th, sin_th, thetas = trig.cos, trig.sin, trig.theta
 
     pm_fn = partial(neighbor_phase_mean_list, cos_th=cos_th, sin_th=sin_th)
@@ -834,187 +653,60 @@ def compute_Si(
         )
     )
 
-    nodes_view = G.nodes
-    nodes_data = list(nodes_view(data=True))
-    if not nodes_data:
+    chunk_pref = chunk_size if chunk_size is not None else G.graph.get("SI_CHUNK_SIZE")
+    if not trig.order:
         return {}
 
-    node_mapping = cast(Mapping[Any, NodeAttrMap], nodes_view)
-    node_count = len(nodes_data)
-
-    trig_order = list(getattr(trig, "order", ()))
-    node_ids: list[Any]
-    node_idx: dict[Any, int]
-    using_cache_order = False
-    if trig_order and len(trig_order) == node_count:
-        node_ids = trig_order
-        node_idx = dict(getattr(trig, "index", {}))
-        using_cache_order = len(node_idx) == len(node_ids)
-        if not using_cache_order:
-            node_idx = {n: i for i, n in enumerate(node_ids)}
-    else:
-        node_ids = [n for n, _ in nodes_data]
-        node_idx = {n: i for i, n in enumerate(node_ids)}
-
-    chunk_pref = chunk_size if chunk_size is not None else G.graph.get("SI_CHUNK_SIZE")
-
+    # The general graph read protocol also supports read-only node mappings.
+    # Only the in-place branches below require writable attribute stores.
+    writable_nodes = cast(Mapping[Any, MutableMapping[str, Any]], G.nodes)
     if supports_vector:
         _profile_mark_path("vectorized")
-        node_key = tuple(node_ids)
-        count = len(node_key)
-
-        cache_theta = getattr(trig, "theta_values", None)
-        cache_cos = getattr(trig, "cos_values", None)
-        cache_sin = getattr(trig, "sin_values", None)
-
-        trig_index_map = dict(getattr(trig, "index", {}) or {})
-        index_arr: Any | None = None
-        cached_mask = None
-        if trig_index_map and count:
-            index_values: list[int] = []
-            mask_values: list[bool] = []
-            for node in node_ids:
-                cached_idx = trig_index_map.get(node)
-                if cached_idx is None:
-                    index_values.append(-1)
-                    mask_values.append(False)
-                else:
-                    index_values.append(int(cached_idx))
-                    mask_values.append(True)
-            cached_mask = np.asarray(mask_values, dtype=bool)
-            if cached_mask.any():
-                index_arr = np.asarray(index_values, dtype=np.intp)
-        if cached_mask is None:
-            cached_mask = np.zeros(count, dtype=bool)
-
-        def _gather_values(
-            cache_values: Any | None, fallback_getter: Callable[[Any], float]
-        ) -> Any:
-            if (
-                index_arr is not None
-                and cache_values is not None
-                and cached_mask.size
-                and cached_mask.any()
-            ):
-                out = np.empty(count, dtype=float)
-                cached_indices = np.nonzero(cached_mask)[0]
-                if cached_indices.size:
-                    out[cached_indices] = np.take(
-                        np.asarray(cache_values, dtype=float), index_arr[cached_indices]
-                    )
-                missing_indices = np.nonzero(~cached_mask)[0]
-                if missing_indices.size:
-                    missing_nodes = [node_ids[i] for i in missing_indices]
-                    out[missing_indices] = np.fromiter(
-                        (fallback_getter(node) for node in missing_nodes),
-                        dtype=float,
-                        count=missing_indices.size,
-                    )
-                return out
-            return np.fromiter(
-                (fallback_getter(node) for node in node_ids),
-                dtype=float,
-                count=count,
-            )
-
         cache_timer = _profile_start()
-
-        if using_cache_order and cache_theta is not None:
-            theta_arr = np.asarray(cache_theta, dtype=float)
-        else:
-            theta_arr = _gather_values(cache_theta, lambda node: thetas.get(node, 0.0))
-
-        if using_cache_order and cache_cos is not None:
-            cos_arr = np.asarray(cache_cos, dtype=float)
-        else:
-            cos_arr = _gather_values(
-                cache_cos,
-                lambda node: cos_th.get(node, math.cos(thetas.get(node, 0.0))),
-            )
-
-        if using_cache_order and cache_sin is not None:
-            sin_arr = np.asarray(cache_sin, dtype=float)
-        else:
-            sin_arr = _gather_values(
-                cache_sin,
-                lambda node: sin_th.get(node, math.sin(thetas.get(node, 0.0))),
-            )
-
-        cached_edge_src = None
-        cached_edge_dst = None
-        if using_cache_order:
-            cached_edge_src = getattr(trig, "edge_src", None)
-            cached_edge_dst = getattr(trig, "edge_dst", None)
-            if cached_edge_src is not None and cached_edge_dst is not None:
-                cached_edge_src = np.asarray(cached_edge_src, dtype=np.intp)
-                cached_edge_dst = np.asarray(cached_edge_dst, dtype=np.intp)
-                if cached_edge_src.shape != cached_edge_dst.shape:
-                    cached_edge_src = None
-                    cached_edge_dst = None
-
-        if cached_edge_src is not None and cached_edge_dst is not None:
-            edge_src = cached_edge_src
-            edge_dst = cached_edge_dst
-        else:
+        # Both trig backends build arrays, dictionaries and edge indices in
+        # this single node order, including after topology or phase changes.
+        node_ids = trig.order
+        count = len(node_ids)
+        theta_arr = np.asarray(trig.theta_values, dtype=float)
+        cos_arr = np.asarray(trig.cos_values, dtype=float)
+        sin_arr = np.asarray(trig.sin_values, dtype=float)
+        edge_src = trig.edge_src
+        edge_dst = trig.edge_dst
+        if edge_src is None or edge_dst is None or edge_src.shape != edge_dst.shape:
 
             def _build_edge_arrays() -> tuple[Any, Any]:
-                edge_src_list: list[int] = []
-                edge_dst_list: list[int] = []
-                for node in node_ids:
-                    dst_idx = node_idx[node]
-                    for neighbor in neighbors[node]:
-                        src_idx = node_idx.get(neighbor)
-                        if src_idx is None:
-                            continue
-                        edge_src_list.append(src_idx)
-                        edge_dst_list.append(dst_idx)
-                src_arr = np.asarray(edge_src_list, dtype=np.intp)
-                dst_arr = np.asarray(edge_dst_list, dtype=np.intp)
-                return src_arr, dst_arr
+                sources: list[int] = []
+                targets: list[int] = []
+                for target_index, node in enumerate(node_ids):
+                    for neighbor in G.neighbors(node):
+                        sources.append(trig.index[neighbor])
+                        targets.append(target_index)
+                return np.asarray(sources, dtype=np.intp), np.asarray(
+                    targets, dtype=np.intp
+                )
 
-            edge_src, edge_dst = edge_version_cache(
-                G,
-                ("_si_edges", node_key),
-                _build_edge_arrays,
-            )
-            if using_cache_order:
-                trig.edge_src = edge_src
-                trig.edge_dst = edge_dst
-
+            # This trig owner was already checked against ordered graph support.
+            edge_src, edge_dst = _build_edge_arrays()
+            trig.edge_src, trig.edge_dst = edge_src, edge_dst
         (
             neighbor_cos_sum,
             neighbor_sin_sum,
             neighbor_counts,
             mean_cos_buf,
             mean_sin_buf,
-        ) = _ensure_neighbor_bulk_buffers(
-            G,
-            count=count,
-        )
+        ) = np.empty((5, count), dtype=float)
 
-        vf_arr, dnfr_arr = _ensure_structural_arrays(
-            G,
-            node_ids,
-            node_mapping,
-        )
-        raw_vfmax = float(np.max(np.abs(vf_arr))) if getattr(vf_arr, "size", 0) else 0.0
-        raw_dnfrmax = (
-            float(np.max(np.abs(dnfr_arr))) if getattr(dnfr_arr, "size", 0) else 0.0
-        )
+        phase_dispersion, raw_si, si_values = np.empty((3, count), dtype=float)
+        # Scratch is private to this calculation. Fill it from live aliases
+        # on every invocation so direct node writes are admitted exactly once.
+        for index, node in enumerate(node_ids):
+            data = G.nodes[node]
+            raw_si[index] = abs(_stored_metric_scalar(data, ALIAS_VF))
+            si_values[index] = abs(_stored_metric_scalar(data, ALIAS_DNFR))
+        raw_vfmax = float(np.max(raw_si))
+        raw_dnfrmax = float(np.max(si_values))
         G.graph["_vfmax"] = raw_vfmax
         G.graph["_dnfrmax"] = raw_dnfrmax
-        vfmax = 1.0 if raw_vfmax == 0.0 else raw_vfmax
-        dnfrmax = 1.0 if raw_dnfrmax == 0.0 else raw_dnfrmax
-
-        (
-            phase_dispersion,
-            raw_si,
-            si_values,
-        ) = _ensure_si_buffers(
-            G,
-            count=count,
-        )
-
         _profile_stop("cache_rebuild", cache_timer)
 
         neighbor_timer = _profile_start()
@@ -1033,21 +725,15 @@ def compute_Si(
         )
         _profile_stop("neighbor_phase_mean_bulk", neighbor_timer)
         norm_timer = _profile_start()
-        # Reuse the Si buffers as scratch space to avoid transient allocations during
-        # the normalization pass and keep the structural buffers coherent with the
-        # cached layout.
-        np.abs(vf_arr, out=raw_si)
-        np.divide(raw_si, vfmax, out=raw_si)
-        if np.any((vf_arr != 0.0) & (raw_si == 0.0)):
+        # Both magnitudes are already bounded by their corresponding maxima.
+        vf_nonzero = raw_si != 0.0
+        np.divide(raw_si, raw_vfmax or 1.0, out=raw_si)
+        if np.any(vf_nonzero & (raw_si == 0.0)):
             raise TNFRValueError("normalized capacity underflows binary64")
-        np.clip(raw_si, 0.0, 1.0, out=raw_si)
-        vf_norm = raw_si
-        np.abs(dnfr_arr, out=si_values)
-        np.divide(si_values, dnfrmax, out=si_values)
-        if np.any((dnfr_arr != 0.0) & (si_values == 0.0)):
+        dnfr_nonzero = si_values != 0.0
+        np.divide(si_values, raw_dnfrmax or 1.0, out=si_values)
+        if np.any(dnfr_nonzero & (si_values == 0.0)):
             raise TNFRValueError("normalized pressure underflows binary64")
-        np.clip(si_values, 0.0, 1.0, out=si_values)
-        dnfr_norm = si_values
         phase_dispersion.fill(0.0)
         neighbor_mask = np.asarray(has_neighbors, dtype=bool)
         neighbor_count = int(neighbor_mask.sum())
@@ -1080,10 +766,7 @@ def compute_Si(
             )
         elif neighbor_count and use_chunked:
             neighbor_indices = np.nonzero(neighbor_mask)[0]
-            chunk_theta, chunk_values = _ensure_chunk_workspace(
-                G,
-                mask_count=neighbor_count,
-            )
+            chunk_theta, chunk_values = np.empty((2, effective_chunk), dtype=float)
             for start in range(0, neighbor_count, effective_chunk):
                 end = min(start + effective_chunk, neighbor_count)
                 slice_indices = neighbor_indices[start:end]
@@ -1096,20 +779,11 @@ def compute_Si(
                 np.abs(values_view, out=values_view)
                 np.divide(values_view, math.pi, out=values_view)
                 phase_dispersion[slice_indices] = values_view
-        else:
-            np.abs(phase_dispersion, out=phase_dispersion)
-            np.divide(
-                phase_dispersion,
-                math.pi,
-                out=phase_dispersion,
-                where=neighbor_mask,
-            )
-
-        np.multiply(vf_norm, alpha, out=raw_si)
+        np.multiply(raw_si, alpha, out=raw_si)
         np.subtract(1.0, phase_dispersion, out=phase_dispersion)
         np.multiply(phase_dispersion, beta, out=phase_dispersion)
         np.add(raw_si, phase_dispersion, out=raw_si)
-        np.subtract(1.0, dnfr_norm, out=si_values)
+        np.subtract(1.0, si_values, out=si_values)
         np.multiply(si_values, gamma, out=si_values)
         np.add(raw_si, si_values, out=raw_si)
         np.clip(raw_si, 0.0, 1.0, out=si_values)
@@ -1119,12 +793,14 @@ def compute_Si(
         if inplace:
             write_timer = _profile_start()
             for idx, node in enumerate(node_ids):
-                set_attr(G.nodes[node], ALIAS_SI, float(si_values[idx]))
+                set_attr(writable_nodes[node], ALIAS_SI, float(si_values[idx]))
             _profile_stop("inplace_write", write_timer)
             return np.copy(si_values)
 
         return {node: float(value) for node, value in zip(node_ids, si_values)}
 
+    neighbors = ensure_neighbors_map(G)
+    nodes_data = list(G.nodes(data=True))
     vfmax, dnfrmax = _get_vf_dnfr_max(G)
 
     out: dict[Any, float] = {}
@@ -1197,6 +873,6 @@ def compute_Si(
     if inplace:
         write_timer = _profile_start()
         for n, value in out.items():
-            set_attr(G.nodes[n], ALIAS_SI, value)
+            set_attr(writable_nodes[n], ALIAS_SI, value)
         _profile_stop("inplace_write", write_timer)
     return out

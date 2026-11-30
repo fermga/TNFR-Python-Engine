@@ -131,6 +131,19 @@ def _graph_topology_hash(G: Any) -> int:
     return hash(_compute_dependency_hash(G, {"graph_topology"}))
 
 
+@dataclass(frozen=True)
+class StructuralPotentialDiagnostics:
+    landmark_ratio: float
+    rmae: float
+    fallback_exact: bool
+
+
+@dataclass(frozen=True)
+class StructuralPotentialResult:
+    potential: dict[Any, float]
+    diagnostics: StructuralPotentialDiagnostics | None = None
+
+
 def compute_structural_potential(
     G: Any,
     alpha: float = 2.0,
@@ -184,7 +197,9 @@ def compute_structural_potential(
         Node potentials. Explicit ``landmark_ratio`` plus ``validate=True``
         retains the legacy diagnostic keys ``__phi_s_landmark_ratio__`` and
         ``__phi_s_rmae__``. ``__phi_s_fallback_exact__`` is 1.0 after an exact
-        fallback and 0.0 otherwise; RMAE describes the returned field.
+        fallback and 0.0 otherwise; RMAE describes the returned field. A node
+        bearing one of these names makes this legacy projection ambiguous. Use
+        compute_structural_potential_report to retain all nodes and diagnostics.
 
     Notes
     -----
@@ -194,24 +209,57 @@ def compute_structural_potential(
     validation precedes every cache lookup. Returned maps are detached from
     the cache and may be modified by the caller.
     """
+    report = compute_structural_potential_report(
+        G,
+        alpha,
+        landmark_ratio=landmark_ratio,
+        validate=validate,
+        error_epsilon=error_epsilon,
+        max_refinements=max_refinements,
+        sample_size=sample_size,
+    )
+    if report.diagnostics is not None:
+        diagnostics = {
+            "__phi_s_landmark_ratio__": report.diagnostics.landmark_ratio,
+            "__phi_s_rmae__": report.diagnostics.rmae,
+            "__phi_s_fallback_exact__": float(report.diagnostics.fallback_exact),
+        }
+        if diagnostics.keys() & report.potential.keys():
+            raise ValueError(
+                "ambiguous diagnostic node label; use compute_structural_potential_report"
+            )
+        report.potential.update(diagnostics)
+    return report.potential
+
+
+def compute_structural_potential_report(
+    G: Any,
+    alpha: float = 2.0,
+    *,
+    landmark_ratio: float | None = None,
+    validate: bool = False,
+    error_epsilon: float = 0.05,
+    max_refinements: int = 3,
+    sample_size: int = 32,
+) -> StructuralPotentialResult:
+    """Return detached node coordinates and separate approximation diagnostics."""
     nodes = tuple(G.nodes())
     validate_structural_graph(G, nodes)
     alpha = finite_real_scalar(alpha, "potential alpha")
     pressure = tuple(_get_dnfr(G, node) for node in nodes)
-    return dict(
-        _structural_potential_cached(
-            G,
-            nodes,
-            pressure,
-            bool(_VECTORIZATION_AVAILABLE),
-            alpha,
-            landmark_ratio=landmark_ratio,
-            validate=validate,
-            error_epsilon=error_epsilon,
-            max_refinements=max_refinements,
-            sample_size=sample_size,
-        )
+    result = _structural_potential_cached(
+        G,
+        nodes,
+        pressure,
+        bool(_VECTORIZATION_AVAILABLE),
+        alpha,
+        landmark_ratio=landmark_ratio,
+        validate=validate,
+        error_epsilon=error_epsilon,
+        max_refinements=max_refinements,
+        sample_size=sample_size,
     )
+    return StructuralPotentialResult(dict(result.potential), result.diagnostics)
 
 
 @cache_tnfr_computation(
@@ -230,12 +278,14 @@ def _structural_potential_cached(
     error_epsilon: float,
     max_refinements: int,
     sample_size: int,
-) -> dict[NodeId, float]:
+) -> StructuralPotentialResult:
     """Cache the potential from already admitted ordered pressure values."""
     nodes = list(node_order)
     delta_nfr = dict(zip(nodes, pressure_values))
     if landmark_ratio is None or not nodes:
-        return _compute_phi_s_exact(G, nodes, delta_nfr, alpha)
+        return StructuralPotentialResult(
+            _compute_phi_s_exact(G, nodes, delta_nfr, alpha)
+        )
 
     ratio = float(landmark_ratio)
     if not math.isfinite(ratio):
@@ -255,18 +305,14 @@ def _structural_potential_cached(
         potential = _compute_phi_s_exact(G, nodes, delta_nfr, alpha)
         if validate:
             _require_finite_exact_potential(potential)
-            potential.update(
-                {
-                    "__phi_s_landmark_ratio__": ratio,
-                    "__phi_s_rmae__": 0.0,
-                    "__phi_s_fallback_exact__": 1.0,
-                }
+            return StructuralPotentialResult(
+                potential, StructuralPotentialDiagnostics(ratio, 0.0, True)
             )
-        return potential
+        return StructuralPotentialResult(potential)
 
     potential = _compute_phi_s_landmarks(G, nodes, delta_nfr, alpha, ratio)
     if not validate:
-        return potential
+        return StructuralPotentialResult(potential)
 
     exact = _compute_phi_s_exact(G, nodes, delta_nfr, alpha)
     _require_finite_exact_potential(exact)
@@ -290,14 +336,9 @@ def _structural_potential_cached(
     fallback_exact = rmae > error_epsilon
     if fallback_exact:
         potential, rmae = exact, 0.0
-    potential.update(
-        {
-            "__phi_s_landmark_ratio__": ratio,
-            "__phi_s_rmae__": rmae,
-            "__phi_s_fallback_exact__": float(fallback_exact),
-        }
+    return StructuralPotentialResult(
+        potential, StructuralPotentialDiagnostics(ratio, rmae, fallback_exact)
     )
-    return potential
 
 
 def _require_finite_exact_potential(potential: dict[Any, float]) -> None:
@@ -711,6 +752,9 @@ class CoherenceLengthEstimate:
 
 __all__ = [
     "compute_structural_potential",
+    "compute_structural_potential_report",
+    "StructuralPotentialResult",
+    "StructuralPotentialDiagnostics",
     "compute_phase_gradient",
     "compute_phase_curvature",
     "observe_phase_curvature",

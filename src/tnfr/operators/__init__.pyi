@@ -39,11 +39,37 @@ from .derived_expansion import DerivedExpansionPolicy as DerivedExpansionPolicy
 from .derived_expansion import (
     execute_derived_expansion_stage as execute_derived_expansion_stage,
 )
+from .dissonance_selection import BatchArrivalDecision as BatchArrivalDecision
+from .dissonance_selection import (
+    CompetingEmissionDissonanceFloorResult as CompetingEmissionDissonanceFloorResult,
+)
+from .dissonance_selection import (
+    CompetingEmissionResonanceResult as CompetingEmissionResonanceResult,
+)
+from .dissonance_selection import DissonanceArrivalDecision as DissonanceArrivalDecision
+from .dissonance_selection import (
+    EmissionDissonanceFloorResult as EmissionDissonanceFloorResult,
+)
 from .dissonance_selection import (
     PressureRequestedDissonance as PressureRequestedDissonance,
 )
 from .dissonance_selection import (
     ResonanceDissonanceDecision as ResonanceDissonanceDecision,
+)
+from .dissonance_selection import (
+    execute_batch_arrival_decision as execute_batch_arrival_decision,
+)
+from .dissonance_selection import (
+    execute_competing_emission_to_dissonance_floor as execute_competing_emission_to_dissonance_floor,
+)
+from .dissonance_selection import (
+    execute_competing_emission_with_resonance as execute_competing_emission_with_resonance,
+)
+from .dissonance_selection import (
+    execute_dissonance_arrival_decision as execute_dissonance_arrival_decision,
+)
+from .dissonance_selection import (
+    execute_emission_to_dissonance_floor as execute_emission_to_dissonance_floor,
 )
 from .dissonance_selection import (
     execute_pressure_requested_dissonance as execute_pressure_requested_dissonance,
@@ -258,6 +284,25 @@ from .self_organization_selection import (
 )
 from .self_organization_selection import (
     observe_self_organization_eligibility as observe_self_organization_eligibility,
+)
+from .waiting_emission import EmissionFloorVisitResult as EmissionFloorVisitResult
+from .waiting_emission import (
+    ResonanceLocalOpportunityResult as ResonanceLocalOpportunityResult,
+)
+from .waiting_emission import (
+    ResonanceWaitingEmissionResult as ResonanceWaitingEmissionResult,
+)
+from .waiting_emission import (
+    execute_emission_to_floor_visit as execute_emission_to_floor_visit,
+)
+from .waiting_emission import (
+    execute_native_waiting_emission as execute_native_waiting_emission,
+)
+from .waiting_emission import (
+    execute_resonance_local_opportunity as execute_resonance_local_opportunity,
+)
+from .waiting_emission import (
+    execute_resonance_waiting_emission as execute_resonance_waiting_emission,
 )
 from .word_execution import (
     preflight_network_mutation_sequence as preflight_network_mutation_sequence,

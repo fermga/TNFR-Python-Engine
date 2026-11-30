@@ -146,9 +146,10 @@ phase coordinate, including all environmental nodes.
 The [proof](../../../theory/nodal/SINE_CONSERVATIVE_PREPARATION.md#sine-conservative-formation-retention)
 connects the two corridors and the retained band on one orbit. Its source and
 target centers are defined through that exact flow; their numerical values
-remain unavailable. Preparing a concrete source and reserving its response
-requires the separate admission in the
-[execution plan](../../../theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate).
+remain unavailable from this proof. The intermediate saddle preparation
+below has explicit coordinates. A new evaluation of a concrete source
+and its reserved response requires selection by the
+[research program](../../../theory/RESEARCH_PROGRAM.md#research-current-question).
 The [contract](../../contracts/relational/SINE_SADDLE_CERTIFICATES.md#sine-conservative-formation-retention)
 separates conditional existence, captured-state observations and forecasts.
 

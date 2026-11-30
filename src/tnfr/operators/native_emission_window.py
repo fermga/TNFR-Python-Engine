@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from .event_timing import OperatorEventSchedule
 
 from .._exact_time import finite_represented_real, represented_fraction
+from ..alias import _node_scalar_epi
 from ..constants.canonical import ZHIR_THRESHOLD_XI_CANONICAL
 from ..dynamics._mutation_occurrence import (
     CONSUME_POLICY,
@@ -446,36 +447,47 @@ class NativeResonanceReceptionDispatch:
     reception: EligibleReceptionDispatch | None = None
 
 
+def _closed_unit_pair(graph: Any, label: str) -> tuple[Any, Any]:
+    """Return the two members in the engine's actual visit order."""
+    from ..dynamics.propagation import _coupling_weight
+
+    pair = tuple(graph.nodes)
+    if (
+        len(pair) != 2
+        or graph.is_directed()
+        or graph.is_multigraph()
+        or graph.number_of_edges() != 1
+        or not graph.has_edge(*pair)
+        or _coupling_weight(graph, *pair) != 1.0
+    ):
+        raise ValueError(f"{label} requires a simple undirected unit pair")
+    return pair[0], pair[1]
+
+
 class _PeerReceptionCrossing:
     """Call-local reads bracketing actual RA dispatch on a closed pair."""
 
-    def __init__(self, graph: Any, policy: ReceptionCompatibilityPolicy) -> None:
-        from ..dynamics.propagation import _coupling_weight
-
-        self.pair = tuple(graph.nodes)
-        if (
-            len(self.pair) != 2
-            or graph.is_directed()
-            or graph.is_multigraph()
-            or graph.number_of_edges() != 1
-            or not graph.has_edge(*self.pair)
-            or _coupling_weight(graph, *self.pair) != 1.0
-        ):
-            raise ValueError(
-                "Reception crossing requires a simple undirected unit pair"
-            )
+    def __init__(
+        self,
+        graph: Any,
+        policy: ReceptionCompatibilityPolicy,
+        changed_form_receiver: Any,
+    ) -> None:
+        self.pair = _closed_unit_pair(graph, "Reception crossing")
         if graph.graph.get("VALIDATE_OPERATOR_PRECONDITIONS") is not True:
             raise ValueError(
                 "Reception crossing requires strict operator preconditions"
             )
         self.policy = policy
+        self.changed_form_receiver = changed_form_receiver
+        self.pending_change: tuple[float, float] | None = None
         self.returns: list[
             tuple[ReceptionCompatibilityDecision, ReceptionCompatibilityDecision]
         ] = []
         # Admit the policy and both members' actual phase/capacity before AL.
-        self.observe(graph, self.pair[0])
+        self._compatibility(graph, self.pair[0])
 
-    def observe(self, graph: Any, source: Any) -> ReceptionCompatibilityDecision:
+    def _compatibility(self, graph: Any, source: Any) -> ReceptionCompatibilityDecision:
         a, b = self.pair
         receiver = b if source == a else a
         decision = observe_reception_compatibility(graph, receiver, self.policy)
@@ -483,27 +495,47 @@ class _PeerReceptionCrossing:
             raise RuntimeError("Reception crossing lost its sole incoming source")
         return decision
 
+    def observe(
+        self, graph: Any, source: Any
+    ) -> tuple[ReceptionCompatibilityDecision, float | None]:
+        before = self._compatibility(graph, source)
+        form = None
+        if (
+            self.changed_form_receiver is not _MISSING
+            and before.eligible
+            and before.node == self.changed_form_receiver
+        ):
+            form = _node_scalar_epi(graph, source)
+        return before, form
+
     def record_return(
-        self, graph: Any, source: Any, before: ReceptionCompatibilityDecision
+        self,
+        graph: Any,
+        source: Any,
+        entry: tuple[ReceptionCompatibilityDecision, float | None],
     ) -> None:
-        after = self.observe(graph, source)
+        before, form_before = entry
+        after = self._compatibility(graph, source)
         if (before.target_phase, before.target_capacity) != (
             after.target_phase,
             after.target_capacity,
         ):
             raise RuntimeError("native RA changed its peer's phase or capacity")
         self.returns.append((before, after))
+        if form_before is not None and after.eligible:
+            form_after = _node_scalar_epi(graph, source)
+            if form_after != form_before:
+                self.pending_change = (form_before, form_after)
 
     def finish(
         self, graph: Any, window: NativeEmissionWindowDispatch
     ) -> NativeResonanceReceptionDispatch:
         source = window.source_result
-        actual = tuple(
-            d.node for d in source.native_batch.dispatches if d.glyph == "RA"
-        )
+        resonances = tuple(d for d in source.native_batch.dispatches if d.glyph == "RA")
         observed = tuple(before.candidates[0] for before, _ in self.returns)
-        if observed != actual:
+        if observed != tuple(d.node for d in resonances):
             raise RuntimeError("Reception crossing lost an actual Resonance boundary")
+        change, self.pending_change = self.pending_change, None
         if not self.returns:
             return NativeResonanceReceptionDispatch(window, "no_resonance")
         local_actions = {
@@ -526,10 +558,24 @@ class _PeerReceptionCrossing:
             return NativeResonanceReceptionDispatch(
                 window, "not_compatible", before, after
             )
-        if before.eligible:
+        reason = "newly_compatible"
+        if before.eligible and change is None:
             return NativeResonanceReceptionDispatch(
                 window, "already_compatible", before, after
             )
+        if change is not None:
+            (dispatch,) = resonances
+            index = self.pair.index(dispatch.node)
+            left, right = dispatch.before.exact_epi, dispatch.after.exact_epi
+            if (
+                not dispatch.returned
+                or left is None
+                or right is None
+                or (left[index], right[index]) != change
+                or _node_scalar_epi(graph, dispatch.node) != change[1]
+            ):
+                raise RuntimeError("Changed Resonance lost its source form")
+            reason = "changed_resonance"
 
         from ..dynamics._operator_form_history import (
             capture_native_form_history,
@@ -550,9 +596,16 @@ class _PeerReceptionCrossing:
             )
             if not reception.executed or reception.compatibility != after:
                 raise RuntimeError("Reception did not consume the post-RA source")
+            if change is not None:
+                assert reception.stage_result is not None
+                (reading,) = reception.stage_result.reception_observations
+                if reading.neighbor_epi_values != (change[1],):
+                    raise RuntimeError(
+                        "Reception did not read the delivered Resonance form"
+                    )
             finish_native_form_history(graph.nodes[node], form_before)
             return NativeResonanceReceptionDispatch(
-                window, "newly_compatible", before, after, reception
+                window, reason, before, after, reception
             )
         except BaseException as failure:
             transaction.restore_after_failure(graph, failure)
@@ -578,9 +631,29 @@ def execute_native_emission_with_reception_crossing(
     The EN has its own transaction. No prior event, counter value or returned
     report can open this crossing again. The stage retains native lag counts.
     """
+    return _execute_peer_reception_window(
+        graph,
+        policy,
+        duration=duration,
+        method=method,
+        n_jobs=n_jobs,
+        episode_window=episode_window,
+    )
+
+
+def _execute_peer_reception_window(
+    graph: Any,
+    policy: ReceptionCompatibilityPolicy,
+    *,
+    duration: Any,
+    method: str | None,
+    n_jobs: int | None,
+    episode_window: int | None = None,
+    changed_form_receiver: Any = _MISSING,
+) -> NativeResonanceReceptionDispatch:
     request = GraphTransactionSnapshot(graph)
     try:
-        crossing = _PeerReceptionCrossing(graph, policy)
+        crossing = _PeerReceptionCrossing(graph, policy, changed_form_receiver)
     except BaseException as failure:
         request.restore_after_failure(graph, failure)
         raise

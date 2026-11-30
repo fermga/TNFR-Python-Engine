@@ -45,7 +45,8 @@ def test_missing_cached_component_still_uses_its_validated_phase(monkeypatch):
     graph = nx.path_graph(2)
     graph.nodes[0]["theta"] = 0.0
     graph.nodes[1]["theta"] = 0.25
-    cache = get_trig_cache(graph)
+    # Inject a genuinely incomplete snapshot. Public reads return detached coordinates.
+    cache = deepcopy(get_trig_cache(graph))
     cache.sin.pop(1)
     monkeypatch.setattr(coordination, "get_trig_cache", lambda _graph: cache)
     calls = []

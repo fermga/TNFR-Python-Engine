@@ -7,8 +7,8 @@ from dataclasses import fields
 from pathlib import Path
 from typing import Any
 
-from ..sdk.utils import export_to_json, import_from_json
-from ..utils.io import json_dumps
+from ..sdk.utils import _encode_export_json, import_from_json
+from ..utils.io import safe_write
 from .utils import probability_argument
 
 
@@ -16,11 +16,15 @@ def _emit(data: Any, output: Path | None) -> None:
     """Keep structured results on stdout and use the shared atomic file writer."""
     # ASCII escapes keep redirected JSON usable on Windows legacy code pages;
     # the shared file writer still emits UTF-8. Both decode to the same values.
-    payload = json_dumps(data, indent=2, ensure_ascii=True, allow_nan=False)
+    payload = _encode_export_json(data, indent=2, ensure_ascii=output is None)
+    _write_payload(payload, output)
+
+
+def _write_payload(payload: str, output: Path | None) -> None:
     if output is None:
         print(payload)
     else:
-        export_to_json(data, output)
+        safe_write(output, lambda stream: stream.write(payload))
 
 
 def _distinct_paths(args: argparse.Namespace) -> None:
@@ -57,12 +61,15 @@ def cmd_network(args: argparse.Namespace) -> int:
     result = run_study(specification).to_dict()
     # Validate both payloads before any destination can change. Individual file
     # replacement is atomic; this is not a multi-file transaction or checkpoint.
-    declaration = specification.to_dict()
-    json_dumps(result, allow_nan=False)
-    json_dumps(declaration, allow_nan=False)
-    _emit(result, args.output)
-    if args.export_spec is not None:
-        export_to_json(declaration, args.export_spec)
+    payload = _encode_export_json(result, indent=2, ensure_ascii=args.output is None)
+    declaration = (
+        _encode_export_json(specification.to_dict(), indent=2, ensure_ascii=False)
+        if args.export_spec is not None
+        else None
+    )
+    _write_payload(payload, args.output)
+    if declaration is not None:
+        _write_payload(declaration, args.export_spec)
     return 0
 
 

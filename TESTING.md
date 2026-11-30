@@ -83,6 +83,29 @@ contract check does not automatically have the same scope as a producer.
 Finish source changes and independent review before the final regression run;
 if code changes during that run, its result cannot alone validate the new
 source. Record the final interpreter, selection, skipped scope and checks.
+The [consumed trajectory inventory](tests/consumed_trajectories.txt) identifies
+individual test functions and their parameterized preparations. Collection
+marks these cases skipped before fixture setup, including explicit paths and
+`--run-admitted-research`. The inventory travels with the checkout regardless
+of local artifact availability. Keep construction-only helpers, graph-free
+calculations, injected admission controls and read-only evidence checks in the
+routine suite. The [recovery reader](tests/operators/test_acquired_edge_recovery.py)
+authenticates the retained failure, both subsequent controls and their sources.
+Missing local evidence produces an explicit skip and a digest mismatch fails.
+
+For a newly admitted experiment, mark its entry point `admitted_research` and
+select that node explicitly with `--run-admitted-research` under the frozen
+protocol. Once its budget is consumed, register the node in the inventory
+before running routine validation. The flag controls selection. The current
+research program and frozen protocol supply authorization.
+
+Some historical controls declare an explicit replication protocol. The marked
+barbell response, one- and two-port contact, and directed-form trajectory tests
+use `--run-admitted-research` for such an authorized replication in a fresh
+output location. Their static predictions, admission and algebra tests remain
+independently selectable. A protocol with an exhausted attempt budget stays
+blocked by the consumed inventory under the same flag.
+
 For long runs, retain verbose output and JUnit XML so failures remain identifiable
 before completion; keep a failed run's evidence when validating its corrections.
 Close the audit when reproduced defects in that scope are corrected and its

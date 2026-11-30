@@ -5,8 +5,8 @@
 Implemented diagnostic interfaces for graph and time-series observations,
 plus separate frozen-calibration forecast APIs. This guide owns their current
 engineering contracts; field definitions belong to the
-[tetrad guide](STRUCTURAL_FIELDS_TETRAD.md), and physical admission and priorities
-belong to the [research execution plan](../theory/research/FIVE_STAGE_EXECUTION_PLAN.md#supporting-measurement-bridge).
+[tetrad guide](STRUCTURAL_FIELDS_TETRAD.md). The research program owns the
+[prerequisites for physical mapping](../theory/RESEARCH_PROGRAM.md#physical-mapping-prerequisite).
 The [reported-observation archive](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/archive/REPORTED_INTERFACE_OBSERVATIONS.md)
 retains source-bound static, grid-frequency and EEG summaries with their replay
 limits. They are not current API validation or reserved forecasts.
@@ -66,11 +66,10 @@ recommendation policies (see
   `|wrap(φᵢ − φⱼ)| ≤ Δφ_max`);
 - phase-gradient stress `|∇φ|` (local desynchronisation);
 - phase-curvature stress `|K_φ|` (local circular-mean mismatch);
-- structural potential `Φ_s` (global pressure, reported as telemetry, not folded
-  into the ranking);
-- coherence length `ξ_C`; only its product-fit branch has path-length units.
-  The shared estimator can expose provenance, but the multichannel numeric
-  series does not retain its fit/fallback branch;
+- structural potential `Φ_s`, the distance-weighted pressure of reachable
+  peers at each node, reported separately from the ranking;
+- coherence length `ξ_C`, with the [per-window method and units](#honest-redundancy-caveat)
+  retained by the temporal and multichannel adapters;
 - incident gate-violation pressure;
 - a configured operator recommendation with declared grammar rationale.
 
@@ -194,11 +193,18 @@ of the same signals. Different formulas do not prove statistical independence,
 causal relevance or additional predictive information. Their dependence and
 the fit/fallback branch must be measured on the retained evaluation data.
 
-`MultichannelWindowSeries.xi_c` retains numeric estimates only. It cannot tell
-whether a sample came from the product fit or spectral fallback; the current
-`SynchronyDiscrimination` report does not restore that evidence. Obtain
-`estimate_coherence_length_with_provenance` on the actual prepared graph when
-branch interpretation matters, rather than inferring it from the value.
+Read `series.xi_c[i]` together with `series.xi_c_provenance[i]`.
+Both window adapters record the estimator used on the corresponding graph.
+`series.as_dict()["xi_c_provenance"][i]` exposes its method, availability
+and units. A distance fit has path-length units. The spectral fallback
+returns a dimensionless mode scale.
+
+For the multichannel comparison, `report.metadata["xi_c_comparison"]`
+records which methods occurred, how many windows contributed and why a
+comparison was unavailable. A mix of fit and fallback, incompatible
+estimator policies, or a legacy numeric series without matching provenance
+excludes ξ_C from best-channel selection. Other available channels remain
+eligible. [Field contract](STRUCTURAL_FIELDS_TETRAD.md#coherence-length)
 
 The multichannel evaluator reports `max(AUC, 1-AUC)` after assigning each window
 its majority label. This orientation-free score uses the supplied evaluation
@@ -254,11 +260,11 @@ data or dependencies can yield skipped reports, which are not validation passes.
 
 ## API reference
 
-These APIs distinguish implemented engineering behavior from physical
-admission. The [execution plan](../theory/research/FIVE_STAGE_EXECUTION_PLAN.md)
-owns stage status; the [passive transport protocol](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/PASSIVE_TRANSPORT_PROTOCOL.md)
-owns independent measurement conditions. Historical reports are not replayed
-by API regression tests.
+These APIs expose observations and forecasts on supplied data. The
+[research program](../theory/RESEARCH_PROGRAM.md#research-current-question)
+sets the current research task. The archived
+[passive transport protocol](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/PASSIVE_TRANSPORT_PROTOCOL.md)
+retains the independent measurement conditions for its own studies.
 
 ### Static spatial — `tnfr.validation.structural_interface`
 
@@ -433,7 +439,7 @@ admits the full physical model or replaces the primary research queue.
 
 - Field definitions: [STRUCTURAL_FIELDS_TETRAD.md](STRUCTURAL_FIELDS_TETRAD.md)
 - Grammar contracts and verification: [Unified grammar](../theory/UNIFIED_GRAMMAR_RULES.md#9-verification-and-reporting)
-- Primary theory: [AGENTS.md](../AGENTS.md)
+- Foundational definitions and evidence levels appear in the [conceptual core](../theory/CONCEPTUAL_CORE.md).
 - Scheffer et al. (2009), *Early-warning signals for critical transitions*, Nature.
 - Dakos et al. (2012), *Methods for detecting early warnings of critical
   transitions in time series*, PLoS ONE.

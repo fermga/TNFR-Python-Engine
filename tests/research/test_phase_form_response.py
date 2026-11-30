@@ -154,13 +154,18 @@ def test_evidence_binds_issued_declaration_results_and_working_source(produced):
     assert evidence["tail_status"] == "UNASSESSED_FINITE_WINDOW"
 
 
-def test_existing_frozen_artifact_cannot_be_overwritten(produced, monkeypatch):
-    output, _ = produced
+@pytest.mark.parametrize("name", ["declaration.json", "result.json", "evidence.json"])
+def test_existing_frozen_artifact_cannot_be_overwritten(tmp_path, monkeypatch, name):
+    output = tmp_path
+    frozen = output / name
+    frozen.write_bytes(b"retained")
     monkeypatch.setattr(
         response, "_run_case", lambda *_: pytest.fail("must reject before evolution")
     )
     with pytest.raises(FileExistsError, match="fresh output"):
         response.run_phase_form_response(output)
+    assert list(output.iterdir()) == [frozen]
+    assert frozen.read_bytes() == b"retained"
 
 
 def test_changed_declaration_rejects_evidence_instead_of_refitting(

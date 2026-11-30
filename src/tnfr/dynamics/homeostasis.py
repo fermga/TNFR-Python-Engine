@@ -69,10 +69,11 @@ class StructuralHomeostasis:
     The configured selection map requests Emission (AL) for low signed EPI,
     Contraction (NUL) for high signed EPI, Expansion (VAL) for low capacity,
     Silence (SHA) for high capacity and Coherence (IL) for high signed pressure.
-    Contraction changes capacity, not EPI; Coherence changes phase and does not
-    guarantee lower pressure. No request guarantees a return to its triggering
-    range. The lower pressure endpoint is retained configuration but is not
-    consumed by this policy.
+    Contraction scales capacity and stored pressure, and also scales EPI on
+    the edge-aware branch before projection. Coherence acts on stored
+    pressure and can adjust phase. Return to the triggering range depends
+    on the live operator and its configuration. Only the upper pressure
+    endpoint enters selection.
     """
 
     def __init__(

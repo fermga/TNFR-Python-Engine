@@ -1059,3 +1059,114 @@ def test_only_unchanging_builtin_rates_are_reused_within_an_integration(
         integrators.update_epi_via_nodal_equation(separated, dt=0.125, method=method)
     assert graph.graph["_t"] == separated.graph["_t"] == 0.5
     assert dict(graph.nodes(data=True)) == dict(separated.nodes(data=True))
+
+
+@pytest.mark.parametrize("route", ["scalar", "vectorized"])
+@pytest.mark.parametrize(
+    ("start", "duration"), [(2**53, 2), (2**53 + 2, 2), (2**53 - 2, 4)]
+)
+def test_forced_rk4_requires_every_represented_midpoint(
+    monkeypatch, route, start, duration
+):
+    graph = _integration_route(monkeypatch, route)
+    graph.graph.update(
+        DT_MIN=2.0, _t=start, GAMMA={"type": "harmonic", "beta": 0.25, "phi": -start}
+    )
+    before = copy.deepcopy(dict(graph.nodes(data=True)))
+    with pytest.raises(NetworkConfigError, match="midpoint"):
+        integrators.update_epi_via_nodal_equation(graph, dt=duration, method="rk4")
+    assert graph.graph["_t"] == start
+    assert dict(graph.nodes(data=True)) == before
+    graph.graph["GAMMA"] = {"type": "none"}
+    integrators.update_epi_via_nodal_equation(graph, dt=duration, method="rk4")
+    assert graph.graph["_t"] == start + duration
+
+
+@pytest.mark.parametrize("route", ["scalar", "vectorized"])
+def test_translated_harmonic_stages_use_declared_rk4_weights(monkeypatch, route):
+    start = 2**52
+    graph = _integration_route(monkeypatch, route)
+    graph.graph.update(
+        DT_MIN=0.0,
+        _t=start,
+        GAMMA={"type": "harmonic", "beta": 0.25, "omega": 1.0, "phi": -start},
+    )
+    graph.nodes[0].update({EPI_PRIMARY: 0.2, VF_PRIMARY: 0.0, DNFR_PRIMARY: 0.0})
+    integrators.update_epi_via_nodal_equation(graph, dt=2.0, method="rk4")
+    expected = 0.2 + 0.5 * (4 * math.sin(1.0) + math.sin(2.0)) / 6
+    assert graph.nodes[0][EPI_PRIMARY] == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("theta", [float(2**55), -float(2**55), 0.5, math.tau - 0.05])
+@pytest.mark.parametrize("rate", [0.0, 0.2, -0.7])
+def test_extended_phase_composes_represented_phasors(monkeypatch, theta, rate):
+    import cmath
+    from types import SimpleNamespace
+    from tnfr.dynamics import canonical
+
+    graph = _graph(extended=True)
+    graph.nodes[0]["theta"] = theta
+    monkeypatch.setattr(
+        canonical,
+        "compute_extended_nodal_system",
+        lambda **kwargs: SimpleNamespace(phase_derivative=rate, dnfr_derivative=0.0),
+    )
+    integrators.update_epi_via_nodal_equation(graph, dt=1.0, method="euler")
+    actual = graph.nodes[0]["theta"]
+    assert 0 <= actual < math.tau
+    assert cmath.exp(1j * actual) == pytest.approx(
+        cmath.exp(1j * theta) * cmath.exp(1j * rate), abs=1e-14
+    )
+
+
+def test_late_rk4_clock_collapse_precedes_every_extension_callback(monkeypatch):
+    from tnfr.gamma import GAMMA_REGISTRY, GammaEntry
+
+    seen = []
+
+    def forcing(graph, node, clock, spec):
+        seen.append(clock)
+        return 0.0
+
+    monkeypatch.setitem(GAMMA_REGISTRY, "clock_probe", GammaEntry(forcing, False))
+    graph = _graph()
+    graph.graph.update(_t=2**53 - 2, DT_MIN=2.0, GAMMA={"type": "clock_probe"})
+    with pytest.raises(NetworkConfigError, match="midpoint"):
+        integrators.update_epi_via_nodal_equation(graph, dt=4.0, method="rk4")
+    assert seen == []
+    integrators.update_epi_via_nodal_equation(graph, dt=4.0, method="euler")
+    assert seen == [2**53 - 2, 2**53]
+
+
+@pytest.mark.parametrize("route", ["scalar", "vectorized"])
+@pytest.mark.parametrize("beta,omega,expected", [(0.25, 0.0, 0.625), (0.0, 1.0, 0.125)])
+def test_stationary_harmonic_does_not_require_a_distinct_midpoint(
+    monkeypatch, route, beta, omega, expected
+):
+    graph = _integration_route(monkeypatch, route)
+    start = float(2**53)
+    graph.graph.update(
+        DT_MIN=0.0,
+        _t=start,
+        GAMMA={"type": "harmonic", "beta": beta, "omega": omega, "phi": math.pi / 2},
+    )
+    graph.nodes[0].update({EPI_PRIMARY: 0.125, VF_PRIMARY: 0.0, DNFR_PRIMARY: 0.0})
+    integrators.update_epi_via_nodal_equation(graph, dt=2.0, method="rk4")
+    assert graph.graph["_t"] == start + 2
+    assert graph.nodes[0][EPI_PRIMARY] == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("route", ["scalar", "vectorized"])
+def test_zero_harmonic_gain_preserves_parameter_admission(monkeypatch, route):
+    graph = _integration_route(monkeypatch, route)
+    start = float(2**53)
+    graph.graph.update(
+        _t=start,
+        DT_MIN=0.0,
+        GAMMA={"type": "harmonic", "beta": 0.0, "omega": 1.0, "phi": True},
+    )
+    before = copy.deepcopy(dict(graph.nodes(data=True)))
+    with pytest.raises(ValueError, match="Gamma phi"):
+        integrators.update_epi_via_nodal_equation(graph, dt=2.0, method="rk4")
+    assert graph.graph["_t"] == start
+    assert dict(graph.nodes(data=True)) == before

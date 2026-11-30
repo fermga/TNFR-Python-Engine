@@ -3,6 +3,7 @@
 import math
 from copy import deepcopy
 from fractions import Fraction
+from types import SimpleNamespace
 
 import networkx as nx
 import pytest
@@ -13,7 +14,7 @@ from tnfr.node import NodeNX
 from tnfr.operators import _op_RA, apply_glyph, get_glyph_factors
 from tnfr.physics.reception_realization import certify_reception_epi_realization
 from tnfr.physics.resonance_realization import certify_resonance_epi_realization
-from tnfr.types import real_scalar_epi
+from tnfr.types import real_scalar_epi, serialize_bepi
 
 _ROUTES = ("kernel", "glyph", "resonance-certificate", "reception-certificate")
 _TINY = Fraction(1, 2**1200)
@@ -67,6 +68,28 @@ def _snapshot(graph):
         deepcopy(graph.graph.get("ra_metrics")),
         deepcopy(graph.graph.get("_ra_c_tracking")),
     )
+
+
+@pytest.mark.parametrize("invalid_node", (0, 1), ids=("target", "input"))
+@pytest.mark.parametrize("invalid", (True, _TINY))
+def test_kernel_rejects_lossy_epi_before_reading_the_node_adapter(invalid_node, invalid):
+    graph = _graph()
+    graph.nodes[invalid_node]["EPI"] = invalid
+    graph.graph["COLLECT_RA_METRICS"] = True
+    before = _snapshot(graph)
+    with pytest.raises(TNFRValueError, match="EPI"):
+        _execute(graph, "kernel")
+    assert _snapshot(graph) == before
+
+
+def test_protocol_kernel_blends_the_admitted_signed_coordinate_of_serialized_epi():
+    neighbor = SimpleNamespace(EPI=serialize_bepi(-0.5), epi_kind="wave", theta=0.0)
+    target = SimpleNamespace(
+        EPI=serialize_bepi(-0.25), epi_kind="wave", vf=1.0, theta=0.0,
+        graph={}, neighbors=lambda: (neighbor,),
+    )
+    _op_RA(target, {"RA_epi_diff": 0.5})
+    assert target.EPI == -0.375
 
 
 @pytest.mark.parametrize("route", _ROUTES)

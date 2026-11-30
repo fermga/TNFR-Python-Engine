@@ -484,8 +484,9 @@ current public/staged AL does not call that legacy policy.
 | Emission amplitude $b$ | configured positive gain | Operational parameter; channel and direction are contractual |
 | Strict activation ceiling / capacity floor | $0.5$ / $0.5$ by default | Separate configured admission policies |
 
-**Properties**:
-- **Irreversible**: Sets an immutable activation flag. Re-emission increments an activation counter but preserves the original timestamp.
+**Public and staged lifecycle**
+
+- **Irreversible**: A first emission sets the activation flag. Re-emission with retained lineage increments its activation count and preserves the original timestamp.
 - **Genealogical**: Maintains structural lineage tracking (origin timestamp, parent references, derived node list).
 - **Latency-aware**: Detects and clears silence (SHA) latency state on reactivation.
 - **All-target time basis**: One accepted AL stage assigns one common timestamp
@@ -499,8 +500,13 @@ current public/staged AL does not call that legacy policy.
   Consumed state and thresholds are admitted before conversion/comparison;
   invalid authoritative aliases cannot fall through. The nonnegative integer
   `MIN_NETWORK_DEGREE_COUPLING` controls an isolation warning, not rejection.
-- Post: EPI does not decrease; $\nu_f$, phase and $\Delta\text{NFR}$ remain
-  unchanged; the activation flag is set.
+- Post: EPI does not decrease. The glyph preserves $\nu_f$, phase and
+  $\Delta\text{NFR}$. Public and staged execution set or retain the activation
+  flag. By default a [waiting-driven native AL](EMISSION_EPISODES.md#waiting-emission-handoff)
+  executes the direct glyph, advances the node's grammar and records AL as
+  its source. This path has no activation flag or lineage write. On a closed
+  pair the [last-member entry](EMISSION_EPISODES.md#native-waiting-emission)
+  can realize the same request through one counted held episode.
 
 ### 4.2 Transition (NAV)
 
@@ -510,11 +516,11 @@ prove transitions between them.
 
 **Public/staged transformation** (regime-dependent):
 
-| Regime | $\nu_f$ change | $\theta$ shift | Handler-pressure retention |
+| Selected source regime | $\nu_f$ change | $\theta$ shift | Handler-pressure retention |
 |--------|---------------|----------------|--------------------------|
-| Latent → Active | +20% | $+0.1$ | $0.7$ |
-| Active → Active | configurable | $+0.2$ | $0.8$ |
-| Resonant → Active | $-5\%$ | $+0.15$ | $0.9$ |
+| Latent | +20% | $+0.1$ | $0.7$ |
+| Active | configurable | $+0.2$ | $0.8$ |
+| Resonant | $-5\%$ | $+0.15$ | $0.9$ |
 
 These retention factors multiply the low-level handler output, after its
 configured pressure/capacity mixture and jitter, not the incoming stored
@@ -930,6 +936,14 @@ capacities, not the presence of an active emission. $\eta=0$ requires equality,
 while $\eta=1$ permits any admitted capacity pair. A zero capacity freezes the
 unforced continuous form row, not all possible hybrid EN jumps. Requiring
 strictly positive receiving capacity would be a different additional premise.
+
+For a fixed receiver capacity $t$ and $0<\eta<1$, write $q=1-\eta$.
+Splitting the capacity test at source capacity $s=t$ gives the closed interval
+$qt\le s\le t/q$. The kernel computes both endpoints once per receiver test
+in exact rational arithmetic. Rounding the lower bound up and the upper bound
+down to binary64 preserves membership for every represented source, including
+subnormals. At $\eta=0$ it tests equality and at $\eta=1$ all nonnegative
+capacities qualify. Every candidate still requires a valid circular phase gap.
 
 The [conditional dispatch](../src/tnfr/operators/reception_selection.py) uses
 one receiver and the incoming support order. Let $N_i$ be that candidate tuple
@@ -1419,10 +1433,116 @@ The [collective handoff foundation](nodal/SINE_COLLECTIVE_PRESSURE_HANDOFF.md)
 formalizes this continuous-state equivalence while retaining the changed
 execution context. Reciprocal default IL/OZ pressure gains do not make the
 complete actions inverses.
+In a [phase-aligned triangle](EMISSION_EPISODES.md#dissonance-arrival-source-rate),
+the propagated OZ increment identified the source's post-OZ pressure.
+Two different source capacities produced the same complete receiver record
+and different source form rates during the subsequent Emission.
+With [frequency weighting](EMISSION_EPISODES.md#frequency-weighted-dissonance-growth),
+the receiver's own capacity and the arrival give the source rate when the
+source capacity is at most the receiver's. Across both capacity orderings
+the same expression gives a lower bound under the declared held law.
+At an [offered native visit](NATIVE_OPERATOR_DYNAMICS.md#native-receiver-choice-after-dissonance),
+delivery of the public OZ increment moved the receiving node across its
+normalized pressure threshold and changed its executed glyph from RA to NAV.
 Implementation: [local glyph](../src/tnfr/operators/__init__.py),
 [public propagation](../src/tnfr/operators/dissonance.py),
 [shared stage](../src/tnfr/operators/_dissonance_stage_kernel.py);
 [signed cancellation and noise controls](../tests/operators/test_dissonance_jacobi_stage.py).
+
+<a id="source-selected-dissonance-offer"></a>
+#### Can a source's measured state select a propagating Dissonance?
+
+**Comparison fixed before evaluation.** Use the unit triangle from the
+[receiver decision study](NATIVE_OPERATOR_DYNAMICS.md#native-receiver-choice-after-dissonance)
+before its first new operator. In A, B, C order fix forms (1/4, 11/32, 11/32),
+pressures (1/2, 0, 1/32), phases (0, 2 pi/3, 0) and zero acceleration.
+B's capacity is 6, C's is 1. Set A's capacity to 1/2 or 2. Keep seed 43,
+structural time 1, zero waiting counts and the prefixes AL IL OZ IL on A
+and AL IL on the peers. Use the same strict grammar, factor policy,
+default OZ gain `g=(pi+1)/pi`, phase threshold pi/2 and noise disabled.
+
+Measure Sense Index on the whole population once in each arm and read the
+[default selector](../src/tnfr/dynamics/selectors.py) on A. A supplies the
+maximum pressure magnitude 1/2 in both arms. B supplies the maximum capacity.
+For capacity `a` on A and weights `alpha,beta,gamma`, A's Sense Index is
+`alpha*a/6 + 2*beta/3`. The pressure term vanishes at normalized pressure
+one. With B still maximal, the lower Sense Index cutoff 0.25 occurs at
+`a=6*(0.25-2*beta/3)/alpha`, about 1.01165. Under the current thresholds
+the cutoff belongs to the OZ side. At a=1/2 predict OZ, and at a=2
+predict NAV in the middle band. The aligned AC edge has the same potential
+frequency weight 1/2 in both preparations.
+
+Offer one conditional action on A. Only a returned OZ proposal calls the
+[single-target stage](../src/tnfr/operators/network_stage.py) with exact
+operator and strict preconditions, frequency weighting and no pressure
+refresh. A's latest IL has resolved its earlier OZ. Predict one new OZ on
+A, pressure `g/2` and one unit of U2 debt. C should record one increment
+from A of `(g-1)/4`, above the 0.05 threshold. B lies outside the phase
+gate. If the source proposes NAV, record the proposal and end the offer
+with no dispatch. Compare actual words, pressures, receipts, structural
+time and both waiting counts. The budget is two selector readings and at
+most one OZ stage per reading. Stop at delivery, abstention, a refused
+stage or a named mismatch. No peer visit is offered in this comparison.
+
+**Observed source choice and delivery.** The [paired engine test](../tests/operators/test_dissonance_arrival_selection.py)
+used the source proposal to decide whether to call the stage. Both arms
+started with the same normalized pressure of one on A.
+
+| A capacity | Measured Sense Index on A | Actual proposal | OZ executions | Final pressure on A | Final pressure on C |
+| ---: | ---: | --- | ---: | ---: | ---: |
+| 1/2 | 0.18531455 | OZ | 1 | 0.65915494 | 0.11082747 |
+| 2 | 0.37495130 | NAV | 0 | 0.50000000 | 0.03125000 |
+
+In the first arm the stage processed A once, appended OZ to its word and
+raised its U2 debt from zero to one. C recorded one arrival of 0.07957747
+from A. B received none and both peer words stayed AL IL. In the second
+arm the offer ended after the NAV proposal, with all words and pressures
+at their initial values. The clock remained at 1 and every waiting count
+was zero at the end of both arms.
+
+The active source choice therefore depended on A's capacity through the
+population-normalized Sense Index, with geometry and the potential transfer
+weight matched. The supplied rule connected a returned OZ to a propagating
+stage. The next comparison adds a receiver visit at fixed source capacity.
+
+<a id="selected-dissonance-receiver-action"></a>
+#### Does a source-selected Dissonance change the receiver's executed action?
+
+**Comparison fixed before evaluation.** Use the preceding capacity-1/2 source preparation in both
+arms, including seed 43, initial receiver pressure `b=1/32` and structural time 1. Measure Sense
+Index, consult A's actual selector and dispatch the strict singleton OZ on its request. Toggle
+only frequency-weighted delivery. Recompute Sense Index on each successor and offer one ordinary
+native A, B, C visit at time 1, with no intervening flow, reset or pressure refresh.
+
+For source pressure `p=1/2`, the maximum after the stage is `g*p` in both arms. Delivery adds
+`z=(g-1)*p/2` to C. While its Sense Index stays in the middle band, the desired switch requires
+`b/(g*p) <= t < (b+z)/(g*p)`, where `t=0.133`. For nonnegative b this gives the real-arithmetic
+interval `t*g*p-z < b <= t*g*p`, approximately (0.00809014, 0.08766761]. Equality at the upper
+end gives RA in the undelivered arm. The tested interior value avoids a rounding decision at a cutoff.
+
+Predict A requests OZ at both opportunities. The first OZ can propagate. The subsequent native
+direct OZ should change only A's pressure to the represented product of g and its post-stage
+pressure and raise U2 debt to two. B should execute IL at zero pressure. C should execute RA
+without delivery or NAV with delivery, using the prepared pressure ratios 0.04741 and 0.16814.
+Using A's later pressure instead would give about 0.12754 with delivery, below the cutoff.
+Compare the actual selector inputs, grammar, returned glyphs, C's form, capacity and pressure,
+and arrival count before and after direct dispatch. The budget is two source offers, up to two
+singleton stages and one native visit per arm. Close on differing actions, agreement or failed admission.
+
+**Observed chain.** The [matched engine test](../tests/operators/test_dissonance_arrival_selection.py)
+recorded A selecting OZ in both preparations and one strict singleton stage per request.
+
+| Delivery to C | C arrivals | C normalized pressure at selection | C glyph | Final C form | Final C capacity | Final C pressure |
+| --- | ---: | ---: | --- | ---: | ---: | ---: |
+| Disabled | 0 | 0.04740919 | RA | 0.32882922 | 1.03978874 | 0.03125000 |
+| Enabled | 1 | 0.16813569 | NAV | 0.34375000 | 1.00000000 | 0.58882536 |
+
+Both visits admitted and executed OZ on A and IL on B before dispatching C's prepared request.
+A's second OZ raised its pressure from 0.65915494 to 0.86897048 and its U2 debt from one to
+two. It added no arrival. With delivery enabled, using the later denominator would have given
+0.12753882, below 0.133. The trace confirms the earlier denominator selected NAV. In both arms
+the waiting counts read one and the clock stayed at 1. These runs test b=1/32. The wider interval
+is derived under the stated conditions. The caller supplied both opportunities here. The [matched-pressure study](nodal/OPERATOR_PULSE_CLOSURE.md#fresh-dissonance-receiver-opportunity) tests whether the arrival can open C's decision.
 
 ### 7.2 Expansion (VAL)
 
@@ -2274,8 +2394,9 @@ or sub-EPI creation belongs to THOL and must be expressed through that operator.
 - Pre: active finite $\nu_f>0$ (and `ZHIR_MIN_VF`, only when explicitly
   configured); valid two-sample temporal evidence satisfying the signed strict
   inequality $\widehat{\partial_t\mathrm{EPI}}_{\mathrm{obs}}>\xi$; prior IL
-  for the stable base; and a recent destabilizer inside the configured U4b
-  window. Temporal evidence is either fresh timestamped physical evidence or
+  for the stable base; and OZ, VAL or ZHIR among the preceding three operators
+  in the canonical U4b window. Earlier IL can be retained beyond this window.
+  Temporal evidence is either fresh timestamped physical evidence or
   legacy unit-operator-step evidence under the compatibility contract. The
   normal grammar route or the strict precondition route enforces the two U4b
   context requirements.
@@ -2971,6 +3092,10 @@ does not add a second executable catalog: names, primary channels and contracts
 remain in [operator_contracts.py](../src/tnfr/operators/operator_contracts.py).
 The distinction between primitive glyphs, public classes and snapshot stages
 is essential. A primary channel is not a complete list of writes.
+
+The [expressivity review](OPERATOR_EXPRESSIVITY.md) gives separating examples
+and limits for the alphabet. The [executable audit](STRUCTURAL_STABILITY_AND_DYNAMICS.md#62-implemented-postcondition-registry)
+checks each requested target before the next field refresh.
 
 For each proposed mechanism distinguish four questions: **what action is
 implemented, when it is admissible, who selects it, and what accounts for its

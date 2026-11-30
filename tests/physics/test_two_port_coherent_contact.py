@@ -257,6 +257,7 @@ def two_port_contact(record_testsuite_property):
     }
 
 
+@pytest.mark.admitted_research
 def test_two_port_geometry_and_entrance_preserve_prepared_winding(two_port_contact):
     report = two_port_contact
     geometry, turns = report["geometry"], report["turns"]
@@ -298,6 +299,7 @@ def test_two_port_geometry_and_entrance_preserve_prepared_winding(two_port_conta
     assert all(abs(gap) < math.pi / 2 for gap in trace[-1]["gaps"].values())
 
 
+@pytest.mark.admitted_research
 def test_two_port_phase_execution_matches_actual_donor_coupling(two_port_contact):
     report = two_port_contact
     with mp.workdps(80):
@@ -321,6 +323,7 @@ def test_two_port_phase_execution_matches_actual_donor_coupling(two_port_contact
         assert report["metrics"]["endpoint_max_donor_deformation"] > 1e-3
 
 
+@pytest.mark.admitted_research
 def test_two_port_form_uses_full_support_without_clipping(two_port_contact):
     report = two_port_contact
     with mp.workdps(80):

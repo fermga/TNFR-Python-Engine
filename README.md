@@ -13,27 +13,24 @@ and reproducible computational research.
 <a id="the-question-tnfr-asks"></a>
 
 How can interacting parts form a recognizable pattern, keep its identity while
-changing, and influence other patterns? TNFR studies this question through
-**organized mathematical objects**: nodal patterns with a specified identity,
-retained internal state and a declared evolution law. The repository provides
-constructions, conditional proofs, a Python engine and numerical instruments
-to investigate which organizations TNFR dynamics admit, what they retain when
-interacting and which collective properties follow from their structure,
-without prescribing the outcome.
+changing, and influence other patterns? TNFR studies this question by defining
+what would make a pattern the same object over time. It specifies the state
+of the parts and their connections, the rules for change and an observable
+response. Proofs and runs of the Python engine then test which patterns can
+form, recover after a disturbance or act collectively under those rules.
 
-TNFR's [constitutive premise](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/FUNDAMENTAL_THEORY.md#operator-grammar-constitutive-premise)
-grounds every canonical transformation in the thirteen registered
-**structural operators** and their **grammar**. Continuous equations and
-collective descriptions need a proved connection to those mechanisms. This is
-the paradigm's research premise: the engine and auxiliary models do not yet
-realize it completely, and canonical operator integration is the first
-development priority.
+TNFR takes **structural operators** and their **grammar** as the mechanisms of
+change. The engine registers thirteen operators. The research asks which
+changes those operators can generate, what makes them occur and when a
+collective can inherit them. A continuous or collective law needs a derived
+connection to the operators to count as canonical. [Constitutive premise](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/FUNDAMENTAL_THEORY.md#operator-grammar-constitutive-premise)
+and [scope of the thirteen operators](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/OPERATOR_EXPRESSIVITY.md)
 
 | Status | Scope |
 | --- | --- |
-| Established | Exact identities, conditional theorems and finite computational evidence for declared models: preparation, recovery, interaction, memory and operator actions on organized states |
+| Established | Conditional theorems and finite engine studies cover coordination, memory, interaction and change of scale. [Worked results](#what-the-research-establishes) |
 | Foundations | Four pillars (operator causality, sufficient state versus observation, persistent organizational identity and justified model selection) have [reviewed resolutions](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/research_prerequisites.json) for a [prepared native organization](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision): two five-node rings joined by one supplied bridge, with evolving capacity, local recovery and transmitted response |
-| Open | Autonomous occurrence of operator actions, a uniquely selected fundamental law, empirical validation and any physical identification |
+| Open | Which local decisions can sustain and repair a collective identity under one law, whether a fundamental law is uniquely selected, and how to identify an observable with measured physics |
 
 **Physical mapping remains blocked** until a separate final readiness review
 binds the four resolutions; the
@@ -73,10 +70,11 @@ $$
 \frac{\partial \mathrm{EPI}}{\partial t}=\nu_f\,\Delta\mathrm{NFR}.
 $$
 
-Zero capacity freezes this form row, not necessarily the whole state. A
-complete model also declares pressure, phase, capacity, support, clock, inputs
-and event laws; holding a quantity fixed is a premise, and the nodal identity
-alone does not select these laws. The
+Either zero pressure or zero capacity gives zero instantaneous form rate in
+this equation. A separately admitted Reception can still change the node's
+form by reading a neighbor. To predict
+the whole evolution, specify pressure, phase, capacity, support, clock, inputs
+and event laws, including which quantities stay fixed. The
 [parameter foundations](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/NODAL_PARAMETER_FOUNDATIONS.md)
 own their domains, units and unresolved choices.
 
@@ -179,8 +177,36 @@ and the [capture and memory guide](https://github.com/fermga/TNFR-Python-Engine/
 <a id="what-the-research-establishes"></a>
 ## Mathematical objects and their status
 
-An initialized pattern, a recovered pattern and an acquired identity establish
-different claims:
+**Coordination and recovery.** Two prepared NFRs with different growth rates
+used the same timing rule and their own observations to recover a common
+stored form (EPI). When the experiment supplied each member with its local
+pressure-difference reading from Coherence (IL), both chose the duration
+for a fifth return. Resonance (RA) restored EPI to 5/16 at both
+members. Withholding that reading stopped the same pair after four returns.
+[Fifth return and control](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/NUL_SYNTHESIS.md#fifth-coherence-readout)
+
+**Change of scale.** Consider a ring with two NFRs at each of five positions.
+The two at one position have the same neighbors. When phase and grammar agree
+and the forms share a sign and kind, the two successive Resonance actions
+can have exactly the effect of one Resonance on the aggregate with the same
+coefficients. Their individual forms and capacities can differ.
+[Derivation and assumptions](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/NATIVE_AGGREGATE_OPERATORS.md#native-resonance-inheritance-domain)
+
+**Interaction through a contact.** The same form input at either member of
+a recovered pair raised its mean EPI by 1/128 during scheduled Resonance.
+The pressure a neighbor then received from Dissonance (OZ) depended on
+which member it touched. [Incoming form](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMISSION_EPISODES.md#recovered-pair-external-contact)
+and [outgoing pressure](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMISSION_EPISODES.md#recovered-pair-outgoing-contact)
+
+**Repair of an acquired triangle.** Three trials started from the same
+three connected NFRs. Each trial removed a different link as a disturbance. Local
+requests led Coupling (UM) to restore two of the missing links, each at a
+new weight. In the third trial both endpoints requested Coupling and the
+single-request rule left the link absent. Considered separately at that
+same state, either endpoint could propose the missing link. The proposals
+gave different weights and different phase updates to their shared neighbor.
+[Observed repairs](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/COUPLING_COMPOSITION.md#acquired-triangle-single-loss)
+and [directional comparison](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/COUPLING_COMPOSITION.md#acquired-triangle-direction-admission)
 
 | Capability | Established scope | Mathematical owner |
 | --- | --- | --- |
@@ -192,26 +218,13 @@ different claims:
 | Collective state, interaction and memory | Exact reductions or bounded descriptions that retain required constituent and boundary information | [Emergent ontology](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md) |
 | Controlled EPI simplification | Finite error bounds for omitted memory under fixed reversible dynamics; a held-input extension preserves the maintained profile and mean drift | [Memory omission and profile preservation](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/DERIVED_EPI_MEMORY.md#profile-anchored-memory-omission) |
 | Localized motion | Finite transport of a prepared full-state identity on supplied support | [Identity transport](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/LOCALIZED_IDENTITY_TRANSPORT.md) |
-| Operator actions on organized states | Admitted actions and conditional compositions, including Resonance and Contraction maintenance with ordered return, Coupling between organizations, Emission episodes and Mutation and Recursivity participation; occurrence remains supplied | [Structural operators](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/STRUCTURAL_OPERATORS.md) |
+| Operator actions on organized states | Admitted words and state-dependent decisions at supplied opportunities, including Resonance and Contraction maintenance, Coupling between organizations, Emission episodes, Mutation and Recursivity | [Structural operators](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/STRUCTURAL_OPERATORS.md) |
 
 Combine results only when their state, law, support, capacity, clock and
 preparation agree. Proofs establish consequences of premises, tests check
 implementation, and numerical experiments describe their cases and error
 controls. Empirical validation requires independent measurements;
 mathematical storage is not identified with measured energy by its name.
-
-**Current research.** The
-[all-thirteen audit](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/STRUCTURAL_OPERATORS.md#operator-canonical-coverage-audit)
-confirms executable coverage while leaving filtering, topology, richer-form
-and scale roles open, and the
-[continuous contact audit](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/STRUCTURAL_OPERATORS.md#continuous-operator-realization-audit)
-finds no established bridge from the postulated contact laws to Coupling (UM),
-Resonance (RA) or Self-organization (THOL). The
-[current question](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#research-current-question)
-is collective maintenance with reciprocal participant actions: complete
-positive domains or obstructions under a fixed composition of existing
-operators with every member participating. Supplied operator words are
-interventions; autonomous occurrence remains open.
 
 ## Choose an execution path
 
@@ -222,6 +235,7 @@ Choose the interface for the intended model and action:
 | Evolve native relational form and phase | `RelationalExchangeModel`, `Network.step_relational` | Resultant-direction pressure and a joint phase law; supplied support, held capacity and admitted phase domain |
 | Assess the normalized-sine model | [Shared assessment owners](https://github.com/fermga/TNFR-Python-Engine/blob/main/ARCHITECTURE.md#normalized-sine-proof-adapters) and [usage guide](https://github.com/fermga/TNFR-Python-Engine/blob/main/docs/guides/relational/SINE_COMPARISON_AND_INFERENCE.md) | A distinct form/phase law using neighboring sine differences; scoped observations, certificates and continuous enclosures |
 | Run operator words | `TNFR`, `StudySpec`, `run_study`, `tnfr network` | Registered transformations, grammar, live preconditions and declared hybrid events |
+| Offer one native operator visit | `tnfr.dynamics.apply_native_operator_batch` | Ordered decisions using stored state, waiting counts and grammar at the current clock |
 | Read stored network state | `diagnose_network` | Detached diagnostics with explicit availability; stored pressure is not refreshed |
 | Study regions, contacts and retained responses | [Regional workflows](https://github.com/fermga/TNFR-Python-Engine/blob/main/docs/guides/REGIONAL_AND_RELATIONAL.md) | Declared regions, hypothetical support changes, preparation-specific bounds and evidence |
 
@@ -237,9 +251,11 @@ The thirteen registered operators transform NFR state and relations:
 Emission (AL), Reception (EN), Coherence (IL), Dissonance (OZ), Coupling (UM),
 Resonance (RA), Silence (SHA), Expansion (VAL), Contraction (NUL),
 Self-organization (THOL), Mutation (ZHIR), Transition (NAV) and
-Recursivity (REMESH). Grammar checks composition and execution context, and
-every action must satisfy its target's live preconditions; admitting a
-requested action does not derive its occurrence. The
+Recursivity (REMESH). A requested word supplies the action order. In a native
+visit, a waiting count or configured selector can request an action for a
+particular NFR. The chosen execution path checks its applicable grammar
+and state conditions. The returned action and its effects show what occurred.
+The
 [collective readiness criterion](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md)
 states what an organization must retain to support collective actions.
 
@@ -262,36 +278,35 @@ owns usage and directs collective studies to their scoped instruments.
 <a id="observe-the-network"></a>
 ## Observe state and response
 
-Structural observations are selected for the question being studied. The
-**structural tetrad** is the shared four-channel diagnostic view: it reveals
-selected features, while reconstructing state or predicting a response
-requires a sufficient observation under the chosen complete law. The SDK also
-retains admitted EPI, pressure, phase and capacity, with optional spatial
-profiles, phase-resultant evidence and explicitly oriented cycle winding.
+The **structural tetrad** describes pressure and phase patterns on a graph.
 
 | Tetrad field | What it measures | Interpretation |
 | --- | --- | --- |
 | `Phi_s` | Nonlocal aggregation of structural pressure | Pressure contributions weighted by inverse squared path distance |
 | `abs(grad phi)` | Local phase separation | Mean absolute wrapped difference from neighboring phases; bounded by `pi` |
 | `K_phi` | Circular phase curvature | Displacement relative to a neighbor phase resultant; bounded by `pi` where defined |
-| `xi_C` | Static coherence-product decay scale | Selected fit policy, with a separately identified spectral fallback |
+| `xi_C` | Decay of products of pressure-based coherence with distance | A fitted value has path-length units. The spectral fallback, when available, is a dimensionless graph scale. |
 
-Field path geometry reads edge `length`, falling back to `weight`; diffusion
-uses `weight` as conductance. Undefined curvature, absent temporal evidence and
-unavailable estimates remain explicit, and warning thresholds are configured
-policies. More output channels need not mean more independent coordinates.
-The [structural field guide](https://github.com/fermga/TNFR-Python-Engine/blob/main/docs/STRUCTURAL_FIELDS_TETRAD.md)
-and the [observation requirements](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/MINIMAL_STRUCTURAL_DEGREES.md)
-own definitions, sufficiency results, counterexamples and numerical limits.
-A spatial profile's observation width is a resolution choice, not a new
-fundamental TNFR parameter.
+Two prepared networks can agree on every channel and every initial EPI rate.
+In a six-node path, applying Dissonance to just one resting member revealed
+which member had the larger capacity. A second control used Self-organization
+to change a node's pressure. A neighbor's potential registered that change
+while its own EPI followed the same trajectory as in the control. Over a
+known interval with held pressure and capacity and no forcing or clipping,
+the target's EPI response and the neighbor's potential change identified
+the target's capacity. [Addressed pressure experiments](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity)
+
+Field distances use edge `length`, then `weight`, then unit length. Diffusion
+uses `weight` as conductance. The SDK reports the primitive nodal state and
+optional spatial profiles, phase-resultant evidence and oriented cycle winding.
+[Field definitions and availability](https://github.com/fermga/TNFR-Python-Engine/blob/main/docs/STRUCTURAL_FIELDS_TETRAD.md)
+and [what an observation can predict](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/CONCEPTUAL_CORE.md#observing-probing-and-organizing)
 
 ## Read the research
 
 The [TNFR research program](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#research-objective)
-keeps the objective, current state and priorities in one small entry document;
-its linked chapters keep each model's premises, proofs and evidence in
-separate canonical Markdown files. Browse the
+sets the objective and identifies the one question to resume. Each linked
+chapter gives the premises, evidence and limits for its result. Browse the
 [compiled research pages](https://fermga.github.io/TNFR-Python-Engine/theory/RESEARCH_PROGRAM/)
 or run `python scripts/research_book.py list` in a checkout. The
 [chapter workflow](https://github.com/fermga/TNFR-Python-Engine/blob/main/CONTRIBUTING.md#documentation)
@@ -325,23 +340,25 @@ directory; they are not needed for installation or the routine checks.
 <a id="research-direction-and-physical-scope"></a>
 ### Research scope
 
-Developing TNFR means testing these constructions, their limits and the
-additional premises needed for more complex organization. Fractality asks what
-a larger node must retain to inherit its constituents' dynamics and admissible
-actions; grouping nodes alone establishes neither that inheritance nor
-autonomous formation across scales. Comparisons with independent observations
-require preparation, measurement, clock and uncertainty models, separate
-calibration and reserved evaluation, and suitable alternatives; EPI need not
-equal a sensor reading.
+Fractality in TNFR asks when a group can act under the same rule as one NFR.
+A useful boundary case arises when only one member amplifies its capacity.
+The resulting mean can lie between the two outcomes available to one aggregate
+Resonance. [Limit of aggregation](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/NATIVE_AGGREGATE_OPERATORS.md#native-aggregate-resonance-obstruction)
+
+Comparisons with independent physical observations require a measurement
+model linking EPI to a reading, a clock, uncertainty estimates, separate
+calibration and evaluation data, and competing explanations.
 
 ### What resonance means here
 
-Resonance is an input/output response property of a declared model. Internal
-pulses, recurrence and the registered Resonance operator have separate
-contracts; a response peak alone proves none of them. The
-[resonance foundation](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/RESONANCE_FOUNDATIONS.md)
-and [scale connection map](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md)
-explain when internal motion, memory and collective response can be combined.
+A resonance study asks which driving frequency produces a peak in a specified
+response. An internal pulse asks whether form and phase repeat under the
+system's own evolution. A prepared pair under the lossless sine law admits
+such a pulse. Deriving one from structural operators also requires explaining
+which actions occur, their timing and how their effects sustain the motion.
+Resonance (RA) has its own contract for changing a node through compatible
+neighbors. See the [response and pulse results](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/RESONANCE_FOUNDATIONS.md)
+and the [operator requirements](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/OPERATOR_PULSE_CLOSURE.md#operator-pulse-causal-closure).
 
 ## Repository map
 
