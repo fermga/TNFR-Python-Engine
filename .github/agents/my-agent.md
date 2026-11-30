@@ -86,9 +86,11 @@ premise. Do not invent or coerce coordinates the model does not consume.
 - **Phase:** circular; use wrapped differences and shared U3 admission.
   A form-derived regional angle is not primitive phase unless the complete
   law preserves that identification.
-- **Pressure:** an independently specified driver. Reconstructing `p=x_dot/nu_f`
-  from the evaluated response is circular and fails at zero capacity. The
-  nodal identity does not uniquely select a pressure mixture.
+- **Pressure:** specify its source independently when predicting EPI. For
+  parameter identification, declare the known increment, matched control,
+  elapsed time and held, unforced, unclipped interval. A baseline rate alone
+  identifies only the product of capacity and pressure. See the
+  [capacity intervention](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/NODAL_PARAMETER_FOUNDATIONS.md#capacity-identification-by-pressure-intervention).
 - **Clock:** declare it and retain `[p]=[x]/([nu_f][t])`. Transform every
   evolution row under a clock change. Structural rates need a laboratory-unit
   bridge; synchronization need not define a monotone clock.
@@ -134,9 +136,14 @@ records the missing bridge for the postulated weighted contact laws, whose
 conditional results stay non-canonical. The [research program] alone selects
 the next gap; registry coverage is not canonical completeness.
 
-Bind operator requests to actual NFR targets, consumed state/history and their
-selection origin. Supplied words and configured state-dependent selectors are
-not derived occurrence laws; collective selection needs its own descent proof.
+For a claimed operator occurrence, identify what opened the decision opportunity,
+which NFR and inputs produced the request, what grammar admitted and what
+actually executed. If a selector consumes a diagnostic, distinguish a supplied
+or retained value from one recomputed on the current state, including its
+observation scope. For feedback, identify the reader, when it can act, what
+it delivers and which later donor response changes with that return withheld.
+A peer's potential may change algebraically while its form follows the same
+trajectory. A collective occurrence also needs a descent argument.
 Record the selected admission policy in prospective studies. Activity
 thresholds do not establish NFR existence or absence; retain legacy-policy
 controls when admitting a new event domain.
@@ -190,8 +197,9 @@ The [structural field guide] and [API contracts] own these boundaries:
   observations. Specify the response, state and equivalences before adding
   channels or claiming sufficiency; channel count is not state dimension.
   Geometry uses edge `length` with `weight` fallback; diffusion uses conductance.
-- Curvature may be undefined at zero resultant. Coherence-length fit and
-  spectral fallback retain separate provenance and availability.
+- Curvature may be undefined at zero resultant. For coherence length report
+  the estimation method: a distance fit has path-length units, a spectral
+  fallback is dimensionless, and either measurement can be unavailable.
 - Stored pressure, refreshed fields, predicted rates and measured temporal
   evidence differ; snapshots and operator labels cannot prove conservation.
 - Reuse admitted primitive state and existing profile/phase/winding owners.
@@ -221,21 +229,18 @@ state budgets do not prove entry.
 
 ## 5. Research and evidence discipline
 
-The [research program] owns the global objective, current state, priorities and
-sole active question; its chapters keep definitions, proofs and counterexamples
-in context, and generated plan, strategy and portfolio routes are compatibility
-views, not instructions. Before resuming research, read the current task,
-complete any open documentation prerequisite there and run
+Resume from the **sole active question** in the [research program].
+Read the linked result and its limits, check the required evidence is
+available and complete any listed documentation prerequisite. Run
 `python scripts/check_research_prerequisites.py` with the verified isolated
-interpreter. It validates the record and its evidence associations and permits
-only work the live program admits; it replaces neither the physical-readiness
-check nor substantive review. The program, not conversation memory or another
-queue, is the continuation record. When a gate closes, update the current
-question, link the result chapter and reassess the next question against the
-global objective rather than continuing the latest example; existing examples
-and theorems do not activate campaigns. Keep unresolved dependencies and the
-evidence retained claims consume, without per-turn logs or duplicate result
-inventories. Follow F1-F4:
+interpreter. This checks the foundation record and its evidence associations.
+Physical mapping requires the separate readiness review in §1.
+
+When a question closes, keep the result and its scope in the responsible
+chapter. Update the program with the next question justified by the global
+objective, its evidence dependencies and what would decide it. Generated
+plan, strategy and portfolio pages route readers to that handoff. Apply
+F1-F4 to the admitted question:
 
 1. Define identity, sufficient constituent/boundary state, domains, units,
    observations and discarded information.

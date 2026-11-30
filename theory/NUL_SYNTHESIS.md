@@ -1469,6 +1469,1987 @@ independent review, environment and JUnit record are retained locally under
 37 finite decisions at supplied occasions. The limiting rate follows from
 the ideal return derived above.
 
+<a id="contraction-loss-recovery-clock"></a>
+## Recovering the form removed by Contraction
+
+In the [default-gain pair](#reciprocal-default-gain-switching), replace
+the supplied unit duration by the first positive time at which **each**
+member recovers its own pre-Contraction (NUL) form. Keep the strict joint
+Emission (AL) and the same supplied operator opportunities. Resonance
+(RA) has already pooled the possibly unequal entering forms to a common
+value `mu`. Any requested Dissonance (OZ) changes pressure. NUL then
+halves form exactly on this positive, unclipped chart. Coupling (UM) and
+Coherence (IL) preserve that form. At AL entry each member therefore has
+form `x=mu/2` and is missing exactly `x`. Its target is the form it
+actually had immediately before NUL. The two original pre-RA forms
+cannot in general be reconstructed from this pool.
+
+This inverse uses the known effective scale and an actually executed
+form-preserving suffix. A glyph history alone cannot certify the
+effective action, and the graph-wide densification log is unnecessary.
+For example, halving a form and retaining three quarters of another
+can give the same present form and different losses. The held positive
+rate after IL is `r_i=nu_i*P_i=P_i/2`, where `P_i` is the member's own
+returned pressure. In structural time the unique local crossing is
+
+```
+T_i = (2*x - x)/r_i = mu/P_i .
+```
+
+Strict monotonicity gives a common first crossing **if and only if**
+the returned pressures coincide. Mean pressure alone cannot decide
+this condition. On the admitted pressure band, both the fully
+transmitting and the abstaining branches multiply the signed pressure
+difference by 3/4. An initial difference survives every finite ideal
+pressure return for which the word is supplied. The exact simultaneous
+recovery rule already stops at the first such difference.
+
+With equal pressures in the ideal model, the form after recovery is
+always `mu`. It therefore stays in the original admission band; the
+pressure recursion and the grammar guards above still apply. The elapsed
+time per supplied word satisfies `2*mu <= T <= mu/(3/10)`. Consequently
+successive contractions and recoveries retain a form excursion of
+`mu/2` over unbounded elapsed time. This induction assumes a renewed
+joint RA occasion each round. A member's ability to compute its crossing
+does not establish who initiates the word or compares the two crossings.
+
+### Exact clock admission and finite protocol
+
+Use the represented local form and held rate as exact rationals. Require
+both the duration and its sum with the represented starting clock to be
+exactly representable in binary64. Ordinary AL accepts a supplied
+duration; the additional equality checks belong to this recovery
+criterion. For the two positive rows both members must participate in
+one strict, unprojected episode. An unequal or unrepresentable candidate
+stops before AL. [Episode admission](../src/tnfr/operators/emission_episode.py).
+
+The prospective [four controls](../tests/operators/test_contraction_recovery_clock.py)
+each start at time zero with a fresh aligned A--B unit edge, capacity
+1/2, an actual preliminary IL, seed 83 and the above deterministic
+default OZ gain. Each starts with forms `mu-1/256, mu+1/256` so the
+pre-NUL target is acquired by RA. Use the existing request after joint
+RA, a pressure cut of 2/5, both directed contributions on a request,
+then NUL, UM and IL. Keep the canonical held Euler flow, strict grammar
+and preconditions throughout. Let `u=24003/65536` and let `P*` denote
+the predicted represented post-IL pressure when both enter at 3/8.
+
+| Pooled form | Pressures after preliminary IL | Predicted local durations | Required decision |
+| --- | --- | --- | --- |
+| u | 127/256, 127/256 | 63/64 for both | Both recover exactly |
+| u | 63/128, 1/2 | 127/128, 8001/8192 | Distinct exact crossings at the same initial mean pressure as the first row |
+| u | 3/8, 3/8 | 314185447636992/394857867695455 for both | Equal but unrepresentable duration |
+| P* | 3/8, 3/8 | 1 for both | Both recover exactly after actual pressure renewal |
+
+For the last two rows source-order binary64 arithmetic gives
+`P*=8292015221604555/2^54` (hexadecimal `0x1.d758b3dc180cbp-2`).
+The fourth form is deliberately matched to that value. In fact, every
+represented pooled form in `[0.3,0.5)` is `j/2^54`. The numerator of
+`P*` is odd, so the ratio is dyadic only when that numerator divides
+`j`. Its only positive multiple in this binade is itself. Thus for this
+particular represented pressure, the fourth row is the unique form in
+the band admitting an exact binary64 duration. With ideal coefficients
+the renewed pressure would instead be `(9/32)*(1+2/pi)`. A rounded endpoint can mask
+a difference between an exact crossing time and its binary approximation.
+
+The single evaluation allows four prefixes and at most two actual AL
+episodes. Check the pooled forms, pressure decisions and transfers,
+executed suffixes, represented local rates, crossings and exact endpoint
+and clock on completion. Stop on a failed prediction and retain the
+observed response. The supplied word and comparison of the two readings
+are part of the preparation.
+
+**Observed.** All four fresh prefixes gave the predicted local times.
+The first and fourth completed one held AL each. Both members recovered
+their measured pre-NUL forms exactly, at clocks 63/64 and 1 respectively,
+with zero endpoint residual and no pressure refresh. In the split pair
+both times were individually representable and different. In the third
+pair both members gave the same exact rational time and its binary64
+conversion changed it. In these two cases the comparison withheld AL
+and the prefix and clock were preserved. Both requested OZ stages
+delivered one pressure contribution in each direction. The eight IL
+warnings reported its configured advisory pressure of 0.8. Nonzero
+clock origins were outside this evaluation.
+
+The four per-case records and independently reviewed source snapshot
+are retained locally in `artifacts/contraction-recovery-clock-20261129/`
+(archive SHA-256 `19da834b2b8be4bb03d8c0dbc257a1ee338fa97e4cc61c41681e06b29a868534`).
+This establishes when a local form deficit determines a joint duration
+under the supplied word. Whether the pair can recognize a return of
+its pooled form under unequal rates requires a separate occurrence law.
+
+<a id="pooled-contraction-recovery"></a>
+## Recovering the pair's mean form under unequal rates
+
+Keep the [prepared word and its Contraction](#contraction-loss-recovery-clock).
+Let `mu` be the form pooled by the opening Resonance (RA), and let `P_A,P_B`
+be the positive returned pressures after Coherence (IL). Both capacities
+are 1/2. During held Emission (AL), member i has form
+`x_i(t)=mu/2+t*P_i/2`. With `m'=(P_A+P_B)/2`, the pair's mean form
+therefore returns to `mu` for the first time at
+
+```
+T = mu/m' = 2/(1/T_A + 1/T_B),     T_i = mu/P_i .
+```
+
+When the rates differ, T lies strictly between the two individual times.
+At T one member is already above its target and the other is still below.
+The offsets from `mu` are opposite, of magnitude `mu*b'/(2*m')`, with
+`b'=abs(P_A-P_B)/2`. A subsequent admitted joint RA averages both
+forms, giving each member `mu`. If AL instead runs for `T+d`, the
+new RA gives both members `mu+d*m'/2`. RA removes the difference
+between members but preserves any error in the mean.
+
+**Ideal recurrence on an interior band.** Use the
+[default-gain pressure domain](#reciprocal-default-gain-switching),
+initial forms in its admitted interval and a pooled `mu` in
+`[1/3,9/20]`. Since `b'<=B<0.005` and `m'>=0.3`, the relative
+offset is below 1/120. Both individual endpoints lie above
+`119/360>0.3` and below `(9/20)*(121/120)<0.5`. The monotone AL
+rows stay below the strict ceiling. The pressure map, capacity, phase,
+edge and grammar from the earlier prefix still pass the next RA guards.
+That RA opens the next word and is counted once. Induction preserves
+the pooled reference while the pressure contrast shrinks each round.
+Each supplied duration is at least `2*mu>=2/3`, so the ideal repeated
+excursions have unbounded elapsed time. This conclusion assumes that
+the opportunities and durations continue to be supplied. Exact binary64
+clock and endpoint admission must be checked for each realized episode.
+
+### Who can know the time before AL?
+
+The actual [RA decision](../src/tnfr/operators/dissonance_selection.py)
+returns each labeled post-RA pressure to its caller on the same call
+that decides whether to execute Dissonance (OZ). Retain that reading
+from the same uninterrupted prefix. On abstention and the aligned
+unit edge, NUL doubles pressure, UM retains three quarters of that
+pressure, and IL halves it. Thus the known suffix predicts both
+returned pressures from the earlier pair of readings. The target can
+be recovered as twice the member's own post-NUL form. The finite
+controls below use dyadic values for which every operation is exact.
+No later endpoint or new graph-wide pressure measurement enters the
+prediction. A retained decision on its own gives no evidence that an
+intervening write or a change of factors preserved that prediction.
+
+On this branch, the selected reading at A includes its form, pressure,
+capacity, phase, own grammar context and absence of an incoming OZ
+contribution. The matched preparations below leave that reading and
+A's held form trajectory identical at the same elapsed time. Changing
+only B's pressure changes T. Thus no function of this reading alone can
+select the correct joint time in both cases. The earlier two-member
+decision distinguishes them. Its pressure pair is a passive return
+value. The [strict episode](../src/tnfr/operators/emission_episode.py)
+requires a duration at entry. Its
+[completed flow report](../src/tnfr/operators/emission_observation.py)
+is available after that choice. The prepared word currently has no
+transition that consumes the two pressure readings to open AL and
+dispatch another RA at this crossing.
+
+### Prospective comparison with a transferred duration
+
+The [engine comparison](../tests/operators/test_pooled_contraction_recovery.py)
+allows three fresh aligned A--B unit edges, three joint AL episodes and
+three subsequent joint RAs. Hold the preceding fixture, seed 83, phase
+zero, initial capacity 1/2, strict grammar and held Euler flow. At
+clock zero set `mu=23625/65536`, with incoming forms
+`mu-1/256, mu+1/256`. After preliminary IL, A has pressure 251/512
+in all three cases. Each opening RA pools form and yields the OZ
+decision. Both members abstain in all cases. Use the live A form and
+the returned pressure pair to predict T before AL. On the third
+preparation deliberately supply the first preparation's duration.
+
+| B pressure after preliminary IL | Predicted T | Supplied duration | Predicted forms after AL (A, B) | Form of each after the next RA |
+| --- | --- | --- | --- | --- |
+| 249/512 | 63/64 | 63/64 | (94689, 94311)/262144 | mu |
+| 253/512 | 125/128 | 125/128 | (188625, 189375)/524288 | mu |
+| 253/512 | 125/128 | 63/64 | (94689, 95067)/262144 | mu + 189/131072 |
+
+Require exact represented duration, absolute clock, held member rates,
+unprojected endpoints and both post-RA forms. The held episode must
+record no pressure refresh. Compare A's own reading between preparations
+at the AL entry and check its unchanged endpoint in the first and third
+cases at the same supplied time. Stop the single evaluation on the
+first failed prediction and retain its result.
+
+**Observed.** All three prefixes, held AL episodes and successor RAs
+completed. With its own recovery time fixed at 7875/8032, A undershot
+the common reference at the faster partner's collective time and
+overshot at the slower partner's. Each correctly timed RA restored
+`23625/65536` at both members. Transferring the slower partner's time
+to the faster one left A at exactly the same EPI as in the first case,
+but B had grown further. The next RA wrote `47439/131072` at both
+members, preserving the predicted excess of `189/131072`. The equal
+local observation therefore failed to distinguish the clocks even
+though the shared read predicted both. All exact endpoints and clocks
+matched. The six IL warnings concerned its advisory pressure bound of
+0.8. The three response records and frozen source are retained locally
+in `artifacts/pooled-contraction-recovery-20261129/` (source SHA-256
+`9e91cc0bbef069c4807fcaac15dd459071d620fb955b5f9c38ce95a583111197`).
+
+**A distinct local read when OZ transmits.** In the deterministic
+positive branch, a receiver retains its own pre-OZ pressure and the
+named donor's increment. On the aligned unit edge with ideal gain k,
+the received magnitude from B is `(k-1)*p_B`. Together with A's
+own `p_A` this determines the ideal renewed mean
+`(3/4)*(2*k-1)*(p_A+p_B)/2`. The incoming record is written at A.
+[Strict OZ context](../src/tnfr/operators/preconditions/dissonance.py),
+[local increment](../src/tnfr/operators/dissonance.py) and
+[delivery to the receiver](../src/tnfr/operators/network_stage.py).
+
+Binary64 can erase some of this information. Fix `p_A=3/8` and let
+`p_B=p_A+j*2^-54` for `j=2,3`. Apply the source arithmetic to each
+scalar: round the local gain products, subtract each donor's original
+pressure to obtain its magnitude, then round the sum of local product
+and incoming magnitude before the NUL, UM and IL factors. In both cases
+A receives `0x1.e8ec8a4aeacc8p-4` and its returned pressure is
+`0x1.d758b3dc180cbp-2`. The two exact means of the represented returned
+pressures are `16584030443209111/2^55` and `16584030443209113/2^55`.
+This is an arithmetic counterexample for the specified local reading,
+independent of the three engine runs above. Distinct exact means alone
+do not show that two admissible represented events differ. That requires
+checking clock and endpoint admission on the compatible partner states.
+
+<a id="dissonance-receipt-recovery"></a>
+## What a fresh Dissonance receipt decides about collective recovery
+
+Keep the [prepared pair and pooled reference](#pooled-contraction-recovery).
+Both members now request Dissonance (OZ) and send a contribution across
+their aligned unit edge. At receiver A the observable consists of its
+own pre-OZ context, the fresh incoming record (donor, magnitude and both
+weights), its subsequent form, capacity, pressure, phase, own grammar
+and starting clock. Both members must stay in the strict interval for
+Emission (AL). The exact recovery rule additionally requires a binary64
+duration and ending clock, and exactly representable constituent endpoints
+at the first return of the mean form. Ordinary AL can run for a supplied
+represented time. These are different decisions on the same prepared pair.
+
+### Exactly which partner pressures fit this receipt?
+
+Write `u=2^-54`, the binary64 spacing near 3/8, and `p_A=3/8`.
+Let `k` be the configured, represented default OZ gain and
+`w=k-1=1433540284805665/4503599627370496`. Under the positive
+deterministic gain the donor sends `d=round(k*p_B)-p_B`. The
+subtraction is exact because its positive operands lie within a factor
+of two. Fix the fresh received magnitude `d=0x1.e8ec8a4aeacc0p-4`.
+In the admitted pressure interval `[0.3,0.5]` every binary64 pressure
+has the form `p_B=3/8-j*u` with integer j. Since
+`(w*p_A-d)/u=3/2`, the absolute product rounding error in units of u
+is `abs(3/2-w*j)`, at most one throughout this pressure interval.
+This first bound puts j between 1 and 8 and the product below 1/2.
+Its rounding error is then at most half a unit, so
+
+```
+abs(3/2-w*j) <= 1/2  =>  1/w <= j <= 2/w  =>  j in {4,5,6}.
+```
+
+All three candidates give that magnitude on forward substitution.
+Use the actual order of operations: add the received magnitude to the
+locally rounded gain product, then apply the NUL, UM and IL factors in
+order. For `J=8292015221604554`, the resulting pressure at A is
+`J*u` in all three cases. The three partner pressures after IL are
+`(J-4)*u, (J-5)*u, (J-5)*u`, respectively. These are the complete
+possibilities for this receipt within the prepared band. The previous
+two examples with positive offsets gave odd numerators of the mean
+over `2^55` exceeding `2^53`; for any represented reference in
+`[0.3,0.5)` neither could have supplied an exact duration.
+
+### Exact action and the form observed after Resonance
+
+Choose the common pre-Contraction form `mu=(J-2)*u`, deliberately
+equal to the first of the two possible returned mean pressures, and
+start at clock zero. The local decision problem now has two outcomes.
+
+| Quantity | j = 4 | j = 5 or 6 |
+| --- | --- | --- |
+| First time the held mean equals mu | 1 | `(2J-4)/(2J-5)` |
+| Strict form chart at that crossing | Both constituents inside | Both constituents inside |
+| Exact recovery rule | Both exact endpoints, then RA | Unrepresentable time, withhold AL |
+
+The right-hand time is one plus the reciprocal of the odd integer
+16584030443209103. It rounds to one. For a **separately supplied**
+ordinary time of one the exact increasing rows in the second case end
+at `mu+u` and `mu-3u/2`. Their mean is short by `u/4`. Rounding
+the second endpoint to even gives `mu-2u`, leaving a deficit of
+`u/2` in the mean of the stored endpoints. The next equal-weight
+Resonance (RA) rounds that midpoint to the even value `mu` on both
+members. Thus reading the shared form only after RA can erase evidence
+of an early stop.
+
+For the exact rule A would need information distinguishing `j=4` from
+`j in {5,6}`. At a proposed time T the missing comparison is whether
+B's returned pressure equals `2*mu/T-P_A`. At T=1 one fresh yes/no
+answer from B to that comparison suffices on this entire class and
+both endpoint guards have been checked. The existing joint pressure
+reading also distinguishes the cases. The OZ receipt supplies neither
+that answer nor an instruction to initiate the next action. Under
+ideal real arithmetic the positive donation still determines the donor
+pressure uniquely.
+
+**Prospective engine comparison.** Use the existing seed-83 pair, forms
+`mu-1/256, mu+1/256`, initial capacities 1/2, clock zero, actual
+preliminary IL, strict grammar, deterministic default OZ and held Euler
+flow. The [three controls](../tests/operators/test_dissonance_receipt_recovery.py)
+allow three fresh reciprocal OZ prefixes and at most two strict joint
+AL episodes and two subsequent RAs. In all three, establish actual
+two-way delivery and identical selected local evidence at A. With the
+paired rates as an independent reference, require exact recovery at
+T=1 for j=4 with forms `(J-1,J-3)*u` and both RA forms `mu`.
+For j=5 the exact rule must preserve the prefix and leave the clock
+at zero. On a separate fresh j=5 preparation supply the successful
+unit duration and check the two distinct deficits above, the stored
+forms `(J-1,J-4)*u`, the ending clock and actual post-RA form. Stop
+the single evaluation at the first failed prediction. The j=6 result
+is arithmetic only.
+
+**Observed.** All three prefixes produced the predicted two-way transfer
+and an identical selected reading at A. The exact j=4 arm completed
+AL at time one and the next RA returned both members to `mu`. The exact
+j=5 arm withheld AL at clock zero. In the independent ordinary j=5 arm,
+the AL record gave the predicted distinct constituent endpoints. Its held
+mean missed the target by `2^-56` and the mean of its stored endpoints
+missed by `2^-55`. The actual subsequent RA nevertheless stored exactly
+`mu` on both members. The six IL warnings reported its advisory pressure
+bound of 0.8. The three per-arm records and reviewed source snapshot are
+retained locally in `artifacts/dissonance-receipt-recovery-20261129/`
+(source SHA-256 `ee601b3d94981b0656ea68fee9ae859117b2db7c96ba6dd4cd2cf043e09e681b`).
+
+This leaves a finite decision problem at the receiver. Over the
+admitted pressure interval, two donor inputs yielding the same received
+magnitude have pressures differing by at most `2*u/w < 7*u` by the
+gain-product error bound above. Hence at most seven represented donor
+pressures need consideration for any such receipt. A proposed duration
+could preserve the stored pooled reference for all of them even when
+their exact first crossing times disagree. Whether a receiver can select
+such a duration using its receipt is a separate question. A report of
+the two post-RA forms alone does not establish equality of the retained
+pressures or later responses.
+
+<a id="local-stored-return"></a>
+## Selecting the first stored return from one receiver's evidence
+
+In the [fresh reciprocal Dissonance (OZ) preparation](#dissonance-receipt-recovery),
+consider the EPI that a subsequent joint Resonance (RA) actually writes.
+Can A select the earliest represented Emission (AL) duration for which
+both members will store their common pre-Contraction reference, regardless
+of which pressure B had? A knows its pre-OZ pressure, the fresh magnitude
+from B, the gain, its own returned pressure, current form and clock. The
+known suffix gives the reference `mu=2*x` from its current form `x`.
+Both capacities are 1/2, the edge has unit weight, phases are aligned,
+and pressure stays fixed during a single Euler interval. Geometry, the
+supplied prefix, strict grammar, default guards and the AL/RA opportunity
+are premises of this calculation.
+
+### Why the earliest duration can be found
+
+Use the represented default gain k and the pressure band `[0.3,0.5]`.
+The gain-product rounding bound implies
+`(d-u)/(k-1) <= p_B <= (d+u)/(k-1)` for incoming magnitude d and
+`u=2^-54`. Intersect with the pressure band and check each represented
+candidate against the exact received magnitude and the post-RA request
+cut. This gives at most seven candidates. The same known suffix fixes
+the pressure returned to A and gives one returned pressure for B per
+candidate. Inconsistent local inputs do not describe this preparation.
+If a compatible pressure would refuse the subsequent RA, a return
+cannot be certified for the entire class.
+
+For each compatible returned pressure, let `r_i=P_i/2`. At a candidate
+represented duration t, write `RN` for binary64 nearest-even rounding.
+In the strict positive chart the actual stored forms before and after
+RA are
+
+```
+E_i(t) = RN(x + RN(t*r_i))
+S(t)   = RN(E_A(t)/2 + E_B(t)/2).
+```
+
+The halves here are exact on this normal chart. Each map is nondecreasing
+in t and in B's pressure. A can therefore check the smallest and largest
+compatible returned pressure to decide equality for all of them. When
+the RA pressure guard passes, returned pressures lie between 0.3 and
+0.5. At duration 1/2 all pools are below the target, and at 2 even the
+slowest unprojected pool is above it. The brackets follow from
+`0.15 <= x < 0.25` and `0.15 <= r_i <= 0.25` with ample rounding
+margin. They apply to the arithmetic search before enforcing the
+strict form ceiling on a proposed action.
+
+The [selector](../src/tnfr/research/pooled_receipt_clock.py) bisects the
+ordered positive binary64 durations in that interval to find the first
+one where the slowest pool reaches or exceeds the target. If the fastest
+has already passed it, no common return exists. Otherwise examine the
+shared equality interval in increasing order. Both the stored and the
+exact held endpoints must remain below 1/2. The sum of starting clock
+and duration must be exactly representable. Clock admission can skip
+one value and accept its successor. Once a pool overshoots the target
+or a row reaches the strict ceiling, monotonicity rules out every later
+duration. This selects the first admissible value or establishes
+abstention without a supplied successful time or error tolerance.
+
+The stored return has a quantitative relation to the continuous nodal
+rows. With both the exact and represented endpoint below 1/2, rounding
+each positive gain `t*r_i` and then adding it to x each costs at most
+`u/2`. Each stored endpoint differs from its held value by at most u.
+Averaging the two endpoint errors preserves that bound, and rounding
+the final mean costs at most another `u/2`. A successful stored return
+therefore puts the held mean within `3*u/2` of the reference throughout
+this chart at the selected instant.
+
+### Prospective engine comparison
+
+Keep the preceding seed-83 strict pair. Both input forms are
+`mu-1/256,mu+1/256`, and `p_A=3/8` after preliminary IL.
+Take the fresh receipt `d=0x1.e8ec8a4aeacc8p-4`. With
+`p_B=3/8+j*u`, the gain rounding error has magnitude
+`abs(1/2-(k-1)*j)*u`. The initial one-u bound places the product below
+1/2, where its half-u bound gives `0 <= j <= 1/(k-1)`.
+Forward rounding includes the tie at j=0. The full class is j=0,1,2,3.
+Set `I=8292015221604555`. A's returned pressure is `I*u` throughout,
+and B's is `(I+h)*u` with h=0,0,1,3 respectively. Seven fresh engine
+prefixes cover the three distinct returned pressures and the following
+two target forms at clock zero.
+
+| Reference | Compatible B rate classes | Prediction from A's own reading |
+| --- | --- | --- |
+| 3/8 | All three | Sole common duration `T=0x1.a11eb166b1c89p-1` |
+| 15/32 | All three | No common duration. The slowest class needs H, the fastest needs L, and the middle class admits both |
+
+Here `L=0x1.04b32ee02f1d5p+0` and H is its immediate successor.
+For 3/8 the predecessor of T misses the target by u on the slowest
+class and reaches it on the fastest. The successor of T overshoots on
+the fastest class. At T the expected individual AL endpoint offsets
+from 3/8 in units of u are (0,0), (0,0), (0,1) for h=0,1,3, and the
+subsequent RA gives 3/8 on both members in every case. The discrepancy
+of the continuous held mean from the target, computed as
+`x + T*(P_A+P_B)/4 - mu`, has magnitude below 0.32u in all three
+classes. This bound describes the selected time and is not a tolerance
+used to choose it.
+
+The [controls](../tests/operators/test_local_pooled_return.py) use the
+selected T on j=0,2,3, then its predecessor on separate j=0 and j=3
+preparations. For 15/32, require an unchanged graph and a refusal from
+the local calculation on j=0 and j=3. On those prefixes, the caller
+then supplies H and L respectively to demonstrate that each extreme
+can individually recover. The refusal covers the shared decision.
+All seven episodes and subsequent RAs must preserve their predicted
+clocks, admit both rows and give the predicted stored forms. Retain the
+first failed prediction and stop. No repeat of a previous trajectory is
+needed. Additional arithmetic checks concern input validity and absolute
+clock admission without invoking operators.
+
+**Observed.** The three distinct returned pressure classes all gave
+exactly 3/8 at both members after the locally selected AL duration
+`7338050785582217/2^53` and the next RA. At the preceding duration,
+the slowest class stored `3/8-u`, while the fastest still stored 3/8.
+Before rounding to the final pooled form, the exact held mean differed
+from the reference by approximately `-0.29245u, -0.08877u, +0.31857u`
+at the selected time. For 15/32 the local selector abstained on both
+extreme preparations. Granting each its own predicted duration then
+restored 15/32 in both, confirming a loss of local timing information
+even though the individual recoveries were feasible.
+
+All seven episodes used a single held interval without pressure refresh.
+The fourteen IL advisories concerned the configured pressure bound of
+0.8. In the scalar controls, starting at clock one removed the sole
+valid duration for 3/8. For 7/16 the same clock instead admitted the
+next duration on a shared interval. An incompatible own pressure was
+rejected. The seven per-case observations and reviewed source are
+retained locally in `artifacts/local-stored-return-20261129/` (source
+SHA-256 `af39ec98651617d0c2772d25aafeba3e2190fc1d470c2039101667c2d24addad`).
+Only A selected a time in this study. The caller still opened the
+episode and the next RA. Agreement between two local selectors requires
+considering what each member can infer from its own receipt.
+
+<a id="bilateral-stored-return"></a>
+## Agreement between two receivers and the occasion for a joint return
+
+Keep the [local stored-return model](#local-stored-return) and apply the
+same calculation separately at A and B, after the same Coherence (IL).
+Write `C(i)` for all durations receiver i can certify using its own
+OZ context, incoming contribution, returned pressure, form and clock.
+Retain the full set: a nonzero starting clock can make some members of
+an otherwise contiguous interval unusable. Comparing `min C(A)` with
+`min C(B)` tests independent earliest choices. An observer who has
+both sets can check their intersection, but neither member has been
+given that comparison.
+
+### A rule both members can evaluate from a reciprocal delivery
+
+Study a deterministic, genuinely delivered exchange on the aligned unit
+edge where each member's represented outgoing OZ magnitude equals its
+incoming magnitude d. Both share the target, clock, capacities, suffix
+and pressure band of the preceding model. Each knows its own outgoing
+magnitude from its pre-OZ pressure and the gain. Let S be the complete
+set of pressures that could have emitted d. Require all of S below
+the request cut. Every pairing in S × S then requests OZ, sends d in
+each direction, and has the same prepared history of operator types.
+Each receiver can reconstruct S and the returned pressure for each of
+its elements without reading the peer's state. The guarantee of reciprocal
+delivery on this particular support is essential; a receipt alone says
+nothing about delivery of the reverse message on a general network.
+
+The [symmetric selector](../src/tnfr/research/pooled_receipt_clock.py)
+returns the earliest member of `U = intersection of C(i) over i in S`,
+or abstains if U is empty. Each receiver computes U independently.
+This is also the necessary set for a deterministic rule that promises
+the same safe decision at both members on **every** pairing in S × S.
+Hold one member's pressure fixed and vary the other's throughout S.
+The first member's selected input is unchanged, so all the other
+member's outputs must agree with that one output. Repeating with the
+roles reversed forces one decision across the family. A positive
+decision must therefore belong to U. Pair-specific decisions after a
+new exchange are outside this argument.
+
+There is a useful consequence for the recovered form. The family
+contains the diagonal pairs (i,i). On such a pair, the final Resonance
+(RA) averages two identical stored AL endpoints and leaves them unchanged.
+A time safe for the whole family must already return each possible
+constituent's *stored* form to the target before RA. Conversely, that
+condition suffices for the stored form on all cross-pairings when the
+clock and strict guards pass. Small continuous rounding residuals
+remain governed by the preceding bound.
+
+### Two targets and a one-use rule at the completion of Coherence
+
+Set `u=2^-54` and write i for post-preliminary-IL pressure
+`3/8+i*u`. As in the preceding proof, `d=0x1.e8ec8a4aeacc8p-4`
+has precisely four input offsets S={0,1,2,3}. The possible returned
+pressures are `(8292015221604555+h)*u`, with h=0,0,1,3 in that order.
+At clock zero, `L=0x1.c3e1402f40993p-1`, H is the immediate
+successor of L, and `G=0x1.5b9993d594272p-1`. The subscripts on G
+below indicate steps on the binary64 **duration** grid.
+
+| Reference | C(0), C(1) | C(2) | C(3) | U |
+| --- | --- | --- | --- | --- |
+| 13/32 | {H} | {L,H} | {L} | empty |
+| 5/16 | {G,G₊₁} | {G₋₁,G,G₊₁} | {G₋₂,G₋₁,G} | {G} |
+
+These are complete sets under the monotone endpoint and exact-clock
+checks. In the first row, pair (2,3) chooses L independently. On
+(0,2) the first choices differ, although H works for both. On (0,3)
+both can certify a time and their sets are disjoint. In particular,
+member 2 cannot tell whether its partner is 0 or 3: the respective
+two-party intersections require different singleton answers, H and L.
+In the second row, even the unequal pair (0,3), whose private first
+choices differ, can independently select G using the shared magnitude.
+
+**Occurrence.** The ordinary [RA/OZ handoff](../src/tnfr/operators/dissonance_selection.py)
+opens the pressure decision at a genuine RA completion. OZ writes a
+named contribution to its recipient; the payload contains magnitude and
+weights. The ordinary [IL stage](../src/tnfr/operators/network_stage.py)
+commits and returns, and the [held AL episode](../src/tnfr/operators/emission_episode.py)
+requires a duration at entry. Those operations do not dispatch a pooled
+return at the final IL. Ordinary [Reception](../src/tnfr/operators/reception_selection.py)
+reads eligible forms on a supplied occasion; at this cut both forms are
+already equal. A different native [waiting Emission](../src/tnfr/operators/waiting_emission.py)
+uses its own visit order and gain.
+
+The [bounded experiment](../tests/operators/test_bilateral_pooled_return.py)
+adds one explicit reaction to the supplied word. Immediately after
+its real final IL commits, evaluate both symmetric decisions from
+separate local readings. With the reaction enabled, two independently
+selected copies of the same time authorize one strict joint AL and,
+on its completion, one joint RA. Two abstentions stop at IL. Agreement
+is an invariant of this rule on its admitted family. The in-memory
+dispatcher makes the one joint call; it does not negotiate between
+the private sets. This is a supplied occurrence law on a prepared
+exchange, distinct from the selectors' mathematical agreement.
+
+**Prospective controls.** Use nine fresh seed-83 pairs with forms
+`mu-1/512,mu+1/512`, strict grammar, unit capacities after the
+opening RA, two actual OZ transfers, NUL, aligned UM and final IL.
+Swap the complete initial assignments between fixed labels. For
+13/32 use (2,3), (0,2), (0,3) and their swaps. The symmetric rule
+must abstain on all six. As separate controls the caller supplies
+the private intersection on the first two pairs and their swaps,
+checking the actual strict AL and RA endpoints. Both disjoint pairs
+must remain at IL. For 5/16 compare (0,3) and (3,0) with the reaction
+enabled against a separate matched (0,3) with it disabled. All three
+must compute G, and only the enabled two advance their clocks and
+restore 5/16. The single evaluation allows at most six AL episodes
+and six successor RAs. Check both histories, clock, labels, positive
+held rates, stored endpoints and the absence of pressure refresh.
+Stop at the first failed prediction. Scalar contract checks run
+without extra operator trajectories.
+
+**Observed.** The nine preparations gave their predicted decisions.
+At 13/32 the common-receipt rule abstained in every case. The external
+comparison found L on (2,3), H on (0,2), and no intersection on (0,3);
+swapping the complete initial assignments reversed the individual
+readings and preserved each verdict. Four externally granted controls
+completed AL and RA at L or H. The two disjoint cases remained at
+clock zero with form 13/64 on both members.
+
+At 5/16 the private first choices of 0 and 3 differed. Both independently
+selected G, about 0.6789060781685079, from the reciprocal information.
+The enabled IL reaction initiated one joint AL and one RA, in both label
+orders. Each member already held exactly 5/16 at the end of AL, as the
+diagonal argument predicted. The matched disabled arm produced the
+same two timing decisions but remained at clock zero with form 5/32.
+All six actual episodes had positive held rates and no pressure
+refresh. The eighteen IL warnings concerned its advisory pressure
+bound of 0.8. The three scalar controls passed, including a nonzero
+starting clock that excludes the middle of three adjacent durations.
+The nine per-arm records and reviewed source snapshot are retained
+locally in `artifacts/bilateral-stored-return-20261129/` (SHA-256
+`90f3b6f15016b088b7fa3f7a05e529660160bb31e07262031dfe68ef269d2041`).
+
+This establishes one coordinated return under a specified occurrence
+law on a prepared edge. All arms used the same exchanged magnitude;
+the experiment did not isolate the necessity of that message against
+every alternative law. It also supplied the initial prefix and tested
+only one use of the reaction. After the successful return, the two
+pressures exceed the 0.4 request cut, so the next pressure decision
+would produce no fresh OZ receipt. A second round would require both
+a new occasion and a justified account of which earlier information
+remains valid.
+
+<a id="second-stored-return"></a>
+## A second return from the first Resonance and the earlier local information
+
+Use the positive 5/16 preparation of the [bilateral comparison](#bilateral-stored-return).
+The first Emission (AL) ends at clock `G=0x1.5b9993d594272p-1`.
+Its terminal Resonance (RA) consumes that endpoint, pools the identical
+forms and preserves each member's pressure. Its actual completion can
+open the pressure vote through the [RA decision](#reciprocal-resonance-decision-handoff).
+Every first returned pressure exceeds 0.4, so both members decline
+Dissonance (OZ). No new contribution identifies the peer's pressure.
+
+### Which information survives a silent vote?
+
+At the first Coherence (IL), each member can retain its own returned
+pressure, the class of possible peer pressures derived from the reciprocal
+exchange, the common form at AL entry and the clock predicted for the
+return. The first AL holds pressure and the subsequent RA preserves it.
+Under the specified abstention, Contraction (NUL), Coupling (UM) and IL
+change each possible pressure `P` to `((P * 2) * 0.75) * 0.5`, rounding
+at each operation. NUL again halves the pooled form to 5/32. IL leaves
+both capacities at 1/2. A local calculation can check its updated
+pressure, entry form and advanced clock against its own retained data.
+Its caller must establish the actual branch and uninterrupted operator
+sequence. These scalar checks alone cannot establish the occasion.
+
+In units of `2^-54`, the first pressure class is
+`8292015221604555 + (0,0,1,3)`. The second class is
+`6219011416203416 + (0,0,1,2)`. Every pairing of the original four
+inputs remains compatible with the first common decision G and the
+silent vote. Thus the diagonal pairs again require each possible
+individual AL endpoint to equal 5/16 at a universally safe duration.
+This also suffices since the subsequent RA averages equal endpoints.
+
+Let `J=0x1.cf776fc770342p-1`. In the nearest-even binary64 engine the
+stored endpoint is `5/32 + t * (P/2)` with separate rounding of the
+product and sum. Both J and its immediate successor give 5/16 for all
+three updated pressures. At J's predecessor the slowest member is one
+form ulp below target. At the second successor the fastest member is
+one ulp above. Monotonicity excludes every other duration. At the
+advanced origin G, only J has an exactly representable absolute end,
+`G+J=0x1.958881ce822dap+0`. This calculation certifies restoration
+of the stored forms at the engine clock.
+
+The original OZ receipt is one sufficient source of information.
+There is a smaller alternative on this preparation. Knowing G, the
+first entry 5/32 and the first rule's guarantee of an individual
+stored endpoint of 5/16 lets a member invert that first AL row. Write
+the first pressure as `(8292015221604555+h) * 2^-54` near the crossing.
+The two adjacent excluded offsets, -2 and 4, respectively give one ulp
+below and above target. All five offsets -1 through 3 hit it.
+Monotonicity brackets the complete inverse in the admitted pressure
+band. Silent transport maps these five to the same three distinct
+second pressures. This alternative depends on the guarantee before
+RA, since observing a mean alone would also allow opposite errors.
+
+### Prospective comparison of two consecutive episodes
+
+Use three fresh seed-83 unit edges, the first study's complete member
+assignments (0,3), (3,0), (0,3), and its strict grammar, factors,
+phase zero, no pressure refresh and held Euler AL. All three start the
+first episode from the actual final IL with each member's independent
+decision G. Use its terminal joint RA exactly once, through the existing
+RA-to-OZ decision. Record the two votes and verify the original receipt
+is the last one. In the first two arms an explicit one-use continuation
+consumes that fresh silent completion in the same call. It starts
+NUL, UM and IL, updates each member's retained class, and issues one
+strict joint AL if both independently select J. Its terminal RA must
+restore 5/16 to both members at G+J. The third arm disables just that
+continuation. It must stop after the first RA at G with both forms at
+5/16, the same votes and one AL. The preparatory RA is distinct from
+the one closing each AL. No duration or second restart is supplied
+between the episodes.
+
+The [bounded comparison](../tests/operators/test_bilateral_second_return.py)
+allows one fail-fast run of those three preparations, at most five joint
+AL episodes and five terminal RAs. Check both histories, the first and
+second starting clocks, the held rates, exact stored endpoints and
+absence of pressure refresh. Scalar guards use no additional trajectories.
+End after the second return or the first failed prediction.
+
+**Observed.** Both enabled preparations completed the two episodes.
+The first ended at G. Its joint RA admitted a pressure decision, both
+members declined OZ, and only the original contribution remained at
+each member. After NUL, UM and IL, both members independently selected
+J (about 0.9052081042246771) from their local memories and live readings.
+The strict second AL held their distinct rates throughout. Each stored
+5/16 before its closing RA, which preserved that value at absolute
+clock 1.584114182393185. The label swap exchanged the rates and
+preserved both decisions. In the disabled arm the first RA produced
+the same two abstentions and both forms were 5/16, but there was one
+AL and the clock stopped at G. The per-member operator counts were 13
+in each enabled arm and eight in the disabled arm.
+
+All three arms and both scalar controls passed. Substituting the first
+pressure or clock for the current reading was rejected. Six Coherence
+advisories concerned the first prefix's pressure exceeding 0.8.
+The source snapshot and per-arm JUnit records are retained locally in
+`artifacts/second-stored-return-20261129/` (source ZIP SHA-256
+`70d7fcf38132b03c39692dfbaa53a020d48f590ba6a982d5b4dffe18e8130a8f`).
+
+This establishes two linked returns on the prepared edge with an
+explicit one-use continuation at the first terminal RA. The one-time
+choice to react was supplied in the experiment. The duration came
+from each member's calculation. There was no call to restart the pair
+between episodes. The result concerns stored forms and does not imply
+an exact continuous crossing. On these parameters the second returned
+pressures all lie below 0.4. An ensuing vote would therefore request
+OZ from both members. That new vote and any third episode remain
+unevaluated.
+
+<a id="recurrent-stored-return"></a>
+## A common recovery rule through renewed exchange and the first refusal
+
+The [two-episode comparison](#second-stored-return) attached a one-use
+continuation to a silent pressure vote. Keep its seed-83 prepared pair,
+reference 5/16 and strict held-flow model. Supply one experimental
+rule that can consume each newly completed joint Resonance (RA).
+Each member votes on Dissonance (OZ) at the represented cut 0.4.
+After the optional OZ, the rule issues Contraction (NUL), Coupling
+(UM) and Coherence (IL). Each member then uses its own observations
+to choose the earliest duration safe for its shared pressure class.
+Two equal positive choices start one joint Emission (AL). Its end
+supplies the next RA. Two abstentions stop at IL. The rule has no
+round number, list of durations or access to the peer's private rate.
+
+### Pressure information at each decision
+
+RA preserves pressure. On this aligned unit edge let `k=(pi+1)/pi`
+denote the engine's represented gain, and `d(p)=fl(k*p)-p` the actual
+outgoing magnitude. The first equal reciprocal delivery initializes
+the finite class described [above](#bilateral-stored-return). At a
+later delivery both members compare the newly delivered magnitude
+with their own outgoing magnitude and retain the prior pressures
+that produce it. The present exchange branch requires every retained
+candidate to vote for OZ. On a silent decision retain the pressures at
+or above the cut. All transmitting cases below exceed the propagation
+floor. Absence of a message alone could have other causes on a
+different support or branch.
+
+Write `F(p)=((p*2)*0.75)*0.5` in the engine's arithmetic order.
+For a silent vote each retained candidate becomes `F(p)`. For a
+delivery of magnitude d it becomes `F(fsum(fl(k*p),d))`, where
+`fsum` sums the two represented operands. A receiver checks its
+own pre-vote pressure, the predicted post-IL pressure, common entry
+form and advanced clock. Its updated class and scheduled end are the
+memory carried into any subsequent return. The caller supplies a
+fresh RA completion and obtains only the contributions appended by
+that decision. [Local calculation](../src/tnfr/research/pooled_receipt_clock.py)
+
+All combinations of the retained input pressures remain possible
+under this shared history of magnitudes, choices and votes. A time
+safe for all pairings must take every diagonal pairing back to 5/16.
+Conversely, if every individual stored endpoint is 5/16, RA preserves
+the target for every combination. Since the held AL endpoint increases
+monotonically with pressure and duration, checking the extreme rows
+brackets the complete common plateau. The absolute clock must also
+represent the exact sum of the origin and duration.
+
+| Decision | Evidence at RA | Distinct pressures at AL entry in units of `2^-54` | Earliest universally admitted duration (binary64) |
+| --- | --- | --- | --- |
+| 1 | Reciprocal OZ | 8292015221604555 + {0,1,3} | `0x1.5b9993d594272p-1` |
+| 2 | Silent | 6219011416203416 + {0,1,2} | `0x1.cf776fc770342p-1` |
+| 3 | Reciprocal OZ | 7633617786253670 + {0,1} | `0x1.79948f1f3b704p-1` |
+| 4 | Silent | 5725213339690252 + {0,1} | `0x1.f770bed44f404p-1` |
+| 5 | Reciprocal OZ | 7027498014569776 + {0,2} | None at the advanced clock |
+
+At decision 3 the new magnitude `0x1.c21a4da08ed34p-4` has the three
+preimages already allowed by memory. The three adjacent common form
+durations end in hexadecimal 702, 703 and 704 at exponent -1. Only
+704 advances the clock exactly, to `0x1.292964af0ff2ep+1`. At
+decision 4 the three form durations end in 403, 404 and 405. Only
+404 gives an exact end, `0x1.a705946423c2fp+1`. At decision 5
+the fresh magnitude `0x1.9e5d2d0c39914p-4` alone admits three previous
+pressures. Memory excludes the highest. It would have mapped to the
+same updated fast pressure as its neighbor.
+
+### Why the fifth decision separates private information from the actual pair
+
+For brevity write `t(h)=0x1.9a2581768d3hhp-1`, replacing the last
+two hexadecimal digits by h. The table gives deviations of the stored
+AL endpoint from 5/16 in units of one form ulp (`2^-54`).
+
+| Duration | Slow member | Fast member | Stored RA of one slow and one fast | Exact absolute end |
+| --- | ---: | ---: | ---: | --- |
+| t(a7) | -2 | -1 | -2 | No |
+| t(a8), t(a9) | -1 | 0 | 0 | No |
+| t(aa), t(ab) | 0 | 0 | 0 | No |
+| t(ac) | 0 | +1 | 0 | Yes |
+| t(ad) | 0 | +2 | +1 | No |
+
+By monotonicity the only common diagonal times are t(aa) and t(ab).
+Both fail exact absolute-time addition. Here the end clock is above
+4, so its grid is eight times coarser than the duration grid. For the
+actual mixed pair the complete pooled plateau is t(a8) through t(ac).
+At t(ac) the average is exactly halfway between 5/16 and the next form
+before rounding. Nearest-even pooling restores stored 5/16. A fast
+member receiving the same messages from a fast peer would instead
+finish one ulp high. This supplies a scalar counterexample to granting
+t(ac) from the present information. In exact real arithmetic the mixed
+pair's ideal pooled crossing occurs at
+`5629499534213120/7027498014569777`, a non-dyadic duration.
+
+### Prospective engine comparison
+
+The [experiment](../tests/operators/test_recurrent_pooled_return.py)
+uses three fresh copies with the preceding seed, rates, prepared
+forms, zero phases and capacities 1/2 before the opening RA. Compare
+the active rule on complete assignments (0,3) and (3,0) with a
+matched (0,3) control. In the latter, disable continuation after the
+first fresh exchange with initialized memory. That RA, vote and OZ
+must commit as in the active arm. The control must keep both forms at
+5/16 at the second return clock and finish before the subsequent NUL.
+Enabled arms must follow the five decisions above, complete four ALs
+and stop after the fifth IL with both forms 5/32 at the fourth clock.
+In each enabled arm count five RAs including the initial one, three
+OZ exchanges and four ALs. Count three RAs, two OZ exchanges and two
+ALs in the control. Check ordered member assignments, newly
+appended receipts, strict histories, form, held flow and clock.
+
+Declare one fail-fast evaluation, three graph preparations, at most
+ten joint ALs and thirteen joint RAs in total. A positive fifth AL
+proposal contradicts the prediction and ends the evaluation before
+dispatch. Scalar controls may check the fifth clock and mixed-pair
+counterfactual without executing a fifth trajectory. Retain the first
+failure or the complete response. No restart, external duration or
+trial of another parameter enters this comparison.
+
+**Observed.** Each enabled arm completed four held ALs under the same
+rule. Both members stored 5/16 on each return. The two renewed exchanges
+delivered the predicted magnitudes, and the intervening silent votes
+appended no receipts. Swapping the complete initial assignments exchanged
+the ordered pressures and rates while preserving all four choices. Each
+absolute clock up to the fourth return admitted exactly one universally
+safe duration, leaving no earlier tie-breaking choice. At the fifth IL
+each member reported `unrepresentable_clock` and an empty duration set.
+After the last NUL the stored forms were 5/32. The clock remained at
+3.304857777496657, with 28 operator applications per member.
+
+The disabled control completed two ALs and the next joint RA/OZ. It
+matched the first enabled arm's previous decisions, pressures, clock
+and both new contributions at that boundary. It stopped before NUL at
+clock 1.584114182393185, with forms 5/16 and 14 operators per member.
+Ten IL advisories concerned pressures above the configured soft bound
+0.8. All three graph comparisons and both scalar controls passed in the
+single evaluation. The per-arm observations and reviewed source are in
+`artifacts/recurrent-pooled-return-20261129/` (source ZIP SHA-256
+`65a52394e6013dd3d8614c9c4fd686dd00c72db34f0ec4d587a631a31eb6c05f`).
+
+The implemented experimental rule therefore supports repeated joint
+action from a prepared start for a measured finite interval. Its
+occurrence law, reciprocal delivery model and strict storage and clock
+contracts are explicit premises. The mixed-pair fifth alternative was
+checked arithmetically. At t(ac), either two slow members or one slow
+and one fast would recover the stored pooled target. Two fast members
+would miss it, and their entire individual plateau lies between adjacent
+admissible absolute clock ticks. For this candidate the missing shared
+fact is whether **at least one member has the slower held rate**.
+
+<a id="fifth-coherence-readout"></a>
+## A fifth pooled return using the observation produced by Coherence
+
+The [recurrent rule](#recurrent-stored-return) stopped on a prepared
+unit edge after four held Emissions (AL). In the fifth decision both
+members received the same Dissonance (OZ) magnitude. After Contraction
+(NUL), Coupling (UM) and Coherence (IL), the possible stored pressures
+are `s=0x1.8f778e2d17530p-2` and `f=0x1.8f778e2d17532p-2`.
+They differ by `2^-53`. With equal capacities 1/2 these give the slow
+and fast held rates. At this cut both members have stored EPI 5/32
+and the clock is `0x1.a705946423c2fp+1`.
+
+Keep the initial forms fixed at `5/16 - 1/512` and `5/16 + 1/512`
+as the other member's initial pressure changes. The fast receiver
+then has the same own form, rate, clock, OZ contributions, operator word
+and timing decisions in the mixed and fast/fast cases. Under the
+original selector the peer could have either pressure. Assigning both
+nodes the higher initial form in the fast/fast case would change the
+initial pooled target and invalidate the comparison.
+
+### An observation already recorded at the relevant stage
+
+Each actual IL stage appends a node-tagged row to
+`IL_coherence_tracking` after both pressure updates. The radius-one
+field `C_dispersion_local_after` measures variation in the pressures
+of the target and its immediate neighbors. On this edge both members'
+neighborhoods consist of the same two nodes. The value is the auxiliary
+dispersion readout, distinct from the constitutive coherence reported
+as `C_structural_local_after`. The stage records both. The recurrent
+timing policy consumes neither field. The new experimental handoff
+delivers only the just-completed stage's own tagged dispersion value to
+each selector when the original calculation refuses the clock. No
+additional operator or elapsed time is required for this observation.
+[Stage record](../src/tnfr/operators/_coherence_stage_kernel.py),
+[stage commit](../src/tnfr/operators/network_stage.py) and
+[dispersion arithmetic](../src/tnfr/metrics/common.py).
+
+The kernel normalizes each pressure by the larger magnitude, computes
+the population standard deviation of the normalized values, and
+subtracts it from one. The two identical pressures give one on either
+diagonal. In the mixed case the normalized slow pressure is
+`0x1.ffffffffffffdp-1`, the fast pressure is one, and the stored
+score is `0x1.ffffffffffffep-1 = 1 - 2^-52` in either order.
+Since IL halves both these pressures exactly, the dispersion *change*
+across the fifth IL is zero on all three pairings. The absolute
+post-stage level supplies the distinction. Other earlier IL records
+can also distinguish some preparations, but a stored reading needs
+its own time and transport model.
+
+On the two-pressure support, a member can enumerate candidate peers
+using its own pressure and this one value. A mixed score identifies
+the opposite pressure. A score of one identifies a peer with the same
+pressure as the receiver. There is a wider two-node result for the
+stored score. For distinct binary64 pressures `0.3 <= p < q <= 0.5`,
+their separation is at least `2^-54`. With `u=2^-53`, the normalized
+value `fl(p/q)` is at most `1-u`. It, one and their represented mean
+are on the same u-grid in [0.5,1]. Subtracting the mean is exact on
+this band. At least one deviation has magnitude at least u, so the
+computed population variance is at least `u²/2` and the computed
+standard deviation exceeds `u/2`. Subtracting it from one therefore
+gives a stored score strictly below one. Thus the stage distinguishes
+equal pressures from unequal ones throughout this two-member band.
+Identifying the peer from this equality test still requires a
+two-value candidate class. In the present mixed case a hypothetical
+absolute measurement error of `2^-53` could make the score intervals
+meet. The selector uses the exact recorded scalar.
+[Local timing selector](../src/tnfr/research/pooled_receipt_clock.py)
+
+| Actual pair | Fifth IL dispersion at each member | Clock-valid fifth AL duration | Stored AL endpoints in member order | Stored form after closing RA |
+| --- | --- | --- | --- | --- |
+| Slow, fast | `1 - 2^-52` | `t(ac)` | target, target + 1 ulp | target |
+| Fast, slow | `1 - 2^-52` | `t(ac)` | target + 1 ulp, target | target |
+| Slow, slow | 1 | `t(ac)` | target, target | target |
+| Fast, fast | 1 | None | No fifth AL | No closing RA |
+
+Here the target is 5/16 and
+`t(ac)=0x1.9a2581768d3acp-1` (about 0.801067395898476). Using the
+[fifth-decision brackets](#recurrent-stored-return), the slow diagonal
+hits the target for t(aa) through t(ad), the fast diagonal for t(a8)
+through t(ab), and the mixed pool for t(a8) through t(ac). Only t(ac)
+advances the absolute clock exactly within the union of those plateaus.
+For the mixed pair Resonance (RA) rounds the average at a midpoint to
+the even target. This predicts recovery of the stored pooled EPI
+although one member finishes AL above it.
+
+### Prospective test of delivering the local observation
+
+Use five fresh seed-83 preparations with the preceding factors,
+unit edge, strict grammar, aligned phases and Euler flow with held
+pressures. Run the original recurrent rule to its first clock refusal.
+At the actual IL that feeds this decision bind each new record to the
+target, stage scope and radius one. When delivery is enabled, let each
+member independently refine its compatible peer pressures and compute
+all times admitted by the existing clock and form rules. When both
+choose a duration, execute one strict held AL and one closing RA.
+The experiment ends there. No duration, peer reading, label-based rate
+or external restart is supplied to this decision.
+
+With delivery use initial pressure offsets (0,3), (3,0), (3,3), (0,0).
+Transpose the initial forms as well for the role swap (3,0). Hold the
+forms at their original labels for the other three cases. Add a separate
+matched (0,3) with delivery disabled. The first four decisions must be
+unchanged. Enabled mixed pairs and the slow diagonal must give the
+endpoints above and advance to `0x1.06c77a60e388dp+2`. The fast
+diagonal and masked mixed pair must stop at the fifth IL at 5/32 and
+the fourth clock. Check unchanged local rates, support, stage histories
+and the two separate mixed endpoints before RA. Record other coherence
+fields only as ancillary observations. The [comparison](../tests/operators/test_fifth_coherence_readout.py)
+permits one fail-fast evaluation of these five prefixes, at most 23
+joint ALs and 28 joint RAs in total. One graph-free control checks
+rejection of the scalar halfway between the two predicted scores.
+No sixth decision or replay.
+
+**Observed.** The two mixed assignments and the slow/slow pair selected
+`t(ac)` separately at both nodes and completed the fifth AL and RA.
+The clock reached 4.105925173395133. In the mixed pair, AL left the
+fast member one form ulp above 5/16 and the slow member exactly at
+5/16. RA then wrote 5/16 to both in each label order. The slow
+diagonal reached the target individually. On the fast diagonal the
+delivered score was one, the peer was identified as fast, and both
+timing calculations refused. On the masked mixed pair IL still
+produced the same mixed score, but both original decisions stood.
+The latter two arms stopped after four ALs at 5/32 and clock
+3.304857777496657.
+
+The focal fast member's own pressures, rates, exchanged magnitudes,
+shared candidate sets and clocks matched in the mixed and fast/fast
+histories through the original refusal. The supplied delivery used
+the target's freshly appended row without a new pressure read or a
+change to the state being predicted. Thus IL produced sufficient
+information before AL. Passing that observation into the timing
+decision is an explicit experimental law on this edge.
+
+The other recorded channels help localize the finding. The fifth
+dispersion delta was zero in all five arms and constitutive local
+coherence **after** IL was `0x1.4a8890f1a977cp-1` throughout.
+Constitutive local coherence **before** IL was
+`0x1.0809b36e04167p-1` for fast/fast and
+`0x1.0809b36e04168p-1` otherwise. This last observation also
+separated the fast diagonal in these preparations. Its action as
+a timing input was not evaluated. The present observation and
+midpoint recovery depend on the declared arithmetic and precision.
+
+All five comparisons and the scalar midpoint rejection passed in the
+single evaluation (23 ALs, 28 RAs). The 20 IL advisories concerned
+the same soft pressure bound as in the prior prefixes. The per-arm
+records and reviewed pre-evaluation source are retained locally in
+`artifacts/fifth-coherence-readout-20261129/` (source ZIP SHA-256
+`386fd89a9b349701cd82f379c5267b5cec16ff015f9958270837101eac8a5603`).
+
+<a id="three-pressure-agreement"></a>
+## What a three-pressure pair can decide from Coherence
+
+Use the [second Emission entry](#second-stored-return) of the prepared
+pair to test the scope of the [Coherence readout](#fifth-coherence-readout).
+At this earlier decision the receipt and the silent operator suffix leave
+three distinct possible pressures. Call them L, M and H in increasing
+order. In units of `2^-54` they are `6219011416203416 + (0,1,2)`.
+The initial pressure offsets 0 and 1 lead to L, 2 to M, and 3 to H.
+Both members have capacity 1/2, entry form 5/32, target 5/16 and
+clock `G=0x1.5b9993d594272p-1`. Their shared information allows all
+nine ordered pairings. Each knows its own held pressure. Roles and
+initial forms carry no information about the partner's pressure.
+
+The decision is the **earliest** duration both members can select
+independently with a guarantee that the next Resonance (RA) restores
+5/16. Admission uses the exact sum on the absolute clock and the
+stored binary64 AL endpoints and RA blend. Let `u=2^-53` and
+`J=0x1.cf776fc770342p-1`. In the following table a duration offset h
+denotes `J+h*u`. The score is the stored, target-tagged
+`C_dispersion_local_after` of the fresh radius-one IL stage.
+
+| Pair | Score | Full plateau for the stored pooled target (inclusive h) | Exact-clock offsets if the pair is known | Offsets both members can certify with the exact score |
+| --- | --- | --- | --- | --- |
+| LL | 1 | 0 through 4 | 0, 2, 4 | 0, 2, 4 |
+| LM | 1−u | −1 through 4 | 0, 2, 4 | 0, 2 |
+| LH | 1−2u | −1 through 2 | 0, 2 | 0, 2 |
+| MM | 1 | −1 through 2 | 0, 2 | 0, 2 |
+| MH | 1−u | −2 through 2 | −2, 0, 2 | 0, 2 |
+| HH | 1 | −2 through 1 | −2, 0 | −2, 0 |
+
+For equal pressures the normalized pair is (1,1). For adjacent
+pressures the smaller normalized value rounds to 1−u, and for LH it
+rounds to 1−3u. The [population dispersion kernel](../src/tnfr/metrics/common.py)
+gives the three scores above. To reproduce the plateaus, evaluate each
+held row as `5/32 + (J+h*u)*(p/2)` with rounding after the product and
+sum. For offsets −3 through 5 the endpoint errors in units of the form
+ulp `2^-54`, in L, M, H order, are
+
+```text
+h       -3         -2         -1       0       1       2       3       4       5
+errors  -2,-1,-1   -2,-1,0    -1,0,0   0,0,0   0,0,0   0,0,1   0,1,2   0,1,2   1,2,2
+```
+
+Monotonicity and the two outer rows exclude further solutions. Only
+even h permit exact absolute-clock addition in this interval. At
+score 1, each member knows the peer has its own pressure. At 1−2u
+only LH is possible. At 1−u, an L or H member knows its neighbor is M.
+An M member sees the same score with an L or H partner, so LM and MH
+must use a common decision on both histories. Their intersection is
+{0,2}. In particular, the earlier offset −2 that would work on a known
+MH pair cannot be promised independently by these two members.
+
+### A bound on independently perturbed local readings
+
+Keep pressures, the emitted IL score, clock and dynamics as before.
+Each member receives its own report y of the stored score d, with
+`|y−d| <= ε`. The error budget ε is known to both. Reports may take
+real values between consecutive binary64 scores and vary independently,
+even on the same edge. In the experiment such a midpoint is passed
+as an exact rational in the observation channel. The engine continues
+to use its ordinary binary64 state and clock.
+
+For a member with pressure p, the immediately possible peers q satisfy
+`|y−d(p,q)| <= ε`. Agreement imposes a further condition. On a fixed
+pair, holding one member's report fixed while varying the other's
+forces the decision to be constant over their allowed reports. If two
+pairs share a pressure and their true scores differ by at most 2ε,
+the member with that pressure can receive the same report in both.
+Its decision must then agree across both pairs. Following all such
+links partitions the six unordered pairs into connected components.
+Every member can identify its component from its own pressure, report
+and the common error model. Intersecting the clock-valid duration sets
+of every pair in that component is sufficient and necessary for a
+deterministic bilateral choice on every admitted history.
+[Local agreement calculation](../src/tnfr/research/pooled_receipt_clock.py).
+
+* For `0 <= ε < u/2` the three distinct score bands are disjoint.
+  The final column of the table applies. Two earliest choices survive:
+  J−2u for HH and J otherwise.
+* At `ε = u/2 = 2^-54` adjacent bands first touch. Each diagonal links
+  to an adjacent-pressure pair. LH links through L or H to an adjacent
+  pair as well. All six belong to one component. Its only common
+  admissible duration is J, also for larger bounds. An H member that
+  actually receives a clean 1 can still identify its partner as H
+  at the threshold. It must choose J to guarantee agreement for all
+  allowed reports. The ability to recover the target survives losing
+  the option to advance it by one absolute-clock tick.
+
+The threshold depends on the observation model. If the error bound
+is imposed **after** restricting delivered readings to binary64, no
+midpoint exists between adjacent scores. The first collision then
+requires ε=u. If a single noisy reading is guaranteed identical at
+both members, their decisions may condition on its shared value. For
+example, at ε=u/2 a shared reading of exactly 1 still isolates the
+diagonals and permits the earlier HH decision. Neither convention
+applies to the independent real-valued reports specified above.
+
+### Prospective comparison at the second return
+
+Use four fresh seed-83 unit edges with the original target, initial
+forms at fixed labels `5/16 ± 1/512`, phases zero, strict grammar,
+default OZ gain and held Euler flow. In each, run the first AL at the
+duration supplied by the local receipt calculations. Its closing RA
+opens the silent vote, followed by NUL, UM and the second IL. Route
+only each member's fresh node-tagged radius-one score, possibly
+perturbed, to its local timing calculation. Agreement initiates one
+strict AL and closing RA. Durations are calculated before dispatch.
+
+Compare two HH copies (initial pressure offsets 3,3). With exact
+readings and zero bound both must choose J−2u. At ε=u/2 give one
+member the unchanged 1 and the other the midpoint between 1 and 1−u.
+Both must choose J. Compare LM and HM under exact readings, keeping
+the M member at the same label and changing only the other member's
+pressure (offsets 0,2 versus 3,2). Both must choose J, with the same
+recorded score and own pressure at the middle member. The four
+preparations must all end with both stored forms at 5/16. HH with exact
+readings ends at `0x1.958881ce822d9p+0`; the other three end at the
+next clock value, `0x1.958881ce822dap+0`.
+
+The [bounded comparison](../tests/operators/test_three_pressure_readout.py)
+allows one fail-fast evaluation, four preparations, eight joint ALs
+and twelve joint RAs including the opening RAs. Scalar checks cover
+the ordered pair table, immediately possible peers, bilateral duration
+sets and errors at the boundary without new trajectories. End at the
+second closing RA or the first failed prediction.
+
+### What the second return established
+
+All four preparations recovered the stored EPI of 5/16 at both nodes.
+With exact readings, the fast pair chose the earlier duration at each
+node. With a bound of `2^-54`, one node still identified its partner
+as fast from its clean reading of 1. The other received the prescribed
+midpoint, compatible with a middle or fast partner. Both independently
+selected J. The true IL scores, pressures, entry clock and target
+matched the exact arm. The two closing clocks differed by `2^-52`,
+one representable step at that time in the engine.
+
+At the fixed middle node, changing its partner from slow to fast left
+its own pressure, delivered score and two possible partner pressures
+unchanged. Both pairs chose J and reached the same time and stored EPI.
+Across the six unordered pressure pairs with exact reports there are
+five agreement components and three distinct sets of safe durations.
+The answer to “are both members fast?” predicts the earliest choice
+at this decision. It omits information about the complete set of
+possible choices. For example, LL also admits J+4u, whereas LM does not.
+Whether that single collective distinction predicts a later action
+requires a test across successive operator decisions.
+
+The ten prespecified checks passed in one evaluation, comprising six
+scalar checks and four engine preparations (eight ALs and twelve RAs).
+The eight IL advisories flagged the configured pressure bound at the
+two nodes during preparation. The per-member readings, alternatives,
+choices and closing clocks are in `artifacts/three-pressure-agreement-20261129/result.xml`.
+The reviewed source was frozen before execution (source ZIP SHA-256
+`7672e3478b728b2fa74dfcac38223a618d7871b57b9e06ed87f3b2fd0b60be4d`).
+
+<a id="recovered-pair-decision"></a>
+## What the recovered pair predicts about its next operator
+
+Compare the slow/middle (LM) and fast/middle (HM) preparations from
+the [three-pressure decision](#three-pressure-agreement). B is middle
+in both. The earlier experimental rule supplies the second Emission
+(AL) duration from two separate exact local readings. Both pairs choose
+J, having recorded the same radius-one Coherence (IL) dispersion
+`1−2^-53`. At this duration every individual endpoint already rounds
+to 5/16. The closing Resonance (RA) therefore retains the two forms at
+5/16 and the same clock `0x1.958881ce822dap+0`. It preserves the
+distinct held pressures and ends the same strict operator word in each
+case. The collective observation comprises these forms, this clock,
+the last dispersion, duration and common grammar context. The ordered
+pressures and the earlier private records are available to the executing
+members but omitted from this proposed description of the pair.
+
+### Prospective action, signals and successor
+
+Use the existing [RA decision](#reciprocal-resonance-decision-handoff)
+for the closing RA itself. Each member whose retained pressure is
+strictly below the represented 0.4 requests Dissonance (OZ).
+Any request commits one joint OZ. On the whole admitted three-pressure
+class the margin between the cut and the highest pressure is greater
+than 0.054. Thus both votes must be true for **every** ordered pair.
+This implication uses the known pressure range and the point in the
+word where the vote occurs. It also applies to the fast/fast pair at
+its own earlier closing clock. Equal EPI alone places no such bound
+on retained pressure.
+
+The exchange tests whether equal actions also produce equal observations
+at B and equal internal states. The aligned unit edge has default gain
+k=`0x1.517cc1b727221p+0`. Given a pressure p, its local OZ proposal is
+`fl(k*p)` and it sends the increase over p to the other member. For
+L, M and H these three products differ while all outgoing increments
+are the same binary64 value `0x1.c21a4da08ed34p-4`. Each target adds
+its incoming increment to its own proposal using the
+[simultaneous OZ reduction](../src/tnfr/operators/_dissonance_stage_kernel.py).
+With round-to-nearest, ties-to-even, the successors are
+
+| Pressure before OZ | Local amplified pressure | Stored pressure after receiving the increment |
+| --- | --- | --- |
+| L (`0x1.618286e512098p-2`) | `0x1.d2091a4d35be5p-2` | `0x1.2147d6daacb99p-1` |
+| M (`0x1.618286e512099p-2`) | `0x1.d2091a4d35be6p-2` | `0x1.2147d6daacb9ap-1` |
+| H (`0x1.618286e51209ap-2`) | `0x1.d2091a4d35be7p-2` | `0x1.2147d6daacb9ap-1` |
+
+Consequently B should receive the same new signal and reach the same
+pressure in both histories. The LM pair should finish with pressures
+one binary64 step apart, and HM with equal pressures. The proposed
+collective description predicts the action on this class but cannot
+predict whether the pressures become equal. This compares a property
+of the pair that survives exchanging member labels.
+
+The dependence on the vote threshold can also be delimited analytically.
+For the same two retained states, a hypothetical cut c would give
+different joint actions exactly when L < c ≤ M. At c=M only L would vote
+in LM and neither member would vote in HM. This is a sensitivity of the
+decision rule at fixed states. Every engine arm here uses the original
+0.4 throughout.
+
+Use one fail-fast evaluation of the [paired comparison](../tests/operators/test_recovered_pair_decision.py)
+on two fresh seed-83 unit edges. Keep the earlier preparations, forms
+at fixed labels `5/16 ± 1/512`, capacities 1/2, aligned phases,
+held Euler flow, default OZ gain and strict grammar. Use the original
+initial pressure offsets (0,2) and (3,2). Read each member's fresh IL
+record and prior local timing information to select the duration.
+The closing RA of the second AL opens the vote immediately, before
+refresh. Check each member's request and the joint stage, both newly
+appended directed contributions, ordered successor pressures, grammar,
+forms and unchanged event clock. Total budget is four ALs, six RAs
+including both opening RAs and four joint OZs. Stop at that OZ or the
+first failed prediction. No additional RA, continuation or replay.
+
+### Same action and signal, different successor pressure pattern
+
+Both preparations ended at the same clock with both stored forms at
+5/16. At each second closing RA both members requested OZ. Each
+received exactly one fresh contribution from the other with the
+predicted magnitude. The common suffix was AL, RA, OZ, with one
+pending stabilization obligation per member. No time elapsed during
+the RA/OZ exchange.
+
+The observed successor pressures matched the table. In LM, B exceeded
+A by exactly `2^-53` pressure units. In HM, A and B stored equal
+pressures. The middle node's pressure, vote and incoming signal were
+identical between the preparations. Thus the declared collective
+observation suffices for the fixed next action on this class. It
+cannot tell whether the resulting pair has a pressure difference.
+That distinction is internal at this boundary and depends on the
+specified binary64 reduction. No later response was measured here.
+
+The paired comparison passed once. It used both preparations, four
+ALs, six RAs and four joint OZs. Four IL advisories flagged the soft
+pressure bound during preparation. Per-member results and the
+reviewed source are in `artifacts/recovered-pair-decision-20261129/`
+(source ZIP SHA-256
+`6f605042aa6551f80c185910b3b8ab713043ca88861e5b0c899fa995947a6036`).
+
+The [recurrent suffix](#recurrent-stored-return) gives a way to ask
+when this distinction could matter. Its held pressure map through
+NUL, UM and IL is `F(z)=((z*2)*0.75)*0.5`. Applied to the two stored
+OZ successors it yields `0x1.b1ebc24803166p-2` and
+`0x1.b1ebc24803167p-2`. The radius-one IL formula then predicts a
+third score of `1−2^-53` in LM and 1 in HM. Transferring a later
+action from the [fifth-return comparison](#fifth-coherence-readout)
+requires matching the actual intervening clocks, member-specific
+memories and grammar. In particular the three-pressure duration
+selector returns a decision without a continuation memory.
+
+<a id="third-readout-fifth-return"></a>
+## Can each member remember enough at the third Coherence to emit at the fifth opportunity?
+
+The [matched recovered pairs](#recovered-pair-decision) reached the
+same second return by different pressure histories. Compare slow/middle
+(LM) and fast/middle (HM), keeping the middle member at B. Starting
+from each real prefix, give each member one local memory register. The
+question is whether a fact it can acquire at the third Coherence (IL)
+is enough for the fifth timing decision when its latest reading is
+unavailable. The register and its use are an explicit experimental law.
+The [literature review](BIBLIOGRAPHIC_METHODS.md#bibliographic-local-predictive-memory)
+specifies which information the erasure comparison must preserve.
+
+### Carrying the actual history
+
+Use the seed-83 unit edge, fixed-label initial forms, capacities 1/2,
+zero phases, default Dissonance (OZ) gain, unrefreshed Euler flow and
+strict word of the preceding comparison. Each first receipt starts
+the ordinary local timing memory. At the second IL compute both
+the exact three-pressure choice and the ordinary recurrent plan on
+the actual silent vote. Admit transfer only if the plan's duration
+equals the locally selected and executed duration and its end clock
+matches the committed end. Both studied pairs should execute J. The
+earlier exact fast/fast branch would fail this compatibility test.
+Preserve each member's own records, the support, the grammar and
+clock throughout. No replay of a stored fifth trajectory can establish
+this transfer for a new initialization.
+
+After the second closing RA and OZ, the contraction, coupling and IL
+pressure map gives two ordered classes X < Y. Across the two preparations
+the third IL sees XY in LM and YY in HM. A low/low diagonal XX is also
+admissible on this clock from the previous LL history. Each member
+knows its own pressure. An exact score of 1 means that the two
+pressures are equal. The mixed score is `1−2^-53`. Thus each
+independently derives the **same bit**, true exactly when its own
+pressure is Y and its freshly recorded score is 1. Using only
+“pressures equal” would merge XX and YY, which require different
+fifth actions. No label, peer pressure or preparation identifier
+is a predictor input.
+
+The bit belongs to one continuing member history. Its existing
+receipt memory supplies the expected entry form, class and committed
+end clock. At the fourth decision check that both donor classes
+survive the silent pressure update in the same order. At the fifth
+check this again across the real reciprocal OZ update. Verify the
+receiver's own pressure at each cut. Rank preservation carries the
+truth value without assuming that the numerical score is conserved.
+Indeed, the fifth mixed score would be `1−2^-52`.
+
+### Clock calculation and a competing observation
+
+The earlier [recurrent returns](#recurrent-stored-return) and
+[fifth calculation](#fifth-coherence-readout) supply reference times
+T3, T4 and T5 at the admitted origins. For an independent check, the
+following are inclusive integer offsets about the respective T in
+units of its binary64 spacing. Evaluate each held AL endpoint as
+`5/32 + dt*(p/2)` with separate rounded product and sum, then
+take the stored half-weight RA blend. A time must also add exactly
+to the absolute clock.
+
+| Cut and reference time | XX plateau | XY plateau | YY plateau | Offsets surviving exact clock addition (XX, XY, YY) |
+| --- | --- | --- | --- | --- |
+| 3, `0x1.79948f1f3b704p-1` | −2…0 | −3…0 | −3…0 | {0}, {0}, {0} |
+| 4, `0x1.f770bed44f404p-1` | −1…3 | −2…3 | −2…1 | {0}, {0}, {0} |
+| 5, `0x1.9a2581768d3acp-1` | −2…1 | −4…0 | −4…−1 | {0}, {0}, ∅ |
+
+At each cut the endpoint values at offsets −6 and +6 bracket the
+target strictly for every row. Monotonicity excludes further solutions.
+The class labels in the table refer to the ordered pressures **at each
+cut**. At the fifth, a false bit certifies T5 on the intersection of
+the XX and XY rows. A true bit identifies YY, which has no admissible
+duration. Without the bit the receipt-only class also includes YY
+and its intersection is empty. The ordinary rule must then decline
+even on the mixed pair, for which T5 would work.
+
+The fourth IL offers another way to acquire the same fact. Its lower
+and upper pressures are `0x1.4570d1b60250cp-2` and
+`0x1.4570d1b60250dp-2`. The mixed score is again `1−2^-53` and both
+diagonals give 1. The reader with its own pressure could distinguish
+YY just as it could at the third IL. The fourth and fifth IL stages
+still run in the engine. Route neither score to the
+memory or timing calculation. Reading the full tracking list at the
+fifth cut would defeat the erasure control.
+
+### Prospective comparison
+
+Use three fresh preparations. Retain the third register in LM and HM.
+In a second LM preparation erase its third observation while preserving
+the ordinary receipt and timing memories. In all arms compare the
+local proposals before dispatch. Retained LM should execute a fifth
+AL and close with RA at `0x1.06c77a60e388dp+2` and EPI 5/16. Retained
+HM and erased LM should both stop at the fifth IL, at the fourth clock
+`0x1.a705946423c2fp+1` with EPI 5/32. Check the intervening
+durations, per-member choices, local receipts, grammar and held flow.
+Compare B's ordinary fifth timing inputs across LM and HM. They must
+match with the additional bit omitted. Compare the mixed arms up to
+the last decision to isolate the intervention.
+
+One fail-fast evaluation of the [local-memory tests](../tests/operators/test_pooled_pair_memory.py)
+admits at most thirteen joint ALs, sixteen joint RAs including opening
+RAs, and nine joint OZs. Stop each arm on its fifth refusal or the
+fifth closing RA. Graph-free controls cover both diagonals, the mixed
+case and invalid transport. The [register](../src/tnfr/research/pooled_pair_memory.py)
+checks its local binding and the represented duration calculation.
+
+### What remembering the third reading changed
+
+At the third IL each member in LM read `1−2^-53` and recorded false.
+Each member in HM read 1 and recorded true. The ordinary durations
+agreed through the fourth AL in all three preparations. At the fifth
+cut, each ordinary receipt-based calculation returned an empty duration
+set. With the later IL readings hidden, the following outcomes occurred.
+
+| Preparation | Fifth local proposals | ALs completed | Final form at each member | Final clock |
+| --- | --- | --- | --- | --- |
+| LM, third register retained | Both selected T5 | 5 | 5/16 | 4.105925173395133 |
+| HM, third register retained | Both declined | 4 | 5/32 | 3.304857777496657 |
+| LM, third register erased | Both declined | 4 | 5/32 | 3.304857777496657 |
+
+On the successful fifth AL the slower member reached 5/16 and the
+faster member reached the next representable value above it. The
+closing RA restored 5/16 to both. The two mixed preparations had
+identical ordinary inputs in every round. Across LM and HM, B's
+ordinary inputs, including its previously carried timing memory,
+matched at every cut. Its two required fifth answers differ. A
+deterministic decoder restricted to those identical inputs cannot both
+admit LM and reject HM. The observed bit supplies the needed distinction
+while the existing timing and grammar state remains available.
+
+This tests a decision under an explicit local memory law for one
+horizon. The fourth-only calculation above supplies another possible
+information source for the same decision. Establishing that an NFR
+already retains such a distinction in its ordinary state requires a
+specific member-local writer and reader across the intervening word.
+
+The three prespecified test items passed in one evaluation, with
+thirteen ALs, sixteen RAs and nine OZs. Twelve IL advisories flagged
+pressures above the configured soft bound. The three records and
+reviewed source are in `artifacts/third-readout-memory-20261129/`
+(source ZIP SHA-256
+`1fa45702bedc7b4e754f07abf16c2752cb3db5f54a4115619436dcb725a5d652`).
+
+<a id="native-pair-memory"></a>
+## Does the middle member retain its third Coherence reading?
+
+In the [third-reading comparison](#third-readout-fifth-return), the
+middle member B obtained different third Coherence (IL) scores in
+the slow/middle (LM) and fast/middle (HM) preparations. Its ordinary
+timing inputs agreed at all five decisions. The retained per-arm
+records include the timing inputs and the experimental register but
+omit other native fields such as B's Emission (AL) lineage. Could
+some current member-local record replace the additional register?
+
+### Where the operators write
+
+Use the same strict staged operators on the aligned unit edge, fixed
+capacities and held-pressure AL flow. A node-local reader may inspect
+every value stored in B's own node mapping at the decision. Its
+ordinary timing memory and the structural clock remain available.
+This reader has no access to A's state, network telemetry or earlier
+observations through an external buffer.
+
+| Writer | What B retains in this word | Where the relevant distinction could enter |
+| --- | --- | --- |
+| [Coherence](../src/tnfr/operators/network_stage.py) | Own reduced pressure and updated phase, followed by the glyph history update | The radius-one dispersion uses neighboring pressures. The stage appends the score to the graph-wide `IL_coherence_tracking` stream with B as the target. It does not write that score into B's node mapping. |
+| [Resonance and Coupling](../src/tnfr/operators/network_stage.py) | Resonance (RA) pools form and updates phase and capacity. Coupling (UM) updates phase, capacity and pressure on this preserved edge. | The first four held ALs end at 5/16 on each member in both histories. Their endpoint forms, common phases and capacities supply the same RA inputs at B. |
+| [Dissonance](../src/tnfr/operators/_dissonance_stage_kernel.py) | The most recent precondition context contains B's own form, pressure, capacity, degree and validation flag. Its received events retain the sender, magnitude and weights. | With the default gain the distinct A pressures yield the same transmitted increments on the executed exchanges. The fixed edge and aligned phases give the same weights. |
+| [Contraction and AL](../src/tnfr/operators/emission_episode.py) | Contraction (NUL) changes B's own fields. AL records its activation, lineage and held flow. A timestamped EPI history concerns B's own form. | With equal local rates, entry forms and actual durations, B has the same flow endpoints and derivatives. Repeated ALs increment the same activation count. |
+| [Grammar](../src/tnfr/glyph_history.py) | Glyph history, operator step, prior Coherence and stabilization debt | Both preparations execute the same word through the fifth IL. These records give order and obligation without encoding the dispersion. |
+
+The first AL also records a UTC launch timestamp in its lineage and
+emission metadata. Independent run dates are external inputs. Supply
+the same UTC timestamp to the AL lifecycle in both preparations,
+leaving the engine's actual structural clock and all its advances
+intact. This allows comparison of the complete stored node values
+without deleting timestamp fields or fitting an equality tolerance.
+
+### Prospective comparison of the complete local record
+
+Use two fresh seed-83 unit edges, (0,2) and (3,2) initial pressure
+offsets at A,B. Preserve the same initial forms, phases, capacities,
+strict word, default gain, second exact IL timing choice and the
+ordinary recurrence through the fifth opportunity. Bind the second
+duration to the real local timing plan as before. Install no pressure
+pair register. Route only the second IL score to that timing choice.
+The previous study gives B's third score as `1−2^-53` in LM and 1
+in HM. The fourth scores would also differ. Both acquisitions belong
+to the target-tagged observation channel, which is closed to the
+timing policy at cuts three, four and five.
+
+Compare B's entire node mapping between arms immediately before and
+after each of the third, fourth and fifth IL stages. Take a detached
+structural signature at each boundary. Compare values, types, binary64
+representations and native histories without selecting fields by
+their observed outcome. Keep a separate positive control. After IL,
+A's pressure should differ between arms at all three cuts, while B's
+should agree. The paired positive control excludes accidentally
+running the same preparation twice. Record the matching structural
+clocks and the operator counts.
+
+The prediction is a collision at all six corresponding B boundaries.
+At the fifth IL B should store pressure `0x1.8f778e2d17532p-2`
+and common EPI 5/32. Both ordinary timing plans should decline at
+`0x1.a705946423c2fp+1`. Yet the [fifth duration table](#third-readout-fifth-return)
+admits exactly one return for the mixed pair and none for the upper
+diagonal. Equality of B's full local record and its ordinary timing
+inputs would exclude a deterministic reader of those inputs that
+correctly distinguishes both cases. A distinguishing stored field
+would instead require locating its writer and lifetime.
+
+The [paired test](../tests/operators/test_native_pair_memory.py) permits
+one fail-fast evaluation with at most eight joint ALs, ten joint RAs
+including the opening RAs, and six joint OZs. End at the fifth timing
+decision or the first failed prediction. No fifth AL or replay.
+
+### What the complete local comparison established
+
+All 20 fields of B's node mapping, including their nested contents,
+matched exactly at each of the six paired boundaries. This held before
+and after the third IL, the fourth IL and the fifth IL. The positive
+control distinguished the preparations at every boundary. After the
+fifth IL, A's pressure was `0x1.8f778e2d17530p-2` in LM and
+`0x1.8f778e2d17532p-2` in HM. B had the latter pressure in both.
+
+B did keep genuine histories. Its three OZ receipts all named A as
+sender and carried the same sequence of increments across the two
+preparations. Its lineage counted four activations. Its final
+timestamped EPI history retained the same two samples, 5/32 at the
+third return clock and 5/16 at the fourth. Its current EPI after the
+fifth IL was 5/32. The held AL intervals used capacity 1/2; B's last
+OZ admission separately recorded capacity 1. The comparison preserved
+both values at their actual positions in the word.
+
+Both preparations stopped after four ALs. The complete native record
+and the ordinary timing state at B therefore give identical inputs
+where the admissibility of the fifth return differs. Even a reader
+allowed every field in B's node mapping cannot select that return in
+LM and decline it in HM using those inputs alone. This conclusion
+concerns this member, preparation, clock and word. The earlier
+tagged third IL measurement distinguished the pairs at the time it
+was taken. Its graph-level archive is outside the local interface.
+
+The single paired test passed with eight ALs, ten RAs, six OZs and
+eight advisories about the configured IL pressure bound. The field
+inventories at every boundary and both full words are retained in
+`artifacts/native-pair-memory-20261129/result.xml`. Reviewed pre-run
+source ZIP SHA-256:
+`bbc83aee57f84d48224643e80877a8026bbfae2bee6f706f9f1d5d7af144952a`.
+
+The [fifth duration table](#third-readout-fifth-return) also identifies
+where information remains. A member with the lower fifth pressure can
+certify T5 for either compatible neighbor: low/low and mixed both admit
+exactly T5. The higher-pressure member cannot certify a duration across
+both possibilities. A local offer of T5 could therefore carry a useful
+distinction, provided the peer can actually receive it and verify its
+origin before joint dispatch. The measured word contains no such offer.
+Its last OZ contributions coincide, and ordinary Reception (EN) of the
+[neighbor's current form](../src/tnfr/operators/_reception_kernel.py)
+at the fifth cut would read 5/32 in either preparation.
+
+<a id="pooled-timing-offer"></a>
+## Can one member offer a safe return through Dissonance?
+
+The [native memory comparison](#native-pair-memory) located the missing
+information. At the fifth timing decision the low-pressure member can
+compute a duration safe for either compatible neighbor. The high member
+cannot distinguish a mixed pair from two high members under the old
+rule. At the completed returns both forms are 5/16, and after contraction
+they are 5/32. Reception (EN) of a neighbor's form at these boundaries
+does not identify its pressure. The usual Dissonance (OZ) contributions
+also have identical magnitudes in the two histories. There is, however,
+an earlier opportunity within the same episode: the fourth Emission's
+closing Resonance (RA) already opens a local pressure vote at each node.
+
+### A locally certifiable request
+
+Use the original two-member aligned unit edge, default gain and fourth
+held return, with structural time `0x1.a705946423c2fp+1`. Each member
+has its own actual fourth timing plan (including this end clock), its
+own pressure and the same two possible donor pressures. Call these
+L=`0x1.4570d1b60250cp-2` and H=`0x1.4570d1b60250dp-2`. Before the
+vote each member calculates what it could promise **if** the usual
+joint OZ occurs. At gain k the local increase `fl(k*p)−p` is the same
+for L and H, `0x1.9e5d2d0c39914p-4`. This increment exceeds the
+0.05 propagation floor. The [joint update](../src/tnfr/operators/_dissonance_stage_kernel.py)
+adds the peer's increment to the local amplified pressure. NUL, UM
+and IL then map the two resulting rows to the lower and upper fifth
+pressures in the [duration table](#third-readout-fifth-return).
+
+Intersect the clock-valid times across all possible peers separately
+for each own pressure. For L, low/low and mixed both give the same
+single duration T=`0x1.9a2581768d3acp-1`. For H, mixed admits T,
+but high/high admits no time after this joint OZ. Thus only the low
+member can offer T before the two members exchange any new information.
+The class for which a proposal exists is the strict lower side of H.
+Since L and H are adjacent represented pressures, H is the unique
+binary64 threshold whose strict comparison selects just L.
+
+At this RA opportunity use that threshold instead of the ordinary
+0.4. This is an experimental change of the **request law**. The
+canonical two-target OZ and its positive directed contributions are
+unchanged whenever at least one member requests. The existing
+[RA-to-OZ dispatcher](../src/tnfr/operators/dissonance_selection.py)
+implements the disjunction of two local votes. Neither the peer's vote
+nor the dispatcher's joint report is a timing input for the recipient.
+
+### What the recipient can verify
+
+The locally visible event is an incoming OZ contribution on the
+known edge, newly appended after this vote. The numeric payload is
+the pressure increment, **not a duration**. Each member knows the rule
+in force, its own vote, the two possible donor pressures and the common
+clock. It checks its addressed receipt and its own returned pressure.
+It enumerates compatible peers for which the vote would actually have
+opened the joint OZ and computes the durations they all permit. A high
+member that did not request can infer from receipt that the other
+member did request. A low member may also receive a contribution from
+a nonvoting peer, since both targets propagate on any joint OZ. Its
+earlier certificate already covered that possibility. Only equal
+positive local choices can open one strict joint AL.
+
+All three realizations of the selective rule matter. In a mixed pair
+the sole low voter offers T and the high member must independently
+recover T. Swapping the pressures should swap the voter. In low/low,
+both can offer T and only one joint AL should follow. In high/high,
+both abstain and no offer exists to certify. Under the original 0.4
+rule, a high member **also** requests in a mixed pair. Its receipt
+then fits a high/high history. The actual mixed exchange, pressure
+increments and post-IL fields can match their selective counterparts,
+while the high member's timing calculation must decline. This is a
+control for the meaning of a delivered message under a known policy.
+On the selective branches, the peer's own updated pressure and glyph
+history also reveal whether OZ occurred. A reader that declines when
+its delivery is withheld tests an explicit receipt requirement. This
+comparison cannot establish that the receipt is the only source of
+the distinction in the complete member-local state.
+
+### The changed silent branch
+
+The selective high/high arm still runs the ordinary NUL, UM and IL
+after RA. Without OZ, each upper pressure becomes
+`((H*2)*0.75)*0.5 = 0x1.e8293a9103794p-3`. Its ordinary unforced
+rate is half this value. This is a different held-flow problem from
+the original high/high branch. From EPI 5/32 and the same fourth
+clock, a diagonal AL endpoint rounds to 5/16 over three adjacent
+durations, `0x1.4fa07f3834d56p+0` through `0x1.4fa07f3834d58p+0`.
+Evaluating the rounded product followed by the rounded sum immediately
+outside this interval gives values on opposite sides of the target.
+Only the first duration adds exactly to the absolute clock, ending
+at `0x1.276aea001f16dp+2`. This arithmetic alternative remains a
+counterfactual. The experiment tests authorization by a verified offer.
+No incoming offer authorizes a silent-arm AL.
+
+### Prospective operator comparison
+
+Use one fail-fast evaluation with five fresh seed-83 preparations.
+Use the [matched prefix](#native-pair-memory), with initial pressures
+given by offsets (0,2), (2,0), (0,0), (3,2), and a second (0,2)
+control. Keep initial forms fixed at their labels. Mask the third,
+fourth and fifth IL scores. For each arm bind the first four actual
+durations to the corresponding local memories, verifying their
+structural clock. The selector may use neither member labels as a
+decision variable nor a central comparison of the two actual pressures.
+The first four arms use the derived request cut. The last retains 0.4.
+
+Predict five completed ALs at `0x1.06c77a60e388dp+2` and common
+EPI 5/16 in each of the first three arms. In both mixed orientations
+the fifth AL alone overshoots by one form spacing at the fast member;
+its closing RA restores the common form. Low/low lands at the target
+at both individual endpoints. Both remaining arms stop at the fourth
+clock with EPI 5/32. The fourth arm lacks an offer, while the fifth
+has a real receipt but lacks bilateral certification. Check the fresh
+addresses, magnitudes, local proposals, actual held states, grammar
+and clocks. The [experiment](../tests/operators/test_pooled_timing_offer.py)
+allows at most 23 joint ALs, 28 joint RAs including opening and
+14 joint OZs. Stop at the fifth refusal, the fifth closing RA or the
+first failed prediction. No replay. The
+[research timing rule](../src/tnfr/research/pooled_timing_offer.py)
+is opt-in for this studied handoff.
+
+### What the receiving member verified
+
+All five preparations followed the predicted words. Each started the
+fifth decision at the same clock, 3.304857777496657. The two possible
+pressures at that boundary differ by one binary64 step. In the table,
+L and H denote those pressures in member order. A dash means that the
+member had no locally certified offer to endorse.
+
+| Rule and pair | Members requesting OZ | Local endorsements | Completed ALs | Final EPI of both members |
+| --- | --- | --- | ---: | --- |
+| Selective, L/H | First | T, T | 5 | 5/16 |
+| Selective, H/L | Second | T, T | 5 | 5/16 |
+| Selective, L/L | Both | T, T | 5 | 5/16 |
+| Selective, H/H | Neither | —, — | 4 | 5/32 |
+| Ordinary 0.4, L/H | Both | T, — | 4 | 5/32 |
+
+In each positive pair both members independently selected
+T = 0.801067395898476. The fifth closing RA ended at 4.105925173395133.
+In a mixed pair the high member's AL endpoint was 0.31250000000000006
+and the low member's was 0.3125. RA restored 0.3125 at both. For L/L,
+both AL endpoints already equalled 0.3125.
+
+The two L/H runs had identical incoming magnitudes, operator words
+through IL, clocks, entry forms and returned pressures. Under the
+selective rule H knew it had abstained. Receipt of a fresh contribution
+therefore established that L had requested OZ, allowing H to verify T
+from its own data. Under 0.4, H's own request could account for the
+same receipt and left the peer's pressure ambiguous. Withholding the
+receipt from the selective reader also prevented its endorsement in
+the scalar control. The H/H run ended after its silent suffix. The
+alternative duration derived above was checked arithmetically only.
+
+The five runs executed 23 joint ALs, 28 joint RAs and 14 joint OZs.
+The three tests passed with 20 IL pressure advisories at 0.921 and
+0.848 against the configured 0.800 bound. The per-member records and
+words are in `artifacts/pooled-timing-offer-20261129/result.xml`.
+The reviewed pre-run source archive has SHA-256
+`a040f2434c8e7ae3bc8bfea6ff61eda4a0a3ce47a3fcdcd9e12a6de961802ddd`.
+The experiment supplied the occasion for the selective rule. Whether
+the members can recognize that occasion from their local histories
+remains open.
+
+<a id="local-request-rule-selection"></a>
+## Can each member recognize when to change its Dissonance request?
+
+The [selective timing offer](#pooled-timing-offer) required the caller to
+install a different request rule at the fourth closing Resonance (RA).
+Retain the existing occasions for RA and ask each member to select its
+rule before every vote, including the opening RA. Its inputs are its
+own held pressure, the current absolute clock, the gain and its own timing
+memory from the last completed Emission (AL). That memory includes the
+possible pressures of its peer. Neither the peer's actual pressure nor
+an episode number is an input.
+
+Keep the ordinary strict request below 0.4 in the absence of memory or
+of a reason to specialize. Consider a change only if all compatible
+members would already request under 0.4 and the memory gives two distinct
+donor pressures with the same positive observable contribution. Forecast
+the joint Dissonance (OZ), Contraction (NUL), Coupling (UM) and Coherence
+(IL) on that class. For each possible own pressure, intersect the return
+durations allowed by either peer. Use the higher donor pressure as the
+strict cut only if the lower donor can guarantee a time and the higher
+cannot. The rule singles out an informative requester and preserves
+ordinary voting elsewhere. It is an experimental policy on the prepared
+unit edge. The ordinary vote after RA and the post-IL local certification
+have the same meanings as in the preceding study.
+
+### A matched change of clock origin
+
+Use two mixed seed-83 pairs with identical label-bound forms and pressure
+offsets (0,2), capacities 1/2, default gain, grammar and held Euler
+flow. Initialize the structural clock before the first IL to zero in
+one pair and to δ = 2⁻⁵¹ in the other. This changes only the origin used
+by the exact-addition test. At all four earlier returns the absolute
+times remain below 4. Adding δ translates each allowed endpoint by an
+integer number of grid spacings. The earlier durations and pressure
+classes therefore agree, including the actual local dispersion reading
+used at the second IL in the established preparation.
+
+At the fifth decision the common target is again 5/16, the entry is
+5/32 and the ordinary OZ has the same pressure increment at both
+members. For a proposed duration d and either post-IL pressure p, the
+member's held endpoint is fl(5/32 + fl(d × p/2)). The closing RA takes
+the half-weighted sum of the two endpoints. Let T be the fifth duration
+in the [unshifted offer](#pooled-timing-offer) and u its binary64 spacing.
+The table gives all integer offsets k for which d = T + ku recovers the
+stored target, then filters by exact addition to the fourth closing clock.
+L and H denote the lower and higher pressure classes.
+
+| Pair | Offsets recovering 5/16 | With original clock | With translated clock |
+| --- | --- | --- | --- |
+| L/L | −2 to +1 | 0 | none |
+| L/H | −4 to 0 | 0 | −4 |
+| H/H | −4 to −1 | none | −4 |
+
+The rounded endpoint and blend increase monotonically with d. The two
+neighbors just outside each listed interval straddle the target, which
+excludes further solutions. Both fifth end times lie above 4 where the
+clock spacing is 2⁻⁵⁰. Translating the start by half that spacing changes
+which candidate sums are representable. Hence on the translated clock
+only H can guarantee a time for either peer, namely T − 4u. A request
+of the form pressure < cut cannot isolate H. Both local selectors should
+retain the ordinary rule, and both post-vote readers should decline a
+joint time under that rule.
+
+The three unfiltered rows also have a common intersection, {−2, −1}.
+Both durations are representable and recover 5/16 for every pair.
+Their exact sums with the start time are unavailable on either tested
+absolute clock. This localizes the obstruction to a particular numerical
+contract. Using either duration on a different clock would require an
+execution that preserves the held interval and every operator transition.
+
+### Prospective two-pair comparison
+
+Apply the same [request selector](../src/tnfr/research/pooled_timing_offer.py)
+at each actual decision before either vote. Compare the two locally
+computed thresholds before passing the common value to the dispatcher.
+Use the actual fresh addressed receipts and locally returned pressures.
+Retain the ordinary timing memory only after its proposed duration was
+executed and its clock verified. Preserve the second IL delivery to the
+timing reader, with its selected duration checked against the ordinary
+one. No IL reading enters the request selector. Forecast ordinary votes
+(both, neither, both, neither) in both preparations before the last cut.
+There each member should select the lower-only rule in the original pair,
+and the ordinary rule in the translated pair. Both pairs should execute
+the fifth OZ. Only the first should endorse a fifth AL, ending with
+EPI 5/16 at both members. The second should stop with EPI 5/32.
+
+Declare one fail-fast [paired evaluation](../tests/operators/test_adaptive_pooled_request.py)
+with two graph starts, at most nine joint ALs, eleven joint RAs including
+the two openings, and six joint OZs. Stop at the fifth refusal or closing
+RA, or the first failed prediction. No sixth decision or replay. The
+control concerns the engine's absolute binary64 clock and its exact
+endpoint requirement. It makes no assumption that the origin of an
+ideal continuous clock affects the underlying nodal equation.
+
+### Observed choices under the two clock origins
+
+Both members chose the ordinary rule at the first four decisions in both
+preparations. The reasons in order were absence of an earlier plan,
+ordinary abstention, a class outside the two-pressure offer, and ordinary
+abstention. The two runs had identical pressure histories, timing menus,
+second IL readings and operator words through the fourth AL. Their clocks
+remained exactly δ apart. The durations were 0.6789060781685079,
+0.9052081042246771, 0.7374615407586309 and 0.9832820543448411.
+
+At the fifth decision both members switched to the selective rule in the
+unshifted pair. L alone requested OZ. Each independently endorsed T from
+its own information. The fifth AL and closing RA recovered 5/16 at both
+members at time 4.105925173395133. In the translated pair each member
+kept the ordinary rule. Both requested OZ and received the same respective
+contributions as in the unshifted pair. Both timing menus were empty.
+The translated pair ended after its fifth IL at EPI 5/32 and clock
+`0x1.a705946423c30p+1`. The graph-free control confirmed all three
+unfiltered plateaus and the reversal of the member able to guarantee a
+duration. The translated pair did not execute the upper member's
+counterfactual return.
+
+The two runs together executed nine joint ALs, eleven joint RAs and six
+joint OZs. All three tests passed with eight IL pressure advisories
+(0.921 and 0.848 against the configured 0.800 bound). Ten decision
+records are retained in `artifacts/local-request-rule-20261129/result.xml`.
+The reviewed pre-run source ZIP has SHA-256
+`cb77394984064a45fe376b240ec370103c90fe5e975fdf9a79d656ca2ca9c4d5`.
+The occasion rule now responds to local history on these two preparations.
+The initialization, RA opportunities, clock contract and choice of
+request policies remain supplied. The opposite fifth choices with
+identical pressure histories isolate sensitivity to the clock origin.
+
+<a id="translated-fifth-return"></a>
+## A fifth Emission with exact elapsed time at two clock origins
+
+The [two-origin comparison](#local-request-rule-selection) found two
+binary64 durations that recover stored EPI 5/16 for all three possible
+pressure pairs after the ordinary Dissonance (OZ). Write T for the previous
+offered duration and u = 2⁻⁵³ for its spacing. The two durations are
+d₀ = T − 2u and d₁ = T − u. For the mixed pair, each individual rounded
+Emission (AL) endpoint already equals 5/16 at either duration. This is
+equality of the stored values after two rounded operations, first the
+product of duration and held rate, then addition to the entry EPI 5/32.
+
+### Which clock rows must be preserved?
+
+Use t = e + s, where e is one fixed exact epoch and s is the signed
+binary64 coordinate stored in the graph. Initialize s before the first
+Coherence (IL) and use the same chart through the final Resonance (RA).
+At every positive interval require s′ − s = d as an exact rational
+identity between represented numbers. Lift each committed boundary to
+the reference clock by exact addition. This preserves the elapsed
+duration even when e + s′ cannot be stored in one binary64 number.
+
+- The [event schedule](../src/tnfr/operators/event_timing.py) carries
+  exact boundaries and rounded displays. The [held AL](../src/tnfr/operators/emission_episode.py)
+  binds the actual solver clock to its exact end and owns the activation
+  and grammar update. Reading only the rounded display loses this check.
+- The [integrator](../src/tnfr/dynamics/integrators.py) advances a
+  signed finite clock. With held capacity 1/2, held pressure, zero
+  forcing and unclipped Euler flow, the EPI increment depends on the
+  elapsed interval. A source using absolute time would need its own
+  coordinate transformation.
+- The [boundary recorder](../src/tnfr/dynamics/runtime.py) stores
+  increasing structural times with local EPI. A different EPI at
+  the same time starts a new history from the right-hand value. Start
+  the entire history in s, retain this rule and check the native
+  samples on the final interval. The closing RA blends the two held
+  endpoints and advances the grammar at that same s. Operator steps
+  and UTC activation labels keep their ordinary meanings. No delayed
+  REMESH operation or external clock drives this preparation.
+
+### Which of the common durations admits a fixed chart?
+
+Take e = 5/2 for the whole comparison. At t₀ = 0 and t₀ = 2⁻⁵¹ each
+of the first four declared durations adds exactly to its native start.
+For d₀ = `0x1.9a2581768d3aap-1`, the fifth native ends are
+`0x1.9b1de9838e233p+0` and `0x1.9b1de9838e235p+0`. Exact lifting
+gives 18491443080913459/2⁵² and 18491443080913461/2⁵². Both round to
+the same standalone binary64 display. Keeping the epoch and coordinate
+preserves their difference of 2⁻⁵¹. The [clock conversion](../src/tnfr/research/pooled_clock_chart.py)
+rejects a coordinate that would require rounding.
+
+The other candidate cannot bind all six boundaries in **any** one
+fixed, translated binary64 coordinate with the same first four durations.
+Let s₀,…,s₅ be its boundary coordinates. The fifth duration d₁ has odd
+numerator over 2⁵³. If |s₅| ≥ 1, s₅ is a multiple of 2⁻⁵², so s₄
+would be an odd multiple of 2⁻⁵³, requiring |s₄| < 1. Yet the elapsed
+time through four ALs exceeds 3 and is a multiple of 2⁻⁵¹. Thus s₀
+is below −2, so both s₀ and s₄ would be multiples of 2⁻⁵¹. If instead
+|s₅| < 1, the duration from s₁ to s₅ exceeds 3. Both s₀ and s₁
+would then be below −2. Their difference cannot equal the first AL's
+duration, which has odd numerator over 2⁵². This proof permits other
+representations of time, including an exact rational clock throughout.
+
+### Prospective comparison on the engine
+
+Start two seed-83 mixed unit-edge pairs, initial pressure offsets (0,2),
+fixed forms at their labels, capacities 1/2 and reference starts 0 and
+2⁻⁵¹. Use ordinary strict requests below 0.4 at every RA. Each member
+reads its own freshly delivered contribution or silence and post-IL
+pressure. Try the existing common-class timing rule at the reference
+boundary first. Only a refusal specifically due to exact clock
+representation opens a second calculation in s. Bind the previous
+executed memory to that same instant before translating its time field.
+Keep its candidate pressures, own pressure and entry form. Require
+both members to endorse the same positive duration before any AL.
+Preserve the exact second IL reading used in the reference preparation.
+No later IL readout, selective vote or episode count selects d₀.
+
+Predict identical first four durations and the same ordinary OZ on both
+fifth decisions. The reference-clock reader should refuse both pairs.
+The translated reader should give the single common duration d₀ for
+each member. Both actual fifth AL endpoints should be 5/16 and the
+closing RA should retain both endpoint forms, the clock and the last
+physical secants. Check the held rates, word, grammar, canonical stages,
+native samples and exact lifted boundaries in the [paired evaluation](../tests/operators/test_elapsed_pooled_return.py).
+The earlier [selective offer](#pooled-timing-offer) and [two-origin
+records](#local-request-rule-selection) supply the matched historical
+controls. One fail-fast run admits two fresh starts, at most ten joint
+ALs, twelve joint RAs and six joint OZs. Stop at the first failed
+prediction or each fifth closing RA. No sixth decision or replay.
+
+### What survived the change of origin
+
+Both pairs completed all five Emissions with the ordinary pressure vote.
+Their forms, pressures, receipts, held rates, selected durations and words
+matched at every recorded decision. At the fifth IL the reference-clock
+calculation returned an empty menu at each member in both pairs. The same
+local data on the translated clock gave each member the single duration
+0.8010673958984758 (d₀). Both individual endpoints were exactly 5/16 in
+storage before the final RA. RA preserved them and the two native
+time-and-form samples of each last secant. The exact final times had the
+predicted difference 2⁻⁵¹, even though their rounded displays coincided.
+
+The two tests passed. The runs executed ten joint ALs, twelve joint RAs
+and six joint OZs, with eight IL pressure advisories at 0.921 and 0.848
+against the configured 0.800 bound. All ten local decision pairs, exact
+boundaries and native histories are in
+`artifacts/translated-fifth-return-20261129/result.xml`. Reviewed source
+ZIP SHA-256 `e3b273dcd6e484544a0c01b75dcf919c0464e99cd414c65161e5c1def5f980eb`.
+The fifth common action therefore survives translation between these two
+origins. The need to distinguish a requesting pressure class was specific
+to the previous clock and timing policy. The comparison supplies the RA
+occasions and covers five ALs.
+
+The exact real held row gives a separate test of the observable. Let x be
+the common entry EPI and L < H the two post-IL pressures. The exact mean
+after AL and RA is x + d(p₁ + p₂)/4. Even with an unrestricted real d,
+a single duration cannot return both diagonal pairs to 2x exactly.
+The smallest worst-case absolute error is x(H − L)/(H + L), attained at
+d = 4x/(L + H). The two diagonal errors are then equal and opposite and
+bound every intermediate pair. At these pressures the bound is
+5/224879936466232864, about 2.22 × 10⁻¹⁷ EPI. This calculation explains
+how every stored pair can reach the same bin while its underlying
+unrounded errors differ. The [pressure intervention](EMISSION_EPISODES.md#fifth-return-pressure-robustness)
+derives the exact and one-spacing recovery margins and compares individual
+forms with the actual closing RA under balanced and common pressure changes.
+
 <a id="reciprocal-resonance-decision-handoff"></a>
 ## One OZ decision at completion of a joint Resonance
 

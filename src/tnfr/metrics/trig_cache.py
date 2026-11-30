@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import math
 import struct
+from weakref import WeakValueDictionary
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping
 
@@ -36,6 +37,34 @@ class TrigCache:
     index: dict[Any, int]
     edge_src: Any | None = None
     edge_dst: Any | None = None
+
+
+class _TrigCacheView(TrigCache):
+    """Read facade. Mutable public coordinates are detached on access."""
+
+    __slots__ = ("_source", "__weakref__")
+
+    def __init__(self, source: TrigCache) -> None:
+        object.__setattr__(self, "_source", source)
+
+    def __getattr__(self, name: str) -> Any:
+        if name.startswith("_") or name not in TrigCache.__dataclass_fields__:
+            raise AttributeError(name)
+        value = getattr(self._source, name)
+        return value.copy() if hasattr(value, "copy") else value
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        raise AttributeError("cached trigonometric coordinates are read-only")
+
+    def __reduce__(self) -> tuple[Any, tuple[Any, ...]]:
+        return TrigCache, tuple(
+            getattr(self, name) for name in TrigCache.__dataclass_fields__
+        )
+
+
+# Views are owned by the calling code. Graph serialization and transactions
+# retain only the source coordinates and never traverse ephemeral wrappers.
+_public_views: WeakValueDictionary[int, _TrigCacheView] = WeakValueDictionary()
 
 
 def _iter_theta_pairs(
@@ -187,6 +216,16 @@ def get_trig_cache(
         See TrigCache dataclass for field documentation.
     """
 
+    source = _get_trig_cache(G, cache_size=cache_size)
+    view = _public_views.get(id(source))
+    if view is None:
+        view = _TrigCacheView(source)
+        _public_views[id(source)] = view
+    return view
+
+
+def _get_trig_cache(G: GraphLike, *, cache_size: int | None = 128) -> TrigCache:
+    """Private graph-owned coordinates for trusted metric kernels."""
     graph = G.graph
     version = graph.setdefault("_trig_version", 0)
     key = ("_trig", version)

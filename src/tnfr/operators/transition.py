@@ -4,7 +4,7 @@ Purpose: controlled regime handoff (latent/active/resonant).
 Physics: adjusts theta, nu_f, and DeltaNFR for smooth state change.
 Grammar: generator/closure compatible; sequence bridge.
 Telemetry: stores origin regime and before/after values.
-Typical: AL->NAV->IL, SHA->NAV->AL, NAV->ZHIR, IL->NAV->OZ.
+SHA can supply the latency metadata consumed by NAV on reactivation.
 """
 
 from __future__ import annotations
@@ -17,9 +17,9 @@ from datetime import datetime, timezone
 from fractions import Fraction
 from typing import TYPE_CHECKING, Any, ClassVar
 
-from ..alias import get_attr, set_attr
+from ..alias import _node_scalar_epi, set_attr
 from ..config.operator_names import TRANSITION
-from ..constants.aliases import ALIAS_DNFR, ALIAS_EPI, ALIAS_THETA, ALIAS_VF
+from ..constants.aliases import ALIAS_DNFR, ALIAS_THETA, ALIAS_VF
 from ..types import Glyph, TNFRGraph
 from ..utils import angle_diff
 from ._argument_validation import (
@@ -278,21 +278,18 @@ class Transition(Operator):
                 "after_operator methods",
             )
 
+    @classmethod
     def _read_state(
-        self, G: TNFRGraph, node: Any
+        cls, G: TNFRGraph, node: Any
     ) -> tuple[float, float, float, float, bool]:
         """Return one finite physical NAV state without permissive coercions."""
 
-        epi = finite_real(
-            get_attr(G.nodes[node], ALIAS_EPI, 0.0, strict=True),
-            operator=self.name,
-            label="EPI state",
-        )
+        epi = _node_scalar_epi(G, node)
         vf = finite_node_real(
             G.nodes[node],
             ALIAS_VF,
             0.0,
-            operator=self.name,
+            operator=cls.name,
             label="nu_f state",
             lower=0.0,
         )
@@ -300,19 +297,19 @@ class Transition(Operator):
             G.nodes[node],
             ALIAS_DNFR,
             0.0,
-            operator=self.name,
+            operator=cls.name,
             label="DeltaNFR state",
         )
         theta = finite_node_real(
             G.nodes[node],
             ALIAS_THETA,
             0.0,
-            operator=self.name,
+            operator=cls.name,
             label="theta state",
         )
         latent = strict_bool(
             G.nodes[node].get("latent", False),
-            operator=self.name,
+            operator=cls.name,
             label="latent",
         )
         return epi, vf, dnfr, theta, latent
@@ -399,11 +396,7 @@ class Transition(Operator):
                 operator=self.name,
                 label="preserved_epi",
             )
-            current_epi = finite_real(
-                get_attr(data, ALIAS_EPI, 0.0, strict=True),
-                operator=self.name,
-                label="EPI state",
-            )
+            current_epi = _node_scalar_epi(G, node)
             epi_drift = finite_real(
                 abs(current_epi - preserved_epi),
                 operator=self.name,
@@ -643,13 +636,14 @@ class Transition(Operator):
         validate_equation = bool(kw.get("validate_nodal_equation", False)) or bool(
             G.graph.get("VALIDATE_NODAL_EQUATION", False)
         )
-        state_before = None
+        state_before: dict[str, Any] | None = None
         if collect_metrics or validate_equation:
             state_before = {
                 "epi": proposal.epi_before,
                 "vf": proposal.vf_before,
                 "dnfr": proposal.dnfr_before,
                 "theta": proposal.theta_before,
+                "latency_duration": proposal.latency.duration,
             }
 
         self._emit_latency_warnings(G, node, proposal.latency)
@@ -702,11 +696,7 @@ class Transition(Operator):
                 G,
                 node,
                 epi_before=state_before["epi"],
-                epi_after=finite_real(
-                    get_attr(G.nodes[node], ALIAS_EPI, 0.0, strict=True),
-                    operator=self.name,
-                    label="EPI result",
-                ),
+                epi_after=_node_scalar_epi(G, node),
                 dt=finite_real(
                     kw.get("dt", 1.0),
                     operator=self.name,
@@ -873,4 +863,5 @@ class Transition(Operator):
             state_before["vf"],
             state_before["theta"],
             epi_before=state_before.get("epi"),
+            latency_duration=state_before.get("latency_duration"),
         )

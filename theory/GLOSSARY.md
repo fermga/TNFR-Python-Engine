@@ -100,7 +100,7 @@ IDs and update the definition/proof owner before changing its summary.
 - **Evidence:** [Types and implementation](FUNDAMENTAL_THEORY.md#24-physical-concepts-mathematical-types-and-implementation).
 - **Implementation:** [Scalar admission](../src/tnfr/types.py).
 - **Tests:** [EPI domain](../tests/operators/test_epi_domain_consistency.py).
-- **Limits:** Magnitude cannot substitute for the signed structure of richer BEPI. A scalar EPI observation is not automatically a sufficient full state; primitive versus derived status is model-relative. EPI is not automatically voltage, energy or matter.
+- **Limits:** Magnitude discards sign and richer form structure. The model determines whether EPI is primitive or derived and what other coordinates predict its evolution. Comparing EPI with a physical reading requires a [measurement bridge](#measurement-bridge).
 
 <a id="capacity"></a>
 
@@ -111,13 +111,13 @@ IDs and update the definition/proof owner before changing its summary.
 - **Emergence:** not-claimed
 - **Definition:** Nonnegative multiplier of pressure in the nodal form rate, relative to the declared clock.
 - **Domain:** Finite nonnegative rates in inverse structural-clock units; zero suppresses the unforced form row.
-- **Premises:** Supply capacity or independently admit its evolution; Hz_str does not identify laboratory seconds.
+- **Premises:** Supply capacity or independently admit its evolution. Interpreting it as an angular frequency or calibrating it against laboratory time requires an additional law or measurement.
 - **Dependencies:** clock
 - **Owner:** [Capacity foundations](NODAL_PARAMETER_FOUNDATIONS.md#31-capacity-clock-and-positivity-require-compatible-laws).
-- **Evidence:** [Capacity-law admission](CAPACITY_LOCALIZATION_BALANCE.md#capacity-law-admission).
+- **Evidence:** [Capacity-law admission](CAPACITY_LOCALIZATION_BALANCE.md#capacity-law-admission), [capacity identified by a calibrated pressure change](NODAL_PARAMETER_FOUNDATIONS.md#capacity-identification-by-pressure-intervention).
 - **Implementation:** [Nodal arithmetic](../src/tnfr/dynamics/canonical.py).
 - **Tests:** [Nodal contracts](../tests/core_physics/test_canonical_nodal_equation.py).
-- **Limits:** Capacity is neither the actual form derivative nor angular frequency without another law; zero does not imply full equilibrium.
+- **Limits:** One unforced form rate identifies only the product of capacity and pressure. A matched, held pressure intervention can separate the factors when its increment is known and capacity is positive. At zero capacity EPI alone leaves the initial pressure undetermined.
 
 <a id="phase"></a>
 
@@ -177,15 +177,15 @@ IDs and update the definition/proof owner before changing its summary.
 - **Status:** maintained
 - **Basis:** primitive
 - **Emergence:** not-claimed
-- **Definition:** A supplied nodal unit; a collective NFR additionally needs a declared pattern identity, retained internal state and interaction model.
+- **Definition:** A modeled unit at a stated scale. A collective NFR has constituent NFRs and a criterion for recognizing the same organization as those constituents change.
 - **Domain:** A node or specified region; collective representations retain constituents unless a justified reduction removes information.
-- **Premises:** Specify membership, identity/equivalence and consumed state before testing formation or persistence.
+- **Premises:** Specify membership, identity, boundary interactions and the state and history needed for the proposed collective response. Distinguish preparing the organization from its acquisition under the model.
 - **Dependencies:** epi, capacity, phase, support
 - **Owner:** [Substrate and scale](FUNDAMENTAL_THEORY.md#29-assumed-substrate-and-emergence-between-scales).
 - **Evidence:** [Formation and identity obligations](EMERGENT_ONTOLOGY.md#11-nfr-formation-definition-birth-and-collective-dynamics); [retained pair state](nodal/SINE_PAIR_STATE.md#sine-global-pair-state).
 - **Implementation:** [SDK observation](../src/tnfr/sdk/simple.py), [collective-state reader](../src/tnfr/physics/relational_sine_pair.py).
 - **Tests:** [Observation scope](../tests/sdk/test_nfr_observation_scope.py), [realizable pair state](../tests/physics/test_sine_global_pair_state.py).
-- **Limits:** A node, nested child or named region is not proved autopoiesis or matter. Identity can persist while internal state changes; neither exact periodicity nor maximum coherence is required for every identity. Nesting alone proves neither predictive closure nor formation.
+- **Limits:** Graph membership records a grouping. Treating the group as one actor requires showing which actions it admits and what it retains to predict their effects. Exact periodicity and maximal coherence are optional, identity-specific criteria.
 
 <a id="pressure"></a>
 
@@ -606,15 +606,15 @@ IDs and update the definition/proof owner before changing its summary.
 - **Status:** maintained
 - **Basis:** diagnostic
 - **Emergence:** not-claimed
-- **Definition:** Configured clipped mixture of normalized capacity, phase dispersion and pressure magnitude.
-- **Domain:** Admitted inputs and current normalization policy.
-- **Premises:** Selected weights and reductions define the score; controllers may explicitly consume it.
+- **Definition:** Configured score in [0, 1] combining relative capacity, alignment with neighboring phases and the complement of relative pressure magnitude.
+- **Domain:** Capacity and absolute pressure are normalized against maxima over the graph. Weights and phase dispersion follow the diagnostic policy.
+- **Premises:** A decision using stored Si needs the origin and time of that value. A fresh calculation uses the current inputs. The native operator batch reads the stored value.
 - **Dependencies:** capacity, phase, pressure
 - **Owner:** [Si definition and consumers](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#sense-index-definition-information-loss-and-consumers).
 - **Evidence:** [Diagnostic closure limits](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#7-derived-observables-and-dynamical-closure).
 - **Implementation:** [Sense Index](../src/tnfr/metrics/sense_index.py).
-- **Tests:** [Study diagnostics](../tests/sdk/test_study.py).
-- **Limits:** Controller use does not promote Si to an emergent law, complete state or proved stability margin.
+- **Tests:** [Stored and computed Si at a native decision](../tests/operators/test_waiting_emission_peer_pressure.py), [study diagnostics](../tests/sdk/test_study.py).
+- **Limits:** Si loses pressure sign and absolute capacity scale. Equal scores can accompany opposite rates of form change. Using Si to select an operator requires a declared decision policy.
 
 <a id="tetrad"></a>
 
@@ -628,7 +628,7 @@ IDs and update the definition/proof owner before changing its summary.
 - **Premises:** Specify the task, admitted state, complete law and equivalences before claiming sufficiency or minimality; channel count is not state dimension.
 - **Dependencies:** potential, phase-gradient, phase-curvature, coherence-length
 - **Owner:** [Diagnostic degrees and reconstruction](MINIMAL_STRUCTURAL_DEGREES.md).
-- **Evidence:** [Dynamical non-reconstruction](MINIMAL_STRUCTURAL_DEGREES.md#33-dynamical-non-reconstruction); [task-dependent reconstruction requirements](MINIMAL_STRUCTURAL_DEGREES.md).
+- **Evidence:** [Dynamical non-reconstruction](MINIMAL_STRUCTURAL_DEGREES.md#33-dynamical-non-reconstruction), [equal fields and initial rates, distinct addressed responses](THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity).
 - **Implementation:** [Shared fields](../src/tnfr/physics/fields.py), [optional SDK observations](../src/tnfr/sdk/study.py).
 - **Tests:** [Read-out consistency](../tests/physics/test_field_readout_consistency.py), [observation requirements](../tests/physics/test_structural_observation_requirements.py).
 - **Limits:** The tetrad does not reconstruct general form, capacity, support, history or future evolution; unavailable fields cannot certify a complete safety verdict.
@@ -641,14 +641,14 @@ IDs and update the definition/proof owner before changing its summary.
 - **Basis:** diagnostic
 - **Emergence:** not-claimed
 - **Definition:** Nonlocal aggregation Phi_s(i)=sum_j p_j/d(i,j)^2 over other nodes under the declared distance convention.
-- **Domain:** Admitted pressure and lengths, with specified unreachable/zero-distance handling.
+- **Domain:** Other reachable nodes at positive finite distance, using outgoing paths on a directed graph.
 - **Premises:** The inverse-square aggregation is a selected observation kernel.
 - **Dependencies:** pressure, support
 - **Owner:** [Structural fields](../docs/STRUCTURAL_FIELDS_TETRAD.md).
 - **Evidence:** [Topology-dependent bounds](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#4-structural-potential-and-topology-dependent-bounds).
 - **Implementation:** [Potential field](../src/tnfr/physics/fields.py).
 - **Tests:** [Field observations](../tests/physics/test_field_readout_consistency.py).
-- **Limits:** Potential is not universally bounded by pi, the relational storage or an independently derived physical interaction potential.
+- **Limits:** A peer's pressure can change this field while the observer's EPI follows its control trajectory. Feedback requires a rule that consumes the change. The [historical matrix potential](FUNDAMENTAL_THEORY.md#historical-matrix-potential) measures reciprocity within one node.
 
 <a id="phase-gradient"></a>
 
@@ -691,15 +691,15 @@ IDs and update the definition/proof owner before changing its summary.
 - **Status:** maintained
 - **Basis:** diagnostic
 - **Emergence:** not-claimed
-- **Definition:** Distance-binned static coherence-product fit, with a separately tagged spectral fallback.
-- **Domain:** Declared sampling, fit acceptance, graph and distance units.
+- **Definition:** Decay length of uncentered, distance-binned products of pressure-derived coherence. When a valid input has no admissible fit, the estimator attempts a graph spectral scale.
+- **Domain:** A negative fitted log slope and a representable positive length give path-distance units. The tagged spectral fallback is dimensionless. Both methods can be unavailable.
 - **Premises:** Pressure-derived products and fallback rules specify the observation.
 - **Dependencies:** pressure, support
 - **Owner:** [Shared fit definition](NODAL_PARAMETER_FOUNDATIONS.md#52-one-coherence-fit-definition-across-implementations).
 - **Evidence:** [Correlation scope](MINIMAL_STRUCTURAL_DEGREES.md#44-correlation-length); [finite profile identities and observation limits](COHERENCE_OBSERVATION_FOUNDATIONS.md).
 - **Implementation:** [Estimator](../src/tnfr/physics/fields.py).
 - **Tests:** [Estimator provenance](../tests/sdk/test_nfr_observation_scope.py), [profile contract](../tests/physics/test_coherence_profile.py), [observation witnesses](../tests/physics/test_coherence_observation_scope.py).
-- **Limits:** An accepted uncentered fit need not be exponential or identify fluctuation decay. Profile moments retain discarded evidence, with algebraic dependencies; they do not close dynamics. The spectral fallback is a different observable.
+- **Limits:** Fit acceptance tests the slope sign and sampling policy. Assess the exponential shape separately using the profile and residuals. Static products alone cannot establish correlated fluctuations or predict evolution.
 
 <a id="balance-diagnostic"></a>
 
@@ -727,15 +727,15 @@ IDs and update the definition/proof owner before changing its summary.
 - **Status:** maintained
 - **Basis:** constitutive
 - **Emergence:** not-claimed
-- **Definition:** Structural operators are the constitutive transformation mechanisms of TNFR. The current thirteen registered maps implement declared jump contracts on nodal/graph state; they do not exhaust that theoretical claim by registration alone.
-- **Domain:** The actual glyph, public operator, atomic stage or word-execution path.
+- **Definition:** TNFR postulates structural operators as the mechanisms of transformation. The engine represents thirteen operators and gives each execution path a contract for its targets, inputs and effects.
+- **Domain:** Direct glyph, public operator, atomic stage, requested word or explicitly admitted finite-duration realization.
 - **Premises:** Identify the actual target, primary and secondary writes, consumed state/history and selection origin. Resolve names and tokens through the shared registry. Every canonical continuous or collective dynamics needs a proved realization, restriction, reduction or limit under the [constitutive premise](FUNDAMENTAL_THEORY.md#operator-grammar-constitutive-premise).
 - **Dependencies:** nodal-equation, phase, support
 - **Owner:** [Structural operators](STRUCTURAL_OPERATORS.md).
-- **Evidence:** [Execution contracts](../docs/API_CONTRACTS.md#contract-model); [collective action and ordered-language descent](STRUCTURAL_OPERATORS.md#collective-grammar-descent).
+- **Evidence:** [Separating operator actions](OPERATOR_EXPRESSIVITY.md#separating-the-actions), [collective action and ordered-language descent](STRUCTURAL_OPERATORS.md#collective-grammar-descent).
 - **Implementation:** [Operator registry](../src/tnfr/operators/operator_contracts.py).
 - **Tests:** [Operator contracts](../tests/operators/test_operator_contracts.py).
-- **Limits:** A named jump is not a finite-duration nodal solution. The REMESH node advisory does not execute network mixing or support replacement. A configured birth does not establish acquired collective identity. Admission, occurrence and collective descent each need their own argument; registration proves no universal completeness. The [causal role](STRUCTURAL_OPERATORS.md#operator-causal-role) must distinguish basic mechanisms, realized effective actions and supplied interventions.
+- **Limits:** A finite-duration realization needs a rate, elapsed interval and admitted flow, as in [held Emission](EMISSION_EPISODES.md#native-waiting-emission). Network Recursivity (REMESH) mixing has a separate contract from the node advisory. Registration establishes an inventory. Occurrence, acquisition of collective identity and inheritance of an action each require [causal evidence](STRUCTURAL_OPERATORS.md#operator-causal-role).
 
 <a id="grammar"></a>
 
@@ -744,7 +744,7 @@ IDs and update the definition/proof owner before changing its summary.
 - **Status:** maintained
 - **Basis:** policy
 - **Emergence:** not-claimed
-- **Definition:** Grammar constrains structural transformation and composition in the constitutive TNFR premise. In the current runtime formalization, U1-U5 impose word/live-state contracts and U6 monitors reference-relative potential drift. Automatic selection is a separate policy; the policy basis of this implementation card does not reduce the theoretical grammar to an optional controller.
+- **Definition:** Grammar constrains which transformations can follow one another. The engine formalizes U1–U5 through word and live-state contracts. U6 monitors potential drift relative to a reference. At an offered native visit, a configured selector or waiting rule proposes an action.
 - **Domain:** Declared history, node state, grammar profile and execution path.
 - **Premises:** Retain registered roles, configured choices, history and actual execution context; a supplied flag is not verified evidence. Collective execution must retain or descend every consumed part of this context.
 - **Dependencies:** operators
@@ -752,7 +752,7 @@ IDs and update the definition/proof owner before changing its summary.
 - **Evidence:** [Premises and trajectories](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#8-grammar-derivation-premises-language-and-trajectories).
 - **Implementation:** [Grammar bases](../src/tnfr/operators/grammar_canon.py), [selectors](../src/tnfr/dynamics/selectors.py).
 - **Tests:** [Grammar bases](../tests/operators/test_grammar_canon.py).
-- **Limits:** Admission is neither autonomous selection nor stability. Continuous collective closure does not prove a collective grammar or occurrence law. U6 cannot be certified from a word. Mutation's observed signed growth evidence is distinct from the predicted nodal product.
+- **Limits:** A grammar decision establishes admission on its declared path. Identifying occurrence requires the actual dispatch and identifying autonomy also requires the origin of the opportunity. Applying a word to a collective needs its own grammar and occurrence argument. U6 requires evidence beyond the word.
 
 <a id="thresholds"></a>
 

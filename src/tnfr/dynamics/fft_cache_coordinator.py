@@ -135,6 +135,7 @@ class FFTCacheCoordinator:
         G: Any,
         *,
         force_recompute: bool = False,
+        _on_lookup: Callable[[bool], None] | None = None,
     ) -> SpectralBasis:
         """Return (and cache) Laplacian eigensystem for *G*."""
 
@@ -150,6 +151,8 @@ class FFTCacheCoordinator:
 
         if not force_recompute and signature in self._spectral_cache:
             self._stats.spectral_hits += 1
+            if _on_lookup is not None:
+                _on_lookup(True)
             return self._copy_basis(self._spectral_cache[signature])
 
         self._stats.spectral_misses += 1
@@ -172,6 +175,8 @@ class FFTCacheCoordinator:
             computed_at=time.time(),
         )
         self._spectral_cache[signature] = basis
+        if _on_lookup is not None:
+            _on_lookup(False)
         return self._copy_basis(basis)
 
     def register_spectral_state(self, G: Any, spectral_state: Any) -> None:

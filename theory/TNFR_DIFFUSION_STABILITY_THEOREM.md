@@ -229,7 +229,7 @@ The fixed-graph theorem above does not cover:
 
 These exclusions are limitations and possible research extensions, not
 implicit consequences or assigned next steps. The
-[execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+[research program](RESEARCH_PROGRAM.md#research-current-question)
 owns current scientific priority.
 
 ## Time-varying heterogeneous capacities

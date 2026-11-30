@@ -34,7 +34,8 @@ Choose the execution contract before following an example:
   transfer every theorem between them.
 - **Operator words:** [CLI and SDK](CLI_AND_SDK.md) and
   [event contracts](contracts/OPERATOR_EVENTS.md) cover registered operators,
-  grammar and live admission. Word counts are not elapsed structural time.
+  grammar and live admission. For an event followed by a measured interval,
+  follow the [addressed pressure example](../theory/THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity).
 - **Continuous nodal flow:** [API contracts](API_CONTRACTS.md) and the
   [architecture flow](../ARCHITECTURE.md#nodal-execution-flow) identify pressure,
   integrator, clock and source responsibilities. Held pressure, refreshed
@@ -44,9 +45,8 @@ Use the [regional workflow index](guides/REGIONAL_AND_RELATIONAL.md) to find an
 interface and its linked proof owner to assess the scientific claim. A captured
 state, supplied invariant family, finite enclosure and physical measurement
 have different source obligations.
-Common variables or storage do not join their theorems. The
-[research program](../theory/RESEARCH_PROGRAM.md#research-current-question)
-selects research work; an available guide does not authorize a campaign.
+For the meaning and units of an observed field, including the method used
+to estimate coherence length, consult the [structural field contract](STRUCTURAL_FIELDS_TETRAD.md).
 
 <!-- BEGIN DOCS CATALOG -->
 
@@ -56,6 +56,7 @@ selects research work; an available guide does not authorize a campaign.
 | --- | --- | --- |
 | [CLI and SDK](CLI_AND_SDK.md) | Organized-object entry points, requested operator studies, diagnostics, JSON and command routes | Object identity and action admission belong to their models; word counts are not physical time |
 | [Research evidence and frozen source restoration](guides/RESEARCH_EVIDENCE.md) | Shared artifact admission, read-only audits and preparation of the declared source revision | Restoration does not execute an experiment; archive integrity does not prove scientific premises |
+| [Engine optimization plan](guides/ENGINE_OPTIMIZATION_PLAN.md) | Completed engine audits, corrections and verification results | The research program owns scientific continuation |
 | [Regional and relational SDK](guides/REGIONAL_AND_RELATIONAL.md) | Native joint evolution, separate sine assessments, regional observations and scoped certificates | Preparations, references and uncertainty are inputs; captured states and declared exact families have different admission |
 | [Native relational execution and observations](guides/relational/RELATIONAL_EXECUTION.md) | Argument-based field and finite-step execution, native tangents, prepared patterns and hypothetical support/state events. | Euler steps retain numerical defects; hypothetical events do not change the live graph |
 | [Native relational capture, memory and continuous proofs](guides/relational/RELATIONAL_CAPTURE_AND_MEMORY.md) | Native capture and exclusions, cycle/contact memory, transit, reflected proofs, regularity and retained robustness evidence. | Capture, transit and memory require their own domain, source and uncertainty premises |

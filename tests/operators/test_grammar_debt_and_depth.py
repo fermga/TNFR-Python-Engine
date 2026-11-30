@@ -22,6 +22,8 @@ from tnfr.operators.grammar_dynamics import (
     validate_sequence_incremental,
 )
 from tnfr.operators.grammar_memoization import validate_sequence_optimized
+from tnfr.operators.preconditions import OperatorPreconditionError
+from tnfr.operators.preconditions.mutation import validate_grammar_u4b
 
 
 def _graph(history=()):
@@ -77,6 +79,21 @@ def test_pressure_survives_bounded_history_eviction(history_window):
     for glyph in ["VAL", "VAL"] + ["EN"] * 12:
         push_glyph(graph.nodes[0], glyph, history_window)
     assert not validate_candidate(graph, 0, "VAL").allowed
+
+
+def test_only_il_requirement_uses_persistent_memory_after_history_eviction():
+    graph = _graph()
+    graph.graph.update(
+        VALIDATE_OPERATOR_PRECONDITIONS=False,
+        ZHIR_REQUIRE_IL_PRECEDENCE=True,
+        ZHIR_REQUIRE_DESTABILIZER=False,
+    )
+    push_glyph(graph.nodes[0], "IL", 0)
+    assert not graph.nodes[0]["glyph_history"]
+    assert validate_grammar_u4b(graph, 0)["destabilizer_operator"] is None
+    graph.graph["ZHIR_REQUIRE_DESTABILIZER"] = True
+    with pytest.raises(OperatorPreconditionError, match="recent destabilizer"):
+        validate_grammar_u4b(graph, 0)
 
 
 def test_shadow_validation_restores_history_and_debt():
@@ -260,10 +277,7 @@ def test_explicit_application_callback_records_lifetime_coherence():
 @pytest.mark.parametrize("reader", ["public", "modular", "readiness", "telemetry"])
 def test_mutation_readers_preserve_evicted_coherence(reader):
     from tnfr.operators.preconditions import validate_mutation
-    from tnfr.operators.preconditions.mutation import (
-        diagnose_mutation_readiness,
-        validate_grammar_u4b,
-    )
+    from tnfr.operators.preconditions.mutation import diagnose_mutation_readiness
 
     graph = _graph()
     graph.graph.update(ZHIR_REQUIRE_IL_PRECEDENCE=True, ZHIR_REQUIRE_DESTABILIZER=True)

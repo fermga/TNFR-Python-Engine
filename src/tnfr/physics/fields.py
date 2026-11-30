@@ -96,6 +96,7 @@ from .canonical import (
     compute_phase_curvature,
     compute_phase_gradient,
     compute_structural_potential,
+    compute_structural_potential_report,
     estimate_coherence_length,
     estimate_coherence_length_with_provenance,
     observe_coherence_profile,
@@ -143,6 +144,7 @@ except ImportError:
 __all__ = [
     # Canonical diagnostic tetrad
     "compute_structural_potential",
+    "compute_structural_potential_report",
     "compute_phase_gradient",
     "compute_phase_curvature",
     "observe_phase_curvature",

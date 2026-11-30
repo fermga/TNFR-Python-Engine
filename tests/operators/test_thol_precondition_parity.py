@@ -222,13 +222,15 @@ def test_isolation_permission_does_not_supply_metabolic_neighbors():
         assert _state(graph) == before
 
 
-def test_public_commit_still_records_telemetry_after_success():
+def test_public_commit_still_records_telemetry_after_success(caplog):
     graph = _graph()
     graph.graph["VALIDATE_OPERATOR_PRECONDITIONS"] = True
     validate_self_organization(graph, 0)
     assert "_mutation_context" not in graph.nodes[0]
     assert "_thol_no_bifurcation_expected" not in graph.nodes[0]
-    SelfOrganization()(graph, 0)
+    with caplog.at_level("INFO", logger="tnfr.operators.preconditions.mutation"):
+        SelfOrganization()(graph, 0)
+    assert not any("ZHIR enabled" in record.message for record in caplog.records)
     assert graph.nodes[0]["_mutation_context"]["destabilizer_operator"] == "dissonance"
     assert graph.nodes[0]["_thol_no_bifurcation_expected"] is False
     assert len(graph.nodes[0]["sub_nodes"]) == 1

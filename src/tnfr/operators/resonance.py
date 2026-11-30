@@ -1,13 +1,9 @@
 """Resonance (RA) operator.
 
-Purpose: propagate coherence through coupled phase-aligned nodes.
-Physics: circulates structural pattern preserving epi identity (sign/kind).
-Grammar: always requires phase-compatible coupling (U3).
-Effects: mixes epi preserving sign/kind; configured phase/capacity updates.
-No support or stored-pressure write is implied by the propagation label.
-Preconditions: coherent epi, edges, phase alignment, sufficient vf.
-Typical: UM->RA; IL->RA; AL->RA; RA->IL; RA->EN.
-Avoid: OZ->RA without IL; SHA->RA; repeated RA chains without IL.
+RA reads phase-compatible neighbors under U3, blends their EPI into the
+target, and applies configured phase and capacity updates to that target.
+The admission gate preserves an established kind and forbids a strict
+nonzero sign reversal. Optional preconditions assess further readiness.
 """
 
 from __future__ import annotations
@@ -22,10 +18,9 @@ from .definitions_base import Operator
 class Resonance(Operator):
     """Mix form across compatible neighbors with phase/capacity updates.
 
-    Preserves epi sign/kind; capacity amplification has a separate trigger.
-    Global alignment increase and stored-pressure contraction are not promised.
-    Typical: UM->RA, IL->RA, AL->RA, RA->IL, RA->EN. Avoid OZ->RA w/o IL.
-    Metrics: propagation distance, amplification factor, phase order param.
+    Capacity amplification has its own input threshold. The optional event
+    metrics report the source count, input means, capacity ratio and local
+    phase alignment relative to the admitted pre-event inputs.
     """
 
     __slots__ = ()

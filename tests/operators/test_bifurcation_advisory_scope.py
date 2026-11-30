@@ -1,6 +1,7 @@
 """Counterexamples separating advisory routing from public THOL admission."""
 
 from copy import deepcopy
+from math import nextafter
 
 import networkx as nx
 import pytest
@@ -52,6 +53,18 @@ def test_missing_readiness_flag_is_not_recomputed_from_current_acceleration():
     assert compute_d2epi_dt2(graph, 1, store=False) > 0.1
     assert get_bifurcation_paths(graph, 1) == []
     assert dict(graph.nodes(data=True)) == before
+
+
+def test_contraction_suggestion_requires_readiness_and_form_strictly_below_half():
+    graph = _prepared_graph()
+    node = graph.nodes[0]
+    node[ALIAS_EPI[0]] = nextafter(0.5, 0.0)
+    assert get_bifurcation_paths(graph, 0) == []
+
+    node["_bifurcation_ready"] = True
+    assert get_bifurcation_paths(graph, 0) == [Glyph.ZHIR, Glyph.NUL, Glyph.IL]
+    node[ALIAS_EPI[0]] = 0.5
+    assert get_bifurcation_paths(graph, 0) == [Glyph.ZHIR, Glyph.IL]
 
 
 def test_score_can_exceed_half_without_any_acceleration():

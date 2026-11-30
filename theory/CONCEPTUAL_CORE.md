@@ -10,21 +10,29 @@ the same-law organization and matter-emergence hypothesis; the
 [physical atlas](PHYSICAL_REGIME_CORRESPONDENCES.md#electromagnetic-emergence-audit)
 distinguishes its electromagnetic targets and current prerequisites.
 
-This chapter is a reading guide to existing foundations, not another definition
-registry or a replacement for their proofs. **Canonical** means maintained
-with a stated scope; it does not mean uniquely derived or empirically confirmed.
-The [glossary](GLOSSARY.md) owns concept cards and their classification. The
-[research program](RESEARCH_PROGRAM.md#research-current-question) owns tasks.
+The [glossary](GLOSSARY.md) classifies definitions, hypotheses and runtime
+observations. TNFR's [constitutive premise](FUNDAMENTAL_THEORY.md#operator-grammar-constitutive-premise)
+requires each canonical transformation to be grounded in structural operators
+and grammar, either by admitted execution or by a justified reduction or
+limit. The [research program](RESEARCH_PROGRAM.md#research-current-question)
+identifies the missing capability with highest current priority.
 
-The foundational review separates four questions: what makes a transformation
-occur, which structural state predicts an observation, what maintains an
-organization's identity, and which evidence justifies selecting a model or
-the next study. These questions connect the historical intuition to a
-testable realization; the software's scalar chart, finite event maps and
-configured selectors do not settle them by themselves. Their
-[four prerequisite pillars](RESEARCH_PROGRAM.md#foundational-pillars) must
-be resolved before physical mapping research can resume. The criteria and
-readiness record belong to that program, not to this reading guide.
+<a id="manuscript-to-engine"></a>
+### From the manuscript to the engine
+
+The May 2025 manual asks how a pattern can emerge, retain its identity
+and reorganize through interaction. Its descriptions now admit distinct
+mathematical tests. Page numbers refer to the printed folios of the
+[378-page manuscript](https://github.com/fermga/TNFR-Python-Engine/blob/6e1ffb8ffbadb667b11230c6af9f670d5f9d48b7/theory/TNFR.pdf).
+
+| Historical proposal | What the repository can establish today |
+| --- | --- |
+| **Form and pressure.** Page 12 introduces the nodal equation. Pages 212–218 give different definitions of its factors. | A signed form coordinate and an independently specified pressure predict form change on an admitted segment. The dimensional audit explains why a nonnegative displacement or a time derivative cannot serve interchangeably as that pressure. [Nodal identity and units](FUNDAMENTAL_THEORY.md#25-dimensional-consistency-and-structural-activity) |
+| **Potential.** Pages 244–245 propose measuring the reciprocity of a matrix and deriving a force from that measure. | Differentiating the printed definition recovers a missing pair-normalization factor and a cusp at reciprocity. Today's structural potential reads surrounding nodal pressure. The two quantities can vary independently when matrix and pressure are independently specified. [Derivation and scope](FUNDAMENTAL_THEORY.md#historical-matrix-potential) |
+| **Operators.** Figure 2.1 on p. 79 organizes thirteen functions. Pages 80 and 83 describe Emission (AL) from latent form and Reception (EN) filtered by relative phase and capacity. | The engine distinguishes a request, its admission and its actual effect. On a prepared pair, a phase change governed an offered neighbor read. Recomputing the emitter's Sense Index at the preceding decision removed the Mutation branch under the same structural preparation. This locates a dependency on the supplied observation. [Reception comparison](EMISSION_EPISODES.md#waiting-emission-phase-return) and [measured-index control](EMISSION_EPISODES.md#waiting-emission-sense-reading) |
+| **Pulse and time.** Page 83 relates Reception to shared time. Pages 211 and 224 distinguish capacity to reorganize from periodic rhythm. | Selected continuous laws admit collective oscillations. Deriving a sustained pulse from operators also requires the origin and timing of successive events. A synchronized phase reading can remain constant while form evolves. [Operator pulse closure](nodal/OPERATOR_PULSE_CLOSURE.md#operator-pulse-causal-closure) and [relational time](nodal/FORCED_SOURCE_AND_CLOCK.md#25-relational-time-and-synchronization-are-separate-claims) |
+| **Identity across scales.** Page 125 connects REMESH with memory and re-expression. Page 136 nests operator words. | A reviewed two-ring model retains a prepared organization and transmits a response across a supplied bridge. Extending that claim to a composite NFR requires identifying which constituent state, memory and boundary relations predict its own next action. [Prepared organization](nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision) and [collective grammar](STRUCTURAL_OPERATORS.md#collective-grammar-descent) |
+| **Physical interpretation.** Pages 73–74 interpret examples from mechanics, electromagnetism and quantum physics in nodal language. | Each proposed correspondence now has explicit obligations for laws, units and observations. The four foundation reviews cover prepared retention and transmission. A separate joint readiness review is still required before investigating physical mappings. [Historical physical comparisons](PHYSICAL_REGIME_CORRESPONDENCES.md#what-can-be-recovered-from-the-old-manuscript) and [readiness criteria](RESEARCH_PROGRAM.md#physical-mapping-prerequisite) |
 
 ## 1. Structure, state and identity
 
@@ -87,6 +95,43 @@ controls distance-based observations. Their values need not coincide.
 Birth metadata and a plotted edge do not establish a consumed interaction law.
 Read the [relation owner](nodal/RELATION_FOUNDATIONS.md) before interpreting
 support, zero conductance, effective influence or new links.
+
+<a id="observing-probing-and-organizing"></a>
+### What can an observation predict?
+
+The four channels answer different questions about the same preparation.
+Structural potential reads surrounding signed pressure. Phase gradient
+measures average angular separation from neighbors. Phase curvature gives
+the signed departure from their mean direction where that direction exists.
+Coherence length fits a decline in pressure-based coherence products with
+distance when the data admit that fit. Its spectral fallback measures a
+dimensionless graph scale. Keep the estimation method with the value when
+comparing structures. [Field definitions](FUNDAMENTAL_THEORY.md#3-structural-field-tetrad)
+
+The nodal equation gives a particularly simple way to test what these
+readings miss. If pressure vanishes, a stationary EPI is compatible with
+many capacities. An admitted operator can write a known increment into
+that pressure. Compare the target's subsequent EPI with a copy that missed
+the event. On a held, unforced, unclipped interval their difference measures
+capacity. A second node's change in potential can calibrate the increment,
+even if that second node follows exactly the same EPI trajectory as its
+control. This establishes an observable response of the target. Establishing
+feedback also requires a receiver that reads the change and acts on it.
+[Capacity identification](NODAL_PARAMETER_FOUNDATIONS.md#capacity-identification-by-pressure-intervention)
+and [peer calibration](THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity)
+
+The same distinction matters for fractality and time. On a specified pair
+of matched constituents, two completed Resonance (RA) calls project to one
+admitted aggregate RA at the completed boundary. When only one member
+triggers amplification, its mean capacity can land strictly between both
+values allowed by the aggregate operator. An organization therefore inherits
+an operator only on a demonstrated domain. Likewise, in a prepared doubled
+five-cycle, individually labelled constituents recur after `T`, complete
+unordered pairs recur after `T/2`, and the collective means stay constant.
+A claim about an emergent clock must identify what actually records a tick.
+[Aggregate Resonance](NATIVE_AGGREGATE_OPERATORS.md#native-resonance-inheritance-domain),
+[partial activation](NATIVE_AGGREGATE_OPERATORS.md#native-aggregate-resonance-obstruction)
+and [pulse at two scales](nodal/SINE_REPLICA_PULSE.md#sine-replica-internal-pulse)
 
 ## 3. Read each claim at its stated strength
 

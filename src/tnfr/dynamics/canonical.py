@@ -11,8 +11,8 @@ or identify EPI with a measured physical quantity.
 
 Where:
   - EPI: Primary Information Structure (coherent form)
-  - νf: Structural frequency in Hz_str (structural hertz)
-  - ΔNFR: Nodal gradient (reorganization operator)
+  - νf: Nonnegative reorganization capacity in the declared clock convention
+  - ΔNFR: Evaluated signed reorganization pressure at the node
   - t: Declared evolution coordinate; a physical-clock bridge is separate
 
 This implementation supplies numerical evaluation of the stated row by:
@@ -68,7 +68,7 @@ class NodalEquationResult(NamedTuple):
     Attributes:
         derivative: ∂EPI/∂t computed from νf · ΔNFR(t)
         nu_f: Structural frequency (Hz_str) used in computation
-        delta_nfr: Nodal gradient (ΔNFR) used in computation
+        delta_nfr: Signed reorganization pressure (ΔNFR) used in computation
         validated: Whether finite-input/output and capacity-sign checks ran
     """
 
@@ -92,12 +92,12 @@ def compute_canonical_nodal_derivative(
 
     The function computes the time derivative of the Primary Information
     Structure (EPI) as the product of:
-      - νf: structural frequency (reorganization rate in Hz_str)
-      - ΔNFR: nodal gradient (reorganization need/operator)
+      - νf: nonnegative capacity (structural frequency in Hz_str)
+      - ΔNFR: signed scalar reorganization pressure
 
     Args:
         nu_f: Structural frequency in Hz_str (must be non-negative)
-        delta_nfr: Nodal gradient (reorganization operator)
+        delta_nfr: Signed pressure evaluated or held at the node
         validate_units: If True, checks finite inputs/output and nonnegative capacity
         graph: Optional graph for context-aware validation
 
@@ -111,7 +111,10 @@ def compute_canonical_nodal_derivative(
 
     Notes:
         - This function is the canonical reference implementation
-        - The result represents the instantaneous rate of EPI evolution
+        - The numerical row returns the binary64 product. Nonzero admitted
+          factors can round to a zero product. The scientific rate diagnostic
+          in `operators.nodal_equation.compute_expected_depi_dt` reports that
+          loss of representability as an error.
         - Units: [∂EPI/∂t] = [EPI]/[t]. When [νf] = 1/[t], pressure
           has the EPI chart's units. The derivative has units Hz_str only
           for a dimensionless EPI chart with structural-time units.
@@ -202,20 +205,14 @@ def validate_nodal_gradient(
     *,
     graph: GraphLike | None = None,
 ) -> float:
-    """Validate that nodal gradient is well-defined.
-
-    The nodal gradient (ΔNFR) represents the internal reorganization
-    operator and must be:
-      - Finite and well-defined
-      - Sign indicates reorganization direction
-      - Magnitude indicates reorganization intensity
+    """Validate the represented signed pressure in the nodal equation.
 
     Args:
-        delta_nfr: Nodal gradient to validate
+        delta_nfr: Signed reorganization pressure to validate
         graph: Optional graph for context-aware validation
 
     Returns:
-        Validated nodal gradient value
+        Validated scalar pressure value
 
     Raises:
         NetworkConfigError: If pressure fails real-scalar or representation admission
@@ -315,7 +312,7 @@ def compute_extended_nodal_system(
 
     Args:
         nu_f: Structural frequency in Hz_str
-        delta_nfr: Nodal gradient (reorganization operator)
+        delta_nfr: Signed pressure entering the EPI and phase rates
         theta: Phase value in radians, normalized to [0, 2π) when validated
         j_phi: Phase current (from compute_phase_current)
         j_dnfr_divergence: Divergence ∇·J_ΔNFR (from compute_dnfr_flux)

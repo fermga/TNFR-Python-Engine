@@ -17,31 +17,18 @@ operator realization or a justified revision of the formalization. Neither
 current code nor a useful emergent pattern settles that obligation.
 
 The [matter-emergence hypothesis](EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis)
-orients this work toward a generative account of matter and its observed
-fundamental properties. The ontology owns that open hypothesis; each research
-gate tests a named mathematical or observational prerequisite without assuming
-its physical conclusion.
+asks whether one complete dynamics can account for the formation, identity
+and interaction of matter. Known experimental responses can orient a
+structural question by specifying which behavior an explanation would have
+to reproduce. The [collective-property atlas](PHYSICAL_REGIME_CORRESPONDENCES.md#collective-properties-and-fundamental-phenomena)
+owns these targets and the [shared physical prerequisites](PHYSICAL_REGIME_CORRESPONDENCES.md#fundamental-phenomena-synergies)
+for electromagnetism, weak and strong interactions, gravitation and quantum
+phenomena, including interference. Published responses used for orientation
+are already known. A later empirical test needs independent observations
+and the [joint readiness review](#physical-mapping-prerequisite).
 
-Use known experimental responses to identify what a successful explanation
-would have to produce, then select a missing structural mechanism that TNFR
-can discriminate under explicit premises. Keep observed behavior, its current
-physical description and a proposed TNFR mechanism distinct. The
-[collective-property atlas](PHYSICAL_REGIME_CORRESPONDENCES.md#collective-properties-and-fundamental-phenomena)
-owns those targets and their unresolved bridges. Published responses are
-known constraints, not reserved validation data. Favor a coherent account of
-formation, identity and interaction under one complete law; direct access to
-each primitive coordinate is a route-specific requirement, not the global
-objective. A generic organizational result remains a prerequisite, not a
-derivation of a particular physical property.
-
-The physical target includes electromagnetic, weak, strong and gravitational
-phenomena, quantum matter and their experimentally constrained relations.
-Seek compatible effective regimes and reproducible organizations under one
-justified complete dynamics. Electromagnetism is a highlighted route within
-that objective; a possible double-slit comparison retains its own observation
-obligations. The [ontology](EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis)
-owns the hypothesis, and the [shared physical prerequisites](PHYSICAL_REGIME_CORRESPONDENCES.md#fundamental-phenomena-synergies)
-connect the different phenomena without opening parallel research queues.
+Resume at the [active foundation question](#research-current-question).
+The [milestones in collective organization](#milestones-in-collective-organization) give the supporting evidence.
 
 An organized object is an instrument for investigating those questions. Its
 support, preparation, identity and complete law make a claim decidable under
@@ -57,11 +44,15 @@ contracts. Published pages are generated from those canonical Markdown files.
 Verified corrections govern current claims. Superseded errors, duplicate
 overviews and completed task logs belong in Git history; valid negative results
 and the evidence needed to assess a correction remain part of the research.
-Some protocol chapters retain evaluated prospective prefixes verbatim,
-including historical references to retired plans. Those references preserve
-evidence context; this program alone owns the current task. Historical study
-instructions do not activate work. The
-[theory-to-execution map](README.md#theory-to-execution) locates code and tests.
+The [theory-to-execution map](THEORY_TO_EXECUTION.md) locates code and tests.
+
+<a id="historical-aliases-and-maintenance"></a>
+Some evaluated protocols retain their original references to earlier plans.
+Their legacy bookmarks lead back here for current priorities. To read the
+instructions as they stood immediately before consolidation, use the
+[historical execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/55eb72afd4850e49066137ae614deb3b446f8599/theory/research/FIVE_STAGE_EXECUTION_PLAN.md),
+[historical strategy](https://github.com/fermga/TNFR-Python-Engine/blob/55eb72afd4850e49066137ae614deb3b446f8599/theory/NODAL_RESEARCH_STRATEGY.md)
+or [historical portfolio](https://github.com/fermga/TNFR-Python-Engine/blob/55eb72afd4850e49066137ae614deb3b446f8599/TNFR_lineas_de_investigacion.txt).
 
 ## Reading the research as one program
 
@@ -102,9 +93,9 @@ a domain, one retained event or numerical response, and an executable policy.
 | --- | --- |
 | Formation and recovery | Native and sine studies provide admitted capture, prepared acquisition, recovery and obstructions. Source, identity, loss and uncertainty belong to each model; preparation is not generally autonomous. |
 | Organized interaction | Formed classes have actual contact responses, nonlinear discrimination and causal interfaces. Contact work, source history and boundary association remain part of the claim. |
-| Predictive information | Exact charts, retained memory, information-loss counterexamples and finite error theorems distinguish sufficient state from diagnostic summaries. A tangent closure need not close the nonlinear law. |
-| Structural transformation | All thirteen registered actions have implementation contracts and scoped mathematical studies. Collective admission, work, successor laws and occurrence are separate obligations. |
-| Hierarchy | Actual parent and child words have created two hierarchy levels with separately acquired histories. New coordinates and parent metadata do not establish a maintained larger organization. |
+| Predictive information | Two networks with equal full tetrads and initial EPI rates can respond differently to an addressed operator. On a held, unforced, unclipped interval, a calibrated pressure change identifies capacity. [Observation and intervention](CONCEPTUAL_CORE.md#observing-probing-and-organizing) |
+| Structural transformation | All thirteen operators have executable contracts. Their [expressivity](OPERATOR_EXPRESSIVITY.md) has been established for particular actions and continuations. Generation of an autonomous collective remains open. |
+| Hierarchy | A parent and then its connected child executed admitted birth words. The child acquired temporal history before its own action. The new level-two descendant was isolated at birth and lacked that history. [Child evidence](nodal/SINE_CHILD_GRAMMAR_TIMING.md#child-history-acquisition-result) |
 | Certified computation | Shared primitive admission, outward arithmetic, proof readers and retained protocols support reproducible conditional results. A passing implementation test is not a physical measurement. |
 
 The hierarchy evidence already includes a
@@ -152,9 +143,9 @@ quotient, when discarded coordinates require memory, and what balances
 constrain a predicted response. Their complete laws and source premises must
 be matched before combining conclusions. The
 [electromagnetic assessment](PHYSICAL_REGIME_CORRESPONDENCES.md#electromagnetic-emergence-audit)
-uses those connections to identify missing field and measurement prerequisites;
-the [current gate](#research-current-question) resolves the foundational
-prerequisites before any physical mapping can be selected.
+identifies missing field and measurement requirements. The active study
+concerns collective behavior in the engine. Physical mapping awaits the
+[independent readiness review](#physical-mapping-prerequisite).
 
 ## The thirteen actions as capabilities, not a prescribed itinerary
 
@@ -230,40 +221,110 @@ For the selected question:
 
 <!-- research-activity: foundations -->
 
-The two-port investigation now has a closed negative selection result for its
-original formed source. The [critical-energy and integer-representative proof](nodal/SINE_TWO_PORT_COMPATIBILITY.md#sine-formed-two-port-original-period-exclusion)
-establishes eventual absence of the original periods `(2,1,0)` for every
-member, including cut representatives. Its outgoing organization and a common
-destination remain unknown. With the same contacts, the
-[shifted-origin preparation](nodal/SINE_TWO_PORT_CAPTURE.md#sine-formed-two-port-origin-decision)
-has a separate positive capture certificate. Thus the exclusion concerns an
-actual preparation and class; it is not a general impossibility of composition.
+**Current question (unevaluated).** Can the existing ordinary, simultaneous
+Coupling stage take the two requesting leaves as targets and propose one
+consistent repair of A–C, independent of which request is listed first?
 
-The selected priority concerns **autonomous acquisition, maintenance and
-response of a joint organization under one complete causal model**. The
-[fresh bibliographic integration](BIBLIOGRAPHIC_METHODS.md#bibliographic-joint-organization-reading)
-now supplies a shared-loss growth budget, an explicit low-storage regularity
-and global-continuation theorem, and a retained-relation response counterexample
-for the existing fully weighted completions. The exact ledger is integrated
-with the existing first-contact controls; it installs no joint weighted executor.
-The user's operator-fundamentality requirement makes the next obligation the
-causal bridge between this auxiliary model and actual structural operators.
-The [audit](STRUCTURAL_OPERATORS.md#continuous-operator-realization-audit)
-finds no established bridge and gives explicit UM/RA mismatches. Nonuniform
-family analysis is retained conditional preparation, subordinate to that gate.
-No numerical campaign or operator schedule is active.
+In the [four-support comparison](COUPLING_COMPOSITION.md#acquired-triangle-single-loss),
+the A–B and B–C cuts regenerated their adjacency in one batch. After loss
+of A–C, both leaves requested Coupling and the single-request law abstained.
+The [directional comparison](COUPLING_COMPOSITION.md#acquired-triangle-direction-admission)
+has since established that either leaf considered alone passes ordinary
+UM admission and proposes A–C. Their link weights and their updates to B
+differ. Choosing one of them would therefore select a particular
+successor for the three-member structure.
 
-The [bibliographic synthesis](BIBLIOGRAPHIC_METHODS.md#bibliographic-strategic-pivot)
-informs this change through stability, boundary geometry, symmetry, memory
-and scaling. Those tools constrain a proposed realization; they do not derive
-one universal TNFR law. The [matter-emergence hypothesis](EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis)
-remains the long-term orientation. Its physical interpretation still requires
-the separate readiness and observation premises below.
+Resume from the [retained triangle records](COUPLING_COMPOSITION.md#triangle-evidence-for-continuation).
+The two independent singleton proposals and the original post-batch state
+are the controls for the following test.
 
-The native [source-entry boundary](nodal/NATIVE_ACQUIRED_RESPONSE.md#native-source-entry-admission),
-all previous positive results, unsuccessful certificates and frozen responses
-remain intact. The four existing approvals retain their scoped foundation
-meaning; the new joint model must establish its own consumed premises.
+1. Predict the two-target Jacobi proposal from the frozen Coupling law.
+   Derive the merged phase of B, check final U3 on both existing relations,
+   derive each leaf's capacity and pressure writes, and use the merged
+   phases to predict the weight of the single undirected A–C edge.
+2. Declare the tolerances, obtain independent review and freeze one detached
+   comparison of request orders (A,C) and (C,A). Both start from the same
+   reconstructed cut with fresh population Si, identical node and neighbor
+   order, seed, clock, factors and thresholds. Test strict joint preflight
+   and the immutable proposal only.
+3. Compare admission, the A–C edge and its weight, and the projected writes
+   by node. Agreement with the prediction in both orders establishes a
+   conditional joint repair proposal at this state. A rejected gate or a
+   differing write identifies the obstruction. Missing evidence leaves the
+   question open. An actual repair would require a separate test under a
+   law that acts on simultaneous requests.
+
+### Milestones in collective organization
+
+1. **Finite coordination and recovery.** On a prepared edge, two members
+   separately inferred the same emission duration and recovered a common
+   stored EPI. With one slow and one fast member, supplying each member's
+   local Coherence (IL) reading enabled a fifth joint Emission (AL).
+   Resonance (RA) then restored 5/16 at both nodes. Masking the reading
+   stopped that preparation after four returns. A separate
+   pair with initially unequal pressures timed two returns across a silent
+   vote. [Fifth return and controls](NUL_SYNTHESIS.md#fifth-coherence-readout)
+   and [two returns with unequal pressures](EMISSION_EPISODES.md#initially-unequal-silent-return).
+2. **Resonance across scales.** In a doubled five-position ring, two
+   nonadjacent members share the same neighboring blocks. The theorem
+   identifies an admissible domain with paired phases, a common form sign
+   and kind, and matching grammar context. On that domain two consecutive
+   constituent RA actions have the effect of one RA on the aggregate with
+   the same factors, even when the members differ in form and capacity.
+   If only one member meets the amplification condition, the mean capacity
+   can fall between the two values available to an aggregate RA.
+   [Sufficient domain](NATIVE_AGGREGATE_OPERATORS.md#native-resonance-inheritance-domain)
+   and [counterexample](NATIVE_AGGREGATE_OPERATORS.md#native-aggregate-resonance-obstruction).
+3. **What an exterior NFR can distinguish.** At either contact of the
+   recovered unequal-pressure pair, the same external form input raised the
+   mean EPI by 1/128 during RA. A subsequent OZ delivered a different
+   pressure at each contact. At the first supplied visit the exterior
+   retained a pressure difference, yet chose the same operator at both
+   contacts within each observation procedure. It chose IL when the
+   Sense Index was absent and Transition (NAV) when it was measured.
+   With the first receipt matched, allowing a later partner delivery
+   increased the sender's second scheduled signal at either contact. Left
+   to choose for two ordinary visits, both members executed IL and the
+   exterior executed NAV each time. No new signal was delivered.
+   [Incoming form](EMISSION_EPISODES.md#recovered-pair-external-contact),
+   [outgoing pressure](EMISSION_EPISODES.md#recovered-pair-outgoing-contact),
+   [receiver action](EMISSION_EPISODES.md#recovered-pair-exterior-visit),
+   [partner contribution](EMISSION_EPISODES.md#recovered-pair-partner-relay)
+   and [ordinary visits](EMISSION_EPISODES.md#recovered-pair-ordinary-relay).
+
+4. **Acquisition, response and one-batch recovery.** In matched paths,
+   a [leaf's own Resonance could request Coupling](COUPLING_COMPOSITION.md#resonance-coupling-response).
+   An acquired link [changed the next native form response](COUPLING_COMPOSITION.md#acquired-edge-form-response)
+   and could be [reacquired at a new weight](COUPLING_COMPOSITION.md#acquired-edge-recovery).
+   The [three single-edge losses](COUPLING_COMPOSITION.md#acquired-triangle-single-loss)
+   distinguish two actual repairs from a loss with competing requests.
+   The [two singleton proposals on that loss](COUPLING_COMPOSITION.md#acquired-triangle-direction-admission)
+   establish what each leaf could do from the observed state.
+
+**Open foundation.** A composite NFR needs one law under which different
+initial states reach a declared identity, recover or retain it after a
+perturbation, and predict an independent response. The [two-ring acquisition
+proof](nodal/NATIVE_ACQUIRED_RESPONSE.md#native-acquired-response) connects
+these properties under a continuous law with supplied bridges. In the
+operator pair, the [contact gain survives internal EPI redistribution](EMISSION_EPISODES.md#contrast-at-a-recovered-pair-contact),
+while predicting the absolute endpoint requires the signed internal contrast.
+The two constructions have distinct support and laws.
+
+For the operator path, earlier studies distinguish creating a
+[lateral relation](COUPLING_COMPOSITION.md#acquired-lateral-edge-opportunity)
+from [observing a remote eligibility condition](COUPLING_COMPOSITION.md#mediator-pressure-readout).
+Sustained activity also needs a source for later opportunities. In one
+prepared triangle another supplied joint AL advanced an action, then OZ sent
+zero contributions. In the pair an IL request was spent at a scheduled RA.
+The origin of that next opportunity remains open. [Formation criterion](EMERGENT_ONTOLOGY.md#generative-bound-organization),
+[triangle feedback](nodal/OPERATOR_PULSE_CLOSURE.md#triangle-organization-feedback)
+and [scheduled return](EMISSION_EPISODES.md#retained-il-pressure-crossing).
+
+The four foundation reviews apply to a separate preparation of two
+five-node rings joined by a supplied bridge. Extending that result to a
+physical measurement requires the independent readiness review described
+below. [Reviewed scope](nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision)
+and [physical research prerequisite](#physical-mapping-prerequisite).
 
 <a id="foundational-pillars"></a>
 ### Four mandatory pillars and their closure criteria
@@ -379,12 +440,12 @@ patterns, candidate access and support kinetics remain open; the
 [bibliographic extension](BIBLIOGRAPHIC_METHODS.md#bibliographic-response-extension-reading)
 records method boundaries. No unique law or physical mapping follows.
 
-### Sole active question: implement and integrate canonical structural operators
+<a id="sole-active-question-implement-and-integrate-canonical-structural-operators"></a>
+### Canonical operator integration and its current evidence
 
-**Priority 1 is canonical implementation and integration of structural
-operators as the mechanisms of emergence and self-organization. What missing
-operator function must be realized next, on sufficient state and through
-grammar, so that its result can participate in further organization?**
+Canonical implementation and integration of the thirteen structural
+operators is the first development priority. The [current question](#research-current-question)
+selects one missing capability and its discriminator.
 
 Mathematical analysis, historical reading and tests serve that concrete
 implementation goal. The [common state/action specification](STRUCTURAL_OPERATORS.md#structural-state-action-specification)
@@ -426,140 +487,25 @@ boundaries in the linked owners; none supplies autonomous occurrence:
 | AL/THOL access | [zero-flow bridge](NATIVE_OPERATOR_DYNAMICS.md#native-positive-window); [AL episode](EMISSION_EPISODES.md#emission-episode-status); [observation policy](EMISSION_EPISODES.md#emission-selector-observation); [AL/THOL history](THOL_PRESSURE_FEEDBACK.md#thol-emission-history-continuation); [birth/contact chain](THOL_PRESSURE_FEEDBACK.md#thol-acquired-birth-participation); [birth access](STRUCTURAL_OPERATORS.md#coupling-birth-association-access); [connected-component UM](COUPLING_COMPOSITION.md) | Distinct rate, pressure and timing premises; occasion and policy supplied; abstention on empty/ambiguous access; live UM admission. |
 | Lifecycle and maintenance | [retained ports](REMESH_STRUCTURE_AND_MEMORY.md); [guarded lifecycle](REMESH_STRUCTURE_AND_MEMORY.md#retained-silence-reactivation); [selective reading](BIBLIOGRAPHIC_METHODS.md#bibliographic-hybrid-guarded-lifecycle); [one-way return](REMESH_STRUCTURE_AND_MEMORY.md#operator-maintenance-return); [reciprocal extension](REMESH_STRUCTURE_AND_MEMORY.md#reciprocal-maintenance-boundary); [incident-relation preservation](COUPLING_COMPOSITION.md#ordinary-coupling-relation-preservation) | Access, timing and boosts supplied; uniform AL can reject at equal mean; reciprocal phases close while capacity grows; UM capacity remains unbalanced. |
 
-[RA/NUL maintenance](NUL_SYNTHESIS.md#amplification-contraction-maintenance) and
-[ordered viability](NUL_SYNTHESIS.md#operator-viability-and-ordered-return)
-separate admission, reference preservation and return; IL opens RA, and order
-changes the return domain. Occurrence remains supplied.
+The following results delimit what a proposed new operator mechanism must explain.
+The linked chapters retain the full premises, numerical controls and proofs.
 
-In the [reciprocal preparation](NUL_SYNTHESIS.md#reciprocal-collective-maintenance),
-UM halves the capacity difference. Replacing a prescribed form increment
-with a [held Emission episode](NUL_SYNTHESIS.md#reciprocal-emission-source)
-exposes its pressure requirement. [Bilateral OZ](NUL_SYNTHESIS.md#reciprocal-dissonance-renewal)
-at gain 7/6 preserves mean pressure on the aligned active branch. The
-[omission calculation](NUL_SYNTHESIS.md#reciprocal-dissonance-omission)
-identifies which members must supply a request before pressure refresh.
+| Demonstrated capability | What the evidence still depends on |
+| --- | --- |
+| A joint Resonance can open one pressure decision. Individual requests and abstentions can recur, and an addressed Coherence changes later recovery. [Joint handoff](NUL_SYNTHESIS.md#reciprocal-resonance-decision-handoff), [collective state](NUL_SYNTHESIS.md#reciprocal-collective-state), [recovery criterion](NUL_SYNTHESIS.md#reciprocal-port-recovery) | The caller initiates Resonance. Aggregate pressures can lose the identity of the requester. |
+| An actual Resonance can bring a neighbor into Reception range. Reception can change which held Emission is admissible next. [Source crossing](EMISSION_EPISODES.md#native-reception-crossing), [receiver memory](EMISSION_EPISODES.md#receiver-reception-memory), [received form](EMISSION_EPISODES.md#received-form-emission), [return timing](EMISSION_EPISODES.md#reception-return-timing) | The phase/capacity tolerance and the first opportunity are supplied. A's record alone can miss B's receipt. |
+| The last member of an ordered pair can realize one waiting-driven AL as a finite episode with one activation and one wait reset. [Joint admission](EMISSION_EPISODES.md#waiting-emission-joint-admission), [native entry](EMISSION_EPISODES.md#native-waiting-emission), [next visit](EMISSION_EPISODES.md#waiting-emission-next-visit) | Every moving form row requires an owner. Completion supplies growth evidence. A further native visit requires its own occasion. |
+| With A's index set to zero, B's Coherence or Reception changed A's later choice through the population pressure maximum. A's resulting phase gated a Reception back along their edge. Recomputing A's index selected Coherence in both cases. [Peer action](EMISSION_EPISODES.md#waiting-emission-peer-action), [edge return](EMISSION_EPISODES.md#waiting-emission-phase-return), [measured index](EMISSION_EPISODES.md#waiting-emission-sense-reading) | Population normalization and an incident source read are distinct causes. Prepared growth and admissible grammar alone cannot select Mutation. |
+| A held Emission produced A's growth evidence for a measured-index Mutation. One incident edge changed the default choice at fixed population maxima. [Triangle and path](EMISSION_EPISODES.md#triple-measured-mutation) | The experiment supplies the support, AL entry and endpoint visit. The held rate and Sense Index alone select no first positive time. |
 
-The [retained-pressure dispatcher](NUL_SYNTHESIS.md#reciprocal-retained-pressure-decision)
-now lets either member request one joint OZ at a supplied post-RA opportunity.
-With the 2/5 cut and neutral gain, two pairs with identical mean pressure
-first abstained at opportunities one and seven. Any viable schedule on the
-proved box permits at most one omission. The
-[occurrence distinction](BIBLIOGRAPHIC_METHODS.md#bibliographic-omission-and-occurrence)
-keeps this state-based decision separate from the source of its opportunities.
-
-With the [default OZ gain](NUL_SYNTHESIS.md#reciprocal-default-gain-switching),
-the same pair can continue emitting while requests and abstentions recur.
-For sufficiently close pressures the ideal return gives two or three
-opportunities between successive abstentions and a limiting abstention
-fraction of about 0.416. Two default-gain controls each abstained five
-times in twelve opportunities. Increasing the initial pressure difference
-can instead prevent the next RA. That comparison supplied every occasion.
-
-The [joint Resonance handoff](NUL_SYNTHESIS.md#reciprocal-resonance-decision-handoff)
-now opens one pressure decision directly upon each successful RA in the
-opt-in composition. A single member can request action by both. Two unrelated
-local RA histories cannot supply that occasion. The enclosing call still
-selects RA and its two targets and supplies the cut. The support is a closed
-pair. What initiates RA and when time advances remain open.
-
-The [closed-pair state](NUL_SYNTHESIS.md#reciprocal-collective-state)
-predicts joint admission and return for the selected ideal word from mean
-form, mean pressure and absolute pressure half-difference in the prepared
-grammar context. The held AL rates descend as an unordered pair. Exchanging
-the members changes which one requests OZ. In the engine, rounding the
-three coordinates can conflate opposite decisions at the strict cut;
-the original member pressures preserve that comparison.
-
-With [Coherence applied at a named port](NUL_SYNTHESIS.md#reciprocal-addressed-coherence),
-the two means bracketing the intervention identify both entry pressures
-under the specified retention law. Swapping unequal pressures can change
-the votes or the direction of transfer. No completed first round returns
-to the narrow invariant domain. The AL form ceiling and the pressure
-ceiling of the following RA can stop the word at different prefixes.
-
-The [post-disturbance recovery criterion](NUL_SYNTHESIS.md#reciprocal-port-recovery)
-decides ideal re-entry or first refusal within eleven further completed
-rounds and, if needed, the next RA admission check. Two neighboring
-preparations produced different outcomes in the engine. One recovered in
-ten rounds with its historical offset intact; the other refused RA after
-five. Both still relied on the caller to initiate every RA.
-
-The [origin of a local Resonance request](EMISSION_EPISODES.md#emission-resonance-request-origin)
-depends on relative pressure after held AL. The maintained pressure band
-excludes RA. At unequal capacities, an IL on A lowered its relative
-pressure from 1/4 to 1/8 and changed its choice from NAV to RA. B chose
-IL in both cases. Strict joint RA was admissible at each tested boundary.
-
-The [peer-response comparison](EMISSION_EPISODES.md#native-resonance-peer-response)
-found that B read A's changed form at a waiting-driven EN and kept its
-own form at IL. In a separate pair A's capacity gain admitted B's EN at
-a supplied check. Its matched control abstained.
-
-An opt-in [Reception on entry into compatibility](EMISSION_EPISODES.md#native-reception-crossing)
-lets a newly compatible RA source open one EN after peer IL. Prior
-compatibility, continued exclusion and compatibility without RA all left
-the original batch intact. A separately due native EN ran only once.
-
-The [continuation from the first Reception](EMISSION_EPISODES.md#reception-continuation)
-admitted a supplied 3/4 only after EN. Three shorter intervals led both
-preparations to waiting-driven EN. On the closed aligned pair, fresh Si
-and the selected operators preserve compatibility throughout each admitted
-prefix. Retaining the old Si changed A's next IL to NAV at the same forms.
-
-The [focused operator comparison](EMISSION_EPISODES.md#reception-reentry)
-used three supplied SHA on A to leave B's capacity range. One extra IL
-enabled A to select RA, re-enter and open EN on B. Both interventions
-were required in that comparison. The caller timed AL.
-
-The [order control](EMISSION_EPISODES.md#checking-the-order-of-coherence-and-silence)
-reproduced the return with IL before three SHA and its expected
-informational pattern. Repeating those three SHA at the new capacity
-would leave the pair inside the compatible range.
-
-The [same-law receipt controls](EMISSION_EPISODES.md#local-receipt-identification)
-gave A identical records through its next EN with opposite peer receipt
-labels. A pressure change can reveal B's IL under the stated premises.
-Identifying crossing-driven EN also requires crossing and stage admission.
-
-The [receiver-side control](EMISSION_EPISODES.md#receiver-reception-memory)
-isolated one active memory. With the same completed word and material
-coordinates, B applied EN or IL according to its native waiting count.
-An EN appended on crossing leaves that count intact. The
-[fixed-continuation method](BIBLIOGRAPHIC_METHODS.md#bibliographic-receiver-memory)
-also found different words with the same next free choice.
-
-The [form-changing Reception](EMISSION_EPISODES.md#received-form-emission)
-enabled a 3/4 Emission at the same B rate and native counts. The pair
-that missed the crossing refused that duration atomically. It still
-completed a shorter Emission and received at the following Resonance.
-
-The [return-time control](EMISSION_EPISODES.md#reception-return-observation)
-found identical retained B records at a supplied endpoint with different
-return labels. Using [EN's own pre-jump reading](EMISSION_EPISODES.md#reception-return-timing)
-timed one native decision in three pairs. Each matched its supplied
-control. The caller initiated the first AL and chose the full-return
-rule. Each second batch produced RA/IL and kept the source compatible.
-
-**Does a native observation distinguish full from partial recovery after EN?**
-Compare full recovery with the exactly representable halfway level on the
-same held row. First derive which existing inputs to grammar, selection
-or future AL admission can change between the two levels. Name a readout
-independent of the proposed target, or prove indistinguishability on the
-declared projection. Use the [timing methods](BIBLIOGRAPHIC_METHODS.md#bibliographic-reception-return-timing)
-before another trajectory. The aligned pair's compatibility invariant
-already excludes a fresh crossing there. Repeated occasions remain open.
-
-This tests one prerequisite for [collective NFRs](EMERGENT_ONTOLOGY.md#collective-grammar-readiness).
-The [five-ring construction](nodal/ORGANIZED_OUTER_WINDING.md#organized-outer-winding)
-already gives an inner and an outer identity under a separately specified
-smooth law. The named IL gives this canonical word a supplied input on
-one constituent. An independently evolving exterior remains open.
-Reusing the resulting object at a second level
-also requires an admissible scale map and a property preserved under it.
-The [event and partner-selection reading](BIBLIOGRAPHIC_METHODS.md#bibliographic-origin-joint-resonance)
-covers the current causal question, including what a two-member support
-can establish. The [collective replacement reading](BIBLIOGRAPHIC_METHODS.md#bibliographic-joint-event-and-collective)
-covers equivalence of responses under a declared interaction.
+For a [composite NFR](EMERGENT_ONTOLOGY.md#collective-grammar-readiness) the
+members must support a collective state, its own admissible action and a
+subsequent prediction. The [five-ring construction](nodal/ORGANIZED_OUTER_WINDING.md#organized-outer-winding)
+supplies inner and outer identity under a separately specified smooth law.
+Transfer to a second level requires an admissible scale map. The
+[event and partner-selection reading](BIBLIOGRAPHIC_METHODS.md#bibliographic-origin-joint-resonance)
+and [collective replacement reading](BIBLIOGRAPHIC_METHODS.md#bibliographic-joint-event-and-collective)
+give distinct tests for source selection and equivalence of responses.
 
 All thirteen remain in the ledger: source, support, pressure and lifecycle
 must compose with representation, birth, mutation, regime and scale functions.
@@ -567,7 +513,8 @@ Resolve dependencies without forcing every operator into one word or graph
 edits to match historical names. Autonomous access, synthesis and richer
 mutation remain open.
 
-For this task and later operator gaps, apply the common specification:
+When extending operator integration or transferring a result from an
+auxiliary law, use the following specification.
 
 1. Use the all-thirteen audit to identify missing roles, sufficient state,
    richer form versus scalar observation, action domains and identity/support
@@ -600,9 +547,10 @@ Match the [native stiffness owner](nodal/RELATIONAL_RECOVERY_AND_INTERACTION.md#
 before extending it; fixed-profile compatibility, local recovery and source
 acquisition remain separate. This activates no solver or second queue.
 
-Only bounded canonical operator development, its mathematical justification
-and relevant synthetic contract tests are active. A new scientific trajectory, scan or old producer
-replay would need its own prospective admission, source freeze and budget.
+The [current foundation question](#research-current-question) selects the
+admitted operator work and its controls. A new scientific evaluation requires
+its own prospective admission, source freeze and budget. Historical producers
+with exhausted budgets remain closed.
 The old amplitude-one destination, higher-order h discrimination, finite
 arrival bounds and arbitrary hierarchy have no automatic priority.
 
@@ -771,8 +719,6 @@ owners with shared implementation and representative tests. It is maintained
 as a separate chapter so this program remains a small planning and reading
 entry point. Existing chapter bookmarks below are generated navigation.
 
-<a id="historical-aliases-and-maintenance"></a>
-
 ### Execution-map section bookmarks
 
 <a id="execution-and-constitutive-foundations"></a>
@@ -856,6 +802,9 @@ entry point. Existing chapter bookmarks below are generated navigation.
 
 <a id="chapter-theory-structural-operators-md"></a>
 - [Structural operators](STRUCTURAL_OPERATORS.md)
+
+<a id="chapter-theory-operator-expressivity-md"></a>
+- [Expressivity and limits of the structural operators](OPERATOR_EXPRESSIVITY.md)
 
 <a id="chapter-theory-coupling-composition-md"></a>
 - [Coupling participation between connected organizations](COUPLING_COMPOSITION.md)

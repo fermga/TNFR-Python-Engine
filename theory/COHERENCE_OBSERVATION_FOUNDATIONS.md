@@ -30,6 +30,13 @@ The fitted profile is
 
 $$q_r=\langle c_i c_j\rangle_{P_r}.$$
 
+The historical manuscript (*TNFR.pdf*, pp. 203–204, eq. 3.3) uses the
+Kuramoto phase-order magnitude $|\sum_j e^{i\phi_j}|/N$ as an analogy for
+collective coherence. The two observations can vary independently. On two
+nodes, changing equal phases to opposite phases takes the order magnitude
+from one to zero while fixed pressures and geometry preserve every $q_r$.
+Conversely, pressures can change $q_r$ while all phases stay fixed.
+
 Undirected pairs are counted once. Directed pairs retain outgoing source and
 target roles. Geometry uses explicit edge `length`, else the compatibility
 `weight`, else one, with parallel-edge minimum. Zero-distance and unreachable
@@ -44,8 +51,10 @@ per retained distance bin, and at least three bins whose product means exceed
 
 $$y_r=\log q_r\approx a+\beta r,\qquad \xi_C=-1/\beta$$
 
-with equal weight per admitted bin, and accepts a finite negative slope
-producing a finite positive length. Exact constant products are rejected.
+with equal weight per admitted bin. A negative slope on the represented
+inputs gives a fit when its negative reciprocal is a representable, finite,
+positive length. The reported slope itself can exceed binary64 range even
+when the length is available. Exact constant products are rejected.
 These counts and the product floor are estimator policies. Acceptance does
 not include a residual threshold, a stationary-field hypothesis, a dynamical
 model or independent statistical replication.
@@ -271,8 +280,21 @@ justified estimator policy, not a conclusion of this witness.
 Multiplying all positive lengths by $s>0$ preserves pair membership under
 exact scaling, moves every bin from $r$ to $sr$, and divides the mathematical
 slope by $s$. Thus $\widetilde\xi_C=s\xi_C$. Profile moments and log
-residuals are unchanged. Floating arithmetic and floor/rank admission remain
-part of an implementation check; the finite control uses a factor of three.
+residuals are unchanged. The finite control uses a factor of three and
+checks that rounding preserves the selected distance bins and slope.
+
+Distinct represented radii can also occupy a very narrow interval. Consider
+an outgoing star with three leaves at each radius $r_k=1+k\,2^{-52}$,
+$k=0,1,2,3$. For bin products $(1,1/2,1/4,1/8)$, the exact model gives
+$\xi_C=2^{-52}/\log 2$. Reversing the products gives a positive slope.
+The symmetric profile $(1/2,1/4,1/4,1/2)$ has zero slope by reflection.
+Only the first case admits a fitted length. To distinguish all three, the
+shared reader takes exact integer cross-moments of the represented distances
+and the stored logarithmic contrasts $\log(q_r/q_{\min})$. Precision here
+concerns the arithmetic after binning. Resolving those separations in a
+measurement would require an independent distance-resolution claim.
+The [regression](../tests/physics/test_coherence_fit_conditioning.py) exercises
+these profiles through both field backends.
 
 The exact-equality bin rule has another limitation. Perturb the radial-star
 edge lengths to

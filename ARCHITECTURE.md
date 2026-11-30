@@ -47,21 +47,21 @@ owns these mathematical obligations.
 | Grammar specification | [`grammar_canon.py`](src/tnfr/operators/grammar_canon.py) |
 | Grammar validation facade | [`grammar.py`](src/tnfr/operators/grammar.py) |
 | Structural constants and operational defaults | [`constants/`](src/tnfr/constants); mathematical status in the parameter foundations |
-| Shared selector and Si threshold resolution | [`selector_thresholds.py`](src/tnfr/config/selector_thresholds.py) |
+| Sense Index measurement and selector thresholds | [`sense_index.py`](src/tnfr/metrics/sense_index.py) computes node readings; [`selector_thresholds.py`](src/tnfr/config/selector_thresholds.py) resolves the configured decision thresholds |
 | U3 admission limits and phase-neighbor selection | [`_phase_gate.py`](src/tnfr/operators/_phase_gate.py) |
 | Resonance capacity proposal and identity predicates | [`_resonance_identity.py`](src/tnfr/operators/_resonance_identity.py) |
 | Nodal pressure computation | [`dnfr.py`](src/tnfr/dynamics/dnfr.py) |
-| Nodal integration | [`integrators.py`](src/tnfr/dynamics/integrators.py) |
+| Numerical nodal rate and integration | [`dynamics/canonical.py`](src/tnfr/dynamics/canonical.py) evaluates the represented product. [`integrators.py`](src/tnfr/dynamics/integrators.py) advances the selected law. |
 | Runtime invocation ordinals | [`_runtime_steps.py`](src/tnfr/_runtime_steps.py); separate from physical time, operator counts and retained metric samples |
 | Represented-real scalar admission | [`_exact_time.py`](src/tnfr/_exact_time.py), reused by clocks, phases, rates and operator gates |
 | Signed scalar EPI admission | [`types.py`](src/tnfr/types.py), validating raw scalars and serialized components before BEPI coercion; shared by standard and optimized execution |
 | Finite matrix products, differences and norms for reductions | [`physics/_finite_linear_algebra.py`](src/tnfr/physics/_finite_linear_algebra.py); quotient and morphism checks preserve finite-range failures |
-| Active acceleration history and detached evidence | [`nodal_equation.py`](src/tnfr/operators/nodal_equation.py), `observe_structural_acceleration` |
+| Nodal rate prediction, held-step comparison and acceleration history | [`operators/nodal_equation.py`](src/tnfr/operators/nodal_equation.py) owns `compute_expected_depi_dt`, `validate_nodal_equation` and `observe_structural_acceleration` |
 | Optional THOL preconditions and threshold resolution | [`preconditions/self_organization.py`](src/tnfr/operators/preconditions/self_organization.py), [`_thol_config.py`](src/tnfr/operators/_thol_config.py) |
 | Public THOL birth proposals | [`self_organization.py`](src/tnfr/operators/self_organization.py) |
 | All-node THOL eligibility and explicit finite dispatch | [`self_organization_selection.py`](src/tnfr/operators/self_organization_selection.py) |
 | Simultaneous stage execution and graph transactions | [`network_stage.py`](src/tnfr/operators/network_stage.py) |
-| Structural fields | [`fields.py`](src/tnfr/physics/fields.py) |
+| Structural field implementations and public facade | [Field ownership and observation scope](#structural-fields-and-scope) |
 | Regional/relational observations, proof adapters and retained evidence | [Dependency map below](#relational-execution-and-observation-dependencies) |
 | Coherence and equilibrium kernel | [`common.py`](src/tnfr/metrics/common.py) |
 | Public high-level API | [`sdk/simple.py`](src/tnfr/sdk/simple.py) |
@@ -69,7 +69,7 @@ owns these mathematical obligations.
 | JSON report I/O | [`sdk/utils.py`](src/tnfr/sdk/utils.py); delegates to shared decoding/writing, also used by the CLI and fluent `save()` |
 | Research artifact records and byte integrity | [`research/artifact_io.py`](src/tnfr/research/artifact_io.py); exact tagged records, bounded reads/hashes, receipts, ZIP inventory and exclusive creation; scientific admission remains with each consumer |
 | Pinned frozen-source preparation | [`research/frozen_source.py`](src/tnfr/research/frozen_source.py); explicit freeze-schema inspection and detached source restoration, without evaluator execution or runtime certification |
-| Model-specific research instruments | [Theory-to-execution map](theory/RESEARCH_PROGRAM.md#theory-to-execution); each instrument retains its own state, law and evidence admission |
+| Model-specific research instruments | [Theory-to-execution map](theory/THEORY_TO_EXECUTION.md) connects model-specific claims, instruments and tests |
 | Configured validation orchestration | [`validation/validator.py`](src/tnfr/validation/validator.py); fresh checks, shared input/precondition owners and explicit runtime clamp effects |
 | Manifest graph transport | [`engines/manifest.py`](src/tnfr/engines/manifest.py); strict v1 records for the supported finite JSON state subset |
 | Buffered event storage | [`telemetry/unified_telemetry_system.py`](src/tnfr/telemetry/unified_telemetry_system.py); shared capture/flush path using `utils.io` atomic writes |
@@ -134,9 +134,11 @@ With `apply_glyphs=False`, selector construction is skipped.
 Built-in selectors share a graph-bound metric snapshot and decision kernel
 across scalar, vector and worker paths. Engine batches release their snapshots
 on success or failure; manual preparation remains fixed until refreshed or
-cleared. Reading a fresh snapshot does not refresh pressure or Si. Default
-selection also consumes graph-wide capacity/pressure maxima, so its policy
-depends on more than the selected node's local state.
+cleared. The default selector reads stored Si and normalizes pressure across
+the graph. Capacity enters the measured index through its own graph-wide
+maximum when `compute_Si` runs. A directly offered batch uses the values it
+finds. The ordinary runtime refreshes pressure and, with `use_Si=True`,
+computes Si before preparing the batch.
 
 Selection occurs at each outer call's left boundary; integrator subdivision
 does not add decisions. The capacity gate reads retained pressure and Si after
@@ -157,9 +159,12 @@ Pressure and integration keep distinct owners. Graph/dense pure-EPI paths use
 `mathematics/_neighbor_differences.py`; unique-neighbor phase, capacity and
 degree channels retain their separate support semantics. The integrator
 preserves the registry's live Gamma source in addition to the nodal product.
-`dynamics/structural_clip.py` owns numerical clipping policy. Held-step
-comparators reuse these arithmetic boundaries but do not authenticate pressure,
-prove a continuous solution or convert a hybrid jump into a finite flow.
+`dynamics/structural_clip.py` owns numerical clipping policy. The numerical
+row can round a nonzero product to zero. The rate diagnostic and the optional
+held-step comparison reject that underflow, which matters when claiming exact
+stationarity. Comparing a supplied endpoint assumes held inputs over the
+declared duration. Operator jumps and timestamped history have their own
+evidence. [Rate and interval contracts](theory/NODAL_PARAMETER_FOUNDATIONS.md#capacity-identification-by-pressure-intervention)
 
 Rebuildable caches retain their mutation scope. `utils.cache.edge_version_cache`
 checks ordered support, node/parallel-key identity and raw `weight`/`length`
@@ -242,7 +247,7 @@ from `dynamics/relational.py`. They add their own domain, symmetry, positive
 capacity/loss and uncertainty premises. Validated trajectories share the Taylor
 kernel; static basin readers do not execute an integrator or mutate a graph.
 
-The [theory-to-execution map](theory/RESEARCH_PROGRAM.md#theory-to-execution) owns the
+The [theory-to-execution map](theory/THEORY_TO_EXECUTION.md) owns the
 module/proof/test inventory. Public admission and outputs belong to the
 [native relational contract](docs/contracts/relational/RELATIONAL_CAPTURE_AND_MEMORY.md).
 A small residual cannot substitute for a theorem's full hypothesis set.
@@ -273,7 +278,7 @@ source evidence. Isolated-process checks enforce these dependency boundaries.
 An observed sector remains partial information: a later interaction still
 needs carried coordinates or an endpoint enclosure and the actual contact law.
 The [regional instrument guide](docs/guides/REGIONAL_AND_RELATIONAL.md#detached-collective-organization-instruments)
-routes these interfaces, and the [theory-to-execution map](theory/RESEARCH_PROGRAM.md#theory-to-execution)
+routes these interfaces, and the [theory-to-execution map](theory/THEORY_TO_EXECUTION.md)
 owns their source and test inventory.
 
 The [organized source port](theory/nodal/ORGANIZED_SOURCE_PORT.md) connects
@@ -433,13 +438,15 @@ reports do not execute operator words or establish an optimization result.
 
 ## Structural fields and scope
 
-`physics/fields.py` owns the tetrad `(Phi_s, |grad phi|, K_phi, xi_C)` and shared
-spatial-profile observations; the tetrad is one selected diagnostic view.
-`metrics/common.py` owns coherence reductions. Consumers preserve undefined
-curvature and distinguish a fitted coherence length from its spectral fallback.
-The [field specification](docs/STRUCTURAL_FIELDS_TETRAD.md) owns formulas,
-geometry channels, thresholds and availability; this architecture guide does
-not maintain another parameter table.
+[`physics/fields.py`](src/tnfr/physics/fields.py) exports the structural tetrad.
+[`physics/canonical.py`](src/tnfr/physics/canonical.py) implements the field
+readers and selects the coherence-length method.
+[`_coherence_fit.py`](src/tnfr/physics/_coherence_fit.py) fits the logarithms
+of the pressure-based products grouped by distance. Use
+`estimate_coherence_length_with_provenance` to retain the method. A fitted
+length has path-distance units and the spectral fallback is dimensionless.
+[`observability.py`](src/tnfr/physics/observability.py) assembles the full
+node-ordered or global tetrad. [Field definitions and availability](docs/STRUCTURAL_FIELDS_TETRAD.md)
 
 `sdk.study.diagnose_network` composes the admitted primitive projection and
 optional coherence-profile, phase-resultant and supplied winding-cycle evidence
@@ -448,10 +455,11 @@ observations are computed only when requested. The resolution-aware coherence
 reader reuses the live exact-bin profile and an explicit width/radius policy.
 It neither replaces the scalar estimator nor adds an evolution law.
 
-Derived fields and diagnostic reductions are observations of the admitted
-state. They do not reconstruct arbitrary full nodal states or predict future
-evolution. Restricted sufficient descriptions need their own closure proof;
-see [state-information scope](theory/MINIMAL_STRUCTURAL_DEGREES.md).
+An operator can write pressure that immediately changes a neighbor's structural
+potential. A return signal requires an execution path that reads that change
+and alters a subsequent action. The matched THOL and OZ controls follow a
+public operator call with a field reading and a held nodal step.
+[Pressure interventions and measured responses](theory/THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity)
 
 The [physical-emergence atlas](theory/PHYSICAL_REGIME_CORRESPONDENCES.md#electromagnetic-emergence-audit)
 separates actual transport and organized-object laws from auxiliary gauge,

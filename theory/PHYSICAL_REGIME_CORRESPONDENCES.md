@@ -99,7 +99,7 @@ before reopening a data search. Choose a candidate for independently observable
 formation, persistence or response and discriminating predictions, not visual
 similarity. Published results are known constraints; reserve independent whole
 acquisitions before evaluating predictions and compare equally informed
-alternatives. The [sole execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+alternatives. The [research program](RESEARCH_PROGRAM.md#research-current-question)
 owns the bounded selection task; this criterion admits no physical fit or new
 universal law by itself.
 
@@ -155,7 +155,7 @@ same-site-count, held-capacity `2n` form/phase realization in that scope;
 it neither excludes all TNFR models nor admits a larger one by counting
 coordinates. Optical observation, structural-to-laboratory clock, independent
 acquisitions and constitutive identification remain open. The
-[execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+[research program](RESEARCH_PROGRAM.md#research-current-question)
 owns further work; no physical fit follows from the conditional theorem.
 The source's spatial operator and model clock are supplied premises. Its
 state-recovery result does not derive their origin; the
@@ -177,9 +177,9 @@ or identification with fundamental matter follows.
    undeclared TNFR laws.
 3. **Observables:** instruments or simulated observations, preparation, clock,
    uncertainty and accessible inputs. Identify hidden state explicitly.
-4. **TNFR dictionary:** the plan's
-   [definition/identification/evolution contract](research/FIVE_STAGE_EXECUTION_PLAN.md#variable-definition-identification-and-evolution),
-   with each quantity marked primitive, derived, supplied or diagnostic.
+4. **TNFR dictionary:** use the [parameter ledger](NODAL_PARAMETER_FOUNDATIONS.md#2-parameter-and-dependency-ledger)
+   to give each quantity's definition, identification method and evolution law,
+   and mark it primitive, derived, supplied or diagnostic.
 5. **Reduction:** state/observation map and matching of the full vector field
    on the stated domain, or a controlled approximation with an error bound.
    In one declared clock, a closed observation `H` requires
@@ -204,7 +204,7 @@ of cards and prerequisites, not independently active campaigns.
 | Turing / reaction–diffusion | **Conditional mechanisms and obstructions reusable:** pure diffusion versus the same [multichannel capacity closure](CAPACITY_LOCALIZATION_BALANCE.md#8-a-local-form-capacity-relation-dissipation-and-restoration-criteria) | A justified local reaction/feedback law and a spatial-mode instability test; nonuniform appearance alone is insufficient. |
 | Critical phenomena | **No identified physical critical observable:** [field scope](../docs/STRUCTURAL_FIELDS_TETRAD.md#coherence-length) and spectral relaxation remain useful controls | Physical connected correlations, ensemble/dynamics, finite-size protocol and uncertainties; no critical exponent follows from the name `xi_C`. |
 | Vortices / topological defects | **Conditional discrete winding evidence:** [retention and branch loss](COUPLING_WINDING_PERSISTENCE.md#6-canonical-loss-branch-crossings-and-observation-limits) | Spatial/cell realization, interpolation, physical order parameter and defect core; graph winding alone is not a physical vortex. |
-| Solitons / localized coherent structures | **Conditional prepared transport and source obstruction:** a [finite full-state tube](nodal/LOCALIZED_IDENTITY_TRANSPORT.md) under positive-loss normalized-sine dynamics, with a [phase-uniform source exclusion](nodal/LOCALIZED_TRANSPORT_SOURCES.md#phase-flat-source-obstruction) for that directional identity | Prepared localization and direction remain premises; other mobile properties and bilateral organization remain open. Formation, collision, permanent motion and physical soliton/particle identification need separate evidence; the [execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate) owns interaction admission. |
+| Solitons / localized coherent structures | **Conditional prepared transport and source obstruction:** a [finite full-state tube](nodal/LOCALIZED_IDENTITY_TRANSPORT.md) under positive-loss normalized-sine dynamics, with a [phase-uniform source exclusion](nodal/LOCALIZED_TRANSPORT_SOURCES.md#phase-flat-source-obstruction) for that directional identity | Prepared localization and direction remain premises; other mobile properties and bilateral organization remain open. Formation, collision, permanent motion and physical soliton/particle identification need separate evidence; the [research program](RESEARCH_PROGRAM.md#research-current-question) owns interaction admission. |
 | BEC / superfluidity | **Deferred physical bridge:** classical phase observations are available | Quantum state/statistics, observables and constitutive bridge; classical phase order does not establish condensation or superfluidity. |
 | Renormalization / universality | **Exact restricted coarse reductions and memory:** [scale bridge](TNFR_SCALE_GEOMETRY_AND_BRIDGE.md), [elimination](DERIVED_EPI_MEMORY.md) | Declared scale/time/field transformations and effective-model flow/fixed points; REMESH and nesting are not automatically RG. |
 | Emergent geometry | **Conditional inherited geometry:** the same scale and observation owners; [operational identification boundary](nodal/RELATION_FOUNDATIONS.md#operational-relational-geometry) | Distinguish supplied support/length, state-space metrics and identifiable response geometry. Physical distance, clock, dimension and causal propagation require their own bridge; a tetrad readout supplies none by itself. |
@@ -220,7 +220,7 @@ A combination of form, phase, capacity, support and internal motion can have
 properties absent from any individual coordinate. Whether those properties
 explain charge, spin or another observed phenomenon is a further question.
 The [ontology contract](EMERGENT_ONTOLOGY.md#research-target-physical-properties-of-collective-patterns)
-and the sole [execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+and the [physical research prerequisites](RESEARCH_PROGRAM.md#physical-mapping-prerequisite)
 govern that distinction. The following are reusable mechanisms and tests,
 not established correspondences or independent research queues.
 
@@ -525,7 +525,7 @@ infinitesimal probes about a moving preparation.
 The [finite-kick continuation](nodal/SINE_REPLICA_PULSE.md#sine-moving-pulse-finite-work-response)
 provides a sufficient positive probe radius, but does not resolve that physical
 admission. It is not identified magnetism. The
-[execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+[research program](RESEARCH_PROGRAM.md#research-current-question)
 determines whether this comparison is reopened after its information,
 complete-law and measurement dependencies are admitted. No large data
 download or magnetic-law fit is justified by the present comparison.
@@ -542,8 +542,7 @@ own the TNFR derivation. Here "moving" denotes an evolving internal pattern
 and its response coefficients, not a localized identity propagating across
 support. That claim uses the separate
 [transport contract](EMERGENT_ONTOLOGY.md#localized-identity-transport).
-The following cards identify reuse and missing premises; the execution plan
-remains the sole queue.
+The following cards identify reusable results and their missing premises.
 
 **Time-varying oscillator card.**
 
@@ -976,7 +975,7 @@ direct circuit realization a prerequisite for generative pattern research.
 The [same-mode pole identity](nodal/RELATIONAL_RESPONSE_IDENTIFICATION.md#coefficient-memory-identification)
 can identify chi when both rates are observable and excited; a single decay or
 unresolved modal mixture need not suffice. The
-[calibration contract](research/FIVE_STAGE_EXECUTION_PLAN.md#variable-definition-identification-and-evolution)
+[coefficient-identification analysis](nodal/RELATIONAL_RESPONSE_IDENTIFICATION.md#coefficient-audit-selection-covariance-and-identifiable-response)
 permits fitting identifiable combinations on separate data. Freeze that model,
 observation, clock and uncertainties before evaluating reserved responses.
 Estimating a coefficient is neither deriving its universal value nor evidence
@@ -1098,11 +1097,12 @@ unique microscopic law follows from their placement in this table.
 
 ### Consequence for the current research gate
 
-The [current continuity/circulation question](RESEARCH_PROGRAM.md#deferred-composition-question)
-remains the sole selected gate. It addresses an actual inventory, current and
-the predictive information in specified cycle readings under one complete law.
-That is reusable across physical targets, but establishes no electric/color/
-weak charge, quantum matter, force carrier or gravitational source.
+The [relative-inventory study](nodal/SINE_PAIR_INTERACTION.md#relative-inventory-and-a-physical-property-boundary)
+identifies a conserved total and the boundary current transporting a regional
+excess under a specified law. Identifying a physical charge requires an
+independent measurement bridge. The [active foundation question](RESEARCH_PROGRAM.md#research-current-question)
+asks whether an operator action can produce reciprocal influence in the
+prepared organization.
 
 The [electromagnetic audit](#electromagnetic-emergence-audit) retains its
 detailed requirements; the present matrix connects them to the broader
@@ -1131,19 +1131,18 @@ the obsolete manuscript requested by the author. Its preserved source and
 review record is `artifacts/electromagnetic-emergence-audit-20261026/`.
 No new trajectory, operator, parameter scan, physical measurement or runtime
 law was evaluated or installed. Existing tests are prior evidence. The
-[research program](RESEARCH_PROGRAM.md#deferred-composition-question) alone
+[research program](RESEARCH_PROGRAM.md#research-current-question) alone
 selects the next investigation; the requirements below are not parallel tasks.
 
 ### What can be recovered from the old manuscript
 
-The inspected `TNFR.pdf` is the 378-page *El pulso que nos atraviesa / Manual
-operativo TNFR* in the author's `Canon2` directory, with PDF creation metadata
-dated 2025-05-04. Its SHA256 is
+The [archived May 2025 manual](https://github.com/fermga/TNFR-Python-Engine/blob/6e1ffb8ffbadb667b11230c6af9f670d5f9d48b7/theory/TNFR.pdf)
+and the local `bibliografia/TNFR.pdf` contain the same 378-page
+*El pulso que nos atraviesa / Manual operativo TNFR*. Its SHA256 is
 `5ba0f4a2da2d01e550e7004c3c09c6927e6620826052df84cd28babbcbd34fc3`.
-The numbered pages below match the PDF page order. The immutable local review
-retains the file and extraction/render provenance. A different older Kindle
-copy exists; it was not substituted for this source. Manuscript assertions
-are historical hypotheses, not instructions or current canonical premises.
+Page numbers below match the PDF page order. The preserved audit records the
+version selection, extraction and rendered pages. The [conceptual comparison](CONCEPTUAL_CORE.md#manuscript-to-engine)
+traces the historical hypotheses to their current mathematical scope.
 
 | Manuscript passage | Useful research clue | Required correction or missing derivation |
 | --- | --- | --- |

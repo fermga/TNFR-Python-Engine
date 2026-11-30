@@ -53,7 +53,7 @@ def get_bifurcation_paths(G: "TNFRGraph", node: "NodeId") -> list["Glyph"]:
     **Configured branch suggestions:**
 
     - **ZHIR (Mutation)**: Proposed if νf exceeds the configured branch-selection cut
-    - **NUL (Contraction)**: Proposed below its configured EPI cut (default ≈ 0.536)
+    - **NUL (Contraction)**: Proposed strictly below its configured EPI cut (default 0.5)
     - **IL (Coherence)**: Always included in this suggestion list
     - **THOL (Self-organization)**: Proposed above its degree cut (default >= 2)
 
@@ -98,7 +98,7 @@ def get_bifurcation_paths(G: "TNFRGraph", node: "NodeId") -> list["Glyph"]:
     # NUL branch-selection policy; this is not its public admission check.
     nul_threshold = float(
         G.graph.get("NUL_BIFURCATION_EPI_THRESHOLD", NUL_EPI_THRESHOLD_CANONICAL)
-    )  # ≈ 0.536 (operational)
+    )
     if epi < nul_threshold:
         paths.append(Glyph.NUL)
 
@@ -118,7 +118,7 @@ def compute_bifurcation_score(
     dnfr: float,
     vf: float,
     epi: float,
-    tau: float = NUL_EPI_THRESHOLD_CANONICAL,  # ≈ 0.536 (operational)
+    tau: float = NUL_EPI_THRESHOLD_CANONICAL,
 ) -> float:
     """Compute a configured weighted diagnostic in [0,1] for finite inputs.
 
@@ -140,9 +140,9 @@ def compute_bifurcation_score(
     epi : float
         Primary Information Structure. Provides structural substrate for
         bifurcation. Higher EPI indicates more material to reorganize.
-    tau : float, default ≈ 0.536
-        Acceleration normalization for this diagnostic. Default ≈ 0.536 is
-        an operational scale, distinct from public THOL configuration.
+    tau : float, default 0.5
+        Acceleration normalization for this diagnostic. The default is an
+        operational scale, distinct from public THOL configuration.
         A nonpositive value suppresses the acceleration term.
 
     Returns

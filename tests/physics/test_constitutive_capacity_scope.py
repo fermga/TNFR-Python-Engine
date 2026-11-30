@@ -13,11 +13,14 @@ import pytest
 
 from tnfr.alias import get_attr
 from tnfr.constants import inject_defaults
-from tnfr.constants.aliases import ALIAS_DNFR, ALIAS_SI, ALIAS_VF
+from tnfr.constants.aliases import ALIAS_DNFR, ALIAS_EPI, ALIAS_SI, ALIAS_VF
 from tnfr.dynamics.adaptation import adapt_vf_after_structural_stability
 from tnfr.dynamics.canonical import compute_extended_nodal_system
 from tnfr.dynamics.dnfr import default_compute_delta_nfr
+from tnfr.dynamics.integrators import DefaultIntegrator
 from tnfr.metrics.sense_index import compute_Si
+from tnfr.operators.definitions import SelfOrganization
+from tnfr.operators.grammar_debt import read_grammar_state
 from tnfr.physics._cycle_algebra import dot
 from tnfr.physics.fields import (
     compute_phase_curvature,
@@ -146,6 +149,72 @@ def test_same_initial_pressure_and_rate_allow_distinct_exact_accelerations():
     # Initial positivity, dissipation and source compatibility hold for both.
     assert all(value > 0 for value in source.snapshot.epi + source.snapshot.capacity)
     assert source.snapshot.energy_rate < 0
+
+
+def _matched_thol_probe(capacity, pressure, *, flat_history=False):
+    graph = nx.path_graph(2)
+    graph.graph.update(
+        _t=2.0,
+        GRAMMAR_CANON={"enabled": True},
+        GRAMMAR_REJECTION_MODE="raise",
+        VALIDATE_OPERATOR_PRECONDITIONS=True,
+        THOL_METABOLIC_ENABLED=False,
+        THOL_MIN_VF=0.0,  # Admit the zero-capacity boundary in the same chart.
+        GLYPH_FACTORS={"THOL_accel": 0.25},
+        GAMMA={"type": "none"},
+        DT_MIN=0.0,
+        CLIP_MODE="hard",
+        EPI_MIN=-1.0,
+        EPI_MAX=1.0,
+    )
+    previous = 0.5 if flat_history else 0.375
+    graph.nodes[0].update(
+        EPI=0.5,
+        nu_f=capacity,
+        theta=0.0,
+        delta_nfr=pressure,
+        epi_time_history=[(0.0, previous), (1.0, previous), (2.0, 0.5)],
+        glyph_history=["IL", "OZ"],
+    )
+    graph.nodes[1].update(EPI=0.5, nu_f=1.0, theta=0.0, delta_nfr=0.0)
+    control = deepcopy(graph)
+    SelfOrganization()(graph, 0, tau=0.25)
+    assert read_grammar_state(graph.nodes[0]).history[-1] == "THOL"
+    assert len(graph) == len(control)
+    assert get_attr(graph.nodes[0], ALIAS_EPI) == 0.5
+    assert get_attr(graph.nodes[0], ALIAS_VF) == capacity
+
+    # The two finite differences read actual endpoints on identical intervals.
+    # Neither the predictor nor the stored pressure is used to estimate a rate.
+    rates = []
+    for branch in (control, graph):
+        DefaultIntegrator().integrate(branch, dt=0.5, t=2.0, method="euler", n_jobs=1)
+        endpoint = get_attr(branch.nodes[0], ALIAS_EPI)
+        assert -1.0 < endpoint < 1.0
+        rates.append((endpoint - 0.5) / 0.5)
+    return tuple(rates)
+
+
+def test_calibrated_thol_step_identifies_capacity_from_matched_epi_rates():
+    # Both preparations give the same untreated rate. Timestamp spacing is
+    # one, so acceleration from the supplied EPI samples is 1/8 in each.
+    shift = 0.25 * 0.125
+    for capacity, pressure, treated in ((0.25, 0.5, 17 / 128), (0.5, 0.25, 9 / 64)):
+        baseline, response = _matched_thol_probe(capacity, pressure)
+        assert (baseline, response) == (0.125, treated)
+        inferred_capacity = (response - baseline) / shift
+        assert inferred_capacity == capacity
+        assert baseline / inferred_capacity == pressure
+
+
+def test_thol_rate_identification_boundaries():
+    for pressure in (0.25, 0.5):
+        assert _matched_thol_probe(0.0, pressure) == (0.0, 0.0)
+    for capacity, pressure in ((0.25, 0.5), (0.5, 0.25)):
+        assert _matched_thol_probe(capacity, pressure, flat_history=True) == (
+            0.125,
+            0.125,
+        )
 
 
 def test_two_analytic_completions_satisfy_the_same_nodal_law_exactly():

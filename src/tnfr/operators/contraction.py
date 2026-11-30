@@ -2,10 +2,9 @@
 
 Purpose: reduce vf and reciprocally scale stored delta NFR.
 Grammar: support; sequence admission is separate from a stability theorem.
-Typical: VAL->NUL->IL; THOL->NUL (refine emergent structure).
-Avoid: chain NUL; NUL->OZ (destabilize); NUL when EPI≈0.
 Effects: optional edge-aware EPI scaling; phase and support unchanged.
-Preconditions: non-trivial EPI; integrity; recent expansion optional.
+The optional admissibility policy checks form, capacity and density.
+NUL may follow VAL and leaves its U2 stabilization debt outstanding.
 """
 
 from __future__ import annotations

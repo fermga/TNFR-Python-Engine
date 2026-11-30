@@ -27,13 +27,15 @@ Chain operations for rapid prototyping:
 from __future__ import annotations
 
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import networkx as nx
 
+from .._coherence_validation import validate_structural_coherence
 from ..alias import get_attr
+from ..config import get_config
 from ..config.parsing import parse_bool
 from ..constants.aliases import ALIAS_DNFR, ALIAS_EPI, ALIAS_VF
 from ..constants.canonical import FRAGMENTATION_THRESHOLD as COHERENCE_FRAGMENTATION
@@ -46,6 +48,7 @@ from ..mathematics.unified_numerical import np
 from ..metrics.coherence import compute_coherence
 from ..metrics.common import finite_mean
 from ..metrics.sense_index import compute_Si
+from ..rng import validate_graph_seed, validate_seed
 from ..structural import create_nfr, run_sequence
 from ._state import copy_graph_state, observed_mean_phase
 from ._topology import (
@@ -367,15 +370,18 @@ class NetworkConfig:
     Parameters
     ----------
     random_seed : int, optional
-        Seed for random number generation to ensure reproducibility.
+        Seed for the local node and topology preparation stream.
     validate_invariants : bool, default=True
         Whether to validate TNFR invariants after operator application.
     auto_stabilization : bool, default=True
-        Whether to automatically apply stabilization after mutations.
+        Admitted legacy option. Operator words and grammar own stabilization.
     default_vf_range : tuple[float, float], default=(0.1, 1.0)
         Default range for structural frequency (νf) generation in Hz_str.
     default_epi_range : tuple[float, float], default=(0.1, 0.9)
         Default range for EPI (Primary Information Structure) generation.
+    execution_seed : int or None, optional
+        Native runtime seed. Defaults to the configured RANDOM_SEED (normally
+        zero). Explicit None requests entropy when the runtime needs a seed.
     """
 
     random_seed: int | None = None
@@ -384,10 +390,15 @@ class NetworkConfig:
     default_vf_range: tuple[float, float] = (0.1, 1.0)
     default_epi_range: tuple[float, float] = (0.1, 0.9)
 
+    execution_seed: int | None = field(
+        default_factory=lambda: get_config().get_param_with_fallback({}, "RANDOM_SEED")
+    )
+
     def __post_init__(self) -> None:
         from ..validation.input_validation import validate_epi_value, validate_vf_value
 
         self.random_seed = numpy_seed(self.random_seed)
+        self.execution_seed = validate_seed(self.execution_seed)
         self.validate_invariants = parse_bool(self.validate_invariants)
         self.auto_stabilization = parse_bool(self.auto_stabilization)
         self.default_vf_range = _checked_node_range(
@@ -590,6 +601,7 @@ class TNFRNetwork:
         self._config = (
             NetworkConfig(
                 random_seed=config.random_seed,
+                execution_seed=config.execution_seed,
                 validate_invariants=config.validate_invariants,
                 auto_stabilization=config.auto_stabilization,
                 default_vf_range=config.default_vf_range,
@@ -678,7 +690,15 @@ class TNFRNetwork:
 
                 rng = random.Random(random_seed)
         if self._graph is None:
-            self._graph = nx.Graph()
+            self._graph = nx.Graph(
+                RANDOM_SEED=self._config.execution_seed,
+                preparation_seed=self._config.random_seed,
+            )
+        effective_seed = (
+            self._config.random_seed if random_seed is None else random_seed
+        )
+        previous_count = len(self._graph)
+        batch = None
         for _ in range(count):
             node_id = f"node_{self._node_counter}"
             while node_id in self._graph:
@@ -695,6 +715,29 @@ class TNFRNetwork:
                 epi=epi,
             )
             self._node_counter += 1
+            if batch is None:
+                preparations = self._graph.graph.setdefault("node_preparations", [])
+                # A cloned or pre-existing graph may carry only a legacy seed, or none.
+                if not preparations and previous_count:
+                    preparations.append(
+                        {
+                            "count": previous_count,
+                            "seed": self._graph.graph.get("preparation_seed"),
+                            "stream": "unrecorded",
+                        }
+                    )
+                # A single seed describes the nodal draws only when they agree.
+                if not preparations:
+                    self._graph.graph["preparation_seed"] = effective_seed
+                elif self._graph.graph.get("preparation_seed") != effective_seed:
+                    self._graph.graph["preparation_seed"] = None
+                batch = {
+                    "count": 0,
+                    "seed": effective_seed,
+                    "stream": "network" if random_seed is None else "call",
+                }
+                preparations.append(batch)
+            batch["count"] += 1
 
         return self
 
@@ -998,7 +1041,7 @@ class TNFRNetwork:
         Parameters
         ----------
         base_sequence : str, default="basic_activation"
-            Fallback sequence when the graph has no nodes.
+            Fallback word. An empty network raises the usual sequence error.
         target_coherence : float, default=COHERENCE_STRONG
             Upper coherence mark separating consolidation from exploration;
             defaults to the canonical strong-coherence mark.
@@ -1008,7 +1051,10 @@ class TNFRNetwork:
         TNFRNetwork
             Self for method chaining.
         """
-        if not self._graph.nodes:
+        target_coherence = validate_structural_coherence(
+            target_coherence, name="target_coherence"
+        )
+        if self._graph is None or not self._graph:
             return self.apply_sequence(base_sequence)
 
         current_coherence = compute_coherence(self._graph)
@@ -1801,6 +1847,11 @@ class TNFRNetwork:
             "metrics": self._results.to_dict() if self._results else None,
             "config": {
                 "random_seed": self._config.random_seed,
+                "preparation_seed": self.graph.graph.get("preparation_seed"),
+                "node_preparations": deepcopy(
+                    self.graph.graph.get("node_preparations", [])
+                ),
+                "execution_seed": validate_graph_seed(self.graph),
                 "validate_invariants": self._config.validate_invariants,
                 "vf_range": self._config.default_vf_range,
                 "epi_range": self._config.default_epi_range,

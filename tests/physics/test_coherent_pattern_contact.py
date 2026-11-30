@@ -264,6 +264,7 @@ def test_energy_barrier_is_sufficient_for_only_one_preparation_but_tube_admits_b
         assert decisions == [True, False]
 
 
+@pytest.mark.admitted_research
 def test_initial_contact_response_uses_full_degree_three_normalization(contacts):
     with mp.workdps(80):
         q = 2 * mp.pi / 5
@@ -299,6 +300,7 @@ def test_initial_contact_response_uses_full_degree_three_normalization(contacts)
             )
 
 
+@pytest.mark.admitted_research
 def test_contact_trace_retains_each_winding_and_an_acute_piecewise_linear_path(
     contacts,
 ):
@@ -341,6 +343,7 @@ def test_contact_trace_retains_each_winding_and_an_acute_piecewise_linear_path(
                 assert state["energy"] <= previous["energy"] + TOL
 
 
+@pytest.mark.admitted_research
 def test_source_form_envelope_and_endpoint_defects_remain_separate(contacts):
     for report in contacts:
         assert report["provenance"] == (
@@ -378,6 +381,7 @@ def test_source_form_envelope_and_endpoint_defects_remain_separate(contacts):
         assert report["trace"][-1]["epi"] != report["trace"][0]["epi"]
 
 
+@pytest.mark.admitted_research
 def test_contact_removal_preserves_nodal_state_and_original_cycle_identity(contacts):
     for report in contacts:
         assert report["before_cut"] == report["after_cut"]
@@ -578,6 +582,7 @@ def test_formation_control_analytic_pressure_uses_all_edges_at_both_frozen_times
             )
 
 
+@pytest.mark.admitted_research
 def test_formation_control_changes_winding_without_full_phase_admission(
     formation_negative_control,
 ):
@@ -621,6 +626,7 @@ def test_formation_control_changes_winding_without_full_phase_admission(
             assert max(map(abs, record["phase_defect"])) < TOL
 
 
+@pytest.mark.admitted_research
 def test_formation_control_predicts_mean_form_drift_without_clipping(
     formation_negative_control,
 ):

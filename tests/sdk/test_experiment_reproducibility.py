@@ -519,3 +519,115 @@ def test_invalid_node_generation_leaves_existing_state_and_rng_unchanged(kwargs)
     assert dict(network.graph.nodes(data=True)) == before
     assert network._node_counter == counter
     assert network._rng.get_state()[2:] == rng_state[2:]
+
+
+@pytest.mark.parametrize("sweep", [False, True])
+def test_omitted_comparison_seed_replays_the_common_preparation(sweep):
+    state = random.getstate()
+    if sweep:
+        arms = Builders.phase_transition_study(
+            nodes=6,
+            initial_coupling=0.0,
+            final_coupling=1.0,
+            coupling_levels=2,
+            steps_per_level=0,
+        )
+        assert [arm.graph.number_of_edges() for arm in arms.values()] == [0, 15]
+        assert [arm.graph.graph["edge_probability"] for arm in arms.values()] == [
+            0.0,
+            1.0,
+        ]
+    else:
+        arms = Builders.compare_topologies(node_count=6, steps=0)
+    seeds = {arm.graph.graph["preparation_seed"] for arm in arms.values()}
+    assert len(seeds) == 1
+    seed = seeds.pop()
+    assert isinstance(seed, int)
+    control = TNFRNetwork(config=NetworkConfig(random_seed=seed)).add_nodes(6)
+    assert all(_triad(arm.graph) == _triad(control.graph) for arm in arms.values())
+    assert random.getstate() == state
+
+
+def test_fluent_separates_preparation_and_execution_seeds():
+    first = TNFRNetwork(config=NetworkConfig(random_seed=37)).add_nodes(4)
+    second = TNFRNetwork(
+        config=NetworkConfig(random_seed=37, execution_seed=541)
+    ).add_nodes(4)
+    assert _triad(first.graph) == _triad(second.graph)
+    assert first.export_to_dict()["config"]["execution_seed"] == 0
+    report = second.export_to_dict()["config"]
+    assert report["preparation_seed"] == 37 and report["execution_seed"] == 541
+    assert second.graph.graph["RANDOM_SEED"] == 541
+
+
+@pytest.mark.parametrize("count", [None, 0, 6])
+@pytest.mark.parametrize("raw", [float("nan"), float("inf"), True, "0.5", -0.1, 1.1])
+def test_adaptive_target_fails_before_observation_or_dispatch(monkeypatch, count, raw):
+    network = TNFRNetwork()
+    if count is not None:
+        network.add_nodes(count)
+    monkeypatch.setattr(
+        fluent, "compute_coherence", lambda *_: pytest.fail("unexpected observation")
+    )
+    with pytest.raises((TypeError, ValueError), match="target_coherence"):
+        network.apply_adaptive_sequence(target_coherence=raw)
+
+
+@pytest.mark.parametrize("network", [TNFRNetwork(), TNFRNetwork().add_nodes(0)])
+def test_valid_adaptive_target_retains_empty_graph_error(network):
+    with pytest.raises(ValueError, match="No nodes"):
+        network.apply_adaptive_sequence(target_coherence=0.5)
+
+
+def test_fluent_records_local_seed_and_mixed_batches_without_changing_draws():
+    network = TNFRNetwork(config=NetworkConfig(random_seed=37, execution_seed=None))
+    network.add_nodes(0, random_seed=11)
+    network.add_nodes(2, random_seed=13)
+    first = network.export_to_dict()["config"]
+    assert first["random_seed"] == 37 and first["preparation_seed"] == 13
+    assert first["execution_seed"] is network.graph.graph["RANDOM_SEED"] is None
+    reference = TNFRNetwork(config=NetworkConfig(random_seed=13)).add_nodes(2)
+    assert _triad(network.graph) == _triad(reference.graph)
+    network.add_nodes(2).add_nodes(1, random_seed=13)
+    assert _triad(network.graph)[-1] == _triad(reference.graph)[0]
+    config = network.export_to_dict()["config"]
+    assert config["preparation_seed"] is None
+    assert config["node_preparations"] == [
+        {"count": 2, "seed": 13, "stream": "call"},
+        {"count": 2, "seed": 37, "stream": "network"},
+        {"count": 1, "seed": 13, "stream": "call"},
+    ]
+    config["node_preparations"].clear()
+    assert len(network.graph.graph["node_preparations"]) == 3
+
+
+def test_empty_comparisons_do_not_draw_preparation_entropy(monkeypatch):
+    from tnfr.sdk import builders
+
+    monkeypatch.setattr(builders, "randbits", lambda _: pytest.fail("no seed consumer"))
+    assert Builders.compare_topologies(topologies=[]) == {}
+    assert Builders.phase_transition_study(coupling_levels=0) == {}
+
+
+@pytest.mark.parametrize("legacy_seed", [None, 17, 29])
+def test_cloned_preexisting_graph_keeps_only_known_nodal_provenance(legacy_seed):
+    from tnfr.structural import create_nfr
+
+    network = TNFRNetwork(config=NetworkConfig(random_seed=37))
+    graph, _ = create_nfr("external", epi=0.25, vf=0.5, theta=0.0)
+    if legacy_seed is not None:
+        graph.graph["preparation_seed"] = legacy_seed
+    network._graph = graph
+    copy = network.clone()
+    assert copy.export_to_dict()["config"]["preparation_seed"] == legacy_seed
+    copy.add_nodes(1, random_seed=17)
+    report = copy.export_to_dict()["config"]
+    assert report["preparation_seed"] == (17 if legacy_seed == 17 else None)
+    assert report["node_preparations"] == [
+        {"count": 1, "seed": legacy_seed, "stream": "unrecorded"},
+        {"count": 1, "seed": 17, "stream": "call"},
+    ]
+    assert "node_preparations" not in graph.graph
+    copied_again = copy.clone()
+    copied_again.graph.graph["node_preparations"].clear()
+    assert len(copy.graph.graph["node_preparations"]) == 2

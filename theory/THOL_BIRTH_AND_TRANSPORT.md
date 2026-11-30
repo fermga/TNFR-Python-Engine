@@ -538,7 +538,7 @@ dispatch/refresh controls, three transport controls and two detached exact
 examples. It is a completed mechanism audit with scoped obstructions and
 positive marked controls. Autonomous generation, active maintenance and
 physical identification remain open. The sole task queue remains the
-[execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md).
+[research program](RESEARCH_PROGRAM.md#research-current-question).
 
 ## 9. Set-valued eligibility and explicit finite dispatch
 
@@ -633,8 +633,7 @@ Reproduce the source-bound report with
 `artifacts/research/thol_eligibility_dispatch.json`. The
 [study tests](../tests/physics/test_thol_eligibility_dispatch.py) retain the
 eight-proposals/one-admission distinction and the empty-policy control.
-The unresolved origin of preparation asymmetry and dispatch choice is now
-explicit; the next bounded discriminator remains in the sole execution plan.
+The origin of the preparation asymmetry and dispatch choice remains open.
 
 The retained run is
 `artifacts/research/thol_eligibility_dispatch_2026_09_18.json`, with SHA-256
@@ -715,8 +714,9 @@ birth **supported in this finite scope**. The claim that threshold crossing
 or eligibility suffices for these built-in policies to generate children is
 **rejected in this scope**. Autonomous initiation, distributed newborn transport/feedback,
 active maintenance, perturbation recovery and physical identification remain
-separate open obligations. The [sole queue](research/FIVE_STAGE_EXECUTION_PLAN.md)
-places the next bounded test at the newborn-support/pressure feedback boundary.
+separate open obligations. The
+[distributed transport result](#11-distributed-generated-support-and-pressure-feedback)
+examines the newborn-support and pressure-feedback boundary.
 
 Reproduce with `python benchmarks/thol_preparation_policy.py`. The default
 source-bound local artifact is
@@ -849,7 +849,7 @@ response** test. The explicit preparation, birth policy and UM target policy
 remain premises. Persistent nonuniform identity, fixed-target recovery and
 autonomous operation remain open. Section 12 freezes a reference before an
 additional admitted event, keeping shape recovery distinct from mean drift;
-the sole task queue remains the [execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md).
+the sole task queue remains the [research program](RESEARCH_PROGRAM.md#research-current-question).
 
 Reproduce with `python benchmarks/thol_distributed_transport.py`. The retained
 source-bound output is `artifacts/research/thol_distributed_transport_2026_09_18.json`,
@@ -1019,8 +1019,8 @@ This comparison contributes to the primary generation/persistence question:
 it tests the effect of coordination scope after genuine node birth and support
 formation. Creating a child ring, retaining a derived relative profile,
 restoring a damaged pattern and maintaining it autonomously are separate
-claims. Interaction laws and independently tested physical identification
-remain later obligations in the single execution plan.
+claims. Interaction laws and any independently tested physical identification
+require separate evidence.
 
 ### Matched outcome and the child ring
 
@@ -1203,8 +1203,8 @@ controls**; two optional pinned-history tests were explicitly excluded.
 The shared-reader, exact shape, record-mismatch and regional-continuity
 controls are portable and do not require ignored research artifacts.
 Checkpoint: `artifacts/research/cohort_identity_integration_validation_2026_09_19.json`.
-The [single G3 gate](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-owns any prospective finite-identity protocol. This result supplies no new
+The [research program](RESEARCH_PROGRAM.md#research-current-question)
+selects new studies of finite identity. This result supplies no new
 force or autonomous phase/event law, and establishes neither future
 maintenance nor physical-particle correspondence.
 
@@ -1284,7 +1284,7 @@ Section 15 determines the minimal sufficient linear observation that retains
 these means, using existing invariant row-space and P5 minimality tools.
 Extra coordinates may be internal or nonlocal contrasts. They do not alone
 establish autonomous entities, full macro-triad dynamics, recovery or physical
-correspondence. The sole execution plan owns the next gate.
+correspondence.
 
 ### Implementation, evidence and reproduction
 
@@ -2029,6 +2029,4 @@ This supporting block is complete. The principal unresolved chain is how an
 existing nodal configuration requires a transformation that generates and
 sustains a new coherence region. Canonical action contracts are retained;
 activation, targets and ordering still need their structural justification.
-The [single execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-owns that bounded derivation or underdetermination test. No longer native
-window follows automatically from the present result.
+A longer native window would require a justified occurrence mechanism.

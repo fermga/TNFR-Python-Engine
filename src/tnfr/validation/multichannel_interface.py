@@ -8,9 +8,9 @@ they do not establish physical wiring or a closed nodal evolution law.
 The shared field owners compute local wrapped phase separation ``|∇φ|``,
 circular curvature ``K_φ``, pressure aggregation ``Φ_s`` and ``ξ_C``. The last
 is a static pressure-coherence product fit or a separate spectral fallback.
-``MultichannelWindowSeries`` currently retains only its numeric value, so this
-adapter cannot identify its fit/fallback provenance or certify a measured
-correlation length.
+``MultichannelWindowSeries`` retains the estimator per window. The fit has
+path-length units and the spectral scale is dimensionless. Discrimination
+uses ξ_C only across comparable available estimates.
 
 Pipeline
 --------
@@ -35,7 +35,7 @@ References
 ----------
 - ``src/tnfr/validation/temporal_interface.py`` — single-series counterpart
 - ``src/tnfr/physics/canonical.py`` — canonical tetrad field functions
-- AGENTS.md §"Telemetry & Structural Field Tetrad"
+- ``docs/STRUCTURAL_FIELDS_TETRAD.md`` — estimator provenance and units
 - Kuramoto, "Chemical Oscillations, Waves, and Turbulence" (1984);
   Acebrón et al., Rev. Mod. Phys. 77, 137 (2005) — order parameter.
 """

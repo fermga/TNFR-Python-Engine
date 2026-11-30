@@ -350,12 +350,18 @@ def test_supplied_glyph_receipt_exists_before_step_and_keeps_event_time():
 
 
 @pytest.mark.parametrize("clock", [0.125, float("nan")])
-def test_failed_step_retains_successful_glyph_and_original_exception(clock):
+@pytest.mark.parametrize(("history_limit", "trace_limit"), [(2, 5), (0, 1)])
+def test_failed_step_retains_successful_glyph_and_original_exception(
+    clock, history_limit, trace_limit
+):
     graph = nx.Graph()
     graph.add_node(0, EPI=0.0, nu_f=1.0, theta=0.0, delta_nfr=0.0)
     graph.graph["GRAMMAR_REJECTION_MODE"] = "fallback"
 
+    graph.graph.update(HISTORY_MAXLEN=history_limit, PROGRAM_TRACE_MAXLEN=trace_limit)
+
     def failed_step(graph):
+        assert graph.graph["history"]["program_trace"][-1]["step_status"] == "pending"
         assert graph.graph["GRAMMAR_REJECTION_MODE"] == "fallback"
         graph.graph["_t"] = clock
         raise RuntimeError("test step failed")
@@ -501,3 +507,43 @@ def test_cli_sequence_reader_uses_the_same_typed_admission(tmp_path):
     path.write_text('{"sequence":[{"WAIT":true}]}')
     with pytest.raises(TypeError, match="integer"):
         _load_sequence(path)
+
+
+@pytest.mark.parametrize(
+    ("history_limit", "program_limit"), [(2, 5), (5, 5), (0, 5), (5, 0), (5, 2)]
+)
+def test_program_trace_keeps_its_own_bound_across_readers_and_history_changes(
+    history_limit,
+    program_limit,
+):
+    from tnfr.glyph_history import ensure_history
+
+    graph = nx.Graph()
+    graph.add_node(0, EPI=0.0, nu_f=1.0, theta=0.0, delta_nfr=0.0)
+    graph.graph.update(HISTORY_MAXLEN=history_limit, PROGRAM_TRACE_MAXLEN=program_limit)
+    dispatched = []
+    buffers = []
+
+    def observe(live):
+        # Nodal history is an independent receipt for the actual dispatch.
+        dispatched.append(live.nodes[0]["glyph_history"][-1])
+        trace = ensure_history(live)["program_trace"]
+        buffers.append(trace)
+        expected = dispatched[-program_limit:] if program_limit else []
+        assert [entry["g"] for entry in trace] == expected
+        assert trace.maxlen == program_limit
+        if trace:
+            assert trace[-1]["step_status"] == "pending"
+        # Rewrapping the telemetry history must preserve the active program buffer.
+        live.graph["HISTORY_MAXLEN"] = (0, 3, 1, 4)[len(dispatched) - 1]
+        assert ensure_history(live)["program_trace"] is trace
+
+    execution.play(graph, ["AL", "IL", "SHA"], step_fn=observe)
+    execution.play(graph, ["AL"], step_fn=observe)
+    trace = ensure_history(graph)["program_trace"]
+    assert all(buffer is trace for buffer in buffers)
+    assert dispatched == ["AL", "IL", "SHA", "AL"]
+    assert [entry["g"] for entry in trace] == (
+        dispatched[-program_limit:] if program_limit else []
+    )
+    assert all(entry["step_status"] == "completed" for entry in trace)

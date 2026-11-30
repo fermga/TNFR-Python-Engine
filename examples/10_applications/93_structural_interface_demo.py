@@ -3,7 +3,8 @@
 
 Structural Interface Theory studies graph-local boundaries where neighbouring
 nodes are close under the graph relation but differ sharply in phase, state, or
-regime, and expresses the diagnosis as a grammar-valid operator prescription.
+regime. Its recommendation policy proposes operator words for the observed
+context. Grammar and live admission are checked during execution.
 
 This example runs fully offline and deterministically, comparing supplied
 spatial and signal preparations through the shared observation adapters:
@@ -11,7 +12,7 @@ spatial and signal preparations through the shared observation adapters:
   A. Static spatial — records -> k-NN graph -> injected binary phase ->
      per-node interface stress, compared against classical graph-local
      baselines on a *non-circular* target (planted boundary nodes), plus a
-     grammar-valid operator prescription.
+     contextual operator recommendation.
 
   B. Multi-channel — independently generated sinusoids in two concatenated
      blocks, with dispersed and aligned phases. The phase-locking graph is
@@ -24,9 +25,8 @@ Honest scope
   claimed to dominate the strongest global baseline on hard data).
 - Local phase stress and global phase order can correlate. Different field
   formulas alone do not establish independent or additional predictive value.
-- The multichannel adapter currently returns ξ_C without fit/fallback
-  provenance, so the displayed value cannot identify a measured correlation
-  length. Its amplitude-pressure proxy is a supplied observation map.
+- Each ξ_C value carries its estimator and units. The multichannel adapter
+  derives its pressure proxy from the supplied amplitude envelopes.
 
 Run:
     python examples/10_applications/93_structural_interface_demo.py
@@ -201,24 +201,32 @@ def run_multichannel() -> None:
     series = multichannel_window_series(signals, config=cfg)
     data = series.as_dict()
 
-    def _fmt(value: float) -> str:
-        return "n/a" if value != value else f"{value:.3f}"  # NaN-safe
+    def window_length(index: int) -> str:
+        estimate = data["xi_c_provenance"][index]
+        if estimate["available"]:
+            return (
+                f"{data['xi_c'][index]:.3f} ({estimate['method']}, {estimate['units']})"
+            )
+        return f"unavailable ({estimate['method']})"
 
     print(
-        "\nWindowed field means (first vs last supplied signal window):\n"
+        "\nField readings in the first and last supplied windows:\n"
         f"  |∇φ|: {data['grad_phi'][0]:.3f} -> {data['grad_phi'][-1]:.3f}\n"
         f"  K_φ:  {data['k_phi'][0]:.3f} -> {data['k_phi'][-1]:.3f}\n"
-        f"  ξ_C:  {_fmt(data['xi_c'][0])} -> {_fmt(data['xi_c'][-1])}"
+        f"  ξ_C first: {window_length(0)}\n"
+        f"  ξ_C last:  {window_length(-1)}"
     )
 
     discrimination = evaluate_synchrony_discrimination(signals, labels, config=cfg)
     print("\n" + discrimination.summary())
+    xi = discrimination.metadata["xi_c_comparison"]
     print(
-        "\nThe adapter does not retain ξ_C fit/fallback provenance; its value\n"
-        "alone is not an identified correlation length. This finite ranking\n"
-        "does not establish independent predictive information or superiority\n"
-        "on measured data. Signal preparation supplies the apparent regime\n"
-        "change; no autonomous synchronization or nodal dynamics is tested."
+        f"ξ_C comparison across windows: {xi['method']} ({xi['units']})"
+        if xi["available"]
+        else f"ξ_C comparison across windows unavailable: {xi['reason']}"
+    )
+    print(
+        "The rankings describe the two phase regimes supplied by the signal generator."
     )
 
 

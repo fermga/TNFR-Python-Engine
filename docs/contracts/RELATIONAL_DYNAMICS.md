@@ -16,7 +16,7 @@ Choose the complete law and evidence contract before using a relational API. Nat
 | [Conservative sine regional and collective dynamics](relational/SINE_REGIONAL_DYNAMICS.md) | Regional storage and currents, conservative winding acquisition and retention, compatible collective families, actual contact feedback and forecast-derived organization. |
 | [Retained sine pair state, identification and pulses](relational/SINE_PAIR_DYNAMICS.md) | Sufficient unordered/mixed pair state and cancellation inversion, capacities and support symmetry, pairing observations and windows, emission/transfer and doubled-C5 pulse response. |
 
-Existing section links remain available through this index. The [execution plan](../../theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate) alone assigns research work.
+The [research program](../../theory/RESEARCH_PROGRAM.md#research-current-question) selects the active question.
 
 ## Shared observation and finite-sample bounds
 

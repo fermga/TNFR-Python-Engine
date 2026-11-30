@@ -915,8 +915,8 @@ CANONICAL_GLYPHIC_FUNCTIONS: dict[str, GlyphicFunction] = {
     "mutational_bifurcation": GlyphicFunction(
         name="mutational_bifurcation",
         glyphs=("OZ",),
-        description="Dissonance-triggered bifurcation: OZ opens two real "
-        "structural trajectories, mutation (ZHIR) or collapse (NUL).",
+        description="Fragment with two possible continuations after Dissonance "
+        "(OZ), Mutation (ZHIR) or Contraction (NUL).",
         structural_type=StructuralType.BIFURCATED,
         pdf_reference="Bifurcación y mutación — OZ → [ZHIR / NUL]",
         branches=(("ZHIR",), ("NUL",)),

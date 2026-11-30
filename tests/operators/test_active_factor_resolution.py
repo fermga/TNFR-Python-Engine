@@ -27,7 +27,7 @@ from tnfr.operators.network_stage import (
     execute_pointwise_stage,
 )
 from tnfr.operators.preconditions import OperatorPreconditionError
-from tnfr.types import Glyph
+from tnfr.types import Glyph, real_scalar_epi
 
 
 @pytest.mark.parametrize(
@@ -221,3 +221,34 @@ def test_nav_strict_flags_reject_before_factor_selection(key):
         resolve_runtime_operator_factors(
             {"NAV_jitter": "also invalid"}, Glyph.NAV, {key: "false"}
         )
+
+
+def test_public_emission_reads_changed_factor_after_monitor_callback():
+    graph = _public_graph({"AL_boost": 0.125})
+    graph.nodes[0]["EPI"] = 0.125
+    graph.graph.update(EPI_MIN=-1.0, EPI_MAX=1.0, EPI_CLIP_MODE="hard")
+    order = []
+
+    class Monitor:
+        def before_operator(self, graph, node):
+            order.append(("before", graph.nodes[node]["EPI"]))
+            graph.graph["GLYPH_FACTORS"]["AL_boost"] = 0.25
+
+        def after_operator(self, graph, node, operator):
+            order.append(("after", real_scalar_epi(graph.nodes[node]["EPI"])))
+
+    graph.graph["integrity_monitor"] = Monitor()
+    Emission()(graph, 0, window=7)
+    assert order == [("before", 0.125), ("after", 0.375)]
+    assert graph.nodes[0]["glyph_history"][-1] == "AL"
+
+
+def test_replaced_emission_executor_cannot_bypass_factor_preflight(monkeypatch):
+    graph = _public_graph({"AL_boost": float("nan")})
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("replacement ran before factor admission")
+
+    monkeypatch.setattr(Emission, "_execute", unexpected)
+    with pytest.raises(GlyphFactorValidationError, match="AL_boost"):
+        Emission()(graph, 0)

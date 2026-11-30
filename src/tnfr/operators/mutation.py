@@ -2,12 +2,11 @@
 
 Purpose: controlled phase transformation (theta -> theta').
 Physics: trigger when dEPI/dt > xi; identity preserved (epi_kind).
-Grammar: U4b requires prior IL + recent destabilizer (OZ/VAL).
-Effects: regime shift through theta; keeps EPI, vf, and identity stable.
+Grammar: U4b requires prior IL and a recent OZ, VAL or ZHIR.
+Effects: proposes a phase update and preserves EPI, vf and the epi_kind label.
 Preconditions: active vf; signed sampled velocity>xi; two EPI samples.
 An explicit ZHIR_MIN_VF may further tighten the active-capacity requirement.
-Typical: IL->OZ->ZHIR->IL; THOL->OZ->ZHIR; IL->VAL->ZHIR->IL.
-Avoid: ZHIR->ZHIR; AL->ZHIR; ZHIR->OZ; OZ->ZHIR->OZ.
+The accepted word supplies context. Measured growth is an independent condition.
 """
 
 from __future__ import annotations
@@ -22,16 +21,15 @@ from .definitions_base import Operator
 
 
 class Mutation(Operator):
-    """Controlled phase transform; regime shift with identity preserved.
+    """Controlled phase transformation with the epi_kind label preserved.
 
     Invariants: maintain EPI and epi_kind; theta shifts; vf and stored dnfr
     remain unchanged. The signed branch reads dnfr only for rotation direction;
     admission separately requires observed positive EPI growth and grammar.
     The phase proposal is RNG-free and depends only on the validated state and
     configuration; it does not consume or depend on a random seed.
-    Grammar: needs prior IL + recent OZ/VAL (U4b); may flag bifurcation.
-    Typical: IL->OZ->ZHIR->IL; IL->VAL->ZHIR->IL; OZ->ZHIR->THOL.
-    Avoid: ZHIR->ZHIR; AL->ZHIR; ZHIR->OZ; OZ->ZHIR->OZ.
+    U4b checks prior IL and a recent OZ, VAL or ZHIR. The remaining live
+    grammar rules apply separately, including outstanding U2 debt.
     Metrics: theta_shift, regime_changed, depi_dt, threshold_met, d2_epi.
     """
 

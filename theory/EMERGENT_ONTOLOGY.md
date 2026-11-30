@@ -135,10 +135,11 @@ Formation still requires initial absence, acquisition and subsequent retention;
 changing an observation or assigning a label does not establish acquisition.
 
 <a id="historical-intuitions-and-current-obligations"></a>
-**Historical intuitions and current obligations.** The Canon2 manuscript
-identified in the [historical source audit](PHYSICAL_REGIME_CORRESPONDENCES.md#what-can-be-recovered-from-the-old-manuscript)
-describes identity through continued change and response (pp. 86--87, 113),
-and organization across scales (pp. 26, 125). The
+**Historical intuitions and current obligations.** The May 2025 manual
+describes identity through continued change and response (pp. 86–87 and 113)
+and organization across scales (pp. 26 and 125).
+The [manuscript comparison](CONCEPTUAL_CORE.md#manuscript-to-engine) relates
+these proposals to the engine's current claims. The
 [acquired native response](nodal/NATIVE_ACQUIRED_RESPONSE.md#native-acquired-response)
 now supplies a conditional instance of response with retained identity,
 including a local finite contract; quantitative source entry remains separate.

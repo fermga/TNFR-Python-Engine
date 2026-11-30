@@ -25,23 +25,11 @@ class Emission(Operator):
 
     TNFR Context
     ------------
-    In the Resonant Fractal Nature paradigm, Emission (AL) represents
-    the moment when a latent Primary Information Structure (EPI) begins
-    to emit coherence toward its surrounding network. This is not passive
-    information broadcast but active structural reorganization that boosts
-    the node's EPI (the form) from its latent state. Per the canonical
-    contract the EPI channel is the direct effect; the existing νf,
-    ΔNFR and phase are left untouched.
-
-    **Key Elements:**
-    - **Initialization**: A declared emission can activate existing latent form;
-      its invocation does not derive spontaneous creation of the nodal substrate
-    - **Form Activation**: Raises EPI (Primary Information Structure)
-    - **Structural Frequency**: the existing νf is preserved
-    - **Network Coupling**: Prepares node for phase alignment
-    - **Nodal Equation**: A named EPI jump is distinct from continuous
-      ``dEPI/dt = nu_f * DeltaNFR``; execution timing and residuals retain that
-      distinction
+    AL adds the configured positive boost to the signed EPI of its target
+    and applies the configured bounds. An admitted result may equal the old
+    value at saturation. A later EN or RA can read the emitted form over
+    its own admitted support. The jump and the continuous nodal flow
+    ``dEPI/dt = nu_f * DeltaNFR`` are accounted for separately.
 
     **Activation provenance:**
     The implementation retains activation lineage under the historical
@@ -77,8 +65,8 @@ class Emission(Operator):
     Preconditions
     -------------
     - EPI < the configured ``EPI_LATENT_MAX`` in strict precondition validation
-    - Node in latent or low-activation state
-    - Sufficient network coupling potential
+    - Capacity >= ``VF_BASAL_THRESHOLD`` in strict precondition validation
+    - Configured low network degree can trigger a diagnostic warning
 
     Structural Effects
     ------------------
@@ -143,6 +131,8 @@ class Emission(Operator):
         )
         commit_emission_lifecycle(G, proposal)
         super()._execute(G, node, **kw)
+
+    _factor_preflight_executor = _execute
 
     def _validate_preconditions(self, G: TNFRGraph, node: Any) -> None:
         """Validate AL-specific preconditions with strict canonical checks.

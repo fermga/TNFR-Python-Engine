@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import abc
 from abc import ABC, abstractmethod
-from collections.abc import Mapping, MutableMapping, Sequence
+from collections.abc import Callable, Mapping, MutableMapping, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, TypeVar
 
 from ..operators import apply_glyph as apply_glyph
 from ..operators.emission_observation import _EmissionSelectionContext
@@ -147,9 +147,21 @@ class _GlyphBatchAdmission:
     next_en: dict[NodeId, int]
 
 def _native_selector_kind(selector: GlyphSelector) -> str: ...
+def _validate_decision_trace(trace: list[NativeOperatorDecision] | None) -> None: ...
 def _preflight_glyph_batch(
-    G: TNFRGraph, hist: HistoryState
+    G: TNFRGraph, hist: HistoryState, *, waiting_emission: bool = ...
 ) -> _GlyphBatchAdmission: ...
+
+_Completion = TypeVar("_Completion")
+
+def _apply_last_waiting_emission_batch(
+    graph: TNFRGraph,
+    history: HistoryState,
+    pair: tuple[NodeId, NodeId],
+    complete: Callable[
+        [str, int, MutableMapping[Any, int], MutableMapping[Any, int], int], _Completion
+    ],
+) -> _Completion: ...
 def _apply_native_operator_batch(
     graph: TNFRGraph,
     history: HistoryState,

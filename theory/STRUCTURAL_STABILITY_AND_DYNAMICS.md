@@ -714,24 +714,24 @@ is not part of that property.
 
 ### 6.2 Implemented postcondition registry
 
-`POSTCONDITIONS` has one entry for every canonical operator name, but several
-entries check only a measurable proxy and REMESH is explicitly advisory:
+`POSTCONDITIONS` compares before/after snapshots for each operator. Each
+row describes the endpoint properties checked on that path.
 
 | Operator | Check currently performed by the reactive registry |
 |----------|----------------------------------------------------|
 | **AL** | EPI does not decrease; $\nu_f$, phase and $\Delta\mathrm{NFR}$ do not change |
-| **EN** | immediate operator-local $C(t)$ is unchanged before pressure refresh |
+| **EN** | immediate operator-local $C(t)$, stored pressure and stored EPI rate stay fixed before pressure refresh |
 | **IL** | $C(t)$ does not decrease and $\lvert\Delta\mathrm{NFR}\rvert$ does not increase |
-| **OZ** | $\lvert\Delta\mathrm{NFR}\rvert$ does not decrease |
-| **UM** | $\lvert\Delta\mathrm{NFR}\rvert$ does not increase |
-| **RA** | nonzero EPI sign is preserved and $\nu_f$ does not decrease |
-| **SHA** | EPI is unchanged and $\nu_f$ does not increase |
+| **OZ** | pressure endpoints are finite; amplification additionally requires nondecreasing $\lvert\Delta\mathrm{NFR}\rvert$ |
+| **UM** | target EPI stays fixed and $\lvert\Delta\mathrm{NFR}\rvert$ does not increase |
+| **RA** | checks the EPI sign and established-kind rules and nondecreasing $\nu_f$ |
+| **SHA** | EPI, phase and pressure stay fixed and $\nu_f$ does not increase |
 | **VAL** | $\nu_f$ does not decrease |
 | **NUL** | $\nu_f$ does not increase |
-| **THOL** | $C(t)$ does not fall by more than 10% |
+| **THOL** | checks finite parent coordinates and unchanged parent EPI, $\nu_f$ and circular phase |
 | **ZHIR** | delegates phase, identity, and bifurcation checks to the mutation postcondition module |
 | **NAV** | at least one of $\nu_f$, $\theta$, or $\Delta\mathrm{NFR}$ changes |
-| **REMESH** | advisory entry; returns success without a network-remesh check |
+| **REMESH** | the node advisory preserves EPI, its kind, $\nu_f$, pressure and circular phase |
 
 The U3 phase-compatibility gate for UM and RA is a hard precondition in their
 operator pipeline, separate from the reactive postcondition table. Registry
@@ -762,12 +762,19 @@ threshold are also distinct from the two-sample trigger. Neither a predicted
 crossing, an acceleration alert nor a reactive postcondition establishes
 bifurcation, grammar readiness or future stability.
 
-Registry coverage is therefore not a proof that every full operator contract
-has been verified. For a reproducible catalog-level measurement, use
-`audit_operator_contracts`. It builds controlled graphs, places each request in
-its intended context, checks the actually appended glyph so a grammar fallback
-cannot certify the request, and returns an `OperatorContractAudit`. Its REMESH
-case remains an advisory network-level result.
+`audit_operator_contracts` exercises all thirteen operators on independent,
+controlled graphs. It checks the glyph actually appended and compares the
+target's state immediately before and after each execution. For prepared
+inputs that stimulate a primary channel, at least one represented response
+must occur. Finite admissible fixed points elsewhere remain possible. For THOL it
+checks signed pressure on the parent and crosses the configured birth threshold
+once to verify the new child's parent reference and hierarchy entry. For REMESH
+it verifies that the node advisory was recorded,
+then invokes the network operation and compares each target's EPI with
+the expected blend of its current, local-delay and global-delay samples.
+The resulting `OperatorContractAudit` measures these supplied cases.
+Autonomous operator selection and self-sustained organization remain
+separate research questions.
 
 ### 6.3 Monitor modes
 

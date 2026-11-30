@@ -62,7 +62,8 @@ def _ensure_kuramoto_cache(G: TNFRGraph, t: float | int) -> None:
     nodes_sig = (len(G), checksum)
     max_steps = int(G.graph.get("KURAMOTO_CACHE_STEPS", 1))
     trig = get_trig_cache(G, cache_size=max_steps)
-    phase_signature = tuple(trig.theta_checksums[node] for node in trig.order)
+    checksums = trig.theta_checksums
+    phase_signature = tuple(checksums[node] for node in trig.order)
 
     def builder() -> dict[str, float]:
         R, psi = _kuramoto_from_trig(trig)
@@ -132,7 +133,9 @@ def _read_gamma_raw(G: TNFRGraph) -> GammaSpec | None:
     )
 
 
-def _get_gamma_spec(G: TNFRGraph, *, strict: bool = False) -> GammaSpec:
+def _get_gamma_spec(
+    G: TNFRGraph, *, strict: bool = False, cache: bool = True
+) -> GammaSpec:
     """Return the loaded Γ specification with content-aware caching.
 
     The raw value from ``G.graph['GAMMA']`` is cached together with the
@@ -180,9 +183,10 @@ def _get_gamma_spec(G: TNFRGraph, *, strict: bool = False) -> GammaSpec:
             _, cur_hash = _default_gamma_spec()
 
     # Loading does not validate the registry entry or its numerical parameters.
-    G.graph["_gamma_raw"] = raw
-    G.graph["_gamma_spec"] = spec
-    G.graph["_gamma_spec_hash"] = cur_hash
+    if cache:
+        G.graph["_gamma_raw"] = raw
+        G.graph["_gamma_spec"] = spec
+        G.graph["_gamma_spec_hash"] = cur_hash
     return spec
 
 

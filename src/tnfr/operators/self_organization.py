@@ -438,7 +438,7 @@ class SelfOrganization(Operator):
         if preconditions_active:
             from .preconditions.mutation import record_destabilizer_context
 
-            context = record_destabilizer_context(G, node, record=False)
+            context = record_destabilizer_context(G, node, record=False, emit_log=False)
             no_bifurcation = bifurcation is None
 
         collect_metrics = bool(kw.get("collect_metrics", False)) or bool(

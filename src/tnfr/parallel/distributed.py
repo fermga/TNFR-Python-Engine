@@ -17,13 +17,11 @@ from typing import TYPE_CHECKING, Any, Mapping, Protocol, cast
 if TYPE_CHECKING:  # pragma: no cover
     from ..types import TNFRGraph
 
-_SiWorker = Callable[[list[Any], Any, Mapping[str, Any]], dict[Any, float]]
+_SiWorker = Callable[[Any, dict[str, Any]], dict[Any, float]]
 
 
 class _RemoteWorker(Protocol):
-    def remote(
-        self, nodes: list[Any], graph: Any, options: Mapping[str, Any], /
-    ) -> object: ...
+    def remote(self, rows: Any, coordinates: dict[str, Any], /) -> object: ...
 
 
 class _Ray(Protocol):
@@ -41,7 +39,7 @@ class _Client(Protocol):
 class _Dask(Protocol):
     def delayed(
         self, worker: _SiWorker, /
-    ) -> Callable[[list[Any], Any, Mapping[str, Any]], object]: ...
+    ) -> Callable[[Any, dict[str, Any]], object]: ...
     def compute(self, *tasks: object) -> tuple[dict[Any, float], ...]: ...
 
 
@@ -93,31 +91,56 @@ def _distributed_compute_kwargs(kwargs: Mapping[str, Any]) -> dict[str, Any]:
     return normalized
 
 
-def _compute_si_chunk(
-    node_chunk: list[Any], graph: Any, compute_kwargs: Mapping[str, Any]
-) -> dict[Any, float]:
-    """Compute globally normalized Si, then select one disjoint node chunk."""
-    from ..metrics.sense_index import compute_Si
+def _prepare_si_chunks(
+    graph: Any, chunk_size: int, options: Mapping[str, Any]
+) -> list[tuple[Any, dict[str, Any]]]:
+    """Admit one graph snapshot and partition rows with just their neighbor halo."""
+    from ..metrics.common import ensure_neighbors_map
+    from ..metrics.sense_index import _iter_python_payload_chunks, get_Si_weights
+    from ..metrics.trig_cache import get_trig_cache
 
-    values = compute_Si(graph, **dict(compute_kwargs))
-    if not isinstance(values, Mapping):
-        raise RuntimeError("compute_Si must return a node-to-value mapping")
-    result: dict[Any, float] = {}
-    for node in node_chunk:
-        if node not in values:
-            raise RuntimeError(f"compute_Si omitted requested node {node!r}")
-        raw = values[node]
-        if isinstance(raw, bool) or not isinstance(raw, Real):
-            raise RuntimeError(
-                f"compute_Si produced a non-real value for node {node!r}"
+    _distributed_compute_kwargs(options)
+    unknown = set(options).difference({"n_jobs", "inplace", "profile"})
+    if unknown:
+        raise TypeError(f"unexpected distributed Si options: {sorted(unknown)!r}")
+    alpha, beta, gamma = get_Si_weights(graph)
+    trig = get_trig_cache(graph)
+    cosines, sines = trig.cos, trig.sin
+    chunks = list(
+        _iter_python_payload_chunks(
+            graph.nodes(data=True),
+            neighbors=ensure_neighbors_map(graph),
+            thetas=trig.theta,
+            chunk_size=chunk_size,
+        )
+    )
+    vfmax = max((abs(row[3]) for chunk in chunks for row in chunk), default=0.0)
+    dnfrmax = max((abs(row[4]) for chunk in chunks for row in chunk), default=0.0)
+    prepared = []
+    for chunk in chunks:
+        halo = {node for _, neighbors, *_ in chunk for node in neighbors}
+        prepared.append(
+            (
+                chunk,
+                {
+                    "alpha": alpha,
+                    "beta": beta,
+                    "gamma": gamma,
+                    "vfmax": vfmax or 1.0,
+                    "dnfrmax": dnfrmax or 1.0,
+                    "cos_th": {node: cosines[node] for node in halo},
+                    "sin_th": {node: sines[node] for node in halo},
+                },
             )
-        value = float(raw)
-        if not math.isfinite(value) or not 0.0 <= value <= 1.0:
-            raise RuntimeError(
-                f"compute_Si produced an invalid value for node {node!r}"
-            )
-        result[node] = value
-    return result
+        )
+    return prepared
+
+
+def _compute_si_chunk(rows: Any, coordinates: dict[str, Any]) -> dict[Any, float]:
+    """Score only these rows against the population normalizers and local halo."""
+    from ..metrics.sense_index import _compute_si_python_chunk
+
+    return _compute_si_python_chunk(rows, **coordinates)
 
 
 def _merge_si_chunks(
@@ -233,12 +256,11 @@ class TNFRDistributedEngine:
     ) -> dict[str, Any]:
         if not HAS_RAY or ray is None:
             raise ImportError("Ray required for distributed computation")
-        compute_kwargs = _distributed_compute_kwargs(kwargs)
         nodes = list(graph)
-        chunks = [nodes[i : i + chunk_size] for i in range(0, len(nodes), chunk_size)]
+        chunks = _prepare_si_chunks(graph, chunk_size, kwargs)
         remote_worker = ray.remote(_compute_si_chunk)
         futures = [
-            remote_worker.remote(chunk, graph, compute_kwargs) for chunk in chunks
+            remote_worker.remote(rows, coordinates) for rows, coordinates in chunks
         ]
         values = _merge_si_chunks(nodes, ray.get(futures))
         return {
@@ -254,12 +276,11 @@ class TNFRDistributedEngine:
         if not HAS_DASK or dask is None:
             raise ImportError("Dask required for distributed computation")
 
-        compute_kwargs = _distributed_compute_kwargs(kwargs)
         nodes = list(graph)
-        chunks = [nodes[i : i + chunk_size] for i in range(0, len(nodes), chunk_size)]
+        chunks = _prepare_si_chunks(graph, chunk_size, kwargs)
         tasks = [
-            dask.delayed(_compute_si_chunk)(chunk, graph, compute_kwargs)
-            for chunk in chunks
+            dask.delayed(_compute_si_chunk)(rows, coordinates)
+            for rows, coordinates in chunks
         ]
         values = _merge_si_chunks(nodes, dask.compute(*tasks))
         return {

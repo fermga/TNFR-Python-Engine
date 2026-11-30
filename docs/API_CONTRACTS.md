@@ -150,7 +150,7 @@ result does not roll back the hook's own changes or imply an atomic batch.
 The [hook controls](../tests/test_selector_hook_readmission.py) exercise this
 boundary through actual glyph execution and rejected requests.
 
-`tnfr.dynamics.apply_native_operator_batch(G, history, decision_trace=None, epi_trace=None)`
+`tnfr.dynamics.apply_native_operator_batch(graph, history, *, decision_trace=None, epi_trace=None)`
 exposes that same native all-node batch. It resolves the graph's configured
 selector, returns `None` and advances no time. It does not refresh pressure or
 diagnostics, supply past samples, select a target subset or install a scheduler.
@@ -158,6 +158,12 @@ Default and parametric policies retain their current candidate sets and
 normalizers; exposing this boundary does not make them generate all thirteen
 operators. Direct glyph execution retains its existing distinction from public
 operator classes and atomic stages.
+
+For a waiting-driven Emission with a positive duration, the opt-in
+[`execute_native_waiting_emission` pair entry](contracts/OPERATOR_EVENTS.md#a-native-waiting-emission-on-the-last-member-of-a-pair)
+offers one visit to an ordered pair. It derives the duration from the
+terminal target's admitted gain and held rate. Its contract specifies
+when the preceding member's action survives a refusal.
 
 Optional `decision_trace` must be an exact caller-owned list. The batch appends
 frozen `NativeOperatorDecision` reports without replaying selection or grammar.
@@ -513,10 +519,12 @@ batch, not phase/capacity policies or all runtime bookkeeping.
 Native execution consumes complete associated state: form, phase, capacity,
 stored and refreshed pressure, grammar and lag records, adaptation counters,
 prior rates, temporal observations and target-associated random-stream state.
-Default selection additionally uses graph-wide capacity and absolute-pressure
-maxima through Si and normalized pressure. Matching a component's local state
-or selected operator labels therefore does not establish a closed component
-law. Reception consumes live neighboring form; Resonance consumes the live
+The default base proposal uses stored Si and pressure magnitude relative to
+the population maximum. A freshly computed Si also depends on graph-wide
+capacity and pressure maxima and on neighboring phases. A supplied Si may
+have a different origin. Record when each input was obtained to establish
+whether a component's state suffices for its next decision. Reception
+consumes live neighboring form; Resonance consumes the live
 U3-compatible subset and its associated form/phase data. Earlier target events
 can change a later target's branch. Integration consumes event capacities and
 held prepared pressure; later policies have their own observation boundaries.
@@ -765,13 +773,21 @@ The channel classification does not replace grammar roles. For example,
 Mutation acts primarily on phase while also being a U2 destabilizer and U4
 transformer.
 
-`Scale` is the U5 fractality axis: `node` acts at the current fiber/level and
-`network` denotes the multi-scale REMESH echo. It is not an execution-footprint
-field. Coupling remains node-scale on this axis even though one application may
-write neighbouring phases and edge support; those overlaps belong to the
-separate stage contract.
+`Scale` records the registered level of action. Coupling (UM) is node-scale
+and can write neighboring phases and edge support. Recursivity (REMESH) is
+network-scale. Its glyph records an advisory, while delayed mixing and
+topological remeshing have separate execution paths. Determine actual reads
+and writes from the chosen path. [Recursivity contracts](../theory/REMESH_STRUCTURE_AND_MEMORY.md)
 
 ### Nodal arithmetic and input admission
+
+`compute_expected_depi_dt(G, node)` reads the first present capacity and
+pressure aliases and predicts the instantaneous unforced rate. Both inputs
+must be present even if the other is zero. A malformed value, negative
+capacity, overflow, or loss of a nonzero product to zero raises `TNFRValueError`.
+The numerical integrator uses the rounded binary64 product, which can give
+zero in that last case. Treat such a step as a numerical outcome when
+interpreting stationarity. [Rate diagnostic and controls](../theory/NODAL_PARAMETER_FOUNDATIONS.md#capacity-identification-by-pressure-intervention)
 
 The optional `validate_nodal_equation` helper compares supplied EPI endpoints
 with one unforced Euler step holding the current capacity and pressure fixed.
@@ -1144,7 +1160,7 @@ live preconditions or measured postcondition.
 | Silence | silence | SHA | nu_f | node | network | νf not increased; EPI, ΔNFR and phase unchanged during SHA |
 | Expansion | expansion | VAL | nu_f | node | network | νf not decreased (capacity added) |
 | Contraction | contraction | NUL | nu_f | node | network | νf not increased (capacity removed) |
-| Coupling | coupling | UM | theta | node | network | &#124;ΔNFR&#124; not increased (mutual stabilization) |
+| Coupling | coupling | UM | theta | node | network | EPI preserved; stored &#124;ΔNFR&#124; not increased at the event |
 | Mutation | mutation | ZHIR | theta | node | phase | θ transformed (θ → θ') |
 | Coherence | coherence | IL | delta_nfr | node | network | &#124;ΔNFR&#124; not increased and C(t) not decreased |
 | Dissonance | dissonance | OZ | delta_nfr | node | node | local &#124;ΔNFR&#124; not decreased in amplification mode; finite pressure in jitter mode |
@@ -1825,7 +1841,11 @@ dimensions, nonfinite results and nonzero results lost to zero reject.
 This explicit helper supplies no model, clipping, phase wrapping, graph writes,
 history or accuracy certificate. The caller retains law, Gamma, clock and
 observation association; callback effects are outside rollback. The ordinary
-graph integrator's held-pressure semantics remain unchanged. Independent
+graph integrator's held-pressure semantics remain unchanged. The graph solver
+requires a strictly interior represented midpoint for each time-dependent RK4
+substep before the first forcing evaluation. Held built-in rates and Euler use
+their own stage clocks. Extended Euler composes the represented phase and its
+finite angular increment on the circle and reports the result in [0, 2π). Independent
 [coupled-step controls](../tests/test_coupled_rk4_step.py) exercise its numerical
 and admission boundaries.
 

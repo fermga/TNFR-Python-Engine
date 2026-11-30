@@ -86,6 +86,7 @@ from ..utils._structural_signature import (
 )
 from ..utils.cache import NodeCache
 from ._argument_validation import require_list_sink, strict_bool
+from ._dissonance_stage_kernel import DissonanceContribution
 from ._epi_domain import require_real_scalar_epi
 from ._neighbor_epi_kernel import (
     neighbor_epi_blend_value,
@@ -109,11 +110,13 @@ from ._resonance_identity import (
     RA_RUNTIME_AMPLIFICATION_TRIGGER,
     normalize_resonance_epi_kind,
     resonance_capacity_proposal,
+    resonance_event_metrics,
     resonance_identity_failures,
     resonance_neighbor_circular_mean,
     resonance_proposed_epi_kind,
     validate_resonance_runtime_factors,
 )
+from .pressure_crossing import _POLICY as _CROSSING_POLICY
 from .factor_contracts import (
     _resolve_coupling_flags,
     _resolve_dissonance_noise_mode,
@@ -3587,6 +3590,7 @@ class NeighborStageProposal:
     neighbors: tuple[Any, ...]
     reception_sources: tuple[tuple[Any, float, float], ...] | None = None
     reception_read_snapshot: ReceptionReadSnapshot | None = None
+    neighbor_phase_mean: float | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -4340,9 +4344,27 @@ class NetworkStageResult:
     epi_jump_certificate_abstention_reason: str | None = None
     mutation_decision_observations: tuple[MutationStageDecisionObservation, ...] = ()
     reception_observations: tuple[ReceptionStageObservation, ...] = ()
+    dissonance_contributions: tuple[DissonanceContribution, ...] = field(
+        default=(), repr=False, compare=False
+    )
 
     def __post_init__(self) -> None:
         """Reject contradictory evidence payloads at their source."""
+
+        contributions = self.dissonance_contributions
+        if type(contributions) is not tuple:
+            raise TypeError("dissonance_contributions must be a tuple")
+        if contributions:
+            if (
+                self.glyph != Glyph.OZ.value
+                or self.schedule != TWO_PHASE_JACOBI
+                or self.nodes_processed < 1
+            ):
+                raise ValueError(
+                    "Only a nonempty two-phase OZ may carry Dissonance contributions"
+                )
+            if any(type(item) is not DissonanceContribution for item in contributions):
+                raise TypeError("Invalid Dissonance contribution")
 
         observations = self.mutation_decision_observations
         if type(observations) is not tuple:
@@ -4861,6 +4883,7 @@ def _propose_resonance(
         write_theta=True,
         neighbor_epi_mean=epi_bar,
         neighbors=neighbors,
+        neighbor_phase_mean=neighbor_phase_mean,
     )
 
 
@@ -5701,26 +5724,18 @@ def _append_ra_telemetry(
             vf_after = _observed_stage_scalar(graph, proposal.node, ALIAS_VF)
             theta_after = _observed_stage_scalar(graph, proposal.node, ALIAS_THETA)
             sink.append(
-                {
-                    "operator": "RA",
-                    "epi_propagated": proposal.neighbor_epi_mean,
-                    "vf_amplification": (
-                        vf_after / proposal.vf_before if proposal.vf_before > 0 else 1.0
-                    ),
-                    "neighbors_influenced": len(proposal.neighbors),
-                    "identity_preserved": True,
-                    "epi_before": proposal.epi_before_payload,
-                    "epi_after": _observed_stage_scalar(
-                        graph, proposal.node, ALIAS_EPI
-                    ),
-                    "vf_before": proposal.vf_before,
-                    "vf_after": vf_after,
-                    "phase_before": proposal.theta_before,
-                    "phase_after": theta_after,
-                    "phase_alignment_strengthened": bool(
-                        proposal.theta_after != proposal.theta_before
-                    ),
-                }
+                resonance_event_metrics(
+                    node=proposal.node,
+                    compatible_neighbor_count=len(proposal.neighbors),
+                    neighbor_epi_mean=proposal.neighbor_epi_mean,
+                    neighbor_phase_mean=proposal.neighbor_phase_mean,
+                    epi_before=proposal.epi_before_payload,
+                    epi_after=_observed_stage_scalar(graph, proposal.node, ALIAS_EPI),
+                    vf_before=proposal.vf_before,
+                    vf_after=vf_after,
+                    phase_before=proposal.theta_before,
+                    phase_after=theta_after,
+                )
             )
 
     if track_coherence and c_before is not None:
@@ -5813,6 +5828,14 @@ def _run_postcommit_checks(
                 metric_state[_PREPARED_OPERATOR_STATE_KEY] = (
                     proposal.reception_read_snapshot
                 )
+            elif (
+                isinstance(proposal, PointwiseStageProposal)
+                and proposal.glyph is Glyph.NAV
+            ):
+                metric_state = dict(metric_state)
+                metric_state["latency_duration"] = (
+                    proposal.payload.transition.latency.duration
+                )
             graph.graph.setdefault("operator_metrics", []).append(
                 operator._collect_metrics(graph, node, metric_state)
             )
@@ -5873,6 +5896,22 @@ def _execute_gauss_seidel_targets(
                 sequence_context=sequence_context,
                 **execution_kwargs,
             )
+
+
+def _require_canonical_direct_operation(glyph: Glyph) -> None:
+    from . import _NATIVE_SOURCE_GLYPH_BINDINGS, GLYPH_OPERATIONS
+
+    if GLYPH_OPERATIONS.get(glyph) is not dict(_NATIVE_SOURCE_GLYPH_BINDINGS)[glyph]:
+        raise TNFRValueError(f"Expected the canonical direct {glyph.value} operation")
+
+
+def _is_canonical_dissonance(operator: Any) -> bool:
+    from .dissonance import _CANONICAL_DISSONANCE_EXECUTE, Dissonance
+
+    return (
+        type(operator) is Dissonance
+        and type(operator)._execute is _CANONICAL_DISSONANCE_EXECUTE
+    )
 
 
 def _preflight_two_phase_stage(
@@ -5980,12 +6019,7 @@ def _preflight_two_phase_stage(
             and type(operator)._execute is _CANONICAL_COHERENCE_EXECUTE
         )
     if exact_stage and operator.glyph is Glyph.OZ:
-        from .dissonance import _CANONICAL_DISSONANCE_EXECUTE, Dissonance
-
-        exact_stage = (
-            type(operator) is Dissonance
-            and type(operator)._execute is _CANONICAL_DISSONANCE_EXECUTE
-        )
+        exact_stage = _is_canonical_dissonance(operator)
     if exact_stage and operator.glyph is Glyph.THOL:
         from .self_organization import (
             _CANONICAL_SELF_ORGANIZATION_EXECUTE,
@@ -6119,6 +6153,7 @@ def execute_dissonance_stage(
     compute_delta_nfr: Any = None,
     transaction_snapshot: GraphTransactionSnapshot | None = None,
     require_exact_operator: bool = False,
+    capture_contributions: bool = False,
     **execution_kwargs: Any,
 ) -> NetworkStageResult:
     """Execute one atomic all-target OZ stage from an immutable snapshot.
@@ -6137,13 +6172,23 @@ def execute_dissonance_stage(
     local destabilizing action.
 
     With ``require_exact_operator=True``, reject any replacement or override
-    before applying it to the live graph.
+    before applying it to the live graph. ``capture_contributions=True``
+    also requires that exact execution and returns the frozen outgoing
+    increments published by this commit.
     """
 
     if operator.glyph is not Glyph.OZ:
         raise ValueError("Dissonance stage supports OZ only")
     if type(require_exact_operator) is not bool:
         raise TypeError("require_exact_operator must be a bool")
+    if type(capture_contributions) is not bool:
+        raise TypeError("capture_contributions must be a bool")
+    if capture_contributions:
+        if not _is_canonical_dissonance(operator):
+            raise TNFRValueError(
+                "Dissonance request requires the exact two-phase OZ stage"
+            )
+        _require_canonical_direct_operation(Glyph.OZ)
 
     targets_tuple = _unique_stage_targets(targets)
     transaction = _select_graph_transaction(graph, transaction_snapshot)
@@ -6176,7 +6221,7 @@ def execute_dissonance_stage(
         execution_kwargs = preflight.execution_kwargs
         states_before = preflight.states_before
         if not preflight.exact_stage:
-            if require_exact_operator:
+            if require_exact_operator or capture_contributions:
                 raise TNFRValueError(
                     "Dissonance request requires the exact two-phase OZ stage"
                 )
@@ -6282,6 +6327,9 @@ def execute_dissonance_stage(
             glyph=operator.glyph.value,
             schedule=TWO_PHASE_JACOBI,
             nodes_processed=len(targets_tuple),
+            dissonance_contributions=(
+                stage.contributions if capture_contributions else ()
+            ),
         )
         for node in targets_tuple:
             for message, category in preflight.precondition_warnings.get(node, ()):
@@ -6957,6 +7005,8 @@ def execute_pointwise_stage(
         raise TypeError("_allow_epi_jump_certificate_abstention must be a bool")
     if type(require_exact_operator) is not bool:
         raise TypeError("require_exact_operator must be a bool")
+    if operator.glyph is Glyph.IL and _CROSSING_POLICY in graph.graph:
+        require_exact_operator = True
     if (
         epi_jump_fixed_support_declared is not None
         and type(epi_jump_fixed_support_declared) is not bool
@@ -7220,6 +7270,10 @@ def execute_pointwise_stage(
             mutation_decision_observations=(mutation_decision_observations),
             pointwise_epi_jump_certificate=pointwise_certificate,
         )
+        if operator.glyph is Glyph.IL and _CROSSING_POLICY in graph.graph:
+            from .pressure_crossing import _record_il_crossings
+
+            _record_il_crossings(graph, proposals)
         # IL precondition warnings are the final transactional effect. A
         # warning promoted to an exception therefore restores the stage, and
         # no later failure can publish a warning for an aborted IL commit.
@@ -7430,6 +7484,8 @@ def execute_neighbor_stage(
         raise TypeError("include_epi_jump_certificate must be a bool")
     if type(require_exact_operator) is not bool:
         raise TypeError("require_exact_operator must be a bool")
+    if operator.glyph is Glyph.RA and _CROSSING_POLICY in graph.graph:
+        require_exact_operator = True
 
     targets_tuple = _unique_stage_targets(targets)
     source_nodes = execution_kwargs.get("source_nodes")
@@ -7655,11 +7711,16 @@ def execute_neighbor_stage(
                         reception_no_sources_warning(proposal.node),
                         stacklevel=3,
                     )
-        return result
     except BaseException as failure:
         _discard_pending_monitor(graph)
         transaction.restore_after_failure(graph, failure)
         raise
+
+    if operator.glyph is Glyph.RA and _CROSSING_POLICY in graph.graph:
+        from .pressure_crossing import _after_crossing_resonance
+
+        _after_crossing_resonance(graph, targets_tuple)
+    return result
 
 
 __all__ = [

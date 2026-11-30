@@ -9,10 +9,11 @@ from __future__ import annotations
 import copy
 import math
 from collections.abc import Mapping
-from numbers import Real
 from typing import Any, TypeVar, cast
 
+from .._exact_time import finite_represented_real
 from ..immutable import _is_immutable
+from .parsing import parse_bool
 from ..types import GraphLike, TNFRConfigValue
 
 T = TypeVar("T")
@@ -53,14 +54,12 @@ class TNFRConfigError(Exception):
 
 def _validate_finite_real(value: Any, name: str) -> None:
     """Validate an optional real scalar without silently coercing strings."""
-    if value is None:
+    if value is None or (type(value) is float and math.isfinite(value)):
         return
     try:
-        valid = isinstance(value, Real) and math.isfinite(value)
-    except (OverflowError, TypeError, ValueError):
-        valid = False
-    if not valid:
-        raise TNFRConfigError(f"{name} must be a finite real number, got {value!r}")
+        finite_represented_real(value, name)
+    except (TypeError, ValueError) as exc:
+        raise TNFRConfigError(f"{name} must be a finite real number: {exc}") from exc
 
 
 class TNFRConfig:
@@ -313,7 +312,10 @@ class TNFRConfig:
             self.validate_vf_bounds(vf_min=vf_min, vf_max=vf_max)
 
         # Validate θ bounds
-        theta_wrap = config.get("THETA_WRAP", True)
+        try:
+            theta_wrap = parse_bool(config.get("THETA_WRAP", True))
+        except ValueError as exc:
+            raise TNFRConfigError(f"THETA_WRAP: {exc}") from exc
         init_theta_min = config.get("INIT_THETA_MIN")
         init_theta_max = config.get("INIT_THETA_MAX")
         _validate_finite_real(init_theta_min, "INIT_THETA_MIN")
@@ -365,6 +367,10 @@ class TNFRConfig:
             "INIT_EPI_VALUE",
         ):
             _validate_finite_real(config.get(key), key)
+        for key in ("INIT_SI_MIN", "INIT_SI_MAX"):
+            bound = config.get(key)
+            if bound is not None and not 0 <= bound <= 1:
+                raise TNFRConfigError(f"{key} must be in [0, 1]")
         vf_std = config.get("INIT_VF_STD")
         if vf_std is not None and vf_std < 0:
             raise TNFRConfigError("INIT_VF_STD must be >= 0")

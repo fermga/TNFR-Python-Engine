@@ -10,11 +10,12 @@ from __future__ import annotations
 import math
 import sys
 from abc import ABC, abstractmethod
-from collections.abc import Mapping, MutableMapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, MutableMapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
+from contextlib import contextmanager
 from dataclasses import dataclass
 from operator import itemgetter
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, TypeVar, cast
 
 from .._exact_time import finite_represented_real
 from ..alias import get_attr
@@ -60,6 +61,7 @@ from ._mutation_occurrence import (
 from ._operator_form_history import (
     capture_native_form_history,
     finish_native_form_history,
+    read_native_scalar_form,
 )
 from .aliases import ALIAS_D2EPI, ALIAS_DNFR, ALIAS_DSI, ALIAS_SI
 
@@ -537,12 +539,19 @@ def _native_selector_kind(selector: GlyphSelector) -> str:
     return "opaque"
 
 
-def _resolve_observed_glyph(G, n, selector, preselection, details):
+def _resolve_observed_glyph(
+    G: TNFRGraph,
+    n: NodeId,
+    selector: GlyphSelector,
+    preselection: _SelectorPreselection | None,
+    details: dict[str, Any],
+) -> GlyphCode:
     """Observe the actual builtin prepared branch, or one opaque invocation."""
     kind = _native_selector_kind(selector)
     details["kind"] = kind
     if kind != "opaque":
-        return selector.select(G, n, _selection_details=details)
+        builtin = cast(DefaultGlyphSelector | ParametricGlyphSelector, selector)
+        return builtin.select(G, n, _selection_details=details)
     return _resolve_preselected_glyph(G, n, selector, preselection)
 
 
@@ -617,7 +626,11 @@ def _apply_native_operator_batch(
         selector = _apply_selector(graph)
         if _source_guard is not None:
             _source_guard.require_bindings(selector)
-        if capture is not None or _episode_selection_context is not None:
+        if (
+            _source_guard is not None
+            or capture is not None
+            or _episode_selection_context is not None
+        ):
             _apply_glyphs(
                 graph,
                 selector,
@@ -656,6 +669,52 @@ def _note_epi_capture_failure(
     except BaseException:
         # Even a failed diagnostic note must not replace the execution error.
         pass
+
+
+_Completion = TypeVar("_Completion")
+_WaitingCut = tuple[str, int, MutableMapping[Any, int], MutableMapping[Any, int], int]
+_CANONICAL_WAITING_GRAMMAR = enforce_canonical_grammar
+
+
+def _apply_last_waiting_emission_batch(
+    graph: TNFRGraph,
+    history: HistoryState,
+    pair: tuple[NodeId, NodeId],
+    complete: Callable[
+        [str, int, MutableMapping[Any, int], MutableMapping[Any, int], int], _Completion
+    ],
+) -> _Completion:
+    """Run the real peer prefix and complete a strictly admitted last AL once."""
+    from ..operators.native_positive_window import _NativeSourceBinding
+
+    if type(pair) is not tuple or len(pair) != 2:
+        raise ValueError("last waiting Emission requires an ordered pair")
+    admission = _readmit_glyph_batch(graph, history, pair, waiting_emission=True)
+    if graph.graph.get("history", history) is not history:
+        raise ValueError(
+            "last waiting Emission requires the actual graph-owned history"
+        )
+    guard = _NativeSourceBinding(graph, history)
+    guard.require_bindings()
+    selector = _apply_selector(graph)
+    guard.require_bindings(selector)
+    if not guard.history_bound:
+        graph.graph["history"] = history
+        guard.history_bound = True
+    with _prepared_selector_scope(selector, guard):
+        cut = _run_glyph_batch(
+            graph,
+            selector,
+            history,
+            admission,
+            None,
+            source_guard=guard,
+            last_waiting_pair=pair,
+        )
+    if cut is None:
+        raise RuntimeError("last waiting Emission did not reach its dispatch boundary")
+    # Release the authenticated builtin selector before committing positive time.
+    return complete(*cut)
 
 
 def _validate_decision_trace(trace) -> None:
@@ -980,9 +1039,12 @@ def _apply_glyphs(
 ) -> None:
     """Apply one decision batch, then release built-in prepared observations."""
     _validate_decision_trace(_decision_trace)
-    source_failure = None
-    try:
-        if _epi_capture is not None or _episode_selection_context is not None:
+    with _prepared_selector_scope(selector, _source_guard):
+        if (
+            _source_guard is not None
+            or _epi_capture is not None
+            or _episode_selection_context is not None
+        ):
             _apply_glyph_batch(
                 G,
                 selector,
@@ -996,17 +1058,27 @@ def _apply_glyphs(
             _apply_glyph_batch(G, selector, hist)
         else:
             _apply_glyph_batch(G, selector, hist, _decision_trace=_decision_trace)
+
+
+@contextmanager
+def _prepared_selector_scope(
+    selector: GlyphSelector, source_guard: _NativeSourceBinding | None
+) -> Iterator[None]:
+    """Release prepared builtin observations and preserve the primary failure."""
+    source_failure = None
+    try:
+        yield
     except BaseException as failure:
         source_failure = failure
         raise
     finally:
-        if _source_guard is None:
+        if source_guard is None:
             if isinstance(selector, (DefaultGlyphSelector, ParametricGlyphSelector)):
                 selector.clear()
         else:
             try:
-                _source_guard.require_bindings(selector)
-                selector.clear()
+                source_guard.require_bindings(selector)
+                cast(DefaultGlyphSelector | ParametricGlyphSelector, selector).clear()
             except BaseException:
                 if source_failure is None:
                     raise
@@ -1031,7 +1103,9 @@ class _GlyphBatchAdmission:
     next_en: dict[NodeId, int]
 
 
-def _preflight_glyph_batch(G: TNFRGraph, hist: HistoryState) -> _GlyphBatchAdmission:
+def _preflight_glyph_batch(
+    G: TNFRGraph, hist: HistoryState, *, waiting_emission: bool = False
+) -> _GlyphBatchAdmission:
     """Read batch policy/context without preparing a selector or writing state.
 
     The runtime uses this before callbacks; the batch re-admits after callbacks,
@@ -1064,6 +1138,20 @@ def _preflight_glyph_batch(G: TNFRGraph, hist: HistoryState) -> _GlyphBatchAdmis
     else:
         h_al = hist.get("since_AL", {})
         h_en = hist.get("since_EN", {})
+    if waiting_emission:
+        # A custom getter or setter could advance time during the visit or reset.
+        if type(h_al) is not dict or type(h_en) is not dict:
+            raise TypeError("last waiting Emission requires exact dict lag memory")
+        if h_al is h_en or h_al is hist or h_en is hist:
+            raise ValueError(
+                "last waiting Emission requires distinct lag memory mappings"
+            )
+        if not use_canon or G.graph.get("GRAMMAR_REJECTION_MODE") != "raise":
+            raise ValueError(
+                "last waiting Emission requires enabled grammar and raise mode"
+            )
+        if enforce_canonical_grammar is not _CANONICAL_WAITING_GRAMMAR:
+            raise ValueError("last waiting Emission grammar binding changed")
     if not isinstance(h_al, MutableMapping) or not isinstance(h_en, MutableMapping):
         raise TypeError("since_AL and since_EN must be mutable mappings")
     next_al = {n: _lag_count(h_al.get(n, 0), "since_AL") + 1 for n in nodes}
@@ -1074,7 +1162,11 @@ def _preflight_glyph_batch(G: TNFRGraph, hist: HistoryState) -> _GlyphBatchAdmis
 
 
 def _readmit_glyph_batch(
-    G: TNFRGraph, hist: HistoryState, targets: tuple[NodeId, ...]
+    G: TNFRGraph,
+    hist: HistoryState,
+    targets: tuple[NodeId, ...],
+    *,
+    waiting_emission: bool = False,
 ) -> _GlyphBatchAdmission:
     """Admit live hook output while retaining the original ordered targets.
 
@@ -1082,7 +1174,10 @@ def _readmit_glyph_batch(
     authorize execution using an earlier admission snapshot. A changed target
     population requires another batch. Hook effects are not rolled back here.
     """
-    admission = _preflight_glyph_batch(G, hist)
+    if waiting_emission:
+        admission = _preflight_glyph_batch(G, hist, waiting_emission=True)
+    else:
+        admission = _preflight_glyph_batch(G, hist)
     if len(admission.nodes) != len(targets) or any(
         actual is not expected
         for actual, expected in zip(admission.nodes, targets, strict=True)
@@ -1131,7 +1226,7 @@ def _apply_glyph_batch(
             _source_guard,
             _episode_selection_context,
         )
-    except Exception as exc:
+    except BaseException as exc:
         observation.failed(exc)
         raise
     finally:
@@ -1157,7 +1252,7 @@ class _NativeBatchObservation:
     def failed(self, exc):
         try:
             message = str(exc)
-        except Exception:
+        except BaseException:
             # Observation must not replace the original execution exception.
             message = "<exception message unavailable>"
         failure = dict(
@@ -1174,7 +1269,14 @@ class _NativeBatchObservation:
                 fields.update(**failure)
 
 
-def _record_mutation_abstention(history, abstentions, record, window, *, bind_sink):
+def _record_mutation_abstention(
+    history: HistoryState,
+    abstentions: list[dict[str, Any]],
+    record: dict[str, Any],
+    window: int,
+    *,
+    bind_sink: bool,
+) -> None:
     """Bind the admitted sink and append telemetry, including no-action records."""
     if bind_sink:
         history["mutation_abstentions"] = abstentions
@@ -1191,9 +1293,11 @@ def _run_glyph_batch(
     epi_capture=None,
     source_guard=None,
     episode_selection_context=None,
-):
+    last_waiting_pair: tuple[NodeId, NodeId] | None = None,
+) -> _WaitingCut | None:
     """Shared batch body; observation never selects or executes independently."""
     nodes = admission.nodes
+    preselection: _SelectorPreselection | None = None
     if episode_selection_context is not None:
         from ..operators.emission_observation import (
             _require_episode_parametric_selector,
@@ -1201,16 +1305,16 @@ def _run_glyph_batch(
 
         _require_episode_parametric_selector(G, selector)
         selector.prepare(G, nodes, _episode_selection_context=episode_selection_context)
-        preselection = None
     elif isinstance(selector, AbstractSelector):
         selector.prepare(G, nodes)
-        preselection: _SelectorPreselection | None = None
     else:
         preselection = _prepare_selector_preselection(G, selector, nodes)
 
     if observation is not None:
         observation.boundary("post_prepare_admission")
-    admission = _readmit_glyph_batch(G, hist, nodes)
+    admission = _readmit_glyph_batch(
+        G, hist, nodes, waiting_emission=last_waiting_pair is not None
+    )
     al_max, en_max = admission.al_max, admission.en_max
     h_al, h_en = admission.h_al, admission.h_en
     hist.setdefault("since_AL", h_al)
@@ -1309,12 +1413,30 @@ def _run_glyph_batch(
         observation.boundary("post_selection_admission")
     if source_guard is not None:
         source_guard.require_bindings(selector)
-    admission = _readmit_glyph_batch(G, hist, nodes)
+    admission = _readmit_glyph_batch(
+        G, hist, nodes, waiting_emission=last_waiting_pair is not None
+    )
     window, use_canon = admission.window, admission.use_canon
     al_max, en_max = admission.al_max, admission.en_max
     h_al, h_en = admission.h_al, admission.h_en
 
+    peer_glyph = None
     for n in nodes:
+        at_last_waiting = last_waiting_pair is not None and n is last_waiting_pair[1]
+        if at_last_waiting:
+            # The peer can affect the live graph before the last request.
+            live = _readmit_glyph_batch(G, hist, nodes, waiting_emission=True)
+            if live.h_al is not h_al or live.h_en is not h_en:
+                raise ValueError("last waiting Emission lag memory binding changed")
+            window, use_canon, en_max = live.window, live.use_canon, live.en_max
+            if peer_glyph is None:
+                raise ValueError(
+                    "last waiting Emission requires a returned peer action"
+                )
+            if forced.get(n) != Glyph.AL:
+                raise ValueError(
+                    "last waiting Emission requires a waiting-driven AL request"
+                )
         if observation is not None:
             observation.boundary("request", n)
         abstention_policy = native_mutation_abstention_policy(G.graph)
@@ -1409,7 +1531,7 @@ def _run_glyph_batch(
             if observation is None:
                 g = enforce_canonical_grammar(G, n, g)
             else:
-                grammar_trace = []
+                grammar_trace: list[Any] = []
                 try:
                     g = enforce_canonical_grammar(
                         G, n, g, _decision_trace=grammar_trace
@@ -1438,6 +1560,7 @@ def _run_glyph_batch(
             # A blocked request under the explicit skip policy has no operator
             # occurrence. In particular, do not resolve grammar, dispatch a
             # fallback, clean form history or consume a Mutation interval.
+            assert abstentions is not None
             _record_mutation_abstention(
                 hist,
                 abstentions,
@@ -1480,6 +1603,15 @@ def _run_glyph_batch(
         else:
             occurrence = None
 
+        if at_last_waiting:
+            if g != "AL":
+                raise ValueError(
+                    "last waiting Emission requires actual AL grammar admission"
+                )
+            assert source_guard is not None and peer_glyph is not None
+            source_guard.require_bindings(selector)
+            return peer_glyph, window, h_al, h_en, en_max
+
         if observation is not None:
             observation.boundary("form_history_admission", n)
         form_before = capture_native_form_history(G.nodes[n], g)
@@ -1488,12 +1620,27 @@ def _run_glyph_batch(
         before_ra = (
             crossing.observe(G, n) if crossing is not None and g == "RA" else None
         )
+        leaf_changes = (
+            None if source_guard is None else source_guard.leaf_resonance_changes
+        )
+        own_ra_form = (
+            read_native_scalar_form(G.nodes[n])
+            if g == "RA" and leaf_changes is not None and n in leaf_changes
+            else None
+        )
         if source_guard is not None:
             source_guard.require_bindings(selector)
         if observation is not None:
             observation.boundary("dispatch", n)
         try:
-            apply_glyph(G, n, g, window=window)
+            if (
+                g == "OZ"
+                and source_guard is not None
+                and source_guard.dissonance_dispatch is not None
+            ):
+                source_guard.dissonance_dispatch(G, n, window)
+            else:
+                apply_glyph(G, n, g, window=window)
         except BaseException as dispatch_error:
             if epi_capture is not None:
                 try:
@@ -1524,6 +1671,7 @@ def _run_glyph_batch(
             try:
                 epi_capture.after_dispatch(n, g, epi_before)
                 if before_ra is not None:
+                    assert crossing is not None
                     crossing.record_return(G, n, before_ra)
             except BaseException as capture_error:
                 epi_capture.coverage_failed = True
@@ -1535,6 +1683,9 @@ def _run_glyph_batch(
         if observation is not None:
             observation.boundary("form_history_cleanup", n)
         invalidated = finish_native_form_history(G.nodes[n], form_before)
+        if own_ra_form is not None:
+            assert leaf_changes is not None
+            leaf_changes[n] = read_native_scalar_form(G.nodes[n]) != own_ra_form
         if observation is not None:
             observation.fields[n]["physical_history_invalidated"] = invalidated
             observation.boundary("post_dispatch", n)
@@ -1565,6 +1716,9 @@ def _run_glyph_batch(
             raise epi_capture_error
         if source_guard is not None:
             source_guard.require_bindings(selector)
+        if last_waiting_pair is not None:
+            peer_glyph = g
+    return None
 
 
 def _lag_count(value: Any, label: str) -> int:
@@ -1611,6 +1765,7 @@ _NATIVE_SOURCE_BINDINGS = tuple(
         "apply_native_operator_batch",
         "_apply_native_operator_batch",
         "_apply_glyphs",
+        "_prepared_selector_scope",
         "_apply_glyph_batch",
         "_run_glyph_batch",
         "_apply_selector",

@@ -31,8 +31,8 @@ Each canonical operator has a contract (AGENTS.md §Operators):
     IL  → C(t) must not decrease  (monotonicity)
     OZ  → local |ΔNFR| nondecrease in amplification; finite pressure in jitter
     UM  → |wrap(φ_i − φ_j)| ≤ Δφ_max  (phase compatibility)
-    RA  → scalar EPI sign preserved; νf not decreased
-    SHA → EPI unchanged           (silence)
+    RA  → no nonzero sign inversion, established EPI kind retained, νf nondecreasing
+    SHA → νf nonincreasing, EPI, phase and stored ΔNFR fixed
     EN  → immediate operator-local C(t) is unchanged  (reception)
     AL  → EPI nondecrease; νf, ΔNFR and phase unchanged
     ...
@@ -69,7 +69,7 @@ from ..constants.canonical import (
     U6_STRUCTURAL_POTENTIAL_LIMIT,
     ZHIR_THRESHOLD_XI_CANONICAL,
 )
-from ..types import NodeId, TNFRGraph
+from ..types import TNFRGraph
 from ..utils import angle_diff
 
 if TYPE_CHECKING:
@@ -271,11 +271,25 @@ class IntegritySummary:
 # ═══════════════════════════════════════════════════════════════════════════
 
 
+def _invalid_endpoints(
+    before: dict[str, Any], after: dict[str, Any], *channels: str
+) -> str | None:
+    """Reject a failed scalar read before applying a direction or equality test."""
+    for state in (before, after):
+        errors = state.get("scalar_admission_errors", {})
+        for channel in channels:
+            if channel in errors or not math.isfinite(state.get(channel, 0.0)):
+                return f"Invalid {channel} at an operator interval endpoint"
+    return None
+
+
 def _postcond_coherence(
     G: TNFRGraph,
     node: Any,
     before: dict[str, Any],
     after: dict[str, Any],
+    *,
+    tol: float | None = None,
 ) -> str | None:
     """IL: bound snapshots must show nondecreasing C(t) and |ΔNFR| contraction.
 
@@ -283,9 +297,15 @@ def _postcond_coherence(
     ignored because its latest record may belong to another target or stage.
     """
 
+    if error := _invalid_endpoints(before, after, "dnfr"):
+        return error
     c_before = before.get("coherence", 0.0)
     c_after = after.get("coherence", 0.0)
-    if c_after < c_before - 1e-9:
+    if not (math.isfinite(c_before) and math.isfinite(c_after)):
+        return "Coherence requires finite C(t) at both endpoints"
+    pressure_tol = 1e-6 if tol is None else tol
+    tol = 1e-9 if tol is None else tol
+    if c_after < c_before - tol:
         return (
             f"Coherence decreased: {c_before:.6f} → {c_after:.6f} "
             f"(Δ={c_after - c_before:.6f})"
@@ -293,7 +313,7 @@ def _postcond_coherence(
 
     magnitude_before = abs(before.get("dnfr", 0.0))
     magnitude_after = abs(after.get("dnfr", 0.0))
-    if magnitude_after > magnitude_before + 1e-6:
+    if magnitude_after > magnitude_before + pressure_tol:
         return (
             "|ΔNFR| increased during Coherence: "
             f"{magnitude_before:.6f} → {magnitude_after:.6f}"
@@ -306,6 +326,8 @@ def _postcond_dissonance(
     node: Any,
     before: dict[str, Any],
     after: dict[str, Any],
+    *,
+    tol: float = 1e-9,
 ) -> str | None:
     """Check the local OZ branch bound to this monitor interval.
 
@@ -330,7 +352,7 @@ def _postcond_dissonance(
         return "OZ interval policy is unavailable in the before snapshot"
     if noise_mode:
         return None
-    if d_after < d_before - 1e-9:
+    if d_after < d_before - tol:
         return (
             f"|ΔNFR| decreased: {d_before:.6f} → {d_after:.6f} "
             f"(Δ={d_after - d_before:.6f})"
@@ -343,19 +365,28 @@ def _postcond_silence(
     node: Any,
     before: dict[str, Any],
     after: dict[str, Any],
+    *,
+    tol: float = 1e-9,
 ) -> str | None:
-    """SHA: EPI must remain unchanged; νf must not increase (freeze)."""
+    """SHA attenuates capacity while preserving the other structural endpoints."""
+    from ..operators._mutation_stage_kernel import mutation_phase_changed
+
+    if error := _invalid_endpoints(before, after, "epi", "vf", "dnfr", "theta"):
+        return error
     e_before = before.get("epi", 0.0)
     e_after = after.get("epi", 0.0)
-    if abs(e_after - e_before) > 1e-6:
+    if e_after != e_before:
         return (
             f"EPI changed during Silence: {e_before:.6f} → {e_after:.6f} "
             f"(Δ={abs(e_after - e_before):.6f})"
         )
-    # νf must not increase (SHA freezes evolution: vf *= factor < 1)
+    if before.get("dnfr", 0.0) != after.get("dnfr", 0.0):
+        return "ΔNFR changed during Silence"
+    if mutation_phase_changed(before.get("theta", 0.0), after.get("theta", 0.0)):
+        return "Phase changed during Silence"
     vf_before = before.get("vf", 0.0)
     vf_after = after.get("vf", 0.0)
-    if vf_after > vf_before + 1e-9:
+    if vf_after > vf_before + tol:
         return f"νf increased during Silence: " f"{vf_before:.6f} → {vf_after:.6f}"
     return None
 
@@ -365,11 +396,17 @@ def _postcond_reception(
     node: Any,
     before: dict[str, Any],
     after: dict[str, Any],
+    *,
+    tol: float = 1e-9,
 ) -> str | None:
     """EN: pressure, change rate and C(t) stay fixed before refresh."""
+    if error := _invalid_endpoints(before, after, "dnfr", "depi"):
+        return error
     c_before = before.get("coherence", 0.0)
     c_after = after.get("coherence", 0.0)
-    if abs(c_after - c_before) > 1e-9:
+    if not (math.isfinite(c_before) and math.isfinite(c_after)):
+        return "Reception requires finite C(t) at both endpoints"
+    if abs(c_after - c_before) > tol:
         return (
             "Immediate operator-local coherence changed during Reception: "
             f"{c_before:.6f} → {c_after:.6f}"
@@ -377,7 +414,7 @@ def _postcond_reception(
     for key, label in (("dnfr", "ΔNFR"), ("depi", "dEPI")):
         value_before = before.get(key, 0.0)
         value_after = after.get(key, 0.0)
-        if abs(value_after - value_before) > 1e-9:
+        if abs(value_after - value_before) > tol:
             return (
                 f"{label} changed during Reception: "
                 f"{value_before:.6f} → {value_after:.6f}"
@@ -391,26 +428,32 @@ def _postcond_resonance(
     before: dict[str, Any],
     after: dict[str, Any],
 ) -> str | None:
-    """RA: structural identity (EPI sign) preserved; νf must not decrease.
+    """Use the same sign and established-kind rules as the RA proposal."""
+    from ..operators._resonance_identity import (
+        normalize_resonance_epi_kind,
+        resonance_identity_failures,
+    )
 
-    Canonical ground truth (``_op_RA``): Resonance PROPAGATES EPI toward the
-    neighbour field (so the node's EPI may rise or fall — it is reorganised,
-    not monotonically increased) while preserving structural identity and
-    amplifying νf. The contract is therefore identity preservation, NOT an
-    EPI-magnitude bound.
-    """
-    # Identity: EPI sign must be preserved during propagation.
+    if error := _invalid_endpoints(before, after, "epi", "vf"):
+        return error
     e_before = before.get("epi", 0.0)
     e_after = after.get("epi", 0.0)
-    if abs(e_before) > 1e-9 and abs(e_after) > 1e-9 and (e_before > 0) != (e_after > 0):
+    failures = resonance_identity_failures(
+        e_before,
+        e_after,
+        normalize_resonance_epi_kind(before.get("epi_kind")),
+        normalize_resonance_epi_kind(after.get("epi_kind")),
+    )
+    if "nonzero_epi_sign_would_flip" in failures:
         return (
             f"EPI sign flipped during Resonance (identity not preserved): "
             f"{e_before:.6f} → {e_after:.6f}"
         )
-    # νf must not decrease (glyph amplifies: vf *= 1 + boost)
+    if "established_epi_kind_would_change" in failures:
+        return "Established EPI kind changed during Resonance"
     vf_before = before.get("vf", 0.0)
     vf_after = after.get("vf", 0.0)
-    if vf_after < vf_before - 1e-9:
+    if vf_after < vf_before:
         return f"νf decreased during Resonance: " f"{vf_before:.6f} → {vf_after:.6f}"
     return None
 
@@ -420,11 +463,15 @@ def _postcond_emission(
     node: Any,
     before: dict[str, Any],
     after: dict[str, Any],
+    *,
+    tol: float = 1e-6,
 ) -> str | None:
     """AL: EPI cannot decrease; capacity, pressure and phase stay fixed."""
+    if error := _invalid_endpoints(before, after, "epi", "vf", "dnfr", "theta"):
+        return error
     e_before = before.get("epi", 0.0)
     e_after = after.get("epi", 0.0)
-    if e_after < e_before - 1e-6:
+    if e_after < e_before - tol:
         return f"EPI decreased during Emission: " f"{e_before:.6f} → {e_after:.6f}"
 
     vf_before = before.get("vf", 0.0)
@@ -451,16 +498,15 @@ def _postcond_expansion(
     node: Any,
     before: dict[str, Any],
     after: dict[str, Any],
+    *,
+    tol: float = 1e-9,
 ) -> str | None:
-    """VAL: νf (reorganization capacity) must not decrease.
-
-    Canonical ground truth (``_make_scale_op``): Expansion scales νf up
-    (νf *= 1.05), adding reorganization capacity — it acts on the νf
-    channel, not on |EPI|.
-    """
+    """Check the nondecreasing capacity on the admitted VAL interval."""
+    if error := _invalid_endpoints(before, after, "vf"):
+        return error
     vf_before = before.get("vf", 0.0)
     vf_after = after.get("vf", 0.0)
-    if vf_after < vf_before - 1e-9:
+    if vf_after < vf_before - tol:
         return f"νf decreased during Expansion: " f"{vf_before:.6f} → {vf_after:.6f}"
     return None
 
@@ -470,16 +516,15 @@ def _postcond_contraction(
     node: Any,
     before: dict[str, Any],
     after: dict[str, Any],
+    *,
+    tol: float = 1e-9,
 ) -> str | None:
-    """NUL: νf (reorganization capacity) must not increase.
-
-    Canonical ground truth (``_make_scale_op``): Contraction scales νf down
-    (νf *= 0.9) and densifies ΔNFR — it removes capacity on the νf
-    channel, not |EPI|.
-    """
+    """Check the nonincreasing capacity on the admitted NUL interval."""
+    if error := _invalid_endpoints(before, after, "vf"):
+        return error
     vf_before = before.get("vf", 0.0)
     vf_after = after.get("vf", 0.0)
-    if vf_after > vf_before + 1e-9:
+    if vf_after > vf_before + tol:
         return f"νf increased during Contraction: " f"{vf_before:.6f} → {vf_after:.6f}"
     return None
 
@@ -515,11 +560,17 @@ def _postcond_coupling(
     node: Any,
     before: dict[str, Any],
     after: dict[str, Any],
+    *,
+    tol: float = 1e-6,
 ) -> str | None:
-    """UM: |ΔNFR| must not increase (coupling reduces structural pressure)."""
+    """UM preserves target form and may relieve stored pressure at the event."""
+    if error := _invalid_endpoints(before, after, "epi", "dnfr"):
+        return error
+    if before.get("epi") != after.get("epi"):
+        return "EPI changed during Coupling"
     d_before = abs(before.get("dnfr", 0.0))
     d_after = abs(after.get("dnfr", 0.0))
-    if d_after > d_before + 1e-6:
+    if d_after > d_before + tol:
         return f"|ΔNFR| increased during Coupling: " f"{d_before:.6f} → {d_after:.6f}"
     return None
 
@@ -581,7 +632,14 @@ def _postcond_recursivity(
     before: dict[str, Any],
     after: dict[str, Any],
 ) -> str | None:
-    """REMESH: Advisory glyph — structural remesh is verified at network level."""
+    """Verify that a node REMESH advisory leaves its structural coordinates fixed."""
+    from ..operators._mutation_stage_kernel import mutation_phase_changed
+
+    for key in ("epi", "vf", "dnfr", "epi_kind"):
+        if before.get(key) != after.get(key):
+            return f"{key} changed during the node-level Recursivity advisory"
+    if mutation_phase_changed(before.get("theta", 0.0), after.get("theta", 0.0)):
+        return "Phase changed during the node-level Recursivity advisory"
     return None
 
 
@@ -659,7 +717,9 @@ def _suggest_correction(report: IntegrityReport) -> str:
 # ═══════════════════════════════════════════════════════════════════════════
 
 
-def _capture_node_state(G: TNFRGraph, node: Any) -> dict[str, Any]:
+def _capture_node_state(
+    G: TNFRGraph, node: Any, *, include_coherence: bool = True
+) -> dict[str, Any]:
     """Capture per-node scalar state for postcondition checking."""
     from ..metrics.common import compute_coherence
 
@@ -677,10 +737,11 @@ def _capture_node_state(G: TNFRGraph, node: Any) -> dict[str, Any]:
             conv=lambda value: None if value is None else str(value),
         ),
     }
-    try:
-        state["coherence"] = float(compute_coherence(G))
-    except Exception:
-        state["coherence"] = 0.0
+    if include_coherence:
+        try:
+            state["coherence"] = float(compute_coherence(G))
+        except Exception:
+            state["coherence"] = math.nan
     # Legacy scalar capture is permissive. The endpoint-aware OZ, THOL and NAV
     # checks must not treat a fallback as evidence for an invalid authoritative
     # alias. Capture shared admission errors without blocking unrelated checks.
@@ -691,6 +752,7 @@ def _capture_node_state(G: TNFRGraph, node: Any) -> dict[str, Any]:
     errors: dict[str, str] = {}
     for key, aliases, lower in (
         ("dnfr", ALIAS_DNFR, None),
+        ("depi", ALIAS_DEPI, None),
         ("vf", ALIAS_VF, 0.0),
         ("theta", ALIAS_THETA, None),
     ):
@@ -929,6 +991,11 @@ class StructuralIntegrityMonitor:
                     report.postcondition_ok = False
                     report.postcondition_detail = violation_msg
             except Exception as exc:
+                report.postcondition_evaluated = False
+                report.postcondition_ok = False
+                report.postcondition_detail = (
+                    f"Could not evaluate {operator_name}: {exc}"
+                )
                 warnings.warn(
                     f"Postcondition check failed for {operator_name}: {exc}",
                     stacklevel=2,
@@ -1192,22 +1259,34 @@ def _audit_build_graph(n_nodes: int, seed: int) -> Any:
     return G
 
 
-def _audit_metrics(G: Any) -> dict[str, float]:
-    """Network-level metrics for contract measurement."""
-    import numpy as np
+def _audit_remesh_echo(G: TNFRGraph, tol: float) -> tuple[int, int]:
+    """Exercise both history lags on distinct signed samples at every target."""
+    from collections import deque
 
-    from ..metrics.common import compute_coherence
+    from ..alias import _node_scalar_epi
+    from ..operators.remesh import apply_network_remesh
 
-    nodes = list(G.nodes())
-    epis = [abs(get_attr(G.nodes[n], ALIAS_EPI, 0)) for n in nodes]
-    dnfrs = [abs(get_attr(G.nodes[n], ALIAS_DNFR, 0)) for n in nodes]
-    vfs = [get_attr(G.nodes[n], ALIAS_VF, 0) for n in nodes]
-    return {
-        "C": float(compute_coherence(G)),
-        "epi": float(np.mean(epis)) if epis else 0.0,
-        "dnfr": float(np.mean(dnfrs)) if dnfrs else 0.0,
-        "vf": float(np.mean(vfs)) if vfs else 0.0,
-    }
+    alpha = 0.25
+    G.graph.update(
+        REMESH_ALPHA=alpha,
+        REMESH_ALPHA_HARD=True,
+        REMESH_TAU_LOCAL=1,
+        REMESH_TAU_GLOBAL=2,
+        EPI_MIN=-1.0,
+        EPI_MAX=1.0,
+    )
+    current = {n: _node_scalar_epi(G, n) for n in G}
+    local = {n: 0.5 if i % 2 else -0.5 for i, n in enumerate(G)}
+    distant = {n: 0.75 if i % 3 == 0 else -0.5 for i, n in enumerate(G)}
+    G.graph["_epi_hist"] = deque([distant, local, current.copy()])
+    apply_network_remesh(G)
+    matched = 0
+    for n, initial in current.items():
+        mixed_local = (1 - alpha) * initial + alpha * local[n]
+        expected = (1 - alpha) * mixed_local + alpha * distant[n]
+        actual = _node_scalar_epi(G, n)
+        matched += math.isclose(actual, expected, rel_tol=0.0, abs_tol=tol)
+    return matched, len(current)
 
 
 def audit_operator_contracts(
@@ -1216,259 +1295,163 @@ def audit_operator_contracts(
     seed: int = 7,
     tol: float = 1e-6,
 ) -> OperatorContractAudit:
-    r"""Measure each catalog entry on a deterministic postcondition fixture.
+    """Measure the thirteen catalog entries on independent deterministic graphs.
 
-    Applies all 13 canonical operators, each in one declared test context,
-    and measures whether the corresponding finite probe passes.
-    Network readouts normally recompute the emergent ΔNFR field after
-    application. The direct OZ pressure postcondition and the immediate EN
-    coherence postcondition are measured before recomputation, which would
-    overwrite or move the channel under test. Every probe also checks the recorded
-    glyph: a grammar fallback cannot count as evidence for the requested
-    operator. Passing this finite suite is regression evidence, not a proof
-    over all graph states, parameters or operator compositions.
-    Returns an :class:`OperatorContractAudit` with a per-operator result.
+    Each requested glyph must execute and meet its target postcondition at
+    the event boundary. THOL exercises signed unit-step curvature and one
+    above-threshold birth. REMESH exercises the node advisory and the separate network
+    memory operation. These finite probes do not establish autonomous selection.
 
-    Parameters
-    ----------
-    n_nodes : int
-        Size of the controlled audit graph.
-    seed : int
-        Reproducible seed for the audit graph.
-    tol : float
-        Numerical tolerance for the contract predicates.
-
-    Returns
-    -------
-    OperatorContractAudit
+    `n_nodes` and `seed` set the graph size and seed. `tol` is the absolute
+    tolerance for numerical comparisons; identity and represented phase changes
+    retain the exact rules of their operator contracts.
     """
-    import warnings as _warnings
+    from numbers import Integral
 
-    import numpy as np
-
+    from .._exact_time import finite_represented_real
     from ..dynamics import default_compute_delta_nfr
-    from ..operators.definitions import (
-        Coherence,
-        Contraction,
-        Coupling,
-        Dissonance,
-        Emission,
-        Expansion,
-        Mutation,
-        Reception,
-        Recursivity,
-        Resonance,
-        SelfOrganization,
-        Silence,
-        Transition,
-    )
+    from ..operators._mutation_stage_kernel import mutation_phase_changed
+    from ..operators.definitions import Coherence, Dissonance
     from ..operators.grammar_types import glyph_function_name
-    from ..operators.operator_contracts import OPERATOR_CONTRACTS, iter_contracts
+    from ..operators.operator_contracts import iter_contracts
+    from ..operators.registry import get_operator_class
 
-    _classes = {
-        "emission": Emission,
-        "reception": Reception,
-        "coherence": Coherence,
-        "dissonance": Dissonance,
-        "coupling": Coupling,
-        "resonance": Resonance,
-        "silence": Silence,
-        "expansion": Expansion,
-        "contraction": Contraction,
-        "self_organization": SelfOrganization,
-        "mutation": Mutation,
-        "transition": Transition,
-        "recursivity": Recursivity,
-    }
-    # Catalog DERIVED from the canonical contract spec (single source of truth):
-    # (glyph, name, class, context, postcondition) per operator.
-    catalog = [
-        (c.glyph, c.name, _classes[c.name], c.context.value, c.postcondition)
-        for c in iter_contracts()
-    ]
+    tol = finite_represented_real(tol, "audit tolerance")[0]
+    if tol < 0:
+        raise ValueError("audit tolerance must be finite and nonnegative")
+    if isinstance(n_nodes, bool) or not isinstance(n_nodes, Integral) or n_nodes < 2:
+        raise ValueError("operator audit requires an integer size of at least two")
 
     results: list[OperatorContractResult] = []
-
-    for glyph, name, cls, context, contract in catalog:
-        eng_name = OPERATOR_CONTRACTS[name].english_name
+    for contract in iter_contracts():
+        glyph = contract.glyph
         G = _audit_build_graph(n_nodes, seed)
-        op = cls()
-        execution_errors = []
-
-        def apply_probe(node: NodeId) -> None:
-            op(G, node)
-            history = G.nodes[node].get("glyph_history", ())
-            actual = history[-1] if history else None
-            if glyph_function_name(actual) != name:
-                execution_errors.append(
-                    f"node {node}: requested {glyph}, executed {actual}"
-                )
-
-        with _warnings.catch_warnings():
-            _warnings.simplefilter("ignore")
+        targets = list(G)
+        op = get_operator_class(contract.name)()
+        issues: list[str] = []
+        label = "immediate target postcondition"
+        detail = ""
+        primary = {"EPI": "epi", "nu_f": "vf", "theta": "theta", "delta_nfr": "dnfr"}[
+            contract.primary_channel.value
+        ]
+        changes = 0
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            if glyph == "OZ":
+                targets = targets[:1]
+                Coherence()(G, targets[0])
+                G.graph["OZ_NOISE_MODE"] = False
+                label = "direct node |ΔNFR|"
+            if glyph in ("THOL", "ZHIR"):
+                for node in targets:
+                    Coherence()(G, node)
+                    Dissonance()(G, node)
+                    if glyph == "THOL":
+                        G.nodes[node][ALIAS_EPI[0]] = 0.375
+                default_compute_delta_nfr(G)
             if glyph == "THOL":
-                # A transformer needs actual destabilization before its probe.
-                for nd in list(G.nodes()):
-                    Coherence()(G, nd)
-                    Dissonance()(G, nd)
-                default_compute_delta_nfr(G)
-            if context == "node":
-                # local destabiliser: single node, measure that node's |ΔNFR|
-                node = list(G.nodes())[0]
-                Coherence()(G, node)  # U4a handler in the execution context
-                d_before = abs(get_attr(G.nodes[node], ALIAS_DNFR, 0))
-                apply_probe(node)
-                d_after = abs(get_attr(G.nodes[node], ALIAS_DNFR, 0))
-                satisfied = d_after >= d_before - tol
-                detail = f"direct node |ΔNFR| {d_before:.4f}→{d_after:.4f}"
-
-            elif context == "identity":
-                signs_before = {
-                    n: float(np.sign(get_attr(G.nodes[n], ALIAS_EPI, 0)))
-                    for n in G.nodes()
-                }
-                for nd in list(G.nodes()):
-                    apply_probe(nd)
-                default_compute_delta_nfr(G)
-                preserved = sum(
-                    1
-                    for n in G.nodes()
-                    if float(np.sign(get_attr(G.nodes[n], ALIAS_EPI, 0)))
-                    == signs_before[n]
+                G.graph.update(
+                    GLYPH_FACTORS={"THOL_accel": 0.25}, BIFURCATION_THRESHOLD_TAU=0.25
                 )
-                total = G.number_of_nodes()
-                satisfied = preserved == total
-                detail = f"EPI sign preserved {preserved}/{total}"
-
-            elif context == "phase":
-                # U4b precondition: prior IL (stable base) + recent OZ
-                for nd in list(G.nodes()):
-                    Coherence()(G, nd)
-                for nd in list(G.nodes()):
-                    Dissonance()(G, nd)
-                default_compute_delta_nfr(G)
+                label = "fixed parent and signed pressure, including one nested birth"
+            if glyph == "RA":
+                G.graph["GLYPH_FACTORS"] = {"RA_epi_diff": 0.25}
+                for i, node in enumerate(targets):
+                    G.nodes[node][ALIAS_EPI[0]] = 0.5 if i % 2 else -0.5
+                    G.nodes[node][ALIAS_EPI_KIND[0]] = "tracked"
+                label = "retained sign and established kind"
+            if glyph == "EN":
+                label = "immediate operator-local C(t) and stored rates"
+            for i, node in enumerate(targets):
+                before = _capture_node_state(
+                    G, node, include_coherence=glyph in ("EN", "IL")
+                )
+                if glyph == "OZ":
+                    before["dissonance_noise_mode"] = False
                 if glyph == "ZHIR":
-                    # The deterministic ZHIR probe must carry evidence for its
-                    # non-disableable signed-growth trigger. Anchor the newest
-                    # sample to the live EPI so the fixture remains coherent.
                     step = ZHIR_THRESHOLD_XI_CANONICAL + 1.0
-                    for nd in list(G.nodes()):
-                        current = float(get_attr(G.nodes[nd], ALIAS_EPI, 0))
-                        G.nodes[nd]["epi_history"] = [current - step, current]
-                theta_before = {
-                    n: get_attr(G.nodes[n], ALIAS_THETA, 0) for n in G.nodes()
-                }
-                for nd in list(G.nodes()):
-                    apply_probe(nd)
-                changed = sum(
-                    1
-                    for n in G.nodes()
-                    if abs(
-                        angle_diff(
-                            get_attr(G.nodes[n], ALIAS_THETA, 0), theta_before[n]
-                        )
-                    )
-                    > 1e-9
-                )
-                total = G.number_of_nodes()
-                satisfied = changed > 0
-                detail = f"θ changed {changed}/{total}"
+                    G.nodes[node]["epi_history"] = [before["epi"] - step, before["epi"]]
+                if glyph == "THOL":
+                    expect_child = i == len(targets) - 1
+                    curvature = 0.5 if expect_child else (0.125 if i % 2 else -0.125)
+                    current = before["epi"]
+                    G.nodes[node]["epi_history"] = [
+                        current + curvature,
+                        current,
+                        current,
+                    ]
 
-            elif context == "state":
-                before = _audit_metrics(G)
-                theta_before = {
-                    n: get_attr(G.nodes[n], ALIAS_THETA, 0) for n in G.nodes()
-                }
-                for nd in list(G.nodes()):
-                    apply_probe(nd)
-                default_compute_delta_nfr(G)
-                after = _audit_metrics(G)
-                theta_changed = any(
-                    abs(
-                        angle_diff(
-                            get_attr(G.nodes[n], ALIAS_THETA, 0), theta_before[n]
-                        )
-                    )
-                    > 1e-9
-                    for n in G.nodes()
+                op(G, node)
+                history = G.nodes[node].get("glyph_history", ())
+                actual = history[-1] if history else None
+                if glyph_function_name(actual) != contract.name:
+                    issues.append(f"node {node}: requested {glyph}, executed {actual}")
+                    continue
+                after = _capture_node_state(
+                    G, node, include_coherence=glyph in ("EN", "IL")
                 )
-                satisfied = theta_changed or any(
-                    abs(after[k] - before[k]) > tol for k in ("C", "epi", "dnfr", "vf")
-                )
-                detail = "state changed" if satisfied else "no state change"
-
-            elif context == "advisory":
-                # REMESH is a network-level echo verified elsewhere; the
-                # contract here is advisory (always satisfied at this level).
-                for nd in list(G.nodes()):
-                    apply_probe(nd)
-                default_compute_delta_nfr(G)
-                satisfied = True
-                detail = "advisory (network echo)"
-
-            else:  # network
-                before = _audit_metrics(G)
-                for nd in list(G.nodes()):
-                    apply_probe(nd)
-                # EN's direct jump leaves stored ΔNFR and dEPI unchanged, so its
-                # canonical C(t) postcondition belongs to this immediate boundary.
-                # A refresh observes a later pressure-realisation boundary.
-                if glyph != "EN":
-                    default_compute_delta_nfr(G)
-                after = _audit_metrics(G)
-                if glyph == "AL":
-                    satisfied = after["epi"] >= before["epi"] - tol
-                    detail = f"|EPI| {before['epi']:.4f}→{after['epi']:.4f}"
-                elif glyph == "EN":
-                    satisfied = abs(after["C"] - before["C"]) <= tol
-                    detail = (
-                        "immediate operator-local C(t) "
-                        f"{before['C']:.4f}→{after['C']:.4f}"
+                if before.get("scalar_admission_errors") or after.get(
+                    "scalar_admission_errors"
+                ):
+                    issues.append(
+                        f"node {node}: invalid structural scalar at an event endpoint"
                     )
-                elif glyph == "IL":
-                    satisfied = (
-                        after["dnfr"] <= before["dnfr"] + tol
-                        and after["C"] >= before["C"] - tol
-                    )
-                    detail = (
-                        f"|ΔNFR| {before['dnfr']:.4f}→{after['dnfr']:.4f}, "
-                        f"C(t) {before['C']:.4f}→{after['C']:.4f}"
-                    )
-                elif glyph == "UM":
-                    satisfied = after["dnfr"] <= before["dnfr"] + tol
-                    detail = f"|ΔNFR| {before['dnfr']:.4f}→{after['dnfr']:.4f}"
-                elif glyph == "SHA":
-                    satisfied = after["vf"] <= before["vf"] + tol
-                    detail = f"νf {before['vf']:.4f}→{after['vf']:.4f}"
-                elif glyph == "VAL":
-                    satisfied = after["vf"] >= before["vf"] - tol
-                    detail = f"νf {before['vf']:.4f}→{after['vf']:.4f}"
-                elif glyph == "NUL":
-                    satisfied = after["vf"] <= before["vf"] + tol
-                    detail = f"νf {before['vf']:.4f}→{after['vf']:.4f}"
-                elif glyph == "THOL":
-                    satisfied = (
-                        before["C"] <= tol or after["C"] >= before["C"] * 0.9 - tol
-                    )
-                    detail = f"C(t) {before['C']:.4f}→{after['C']:.4f}"
+                    continue
+                if primary == "theta":
+                    changes += mutation_phase_changed(before[primary], after[primary])
                 else:
-                    satisfied = True
-                    detail = "n/a"
+                    changes += before[primary] != after[primary]
+                check = POSTCONDITIONS[contract.name]
+                if glyph in ("AL", "EN", "IL", "OZ", "UM", "SHA", "VAL", "NUL"):
+                    issue = check(G, node, before, after, tol=tol)
+                else:
+                    issue = check(G, node, before, after)
+                if glyph == "THOL" and issue is None:
+                    expected = before["dnfr"] + 0.25 * curvature
+                    if not math.isclose(
+                        after["dnfr"], expected, rel_tol=0.0, abs_tol=tol
+                    ):
+                        issue = f"signed ΔNFR {after['dnfr']!r}, expected {expected!r}"
+                    children = G.nodes[node].get("sub_nodes", [])
+                    indexed = G.graph.get("hierarchy", {}).get(node, [])
+                    if len(children) != int(expect_child) or indexed != children:
+                        issue = "unexpected nested child count or hierarchy index"
+                    elif expect_child:
+                        child = children[0]
+                        if child not in G or G.nodes[child].get("parent_node") != node:
+                            issue = "new child missing its parent identity"
+                if issue:
+                    issues.append(f"node {node}: {issue}")
+            # NAV may act solely on phase or capacity. REMESH's primary effect
+            # is verified at network scope. The other prepared fixtures also
+            # stimulate at least one target on their primary channel.
+            if glyph not in ("NAV", "REMESH") and changes == 0 and not issues:
+                issues.append(f"no {primary} response on the prepared graph")
+            if glyph == "REMESH":
+                from ..operators._recursivity_stage_kernel import (
+                    REMESH_WARNING_STEP_KEY,
+                )
 
-        if execution_errors:
-            satisfied = False
-            detail = "; ".join(execution_errors[:3])
+                if REMESH_WARNING_STEP_KEY not in G.graph:
+                    issues.append("node advisory was not recorded")
+                matched, total = _audit_remesh_echo(G, tol)
+                detail = f", delayed EPI echoes {matched}/{total}"
+                if matched != total:
+                    issues.append(f"delayed EPI echoes {matched}/{total}")
 
         results.append(
             OperatorContractResult(
-                english_name=eng_name,
+                english_name=contract.english_name,
                 glyph=glyph,
-                operator=name,
-                contract=contract,
-                context=context,
-                satisfied=bool(satisfied),
-                detail=detail,
+                operator=contract.name,
+                contract=contract.postcondition,
+                context=contract.context.value,
+                satisfied=not issues,
+                detail=(
+                    "; ".join(issues[:3])
+                    if issues
+                    else f"{label} {len(targets)}/{len(targets)}{detail}"
+                ),
             )
         )
-
     return OperatorContractAudit(results=tuple(results))

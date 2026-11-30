@@ -180,7 +180,7 @@ history, work and continuation before comparing structural effects.
 For each proposed source restriction, record its intended structural property,
 model hypotheses, proof or discriminating counterexample, and execution path.
 That separates derived restrictions, conditional sufficient recipes and
-implementation policies. The [execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+implementation policies. The [research program](RESEARCH_PROGRAM.md#research-current-question)
 alone schedules that work; the source examples activate no campaign.
 
 The [NFR realization and occurrence audit](STRUCTURAL_OPERATORS.md#nfr-operator-realization-and-occurrence)
@@ -362,11 +362,12 @@ determine that outcome.
 
 ### U4b: Transformers need context
 
-Mutation and Self-organization require a preceding destabilizer within the
-canonical **three-operation** recency window. The same window applies to every
-destabilizer. Mutation additionally requires prior Coherence as a stable base.
-That prior-Coherence requirement does not expire with the recency window;
-the recent destabilizer and the prior stable base are distinct context facts.
+Mutation (ZHIR) and Self-organization (THOL) require an accepted OZ, VAL or
+ZHIR among the previous **three operations**. Mutation also requires an
+earlier Coherence (IL). The engine remembers that IL even after eviction
+from the recent trace. An earlier ZHIR can therefore supply the recent
+destabilizer for another ZHIR, subject to U2 debt, the remaining grammar and
+the new event's independent growth and capacity checks.
 
 The numerical window and U2 capacity use one scalar calibration:
 

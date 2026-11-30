@@ -2,7 +2,7 @@
 
 Purpose: request network-scale fractal echo handling across nested EPIs.
 Physics: explicit REMESH mixing references epi(t-tau); the glyph is advisory.
-Grammar: generator/closure; depth>1 enforces U5 stabilizers nearby.
+Grammar: generator/closure; a declared word at depth>1 needs nearby IL or THOL (U5).
 Telemetry: depth, epi_before, vf_before for recursion analysis.
 Typical: THOL->REMESH, REMESH->IL, VAL->REMESH, REMESH->RA.
 """

@@ -598,3 +598,26 @@ def test_legacy_ambiguous_program_inputs_fail_before_graph_execution(
     assert streams.out == ""
     assert "--preset" in streams.err
     assert "--sequence-file" in streams.err
+
+
+@pytest.mark.parametrize("export_declaration", [False, True])
+def test_each_requested_destination_is_encoded_once(
+    monkeypatch, tmp_path, export_declaration
+):
+    from tnfr.cli import study
+
+    calls = []
+    encode = study._encode_export_json
+
+    def count(data, **kwargs):
+        calls.append(data)
+        return encode(data, **kwargs)
+
+    monkeypatch.setattr(study, "_encode_export_json", count)
+    output = tmp_path / "result.json"
+    args = ["network", "--nodes", "6", "--steps", "0", "--output", str(output)]
+    if export_declaration:
+        args.extend(["--export-spec", str(tmp_path / "spec.json")])
+    assert main(args) == 0
+    assert len(calls) == (2 if export_declaration else 1)
+    assert _json(output.read_text(encoding="utf-8")) == calls[0]

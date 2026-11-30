@@ -28,6 +28,7 @@ __all__ = (
     "exp_unit_bounds",
     "exp_upper_float",
     "finite_represented_real",
+    "require_exact_binary64",
     "fraction_lower_float",
     "fraction_upper_float",
     "fraction_upper_signed_float",
@@ -44,7 +45,9 @@ __all__ = (
 _TRANSCENDENTAL_ENCLOSURE_TERMS = 34
 
 
-def finite_represented_real(value: Any, label: str) -> tuple[float, Fraction]:
+def finite_represented_real(
+    value: Any, label: str, *, preserve_signed_zero: bool = False
+) -> tuple[float, Fraction]:
     """Return one finite binary64 scalar and its exact represented rational."""
 
     if isinstance(value, bool) or not isinstance(value, Real):
@@ -58,9 +61,17 @@ def finite_represented_real(value: Any, label: str) -> tuple[float, Fraction]:
         raise ValueError(f"{label} must be finite")
     if source_nonzero and represented == 0.0:
         raise ValueError(f"{label} is nonzero but underflows to represented zero")
-    if represented == 0.0:
+    if represented == 0.0 and not preserve_signed_zero:
         represented = 0.0
     return represented, Fraction.from_float(represented)
+
+
+def require_exact_binary64(value: Fraction, label: str) -> float:
+    """Represent a derived rational endpoint or duration without rounding."""
+    represented, exact = finite_represented_real(value, label)
+    if exact != value:
+        raise ValueError(f"{label} must be exactly representable as binary64")
+    return represented
 
 
 def bounded_represented_real(

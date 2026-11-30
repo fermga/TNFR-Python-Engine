@@ -587,3 +587,27 @@ def test_clock_preflight_does_not_freeze_configuration_between_integration_calls
         expected += 1.0 / 3.0
     assert observed_minimums == [0.1, 0.3]
     assert result["final_time"] == expected
+
+
+def test_unified_rk4_rejects_later_collapsed_midpoint_before_any_forcing(monkeypatch):
+    graph = _uniform_graph()
+    # The first step has an interior midpoint. Only the second step loses it.
+    graph.graph.update(
+        _t=float(2**53 - 2),
+        DT_MIN=0.0,
+        GAMMA={"type": "harmonic", "omega": 1.0, "beta": 0.25},
+    )
+    before = deepcopy(graph)
+    for name in ("eval_gamma", "eval_gamma_vectorized"):
+        monkeypatch.setattr(
+            integrators, name, lambda *a, **k: pytest.fail("premature Gamma evaluation")
+        )
+    request = UnifiedComputationRequest(
+        ComputationType.TEMPORAL_INTEGRATION,
+        graph,
+        parameters={"num_steps": 2, "dt": 2.0, "method": "rk4"},
+    )
+    with pytest.raises(NetworkConfigError, match="midpoint"):
+        TNFRUnifiedBackend().execute_computation(request)
+    assert graph.graph == before.graph
+    assert dict(graph.nodes(data=True)) == dict(before.nodes(data=True))

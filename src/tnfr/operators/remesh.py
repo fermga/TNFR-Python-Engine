@@ -1128,12 +1128,6 @@ def _as_float(value: Any, default: float = 0.0) -> float:
         return default
 
 
-def _ordered_edge(u: Hashable, v: Hashable) -> RemeshEdge:
-    """Return a deterministic ordering for an undirected edge."""
-
-    return (u, v) if repr(u) <= repr(v) else (v, u)
-
-
 COOLDOWN_KEY = "REMESH_COOLDOWN_WINDOW"
 
 
@@ -2556,43 +2550,55 @@ def apply_network_remesh_with_memory(
 
 def _mst_edges_from_epi(
     nx: NetworkxModule,
-    nodes: Sequence[Hashable],
-    epi: Mapping[Hashable, float],
-) -> set[RemeshEdge]:
-    """Return MST edges based on absolute EPI distance."""
+    nodes: Sequence[int],
+    epi: Mapping[int, float],
+) -> set[tuple[int, int]]:
+    """Use the adjacent tree only when every represented cut minimum is unique."""
+    ordered = sorted(nodes, key=epi.__getitem__)
+    values = [epi[u] for u in ordered]
+    for i in range(len(values) - 1):
+        gap = values[i + 1] - values[i]
+        if (
+            not math.isfinite(gap)
+            or gap <= 0
+            or (i > 0 and values[i + 1] - values[i - 1] <= gap)
+            or (i + 2 < len(values) and values[i + 2] - values[i] <= gap)
+        ):
+            break
+    else:
+        return {(min(u, v), max(u, v)) for u, v in zip(ordered, ordered[1:])}
+
+    # Duplicate coordinates, overflow and precision ties retain the historical
+    # Kruskal enumeration in graph insertion order.
     H = nx.Graph()
     H.add_nodes_from(nodes)
     H.add_weighted_edges_from(
         (u, v, abs(epi[u] - epi[v])) for u, v in combinations(nodes, 2)
     )
-    return {_ordered_edge(u, v) for u, v in nx.minimum_spanning_edges(H, data=False)}
+    return {(min(u, v), max(u, v)) for u, v in nx.minimum_spanning_edges(H, data=False)}
 
 
 def _knn_edges(
-    nodes: Sequence[Hashable],
-    epi: Mapping[Hashable, float],
+    nodes: Sequence[int],
+    epi: Mapping[int, float],
     k_val: int,
     p_rewire: float,
     rnd: random.Random,
-) -> set[RemeshEdge]:
+) -> set[tuple[int, int]]:
     """Edges linking each node to its ``k`` nearest neighbours in EPI."""
     new_edges = set()
-    node_set = set(nodes)
     for u in nodes:
         epi_u = epi[u]
-        neighbours = [
-            v
-            for _, v in heapq.nsmallest(
-                k_val,
-                ((abs(epi_u - epi[v]), v) for v in nodes if v != u),
-            )
-        ]
+        # nsmallest is stable for equal key values, including mixed node labels.
+        neighbours = heapq.nsmallest(
+            k_val, (v for v in nodes if v != u), key=lambda v: abs(epi_u - epi[v])
+        )
         for v in neighbours:
             if rnd.random() < p_rewire:
-                choices = list(node_set - {u, v})
+                choices = [w for w in nodes if w != u and w != v]
                 if choices:
                     v = rnd.choice(choices)
-            new_edges.add(_ordered_edge(u, v))
+            new_edges.add((min(u, v), max(u, v)))
     return new_edges
 
 
@@ -2612,12 +2618,6 @@ def _community_graph(
         C.add_node(idx)
         set_attr(C.nodes[idx], ALIAS_EPI, epi_mean)
         C.nodes[idx]["members"] = members
-    for i, j in combinations(C.nodes(), 2):
-        w = abs(
-            _as_float(get_attr(C.nodes[i], ALIAS_EPI, 0.0))
-            - _as_float(get_attr(C.nodes[j], ALIAS_EPI, 0.0))
-        )
-        C.add_edge(i, j, weight=w)
     return cast(CommunityGraph, C)
 
 
@@ -2626,14 +2626,14 @@ def _community_k_neighbor_edges(
     k_val: int,
     p_rewire: float,
     rnd: random.Random,
-) -> tuple[set[RemeshEdge], dict[int, int], list[tuple[int, int, int]]]:
+) -> tuple[set[tuple[int, int]], dict[int, int], list[tuple[int, int, int]]]:
     """Edges linking each community to its ``k`` nearest neighbours."""
     epi_vals = {n: _as_float(get_attr(C.nodes[n], ALIAS_EPI, 0.0)) for n in C.nodes()}
     ordered = sorted(C.nodes(), key=lambda v: epi_vals[v])
     new_edges = set()
     attempts = {n: 0 for n in C.nodes()}
     rewired = []
-    node_set = set(C.nodes())
+    community_order = list(C.nodes())
     for idx, u in enumerate(ordered):
         epi_u = epi_vals[u]
         left = idx - 1
@@ -2658,11 +2658,11 @@ def _community_k_neighbor_edges(
             original_v = v
             rewired_now = False
             if rnd.random() < p_rewire:
-                choices = list(node_set - {u, original_v})
+                choices = [w for w in community_order if w != u and w != original_v]
                 if choices:
                     v = rnd.choice(choices)
                     rewired_now = True
-            new_edges.add(_ordered_edge(u, v))
+            new_edges.add((min(u, v), max(u, v)))
             attempts[u] += 1
             if rewired_now:
                 rewired.append((u, original_v, v))
@@ -2678,21 +2678,24 @@ def _community_remesh(
     rnd: random.Random,
     nx: NetworkxModule,
     nx_comm: CommunityModule,
-    mst_edges: Iterable[RemeshEdge],
     n_before: int,
-) -> None:
-    """Remesh ``G`` replacing nodes by modular communities."""
+) -> bool:
+    """Replace multiple communities, or let the caller retain its nodal MST."""
     from ..glyph_history import append_metric
 
-    comms = list(nx_comm.greedy_modularity_communities(G))
+    nodes = list(G)
+    positions = {node: i for i, node in enumerate(nodes)}
+    ranked_graph = nx.relabel_nodes(G, positions, copy=True)
+    communities = nx_comm.greedy_modularity_communities(ranked_graph)
+    # Preserve the algorithm's decreasing-size convention and use graph order
+    # for equal sizes and for the members exposed in provenance.
+    ranked = sorted((sorted(c) for c in communities), key=lambda c: (-len(c), c))
+    comms = [[nodes[i] for i in group] for group in ranked]
     if len(comms) <= 1:
-        with edge_version_update(G):
-            G.clear_edges()
-            G.add_edges_from(mst_edges)
-        return
+        return False
     C = _community_graph(comms, epi, nx)
-    mst_c = nx.minimum_spanning_tree(C, weight="weight")
-    new_edges: set[RemeshEdge] = {_ordered_edge(u, v) for u, v in mst_c.edges()}
+    means = {i: _as_float(get_attr(C.nodes[i], ALIAS_EPI, 0.0)) for i in C}
+    new_edges = _mst_edges_from_epi(nx, list(C), means)
     extra_edges, attempts, rewired_edges = _community_k_neighbor_edges(
         C, k_val, p_rewire, rnd
     )
@@ -2709,7 +2712,7 @@ def _community_remesh(
         for idx in C.nodes():
             data = dict(C.nodes[idx])
             G.add_node(idx, **data)
-        G.add_edges_from(new_edges)
+        G.add_edges_from(sorted(new_edges))
 
     if G.graph.get("REMESH_LOG_EVENTS", REMESH_DEFAULTS["REMESH_LOG_EVENTS"]):
         hist = G.graph.setdefault("history", {})
@@ -2733,6 +2736,7 @@ def _community_remesh(
                 ],
             },
         )
+    return True
 
 
 def apply_topological_remesh(
@@ -2765,33 +2769,32 @@ def apply_topological_remesh(
     mode = str(mode)
     nx, nx_comm = _get_networkx_modules()
     epi = {n: _as_float(get_attr(G.nodes[n], ALIAS_EPI, 0.0)) for n in nodes}
-    mst_edges = _mst_edges_from_epi(nx, nodes, epi)
     default_k = int(
         G.graph.get("REMESH_COMMUNITY_K", REMESH_DEFAULTS.get("REMESH_COMMUNITY_K", 2))
     )
     k_val = max(1, int(k) if k is not None else default_k)
 
-    if mode == "community":
-        _community_remesh(
-            G,
-            epi,
-            k_val,
-            p_rewire,
-            rnd,
-            nx,
-            nx_comm,
-            mst_edges,
-            n_before,
-        )
+    if mode == "community" and _community_remesh(
+        G, epi, k_val, p_rewire, rnd, nx, nx_comm, n_before
+    ):
         return
 
-    new_edges = set(mst_edges)
+    # Work with graph-order positions. Labels need only be hashable, and
+    # replay never depends on their comparison, repr, or hash-bucket order.
+    ranks = list(range(n_before))
+    ranked_epi: dict[int, float] = {i: epi[node] for i, node in enumerate(nodes)}
+    mst = _mst_edges_from_epi(nx, ranks, ranked_epi)
+
+    def live_edges(edges: Iterable[tuple[int, int]]) -> list[RemeshEdge]:
+        return [(nodes[u], nodes[v]) for u, v in sorted(edges)]
+
+    new_edges = mst
     if mode == "knn":
-        new_edges |= _knn_edges(nodes, epi, k_val, p_rewire, rnd)
+        new_edges |= _knn_edges(ranks, ranked_epi, k_val, p_rewire, rnd)
 
     with edge_version_update(G):
         G.clear_edges()
-        G.add_edges_from(new_edges)
+        G.add_edges_from(live_edges(new_edges))
 
 
 def _extra_gating_ok(

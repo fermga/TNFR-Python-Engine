@@ -73,6 +73,22 @@ formation. On this direct API, `seed` configures stochastic topology builders;
 runtime operators resolve the separate graph `RANDOM_SEED` setting. The
 `run_study` interface below supplies the same declared seed to both owners.
 
+In the fluent SDK, `NetworkConfig(random_seed=37, execution_seed=541)` assigns
+37 to node and topology preparation and 541 to stochastic execution. With only
+`random_seed=37`, execution uses the configured `RANDOM_SEED` default (normally
+0). An explicit `execution_seed=None` requests a graph-owned seed on first use.
+`compare_topologies` and `phase_transition_study` share a preparation seed across
+all arms, including when omitted. Each result graph records `preparation_seed`.
+Direct calls to `add_nodes(random_seed=...)` restart a local stream for that
+batch. The exported `node_preparations` records the count, seed and stream for
+each batch. Mixed preparation seeds yield a null aggregate seed.
+The latter study's existing `initial_coupling` and `final_coupling` parameters
+vary the probability of an edge with unit default weight. Each arm records its
+`edge_probability`. The legacy `auto_stabilization` setting is accepted for
+compatibility. Operator words and their grammar determine stabilization.
+Adaptive selection requires a finite target coherence in [0, 1] and a populated
+graph.
+
 `steps=1` executes one complete word, not one second of physical time. Word
 admission and live node/edge preconditions still apply. In particular, a word
 requiring resonance with a neighbor can fail on an isolated node in a random
@@ -456,11 +472,13 @@ all callbacks, caches, operator history or external state. This distinction also
 applies to older `export_to_json` payloads and `import_from_json`, which reads
 JSON data without reconstructing a live execution.
 
-For experimental interpretation, the
-[research plan](../theory/research/FIVE_STAGE_EXECUTION_PLAN.md) and
-[measurement protocol](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/PASSIVE_TRANSPORT_PROTOCOL.md) remain
-the owners of hypothesis selection, calibration and reserved evaluation.
-Exporting a study does not by itself satisfy those scientific admission gates.
+To use an exported study as evidence, specify its hypothesis, inputs,
+observation and numerical budget under the
+[scientific admission criteria](../theory/RESEARCH_PROGRAM.md#research-admission).
+Comparison with physical observations also requires the
+[physical mapping prerequisite](../theory/RESEARCH_PROGRAM.md#physical-mapping-prerequisite).
+The [archived passive-transport protocol](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/PASSIVE_TRANSPORT_PROTOCOL.md)
+records its own calibration and reserved evaluation.
 
 ## Existing advanced execution routes
 

@@ -1,0 +1,161 @@
+"""One-shot Coupling requests from a leaf's own committed Resonance."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, replace
+from typing import Any
+
+from tnfr._exact_time import bounded_represented_real
+from tnfr.dynamics.native_operator_observation import NativeOperatorDecision
+from tnfr.metrics.sense_index import compute_Si
+from tnfr.operators.coupling import (
+    Coupling,
+    _CANONICAL_COUPLING_CALL,
+    _CANONICAL_COUPLING_CLASS,
+    _CANONICAL_COUPLING_EXECUTE,
+)
+from tnfr.operators.dissonance_selection import (
+    BatchArrivalDecision,
+    _execute_batch_arrival_decision,
+    _require_strict_dissonance,
+)
+from tnfr.operators.grammar_types import StructuralGrammarError
+from tnfr.operators.network_stage import (
+    TWO_PHASE_JACOBI,
+    GraphTransactionSnapshot,
+    NetworkStageResult,
+    execute_coupling_stage,
+)
+from tnfr.operators.preconditions import OperatorPreconditionError
+from tnfr.research._coupling_support import is_exact_unit_path
+
+
+@dataclass(frozen=True, slots=True)
+class ResonanceCouplingResult:
+    """Requests arising in the batch and the outcome of their arbitration."""
+
+    status: str
+    batch: BatchArrivalDecision
+    visits: tuple[tuple[Any, Any], ...]
+    requests: tuple[Any, ...]
+    source: Any = None
+    stage: NetworkStageResult | None = None
+    edge_created: bool = False
+
+
+def run_resonance_coupling(
+    graph: Any, *, response_enabled: bool = True
+) -> ResonanceCouplingResult:
+    """Supply one native batch and spend at most one leaf request at its return.
+
+    On a simple undirected unit path of three NFRs, each leaf has a call-local
+    bit written only across its own admitted, returned native RA. Unequal
+    represented signed forms set the bit. A failed batch cannot dispatch a
+    response. At successful return a unique requesting leaf receives one
+    ordinary UM, using current population Si, strict admission and ordinary
+    functional links. Multiple requests abstain symmetrically. A completed
+    UM may change existing relations without creating an edge.
+
+    The caller owns the graph exclusively and observers preserve its state.
+    Native batch failures retain their prefix. Response failures restore the
+    completed batch, including the Si readings that preceded the UM refresh.
+    Local request bits expire on every exit; result objects are passive.
+    """
+    if type(response_enabled) is not bool:
+        raise TypeError("response_enabled must be bool")
+    if not is_exact_unit_path(graph):
+        raise ValueError("Resonance-triggered Coupling requires a three-node unit path")
+    return _run_leaf_response(graph, response_enabled=response_enabled)
+
+
+def run_acquired_triangle_response(graph: Any) -> ResonanceCouplingResult:
+    """Apply the leaf response to the intact strong acquisition or one edge cut.
+
+    Admission fixes the original A, B, C visit order and the surviving edge
+    weights from the retained strong acquisition. The response itself receives
+    only the current graph. The caller supplies the intervention and clock.
+    """
+    if (
+        graph.is_directed()
+        or graph.is_multigraph()
+        or tuple(graph) != ("core", "peer", "pressure_peer")
+        or graph.number_of_edges() not in (2, 3)
+    ):
+        raise ValueError("Expected the ordered acquired triangle or one edge cut")
+    for u, v, data in graph.edges(data=True):
+        if u == v:
+            raise ValueError("The acquired triangle cannot contain self-loops")
+        # The retained first UM created core--peer. Both links to pressure_peer
+        # were supplied with unit weight. Neither endpoint nor weight is sent
+        # to the response law as a repair target.
+        weight = 1.0 if "pressure_peer" in (u, v) else 0.7655710371707345
+        bounded_represented_real(
+            data.get("weight", 1),
+            "acquired triangle edge weight",
+            minimum=weight,
+            maximum=weight,
+        )
+    return _run_leaf_response(graph, response_enabled=True)
+
+
+def _run_leaf_response(
+    graph: Any, *, response_enabled: bool
+) -> ResonanceCouplingResult:
+    """Execute the same batch, request arbitration and optional UM on admitted support."""
+    leaves = tuple(n for n in graph if graph.degree(n) == 1)
+    changes = dict.fromkeys(leaves, False) if response_enabled else None
+    trace: list[NativeOperatorDecision] = []
+    batch = _execute_batch_arrival_decision(
+        graph, decision_trace=trace, leaf_resonance_changes=changes
+    )
+    visits = tuple((event.node, event.applied_glyph) for event in trace)
+    if changes is None:
+        return ResonanceCouplingResult("disabled", batch, visits, ())
+    requests = tuple(n for n in leaves if changes[n])
+    if not requests:
+        return ResonanceCouplingResult("no_request", batch, visits, ())
+    if len(requests) > 1:
+        return ResonanceCouplingResult("ambiguous_requests", batch, visits, requests)
+
+    (source,) = requests
+    result = ResonanceCouplingResult("requested", batch, visits, requests, source)
+    _require_strict_dissonance(graph)
+    operator = Coupling()
+    if (
+        type(operator) is not _CANONICAL_COUPLING_CLASS
+        or type(operator).__call__ is not _CANONICAL_COUPLING_CALL
+        or type(operator)._execute is not _CANONICAL_COUPLING_EXECUTE
+    ):
+        raise ValueError("a local Resonance response requires canonical Coupling")
+    original_neighbors = set(graph[source])
+    transaction = GraphTransactionSnapshot(graph)
+    entering_um = False
+    try:
+        compute_Si(graph, inplace=True, n_jobs=1)
+        entering_um = True
+        stage = execute_coupling_stage(
+            graph,
+            operator,
+            (source,),
+            validate_preconditions=True,
+            transaction_snapshot=transaction,
+        )
+        if (stage.glyph, stage.schedule, stage.nodes_processed) != (
+            "UM",
+            TWO_PHASE_JACOBI,
+            1,
+        ):
+            raise RuntimeError(
+                "the requested singleton Coupling did not execute exactly"
+            )
+        edge_created = any(n not in original_neighbors for n in graph[source])
+        return replace(
+            result, status="executed", stage=stage, edge_created=edge_created
+        )
+    except BaseException as exc:
+        if transaction.restore_after_failure(graph, exc) and entering_um:
+            if isinstance(exc, StructuralGrammarError):
+                return replace(result, status="grammar_rejected")
+            if isinstance(exc, OperatorPreconditionError):
+                return replace(result, status="precondition_rejected")
+        raise

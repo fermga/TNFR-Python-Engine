@@ -181,7 +181,7 @@ class HistoryDict(dict[str, Any]):
         self._counts: Counter[str] = Counter()
         if self._maxlen > 0:
             for k, v in list(self.items()):
-                if isinstance(v, (list, deque)):
+                if k != "program_trace" and isinstance(v, (list, deque)):
                     super().__setitem__(k, self._to_deque(k, v))
                 self._counts[k] = 0
         else:
@@ -216,7 +216,8 @@ class HistoryDict(dict[str, Any]):
             val = super().setdefault(key, default)
         else:
             val = super().__getitem__(key)
-        if self._maxlen > 0:
+        # play() owns this buffer and holds its reference throughout a word.
+        if key != "program_trace" and self._maxlen > 0:
             if isinstance(val, deque) and val.maxlen == self._maxlen and not insert:
                 return val
             if not isinstance(val, Mapping):
@@ -294,7 +295,8 @@ def ensure_history(G: TNFRGraph) -> HistoryDict | dict[str, Any]:
     ``dict`` is used. The bound limits samples per series, never the number
     of metric streams. Older automatic least-used key eviction could remove
     unrelated diagnostics; callers needing key eviction must request it
-    explicitly through :meth:`HistoryDict.pop_least_used`.
+    explicitly through :meth:`HistoryDict.pop_least_used`. The program trace
+    keeps its own buffer and PROGRAM_TRACE_MAXLEN across history reconfiguration.
     """
     from .validation.window import validate_window
 
@@ -305,7 +307,11 @@ def ensure_history(G: TNFRGraph) -> HistoryDict | dict[str, Any]:
     if maxlen == 0:
         if isinstance(hist, HistoryDict):
             hist = {
-                key: list(value) if isinstance(value, deque) else value
+                key: (
+                    list(value)
+                    if key != "program_trace" and isinstance(value, deque)
+                    else value
+                )
                 for key, value in hist.items()
             }
             G.graph["history"] = hist

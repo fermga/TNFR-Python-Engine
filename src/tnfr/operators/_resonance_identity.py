@@ -1,9 +1,10 @@
-"""Pure identity predicates shared by the Resonance runtime and audit."""
+"""Resonance proposal, identity and observation helpers."""
 
 from __future__ import annotations
 
 import cmath
 import math
+from fractions import Fraction
 from typing import Any, Iterable
 
 from .._exact_time import finite_represented_real
@@ -16,6 +17,7 @@ __all__ = [
     "RA_RUNTIME_AMPLIFICATION_TRIGGER",
     "normalize_resonance_epi_kind",
     "resonance_capacity_proposal",
+    "resonance_event_metrics",
     "resonance_identity_failures",
     "resonance_kind_identity_compatible",
     "resonance_neighbor_circular_mean",
@@ -158,6 +160,61 @@ def resonance_sign(value: float) -> int:
     """Return the strict sign class ``-1``, ``0``, or ``1``."""
 
     return -1 if value < 0.0 else (1 if value > 0.0 else 0)
+
+
+def resonance_event_metrics(
+    *,
+    node: Any,
+    compatible_neighbor_count: int,
+    neighbor_epi_mean: float,
+    neighbor_phase_mean: float | None,
+    epi_before: Any,
+    epi_after: float,
+    vf_before: float,
+    vf_after: float,
+    phase_before: float,
+    phase_after: float | None,
+) -> dict[str, Any]:
+    """Observe one admitted target against its compatible pre-event inputs.
+
+    The old names ``neighbors_influenced`` and ``epi_propagated`` refer to
+    the count and mean of the inputs. RA writes the target. The optional
+    phase observation compares shortest-arc distances to the same frozen
+    resultant modulo the represented period, including when other nodes
+    take part in a Jacobi stage.
+    """
+    coordinate_changed = phase_after is not None and phase_after != phase_before
+    alignment_strengthened = False
+    if phase_after is not None and coordinate_changed and neighbor_phase_mean is not None:
+        # Exact differences keep a small negative displacement distinct from a
+        # full turn even when floating-point modulo rounds both to math.tau.
+        period = Fraction.from_float(math.tau)
+        mean = Fraction.from_float(neighbor_phase_mean)
+
+        def distance(phase: float) -> Fraction:
+            gap = (Fraction.from_float(phase) - mean) % period
+            return min(gap, period - gap)
+
+        alignment_strengthened = distance(phase_after) < distance(phase_before)
+    return {
+        "operator": "RA",
+        "node": node,
+        "compatible_neighbor_count": compatible_neighbor_count,
+        "neighbor_epi_mean": neighbor_epi_mean,
+        "neighbor_phase_mean": neighbor_phase_mean,
+        "neighbors_influenced": compatible_neighbor_count,
+        "epi_propagated": neighbor_epi_mean,
+        "identity_preserved": True,
+        "epi_before": epi_before,
+        "epi_after": epi_after,
+        "vf_before": vf_before,
+        "vf_after": vf_after,
+        "vf_amplification": vf_after / vf_before if vf_before > 0 else 1.0,
+        "phase_before": phase_before,
+        "phase_after": phase_after,
+        "phase_coordinate_changed": coordinate_changed,
+        "phase_alignment_strengthened": alignment_strengthened,
+    }
 
 
 def resonance_sign_identity_compatible(before: float, proposed: float) -> bool:

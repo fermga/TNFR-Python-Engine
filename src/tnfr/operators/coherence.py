@@ -2,7 +2,7 @@
 
 Purpose: contract stored pressure and apply a configured circular phase step.
 The public phase proposal is distinct from the pressure-only low-level glyph.
-Grammar: stabilizer (U2); safe closure component.
+Grammar: discharges one unit of outstanding U2 debt.
 Effects: pressure magnitude contracts; EPI and capacity preserved.
 Preconditions: selected target-state policy; independent live grammar.
 Typical: AL->UM->IL; OZ->IL; VAL->IL. Avoid redundant IL chains.

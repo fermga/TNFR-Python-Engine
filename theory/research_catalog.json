@@ -77,6 +77,11 @@
       "group": "Operators, grammar and support events"
     },
     {
+      "path": "theory/OPERATOR_EXPRESSIVITY.md",
+      "title": "Expressivity and limits of the structural operators",
+      "group": "Operators, grammar and support events"
+    },
+    {
       "path": "theory/COUPLING_COMPOSITION.md",
       "title": "Coupling participation between connected organizations",
       "group": "Operators, grammar and support events"

@@ -263,7 +263,7 @@ fixed above. The JUnit receipt records those versions and per-case metrics
 from the same fixture, without additional trajectories:
 
 ```sh
-python -m pytest tests/physics/test_coherent_pattern_contact.py -k "not formation_control and not contact_budget_control" -q --junitxml=artifacts/research/coherent_pattern_contact_2026_09_26.xml
+python -m pytest --run-admitted-research tests/physics/test_coherent_pattern_contact.py -k "not formation_control and not contact_budget_control" -q --junitxml=artifacts/reproduction/coherent_pattern_contact_2026_09_26.xml
 ```
 
 The receipt is a local ignored artifact; this owner and the executable
@@ -493,7 +493,7 @@ retained in the local JUnit receipt, using the same runtime versions and
 80-digit residual arithmetic as the contact control:
 
 ```sh
-python -m pytest tests/physics/test_coherent_pattern_contact.py -k formation_control -q --junitxml=artifacts/research/coherent_pattern_formation_2026_09_26.xml
+python -m pytest --run-admitted-research tests/physics/test_coherent_pattern_contact.py -k formation_control -q --junitxml=artifacts/reproduction/coherent_pattern_formation_2026_09_26.xml
 ```
 
 This resolves a potential false formation claim without altering the phase
@@ -929,7 +929,7 @@ discrete gate bracket above does not enclose a proven ODE crossing time.
 The continuous entrance theorem independently supplies its own horizon.
 
 ```sh
-python -m pytest tests/physics/test_two_port_coherent_contact.py -k "not formation_budget and not gate_barrier_control" -q --junitxml=artifacts/research/two_port_entrance_2026_09_26.xml
+python -m pytest --run-admitted-research tests/physics/test_two_port_coherent_contact.py -k "not formation_budget and not gate_barrier_control" -q --junitxml=artifacts/reproduction/two_port_entrance_2026_09_26.xml
 ```
 
 The receipt retains exact preparations, configuration, gate rows, cycle

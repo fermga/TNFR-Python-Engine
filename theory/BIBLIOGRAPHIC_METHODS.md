@@ -24,6 +24,274 @@ the current model's sustained relative form while bounding transient error.
 <a id="bibliographic-next-method-decision"></a>
 ## Current method coverage and further literature
 
+<a id="unequal-receipt-memory"></a>
+### What can each member carry from the first unequal OZ through a silent vote?
+
+The [fifth-return experiment](EMISSION_EPISODES.md#directed-pressure-return)
+introduced a pressure contrast after four Emissions. Starting unequal changes
+which histories can reach the first Dissonance (OZ). The following readings
+specify how to test what each member can decide from there.
+
+* **Retained evidence.** Aubin, Bayen and Saint-Pierre, §8.11, printed
+  pp. 316–317 (PDF 339–340), describe the states compatible with successive
+  observations, including quantized output. Propagate the possible paired
+  histories through the actual operators. Filter each member's possibilities
+  using its own directed receipt, subsequent local readings and evidence
+  still available at the decision. Compare retention with erasure of the
+  first receipt under the same future opportunities. If two alternatives
+  appear to require incompatible decisions, verify that both histories
+  are reachable and give the same local evidence. Zaatiti et al., definitions 5–7
+  and §6.3, printed pp. 129, 138–139 (PDF 6, 15–16), give the concrete
+  counterexample check. [Local source details](#bibliographic-local-reception).
+* **Meaning of a silent vote.** Nataf, Goren and Moses, definitions 5 and 13,
+  ask when a missing message can convey a fact. For the ordinary Resonance
+  (RA) vote, verify that the member observes the close of an eligible round
+  and that any request would reliably produce an observable OZ. Under these
+  premises a silent close implies that both vote-time pressures were at
+  least 0.4. Compare the candidate histories before and after applying that
+  inequality. If every candidate already abstained, the silence added zero
+  information. If round closure or delivery is hidden, retain any histories
+  that give the member the same local view. This vote silence is distinct
+  from dispatch of the structural operator SHA.
+  [Null Messages, Information and Coordination](https://doi.org/10.4230/LIPIcs.DISC.2023.30).
+* **Agreement at finite precision.** Nair, §III-B, lemma 3.1, and §III-C,
+  theorem 3.1, characterize what two observations can identify unambiguously
+  using chains of overlapping possibilities. On a finite set of reachable
+  TNFR histories, link two histories whenever either member could obtain
+  the same complete local record in both. Deterministic proposals that must
+  agree at both members are constant on each connected component. Intersect
+  the admissible durations across that component in the actual clock. An
+  empty intersection rules out guaranteed agreement on a successful duration
+  there. Use this construction to adapt the [three-pressure agreement test](NUL_SYNTHESIS.md#three-pressure-agreement)
+  to directed records and independent bounded readout errors.
+  [A Nonstochastic Information Theory for Communication and State Estimation](https://arxiv.org/pdf/1112.3471#page=4).
+
+In the previous fifth decision, the observed IL (Coherence) score and the
+nearest incompatible score differ by two binary64 spacings, or 2⁻⁵².
+For reports with closed absolute error at most ε around either score, their
+intervals are disjoint for ε < 2⁻⁵³ and first share a representable midpoint
+at equality. This is a bound for those two scores. For a pair initialized
+with unequal pressures, recompute the possible reports and common durations
+from its own histories before judging whether IL precision limits agreement.
+The local works and these two open papers cover the proposed comparison.
+
+<a id="bibliographic-local-predictive-memory"></a>
+### Which record could let a member anticipate a later Emission?
+
+The [recovered pairs](NUL_SYNTHESIS.md#recovered-pair-decision) agree
+on an action and exchange identical signals. One leaves Dissonance with
+equal pressures and the other with unequal pressures. To test a memory
+of this distinction, compare what each member can read at the later
+decision with what the experimenter can reconstruct from the trace.
+
+* Moore, printed pp. 135–136 and 145–146, and Goebel, Sanfelice and
+  Teel, example 4.18, pp. 83–85, supply complementary controls. Fix
+  the subsequent opportunities in both comparisons. Identify the
+  operator that produces the datum, the rule that keeps it and the
+  first decision whose outcome can change. The earlier reading gives
+  the local PDF page locators. [Receiver memory](#bibliographic-receiver-memory).
+* Aubin, Bayen and Saint-Pierre, §8.11, and Zaatiti et al., definitions
+  4–7, suggest comparing the histories still compatible with each
+  available measurement. Halpern and Moses, §6, p. 563, explicitly
+  distinguish a processor's current view from the history of everything
+  it has seen. Preserve the ordinary receipt and timing memory in the
+  erasure control, and compare the remaining inputs at the fixed middle
+  member. [Local sources and locators](#bibliographic-local-reception),
+  [Halpern and Moses](https://www.cs.cornell.edu/courses/cs5414/2017fa/papers/p549-halpern.pdf#page=15).
+* Moses (2015), §3, theorem 3.1, relates a necessary condition of a
+  locally determined action to what holds at every indistinguishable
+  state. Apply that test to the member's **timing proposal**. The
+  program must separately verify matching proposals, clock admission
+  and actual joint dispatch. [Moses, original paper](https://arxiv.org/abs/1606.07525).
+* Shalizi and Crutchfield, theorem 2, remark 2, distinguish predicting
+  a limited future from predicting an entire stochastic process. Here
+  the output is a single fifth Emission opportunity on a finite
+  deterministic class. A Boolean observation can suffice for that
+  output without measuring the statistical complexity of the pair.
+  [Shalizi and Crutchfield, original paper](https://csc.ucdavis.edu/~cmg/papers/cmppss.pdf).
+
+These readings change the control. Even with the fifth Coherence score
+hidden, the fourth score can also distinguish mixed from equal pressures.
+Run the fourth and fifth Coherence stages in every arm. Route neither
+score into the timing rule, and deny it access to past telemetry. Check
+the fourth reading as a separate arithmetic alternative. The local
+books and these open papers cover this comparison.
+
+<a id="bibliographic-recovery-persistence"></a>
+### Can operator-driven returns sustain an observable interaction?
+
+The [direct Reception comparison](nodal/OPERATOR_PULSE_CLOSURE.md#direct-reception-at-recovery)
+establishes one receiver-timed read on a prepared pair. Its geometric
+accumulation result concerns an ideal repetition at fixed rates. The
+question for a native Resonance (RA) and Coherence (IL) is whether the
+actual successor can initiate another return as the rates and forms change.
+The following selective rereading covers the method for that question.
+
+| Local source and passage | What it lets us check |
+| --- | --- |
+| Wiggins, §10.1, printed pp. 123–124 (PDF 144–145). [Poincaré maps](https://link.springer.com/chapter/10.1007/0-387-21749-5_11) | Record both the state on first return and the elapsed time. Wiggins constructs a transverse section near a known periodic orbit of a smooth flow. For TNFR the hybrid return is a partial map whose domain and event order must first be established. |
+| Goebel, Sanfelice and Teel, definitions 2.5–2.7 and example 2.8, printed pp. 28–32 (PDF 43–47). [The solution concept](https://doi.org/10.23943/princeton/9780691153896.003.0002) | Count jumps and elapsed time separately. A hybrid trajectory can be complete through infinitely many jumps in bounded ordinary time. A finite operator sequence that stops is a different outcome. |
+| Girard, §2.2, proposition 2, remark 1 and theorem 3, author manuscript pp. 4–5. [Dynamic triggering mechanisms](https://arxiv.org/pdf/1301.2182) | A comparison made from a common state orders the next event. Comparing subsequent events requires the new states. The positive lower bound on waiting time uses the paper's feedback, internal variable and regularity assumptions. |
+| Nowzari and Cortés, §5, proposition 5.1, remark 5.2 and theorem 5.3, printed pp. 240–241 (PDF 4–5). [Distributed event-triggered coordination](https://doi.org/10.1016/j.automatica.2016.01.069) | Their broadcast protocol on a strongly connected, weight-balanced digraph excludes finite-time accumulation while the states converge to consensus. This illustrates why progress of the clock and survival of a measurable difference need separate evidence. |
+
+For TNFR the natural comparison point is B's recovery of its pre-EN form,
+immediately before the next dispatch. At that point retain both nodes'
+forms, capacities, pressures, phases, relevant grammar and waiting history,
+and the reference and address actually available to the next action. Write
+`P(z)` for the next reachable state at such a recovery and `τ(z)` for the
+elapsed structural time. First check who retains the reference or acquires
+a fresh one after the preceding EN. The [native return and relay](nodal/OPERATOR_PULSE_CLOSURE.md#changed-form-on-compatible-edge)
+already records a stopping condition: after delivery both capacity ratios
+exceed the selector's cutoff for another freely selected RA in that regime.
+A repeated scalar EPI or an eligible edge cannot supply that missing action.
+
+Two tests would distinguish sustained causal response from repeated sampling.
+For an infinite admitted sequence, the sum of the positive waits between
+recoveries must diverge. Decreasing waits alone are inconclusive: waits
+proportional to `1/n` and `2⁻ⁿ` both decrease but only the latter are
+summable. Count RA, IL and a relayed EN at one clock as distinct actions
+with zero elapsed time between them. For response, use B's EPI difference
+with the addressed EN enabled or withheld from the same incoming state.
+Declare what magnitude is resolvable before evaluation and ask whether
+such responses occur at arbitrarily late structural times. This is an
+observation criterion that can be evaluated with the existing engine.
+
+**Source decision.** The local works cover the immediate return and
+stopping analysis. One open specialist reference becomes useful if a
+repeatable cycle with varying rates is established and its waiting times
+cannot be bounded directly. Lamperski and Ames, *Lyapunov Theory for
+Zeno Stability* (2013), theorem 3 and remark 3, provide a sufficient
+local comparison criterion on a cycle of hybrid modes. Applying it would
+require compatible flow, guard and reset estimates in the relevant
+neighbourhood. The current one-use dispatch leaves the repeatable cycle
+itself to be justified. [Author manuscript](https://www.ece.umn.edu/~alampers/publications/lamperskilyapunov2013.pdf)
+and [publication record](https://doi.org/10.1109/TAC.2012.2208292).
+
+<a id="bibliographic-renewal-on-compatible-edge"></a>
+### What could renew interaction while two members remain compatible?
+
+In the [first peer-dependent return](nodal/OPERATOR_PULSE_CLOSURE.md#peer-recovery-opportunity),
+B's recovery gives A a second occasion to act. A executes Resonance (RA)
+and changes its own form. B remains eligible to receive from A throughout
+that RA. The [crossing rule](../src/tnfr/operators/native_emission_window.py)
+ends there with `already_compatible`. This makes it possible to compare
+two explanations for renewable activity. One needs an exit and a new entry
+into compatibility. The other needs a fresh effect that can reach B across
+an edge which remains eligible.
+
+**What the local reading supports.** The historical manuscript,
+pp. 83–84 and 97–99, treats Reception (EN) as integration of a compatible
+incoming form and describes RA as propagation of coherence. It distinguishes
+RA from Emission (AL). These passages motivate asking what B can actually
+receive when A resonates again. They leave the mechanism and quantity to
+be established. Pages 101–102 associate Silence (SHA) with saturation and
+withdrawal after RA, without defining a local overload observable. The
+[induced re-entry](EMISSION_EPISODES.md#reception-reentry) shows what
+externally applied attenuation and pressure adjustment can accomplish.
+At the measured return the recipient of the first EN was B. The
+capacity-only exit calculated with B fixed would require attenuation at A.
+A proposed SHA route therefore also has to explain why A acts then.
+
+Three local readings supply different checks. Goebel, Sanfelice and Teel,
+example 4.18 (pp. 83–85), use a stored side of a surface to detect a passage.
+Bick and Field, §4.7 (pp. 575–576), distinguish continuation in an event
+region from the number of switches. Nowzari and Cortés, conditions (10)–(12)
+and Table 1 (pp. 240–241), specify what each node last broadcast and how a
+newly received value can trigger action across a jump. For TNFR this
+distinguishes an open edge, a change visible in the execution trace, and
+a fresh input available to B. The control paper supplies its own transmission
+law. [Hybrid Dynamical Systems](https://hybrid.soe.ucsc.edu/hybridsystemsbook).
+[Asynchronous networks](https://doi.org/10.1088/1361-6544/aa4f62).
+[Distributed event-triggered coordination](https://doi.org/10.1016/j.automatica.2016.01.069).
+
+**Two additions and their limits.** Miskowicz (2006), §3, figure 1 and
+equation (1), pp. 53–54, compares a signal with its value in the last
+report. This identifies a genuinely different reference from the value
+immediately before an operator acts. Its reporting tolerance is a design
+choice and the traffic estimates assume a continuous bandlimited signal.
+Girard (2015), §2.2, equations (7)–(8), proposition 2 and remark 1
+(author manuscript pp. 3–5), gives a control for the role of memory.
+From the same state his filtered rule can delay the next update relative
+to the static rule. The comparison applies to that next update under
+his feedback assumptions. Adding such a filter supplies no TNFR mechanism
+that changes the capacity ratio. Both complete papers are available in
+the private local bibliography. This reading covers the specified passages.
+[Miskowicz, original article](https://doi.org/10.3390/s6010049).
+[Girard, full author manuscript](https://arxiv.org/pdf/1301.2182).
+
+**What these references would measure in the pair.** Let `u` be A's form
+read by B at the first EN, and `v,w` A's forms just before and after the
+second RA. The signed change made by that RA is `w-v`. Subtracting it
+from the change since B's previous read, `w-u`, gives `v-u`, the growth during
+held AL, equal here to `(5/1024)*(507/1024)` from the
+[retained rate and duration](EMISSION_EPISODES.md#reception-recovery-levels).
+Thus even perfect measurement gives two different comparisons. The first EN
+authenticates `u` for that invocation. A durable copy accessible for a later
+decision, or an actual delivery of `w`, needs its own source in the engine.
+
+For a first discriminator, trace the second RA from A's own change to
+what B can receive before any further supplied visit. Compare a completed
+RA with a form-preserving RA if strict admission permits both. In the
+form-preserving case the RA jump contributes zero. Prior held growth can still
+distinguish the form from an earlier read. Separately, interrupt only the
+proposed delivery on an otherwise identical history and check that rereading
+a consumed occurrence has no effect. An admitted EN at the second RA clock
+would show a fresh response there. A later positive-time opportunity needs
+its own evolution and timing argument. The sources suffice to distinguish
+these possibilities without selecting a new threshold or a periodic clock.
+
+<a id="bibliographic-reception-crossing-access"></a>
+### Who can detect a receiver's neutral crossing?
+
+In the [prepared triangle](EMISSION_EPISODES.md#triple-measured-mutation),
+Reception (EN) on C reads the mean form of A and B. The proposed timing
+rule opens a visit when this mean first reaches C's form from below during
+A's held Emission (AL). The historical manuscript, pp. 83–84, describes
+how a receiver filters an offered signal by phase and capacity. It leaves
+the choice of this neutral point as a timing rule open.
+
+**What the existing sources cover.** Goebel, Sanfelice and Teel,
+example 4.18 (pp. 83–85), use memory of the previous side of a surface to
+detect crossings. Bick and Field, definitions 4.1–4.2 and example 4.4
+(pp. 569–570), specify which state selects an interaction pattern. The
+[earlier timing review](#bibliographic-reception-return-timing) already
+covers the sensitivity of a simple root and prediction from a current
+sample. Here the signed contrast `R_C = (x_A + x_B)/2 - x_C` has slope
+3/32. At fixed slope, increasing C's form by 3/128 delays its ideal root
+by 1/4. This is an analytic prediction for the held interval. An analyst
+with access to the whole entry state can compute it.
+[Hybrid Dynamical Systems](https://hybrid.soe.ucsc.edu/hybridsystemsbook).
+[Asynchronous networks and event driven dynamics](https://doi.org/10.1088/1361-6544/aa4f62).
+
+**Which information reaches C?** Nowzari and Cortés (2016), §§3–4,
+pp. 239–240, equations (5)–(6) and Table 1, distinguish a member's live
+state from the last states its neighbors transmitted. Apply that distinction
+to the proposed TNFR trigger. Frozen copies of A and B give a constant
+contrast while C is stationary. A predictor could use the entry forms
+and A's held rate if its inputs are available before the visit. The
+[EN read](../src/tnfr/operators/_reception_kernel.py) captures the actual
+inputs when EN is offered. That record alone leaves earlier access unknown.
+The paper's consensus protocol assumes a separate communication law.
+[Distributed event-triggered coordination for average consensus on weight-balanced digraphs](https://doi.org/10.1016/j.automatica.2016.01.069).
+
+**What counts as an event?** Biscani and Izzo (2022), §4.2 and §6,
+equation (27) (preprint pp. 4–5 and 11), distinguish logging a crossing
+from changing the evolution there. Squaring a signed signal can turn a
+simple zero into a double root. Keep the sign of the contrast, the actual
+pre-EN mean, the represented form after mixing, and C's executed glyph.
+At the neutral point the ideal EN form increment is zero. The dispatch
+and grammar record can still distinguish Reception from an omitted visit.
+The present affine row has an exact root and needs no numerical root search.
+[Reliable event detection for Taylor methods in astrodynamics](https://arxiv.org/pdf/2204.09948).
+
+**Reading decision.** The two open papers are available in the local
+bibliography. The [initial comparison](EMISSION_EPISODES.md#triple-reception-neutral-crossing)
+varied only C's entry form, so a lookup of that form could reproduce both
+predicted times. The [fixed-receiver control](EMISSION_EPISODES.md#triple-reception-fixed-receiver)
+changes B's contribution to the mean while holding C's prior record fixed.
+Attributing the decision to C also requires a decisive read available to C
+before the visit and a rule that acts on it.
+
 <a id="bibliographic-local-reception"></a>
 ### Can a member tell that its peer received?
 
@@ -105,6 +373,29 @@ dispatch trace to locate the first branch responsible. Moore's finite
 state bounds would require a separately justified finite reduction.
 [Moore, chapter text](https://www.cs.cmu.edu/~cdm/resources/Moore1956-gedanken-experiments.pdf).
 
+For [delayed Coupling recognition](COUPLING_COMPOSITION.md#delayed-coupling-information),
+specify which earlier condition is being diagnosed and which readings are
+available by each visit. Sampath et al., §II.B, p. 1558, define diagnosis
+using the histories compatible with an observation after a bounded delay.
+Here the label is earlier eligibility, the delay is counted in operator
+visits, and the evidence concerns a finite set of deterministic paths.
+Zaatiti et al., definitions 5–7 and theorem 2, pp. 129–130, motivate
+testing indistinguishable projections against concrete executions. Use one
+control sharing the initial reading and another sharing the final reading.
+[Sampath et al., Diagnosability of Discrete-Event Systems](https://web.eecs.umich.edu/~teneket/pubs/DiagnosabilityOfDES-1995.pdf#page=4).
+[Zaatiti et al., Counterexample-Guided Abstraction-Refinement](https://easychair.org/publications/paper/wthm/download).
+
+For [the action test](COUPLING_COMPOSITION.md#delayed-coupling-action),
+give the receiver an explicit writer, register, reader and expiration
+boundary. Compare the same trajectory with that register removed. A
+separate control should preserve a positive historical decision while
+losing present edge admission. Distinguishing the sampled neighbor state
+from its current value follows Nowzari and Cortés, §§3–4, pp. 239–240;
+giving trigger memory its own update rule follows Girard, §2.2. The TNFR
+sampling law, current grammar and link search require their own evidence.
+[Distributed event-triggered coordination](https://doi.org/10.1016/j.automatica.2016.01.069).
+[Dynamic triggering mechanisms](https://arxiv.org/pdf/1301.2182).
+
 The historical `TNFR.pdf`, pp. 83–85, sketches both stabilization and
 a pause after Reception. Its receiver pseudocode leaves the successor
 rule open. To test these ideas, first ask which existing mechanism can
@@ -138,6 +429,50 @@ interval. The paper supplies the numerical distinction. The choice of
 the pre-EN form as target remains a TNFR hypothesis. These sources cover
 the bounded timing question.
 [Shampine and Thompson, *Event location for ordinary differential equations*](https://doi.org/10.1016/S0898-1221(00)00045-6).
+
+<a id="bibliographic-waiting-emission"></a>
+### When would a waiting-driven AL and a held Emission be one activation?
+
+The historical `TNFR.pdf`, pp. 80–82 and 230–231 (same PDF pages),
+describes activation from latency, an increase in EPI and a trace left
+by the event. Pages 163–165 discuss sustaining a glyph in its rhythmic
+expression, and p. 232 discusses relative duration. None of these passages
+gives an AL stopping rule or converts native decisions into elapsed time.
+The [episode contract](EMISSION_EPISODES.md#emission-episode-semigroup)
+provides the comparison case in which a caller supplies a duration and
+the episode records one AL per target at completion.
+
+**Who supplies the time?** Goebel, Sanfelice and Teel distinguish elapsed
+time from the index of discrete transitions. Their example 2.9 admits
+both flow and a jump from the same state (definition 2.6 and example 2.9,
+printed pp. 29–30 and 33, local PDF 44–45 and 48). Bick and Field give
+a closer comparison in §4.10, examples 4.30–4.31 (printed pp. 577–578,
+local PDF 21–22). Reaching a position starts a local stopwatch in
+example 4.31. The model separately specifies how long to wait before
+motion resumes. In TNFR, ask whether the same sequence of native decision
+opportunities could occur at different spacings with the same inputs to
+the waiting rule. If so, the count alone cannot identify elapsed time.
+A claim that the NFR fixes a deadline needs a rule it can evaluate with
+the information available at the decision. [Goebel, Sanfelice and Teel](https://hybrid.soe.ucsc.edu/hybridsystemsbook).
+[Bick and Field](https://doi.org/10.1088/1361-6544/aa4f62).
+[Anta and Tabuada, §3](https://arxiv.org/pdf/0806.0709#page=5).
+
+**What counts as one activation?** Fox and Long, §8, definitions 16–18
+(pp. 94–97), associate the start, end and invariant checks with one
+scheduled durative action. Their construction here treats discrete
+effects and takes the duration from the plan. For TNFR, trace the
+requesting member and each affected node from the state before selection
+through dispatch and proposed completion. Locate the EPI gain, the AL
+entry in the node's word and the activation record. Two boundary records
+can describe one action. Two committed gains or grammar entries on the
+same node would require an explanation even if the final EPI matched.
+[Fox and Long, *PDDL2.1*](https://strathprints.strath.ac.uk/1846/5/Fox_Long_JAIR2003_PDDL2.1_extension_PDDL_expressing_temporal_planning_domains.pdf#page=34).
+
+The [waiting Emission controls](EMISSION_EPISODES.md#native-waiting-emission)
+match duration to the configured gain and live held rate. The
+[next-visit comparison](EMISSION_EPISODES.md#waiting-emission-next-visit)
+uses the distinction between elapsed time and discrete transitions to
+vary the extra flow and the decision opportunity separately.
 
 <a id="bibliographic-origin-joint-resonance"></a>
 ### What would count as a request for joint Resonance?

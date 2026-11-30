@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
+import math
 import random
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
+from ._exact_time import bounded_represented_real, finite_represented_real
 from .alias import get_attr, set_attr
-from .config import get_config
+from .config import get_config, get_param
 from .constants import get_graph_param
 from .constants.aliases import ALIAS_EPI, ALIAS_SI, ALIAS_THETA, ALIAS_VF
-from .rng import make_rng, resolve_graph_seed
+from .rng import make_rng, resolve_graph_seed, validate_graph_seed
 from .types import NodeInitAttrMap
 from .utils import clamp
 
@@ -41,27 +43,34 @@ class InitParams:
     epi_val: float
 
     @classmethod
-    def from_graph(cls, G: "nx.Graph") -> "InitParams":
+    def from_graph(cls, G: "nx.Graph", *, resolve_seed: bool = True) -> "InitParams":
         """Construct ``InitParams`` from ``G.graph`` configuration."""
 
         get_config().validate_config(G.graph)
-        return cls(
-            seed=resolve_graph_seed(G),
+
+        def scalar(key: str) -> float:
+            return finite_represented_real(get_param(G, key), key)[0]
+
+        params = cls(
+            seed=validate_graph_seed(G),
             init_rand_phase=get_graph_param(G, "INIT_RANDOM_PHASE", bool),
-            th_min=get_graph_param(G, "INIT_THETA_MIN"),
-            th_max=get_graph_param(G, "INIT_THETA_MAX"),
+            th_min=scalar("INIT_THETA_MIN"),
+            th_max=scalar("INIT_THETA_MAX"),
             vf_mode=str(get_graph_param(G, "INIT_VF_MODE", str)).lower(),
-            vf_min_lim=get_graph_param(G, "VF_MIN"),
-            vf_max_lim=get_graph_param(G, "VF_MAX"),
+            vf_min_lim=scalar("VF_MIN"),
+            vf_max_lim=scalar("VF_MAX"),
             vf_uniform_min=get_graph_param(G, "INIT_VF_MIN"),
             vf_uniform_max=get_graph_param(G, "INIT_VF_MAX"),
-            vf_mean=get_graph_param(G, "INIT_VF_MEAN"),
-            vf_std=get_graph_param(G, "INIT_VF_STD"),
+            vf_mean=scalar("INIT_VF_MEAN"),
+            vf_std=scalar("INIT_VF_STD"),
             clamp_to_limits=get_graph_param(G, "INIT_VF_CLAMP_TO_LIMITS", bool),
-            si_min=get_graph_param(G, "INIT_SI_MIN"),
-            si_max=get_graph_param(G, "INIT_SI_MAX"),
-            epi_val=get_graph_param(G, "INIT_EPI_VALUE"),
+            si_min=scalar("INIT_SI_MIN"),
+            si_max=scalar("INIT_SI_MAX"),
+            epi_val=scalar("INIT_EPI_VALUE"),
         )
+        if resolve_seed:
+            params.seed = resolve_graph_seed(G)
+        return params
 
 
 def _init_phase(
@@ -75,8 +84,16 @@ def _init_phase(
 ) -> None:
     """Initialise ``θ`` in ``nd``."""
     if override or not any(key in nd for key in ALIAS_THETA):
-        theta = rng.uniform(th_min, th_max) if random_phase else 0.0
-        set_attr(nd, ALIAS_THETA, theta)
+        theta = 0.0
+        if random_phase:
+            if math.isfinite(th_max - th_min):
+                theta = rng.uniform(th_min, th_max)
+            else:
+                # Opposite signs: the convex form avoids an overflowing span
+                # while consuming exactly one draw from the same stream.
+                draw = rng.random()
+                theta = (1.0 - draw) * th_min + draw * th_max
+        set_attr(nd, ALIAS_THETA, finite_represented_real(theta, "theta")[0])
 
 
 def _init_vf(
@@ -108,11 +125,23 @@ def _init_vf(
                 vf_max_lim,
             )
     else:
-        vf = get_attr(nd, ALIAS_VF, 0.5)
+        if not override and any(key in nd for key in ALIAS_VF):
+            return
+        vf = _inherited_vf(nd)
     if clamp_to_limits:
         vf = clamp(vf, vf_min_lim, vf_max_lim)
     if override or not any(key in nd for key in ALIAS_VF):
-        set_attr(nd, ALIAS_VF, vf)
+        set_attr(nd, ALIAS_VF, bounded_represented_real(vf, "νf", minimum=0)[0])
+
+
+def _inherited_vf(nd: NodeInitAttrMap) -> float:
+    return get_attr(
+        nd,
+        ALIAS_VF,
+        0.5,
+        strict=True,
+        conv=lambda raw: finite_represented_real(raw, "inherited νf")[0],
+    )
 
 
 def _init_si_epi(
@@ -130,7 +159,9 @@ def _init_si_epi(
 
     si = rng.uniform(si_min, si_max)
     if override or not any(key in nd for key in ALIAS_SI):
-        set_attr(nd, ALIAS_SI, si)
+        set_attr(
+            nd, ALIAS_SI, bounded_represented_real(si, "Si", minimum=0, maximum=1)[0]
+        )
 
 
 def init_node_attrs(G: "nx.Graph", *, override: bool = True) -> "nx.Graph":
@@ -152,7 +183,9 @@ def init_node_attrs(G: "nx.Graph", *, override: bool = True) -> "nx.Graph":
     graph metadata. Reusing that integer reproduces initialization and the
     graph's runtime random streams for the same node order and operations.
     """
-    params = InitParams.from_graph(G)
+    if not isinstance(override, bool):
+        raise TypeError("override must be a boolean")
+    params = InitParams.from_graph(G, resolve_seed=False)
 
     vf_uniform_min = params.vf_uniform_min
     vf_uniform_max = params.vf_uniform_max
@@ -171,9 +204,19 @@ def init_node_attrs(G: "nx.Graph", *, override: bool = True) -> "nx.Graph":
         # Collapse to VF_MIN when the requested range is entirely below the limit
         params.vf_uniform_min = params.vf_uniform_max = vf_min_lim
 
-    rng = make_rng(cast(int, params.seed), -1, G)
-    for _, nd in G.nodes(data=True):
-        node_attrs = cast(NodeInitAttrMap, nd)
+    if override and params.vf_mode not in ("uniform", "normal"):
+        for nd in G.nodes.values():
+            inherited = _inherited_vf(cast(NodeInitAttrMap, nd))
+            if not params.clamp_to_limits:
+                bounded_represented_real(inherited, "inherited νf", minimum=0)
+
+    rng = make_rng(resolve_graph_seed(G), -1, G)
+    staged = []
+    aliases = ALIAS_THETA + ALIAS_VF + ALIAS_EPI + ALIAS_SI
+    for node, nd in G.nodes(data=True):
+        node_attrs = cast(
+            NodeInitAttrMap, {key: nd[key] for key in aliases if key in nd}
+        )
 
         _init_phase(
             node_attrs,
@@ -205,4 +248,8 @@ def init_node_attrs(G: "nx.Graph", *, override: bool = True) -> "nx.Graph":
             epi_val=params.epi_val,
         )
 
+        staged.append((node, node_attrs))
+
+    for node, updates in staged:
+        G.nodes[node].update(updates)
     return G

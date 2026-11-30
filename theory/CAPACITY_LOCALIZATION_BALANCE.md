@@ -383,7 +383,7 @@ budget and distinguish default-factor finite-clock retention from an active
 zero-pressure equilibrium. Both observers reuse one private exact cycle
 algebra; their hypotheses and public read-outs remain separate.
 Neither note opens a new cycle campaign; the
-[execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate) owns resumption.
+[research program](RESEARCH_PROGRAM.md#research-current-question) owns resumption.
 
 ## 8. A local form-capacity relation: dissipation and restoration criteria
 

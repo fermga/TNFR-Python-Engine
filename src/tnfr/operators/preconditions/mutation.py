@@ -9,22 +9,21 @@ aligning with the architectural pattern used by Coherence (IL) and Dissonance (O
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from ...types import NodeId, TNFRGraph
     import logging
 
-from ...alias import get_attr
 from ...config.operator_names import BIFURCATION_WINDOW, DESTABILIZERS
-from ...constants.aliases import ALIAS_VF
 from .._mutation_gate import (
+    _read_mutation_capacity,
     mutation_threshold_sample,
     validate_mutation_capacity,
     validate_mutation_threshold,
 )
 from ..grammar_debt import read_grammar_state
+from ..grammar_types import glyph_function_name
 from . import OperatorPreconditionError
 
 __all__ = [
@@ -206,9 +205,7 @@ def validate_grammar_u4b(
 
         logger = logging.getLogger(__name__)
 
-    # Get glyph history
     grammar_state = read_grammar_state(G.nodes[node])
-    glyph_history = grammar_state.history
     strict_validation = bool(G.graph.get("VALIDATE_OPERATOR_PRECONDITIONS", False))
     require_il = strict_validation or bool(
         G.graph.get("ZHIR_REQUIRE_IL_PRECEDENCE", False)
@@ -216,59 +213,48 @@ def validate_grammar_u4b(
     require_destabilizer = strict_validation or bool(
         G.graph.get("ZHIR_REQUIRE_DESTABILIZER", False)
     )
-    if not glyph_history:
-        if require_il or require_destabilizer:
-            raise OperatorPreconditionError(
-                "Mutation", "U4b cannot be verified without glyph history"
-            )
-        logger.warning(
-            f"Node {node}: No glyph history available. Cannot verify U4b compliance."
-        )
-        return {
-            "destabilizer_operator": None,
-            "destabilizer_distance": None,
-            "recent_history": [],
-        }
-
-    # Import glyph_function_name to convert glyphs to operator names
-    from ..grammar import glyph_function_name
-
-    # Convert history to operator names
-    history_names = [glyph_function_name(g) for g in glyph_history]
-
-    # Part 1: Check for prior IL (Coherence)
-    il_found = grammar_state.prior_coherence
-
-    if require_il and not il_found:
+    context = _recent_destabilizer_context(grammar_state.history)
+    if not grammar_state.history and not (require_il or require_destabilizer):
+        logger.warning("Node %r: No retained glyph history for U4b recency.", node)
+    if require_il and not grammar_state.prior_coherence:
         raise OperatorPreconditionError(
             "Mutation",
             "U4b violation: ZHIR requires prior IL (Coherence) for stable "
             "transformation base. "
             "Apply Coherence before mutation sequence. "
             "Recent history: "
-            f"{history_names[-5:] if len(history_names) > 5 else history_names}",
+            f"{context['recent_history']}",
         )
 
-    if il_found:
+    if grammar_state.prior_coherence:
         logger.debug(
             f"Node {node}: ZHIR IL precedence satisfied (prior Coherence found)"
         )
 
-    # Compute the context without writing it. A rejected validation must not
-    # leave metadata that falsely reports an accepted mutation path.
-    context = record_destabilizer_context(G, node, logger, record=False, emit_log=False)
-    destabilizer_found = context.get("destabilizer_operator")
-
-    if require_destabilizer and destabilizer_found is None:
-        recent_history = context.get("recent_history", [])
+    if require_destabilizer and context["destabilizer_operator"] is None:
         raise OperatorPreconditionError(
             "Mutation",
-            "U4b violation: ZHIR requires recent destabilizer (OZ/VAL/etc) "
-            "within ~3 ops. "
-            f"Recent history: {recent_history}. "
-            "Apply Dissonance or Expansion to elevate ΔNFR first.",
+            "U4b violation: ZHIR requires a recent destabilizer (OZ, VAL or ZHIR) "
+            f"within {BIFURCATION_WINDOW} operations. "
+            f"Recent history: {context['recent_history']}.",
         )
     return context
+
+
+def _recent_destabilizer_context(history: tuple[str, ...]) -> dict[str, object]:
+    recent = [glyph_function_name(g) for g in history[-BIFURCATION_WINDOW:]]
+    for distance, name in enumerate(reversed(recent), start=1):
+        if name in DESTABILIZERS:
+            return {
+                "destabilizer_operator": name,
+                "destabilizer_distance": distance,
+                "recent_history": recent,
+            }
+    return {
+        "destabilizer_operator": None,
+        "destabilizer_distance": None,
+        "recent_history": recent,
+    }
 
 
 def record_destabilizer_context(
@@ -329,56 +315,12 @@ def record_destabilizer_context(
     >>> context["destabilizer_operator"]  # doctest: +SKIP
     'dissonance'
     """
-    if logger is None:
-        import logging
-
-        logger = logging.getLogger(__name__)
-
-    # Get glyph history from node
     history = read_grammar_state(G.nodes[node]).history
-    if not history:
-        # No retained history supplies a recent destabilizer observation.
-        context: dict[str, object] = {
-            "destabilizer_operator": None,
-            "destabilizer_distance": None,
-            "recent_history": [],
-        }
-        if record:
-            G.nodes[node]["_mutation_context"] = context
-        return context
-
-    # Import glyph_function_name to convert glyphs to operator names
-    from ..grammar import glyph_function_name
-
-    # Get recent history within the single structural-relaxation window
-    recent = (
-        list(history)[-BIFURCATION_WINDOW:]
-        if len(history) > BIFURCATION_WINDOW
-        else list(history)
-    )
-    recent_names = [glyph_function_name(g) for g in recent]
-
-    # Search backwards for any destabilizer ({OZ, ZHIR, VAL}) within the window
-    destabilizer_found = None
-    destabilizer_distance = None
-
-    for i, op_name in enumerate(reversed(recent_names)):
-        distance = i + 1  # Distance from mutation (1 = immediate predecessor)
-        if op_name in DESTABILIZERS and distance <= BIFURCATION_WINDOW:
-            destabilizer_found = op_name
-            destabilizer_distance = distance
-            break
-
-    # Store context in node metadata for telemetry
-    context = {
-        "destabilizer_operator": destabilizer_found,
-        "destabilizer_distance": destabilizer_distance,
-        "recent_history": recent_names,
-    }
+    context = _recent_destabilizer_context(history)
     if record:
         G.nodes[node]["_mutation_context"] = context
 
-    if emit_log:
+    if emit_log and history:
         emit_destabilizer_context_log(node, context, logger)
 
     return context
@@ -415,7 +357,9 @@ def emit_destabilizer_context_log(
 
 
 def diagnose_mutation_readiness(G: TNFRGraph, node: NodeId) -> dict:
-    """Comprehensive diagnostic for ZHIR readiness.
+    """Diagnose observed growth, structural capacity and U4b context for ZHIR.
+
+    Execution separately checks the full live grammar and phase proposal.
 
     Analyzes node state and returns detailed readiness report with:
     - Overall readiness boolean
@@ -436,7 +380,8 @@ def diagnose_mutation_readiness(G: TNFRGraph, node: NodeId) -> dict:
         {
             "ready": bool,
             "checks": {
-                "minimum_vf": {"passed": bool, "value": float, "threshold": float},
+                "minimum_vf": {"passed": bool, "value": float | None,
+                               "threshold": float | None},
                 "threshold_crossing": {"passed": bool, "depi_dt": float, "xi": float},
                 "il_precedence": {"passed": bool, "found": bool},
                 "recent_destabilizer": {
@@ -456,35 +401,32 @@ def diagnose_mutation_readiness(G: TNFRGraph, node: NodeId) -> dict:
     >>> report = diagnose_mutation_readiness(G, node)
     >>> report["ready"]  # doctest: +SKIP
     False
-    >>> report["recommendations"]  # doctest: +SKIP
-    ['Apply IL (Coherence) for stable base',
-     'Apply OZ (Dissonance) to elevate ΔNFR', ...]
     """
-    import logging
-
     checks: dict[str, dict[str, object]] = {}
     recommendations = []
 
     # Check 1: Minimum νf
-    vf = float(get_attr(G.nodes[node], ALIAS_VF, 0))
-    min_vf = float(G.graph.get("ZHIR_MIN_VF", 0.0))
-    vf_passed = (
-        math.isfinite(vf)
-        and math.isfinite(min_vf)
-        and min_vf >= 0.0
-        and vf > 0.0
-        and vf >= min_vf
-    )
-    checks["minimum_vf"] = {
-        "passed": vf_passed,
-        "value": vf,
-        "threshold": min_vf,
-    }
-    if not vf_passed:
-        recommendations.append(
-            f"Increase νf: current={vf:.3f}, required={min_vf:.3f}. "
-            f"Apply VAL (Expansion) or NAV (Transition) to raise structural frequency."
-        )
+    try:
+        vf, min_vf = _read_mutation_capacity(G.nodes[node], G.graph)
+    except OperatorPreconditionError as exc:
+        checks["minimum_vf"] = {
+            "passed": False,
+            "value": None,
+            "threshold": None,
+            "reason": str(exc),
+        }
+        recommendations.append(str(exc))
+    else:
+        vf_passed = vf > 0.0 and vf >= min_vf
+        checks["minimum_vf"] = {
+            "passed": vf_passed,
+            "value": vf,
+            "threshold": min_vf,
+        }
+        if not vf_passed:
+            recommendations.append(
+                f"ZHIR requires positive νf at or above {min_vf:g}; current={vf:g}."
+            )
 
     # Check 2: use the same signed, strict, non-mutating sample as runtime.
     sample = None
@@ -512,7 +454,8 @@ def diagnose_mutation_readiness(G: TNFRGraph, node: NodeId) -> dict:
             )
 
     # Check 3: IL precedence. Admit the trace without consuming an iterator.
-    il_found = read_grammar_state(G.nodes[node]).prior_coherence
+    grammar_state = read_grammar_state(G.nodes[node])
+    il_found = grammar_state.prior_coherence
 
     checks["il_precedence"] = {
         "passed": il_found,
@@ -524,14 +467,7 @@ def diagnose_mutation_readiness(G: TNFRGraph, node: NodeId) -> dict:
         )
 
     # Check 4: Recent destabilizer
-    logger = logging.getLogger(__name__)
-    context = record_destabilizer_context(
-        G,
-        node,
-        logger,
-        record=False,
-        emit_log=False,
-    )
+    context = _recent_destabilizer_context(grammar_state.history)
     destabilizer_found = context.get("destabilizer_operator") is not None
 
     checks["recent_destabilizer"] = {
@@ -541,8 +477,8 @@ def diagnose_mutation_readiness(G: TNFRGraph, node: NodeId) -> dict:
     }
     if not destabilizer_found:
         recommendations.append(
-            "Apply destabilizer (OZ/VAL) within last ~3 operations to elevate "
-            "ΔNFR (U4b Part 2)."
+            "U4b requires an accepted destabilizer (OZ, VAL or ZHIR) within "
+            f"the last {BIFURCATION_WINDOW} operations."
         )
 
     # Check 5: the successful threshold sample is also the authority for

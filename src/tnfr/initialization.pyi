@@ -28,7 +28,7 @@ class InitParams:
     epi_val: float
 
     @classmethod
-    def from_graph(cls, G: nx.Graph) -> InitParams: ...
+    def from_graph(cls, G: nx.Graph, *, resolve_seed: bool = True) -> InitParams: ...
 
 def _init_phase(
     nd: NodeInitAttrMap,

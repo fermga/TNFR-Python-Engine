@@ -826,9 +826,8 @@ The exact regression extension in
 [test_constitutive_variational_scope.py](../tests/physics/test_constitutive_variational_scope.py)
 reuses the existing forced-potential helper and exact semidefinite primitive.
 No new public certificate, runtime potential or phase/capacity update is
-needed for this bounded result. The
-[single execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md) records the
-constitutive decision required before another origin experiment.
+needed for this bounded result. An origin experiment would also need a law
+that supplies the source.
 
 ### 13.6 Exact state-dependent metric for canonical phase pressure
 
@@ -1179,9 +1178,7 @@ No second field-energy implementation or phase solver is introduced.
 
 The new result is the intrinsic metric/cost representation and its
 conditional implications. A law generating a joint source, its reciprocal
-response, and an appropriate phase/capacity time scale remain open. The
-[single execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md) retains those
-dependencies before any maintenance experiment.
+response, and an appropriate phase/capacity time scale remain open.
 
 ### 13.8 Structural restrictions do not select the auxiliary potential
 
@@ -1356,7 +1353,7 @@ Controls reuse the existing forced-support solver and the shared prism
 geometry/phase-metric fixture:
 [auxiliary freedom](../tests/physics/test_phase_auxiliary_freedom.py) and
 [compatibility and stability](../tests/physics/test_joint_source_compatibility_stability.py).
-The [single execution plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+The [research program](RESEARCH_PROGRAM.md#research-current-question)
 owns the next admission gate; no new potential, dynamics API or trajectory
 is introduced here.
 
@@ -1486,10 +1483,9 @@ a derivation. Neither this frequency nor the auxiliary graph-wave
 The exact controls are in
 [test_resonant_pattern_scope.py](../tests/physics/test_resonant_pattern_scope.py).
 They reuse the shared prism and regional budgets, and separate the analytic
-source from represented runtime pressure. The
-[resonant-persistence audit](NODAL_RESEARCH_STRATEGY.md#resonant-persistence-and-pulse-audit)
-maps the existing implementations; the single execution plan retains the
-constitutive gate for a real autonomous mechanism.
+source from represented runtime pressure. The [resonance foundations](nodal/RESONANCE_FOUNDATIONS.md#resonance-scope)
+distinguish response from recurrence. An autonomous operator mechanism also
+requires an [occurrence law](nodal/OPERATOR_PULSE_CLOSURE.md#operator-pulse-causal-closure).
 
 ### 13.12 Oriented source/form work without a selected clock
 
@@ -2580,7 +2576,7 @@ motor, physically validated, uniquely selected by NFR identity, or shown to
 generate support/capacity. Exact pullback, Jacobi, production-source boundary,
 balance and mode controls are in
 [cotangent exchange scope](../tests/physics/test_cotangent_phase_exchange_scope.py).
-The [single plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate) owns
+The [research program](RESEARCH_PROGRAM.md#research-current-question) owns
 subsequent work; no trajectory was used to select this law.
 
 ### 13.22 A finite C8 prediction fixed before numerical evaluation
@@ -3071,9 +3067,8 @@ The audit verdict is **conditional model with a derived hierarchy law and
 explicit integration gaps**, not a complete emergent theory and not a failed
 nodal identity. Known principles permit several completions; no reviewed
 law yet derives formation, identity, interaction, capacity and support
-together from those principles. The
-[single plan](research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate) places
-constitutive/scale admission before further C8 identity experiments. The
+together from those principles. Extrapolating the C8 identity requires a
+constitutive law and a justified change of scale. The
 [scope tests](../tests/physics/test_cotangent_phase_exchange_scope.py) retain
 the exact alternative-family, inherited-scale and production-pressure
 counterexamples without another trajectory or a public tuning parameter.

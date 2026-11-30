@@ -8,6 +8,7 @@ import networkx as nx
 import pytest
 
 from tnfr.operators.definitions import Transition
+from tnfr.operators.metrics import transition_metrics
 from tnfr.operators.network_stage import execute_pointwise_stage
 from tnfr.operators.preconditions import OperatorPreconditionError, validate_transition
 
@@ -108,3 +109,193 @@ def test_latency_flag_is_not_coerced_by_truthiness():
     graph.nodes[0]["latent"] = "false"
     with pytest.raises(OperatorPreconditionError, match="latent"):
         validate_transition(graph, 0)
+
+
+@pytest.mark.parametrize(
+    "route", ("public", "stage", "detect", "transform", "latency", "metrics")
+)
+@pytest.mark.parametrize(
+    "value",
+    (
+        True,
+        "0.75",
+        Q(1, 10**400),
+        {"continuous": [0.5, 0.75], "discrete": [], "grid": [0, 1]},
+    ),
+)
+def test_nav_cannot_scalarize_invalid_form_before_compatibility_actions(route, value):
+    graph = _graph()
+    graph.nodes[0].update(EPI=value, epi=0.75, latent=True, preserved_epi=0.75)
+    before = deepcopy(graph)
+    operator = Transition()
+    with pytest.raises(ValueError, match="EPI"):
+        if route in ("public", "stage"):
+            _apply(graph, route)
+        elif route == "detect":
+            operator._detect_regime(graph, 0)
+        elif route == "transform":
+            operator._apply_structural_transition(graph, 0, "latent")
+        elif route == "latency":
+            operator._handle_latency_transition(graph, 0)
+        else:
+            transition_metrics(graph, 0, 0.0, 1.0, 0.0)
+    assert nx.utils.graphs_equal(graph, before)
+
+
+def test_nav_metrics_classify_zero_baseline_and_preserve_signed_ratios():
+    graph = _graph()
+    graph.nodes[0].update(EPI=0.75, delta_nfr=-2e-12)
+    observed = transition_metrics(graph, 0, -1e-12, 1.0, 0.0, 0.0)
+    assert observed["regime_origin"] == "active"
+    assert (
+        observed["regime_destination"]
+        == Transition()._detect_regime(graph, 0)
+        == "resonant"
+    )
+    assert observed["epi_preservation"] is None
+    assert observed["dnfr_damping_ratio"] == 2.0
+    graph.nodes[0]["EPI"] = -0.75
+    observed = transition_metrics(graph, 0, 0.0, 0.0, 0.0, -0.5)
+    assert observed["epi_preservation"] == 1.5
+    assert observed["vf_scaling_factor"] is None
+    assert observed["dnfr_damping_ratio"] is None
+
+
+def test_nav_preserves_uniform_signed_form_and_unrepresentable_ratio_is_unavailable():
+    graph = _graph()
+    graph.nodes[0]["EPI"] = {
+        "continuous": [-0.75, -0.75],
+        "discrete": [-0.75],
+        "grid": [0, 1],
+    }
+    assert Transition()._detect_regime(graph, 0) == "active"
+    observed = transition_metrics(graph, 0, 0.0, 1.0, 0.0, -0.75)
+    assert observed["epi_preservation"] == 1.0
+    observed = transition_metrics(graph, 0, 0.0, 1.0, 0.0, 5e-324)
+    assert observed["epi_preservation"] is None
+
+
+@pytest.mark.parametrize("route", ("public", "stage"))
+def test_nav_observation_uses_only_latency_closed_by_this_event(route):
+    graph = _graph()
+    graph.graph["COLLECT_OPERATOR_METRICS"] = True
+    graph.nodes[0].update(latent=True, silence_duration=7.0, preserved_epi=0.5)
+    _apply(graph, route)
+    assert graph.nodes[0]["silence_duration"] == 7.0
+    assert graph.graph["operator_metrics"][-1]["latency_duration"] is None
+
+    graph.nodes[0].update(latent=True, latency_start_time="2020-01-01T00:00:00+00:00")
+    _apply(graph, route)
+    seconds = graph.nodes[0]["silence_duration"]
+    assert seconds > 7.0
+    assert graph.graph["operator_metrics"][-1]["latency_duration"] == seconds
+
+    _apply(graph, route)
+    assert graph.nodes[0]["silence_duration"] == seconds
+    assert graph.graph["operator_metrics"][-1]["latency_duration"] is None
+
+
+def _native_graph():
+    from tnfr.config import inject_defaults
+
+    graph = nx.empty_graph(1)
+    inject_defaults(graph)
+    graph.graph.update(
+        GRAMMAR_CANON={"enabled": True},
+        GRAMMAR_REJECTION_MODE="raise",
+        VALIDATE_OPERATOR_PRECONDITIONS=True,
+        NAV_RANDOM=False,
+        RANDOM_SEED=17,
+        SELECTOR_THRESHOLDS={"si_hi": 0.8, "si_lo": 0.2, "dnfr_hi": 0.5},
+        GLYPH_SELECTOR_MARGIN=0.0,
+        AL_MAX_LAG=100,
+        EN_MAX_LAG=100,
+    )
+    graph.nodes[0].update(
+        EPI=0.5, nu_f=1.0, delta_nfr=0.25, theta=0.0, Si=0.5, glyph_history=["AL", "IL"]
+    )
+    return graph
+
+
+@pytest.mark.parametrize("route", ["glyph", "native", "public", "stage"])
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("nu_f", True),
+        ("nu_f", -1),
+        ("nu_f", "1"),
+        ("nu_f", float("inf")),
+        ("nu_f", Q(1, 10**400)),
+        ("delta_nfr", True),
+        ("delta_nfr", "0.25"),
+        ("delta_nfr", Q(1, 10**400)),
+    ],
+)
+def test_requested_transition_rejects_invalid_raw_coordinate(route, key, value):
+    from tnfr.operators import apply_glyph
+    from tnfr.dynamics.selectors import apply_native_operator_batch
+    from tnfr.constants.aliases import ALIAS_DNFR, ALIAS_VF
+
+    graph = _native_graph()
+    data = graph.nodes[0]
+    aliases = ALIAS_DNFR if key == "delta_nfr" else ALIAS_VF
+    data[aliases[1]] = 1.0
+    data[key] = value
+    word = list(data["glyph_history"])
+    observations = []
+    before = deepcopy(data)
+    metadata_keys = tuple(graph.graph)
+    with pytest.raises((OperatorPreconditionError, ValueError, TypeError)):
+        if route == "native":
+            apply_native_operator_batch(
+                graph, graph.graph.get("history", {}), decision_trace=observations
+            )
+        elif route == "glyph":
+            apply_glyph(graph, 0, "NAV")
+        else:
+            _apply(graph, route)
+    assert data["glyph_history"] == word and data["delta_nfr"] == before["delta_nfr"]
+    assert data.get("_rng_jitter_progress") == before.get("_rng_jitter_progress")
+    if route == "native":
+        assert observations and observations[0].applied_glyph is None
+    else:
+        assert data == before
+        if route == "glyph":
+            assert tuple(graph.graph) == metadata_keys
+
+
+@pytest.mark.parametrize("capacity", [0.0, 1.0])
+@pytest.mark.parametrize("random_mode", [False, True])
+def test_native_and_direct_transition_share_signed_seeded_arithmetic(
+    capacity, random_mode
+):
+    from tnfr.operators import apply_glyph
+    from tnfr.dynamics.selectors import apply_native_operator_batch
+
+    native = _native_graph()
+    native.nodes[0].update(nu_f=capacity, delta_nfr=-0.25)
+    native.graph["NAV_RANDOM"] = random_mode
+    direct = deepcopy(native)
+    trace = []
+    apply_native_operator_batch(
+        native, native.graph.get("history", {}), decision_trace=trace
+    )
+    apply_glyph(direct, 0, "NAV")
+    assert trace[0].applied_glyph == "NAV"
+    assert native.nodes[0]["delta_nfr"] == direct.nodes[0]["delta_nfr"]
+
+
+def test_unwrapped_node_protocol_rejects_before_random_draw(monkeypatch):
+    from types import SimpleNamespace
+    from tnfr import operators
+    from tnfr.errors import TNFRValueError
+
+    node = SimpleNamespace(graph={"NAV_RANDOM": True}, dnfr=-0.25, vf=True)
+
+    def unexpected(*args):
+        pytest.fail("NAV attempted a random draw with invalid capacity")
+
+    monkeypatch.setattr(operators, "random_jitter", unexpected)
+    with pytest.raises(TNFRValueError, match="nu_f state"):
+        operators._op_NAV(node, {"NAV_eta": 0.5, "NAV_jitter": 0.2})
+    assert node.dnfr == -0.25

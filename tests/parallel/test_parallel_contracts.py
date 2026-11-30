@@ -15,6 +15,7 @@ from tnfr.parallel import FractalPartitioner
 from tnfr.parallel.distributed import (
     TNFRDistributedEngine,
     _compute_si_chunk,
+    _prepare_si_chunks,
     _distributed_compute_kwargs,
     _merge_si_chunks,
 )
@@ -75,7 +76,10 @@ def test_distributed_engine_rejects_invalid_chunk_size(chunk_size):
 def test_chunk_worker_matches_global_si_without_reconstructing_graph_kind(graph_type):
     graph = _graph(graph_type)
     expected = compute_Si(graph, inplace=False, n_jobs=1)
-    actual = _compute_si_chunk(list(graph), graph, {"inplace": False, "n_jobs": 1})
+    chunks = _prepare_si_chunks(graph, 1, {"inplace": False, "n_jobs": 1})
+    actual = _merge_si_chunks(
+        list(graph), [_compute_si_chunk(*args) for args in chunks]
+    )
     assert actual == pytest.approx(expected)
     assert type(graph) is graph_type
 
@@ -86,9 +90,9 @@ def test_chunk_worker_propagates_metric_errors(monkeypatch):
     def fail(*args, **kwargs):
         raise RuntimeError("measured failure")
 
-    monkeypatch.setattr(sense_index, "compute_Si", fail)
+    monkeypatch.setattr(sense_index, "_compute_si_python_chunk", fail)
     with pytest.raises(RuntimeError, match="measured failure"):
-        _compute_si_chunk(["a"], _graph(), {"inplace": False, "n_jobs": 1})
+        _compute_si_chunk(*_prepare_si_chunks(_graph(), 1, {})[0])
 
 
 @pytest.mark.parametrize(

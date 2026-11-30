@@ -1041,7 +1041,7 @@ controls without activating the retired lab.
 ## 13. Reference questions and research boundaries
 
 These questions are a secondary inventory, not an active task queue. The
-[FIVE_STAGE_EXECUTION_PLAN.md](research/FIVE_STAGE_EXECUTION_PLAN.md) owns priorities;
+[research program](RESEARCH_PROGRAM.md#research-current-question) owns priorities;
 arithmetic reuse does not replace the current joint nodal emergence objective.
 
 ### 13.1 Computational
