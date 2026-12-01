@@ -12,13 +12,10 @@ import mpmath
 import networkx as nx
 import pytest
 
-from tnfr.dynamics.relational import RelationalExchangeModel
 from tnfr.errors import TNFRValueError
-from tnfr.mathematics._rational_interval import I
 from tnfr.operators._thol_config import resolve_thol_bifurcation_threshold
 from tnfr.operators.nodal_equation import observe_structural_acceleration
 from tnfr.physics.relational_observations import bound_relational_sample_jet_budget
-from tnfr.physics.relational_sine_support import bound_relational_sine_support_exchange
 
 
 def _difference(times, values):
@@ -145,20 +142,3 @@ def test_whole_window_rational_margins_precede_capacity_comparison():
     assert source_margin - horizon / 128 > Q(1, 2**17)
     assert 128**2 / Q(2**17) == Q(1, 8)
     assert Q(1, 8) > Q(resolve_thol_bifurcation_threshold({}))
-
-
-def test_equilibrium_is_a_counterexample_to_universal_capacity_triggering():
-    graph = nx.path_graph(2)
-    for node in graph:
-        graph.nodes[node].update(EPI=Q(5, 16), theta=0, nu_f=128)
-    report = bound_relational_sine_support_exchange(
-        graph,
-        reference_model=RelationalExchangeModel(
-            1, epi_weight=0, phase_domain="regular"
-        ),
-    )
-    assert report.form_rates == (I(0), I(0))
-    assert report.phase_rates == (I(0), I(0))
-    assert all(value.contains(Q(0)) for value in report.form_acceleration_bounds())
-    # A theoretical field does not populate a timestamped history.
-    assert not observe_structural_acceleration(graph, 0).available

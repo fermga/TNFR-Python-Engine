@@ -264,7 +264,7 @@ numerical trajectory or its outcome. No broader formation sweep, new state
 primitive or unsupported singular continuation is justified by this local
 existence result. The sole execution queue owns the next gate.
 
-The [exact cycle observer](../../src/tnfr/physics/phase_resultant_sectors.py)
+The [exact cycle observer](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/phase_resultant_sectors.py)
 reuses the existing support geometry and rational scalar owner. It records
 ordinary/derived winding and both resultant boundary types from declared exact
 turns, leaving live radians and runtime admission separate. The

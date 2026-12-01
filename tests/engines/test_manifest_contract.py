@@ -2,9 +2,6 @@
 
 import json
 import math
-import os
-import subprocess
-import sys
 from copy import deepcopy
 from pathlib import Path
 
@@ -17,14 +14,12 @@ from scripts.run_self_optimization import (
     parse_args,
     run,
 )
-from tnfr.constants.aliases import ALIAS_THETA, ALIAS_VF
 from tnfr.engines.manifest import (
     collect_manifest_telemetry,
     decode_graph,
     encode_graph,
     write_manifest_bundle,
 )
-from tnfr.parallel import FractalPartitioner
 
 
 @pytest.mark.parametrize(
@@ -146,63 +141,6 @@ def test_manifest_telemetry_matches_analytic_coherence():
     assert telemetry["structural_potential_range"] == [0.5, 0.5]
     assert isinstance(telemetry["sense_index"], float)
     assert encode_graph(graph) == before
-
-
-@pytest.mark.parametrize("adaptive", [False, True])
-def test_partition_limit_covers_coherent_graph_without_loss(adaptive):
-    graph = nx.path_graph(["n0", 1, "n2", 3, "n4", 5, "n6"])
-    nx.set_node_attributes(graph, 1.0, "vf")
-    partitions = FractalPartitioner(
-        max_partition_size=2,
-        adaptive=adaptive,
-        use_spatial_index=False,
-    ).partition_network(graph)
-    assert [len(nodes) for nodes, _ in partitions] == [2, 2, 2, 1]
-    assert set().union(*(nodes for nodes, _ in partitions)) == set(graph)
-    assert sum(len(nodes) for nodes, _ in partitions) == len(graph)
-    for nodes, subgraph in partitions:
-        assert nx.utils.graphs_equal(subgraph, graph.subgraph(nodes))
-
-
-def test_zero_structural_aliases_take_precedence_in_partition_coherence():
-    graph = nx.path_graph(2)
-    graph.nodes[0].update(
-        {ALIAS_VF[0]: 0.0, "vf": 7.0, ALIAS_THETA[0]: 0.0, "phase": 3.0}
-    )
-    graph.nodes[1].update({ALIAS_VF[0]: 0.0, ALIAS_THETA[0]: 0.0})
-    partitioner = FractalPartitioner(use_spatial_index=False)
-    assert partitioner._compute_community_coherence(graph, {0}, 1) == pytest.approx(1.0)
-
-
-def test_single_node_partition_with_spatial_index():
-    partitions = FractalPartitioner().partition_network(nx.empty_graph(1))
-    assert len(partitions) == 1 and partitions[0][0] == {0}
-
-
-def test_partition_seed_and_ties_are_independent_of_python_hash_seed():
-    source = Path(__file__).resolve().parents[2] / "src"
-    script = f"""
-import sys, json
-sys.path.insert(0, {str(source)!r})
-import networkx as nx
-from tnfr.parallel import FractalPartitioner
-graph = nx.path_graph(['left', 'middle', 'right'])
-for node, phase in zip(graph, [0., .8, 1.6]):
-    graph.nodes[node].update(vf=1., phase=phase)
-parts = FractalPartitioner(max_partition_size=2, coherence_threshold=.85, use_spatial_index=False, adaptive=False).partition_network(graph)
-print(json.dumps([[n for n in graph if n in nodes] for nodes, _ in parts]))
-"""
-    outputs = []
-    for hash_seed in (1, 42):
-        result = subprocess.run(
-            [sys.executable, "-c", script],
-            check=True,
-            capture_output=True,
-            text=True,
-            env={**os.environ, "PYTHONHASHSEED": str(hash_seed)},
-        )
-        outputs.append(json.loads(result.stdout.strip().splitlines()[-1]))
-    assert outputs[0] == outputs[1] == [["left", "middle"], ["right"]]
 
 
 def test_dry_run_deltas_are_not_archived_manifest_drift():

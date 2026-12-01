@@ -9,9 +9,9 @@ from __future__ import annotations
 import hashlib
 import math
 import struct
-from weakref import WeakValueDictionary
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping
+from weakref import WeakValueDictionary
 
 from .._exact_time import finite_represented_real
 from ..alias import get_theta_attr

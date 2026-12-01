@@ -191,27 +191,18 @@ same complete law.
 | Operator-word studies | `StudySpec` / `run_study`, `Network.evolve` | Registered words execute through shared atomic stages; cycles count complete words. |
 | Configured nodal runtime | `runtime.step` | Pressure refresh, optional selection, integration and later phase/capacity updates follow the schedule above. |
 | Native relational law | `Network.relational_exchange`, `Network.step_relational` | `dynamics/relational.py` owns the neighbor-resultant Arg field and atomic Euler step. |
-| Normalized-sine comparison law | `physics/relational_sine_*` functions | Detached observations, theorem assessments and separately requested validated flow bounds; no native dispatch or default replacement. |
 | Supplied observations or linear models | Regional, sample-jet and exact linear-observation functions | The caller supplies the observation map, input law or error premises; a reader does not create them. |
 
 Native `phase_domain` values (`acute`, `positive_resultant`, `regular`) select
-admission domains for the **same native law**. Sine readers reuse a regular
-`RelationalExchangeModel` as an explicit coefficient/storage reference, but
-capture graph/scalar state without evaluating native Arg admission. Their
-baseline law identifier is `normalized_sine_reciprocal_exchange`. The declared
-`current_squared_reciprocal_mobility` counterfamily shares that capture and
-storage but changes both rate rows; its readers retain the separate law ID.
-Shared arithmetic does not transfer baseline recurrence or pulse theorems. The
+admission domains for the **same native law**. The
 [execution contract](docs/contracts/relational/RELATIONAL_EXECUTION.md#conditional-relational-execution)
-and [sine contract](docs/contracts/relational/SINE_COMPARISON_AND_INFERENCE.md#detached-normalized-sine-complete-law-comparison)
-own the exact domains and differences.
+owns the exact domains.
 
 Coefficient admission has one base owner:
 `dynamics/relational.py::_relational_model_coefficients`. The constructor
 normalizes weights once; later readers validate the stored coefficients without
-renormalizing them. Native staging and `_sine_admission.py` both use that owner.
-The sine wrapper adds the regular reference-model requirement, while each
-consumer retains its stronger loss, capacity and numerical-budget premises.
+renormalizing them. Each consumer retains its stronger loss, capacity and
+numerical-budget premises.
 `_exact_time.py` distinguishes exact rational admission from finite represented
 materialization; a consumer that requires a float must reject nonzero values
 lost in that conversion.
@@ -228,8 +219,7 @@ lost in that conversion.
 | [`mathematics/krylov.py`](src/tnfr/mathematics/krylov.py) | Exact rational rank, Krylov reachability and Hankel moment calculations under their declared input/output premises. |
 | [`mathematics/_phase_resultant_chamber.py`](src/tnfr/mathematics/_phase_resultant_chamber.py) | Rational trigonometric/resultant bounds, principal-argument charts and supplied-rate kinematics. Reused geometry does not transfer a law. |
 | [`mathematics/_validated_taylor.py`](src/tnfr/mathematics/_validated_taylor.py) | Strict Picard tubes and Taylor remainders; comparison propagation retains its 1–24-coordinate policy, while direct source-box propagation has its separate 1–64-coordinate policy. Each flow adapter retains its layout and other admission budgets. |
-| [`physics/_sine_flow.py`](src/tnfr/physics/_sine_flow.py) | Complete normalized-sine form/phase field on admitted geometry, reusing held degree/law factors for interval and jet evaluation. |
-| [`mathematics/_validated_metric.py`](src/tnfr/mathematics/_validated_metric.py) | Reuses Picard/Taylor machinery while retaining an SPD-metric radius between steps. The caller proves its whole-tube logarithmic bound; local truncation/rounding errors enter the same norm. Coordinate projections do not replace the retained uncertainty. |
+| [`mathematics/_validated_metric.py`](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/mathematics/_validated_metric.py) | Reuses Picard/Taylor machinery while retaining an SPD-metric radius between steps. The caller proves its whole-tube logarithmic bound; local truncation/rounding errors enter the same norm. Coordinate projections do not replace the retained uncertainty. |
 | [`sdk/relational_reports.py`](src/tnfr/sdk/relational_reports.py) | Shared exact JSON projection and supported report delegation, using the atomic SDK writer; not a checkpoint or provenance authenticator. |
 
 Native regional reports consume `dynamics/relational.py`, preserving its nodal
@@ -251,63 +241,6 @@ The [theory-to-execution map](theory/THEORY_TO_EXECUTION.md) owns the
 module/proof/test inventory. Public admission and outputs belong to the
 [native relational contract](docs/contracts/relational/RELATIONAL_CAPTURE_AND_MEMORY.md).
 A small residual cannot substitute for a theorem's full hypothesis set.
-
-#### Normalized-sine proof adapters
-
-The sine layer shares four boundaries:
-
-1. `_sine_admission.py` delegates stored model coefficients to the native
-   coefficient owner, then adds the sine reference-model requirements.
-2. `relational_sine_comparison.py` owns detached state reconstruction, rates,
-   work and resultant kinematics. Mobility and regional/mediated readers reuse
-   these primitives while retaining their own complete-law identifiers.
-3. `_sine_preparation.py` supplies weighted preparation and uncertainty bounds.
-   It also owns exact bounded-length admission of ordered coordinate rows;
-   consumers reuse that admission without loading unrelated acquisition
-   machinery. Forecasts share validated Taylor/metric kernels and retain
-   environmental state, hidden initialization and original error associations.
-4. `sdk/relational_reports.py` delegates reports and projects exact JSON values;
-   it neither installs a solver nor authenticates an evaluated response.
-
-The private `_organized_*` and `_localized_*` instruments assess collective
-state, interaction, identity, event work and observations under declared
-complete laws. They are not public SDK dispatch or native evolution methods.
-For example, organized winding readers share moment/cycle geometry without
-loading source acquisition; separate inclusion checks rebuild the required
-source evidence. Isolated-process checks enforce these dependency boundaries.
-An observed sector remains partial information: a later interaction still
-needs carried coordinates or an endpoint enclosure and the actual contact law.
-The [regional instrument guide](docs/guides/REGIONAL_AND_RELATIONAL.md#detached-collective-organization-instruments)
-routes these interfaces, and the [theory-to-execution map](theory/THEORY_TO_EXECUTION.md)
-owns their source and test inventory.
-
-The [organized source port](theory/nodal/ORGANIZED_SOURCE_PORT.md) connects
-continuous maintenance with operator work and finite reuse. Its detached
-passivity and capacity instruments do not execute operator words. Admission,
-represented event errors and occurrence remain separate. Prepared matrix-law
-observations likewise retain their supplied collective state and measurement
-model rather than inheriting a fine-state acquisition certificate.
-
-Public pair state and cancellation belong to `relational_sine_pair.py`;
-prepared pulse assessments belong to `relational_sine_replica_pulse.py`.
-`relational_sine_scale.py` owns replica geometry, grouping and emission and
-re-exports the established pair/pulse APIs. Those imports resolve to the
-defining owner objects, including report dispatch and supported pickle names.
-Positive-loss formation readers reuse preparation and interval kernels while
-retaining their separate law and source domains.
-
-Downstream calculations re-admit the producer's primitive source and rebuild
-consumed gradients, rates, work and bounds. Forecast readers also check the
-source association at the actual validated time. The
-[chained-report contract](docs/contracts/relational/SINE_COMPARISON_AND_INFERENCE.md#sine-chained-report-admission)
-owns those interfaces. A static correlated error set, a captured state, a
-symbolic invariant family and a validated endpoint box are different inputs.
-A chosen moving reference is not a frozen environmental node.
-
-The [scientific connection map](theory/EMERGENT_ONTOLOGY.md)
-owns the mathematical implications of reuse. A tangent memory kernel cannot
-replace a different nonlinear environment; off-family deviations remain part
-of collective interaction.
 
 #### Retained evidence adapters
 
@@ -413,28 +346,23 @@ boundaries.
 
 - `tnfr.core` defines service protocols, default implementations, and the
   dependency container.
-- `tnfr.services` provides the orchestrator facade over those protocols.
 - `tnfr.sdk` provides the supported Simple and fluent user interfaces.
 - `tnfr.engines` groups optimization, discovery, integration, and computation
   services that build on the canonical core.
 
-### Domain and research modules
+### Research modules
 
-`tnfr.riemann` and arithmetic modules under `tnfr.mathematics` supply explicitly
-constructed arithmetic/spectral models.
-`tnfr.research` owns reusable evidence and admission infrastructure. These
-modules do not redefine the operator catalog, grammar, coherence kernel or
-tetrad. Their constructions keep explicit premises; arithmetic or spectral
-results do not identify a physical mechanism. Shared graph diffusion, phase
-geometry and conditional algebra can be reused under their own contracts.
-
-The [standalone primality utility](applications/primality-test/README.md)
-retains basic arithmetic descriptors and a numerical predicate.
-`tnfr.factorization` is a deprecated bridge to a separately supplied legacy
-package, not a core spectral implementation. It cannot activate the
-[archived lab](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/applications/factorization-lab/README.md) from this checkout.
-SDK manifest orchestration is independent of both applications; its dry-run
-reports do not execute operator words or establish an optimization result.
+`tnfr.research` owns reusable evidence and admission infrastructure. It does
+not redefine the operator catalog, grammar, coherence kernel or tetrad.
+Three arithmetic helpers remain only because engine services still import
+them: `mathematics/number_theory.py` (pattern discovery), `mathematics/padic_tower.py`
+(the scale examples of the structural-morphism audit) and `dynamics/adelic.py`
+(one orchestrator strategy). They are not a maintained research line and leave
+with those consumers. The Riemann, factorization and primality packages and
+`applications/` were retired on 2026-12-01; see the
+[recovery records](theory/research/archive/README.md#recovery-records).
+SDK manifest orchestration reports do not execute operator words or establish
+an optimization result.
 
 ## Structural fields and scope
 
@@ -461,7 +389,7 @@ and alters a subsequent action. The matched THOL and OZ controls follow a
 public operator call with a field reading and a held nodal step.
 [Pressure interventions and measured responses](theory/THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity)
 
-The [physical-emergence atlas](theory/PHYSICAL_REGIME_CORRESPONDENCES.md#electromagnetic-emergence-audit)
+The [physical-emergence atlas](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#electromagnetic-emergence-audit)
 separates actual transport and organized-object laws from auxiliary gauge,
 wave and harmonic models. Legacy particle-named profile constructors and
 interaction-named convenience words do not establish physical species or
@@ -600,10 +528,10 @@ from `theory/research_catalog.json` and content from canonical chapter files.
 It preserves the reader API for historical monolithic captures. Direct file
 edits are visible to all consumers; optional `list`, `extract` and `replace`
 commands support focused work. Staging resolves each chapter in its original
-link context and publishes the same routes. The program has a separate 96-KiB
-preview budget; the execution map is its own chapter. The old
-plan, strategy and portfolio routes are generated inactive compatibility views.
-The editorial size check applies to each chapter and the front separately.
+link context and publishes the same routes. The program has a separate 64-KiB
+budget; the execution map is its own chapter. Four retired chapter routes are
+generated inactive compatibility views. Each chapter and maintained guide has
+a 256-KiB budget.
 Generated contract tables read the registry; frozen captures retain their
 original paths, hashes and historical context without redefining current work.
 
@@ -624,7 +552,6 @@ functions and stubs own API details.
 | `tnfr.glyph_runtime` | Runtime glyph execution |
 | `tnfr.immutable` | Immutable data helpers |
 | `tnfr.initialization` | Node/network initial conditions |
-| `tnfr.io` | Input/output facade |
 | `tnfr.node` | Nodal data/lifecycle helpers |
 | `tnfr.observers` | Runtime observer interfaces |
 | `tnfr.structural` | NFR creation and sequence execution |

@@ -828,7 +828,7 @@ exchange and regional boundary accounting without extending this preparation
 into another basin sweep. The [composition owner](RELATIONAL_PATTERN_COMPOSITION.md)
 retains the tangent reduction, nonlinear closure obstructions and conditional
 passive bridge-relocation result. The
-[sole execution plan](../research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+[sole execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
 selects any further formation or preparation question; the controls here
 remain reusable evidence rather than a separate task queue.
 

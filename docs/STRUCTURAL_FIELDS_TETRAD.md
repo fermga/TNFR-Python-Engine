@@ -15,7 +15,7 @@ nodewise fields and the fourth is a global estimate; four channel names do not
 specify four independent scalar state coordinates. Their
 [dependency and reconstruction scope](../theory/MINIMAL_STRUCTURAL_DEGREES.md)
 retains that distinction. The
-[same-tetrad future witness](../theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-tetrad-future-witness)
+[same-tetrad future witness](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-tetrad-future-witness)
 fixes one conditional joint law and exhibits identical snapshot fields with
 different field derivatives and later relative form. It tests state loss,
 not just uncertainty about the chosen law; temporal observability is a

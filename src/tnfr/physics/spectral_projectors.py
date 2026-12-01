@@ -10,16 +10,16 @@ artefact of the eigensolver's arbitrary basis.
 
 This module represents degenerate spectral information as **projectors**
 ``Π_λ = Q_λ Q_λ^H``.  A projector depends only on the subspace, so it is
-invariant under ``Q_λ → Q_λ · U``. Consumers of this projector API, including
-:mod:`tnfr.physics.spectral_certificates`, obtain that basis independence by
-construction. Other spectral APIs can retain basis-dependent coordinates.
+invariant under ``Q_λ → Q_λ · U``. Consumers of this projector API obtain that
+basis independence by construction. Other spectral APIs can retain
+basis-dependent coordinates.
 
 Scope
 =====
 The projector construction is exact for **normal** operators
 (``L Lᴴ = Lᴴ L``), whose eigenvectors can be chosen orthonormal — this covers
-every circulant / vertex-transitive Cayley operator in the TNFR number-theory
-programme.  For **non-normal** directed operators the right eigenvectors are not
+every circulant / vertex-transitive Cayley operator.  For **non-normal**
+directed operators the right eigenvectors are not
 orthogonal and ``Q Qᴴ`` is not the spectral projector; such operators require a
 Schur/Riesz construction and are rejected here rather than silently mishandled.
 This module never calls ``eigh`` on a

@@ -1,0 +1,13 @@
+tests/physics/test_arithmetic_instrument_scope.py
+tests/physics/test_cotangent_phase_exchange_execution.py
+tests/research/test_emergent_bell_scope.py
+tests/research/test_emergent_structural_genesis_scope.py
+tests/research/test_emergent_wave_particle_scope.py
+tests/test_breast_cancer_phase_gate_demo.py
+tests/test_external_phase_gate_validation.py
+tests/test_multichannel_interface.py
+tests/test_signal_confrontation_admission.py
+tests/test_structural_interface_benchmark.py
+tests/test_temporal_ingestion.py
+tests/test_temporal_interface.py
+tests/test_wine_quality_phase_gate_demo.py

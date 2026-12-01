@@ -1,0 +1,36 @@
+benchmarks/relational_coefficient_acquisition.py
+  SAMPLE_STEP  (lines 42, 43, 107, 108, 132, 339)  <- src/tnfr/research/local_capacity_history_certificate.py
+  STEP_COUNT  (lines 44, 45, 107, 131, 268, 325)  <- src/tnfr/research/maintained_principal_retention.py
+  evaluate_protocol  (lines 247, 418)  <- src/tnfr/research/weighted_star_finite_episode.py
+benchmarks/relational_transit_proof.py
+  evaluate_protocol  (lines 325, 443)  <- src/tnfr/research/weighted_star_finite_episode.py
+tests/physics/test_event_refinement.py
+  refresh_pressure  (lines 518, 524, 776, 783, 784)  <- src/tnfr/research/local_capacity_history.py
+tests/physics/test_relational_coefficient_acquisition.py
+  SAMPLE_STEP  (lines 130)  <- src/tnfr/research/local_capacity_history_certificate.py
+  STEP_COUNT  (lines 129)  <- src/tnfr/research/maintained_principal_retention.py
+  evaluate_protocol  (lines 112, 163, 173, 200, 219, 244, 277, 298)  <- src/tnfr/research/weighted_star_finite_episode.py
+tests/physics/test_relational_reversed_form.py
+  evaluate_protocol  (lines 132, 175, 200)  <- src/tnfr/research/weighted_star_finite_episode.py
+tests/physics/test_relational_transit_proof.py
+  evaluate_protocol  (lines 118, 128)  <- src/tnfr/research/weighted_star_finite_episode.py
+tests/physics/test_relational_zero_form.py
+  evaluate_protocol  (lines 81, 108)  <- src/tnfr/research/weighted_star_finite_episode.py
+theory/BIBLIOGRAPHIC_METHODS.md
+  Gaussian  (lines 1511)  <- src/tnfr/mathematics/algebraic_residue_networks.py
+  Obligation  (lines 746)  <- src/tnfr/research/history_affine.py
+theory/DIAGNOSTIC_AND_GRAMMAR_SCOPE.md
+  Obligation  (lines 811)  <- src/tnfr/research/history_affine.py
+theory/EXTENDED_FIELDS_AND_DERIVED_QUANTITIES.md
+  Expression  (lines 94)  <- src/tnfr/physics/relational_sine_partition.py
+theory/REMESH_INFINITY_DERIVATION.md
+  build_resonant_bin_mask  (lines 1592)  <- src/tnfr/riemann/remesh_infinity_residue_split.py
+  split_residue_by_remesh_infinity  (lines 1597)  <- src/tnfr/riemann/remesh_infinity_residue_split.py
+theory/REMESH_STRUCTURE_AND_MEMORY.md
+  Obligation  (lines 25)  <- src/tnfr/research/history_affine.py
+theory/RESEARCH_PROGRAM.md
+  Obligation  (lines 480)  <- src/tnfr/research/history_affine.py
+theory/STRUCTURAL_STABILITY_AND_DYNAMICS.md
+  Expression  (lines 288)  <- src/tnfr/physics/relational_sine_partition.py
+theory/nodal/FORCED_PHASE_LOCKING.md
+  PhaseCycleState  (lines 1213)  <- src/tnfr/physics/phase_cycle_geometry.py

@@ -2,10 +2,9 @@
 
 The [research program](../../RESEARCH_PROGRAM.md#research-current-question)
 owns the current question; the [theory catalog](../../README.md) owns current
-definitions. This directory keeps only archived material that maintained code
-still cites: the
-[eleven-node receiver transfer and capture study](receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md).
-Archived narratives are not current authority and reopen no campaign.
+definitions. This directory holds no archived source: it is the index for
+recovering retired material from Git history. A retired narrative is not
+current authority and reopens no campaign.
 
 <a id="recovery-records"></a>
 ## Recovery records
@@ -29,6 +28,51 @@ retired sources by permalink to that commit. Earlier retirements, with their
 revisions, blobs and hashes, are listed in the
 [previous version of this index](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/archive/README.md#recovery-records).
 A recovery record is a receipt, not evidence that a former claim is correct.
+
+On 2026-12-01 the same policy retired the completed
+[engine maintenance log](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/docs/guides/ENGINE_OPTIMIZATION_PLAN.md)
+and five engine modules that no maintained code, test or document consumed:
+`physics/calibration.py`, `physics/patterns.py`, `operators/structural_units.py`,
+`riemann/telemetry.py` and `utils/fast_diameter.py` under `src/tnfr/`, together
+with the four regression constants that only the first of them read. All are
+recoverable from commit `4160b01ccd293ff710b42ac6c50017b49211db22`. The audited
+engine routes keep their contracts in the [API](../../../docs/API_CONTRACTS.md)
+and [event](../../../docs/contracts/OPERATOR_EVENTS.md) owners.
+
+<a id="scope-reduction-2026-12-01"></a>
+On the same date the tree was reduced to what concerns the structure and
+dynamics of the paradigm directly. The lines below were retired together with
+their chapters, evidence, producers and tests, and wait until that base is
+developed:
+
+- the normalized-sine comparison: formed classes, pair and replica studies,
+  contact, observation and inference, with the sine contracts and guides under
+  `docs/` and the eleven-node receiver study formerly archived here;
+- organized source ports, the maintained-parent and child hierarchy studies,
+  collective winding and contact response, collective maintenance and assembly;
+- localized transport, the variational and gauge auxiliary models, and the
+  observational-interface application;
+- physical correspondences, arithmetic, number-theory and Riemann studies, the
+  parked research chapters and `applications/`;
+- the engine packages that only those lines used (`riemann`, `factorization`,
+  `primality`) and engine modules that nothing reached (`parallel`, `sparse`,
+  `multiscale`, `visualization`, `services`, `recipes`, the n-body and FFT
+  dispatch modules and four compatibility shims).
+
+Everything is recoverable from commit `4160b01ccd293ff710b42ac6c50017b49211db22`:
+
+```sh
+git show 4160b01ccd29:<path> > <file>
+git checkout 4160b01ccd29 -- <path>
+```
+
+Maintained documents link those sources by permalink to that commit. Reopening
+a line restores its chapter, modules, tests and evidence together, adds the
+chapter to `theory/research_catalog.json` and passes the
+[selection rule](../../RESEARCH_PROGRAM.md#research-selection). Four generated
+compatibility pages remain under `theory/` only because the frozen
+[foundational account](../../nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md) links those
+retired chapters.
 
 <a id="remesh-historical-claims"></a>
 ### REMESH claim ledger

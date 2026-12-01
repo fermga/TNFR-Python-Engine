@@ -8,8 +8,8 @@ explicit in each result. Restricted closure does not establish autonomous
 occurrence, formed collective identity or physical identification.
 
 The [structural operator contracts](STRUCTURAL_OPERATORS.md),
-[collective action criterion](STRUCTURAL_OPERATORS.md#collective-operator-descent)
-and [ordered-language descent](STRUCTURAL_OPERATORS.md#collective-grammar-descent)
+[collective action criterion](OPERATOR_MECHANISMS.md#collective-operator-descent)
+and [ordered-language descent](OPERATOR_MECHANISMS.md#collective-grammar-descent)
 own the underlying event and grammar obligations. The
 [research program](RESEARCH_PROGRAM.md#research-current-question) remains
 the sole research queue.
@@ -359,7 +359,7 @@ old interval is not newly acquired evidence. A nonzero canonical source needs
 each pressure, phase, capacity and clock row grounded in operators through a
 justified realization/restriction/limit or explicit constitutive revision.
 An existing runtime recorder or independently supplied flow does not close
-the [operator bridge](STRUCTURAL_OPERATORS.md#continuous-operator-realization-audit).
+the [operator bridge](OPERATOR_MECHANISMS.md#continuous-operator-realization-audit).
 The [program](RESEARCH_PROGRAM.md#research-current-question) owns that next
 bounded source decision; this result activates no trajectory campaign.
 
@@ -463,7 +463,7 @@ event reuse, clock and grammar still require explicit laws. The passive observer
 and explicit atomic consumer below develop the second choice; no continuous
 operator-generated growth law follows from it.
 The [program](RESEARCH_PROGRAM.md#research-current-question) owns the remaining
-source-selection question and [operator-grounding obligation](STRUCTURAL_OPERATORS.md#continuous-operator-realization-audit).
+source-selection question and [operator-grounding obligation](OPERATOR_MECHANISMS.md#continuous-operator-realization-audit).
 
 <a id="operator-hybrid-growth-observation"></a>
 ### A typed net-growth observation of executed operator schedules
@@ -1041,7 +1041,7 @@ time. Initial pressure is freshly evaluated; `Q` reads the coordinate without
 recomputing it after an event. It omits graph-wide maxima and the graph-normalized
 Si. This projection identifies the two main preparations, yet their realized
 marks and raw pressure successors differ.
-The [marked occurrence criterion](STRUCTURAL_OPERATORS.md#collective-operator-descent) therefore
+The [marked occurrence criterion](OPERATOR_MECHANISMS.md#collective-operator-descent) therefore
 excludes an autonomous realization of this supplied controller on `Q`'s domain.
 If a different observation recomputed pressure immediately after these direct
 glyphs, their unchanged form, capacity and phase would give equal local pressure.
@@ -2017,7 +2017,7 @@ The finite runs retain phase-controller history, actual capacity writes and
 the missing-history REMESH abstention. The fine oracle verifies execution;
 it is not presented as a reduced engine or a complete checkpoint.
 
-The [constituent-memory study](nodal/ORGANIZED_CONSTITUENT_MEMORY.md) already
+The [constituent-memory study](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONSTITUENT_MEMORY.md) already
 establishes hidden-correlation feedback under its own organized sine law.
 The result here resolves the separate native grammar/adaptation question:
 counter-dependent writes can make previously invisible form contrasts affect
@@ -2194,7 +2194,7 @@ identification.
 Resonance (RA) admits a bounded collective prediction under the actual native
 selector, with primitive circular phases retained independently of form.
 This extends the preceding joint enclosure beyond zero phase. It reuses the
-[collective RA geometry](nodal/SINE_PAIR_RESONANCE.md) and the
+[collective RA geometry](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_RESONANCE.md) and the
 [native phase budget](../tests/physics/test_native_phase_diameter_budget.py),
 but admits the default pressure, sequential direct glyphs and subsequent
 native policies anew. The public atomic word and its normalized-sine

@@ -5,6 +5,9 @@ forward, neighbor-forward and organized receiver-enclosure v1 schemas.
 Checks associate retained bytes with a complete Git base; they do not validate
 the experiment's mathematical premises, runtime dependencies or chronology.
 Other freeze schemas need an explicit adapter, not guessed field semantics.
+
+``working_source_drift`` needs no adapter: it compares already admitted
+archive members with a working tree modulo CRLF/LF and names the differences.
 """
 
 from __future__ import annotations
@@ -14,6 +17,7 @@ import re
 import subprocess
 import tempfile
 import zipfile
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -114,6 +118,35 @@ def _receipt_bytes(root: Path, item: dict) -> tuple[str, bytes]:
 
 def _normalized(data: bytes) -> bytes:
     return data.replace(b"\r\n", b"\n")
+
+
+def working_source_drift(
+    root: str | Path, members: Mapping[str, bytes]
+) -> tuple[str, ...]:
+    """Name archived sources that the working tree no longer reproduces.
+
+    Bytes are compared after CRLF/LF normalization, so the answer does not
+    depend on checkout line-ending conversion. A missing working file counts
+    as drift. No other whitespace or code equivalence is admitted, and the
+    archived bytes and their digests are left untouched.
+
+    An empty result associates text only: it neither restores the archive nor
+    certifies a runtime. A nonempty result does not invalidate retained
+    records; a continuation that executes the drifted source re-establishes
+    the consumed behavior with its own controls and reports this drift.
+    """
+    base = Path(root).resolve(strict=True)
+    drift = []
+    for name in sorted(members):
+        archived = members[name]
+        if not isinstance(archived, bytes):
+            raise TypeError("archived source members must be bytes")
+        path = _local_path(base, name)
+        if not path.is_file() or _normalized(
+            read_bytes_bounded(path, max_bytes=_ARCHIVE_LIMIT)
+        ) != _normalized(archived):
+            drift.append(name)
+    return tuple(drift)
 
 
 def _runtime_path(name: str) -> bool:

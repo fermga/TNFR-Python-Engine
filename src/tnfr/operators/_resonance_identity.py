@@ -185,7 +185,11 @@ def resonance_event_metrics(
     """
     coordinate_changed = phase_after is not None and phase_after != phase_before
     alignment_strengthened = False
-    if phase_after is not None and coordinate_changed and neighbor_phase_mean is not None:
+    if (
+        phase_after is not None
+        and coordinate_changed
+        and neighbor_phase_mean is not None
+    ):
         # Exact differences keep a small negative displacement distinct from a
         # full turn even when floating-point modulo rounds both to math.tau.
         period = Fraction.from_float(math.tau)

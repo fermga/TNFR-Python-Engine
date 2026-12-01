@@ -26,10 +26,7 @@ def book_workspace(tmp_path, monkeypatch):
     monkeypatch.setattr(staging, "REPO_ROOT", tmp_path)
     monkeypatch.setattr(staging, "STAGE_DIR", tmp_path / "build/docs-source")
     for relative in staging.ROOT_FILES:
-        if relative != "TNFR_lineas_de_investigacion.txt":
-            (tmp_path / relative).write_text(
-                "Retained root document.\n", encoding="utf-8"
-            )
+        (tmp_path / relative).write_text("Retained root document.\n", encoding="utf-8")
     (tmp_path / "README.md").write_text("# Home\n", encoding="utf-8")
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs/README.md").write_text("# Documentation\n", encoding="utf-8")
@@ -134,28 +131,33 @@ def test_new_physical_study_still_requires_catalog_entry(book_workspace):
 
 def test_size_limit_applies_to_each_chapter_not_whole_book(book_workspace):
     root, book = book_workspace
+    limit = checker.MAX_DOCUMENTATION_OWNER_BYTES
+    line = b"Retained proof line.\r\n"
     chapters = tuple(
-        replace(chapter, body=b"Retained proof line.\r\n" * 2500)
+        replace(chapter, body=line * (limit * 3 // 5 // len(line)))
         for chapter in book.chapters
     )
     write_book(root, replace(book, chapters=chapters))
-    assert len((root / BOOK_PATH).read_bytes().splitlines()) > 4000
+    assert len((root / BOOK_PATH).read_bytes()) > limit
 
     checker.check_documentation_size()
 
-    oversized = replace(chapters[1], body=b"Proof line.\r\n" * 4000 + b"Final line.")
+    # One long line costs as much to read as many short ones.
+    oversized = replace(chapters[1], body=b"x" * (limit + 1))
     write_book(root, replace(book, chapters=(chapters[0], oversized)))
     before = (root / BOOK_PATH).read_bytes()
-    with pytest.raises(RuntimeError, match="CLOSURE.md has 4001 physical lines"):
+    with pytest.raises(RuntimeError, match="CLOSURE.md has .* bytes"):
         checker.check_documentation_size()
     assert (root / BOOK_PATH).read_bytes() == before
 
 
 def test_current_program_front_has_its_own_size_limit(book_workspace):
     root, book = book_workspace
-    write_book(root, replace(book, front="# Current program\n" * 4001))
+    line = "# Current program\n"
+    count = checker.MAX_DOCUMENTATION_OWNER_BYTES // len(line) + 1
+    write_book(root, replace(book, front=line * count))
 
-    with pytest.raises(RuntimeError, match="RESEARCH_PROGRAM.md has .*physical lines"):
+    with pytest.raises(RuntimeError, match="RESEARCH_PROGRAM.md has .* bytes"):
         checker.check_documentation_size()
 
 

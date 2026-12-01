@@ -1014,8 +1014,8 @@ class TestOperatorContractAudit:
     def test_stimulated_reception_must_do_more_than_hold_its_invariants(
         self, monkeypatch
     ):
-        from tnfr.operators.definitions import Reception
         from tnfr.constants.aliases import ALIAS_EPI
+        from tnfr.operators.definitions import Reception
 
         real_call = Reception.__call__
 

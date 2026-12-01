@@ -287,8 +287,8 @@ On $\mathbb C^n$, let $S$ be the unitary cyclic shift and define
 $$F=\beta I+\gamma S^{\tau_l}+\delta S^{\tau_g}.$$
 
 This is a convolution filter on a periodic sample window. It is the model used
-by the corrected Fourier projector in
-`src/tnfr/riemann/remesh_infinity_residue_split.py`.
+by the corrected Fourier projector in the retired
+[`riemann/remesh_infinity_residue_split.py`](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/riemann/remesh_infinity_residue_split.py).
 
 The spectrum of $F$ does not describe the companion map $T$ merely because
 both contain the same coefficients. The historical N15 derivation conflated
@@ -1587,12 +1587,14 @@ runtime operation.
 
 ## §16. P50 Finite Fourier Diagnostic
 
-`build_resonant_bin_mask` retains the historical requirement that the sample
+The diagnostic was implemented by the retired
+[`riemann/remesh_infinity_residue_split.py`](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/riemann/remesh_infinity_residue_split.py).
+Its `build_resonant_bin_mask` keeps the historical requirement that the sample
 count be divisible by $\operatorname{lcm}(\tau_l,\tau_g)$. Within that window,
-it now selects the bins fixed by both delays, using
+it selects the bins fixed by both delays, using
 $d=\gcd(\tau_l,\tau_g)$.
 
-`split_residue_by_remesh_infinity` is a legacy API name. It returns
+Its `split_residue_by_remesh_infinity`, a legacy API name, returns
 $P_dx$ and $(I-P_d)x$ using an orthogonal DFT mask. Parseval gives, up to
 roundoff,
 
@@ -1677,9 +1679,9 @@ those bridges or resolves the named classical open problems.
 
 ## §22. Reproducibility and Direct Checks
 
-The corrected numerical surface is
-`src/tnfr/riemann/remesh_infinity_residue_split.py`.
-For a compatible sample count $n$:
+The corrected numerical surface of the Fourier diagnostic is the retired
+[`riemann/remesh_infinity_residue_split.py`](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/riemann/remesh_infinity_residue_split.py);
+the tree no longer executes it. For a compatible sample count $n$:
 
 1. the selected bin count is $d=\gcd(\tau_l,\tau_g)$;
 2. the selected indices are multiples of $n/d$;

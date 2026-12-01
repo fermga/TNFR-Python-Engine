@@ -15,7 +15,6 @@ import pytest
 
 from tests.physics._internal_mode_fixture import NODES, _graph
 from tnfr.physics.coupling_winding import observe_coupling_gap_step
-from tnfr.physics.phase_cycle_geometry import derive_phase_cycle_geometry
 
 
 def _wrap_pi_units(value):
@@ -44,31 +43,6 @@ def prism():
             row[edges.index(edge)] += 1 if left < right else -1
         cycle_rows.append(row)
     return s, support, edges, incidence, cycles, s.Matrix(cycle_rows)
-
-
-def test_two_triangles_and_two_squares_span_the_entire_prism_cycle_space(prism):
-    s, support, edges, incidence, cycles, circulation = prism
-    # The general owner must agree with this independently constructed basis.
-    geometry = derive_phase_cycle_geometry(support)
-    assert geometry.edges == edges
-    assert s.Matrix(geometry.incidence) == incidence
-    assert geometry.cycle_rank == geometry.short_cycle_span_rank == 4
-    assert geometry.short_cycle_consensus_only
-    assert len(edges) - len(support) + 1 == 4
-    assert incidence.rank() == 5 and circulation.rank() == 4
-    assert incidence * circulation.T == s.zeros(6, 4)
-    assert tuple(map(len, cycles)) == (3, 3, 4, 4)
-    assert nx.diameter(support) == 2
-    # Every closed circular phase cycle sums to 2*pi times an integer.
-    # Strict |edge gap|<pi/2 gives |cycle sum|<length*pi/2<=2*pi.
-    # The smallest nonzero integer circulation is 2*pi, so all four
-    # independent basis circulations must be zero. This uses a strict
-    # bound, including on the four-edge cycles, not a floating tolerance.
-    smallest_nonzero_integer_circulation = Q(2)  # In exact pi units.
-    for cycle, row in zip(cycles, circulation.tolist(), strict=True):
-        bound = sum(abs(value) for value in row) * Q(1, 2)
-        assert bound == Q(len(cycle), 2)
-        assert bound <= smallest_nonzero_integer_circulation
 
 
 def test_zero_cycle_circulation_gives_a_common_open_semicircle_on_this_support(prism):

@@ -70,7 +70,7 @@ this clock from operator counts; it supplies no calibration to laboratory
 seconds. The schedule validates structure without executing an operator or
 writing EPI history.
 
-[`diagnose_continuous_relaxation_duration`](../../src/tnfr/physics/event_duration.py)
+[`diagnose_continuous_relaxation_duration`](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/event_duration.py)
 maps one declared interval to the existing fixed symmetric pure-EPI diffusion
 certificate. Its target decision uses the exact rate and rational
 transcendental enclosures; eigensolver and libm values remain estimates. This
@@ -158,9 +158,14 @@ metadata. Restoring the original layout before values preserves graph-owned
 views sharing a buffer. Temporarily unlocked ndarray bases regain their
 writeability flags; unchanged immutable buffers need no write. Custom ndarray
 layout properties reject during capture, before execution.
+NumPy deprecates assigning `dtype`, `shape` and `strides` in place. Rollback
+undoes exactly such an assignment and suppresses that deprecation locally, so
+the caller's warning filters do not decide between repair and fallback.
 If repair is refused, graph-visible aliases are rebound to detached captured
 values. This fallback does not preserve shared buffers, repair aliases held
 only outside the graph or undo operations that invalidate their allocation.
+On a NumPy release without in-place layout assignment, a dtype or strides
+mismatch takes this fallback.
 
 ### Captured flow and executor provenance
 
@@ -350,7 +355,7 @@ meaning; they do not redefine the nonnegative capacity domain. AL's
 an advisory. The exported legacy `validate_emission` retains its distinct
 `AL_MAX_EPI_FOR_EMISSION` ceiling; public/staged AL does not use that policy.
 
-The [collective NAV assessment](../../theory/nodal/SINE_COLLECTIVE_TRANSITION.md)
+The [collective NAV assessment](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_TRANSITION.md)
 uses the existing pointwise proposal and one supplied stage instant. Its
 SHA successor retains the latent flag and preserved form; equal physical
 coordinates without that context can select different NAV outputs. The
@@ -389,11 +394,11 @@ Strict EN preconditions admit stored signed scalar EPI, stored signed pressure
 and both configured Reception ceilings before numeric comparison. Boolean,
 nonfinite and unrepresentable values reject; valid negative ceilings retain
 their signed upper-bound meaning. The
-[weighted collective Reception contract](../../theory/nodal/SINE_COLLECTIVE_RECEPTION.md)
+[weighted collective Reception contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_RECEPTION.md)
 uses this same stage and the complete live word. Its event work includes
 target-to-target cross terms. No passivity claim follows merely from convex
 mixing, and its unchanged fresh sine pressure is specific to that declared law.
-The [organized-source word contract](../../theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-word-reuse)
+The [organized-source word contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-word-reuse)
 uses this same stage on a complete law with a diffusive form term and declared
 reciprocal phase row. Its initialized Reception → Coherence → Silence word
 has conditional ideal passivity and joint form/mean retention on an acute
@@ -402,11 +407,11 @@ phase lifts and discrete grammar/policy context. Neither convex mixing nor a
 stored endpoint alone supplies those premises. Each stage is independently
 atomic; a later rejection does not roll back completed stages of the word.
 
-The [represented handoff](../../theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-coherence-handoff)
-and [Silence suffix](../../theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-silence-handoff)
+The [represented handoff](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-coherence-handoff)
+and [Silence suffix](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-silence-handoff)
 retain separate execution evidence. Endpoint readers admit raw form, actual
 capacities and declared phase lifts; stored event pressure is captured before
-constitutive refresh. The [open word domain](../../theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-robust-word)
+constitutive refresh. The [open word domain](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-robust-word)
 requires checked form/reset defects, policy/factor association and the
 pressure-only callback contract for represented transfer. These checks neither
 identify a rounded endpoint with an exact symmetry sector nor establish a
@@ -997,12 +1002,12 @@ not fall through to another alias. `VAL_CHECK_NETWORK_CAPACITY` is a Boolean;
 its active `VAL_MAX_NETWORK_SIZE` is a nonnegative, non-Boolean integer.
 NUL's density proxy is also checked for representable finite output. These
 are supplied admission policies, not universal safety, storage-reduction or
-identity theorems. The [complete action analysis](../../theory/nodal/SINE_FORM_CAPACITY_ACTION.md)
+identity theorems. The [complete action analysis](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_CAPACITY_ACTION.md)
 owns the separate refreshed-law and collective maintenance questions.
 
 ### Retained primitive context reconstruction
 
-The research-only [recorded-state reader/writer](../../src/tnfr/research/retained_graph_state.py)
+The research-only [recorded-state reader/writer](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/research/retained_graph_state.py)
 preserves its supported finite tagged containers, bounded history deques,
 node/neighbor order and persistent attributes. It rejects malformed duplicate
 keys, nonfinite binary64 records, unsupported classes and histories that would
@@ -1023,7 +1028,7 @@ Subsequent words still use the shared sequence context, live grammar and
 physical preconditions. A reconstructed source's outstanding U2 debt is not
 erased. Canonical U6 consumes separately acquired before/after potential
 snapshots, not the sequence validator's return value. The
-[directional study](../../theory/nodal/SINE_DIRECTIONAL_MAINTENANCE.md)
+[directional study](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_DIRECTIONAL_MAINTENANCE.md)
 illustrates these distinct obligations under one selected complete law.
 
 ### One event and REMESH cycle

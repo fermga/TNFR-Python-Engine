@@ -32,7 +32,9 @@ def observe_candidate_pair(detached_graph):
     factors = resolve_runtime_operator_factors(
         graph.graph.get("GLYPH_FACTORS"), operator.glyph, graph.graph
     )
-    require_list_sink(graph.graph, "recognized_coherence_patterns", operator=operator.name)
+    require_list_sink(
+        graph.graph, "recognized_coherence_patterns", operator=operator.name
+    )
     validate_graph_seed(graph)
     seed = resolve_graph_seed(graph)
     offsets = dict(ensure_node_offset_map(graph))
@@ -51,7 +53,9 @@ def observe_candidate_pair(detached_graph):
             rejection = str(exc)
         grammar = []
         try:
-            enforce_canonical_grammar(graph, source, operator.glyph, _decision_trace=grammar)
+            enforce_canonical_grammar(
+                graph, source, operator.glyph, _decision_trace=grammar
+            )
         except StructuralGrammarError:
             assert len(grammar) == 1 and grammar[0].outcome == "rejected"
         (decision,) = grammar

@@ -123,6 +123,7 @@ from typing import Any, MutableMapping, TypeAlias, cast
 
 from .._exact_time import bounded_represented_real
 from ..alias import get_attr, set_attr
+from ..config.parsing import parse_bool
 from ..config.selector_thresholds import resolve_selector_thresholds
 from ..constants import get_param
 
@@ -132,7 +133,6 @@ from ..constants.aliases import ALIAS_DEPI, ALIAS_DNFR, ALIAS_DSI
 from ..constants.aliases import ALIAS_DVF as ALIAS_DVF  # noqa: F401
 from ..constants.aliases import ALIAS_EPI, ALIAS_SI, ALIAS_VF
 from ..errors import TNFRValueError
-from ..config.parsing import parse_bool
 from ..glyph_history import append_metric, ensure_history
 from ..mathematics.unified_numerical import np
 from ..observers import (

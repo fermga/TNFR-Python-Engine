@@ -128,7 +128,7 @@ zero hidden preparation, or any independent hidden family containing that
 subset. The witness time can be earlier than `T`. Zero damping/horizon gives
 zero, which does not certify equality or an accurate approximation.
 
-The [proof and exact bound](../../../theory/nodal/RESONANCE_FOUNDATIONS.md#effective-loss-covariance-bound)
+The [proof and exact bound](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#effective-loss-covariance-bound)
 use rational arithmetic without an exponential evaluation. Exclusion requires
 the bound to exceed the independently declared tolerance strictly. This
 detached reader authenticates the supplied matrix identities, not a TNFR
@@ -145,7 +145,7 @@ Its `method="orthogonal_initial_response"` retains the exact row-sum bound
 `generator_norm_upper_bound=N`. With `M=gamma+omega`, it evaluates
 `gamma*s-(N^2+M^2)*s^2/2` at `s=min(T,gamma/(N^2+M^2))`. This follows from
 the skew initial observed derivative and contractive Taylor remainders;
-see the [geometry-independent obstruction](../../../theory/nodal/RESONANCE_FOUNDATIONS.md#structural-channel-distinction).
+see the [geometry-independent obstruction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#structural-channel-distinction).
 The original reader keeps `method="quadrature_covariance"` and its stronger
 symmetry-specific bound, with no required generator norm. Both methods
 retain their full-response, zero-hidden-subset and conditional scopes.
@@ -159,7 +159,7 @@ Failure of the original symmetry admission is not evidence of effective loss.
 in [phase_response.py](../../../src/tnfr/physics/phase_response.py) returns a
 detached `PhaseMomentInformationAssessment`. It compares the sine source and
 cosine potential with the already declared cubic-sine alternative. The
-[information theorem](../../../theory/nodal/SINE_CONSTITUTIVE_INFORMATION.md#first-phase-moment-sufficiency)
+[information theorem](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CONSTITUTIVE_INFORMATION.md#first-phase-moment-sufficiency)
 owns the conditional classification and its independent assumptions; this
 reader checks two supplied finite multisets rather than proving sufficiency
 for an arbitrary source law.
@@ -209,7 +209,7 @@ Direct `to_dict()` uses schema `tnfr.phase-moment-information.v1`. The generic
 SDK report envelope and atomic JSON writer also retain exact fractions and
 scope; export is not provenance authentication. See the
 [standalone guide](../../guides/relational/OBSERVATION_AND_INFORMATION.md#compare-phase-moment-information)
-and [admission controls](../../../tests/physics/test_phase_moment_information.py).
+and [admission controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_phase_moment_information.py).
 
 <a id="phase-information-response"></a>
 
@@ -242,7 +242,7 @@ The observable is right root form minus left root form at `duration`.
   budgets do not admit uncertainty in those premises or laboratory units.
 
 Exact centers and error components are retained separately. The
-[full nonlinear estimate](../../../theory/nodal/SINE_CONSTITUTIVE_INFORMATION.md#finite-phase-information-response)
+[full nonlinear estimate](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CONSTITUTIVE_INFORMATION.md#finite-phase-information-response)
 includes future leaf motion and the initial root error; it never reconstructs
 pressure from a response. Prediction intervals are materialized outwards.
 `discrimination_certified=True` and `status="certified"` mean those intervals
@@ -256,7 +256,7 @@ uses `tnfr.relational-report.v1` with report type `PhaseInformationResponse`.
 This is a detached conditional forecast, not a graph step, installed law,
 physical measurement bridge or uniquely selected constitutive law. See the
 [usage](../../guides/relational/OBSERVATION_AND_INFORMATION.md#phase-information-response) and
-[independent controls](../../../tests/physics/test_phase_information_response.py).
+[independent controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_phase_information_response.py).
 
 <a id="phase-moment-motion"></a>
 
@@ -286,13 +286,11 @@ does the reported unscaled source derivative equal the root's acceleration
 in `tau`. A sampled secant is not automatically an admitted instantaneous
 rate. No error-free observation or closed future state is inferred here.
 
-The [proof and paired-state counterexample](../../../theory/nodal/SINE_CONSTITUTIVE_INFORMATION.md#phase-motion-information)
+The [proof and paired-state counterexample](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CONSTITUTIVE_INFORMATION.md#phase-motion-information)
 show why the same phase distribution and the same rate distribution can give
 different current derivatives when their association changes. These are
 derived observations of existing state, not new free parameters, a pulse law
-or an autonomous reduced model. The existing graph-based
-`SineExchangeComparison.resultant_kinematics()` instead derives the first
-resultant rate from that comparison's complete phase row.
+or an autonomous reduced model.
 
 Direct export uses `tnfr.phase-moment-motion.v1`; generic SDK export retains
 exact fractions, association and scope. See the
@@ -323,7 +321,7 @@ relative mean form, squared internal form difference, the leaf phase product,
 both moment derivatives and full star storage, all as exact fractions. It
 evaluates the inherited vector field, without integrating or changing a graph.
 
-The [proof](../../../theory/nodal/SINE_PAIR_STATE.md#sine-star-moment-chart)
+The [proof](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-star-moment-chart)
 reuses the existing unordered pair state. Four real coordinates remain;
 only common origins and simultaneous leaf labels are removed. Singular
 coincident and antipodal observations reject rather than filling missing
@@ -336,7 +334,7 @@ own pushforward; closure does not select this law as fundamental.
 Direct export uses `tnfr.sine-star-moment-closure.v1`; the generic SDK envelope
 retains exact fractions and scope. See the
 [standalone use](../../guides/relational/OBSERVATION_AND_INFORMATION.md#sine-star-moment-chart)
-and [full-law and boundary controls](../../../tests/physics/test_sine_star_moment_closure.py).
+and [full-law and boundary controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_sine_star_moment_closure.py).
 
 <a id="relational-coefficient-jet"></a>
 
@@ -522,15 +520,13 @@ budget, both exact rational estimates, and `value_bounds`, `rate_bounds`
 and `acceleration_bounds`. It reuses one set of stencil arithmetic for
 both legacy adapters. The shared SDK exporter supports both new reports
 through `relational_report_to_dict` and the existing atomic JSON writer.
-See the [joint error proof](../../../theory/nodal/SINE_ENVIRONMENTAL_MEMORY.md#sine-finite-sample-admission)
+See the [joint error proof](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_ENVIRONMENTAL_MEMORY.md#sine-finite-sample-admission)
 for the unequal-error coefficients and error/spacing tradeoff.
 
 Angular values must describe one supplied continuous real lift. No
 automatic unwrapping or smoothness estimate is inferred from the samples.
 The resulting boxes are conservative, correlated observations; compatibility
 with them does not establish a trajectory fitting the entire raw record.
-In particular, a nonzero `value_bounds` width cannot be silently collapsed
-into the point-valued visible state of `infer_relational_sine_hidden_state`.
 
 ### Static K3 phase-sampling certificate
 
@@ -631,7 +627,7 @@ and [routine negative controls](../../../tests/test_relational_acquisition_audit
 
 ### Exact cycle resultant sectors
 
-[`derive_cycle_resultant_sector`](../../../src/tnfr/physics/phase_resultant_sectors.py)
+[`derive_cycle_resultant_sector`](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/phase_resultant_sectors.py)
 accepts a supplied pure cycle, its full oriented `cycle_nodes` order and an
 exact full-support `phase_turns` mapping. Turns mean angles divided by
 mathematical `2*pi`; inputs must be rational numbers, excluding Booleans and

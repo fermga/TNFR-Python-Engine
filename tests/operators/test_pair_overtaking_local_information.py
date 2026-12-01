@@ -62,7 +62,10 @@ def _visit(source, *, use_si, gain):
     if had_timed_storage:
         assert graph.nodes[pair.A]["epi_time_history"] == ()
     expected_q = Q(5751562475747543, 2**53) if use_si else sense.P / 2
-    assert tuple(Q(graph.nodes[n]["delta_nfr"]) for n in graph) == (-sense.P, expected_q)
+    assert tuple(Q(graph.nodes[n]["delta_nfr"]) for n in graph) == (
+        -sense.P,
+        expected_q,
+    )
     assert pair._operator_state(graph)[1][1:] == (2, 1, 2)
     observations = (
         before,

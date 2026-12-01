@@ -167,7 +167,6 @@ def compute_dnfr_flux(G: Any) -> dict[Any, float]:
     References
     ----------
     - theory/EXTENDED_FIELDS_AND_DERIVED_QUANTITIES.md (field definitions)
-    - theory/TNFR_VARIATIONAL_PRINCIPLE.md (scoped graph-field dynamics)
     """
     nodes = tuple(G.nodes())
     pressure = tuple(_get_dnfr(G, node) for node in nodes)

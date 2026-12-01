@@ -498,7 +498,7 @@ selector, and an empty admissible set must not be concealed by a substitute.
 <a id="operator-viability-and-ordered-return"></a>
 ## Admission, reference preservation and ordered return
 
-The [partial-action criterion](STRUCTURAL_OPERATORS.md#collective-grammar-descent)
+The [partial-action criterion](OPERATOR_MECHANISMS.md#collective-grammar-descent)
 already includes consumed participant state, own grammar, policy and execution
 path. For a declared family F of marked actions, write
 `A_F(s)={a in F: s in D_a}` for actual admission and
@@ -567,7 +567,7 @@ most 3/4 and its strict capacity floor is below 1/4.
 Thus this domain has no empty all-operator action set: IL remains available
 and preserves S. Empty preservation for a restricted menu, or the temporary
 unavailability of a specified RA response, would be narrower claims.
-The other nine roles retain their [individual contracts](STRUCTURAL_OPERATORS.md#operator-mechanism-and-activation-audit).
+The other nine roles retain their [individual contracts](OPERATOR_MECHANISMS.md#operator-mechanism-and-activation-audit).
 Support/type-changing actions need corresponding before/after domains;
 excluding them from this fixed-support control does not make them inviable.
 
@@ -3513,7 +3513,7 @@ For a [collective NFR](EMERGENT_ONTOLOGY.md#collective-grammar-readiness)
 one must further specify the persisting identity and show that admission
 and projected successors agree for every fine state represented by the
 same proposed collective state, for each claimed interaction and prefix.
-[Ordered-action criterion](STRUCTURAL_OPERATORS.md#collective-grammar-descent).
+[Ordered-action criterion](OPERATOR_MECHANISMS.md#collective-grammar-descent).
 A fractal inheritance claim also needs the corresponding construction
 and a specified property preserved across scales. Here the caller still
 initiates RA and supplies the cut. The block determines neither elapsed
@@ -3613,7 +3613,7 @@ The two slopes are the held nodal products. Their mean integrated for
 one unit gives the mean-form row above. The endpoints lie back in the
 entry domain with the required grammar context. The same argument can
 therefore be iterated for the prescribed rounds in ideal arithmetic.
-This verifies the [ordered-action criterion](STRUCTURAL_OPERATORS.md#collective-grammar-descent)
+This verifies the [ordered-action criterion](OPERATOR_MECHANISMS.md#collective-grammar-descent)
 for the specified outputs. The action always targets both members. To
 report which named member requested it, one also needs the association
 of the lower or higher pressure to that port. A swap of labels reverses
@@ -3935,4 +3935,3 @@ per-round JUnit observations are retained locally in
 `artifacts/reciprocal-port-recovery-20261127/`. The eleven-round bound
 comes from the ideal proof above and the binary64 results cover these
 two initial preparations.
-

@@ -11,7 +11,6 @@ from tnfr.dynamics.emergent_centralization import TNFREmergentCentralizationEngi
 from tnfr.dynamics.propagation import propagate_dissonance
 from tnfr.mathematics import number_theory
 from tnfr.mathematics.number_theory import ArithmeticTNFRNetwork
-from tnfr.multiscale.hierarchical import HierarchicalTNFRNetwork, ScaleDefinition
 from tnfr.operators._phase_gate import U3PhaseGateError, resolve_u3_phase_neighbors
 from tnfr.physics.integrity import _postcond_transition
 from tnfr.validation.invariants import Invariant5_ExplicitPhaseChecks
@@ -38,23 +37,6 @@ def test_phase_centralization_clusters_neighbors_across_wrap() -> None:
         signature["phase_distance_affinity"]
     )
     assert signature["phase_metric_kind"] == "reciprocal_mean_wrapped_distance"
-
-
-def test_cross_scale_synchrony_uses_shortest_arc_at_branch_cut() -> None:
-    hierarchy = HierarchicalTNFRNetwork(
-        [
-            ScaleDefinition("micro", 1, 1.0),
-            ScaleDefinition("macro", 1, 1.0),
-        ],
-        seed=7,
-        parallel=False,
-    )
-    hierarchy.networks_by_scale["micro"].nodes[0]["phase"] = math.pi - 0.01
-    hierarchy.networks_by_scale["macro"].nodes[0]["phase"] = math.pi + 0.01
-
-    synchrony = hierarchy._compute_cross_scale_synchrony()
-
-    assert synchrony == pytest.approx(1.0 - 0.02 / math.pi)
 
 
 def test_dissonance_propagates_to_phase_neighbor_across_wrap() -> None:

@@ -103,11 +103,11 @@ def test_one_synthetic_request_refreshes_owned_si_before_um(monkeypatch, backend
 
     import networkx as nx
 
+    from tnfr.alias import get_attr
     from tnfr.config import inject_defaults
+    from tnfr.constants.aliases import ALIAS_DNFR, ALIAS_SI, ALIAS_VF
     from tnfr.metrics import sense_index
     from tnfr.metrics.trig_cache import get_trig_cache
-    from tnfr.constants.aliases import ALIAS_DNFR, ALIAS_SI, ALIAS_VF
-    from tnfr.alias import get_attr
 
     graph = nx.path_graph(3)
     inject_defaults(graph)

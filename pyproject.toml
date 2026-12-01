@@ -134,7 +134,6 @@ security = [
 
 [project.scripts]
 tnfr = "tnfr.cli:main"
-tnfr-is-prime = "tnfr.tools.tnfr_is_prime_cli:main"
 
 [project.urls]
 Homepage = "https://github.com/fermga/TNFR-Python-Engine"
@@ -195,7 +194,6 @@ testpaths = [
   "tests/sdk",
   "tests/cli",
   "tests/engines",
-  "tests/parallel",
   "tests/scripts",
   "tests/mathematics/test_backends.py",
   "tests/mathematics/test_epi.py",
@@ -213,7 +211,6 @@ testpaths = [
   "tests/physics/test_coherence_geometry.py",
   "tests/physics/test_coherence_spectral_selection_scope.py",
   "tests/physics/test_conductance_readout_synergy.py",
-  "tests/physics/test_conservation_gauge_unification.py",
   "tests/physics/test_conservation_observation_admission.py",
   "tests/physics/test_curvature_multiscale.py",
   "tests/physics/test_diffusion_energy_balance.py",

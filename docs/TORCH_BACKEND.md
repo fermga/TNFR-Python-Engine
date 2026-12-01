@@ -31,12 +31,11 @@ Those backend-specific checks skip when the requested dependency is unavailable;
 a passing NumPy-only run does not establish Torch agreement.
 
 TNFR does not currently ship the historical
-tnfr.engines.computation.gpu_engine.TNFRGPUEngine class. The
-[pytorch_cuda_demo.py](../examples/10_applications/pytorch_cuda_demo.py)
-filename is retained as a compatibility and provenance check: it verifies
-Torch operations against NumPy and reports the selected device. The canonical
-graph-pressure adapter currently reports a CPU realization. The example does
-not assert a CUDA speedup.
+tnfr.engines.computation.gpu_engine.TNFRGPUEngine class. The retired
+[pytorch_cuda_demo.py](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/examples/10_applications/pytorch_cuda_demo.py)
+example compared Torch operations with NumPy and reported the selected device;
+it asserted no CUDA speedup. The canonical graph-pressure adapter currently
+reports a CPU realization.
 
 A future GPU acceleration claim must include:
 

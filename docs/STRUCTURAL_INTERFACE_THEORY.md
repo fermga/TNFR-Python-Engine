@@ -229,7 +229,7 @@ datasets additionally require scikit-learn; it is not a core TNFR dependency.
 python examples/10_applications/93_structural_interface_demo.py
 ```
 
-[examples/10_applications/93_structural_interface_demo.py](../examples/10_applications/93_structural_interface_demo.py)
+[examples/10_applications/93_structural_interface_demo.py](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/examples/10_applications/93_structural_interface_demo.py)
 runs the static-spatial pipeline on a synthetic two-cluster graph and
 concatenated independently prepared sinusoidal blocks with dispersed and
 aligned phases. It prints a baseline comparison and contextual operator
@@ -402,7 +402,7 @@ checks actual artifact bytes under `root_dir`; those file digests differ from
 a model's canonical content hash. The
 [integration test](../tests/research/test_nodal_prediction_evidence.py) links
 calibration, issued forecast and result artifacts and rejects modified bytes.
-[Example 159](../examples/10_applications/159_empirical_confrontation_pipeline.py)
+[Example 159](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/examples/10_applications/159_empirical_confrontation_pipeline.py)
 demonstrates prediction-before-response order on a synthetic fixture. It is
 not laboratory evidence and does not replay the archived EEG tables.
 

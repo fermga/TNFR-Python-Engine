@@ -99,6 +99,32 @@ protocol. Once its budget is consumed, register the node in the inventory
 before running routine validation. The flag controls selection. The current
 research program and frozen protocol supply authorization.
 
+Freeze the decision rule together with the evaluator, in a module that
+classifies the raw records and trusts no stored verdict or stored comparison.
+Keep that module free of engine, producer and file access, so that the reader
+can require the working copy to equal the archived one. Exercise the rule
+beforehand on hand-made records, and rehearse the instrument on synthetic
+state only. Enter the archive and result digests and the verdict in the reader
+once, when the single attempt completes.
+
+Three rules keep the single attempt for the question it was admitted for.
+Compare what a reserved arm has recorded immediately before its reserved call
+and raise a dedicated control failure, so that a deviating input leaves the
+reading unopened. Record a failure by type and message: only a gate that the
+protocol declares is a scientific obstruction, and any other failure leaves
+the response unavailable. Before writing the attempt record, check the frozen
+source and tool, the interpreter and dependency versions, the imported engine
+path, the retained inputs, the consumed inventory and collection of the node.
+The [joint repair evaluator](tests/operators/test_acquired_triangle_joint_repair.py)
+and its [frozen rule](tests/operators/_triangle_joint_repair_rule.py) apply
+the first two. The third belongs to the run tool that opens the attempt. That
+tool is retained with the local evidence and archived in its source record, so
+a fresh checkout does not contain it. An evaluation that continues from
+retained records follows the
+[continuation workflow](docs/guides/RESEARCH_EVIDENCE.md#continue-from-retained-records):
+authenticate the records, report the source drift and reproduce the consumed
+outcomes as controls before the reserved reading opens.
+
 Some historical controls declare an explicit replication protocol. The marked
 barbell response, one- and two-port contact, and directed-form trajectory tests
 use `--run-admitted-research` for such an authorized replication in a fresh
@@ -120,7 +146,7 @@ For changes to their shared owners, select exact-record, archive and restoration
 controls separately from scientific producers:
 
 ```sh
-python -m pytest tests/research/test_artifact_io.py tests/scripts/test_restore_frozen_source.py tests/mathematics/test_validated_taylor_arithmetic.py tests/mathematics/test_validated_box_taylor.py tests/physics/test_sine_flow_kernel.py -q
+python -m pytest tests/research/test_artifact_io.py tests/scripts/test_restore_frozen_source.py tests/mathematics/test_validated_taylor_arithmetic.py tests/mathematics/test_validated_box_taylor.py -q
 ```
 
 Exercise duplicate/nonfinite JSON, exact tags before scalar comparison, unsafe or
@@ -129,6 +155,9 @@ replace an existing record. Restoration controls use disposable synthetic Git
 repositories and read-only inspection of the committed freeze. Verify the full
 pinned base, admitted supplemental files and destination rejection; do not
 create a real reserved workspace or invoke an evaluator during regression.
+Source-drift controls compare synthetic archived bytes with a temporary tree:
+CRLF and LF checkouts of one text agree, while a reformatted, changed or
+missing file is named.
 
 Retained Taylor reconstruction checks primitive shape/source admission and
 Horner/remainder/endpoint arithmetic. It does not prove stored derivative
@@ -257,16 +286,15 @@ records with declared code; they do not authenticate chronology or independently
 revalidate omitted numerical steps. Follow the particular result owner's
 retained-execution premises.
 
-For example, the [collective pressure-handoff audit](tests/research/test_collective_pressure_handoff_evidence.py)
-checks committed records without replaying their producers. Shared synthetic
-helper controls are selected separately:
+For example, the [joint-repair evidence reader](tests/operators/test_triangle_joint_repair_evidence.py)
+checks committed records without replaying their producer:
 
 ```sh
-python -m pytest tests/research/test_collective_pressure_handoff_evidence.py tests/research/test_sine_evidence_helpers.py -q
+python -m pytest tests/operators/test_triangle_joint_repair_evidence.py -q
 ```
 
-The [evidence helpers](tests/sine_evidence_helpers.py) supply reusable test
-mechanics, not an alternative source of mathematical conclusions. Reuse parsed
+Evidence readers supply reusable test mechanics, not an alternative source of
+mathematical conclusions. Reuse parsed
 records through module fixtures and isolate mutations. Synthetic intervals and
 stubbed producers test consumer logic, not the execution of the historical run.
 
@@ -323,22 +351,6 @@ controls. Do not turn removed parameter grids into hidden loops or replace
 meaningful assertions with finiteness checks. Operator labels alone do not
 justify energy-sign or conservation assertions with arbitrary tolerances.
 
-The maintained standalone arithmetic utility has a separate test path:
-
-```sh
-python -m pytest applications/primality-test/tests -q
-```
-
-Run it separately because its local import root differs from the core suite.
-The root default selection does not include it. The
-[primality guide](applications/primality-test/README.md) owns setup and scope.
-The [factorization lab](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/applications/factorization-lab/README.md) and advanced
-primality adapters are archived, outside the maintained test surface and
-automatic regression mappings. Their retained tests are recovery material,
-not release gates. Core arithmetic/Paley proofs and tests remain maintained.
-Compatibility tests exercise absent/external-package admission without
-executing the retired lab.
-
 Research producers under [benchmarks/](benchmarks/README.md) have declared entry
 points and provenance requirements; a default pytest run does not implicitly
 cover them. Do not regenerate retained evidence for an unrelated change.
@@ -349,7 +361,7 @@ a module fixture for numerical and scope checks. The shared
 a sentinel protocol and synthetic report, without rerunning a scientific producer.
 
 Reusable independent oracles belong in test support modules rather than in
-another collected test suite. The [pair oracle helper](tests/physics/_sine_pair_oracles.py)
+another collected test suite. The [pair oracle helper](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/_sine_pair_oracles.py)
 shares fine support, exact jets and high-precision reductions without importing
 production certificates or pytest fixtures. Each consuming suite retains its
 own complete-law assumptions, preparation budgets and module-scoped reports.
@@ -449,10 +461,7 @@ CI requires the whole-engine mypy check, the staged-operator check and the
 backend consumer test. The consumer test exercises accepted and rejected
 uses of the public API.
 
-The archived witnesses pin the source bytes of `research/local_capacity_history.py`
-and `research/local_capacity_history_certificate.py`. Their adjacent `.pyi`
-files supply the contracts checked by mypy. The frozen-source and research
-tests exercise the implementations. For the SymPy and mpmath declarations,
+For the SymPy and mpmath declarations,
 [typings/README.md](typings/README.md) gives the runtime comparison command.
 
 Pass affected files for a focused edit where supported. Black and isort use
@@ -553,9 +562,8 @@ through a link. Unsupported filesystems fall back to copies.
 
 The documentation integrity check also validates the theory catalog, its
 generated navigation, operator contracts, grammar roles and glossary cards/index.
-Its 4,000-line limit applies to each chapter, program and maintained guide; the
-program also has a 96-KiB file budget to prevent a return to a corpus-sized
-preview. Research storage changes need the `tests/scripts/test_research_book*.py` contracts plus
+Its size check gives each chapter and maintained guide a 256-KiB budget and the
+program a 64-KiB budget, both in bytes with normalized line endings. Research storage changes need the `tests/scripts/test_research_book*.py` contracts plus
 the affected documentation and retained-evidence readers, without replaying
 scientific producers.
 Regenerate views with
@@ -684,30 +692,3 @@ produces terminal and XML reports. Do not wrap distributed pytest with
 `coverage run`: that alone measures the controller instead of combining worker
 execution. Coverage of Python subprocesses launched inside tests is a separate
 configuration and is not enabled here.
-
-## Retained C6 campaign reproduction
-
-The union/history report tests that reconstruct the retained B54/B55 lineage
-are marked `slow`, including tests whose shared fixtures perform that work.
-These fixtures can be costly; inspect their declared scope and budget before
-selection. Previous timings are not runtime ceilings.
-Lightweight lineage and output-overwrite rejection tests remain available when
-their research paths are selected; the finite-state union oracles run
-independently of the retained campaign. C6 is outside the routine engine gate.
-
-Select the expensive report checks explicitly:
-
-```sh
-python -m pytest -m slow tests/physics/test_c6_winding_union_report.py tests/physics/test_c6_winding_history_report.py -q
-```
-
-For the independent small-state controls:
-
-```sh
-python -m pytest tests/physics/test_c6_carried_return_unions.py -q
-```
-
-This classification changes selection by cost, not assertions or scientific
-scope. Report the expensive campaign as unrun when omitted, and retain failures
-from earlier attempts. A passing reduced suite does not certify the historical
-report or close C6 global stability.

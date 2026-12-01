@@ -1,10 +1,9 @@
 r"""Canonicity tests for the basis-invariant spectral observables (C4).
 
-Covers :mod:`tnfr.physics.spectral_projectors` and
-:mod:`tnfr.physics.spectral_certificates`: the projector/cluster primitives,
-their basis- and relabel-invariance, and the derived-tolerance invariant-
-subspace certificate that replaces the withdrawn single-eigenvector ``η² > 0.9``
-rule (2026-09-04 audit) on the audit counterexamples ``n = 209, 253, 299``.
+Covers :mod:`tnfr.physics.spectral_projectors`: the projector/cluster
+primitives, their basis- and relabel-invariance and the derived tolerance, on
+the counterexamples ``n = 209, 253, 299`` of the withdrawn single-eigenvector
+``η² > 0.9`` rule (2026-09-04 audit).
 """
 
 from __future__ import annotations
@@ -15,11 +14,6 @@ import networkx as nx
 import numpy as np
 import pytest
 
-from tnfr.physics.spectral_certificates import (
-    certify_invariant_subspace,
-    invariant_subspace_residual,
-    projector_score,
-)
 from tnfr.physics.spectral_projectors import (
     NonNormalOperatorError,
     commutator_norm,
@@ -29,7 +23,6 @@ from tnfr.physics.spectral_projectors import (
     spectral_clusters,
     subspace_projector,
 )
-from tnfr.physics.structural_diffusion import structural_diffusion_operator
 
 # (n, true factor p, false candidate d flagged by the naive 0.9 threshold)
 ADVERSARIAL = [(209, 11, 3), (253, 11, 7), (299, 13, 7)]
@@ -146,69 +139,4 @@ def test_unitary_basis_rotation_leaves_projector_invariant():
     )
 
 
-def test_ambiguous_cluster_identity_returns_unresolved_decision():
-    matrix = np.diag([0.0, 1.0, 1.0 + 3e-8])
-    basis = np.array([[0.0], [1.0], [0.0]])
-    certificate = certify_invariant_subspace(matrix, basis, tol=2e-8)
-    assert certificate.is_invariant_subspace
-    assert certificate.cluster_identity_resolved is False
-    assert certificate.decision is None
-
-
 # --- certificate on the residue digraph (via the module) ----------------------
-
-
-@pytest.mark.parametrize("n,p,d_false", ADVERSARIAL)
-def test_certificate_certifies_true_factor_and_rejects_false(n, p, d_false):
-    _, L = structural_diffusion_operator(_residue_digraph(n))
-    true_cert = certify_invariant_subspace(L, _noncoset_subspace(n, p))
-    false_cert = certify_invariant_subspace(L, _noncoset_subspace(n, d_false))
-    assert true_cert.is_invariant_subspace
-    assert true_cert.residual < true_cert.tolerance
-    assert not false_cert.is_invariant_subspace
-    assert false_cert.residual > false_cert.tolerance
-
-
-@pytest.mark.parametrize("n,p,d_false", ADVERSARIAL)
-def test_projector_score_false_candidate_exceeds_naive_threshold(n, p, d_false):
-    _, L = structural_diffusion_operator(_residue_digraph(n))
-    clusters = spectral_clusters(L)
-    score_true = projector_score(
-        _noncoset_subspace(n, p), clusters, min_abs_eigenvalue=1e-9
-    )
-    score_false = projector_score(
-        _noncoset_subspace(n, d_false), clusters, min_abs_eigenvalue=1e-9
-    )
-    assert score_true > 1.0 - 1e-9  # true period is an exact eigen-subspace
-    assert score_false > 0.9  # why the withdrawn 0.9 threshold mis-fires
-
-
-@pytest.mark.parametrize("n,p,d_false", ADVERSARIAL)
-def test_relabel_invariance_of_residual_and_score(n, p, d_false):
-    _, L = structural_diffusion_operator(_residue_digraph(n))
-    Q = _noncoset_subspace(n, p)
-    rng = np.random.default_rng(7)
-    perm = rng.permutation(n)
-    Lp = L[np.ix_(perm, perm)]
-    Qp = Q[perm, :]  # permute the subspace WITH the operator
-    r0 = invariant_subspace_residual(Q, L)
-    r1 = invariant_subspace_residual(Qp, Lp)
-    assert abs(r0 - r1) < 1e-10
-    c0 = spectral_clusters(L)
-    c1 = spectral_clusters(Lp)
-    s0 = projector_score(Q, c0, min_abs_eigenvalue=1e-9)
-    s1 = projector_score(Qp, c1, min_abs_eigenvalue=1e-9)
-    assert abs(s0 - s1) < 1e-8
-
-
-@pytest.mark.parametrize("n,p,d_false", ADVERSARIAL)
-def test_shuffle_breaks_certificate_non_cayley_control(n, p, d_false):
-    """Permuting only the operator (not the subspace) destroys the CRT
-    structure: the true-factor coset is no longer an eigen-subspace."""
-    _, L = structural_diffusion_operator(_residue_digraph(n))
-    Q = _noncoset_subspace(n, p)
-    assert invariant_subspace_residual(Q, L) < derived_tolerance(L)
-    rng = np.random.default_rng(11)
-    perm = rng.permutation(n)
-    L_shuffled = L[np.ix_(perm, perm)]
-    assert invariant_subspace_residual(Q, L_shuffled) > derived_tolerance(L_shuffled)

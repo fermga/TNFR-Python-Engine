@@ -196,7 +196,7 @@ The result establishes conditional restoration of a differentiated form
 under a specified source-state law. It does not derive the supporting
 capacity distribution, full substrate evolution, autonomous NFR creation,
 a physical clock or a particle interpretation. The
-[single G3 plan](../research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate) owns
+[single G3 plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate) owns
 any subsequent admission or experiment; existing passive and independent-
 pressure results are not rerun or promoted by this composition.
 
@@ -549,7 +549,7 @@ b^256 + (a^256-b^256)/(23*(lambda_x-lambda_p)) < 1/5.
 The selected acceptance is a phase error below one tenth and a full fixed
 mean form error below one fifth of their initial norms. These are scoped
 ideal-Euler predictions, not a posteriori choices of a favorable time.
-The [finite execution controls](../../tests/physics/test_regional_phase_lock.py)
+The [finite execution controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_regional_phase_lock.py)
 use the existing phase proposal, fresh canonical pressure and shared nodal
 integrator. They separately retain source and Euler defects, non-symmetric
 mean drift, overload and configured-gate controls. Common rotation crosses
@@ -711,7 +711,7 @@ gradient is `2*pi/n`, not zero; for C6 it is `pi/3`. The pattern retains
 nonuniform phase while its phase channel supplies no differentiated stationary
 form. This identity alone asserts neither perturbation stability nor
 autonomous formation of that winding state.
-The existing [winding owner](../COUPLING_WINDING_PERSISTENCE.md#5-nonzero-winding-can-coexist-with-zero-canonical-pressure)
+The existing [winding owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/COUPLING_WINDING_PERSISTENCE.md#5-nonzero-winding-can-coexist-with-zero-canonical-pressure)
 already records this pressure/phase distinction; its additional UM/IL
 preservation and recovery theorems retain their own execution hypotheses.
 
@@ -816,7 +816,7 @@ The detached [`observe_phase_lock_source`](../../src/tnfr/physics/phase_response
 read-out keeps the support, capacity, actual phase-pressure capture and
 numerically evaluated lock/source relations together. It reports numerical
 residuals, not an `is_lock` decision or an exact trigonometric certificate.
-The [independent controls](../../tests/physics/test_phase_lock_source.py) exercise
+The [independent controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_phase_lock_source.py) exercise
 the production owners and the symbolic identities and boundaries above.
 Exact theorem hypotheses, represented coefficients, finite numerical evidence
 and autonomous-law selection remain distinct.
@@ -1016,14 +1016,14 @@ which old cycles survive and which cycle classes are new.
 This separates two research obligations: maintaining a phase configuration
 within an existing sector, and explaining how the retained configuration and
 its support sector are produced. The protected UM results in the
-[winding owner](../COUPLING_WINDING_PERSISTENCE.md) address specified preservation
+[winding owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/COUPLING_WINDING_PERSISTENCE.md) address specified preservation
 and recovery maps. They neither replace the present continuous sine law nor
 supply an autonomous mechanism that selects nonzero winding from a
 zero-winding, fixed-support, branch-safe preparation.
 
 ### Exact implementation boundary
 
-[`phase_cycle_geometry.py`](../../src/tnfr/physics/phase_cycle_geometry.py)
+[`phase_cycle_geometry.py`](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/phase_cycle_geometry.py)
 centralizes oriented support and the fundamental integer cycle basis. Its
 exact rational-turn reconstruction uses `a_e=delta_e/(2*pi)`, requires
 `abs(a_e)<1/4`, and tests that `C^T*a` has integer entries. This certifies
@@ -1037,7 +1037,7 @@ cancellation supplies a sufficient locking witness; failure to cancel this
 way is inconclusive, since more general trigonometric identities may also
 balance a node. The implementation does not solve the full nonlinear
 `C^T*asin(C*z)=2*pi*w` existence problem. The
-[independent controls](../../tests/physics/test_phase_cycle_geometry.py) retain
+[independent controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_phase_cycle_geometry.py) retain
 these topology, reconstruction and sufficient-witness boundaries separately
 from finite checks against the production phase and pressure owners.
 
@@ -1205,7 +1205,7 @@ coherence pattern or a physical entity.
 
 ### Shared implementation and production boundary
 
-[`phase_cycle_geometry.py`](../../src/tnfr/physics/phase_cycle_geometry.py)
+[`phase_cycle_geometry.py`](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/phase_cycle_geometry.py)
 owns the one-chord support extension and exact endpoint reset alongside its
 existing fundamental-cycle basis. The implementation requires the same
 ordered nodes and exactly one added edge, rederives supplied geometry/state
@@ -1221,8 +1221,8 @@ mathematical `2*pi`; dividing binary64 runtime radians by represented tau
 does not turn an observed event into an exact-angle certificate. Actual
 operator endpoints instead retain the shared branch-aware winding observer
 and their numerical residuals. The
-[exact reset controls](../../tests/physics/test_phase_chord_reset.py) and
-[Coupling event control](../../tests/physics/test_coupling_sector_birth.py)
+[exact reset controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_phase_chord_reset.py) and
+[Coupling event control](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_coupling_sector_birth.py)
 exercise those different evidence paths. Neither the graph-theoretic result
 nor a finite observed sector birth derives the Coupling writer's configured
 candidate, threshold or Sense Index policy.

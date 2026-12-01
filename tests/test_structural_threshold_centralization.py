@@ -10,56 +10,14 @@ from fractions import Fraction
 import networkx as nx
 import pytest
 
-from tnfr.backend_config import TNFRConfig
 from tnfr.constants.canonical import (
     GRAD_PHI_CANONICAL_THRESHOLD,
     K_PHI_CANONICAL_THRESHOLD,
-    PHI_S_VON_KOCH_THRESHOLD,
     U6_STRUCTURAL_POTENTIAL_LIMIT,
     XI_C_CRITICAL_RATIO,
     XI_C_WATCH_RATIO,
 )
-from tnfr.mathematics.unified_numerical import CONSTANTS as NUMERICAL_CONSTANTS
-from tnfr.physics.interactions import em_like, strong_like, weak_like
-from tnfr.telemetry.constants import (
-    PHASE_CURVATURE_ABS_THRESHOLD,
-    PHASE_GRADIENT_THRESHOLD,
-    PHI_S_CLASSICAL_THRESHOLD,
-    STRUCTURAL_POTENTIAL_DELTA_THRESHOLD,
-)
 from tnfr.validation.aggregator import run_structural_validation
-from tnfr.validation.health import compute_structural_health
-
-
-def test_public_threshold_views_alias_canonical_policies() -> None:
-    config = TNFRConfig()
-
-    assert PHASE_GRADIENT_THRESHOLD == pytest.approx(GRAD_PHI_CANONICAL_THRESHOLD)
-    assert PHASE_CURVATURE_ABS_THRESHOLD == pytest.approx(K_PHI_CANONICAL_THRESHOLD)
-    assert PHI_S_CLASSICAL_THRESHOLD == pytest.approx(PHI_S_VON_KOCH_THRESHOLD)
-    assert STRUCTURAL_POTENTIAL_DELTA_THRESHOLD == pytest.approx(
-        U6_STRUCTURAL_POTENTIAL_LIMIT
-    )
-    assert config.structural_potential_threshold == pytest.approx(
-        PHI_S_VON_KOCH_THRESHOLD
-    )
-    assert config.phase_gradient_threshold == pytest.approx(
-        GRAD_PHI_CANONICAL_THRESHOLD
-    )
-    assert config.phase_curvature_threshold == pytest.approx(K_PHI_CANONICAL_THRESHOLD)
-    assert config.coherence_length_critical == pytest.approx(XI_C_CRITICAL_RATIO)
-    assert NUMERICAL_CONSTANTS.STRUCTURAL_POTENTIAL_ESCAPE_THRESHOLD == pytest.approx(
-        U6_STRUCTURAL_POTENTIAL_LIMIT
-    )
-    assert NUMERICAL_CONSTANTS.PHASE_GRADIENT_STABILITY_THRESHOLD == pytest.approx(
-        GRAD_PHI_CANONICAL_THRESHOLD
-    )
-    assert NUMERICAL_CONSTANTS.PHASE_CURVATURE_CONFINEMENT_THRESHOLD == pytest.approx(
-        K_PHI_CANONICAL_THRESHOLD
-    )
-    assert NUMERICAL_CONSTANTS.COHERENCE_LENGTH_CRITICAL_RATIO == pytest.approx(
-        XI_C_CRITICAL_RATIO
-    )
 
 
 def test_validation_defaults_alias_canonical_policies() -> None:
@@ -80,18 +38,6 @@ def test_validation_defaults_alias_canonical_policies() -> None:
     assert parameters["xi_c_watch_multiplier"].default == pytest.approx(
         XI_C_WATCH_RATIO
     )
-
-
-def test_interaction_defaults_alias_canonical_policies() -> None:
-    assert inspect.signature(em_like).parameters[
-        "grad_threshold"
-    ].default == pytest.approx(GRAD_PHI_CANONICAL_THRESHOLD)
-    assert inspect.signature(weak_like).parameters[
-        "grad_threshold"
-    ].default == pytest.approx(GRAD_PHI_CANONICAL_THRESHOLD)
-    assert inspect.signature(strong_like).parameters[
-        "curvature_hotspot_threshold"
-    ].default == pytest.approx(K_PHI_CANONICAL_THRESHOLD)
 
 
 def test_validation_uses_pi_over_sixteen_instead_of_legacy_point_38() -> None:
@@ -290,22 +236,6 @@ def test_zero_warning_cut_remains_a_valid_explicit_policy():
     assert report.thresholds_exceeded["phase_gradient_max"] is True
 
 
-def test_missing_curvature_does_not_hide_independent_critical_drift():
-    graph = nx.star_graph(4)
-    nx.set_node_attributes(
-        graph, dict(enumerate((0.3, 0.0, 0.0, math.pi, -math.pi))), "theta"
-    )
-    nx.set_node_attributes(graph, 0.0, "delta_nfr")
-    report = compute_structural_health(
-        graph, baseline_phi_s=dict.fromkeys(graph, 2.0), max_delta_phi_s=Fraction(3, 2)
-    )
-    assert report["field_availability"]["phase_curvature"] is False
-    assert report["threshold_status"]["k_phi_flag"] == "unavailable"
-    assert report["threshold_reasons"]["k_phi_flag"]
-    assert report["thresholds_exceeded"]["delta_phi_s"] is True
-    assert report["risk_level"] == "critical"
-
-
 def test_admitted_fraction_cuts_and_large_comparison_scales_remain_evaluable():
     graph = _fitted_path()
     graph.nodes[1]["theta"] = 0.25
@@ -343,25 +273,6 @@ def test_fitted_length_comparisons_scale_with_the_same_structural_geometry():
         assert report.thresholds_exceeded["xi_c_critical"] is False
         assert report.thresholds_exceeded["xi_c_watch"] is False
         assert report.risk_level == "low"
-
-
-def test_finite_spectral_scale_remains_available_but_not_path_comparable():
-    graph = _u6_graph()
-    nx.set_edge_attributes(graph, 100.0, "length")
-    report = run_structural_validation(graph)
-    fields = report.field_metrics
-    assert fields["field_availability"]["xi_c"] is True
-    assert fields["xi_c_provenance"]["method"] == "spectral_gap"
-    assert fields["system_diameter"] == 100.0
-    assert fields["mean_node_distance"] == 100.0
-    for name in ("xi_c_critical", "xi_c_watch"):
-        assert fields["threshold_status"][name] == "not_comparable"
-        assert "path length" in fields["threshold_reasons"][name]
-        assert name not in report.thresholds_exceeded
-    assert report.risk_level == "elevated"
-    health = compute_structural_health(graph)
-    assert health["threshold_status"]["xi_c_critical"] == "not_comparable"
-    assert "checkpoint_state" not in health["recommended_actions"]
 
 
 def test_comparison_geometry_uses_parallel_minimum_and_explicit_length_priority():

@@ -43,7 +43,6 @@ if TYPE_CHECKING:
         RelationalRelocationObservation,
         RelationalResetObservation,
     )
-    from ..physics.relational_sine_scale import SinePairEmissionAssessment
     from ..physics.relational_transit import RelationalTransitCertificate
     from ..physics.source_relative_form import SourceRelativeFormObservation
 
@@ -237,19 +236,6 @@ try:
 except ImportError:
     _HAS_CONSERVATION = False
 
-# Auxiliary ambient symplectic model initialized from extracted graph fields
-try:
-    from ..physics.symplectic_substrate import (
-        background_potential,
-        extract_phase_space_point,
-        substrate_hamiltonian,
-        verify_canonical_structure,
-    )
-
-    _HAS_SUBSTRATE = True
-except ImportError:
-    _HAS_SUBSTRATE = False
-
 # Structural Integrity Monitor
 try:
     from ..physics.integrity import MonitorMode, StructuralIntegrityMonitor
@@ -265,24 +251,6 @@ try:
     _HAS_GRAMMAR_DYNAMICS = True
 except ImportError:
     _HAS_GRAMMAR_DYNAMICS = False
-
-
-# Deprecated external factorization bridge (no archived-source discovery)
-try:
-    from ..factorization import factorize as legacy_factorize
-
-    _HAS_FACTORIZATION = True
-except Exception:
-    _HAS_FACTORIZATION = False
-
-
-# Static arithmetic primality bridge (optional dependency path)
-try:
-    from ..primality import analyze as canonical_primality_analyze
-
-    _HAS_PRIMALITY = True
-except Exception:
-    _HAS_PRIMALITY = False
 
 
 def _available_readout_scalar(value: Any, name: str) -> float | None:
@@ -517,118 +485,6 @@ def _empty_balance_alert_report(diagnostic_scope: str) -> dict[str, Any]:
         "grammar_validated": False,
         "grammar_rules_assessed": (),
     }
-
-
-@dataclass
-class SymplecticReport:
-    """Diagnostics for the auxiliary ambient symplectic substrate model.
-
-    Extracted graph fields initialize a point in the ambient phase space
-    ``R^(4N)``. The report evaluates that model's harmonic Hamiltonian,
-    held-fixed configuration background, Liouville divergence, and canonical
-    symplectic structure. It does not derive this model from the nodal flow.
-    """
-
-    phase_space_dimension: int = 0
-    hamiltonian: float = 0.0
-    background_potential: float = 0.0
-    liouville_divergence: float = 0.0
-    is_valid_manifold: bool = False
-
-    def summary(self) -> str:
-        """One-line symplectic substrate summary."""
-        valid_str = "VALID" if self.is_valid_manifold else "INVALID"
-        return (
-            f"dim={self.phase_space_dimension}, "
-            f"H_sub={self.hamiltonian:.4f}, "
-            f"U={self.background_potential:.4f}, "
-            f"div(X_H)={self.liouville_divergence:.2e} ({valid_str})"
-        )
-
-
-@dataclass
-class FactorizationReport:
-    """SDK report from the optional arithmetic factorization lab.
-
-    Bridges `tnfr.factorization.factorize()` with SDK-level telemetry and
-    an optional, explicitly heuristic comparison to a caller-supplied network.
-    Candidate and compatibility ``tnfr_certified_factors`` fields retain the
-    lab's configured acceptance policy; independently check proper divisibility.
-    """
-
-    n: int
-    modulus: int
-    candidate_factors: list[int] = field(default_factory=list)
-    tnfr_certified_factors: list[int] = field(default_factory=list)
-    coherence_score: float = 0.0
-    arithmetic_delta_nfr: float = 0.0
-    arithmetic_epi: float = 0.0
-    arithmetic_nu_f: float = 0.0
-    certificate_path: str | None = None
-    partition_manifest_path: str | None = None
-    operator_strategy_plan: dict[str, Any] | None = None
-    spectral: dict[str, Any] = field(default_factory=dict)
-    telemetry: dict[str, Any] = field(default_factory=dict)
-    network_synergy: dict[str, Any] | None = None  # legacy field name
-
-    def summary(self) -> str:
-        certified = len(self.tnfr_certified_factors)
-        return (
-            f"n={self.n}, candidates={len(self.candidate_factors)}, "
-            f"certified={certified}, coherence={self.coherence_score:.3f}"
-        )
-
-    def to_dict(self) -> dict[str, Any]:
-        """Serialize report to plain dict for JSON/reporting pipelines."""
-        return {
-            "n": int(self.n),
-            "modulus": int(self.modulus),
-            "candidate_factors": list(self.candidate_factors),
-            "tnfr_certified_factors": list(self.tnfr_certified_factors),
-            "coherence_score": float(self.coherence_score),
-            "arithmetic_delta_nfr": float(self.arithmetic_delta_nfr),
-            "arithmetic_epi": float(self.arithmetic_epi),
-            "arithmetic_nu_f": float(self.arithmetic_nu_f),
-            "certificate_path": self.certificate_path,
-            "partition_manifest_path": self.partition_manifest_path,
-            "operator_strategy_plan": self.operator_strategy_plan,
-            "spectral": self.spectral,
-            "telemetry": self.telemetry,
-            "network_synergy": self.network_synergy,
-        }
-
-
-@dataclass
-class PrimalityReport:
-    """SDK report for the optional arithmetic-pressure primality predicate.
-
-    Bridges `tnfr.primality.analyze()` with SDK-level telemetry and
-    an optional, explicitly heuristic comparison to a caller-supplied network.
-    """
-
-    n: int
-    is_prime: bool
-    delta_nfr: float
-    tolerance: float
-    components: dict[str, Any] = field(default_factory=dict)
-    triad: dict[str, Any] = field(default_factory=dict)
-    network_synergy: dict[str, Any] | None = None  # legacy field name
-
-    def summary(self) -> str:
-        status = "prime" if self.is_prime else "not-prime"
-        return f"n={self.n}, status={status}, delta_nfr={self.delta_nfr:.6g}"
-
-    def to_dict(self) -> dict[str, Any]:
-        """Serialize report to plain dict for JSON/reporting pipelines."""
-        return {
-            "n": int(self.n),
-            "is_prime": bool(self.is_prime),
-            "delta_nfr": float(self.delta_nfr),
-            "tolerance": float(self.tolerance),
-            "components": self.components,
-            "triad": self.triad,
-            "network_synergy": self.network_synergy,
-        }
 
 
 @dataclass
@@ -901,150 +757,6 @@ class NodalDynamicsReport:
                 "depi_dt_source": "nodal_equation_prediction",
             },
         }
-
-
-def _build_factorization_report(
-    raw_result: Any,
-    network: "Network | None" = None,
-) -> FactorizationReport:
-    """Adapt an external legacy lab result without certifying its arithmetic."""
-    candidate_factors = list(getattr(raw_result, "candidate_factors", []) or [])
-    certified = list(getattr(raw_result, "tnfr_certified_factors", []) or [])
-    coherence_score = float(getattr(raw_result, "coherence_score", 0.0) or 0.0)
-    delta_nfr = float(getattr(raw_result, "arithmetic_delta_nfr", 0.0) or 0.0)
-    arithmetic_epi = float(getattr(raw_result, "arithmetic_epi", 0.0) or 0.0)
-    arithmetic_nu_f = float(getattr(raw_result, "arithmetic_nu_f", 0.0) or 0.0)
-    n = int(getattr(raw_result, "n", 0) or 0)
-    modulus = int(getattr(raw_result, "modulus", 0) or 0)
-
-    telemetry = {
-        "phi_s": float(getattr(raw_result, "phi_s", 0.0) or 0.0),
-        "phase_gradient": float(getattr(raw_result, "phase_gradient", 0.0) or 0.0),
-        "phase_curvature": float(getattr(raw_result, "phase_curvature", 0.0) or 0.0),
-        "coherence_length": float(getattr(raw_result, "coherence_length", 0.0) or 0.0),
-        "coherence_score": coherence_score,
-        "delta_nfr": delta_nfr,
-        "epi": arithmetic_epi,
-        "nu_f": arithmetic_nu_f,
-    }
-
-    spectral = {
-        "laplacian_gap": float(getattr(raw_result, "laplacian_gap", 0.0) or 0.0),
-        "fft_backend": getattr(raw_result, "fft_backend", None),
-        "node_count": int(getattr(raw_result, "node_count", 0) or 0),
-        "edge_count": int(getattr(raw_result, "edge_count", 0) or 0),
-        "notes": getattr(raw_result, "notes", ""),
-    }
-
-    network_synergy: dict[str, Any] | None = None
-    if network is not None:
-        net_coherence = float(network.coherence())
-        net_si = float(network.sense_index())
-        coherence_alignment = max(0.0, 1.0 - abs(net_coherence - coherence_score))
-        nodal_drive = abs(arithmetic_nu_f * delta_nfr)
-        drive_score = nodal_drive / (1.0 + nodal_drive)
-        # Exploratory equal-weight comparison. No canonical map relates the
-        # caller-supplied graph to this arithmetic factorization instance.
-        alignment_score = (coherence_alignment + drive_score) / 2.0
-        size_divisible_candidates = [
-            int(f)
-            for f in candidate_factors
-            if f > 1 and len(network.G.nodes()) % int(f) == 0
-        ]
-        network_synergy = {
-            "status": "heuristic_alignment",
-            "scope": (
-                "independent network supplied by caller; no canonical "
-                "cross-domain map"
-            ),
-            "weights": {"coherence_alignment": 0.5, "drive_score": 0.5},
-            "network_nodes": len(network.G.nodes()),
-            "network_coherence": net_coherence,
-            "network_sense_index": net_si,
-            "coherence_alignment": coherence_alignment,
-            "nodal_drive": nodal_drive,
-            "drive_score": drive_score,
-            "alignment_score": alignment_score,
-            "size_divisible_candidates": sorted(set(size_divisible_candidates)),
-            # Backward-compatible names; neither value certifies resonance.
-            "synergy_index": alignment_score,
-            "topology_resonance_factors": sorted(set(size_divisible_candidates)),
-            "legacy_name_warning": (
-                "synergy_index/topology_resonance_factors are historical names"
-            ),
-        }
-
-    return FactorizationReport(
-        n=n,
-        modulus=modulus,
-        candidate_factors=candidate_factors,
-        tnfr_certified_factors=certified,
-        coherence_score=coherence_score,
-        arithmetic_delta_nfr=delta_nfr,
-        arithmetic_epi=arithmetic_epi,
-        arithmetic_nu_f=arithmetic_nu_f,
-        certificate_path=getattr(raw_result, "certificate_path", None),
-        partition_manifest_path=getattr(raw_result, "partition_manifest_path", None),
-        operator_strategy_plan=getattr(raw_result, "operator_strategy_plan", None),
-        spectral=spectral,
-        telemetry=telemetry,
-        network_synergy=network_synergy,
-    )
-
-
-def _build_primality_report(
-    n: int,
-    raw_result: dict[str, Any],
-    *,
-    tolerance: float,
-    network: "Network | None" = None,
-) -> PrimalityReport:
-    """Convert canonical primality output into SDK-native report."""
-    is_prime = bool(raw_result.get("is_prime", False))
-    delta_nfr = float(raw_result.get("delta_nfr", float("inf")))
-    components = dict(raw_result.get("components", {}) or {})
-    triad = dict(raw_result.get("triad", {}) or {})
-
-    network_synergy: dict[str, Any] | None = None
-    if network is not None:
-        net_coherence = float(network.coherence())
-        net_si = float(network.sense_index())
-        local_coherence = float(triad.get("local_coherence", 0.0) or 0.0)
-        coherence_alignment = max(0.0, 1.0 - abs(net_coherence - local_coherence))
-        pressure_ratio = abs(delta_nfr) / max(float(tolerance), 1e-15)
-        pressure_score = 1.0 / (1.0 + pressure_ratio)
-        # Exploratory equal-weight comparison. It deliberately excludes the
-        # old label-conditioned ``prime_resonance`` term, which injected the
-        # primality answer into its own score.
-        alignment_score = (coherence_alignment + pressure_score) / 2.0
-        network_synergy = {
-            "status": "heuristic_alignment",
-            "scope": (
-                "independent network supplied by caller; no canonical "
-                "cross-domain map"
-            ),
-            "weights": {"coherence_alignment": 0.5, "pressure_score": 0.5},
-            "network_nodes": len(network.G.nodes()),
-            "network_coherence": net_coherence,
-            "network_sense_index": net_si,
-            "local_coherence": local_coherence,
-            "coherence_alignment": coherence_alignment,
-            "pressure_ratio": pressure_ratio,
-            "pressure_score": pressure_score,
-            "alignment_score": alignment_score,
-            "synergy_index": alignment_score,
-            "legacy_name_warning": "synergy_index is a historical field name",
-        }
-
-    return PrimalityReport(
-        n=int(n),
-        is_prime=is_prime,
-        delta_nfr=delta_nfr,
-        tolerance=float(tolerance),
-        components=components,
-        triad=triad,
-        network_synergy=network_synergy,
-    )
 
 
 @dataclass
@@ -1888,34 +1600,6 @@ class Network:
             sample_available=sample_available,
         )
 
-    def symplectic_substrate(self) -> SymplecticReport:
-        """Evaluate the auxiliary ambient symplectic substrate model.
-
-        The extracted fields initialize two canonical pairs per graph node,
-        ``(K_phi, J_phi)`` and ``(Phi_s, J_dnfr)``, in ``P = R^(4N)``. The
-        model's exact harmonic flow is symplectic. This readout neither derives
-        that ambient flow from the nodal equation nor certifies any engine
-        operator as a symplectomorphism.
-
-        Returns
-        -------
-        SymplecticReport
-            phase_space_dimension, hamiltonian H_sub, background_potential U
-            (with H_sub + U equal to the evaluated auxiliary energy),
-            liouville_divergence, and is_valid_manifold for the ambient model.
-        """
-        if not _HAS_SUBSTRATE:
-            return SymplecticReport()
-        cert = verify_canonical_structure(self.G)
-        pt = extract_phase_space_point(self.G)
-        return SymplecticReport(
-            phase_space_dimension=cert.dimension,
-            hamiltonian=substrate_hamiltonian(pt),
-            background_potential=background_potential(pt),
-            liouville_divergence=cert.liouville_divergence,
-            is_valid_manifold=cert.is_valid_symplectic_manifold,
-        )
-
     # === UNIFIED TELEMETRY ===
 
     def telemetry(self) -> dict[str, Any]:
@@ -1995,14 +1679,6 @@ class Network:
 
         return classify_winding_sector(self.G, order=order).as_dict()
 
-    def particle(self, order: list[Any] | None = None) -> dict[str, Any]:
-        """Compatibility alias for :meth:`winding`.
-
-        The legacy method name does not assert that a winding sector is a
-        physical particle species.
-        """
-        return self.winding(order=order)
-
     def phase(self) -> dict[str, Any]:
         """Return the network's operational structural-phase label.
 
@@ -2049,27 +1725,6 @@ class Network:
             "node_count": int(snap.node_count),
             "has_homochirality": bool(snap.has_homochirality),
         }
-
-    def gauge(self) -> dict[str, Any]:
-        """Return legacy auxiliary U(1) field-coordinate diagnostics.
-
-        The complex diagnostic field Psi = K_phi + i*J_phi admits a local U(1)
-        coordinate rotation. Its derived connection A=d(arg Psi) is pure gauge,
-        so cycle values are floating-point closure residuals rather than
-        physical curvature. The historical interaction-regime labels are
-        heuristic compatibility fields computed from arg(Psi), residuals and
-        structural potential; they are not operator or force classifications.
-
-        Returns
-        -------
-        dict
-            ``per_node``, ``regime_distribution``, ``dominant_regime``,
-            accurately named pure-gauge residual aliases, and historical
-            ``mean_gauge_curvature`` / ``gauge_flatness`` compatibility keys.
-        """
-        from ..physics.gauge import classify_network_regimes
-
-        return classify_network_regimes(self.G)
 
     def spectrum(self) -> dict[str, Any]:
         """Structural relaxation spectrum of the diffusion operator.
@@ -2545,35 +2200,6 @@ class Network:
         from ..physics.relational_observations import observe_relational_reset
 
         return observe_relational_reset(self.G, after.G, storage_scale=storage_scale)
-
-    def relational_sine_pair_emission(
-        self,
-        reference_model: RelationalExchangeModel,
-        *,
-        pairs: Iterable[Iterable[Hashable]],
-        pair_index: int,
-        boost: RealInput,
-        phase_turns: Iterable[int] | None = None,
-    ) -> SinePairEmissionAssessment:
-        """Assess structural AL outcomes on an exact unordered sine pair.
-
-        The shared owner captures the conservative normalized-sine comparison
-        once and uses actual AL scalar admission and clipping. It compares
-        either single-member target with the common action on both members.
-        This detached assessment neither executes Emission nor certifies its
-        grammar, lifecycle, occurrence or admission to the native Arg runtime.
-        The boost is explicit; configured default gains are not inferred.
-        """
-        from ..physics.relational_sine_scale import assess_sine_pair_emission
-
-        return assess_sine_pair_emission(
-            self.G,
-            reference_model=reference_model,
-            pairs=pairs,
-            pair_index=pair_index,
-            boost=boost,
-            phase_turns=phase_turns,
-        )
 
     def relational_capture(
         self, model: RelationalExchangeModel, *, cycles: Iterable[Iterable[Hashable]]
@@ -3189,48 +2815,6 @@ class Network:
             },
         }
 
-    # === FACTORIZATION BRIDGE ===
-
-    def factorize(
-        self,
-        n: int,
-        *,
-        modulus: int | None = None,
-        trace_certificates: bool = False,
-        certificate_dir: str | None = None,
-    ) -> FactorizationReport:
-        """Adapt an external legacy lab result with heuristic graph alignment.
-
-        The arithmetic input and this network are supplied independently.
-        Comparing their diagnostics does not derive a shared dynamics.
-        The archived repository laboratory is not loaded by this method.
-        """
-        return TNFR.factorize(
-            n,
-            modulus=modulus,
-            trace_certificates=trace_certificates,
-            certificate_dir=certificate_dir,
-            network=self,
-        )
-
-    def primality(
-        self,
-        n: int,
-        *,
-        tolerance: float = 1e-10,
-    ) -> PrimalityReport:
-        """Read arithmetic primality with optional heuristic graph alignment."""
-        return TNFR.primality(n, tolerance=tolerance, network=self)
-
-    def is_prime(
-        self,
-        n: int,
-        *,
-        tolerance: float = 1e-10,
-    ) -> bool:
-        """Convenience boolean primality check fused with SDK bridge."""
-        return self.primality(n, tolerance=tolerance).is_prime
-
 
 class TNFR:
     """Static factory for instant TNFR networks.
@@ -3562,161 +3146,16 @@ class TNFR:
             result["emergent_fields"] = network.emergent_fields()
         if _HAS_CONSERVATION:
             result["conservation"] = network.conservation()
-        if _HAS_SUBSTRATE:
-            result["symplectic_substrate"] = network.symplectic_substrate()
         if _HAS_INTEGRITY:
             result["integrity"] = network.integrity_check()
         result["features"] = {
             "fields": _HAS_FIELDS,
             "conservation": _HAS_CONSERVATION,
-            "symplectic_substrate": _HAS_SUBSTRATE,
             "integrity": _HAS_INTEGRITY,
             "grammar_dynamics": _HAS_GRAMMAR_DYNAMICS,
             "optimization": _HAS_OPTIMIZATION,
         }
         return result
-
-    @staticmethod
-    def factorize(
-        n: int,
-        *,
-        modulus: int | None = None,
-        trace_certificates: bool = False,
-        certificate_dir: str | None = None,
-        network: Network | None = None,
-    ) -> FactorizationReport:
-        """Adapt an externally supplied legacy lab's arithmetic report.
-
-        The in-repository laboratory is archived and is not loaded by this
-        method. The deprecated compatibility bridge requires a separately
-        supplied package; it does not provide a maintained factorization service.
-
-        The lab combines supplied Jacobi-residue graphs, spectral candidate
-        heuristics, arithmetic telemetry and classical refinements/fallbacks.
-        Computing that telemetry already factors ``n``; the selected modulus
-        may differ from ``n``. This route is distinct from the independent
-        quadratic-residue/CRT diagnostics in TNFR_NUMBER_THEORY.md §9.5.
-
-        Independently check ``1 < d < n`` and ``n % d == 0`` for every claimed
-        proper factor. The compatibility ``tnfr_certified_factors`` field is
-        configured structural acceptance, not an arithmetic factor proof.
-        Reported operator plans are not executed words. This application
-        establishes neither autonomous factor formation nor a factoring speedup.
-
-        Parameters
-        ----------
-        n : int
-            Integer to factor (>1).
-        modulus : int | None
-            Optional Paley modulus override.
-        trace_certificates : bool
-            Whether to emit operator/partition certificate artifacts.
-        certificate_dir : str | None
-            Optional output directory for certificate artifacts.
-        network : Network | None
-            If provided, computes an explicitly heuristic alignment between
-            the factorization telemetry and this independently supplied graph.
-        """
-        if not _HAS_FACTORIZATION:
-            raise TNFRValueError(
-                "Factorization bridge is unavailable.",
-                context={"feature": "sdk.factorize", "available": False},
-                suggestion=(
-                    "Use the core arithmetic/spectral instruments in "
-                    "theory/TNFR_NUMBER_THEORY.md. The deprecated external "
-                    "factorization bridge does not load the archived repository lab."
-                ),
-            )
-
-        kwargs: dict[str, Any] = {
-            "modulus": modulus,
-            "trace_certificates": trace_certificates,
-        }
-        if certificate_dir is not None:
-            from pathlib import Path
-
-            kwargs["certificate_dir"] = Path(certificate_dir)
-
-        raw_result = legacy_factorize(n, **kwargs)
-        return _build_factorization_report(raw_result, network=network)
-
-    @staticmethod
-    def primality(
-        n: int,
-        *,
-        tolerance: float = 1e-10,
-        network: Network | None = None,
-    ) -> PrimalityReport:
-        """Read the optional arithmetic predicate with heuristic graph alignment.
-
-        Positive arithmetic-pressure coefficients have the exact prime zero
-        set, but this numerical decision uses the supplied tolerance and
-        already computed divisor/factor statistics. It does not evolve this
-        network or derive primality from autonomous nodal dynamics.
-        TNFR_NUMBER_THEORY.md §9.5 describes separate residue-graph diagnostics;
-        :meth:`factorize` is a deprecated bridge to an external arithmetic-assisted lab.
-        """
-        if not _HAS_PRIMALITY:
-            raise TNFRValueError(
-                "Primality bridge is unavailable.",
-                context={"feature": "sdk.primality", "available": False},
-                suggestion=(
-                    "Ensure the canonical primality module is present "
-                    "(tnfr.primality + applications/primality-test in this repository)."
-                ),
-            )
-        raw = canonical_primality_analyze(n, tolerance=tolerance)
-        return _build_primality_report(n, raw, tolerance=tolerance, network=network)
-
-    @staticmethod
-    def is_prime(
-        n: int,
-        *,
-        tolerance: float = 1e-10,
-    ) -> bool:
-        """Return the optional arithmetic bridge's configured primality decision."""
-        return TNFR.primality(n, tolerance=tolerance).is_prime
-
-    @staticmethod
-    def primes(max_number: int = 100) -> dict[str, Any]:
-        """Read prime candidates from the core arithmetic-pressure construction.
-
-        This builds ``ArithmeticTNFRNetwork`` and reads its numerical
-        zero-pressure criterion. The exact positive-weight zero set is the
-        primes, but divisor/factor statistics are construction inputs; no
-        autonomous evolution generates the arithmetic labels.
-
-        Unlike :meth:`primality`, this route uses the core arithmetic network,
-        not the optional standalone package. The separate residue-graph
-        diagnostics in TNFR_NUMBER_THEORY.md §9.5 retain their own inputs and
-        hypotheses; they are not the arithmetic-assisted :meth:`factorize`
-        implementation.
-
-        Parameters
-        ----------
-        max_number : int
-            Largest integer to include in the arithmetic network.
-
-        Returns
-        -------
-        dict
-            ``max_number``, ``primes`` (sorted list) and ``count``.
-
-        Examples
-        --------
-        >>> TNFR.primes(30)["primes"]  # doctest: +SKIP
-        [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
-        """
-        from ..mathematics.number_theory import ArithmeticTNFRNetwork
-
-        net = ArithmeticTNFRNetwork(max_number)
-        candidates = net.detect_prime_candidates()
-        primes = sorted(int(n) for n, _delta in candidates)
-        return {
-            "max_number": net.max_number,
-            "primes": primes,
-            "count": len(primes),
-        }
 
     @staticmethod
     def guide() -> str:
@@ -3762,9 +3201,6 @@ __all__ = [
     "Results",
     "TetradSnapshot",
     "ConservationReport",
-    "SymplecticReport",
-    "FactorizationReport",
-    "PrimalityReport",
     "NodalStateReport",
     "NodalDynamicsReport",
     "T",

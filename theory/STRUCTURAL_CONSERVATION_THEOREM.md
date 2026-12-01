@@ -679,11 +679,11 @@ monotonicity and asymptotic-stability questions for $E$.
 In particular, $F$ is not an additive component of the displayed $E$.
 The proof of $\dot F\le0$ cannot be subtracted from an unproved $\dot E\le0$
 claim to leave only a phase-sector remainder. The shared
-[Dirichlet balance](TNFR_VARIATIONAL_PRINCIPLE.md#35-exact-restricted-dirichlet-balance)
+[Dirichlet balance](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#35-exact-restricted-dirichlet-balance)
 is the authoritative formula and normalization.
 
-A separate Parry/Markov model is explored in
-`examples/08_emergent_geometry/150_emergent_grammatical_pattern_parry.py`.
+A separate Parry/Markov model was explored in the retired
+[`150_emergent_grammatical_pattern_parry.py`](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/examples/08_emergent_geometry/150_emergent_grammatical_pattern_parry.py).
 Its relaxation must not be identified with the graph-diffusion clock without
 an explicit model bridge.
 
@@ -749,8 +749,9 @@ to construct the stored divergence; the projection remains a basis expansion,
 not a diagonalization of that divergence rule.
 
 For two snapshots expanded in one fixed orthonormal basis `U`,
-`verify_spectral_conservation_balance` applies that same observation to the
-finite-difference balance:
+`verify_spectral_conservation_balance` in
+[`physics/spectral_conservation.py`](../src/tnfr/physics/spectral_conservation.py)
+applies that same observation to the finite-difference balance:
 
 $$\widehat{S}=U^*\left[
 \frac{\rho_1-\rho_0}{\Delta t}

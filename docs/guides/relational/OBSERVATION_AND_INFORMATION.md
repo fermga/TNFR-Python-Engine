@@ -246,7 +246,7 @@ cosine/sine pair: unit length must hold exactly for the admitted coefficients.
 Inputs have equal degrees between 1 and 128; the
 [contract](../../contracts/relational/OBSERVATION_AND_INFORMATION.md#phase-moment-information)
 defines scalar admission, exact equality, geometric flags and export.
-The [theory](../../../theory/nodal/SINE_CONSTITUTIVE_INFORMATION.md#first-phase-moment-sufficiency)
+The [theory](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CONSTITUTIVE_INFORMATION.md#first-phase-moment-sufficiency)
 explains which additional premises make the first moment sufficient for a
 primitive additive source. This finite obstruction concerns an instantaneous
 root source, not whether the first moment determines the network's future.
@@ -320,7 +320,7 @@ assert motion_evidence["report_type"] == "PhaseMomentMotion"
 ```
 
 The supplied rates are relative angular rates in one declared clock. The
-[complete-star witness](../../../theory/nodal/SINE_CONSTITUTIVE_INFORMATION.md#phase-motion-information)
+[complete-star witness](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CONSTITUTIVE_INFORMATION.md#phase-motion-information)
 derives these two choices from two explicit form states under the conservative
 sine law. This reader itself supplies no evolution law. It reports instantaneous
 source derivatives and incident work; preserving these quantities does not
@@ -362,5 +362,5 @@ This is a change of coordinates with four real degrees of freedom, not a
 new law or a loss of internal motion. Coincident or antipodal phases lose
 information and are rejected by this adapter. The
 [contract](../../contracts/relational/OBSERVATION_AND_INFORMATION.md#sine-star-moment-chart)
-and [existing-state proof](../../../theory/nodal/SINE_PAIR_STATE.md#sine-star-moment-chart)
+and [existing-state proof](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-star-moment-chart)
 explain which information is missing and why the fine nodal law remains valid.

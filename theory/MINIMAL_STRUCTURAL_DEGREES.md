@@ -125,7 +125,7 @@ leaves the tetrad unchanged while scaling ∂EPI/∂t = ν_f ΔNFR. Consequently
 tetrad alone does not determine the full dynamical state. The structural triad,
 frequency, pressure law, and graph remain part of the model.
 
-The [same-law P2 witness](TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-tetrad-future-witness)
+The [same-law P2 witness](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-tetrad-future-witness)
 is stronger: it fixes capacity, clock and a complete conditional cotangent law.
 Two states with identical full tetrads, pressure and initial form rates have
 different potential derivatives and relative-form accelerations because their
@@ -570,7 +570,7 @@ channels would duplicate information. The phase-resultant magnitude already
 retained by the curvature observer can help describe directional conditioning,
 but is not a new dynamical law or a substitute for an error certificate.
 
-The [post-Silence parent-child case](nodal/SINE_MAINTAINED_PARENT_CLOSURE.md#post-sha-pair-nonclosure)
+The [post-Silence parent-child case](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_MAINTAINED_PARENT_CLOSURE.md#post-sha-pair-nonclosure)
 makes this distinction concrete on a retained composition. A marked pair's
 form and phase differences need the parent's boundary inputs even for their
 first derivative. Equal pair state and equal instantaneous inputs can still
@@ -602,7 +602,7 @@ Conjugate coordinates belong to a separately specified substrate model.
 Likewise a continuity residual or measured energy descent is evidence about
 the tested trajectory. Universal Noether conservation and asymptotic stability
 require the stated symmetry, flow, and Lyapunov hypotheses. The mathematical
-scope is developed in [the variational note](TNFR_VARIATIONAL_PRINCIPLE.md) and
+scope is developed in [the variational note](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md) and
 [the conservation note](STRUCTURAL_CONSERVATION_THEOREM.md); the tetrad's
 canonical diagnostic status does not supply those proofs.
 
@@ -618,7 +618,7 @@ The REMESH-∞ and Riemann programs use separate projection and observability
 constructions. Their particular graph certificates do not establish a
 universal complete “smooth structural sector” on arbitrary networks.
 See [REMESH_INFINITY_DERIVATION.md](REMESH_INFINITY_DERIVATION.md) and
-[TNFR_RIEMANN_RESEARCH_NOTES.md](TNFR_RIEMANN_RESEARCH_NOTES.md) for the precise
+[TNFR_RIEMANN_RESEARCH_NOTES.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_RIEMANN_RESEARCH_NOTES.md) for the precise
 program assumptions and open conjectures.
 
 ## 8. Verification scope

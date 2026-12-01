@@ -10,21 +10,15 @@ import pytest
 from tnfr.constants.aliases import ALIAS_EPI, ALIAS_SI, ALIAS_VF
 from tnfr.dynamics import unified_mathematical_cache_orchestrator as dispatch
 from tnfr.dynamics.structural_cache import StructuralCoherenceCache
+from tnfr.mathematics import BEPIElement
 from tnfr.metrics.coherence import coherence_matrix
 from tnfr.metrics.sense_index import compute_Si, compute_Si_node
 from tnfr.metrics.trig_cache import get_trig_cache
-from tnfr.mathematics import BEPIElement
-from tnfr.types import ensure_bepi, serialize_bepi, serialize_bepi_json
-from tnfr.multiscale.hierarchical import HierarchicalTNFRNetwork, ScaleDefinition
-from tnfr.parallel.distributed import (
-    _compute_si_chunk,
-    _merge_si_chunks,
-    _prepare_si_chunks,
-)
 from tnfr.physics.canonical import (
     compute_structural_potential,
     compute_structural_potential_report,
 )
+from tnfr.types import ensure_bepi, serialize_bepi, serialize_bepi_json
 
 
 def test_dispatch_owner_cold_warm_mutations_force_and_unavailable(monkeypatch):
@@ -234,41 +228,6 @@ def test_sparse_summary_includes_masked_zeros(use_numpy, diag):
     assert graph.graph["history"]["W_i"][-1] == pytest.approx(dense_wi)
 
 
-def test_cross_scale_authoritative_alias_and_unavailable_direction():
-    system = HierarchicalTNFRNetwork(
-        [ScaleDefinition("a", 2, 1), ScaleDefinition("b", 2, 1)], seed=7
-    )
-    a, b = system.networks_by_scale.values()
-    for _, data in a.nodes(data=True):
-        data.pop("phase", None)
-        data["theta"] = 0.0
-    for _, data in b.nodes(data=True):
-        data["theta"], data["phase"] = math.pi, 0.0
-    report = system.evolve_multiscale(steps=0)
-    assert report.cross_scale_coupling == report.cross_scale_synchrony == 0
-    for _, data in b.nodes(data=True):
-        del data["theta"]
-        data["phase"] = 0.0
-    assert system.evolve_multiscale(steps=0).cross_scale_synchrony == 1
-    b.nodes[1]["phase"] = math.pi
-    report = system.evolve_multiscale(steps=0)
-    assert report.cross_scale_synchrony is None and report.cross_scale_coupling == 0
-
-
-@pytest.mark.parametrize("chunk_size", [2, 8, 32])
-def test_disjoint_si_work_and_population_normalization(chunk_size):
-    graph = nx.path_graph(32, create_using=nx.DiGraph)
-    for n, data in graph.nodes(data=True):
-        data.update(theta=n * 0.01, nu_f=n, delta_nfr=0)
-    expected = compute_Si(graph, inplace=False)
-    chunks = _prepare_si_chunks(graph, chunk_size, {})
-    rows = [row[0] for data, _ in chunks for row in data]
-    assert rows == list(graph)
-    got = _merge_si_chunks(rows, [_compute_si_chunk(*job) for job in chunks])
-    assert got == pytest.approx(expected, abs=2e-15)
-    assert list(got) == rows
-
-
 def test_spectral_dispatch_aliases_preserve_basis_and_uncached_failures(monkeypatch):
     from tnfr.dynamics.fft_cache_coordinator import FFTCacheCoordinator
 
@@ -301,53 +260,6 @@ def test_returned_field_has_current_spectral_availability(monkeypatch):
     reduced = owner.get_structural_fields(graph)
     assert reduced.eigenvectors is None and reduced.eigenvalues is None
     assert reduced.spectral_basis_signature == ""
-
-
-@pytest.mark.parametrize("backend", ["ray", "dask"])
-def test_scheduler_receives_each_chunk_with_only_its_local_halo(monkeypatch, backend):
-    from types import SimpleNamespace
-    from tnfr.parallel import distributed as runtime
-
-    graph = nx.MultiDiGraph()
-    graph.add_edges_from([(1, 2), (1, 2), (1, 1), (3, 2), (2, 4)])
-    for i, data in graph.nodes(data=True):
-        data.update(theta=i * 0.2, nu_f=i, delta_nfr=-i)
-    expected = compute_Si(graph, inplace=False)
-    calls = []
-
-    def bind(fn):
-        def enqueue(rows, coordinates):
-            assert all(isinstance(row, tuple) and len(row) == 5 for row in rows)
-            halo = {n for _, neighbors, *_ in rows for n in neighbors}
-            assert set(coordinates["cos_th"]) == set(coordinates["sin_th"]) == halo
-            calls.extend(row[0] for row in rows)
-            return fn(rows, coordinates)
-
-        return enqueue
-
-    if backend == "ray":
-        monkeypatch.setattr(runtime, "HAS_RAY", True)
-        monkeypatch.setattr(
-            runtime,
-            "ray",
-            SimpleNamespace(
-                remote=lambda fn: SimpleNamespace(remote=bind(fn)),
-                get=lambda values: values,
-            ),
-        )
-    else:
-        monkeypatch.setattr(runtime, "HAS_DASK", True)
-        monkeypatch.setattr(
-            runtime,
-            "dask",
-            SimpleNamespace(delayed=bind, compute=lambda *values: values),
-        )
-    output = runtime.TNFRDistributedEngine(backend).compute_si_distributed(
-        graph, chunk_size=1
-    )
-    assert output["backend"] == backend
-    assert calls == list(graph)
-    assert output["si_values"] == pytest.approx(expected)
 
 
 def test_field_report_separates_an_exact_fallback_on_zero_length():

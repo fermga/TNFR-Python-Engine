@@ -256,18 +256,6 @@ def test_preset_callers_cannot_mutate_future_operator_sequences():
         preset[:] = before
 
 
-@pytest.mark.parametrize("module_name", ["init", "metric"])
-def test_legacy_defaults_reexport_canonical_objects(module_name):
-    from importlib import import_module
-
-    legacy = import_module(f"tnfr.constants.{module_name}")
-    canonical = import_module(f"tnfr.config.defaults_{module_name}")
-    # The legacy module's public names remain available, including helper imports.
-    for name in vars(legacy):
-        if not name.startswith("_"):
-            assert getattr(legacy, name) is getattr(canonical, name)
-
-
 @pytest.mark.parametrize(
     "key,value",
     [

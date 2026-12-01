@@ -14,7 +14,6 @@ complete-law premises, implementations and checks.
 | What can a supplied attachment or reset establish? | [Support events and synchronization, §§8–13](RELATIONAL_SUPPORT_EVENTS.md) |
 | When does existing support mediate a restoring connection? | [Effective connections and detachment, §§14–16](RELATIONAL_EFFECTIVE_CONNECTIONS.md) |
 | Which source preparations and native-law domains admit the intended target? | [Formation barriers and boundary access, §§17–23](RELATIONAL_NATIVE_FORMATION.md) |
-| Which results instead use the smooth-sine complete law? | [Sine pattern dynamics](SINE_PATTERN_DYNAMICS.md) |
 
 The [native-law owner](RELATIONAL_EXCHANGE_ADMISSION.md) specifies the complete
 equations and phase-domain admission. The smooth-sine comparison changes that
@@ -772,7 +771,7 @@ the responsible proof chapter.
 
 ## Smooth-sine proof owner
 
-Sections 24–32 are maintained in [Smooth-sine pattern dynamics](SINE_PATTERN_DYNAMICS.md).
+Sections 24–32 are maintained in [Smooth-sine pattern dynamics](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PATTERN_DYNAMICS.md).
 The links below preserve the original section and subsection targets.
 
 ## 24. Equilibrium geometry of components joined by bridges
@@ -785,7 +784,7 @@ The links below preserve the original section and subsection targets.
 <a id="trees-and-assemblies-of-c5-components"></a>
 <a id="shared-geometry-reader-and-evidence-boundary"></a>
 
-[Definitions, proof and controls](SINE_PATTERN_DYNAMICS.md#sine-bridge-tree-composition) are maintained in the smooth-sine owner.
+[Definitions, proof and controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PATTERN_DYNAMICS.md#sine-bridge-tree-composition) are maintained in the smooth-sine owner.
 
 ## 25. Cycle periods constrain joint composition
 
@@ -795,7 +794,7 @@ The links below preserve the original section and subsection targets.
 <a id="independent-components-a-compatible-and-an-excluded-composition"></a>
 <a id="shared-certificate-and-retained-formation-boundary"></a>
 
-[Definitions, proof and controls](SINE_PATTERN_DYNAMICS.md#sine-cycle-sector-compatibility) are maintained in the smooth-sine owner.
+[Definitions, proof and controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PATTERN_DYNAMICS.md#sine-cycle-sector-compatibility) are maintained in the smooth-sine owner.
 
 ## 26. Storage below every sector face forces capture
 
@@ -803,7 +802,7 @@ The links below preserve the original section and subsection targets.
 <a id="the-entire-acute-cell-without-an-equilibrium-target"></a>
 <a id="a-computable-lower-bound-covering-every-face"></a>
 
-[Definitions, proof and controls](SINE_PATTERN_DYNAMICS.md#sine-target-free-sector-capture) are maintained in the smooth-sine owner.
+[Definitions, proof and controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PATTERN_DYNAMICS.md#sine-target-free-sector-capture) are maintained in the smooth-sine owner.
 
 ## 27. Prepared form can acquire a nonzero phase sector
 
@@ -814,7 +813,7 @@ The links below preserve the original section and subsection targets.
 <a id="quantitative-robustness-for-independent-form-and-phase-uncertainty"></a>
 <a id="one-fixed-preparation-neighborhood"></a>
 
-[Definitions, proof and controls](SINE_PATTERN_DYNAMICS.md#sine-prepared-sector-entry) are maintained in the smooth-sine owner.
+[Definitions, proof and controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PATTERN_DYNAMICS.md#sine-prepared-sector-entry) are maintained in the smooth-sine owner.
 
 ## 28. Exact form, phase and memory representations
 
@@ -824,7 +823,7 @@ The links below preserve the original section and subsection targets.
 <a id="the-nonlinear-storage-representation-contains-the-existing-resonance-pencil"></a>
 <a id="a-phase-flat-preparation-distinguishes-the-full-law-from-phase-descent"></a>
 
-[Definitions, proof and controls](SINE_FORM_PHASE_REDUCTION.md#sine-form-phase-memory-equivalence) are maintained in the smooth-sine owner.
+[Definitions, proof and controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_PHASE_REDUCTION.md#sine-form-phase-memory-equivalence) are maintained in the smooth-sine owner.
 
 ## 29. A controlled fast-form and slow-phase comparison
 
@@ -835,7 +834,7 @@ The links below preserve the original section and subsection targets.
 <a id="means-uncertain-sources-and-phase-potential"></a>
 <a id="shared-certificate-and-bounded-numerical-controls"></a>
 
-[Definitions, proof and controls](SINE_FORM_PHASE_REDUCTION.md#sine-controlled-slow-phase) are maintained in the smooth-sine owner.
+[Definitions, proof and controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_PHASE_REDUCTION.md#sine-controlled-slow-phase) are maintained in the smooth-sine owner.
 
 ## 30. Full-state capture from controlled phase geometry
 
@@ -845,7 +844,7 @@ The links below preserve the original section and subsection targets.
 <a id="handoff-to-the-whole-sector-theorem"></a>
 <a id="fixed-analytic-controls-and-scope"></a>
 
-[Definitions, proof and controls](SINE_FORM_PHASE_REDUCTION.md#sine-slow-phase-capture-handoff) are maintained in the smooth-sine owner.
+[Definitions, proof and controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_PHASE_REDUCTION.md#sine-slow-phase-capture-handoff) are maintained in the smooth-sine owner.
 
 ## 31. A fixed original preparation budget forces consensus at small ratio
 
@@ -855,7 +854,7 @@ The links below preserve the original section and subsection targets.
 <a id="first-exit-exclusion-and-full-state-convergence"></a>
 <a id="budget-dependence-shared-certificate-and-fixed-controls"></a>
 
-[Definitions, proof and controls](SINE_PATTERN_DYNAMICS.md#sine-budget-consensus) are maintained in the smooth-sine owner.
+[Definitions, proof and controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PATTERN_DYNAMICS.md#sine-budget-consensus) are maintained in the smooth-sine owner.
 
 ## 32. Equal original budgets do not determine the acquired geometry
 
@@ -864,4 +863,4 @@ The links below preserve the original section and subsection targets.
 <a id="the-fixed-c5-preparations-have-exactly-equal-storage"></a>
 <a id="what-the-comparison-establishes"></a>
 
-[Definitions, proof and controls](SINE_PATTERN_DYNAMICS.md#sine-equal-budget-preparation) are maintained in the smooth-sine owner.
+[Definitions, proof and controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PATTERN_DYNAMICS.md#sine-equal-budget-preparation) are maintained in the smooth-sine owner.

@@ -50,7 +50,6 @@ def _sdist_files():
                 "CITATION.cff",
                 "setup.cfg",
                 "PKG-INFO",
-                "scripts/tnfr_is_prime.py",
                 "src/tnfr.egg-info/SOURCES.txt",
             )
         },

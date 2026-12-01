@@ -28,37 +28,33 @@ from tnfr.operators.grammar_debt import (
     PRIOR_COHERENCE_KEY,
     U2_DEBT_KEY,
 )
+from tnfr.research.frozen_source import working_source_drift
 from tnfr.utils.cache import GRAPH_RUNTIME_CACHE_KEYS
 
 
-def load_triangle_records():
-    """Fail closed on missing evidence, source drift or an incomplete acquisition."""
+def _authenticated_evidence():
     frozen = {}
     for name, digest in PINNED.items():
         data = (EVIDENCE / name).read_bytes()
         if sha256(data).hexdigest() != digest:
             raise ValueError(f"Historical triangle evidence digest mismatch: {name}")
         frozen[name] = data
+    return frozen
+
+
+def load_triangle_records():
+    """Fail closed on missing or altered evidence or an incomplete acquisition.
+
+    The records are authenticated by their own digests. They do not require the
+    working tree to equal the archived source; ``triangle_source_drift`` reports
+    that association and each continuation owns its behavioral controls.
+    """
+    frozen = _authenticated_evidence()
     with ZipFile(BytesIO(frozen["source.zip"])) as archive:
-        manifest = json.loads(archive.read("SOURCE_MANIFEST.json"))["files"]
         if archive.read("protocol.json") != frozen["protocol.json"]:
             raise ValueError("The archived and external triangle protocols differ")
-        if Path(tnfr.__file__).resolve() != ROOT / "src/tnfr/__init__.py":
-            raise ValueError(
-                "The imported TNFR engine is outside the selected checkout"
-            )
-        for name, digest in manifest.items():
-            if name.startswith(("src/tnfr/", "tests/")) and name.endswith(
-                (".py", ".pyi")
-            ):
-                source = ROOT / name
-                if (
-                    not source.is_file()
-                    or sha256(source.read_bytes()).hexdigest() != digest
-                ):
-                    raise ValueError(
-                        f"Current code differs from the triangle archive: {name}"
-                    )
+    if Path(tnfr.__file__).resolve() != ROOT / "src/tnfr/__init__.py":
+        raise ValueError("The imported TNFR engine is outside the selected checkout")
     (case,) = ElementTree.fromstring(frozen["result.xml"]).findall(".//testcase")
     if case.get("name") != "test_acquired_triangle_single_edge_losses" or any(
         case.find(tag) is not None for tag in ("failure", "error", "skipped")
@@ -73,6 +69,26 @@ def load_triangle_records():
     }:
         raise ValueError("Missing or repeated triangle record")
     return records
+
+
+def triangle_source_drift():
+    """Name archived engine and test sources the working tree no longer matches.
+
+    The comparison is modulo CRLF/LF only, so it gives the same answer on every
+    checkout. Reformatting or editing a source is drift. Drift leaves the
+    retained records valid; it means the current engine must reproduce the
+    archived singleton stages before a continuation relies on it.
+    """
+    frozen = _authenticated_evidence()
+    with ZipFile(BytesIO(frozen["source.zip"])) as archive:
+        manifest = json.loads(archive.read("SOURCE_MANIFEST.json"))["files"]
+        members = {
+            name: archive.read(name)
+            for name in manifest
+            if name.startswith(("src/tnfr/", "tests/"))
+            and name.endswith((".py", ".pyi"))
+        }
+    return working_source_drift(ROOT, members)
 
 
 def reconstruct_endpoint(arm):

@@ -213,8 +213,12 @@ DOCS_CATALOG_START = "<!-- BEGIN DOCS CATALOG -->"
 DOCS_CATALOG_END = "<!-- END DOCS CATALOG -->"
 DOCS_NAVIGATION_START = "# BEGIN GENERATED DOCS NAVIGATION"
 DOCS_NAVIGATION_END = "# END GENERATED DOCS NAVIGATION"
-MAX_DOCUMENTATION_OWNER_LINES = 4_000
-MAX_RESEARCH_PROGRAM_BYTES = 96 * 1024
+# Reading-cost budgets in UTF-8 bytes, with line endings normalized so that a
+# checkout setting cannot change the verdict. A physical-line count is gamed by
+# long lines and does not measure what a reader or an agent has to load.
+MAX_DOCUMENTATION_OWNER_BYTES = 256 * 1024
+# The program is read in full before every task, so its budget is smaller.
+MAX_RESEARCH_PROGRAM_BYTES = 64 * 1024
 RESEARCH_BOOK = BOOK_PATH
 
 
@@ -288,10 +292,14 @@ def _catalog_paths(directory: str) -> set[Path]:
     }
 
 
+def _reading_bytes(data: bytes) -> int:
+    return len(data.replace(b"\r\n", b"\n"))
+
+
 def check_documentation_size() -> None:
-    """Bound each logical owner and the book front, not the complete container."""
+    """Bound the reading cost of the program and of each maintained owner."""
     if is_modular(REPO_ROOT):
-        program_bytes = (REPO_ROOT / RESEARCH_BOOK).stat().st_size
+        program_bytes = _reading_bytes((REPO_ROOT / RESEARCH_BOOK).read_bytes())
         require(
             program_bytes <= MAX_RESEARCH_PROGRAM_BYTES,
             f"{RESEARCH_BOOK} has {program_bytes} bytes "
@@ -309,12 +317,12 @@ def check_documentation_size() -> None:
                 if relative == RESEARCH_BOOK
                 else read_document(REPO_ROOT, path)
             )
-            line_count = sum(1 for _ in io.StringIO(document, newline=None))
+            owner_bytes = _reading_bytes(document.encode("utf-8"))
             require(
-                line_count <= MAX_DOCUMENTATION_OWNER_LINES,
-                f"{relative} has {line_count} physical lines "
-                f"(limit {MAX_DOCUMENTATION_OWNER_LINES}); "
-                "split by responsibility and preserve frozen evidence",
+                owner_bytes <= MAX_DOCUMENTATION_OWNER_BYTES,
+                f"{relative} has {owner_bytes} bytes "
+                f"(limit {MAX_DOCUMENTATION_OWNER_BYTES}); "
+                "split by model and responsibility and preserve frozen evidence",
             )
 
 

@@ -311,7 +311,7 @@ two ring circulations balance independently. Uniform form and these phases
 are therefore an equilibrium of the complete joined law.
 
 Only the geometry and balance accounting of the historical
-[contact study](../COHERENT_PATTERN_CONTACT.md) are reused. Its supplied
+[contact study](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/COHERENT_PATTERN_CONTACT.md) are reused. Its supplied
 sine-law trajectories and maximum principle do not apply to this joint law.
 There is no support event during the experiment, imposed interaction force,
 phase driver, selector or retuned pressure. Joining is a supplied preparation.

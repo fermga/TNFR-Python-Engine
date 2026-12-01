@@ -3,7 +3,8 @@
 
 The default removes the declared documentation and package outputs.
 ``--caches`` adds tool caches and ``__pycache__`` directories below maintained
-source roots. ``--dry-run`` lists the targets and ``--report`` summarizes local
+source roots, then the source directories that hold no file once those caches
+are gone. ``--dry-run`` lists the targets and ``--report`` summarizes local
 disk usage; neither removes anything. Local evidence, frozen ``build/``
 preparations, Python environments and user-supplied books are never targets.
 """
@@ -82,6 +83,46 @@ def _bytecode_directories(root: Path) -> list[str]:
                 and not _is_link(current / name)
             ]
     return found
+
+
+def _hollow_directories(root: Path) -> list[str]:
+    """List source directories holding only bytecode caches, deepest first.
+
+    Git tracks no empty directory, so these are residue of moved or retired
+    packages. Under ``src`` Python would still import one as an empty namespace
+    package. Environments, links and unmanaged trees count as content.
+    """
+    hollow: list[str] = []
+    for relative in BYTECODE_ROOTS:
+        base = root / relative
+        if not base.is_dir() or _is_link(base):
+            continue
+        visited: list[tuple[Path, list[str], bool]] = []
+        for directory, dirnames, filenames in os.walk(base):
+            current = Path(directory)
+            if "pyvenv.cfg" in filenames:
+                dirnames[:] = []
+                visited.append((current, [], True))
+                continue
+            occupied = bool(filenames)
+            children = []
+            for name in dirnames:
+                if name == "__pycache__":
+                    continue
+                if name in {".git", "node_modules"} or _is_link(current / name):
+                    occupied = True
+                    continue
+                children.append(name)
+            dirnames[:] = children
+            visited.append((current, children, occupied))
+        kept: set[Path] = set()
+        # A top-down walk lists every parent before its children.
+        for current, children, occupied in reversed(visited):
+            if occupied or any(current / child in kept for child in children):
+                kept.add(current)
+            elif current != base:
+                hollow.append(current.relative_to(root).as_posix())
+    return hollow
 
 
 def _targets(root: Path, *, caches: bool) -> list[str]:
@@ -226,6 +267,14 @@ def main(argv: list[str] | None = None) -> int:
             for target in present:
                 shutil.rmtree(target)
             print(f"removed {len(present)} __pycache__ directories")
+    if args.caches:
+        hollow = _hollow_directories(root)
+        if hollow and args.dry_run:
+            print(f"would remove {len(hollow)} source directories without files")
+        elif hollow:
+            for name in hollow:
+                os.rmdir(generated_directory(root, name))
+            print(f"removed {len(hollow)} source directories without files")
     return 0
 
 

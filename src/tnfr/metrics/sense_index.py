@@ -178,17 +178,12 @@ from ..constants.aliases import ALIAS_DNFR, ALIAS_SI, ALIAS_VF
 from ..errors import TNFRValueError
 from ..mathematics.unified_numerical import np
 from ..types import GraphLike, NodeAttrMap
-from ..utils import (
-    angle_diff,
-    angle_diff_array,
-    clamp01,
-    resolve_chunk_size,
-)
+from ..utils import angle_diff, angle_diff_array, clamp01, resolve_chunk_size
 from ..utils.numeric import _clipped_ratio
 from .common import (
     _coerce_jobs,
-    _get_vf_dnfr_max,
     _finite_scalar,
+    _get_vf_dnfr_max,
     _stored_metric_scalar,
     ensure_neighbors_map,
     merge_and_normalize_weights,

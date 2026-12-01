@@ -21,7 +21,6 @@ from tnfr.constants.aliases import (
     ALIAS_VF,
 )
 from tnfr.dynamics import integrators
-from tnfr.dynamics.symplectic import TNFRSymplecticIntegrator
 from tnfr.errors.contextual import FrequencyError, NetworkConfigError
 
 SYMPLECTIC_METHODS = ["velocity_verlet", "leapfrog", "yoshida_4th_order"]
@@ -37,94 +36,6 @@ def _mechanical_node(q=0.0, velocity=1.0):
 
 def _harmonic_force(node):
     return np.array([0.0, -node[EPI_PRIMARY][0]])
-
-
-@pytest.mark.parametrize("method", SYMPLECTIC_METHODS)
-def test_symplectic_free_particle_advances_exactly_one_timestep(method):
-    node = _mechanical_node()
-    getattr(TNFRSymplecticIntegrator, method)(node, 0.1, lambda _: np.zeros(2))
-    assert node[EPI_PRIMARY] == pytest.approx([0.1, 1.0], abs=1e-14)
-
-
-@pytest.mark.parametrize("method", ["velocity_verlet", "yoshida_4th_order"])
-def test_symplectic_zero_step_preserves_state_without_force_evaluation(method):
-    node = _mechanical_node(1.0, 0.3)
-    epi, pressure = node[EPI_PRIMARY], node[DNFR_PRIMARY]
-
-    def unexpected_force(_):
-        pytest.fail("A zero timestep must not evaluate forces")
-
-    getattr(TNFRSymplecticIntegrator, method)(node, 0.0, unexpected_force)
-    assert node[EPI_PRIMARY] is epi
-    assert node[DNFR_PRIMARY] is pressure
-
-
-@pytest.mark.parametrize(
-    "method,order", [("velocity_verlet", 2), ("yoshida_4th_order", 4)]
-)
-def test_symplectic_harmonic_oscillator_has_claimed_convergence_order(method, order):
-    exact = np.array([math.cos(1.0), -math.sin(1.0)])
-    errors = []
-    for steps in [10, 20, 40]:
-        node = _mechanical_node(1.0, 0.0)
-        for _ in range(steps):
-            getattr(TNFRSymplecticIntegrator, method)(
-                node, 1.0 / steps, _harmonic_force
-            )
-        errors.append(np.linalg.norm(node[EPI_PRIMARY] - exact))
-    measured = np.log2(np.asarray(errors[:-1]) / errors[1:])
-    assert measured == pytest.approx([order, order], abs=0.04)
-
-
-@pytest.mark.parametrize("method", ["velocity_verlet", "yoshida_4th_order"])
-def test_symplectic_steps_are_time_reversible(method):
-    node = _mechanical_node(0.8, 0.3)
-    expected = node[EPI_PRIMARY].copy()
-    step = getattr(TNFRSymplecticIntegrator, method)
-    step(node, 0.2, _harmonic_force)
-    step(node, -0.2, _harmonic_force)
-    assert node[EPI_PRIMARY] == pytest.approx(expected, abs=1e-14)
-
-
-@pytest.mark.parametrize(
-    "method,dt",
-    [
-        ("velocity_verlet", math.nan),
-        ("velocity_verlet", math.inf),
-        ("yoshida_4th_order", math.nan),
-    ],
-)
-def test_symplectic_nonfinite_steps_are_rejected_before_mutation(method, dt):
-    node = _mechanical_node(1.0, 0.0)
-    epi, pressure = node[EPI_PRIMARY], node[DNFR_PRIMARY]
-    with pytest.raises(ValueError, match="finite"):
-        getattr(TNFRSymplecticIntegrator, method)(node, dt, _harmonic_force)
-    assert node[EPI_PRIMARY] is epi
-    assert node[DNFR_PRIMARY] is pressure
-
-
-@pytest.mark.parametrize("method", SYMPLECTIC_METHODS)
-@pytest.mark.parametrize("dt", [True, np.bool_(False), "0.1", Fraction(1, 2**2000)])
-def test_symplectic_clock_admission_precedes_conversion_and_force_calls(method, dt):
-    node = _mechanical_node(1.0, 0.3)
-    epi, pressure = node[EPI_PRIMARY], node[DNFR_PRIMARY]
-
-    def unexpected_force(_):
-        pytest.fail("invalid primitive time must reject before force evaluation")
-
-    with pytest.raises((TypeError, ValueError), match="timestep"):
-        getattr(TNFRSymplecticIntegrator, method)(node, dt, unexpected_force)
-    assert node[EPI_PRIMARY] is epi
-    assert node[DNFR_PRIMARY] is pressure
-
-
-@pytest.mark.parametrize("method", SYMPLECTIC_METHODS)
-def test_symplectic_signed_rational_step_uses_shared_represented_time(method):
-    node = _mechanical_node()
-    getattr(TNFRSymplecticIntegrator, method)(
-        node, Fraction(-1, 8), lambda _: np.zeros(2)
-    )
-    assert node[EPI_PRIMARY] == pytest.approx([-0.125, 1.0], abs=1e-15)
 
 
 def _graph(*, extended=False):
@@ -1102,6 +1013,7 @@ def test_translated_harmonic_stages_use_declared_rk4_weights(monkeypatch, route)
 def test_extended_phase_composes_represented_phasors(monkeypatch, theta, rate):
     import cmath
     from types import SimpleNamespace
+
     from tnfr.dynamics import canonical
 
     graph = _graph(extended=True)

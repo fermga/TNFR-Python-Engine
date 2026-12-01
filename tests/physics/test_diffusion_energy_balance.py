@@ -212,17 +212,3 @@ def test_asymmetric_adjacency_rejected_and_symmetric_directed_representation_agr
     directed.remove_edge("a", "b")
     with pytest.raises(ValueError, match="symmetric"):
         compute_diffusion_energy(directed)
-
-
-def test_dirichlet_energy_is_distinct_from_tetrad_potential_one_edge_counterexample():
-    from tnfr.physics.variational import compute_potential_density
-
-    graph = nx.path_graph(2)
-    for node in graph:
-        graph.nodes[node].update(EPI=1.0 - node, nu_f=1.0, theta=0.0)
-    graph.graph["DNFR_WEIGHTS"] = dict(phase=0.0, epi=1.0, vf=0.0, topo=0.0)
-    default_compute_delta_nfr(graph)
-    balance = compute_diffusion_energy(graph)
-    assert balance.energy == 0.5
-    assert sum(compute_potential_density(graph).values()) == 1.0
-    np.testing.assert_allclose(balance.epi_rate, [-1.0, 1.0])

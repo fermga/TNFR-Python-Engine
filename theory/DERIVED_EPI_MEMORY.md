@@ -19,7 +19,7 @@ The [memory-omission budget](#reversible-memory-omission-budget) adds a
 finite-horizon, source-aware accuracy criterion for the memoryless quotient
 of this reversible EPI law. It is not a nonlinear phase/form reduction.
 
-The [five-child constituent result](nodal/ORGANIZED_CONSTITUENT_MEMORY.md)
+The [five-child constituent result](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONSTITUENT_MEMORY.md)
 retains nonlinear hidden initialization even though its mean tangent kernel
 vanishes. Its quadratic feedback and cubic state-error bound use the supplied
 C9-by-C5 law; they do not follow from reversible kernel positivity here.

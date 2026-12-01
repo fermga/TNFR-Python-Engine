@@ -11,20 +11,13 @@ storage balance does not make their complete dynamics interchangeable.
 
 ## Chapters and scope
 
-| Chapter | Responsibility |
-| --- | --- |
-| [Sufficient unordered pair state](nodal/SINE_PAIR_STATE.md) | Realizability, temporal reconstruction, capacity correlations and support symmetry, including phase cancellation. |
-| [Internal replica pulses and their perturbations](nodal/SINE_REPLICA_PULSE.md) | Prepared pulses, full variation, transverse splitting and persistent constituent activity. |
-| [Phase and joint form-phase grouping](nodal/SINE_PAIR_GROUPING.md) | Equilibrium geometry, pair observations and finite grouping windows; observation does not create support. |
-| [Pair geometry under alternative reciprocal mobility](nodal/SINE_PAIR_MOBILITY.md) | Grouping and protected geometry under a separately declared complete law. |
-| [Pair actions, regional exchange and cancellation](nodal/SINE_PAIR_INTERACTION.md) | Form events, autonomous currents, cancellation and the retained interaction interface. |
 
 Section numbers remain stable. The
 [research program](RESEARCH_PROGRAM.md#research-current-question)
 alone assigns research work.
 
 Formation, observation and maintenance are distinct. Protection of a
-[two-sided invariant family](nodal/RESONANCE_FOUNDATIONS.md#conservative-formation-boundary)
+[two-sided invariant family](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#conservative-formation-boundary)
 does not prove entry into it. The separate
 [validated native-law transit](nodal/RELATIONAL_FORMATION_CONTROLS.md#relational-validated-transit)
 retains its own dissipative law, preparation and capture proof.
@@ -56,7 +49,7 @@ An effective description need not have the same coordinate count or bare-graph
 formula at every scale. Nor does increasing size alone select a unique next
 law: different organizations at the same size can respond differently.
 
-The existing [registered-pattern calculation](nodal/ORGANIZED_PATTERN_CONSTITUTIVE_INHERITANCE.md#organized-constitutive-inheritance)
+The existing [registered-pattern calculation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_PATTERN_CONSTITUTIVE_INHERITANCE.md#organized-constitutive-inheritance)
 supplies conditional support. On its specified invariant family, interface
 geometry induces a parameter map, together with explicit form, clock and
 storage transformations. The current's harmonic coefficients change by
@@ -532,7 +525,7 @@ neighbors retain the multiplicities supplied by the existing quotient
 observer. The exact signed `phase_step_defect` records the difference
 between represented endpoints, not a circular distance or an authenticated
 runtime certificate. This observer does not integrate EPI or write the
-graph. The [joint phase tests](../tests/physics/test_joint_phase_evolution.py)
+graph. The [joint phase tests](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_joint_phase_evolution.py)
 separately pass the simultaneous pressure/capacity inputs to the actual
 shared `DefaultIntegrator`, compare fine and reduced one-step endpoints,
 and refresh pressure after the EPI and phase proposals. These finite
@@ -743,7 +736,7 @@ the existing phase/pressure/integrator owners. The one-radian restriction
 and finite evaluator limit are implementation scope, not an inferred
 structural constant or the full theorem's boundary.
 
-The [transverse controls](../tests/physics/test_k3_transverse.py) exercise
+The [transverse controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_k3_transverse.py) exercise
 the existing averaged-sine phase proposal, refreshed canonical pressure
 and shared nodal integrator, keeping the reduced comparison fixed from its
 initial projected state. The rational envelope concerns ideal arithmetic;
@@ -967,7 +960,7 @@ comparison tolerance, not a proof of future runtime accuracy.
 
 The [phase-response owner](../src/tnfr/physics/phase_response.py) supplies the
 fixed linear predictor and envelopes; the
-[reserved barbell controls](../tests/physics/test_barbell_joint_response.py)
+[reserved barbell controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_barbell_joint_response.py)
 exercise the existing shared phase proposal, canonical pressure refresh and
 nodal integrator. No second nonlinear solver is introduced. The finite control
 must retain source and execution defects, chart/clipping checks, weighted mean
@@ -1708,7 +1701,7 @@ insufficient. Fixed mutual-singleton P2 already excludes nonzero continuous
 harmonic evolution of the same geometric read-outs; its fixed-phase pure-EPI
 potential/flux sector instead has a closed dissipative law with rate
 `nu_0+nu_1`. The exact proof and production regressions are centralized in
-[the variational note, section 3.7](TNFR_VARIATIONAL_PRINCIPLE.md#37-p2-read-out-realizability-obstruction-and-derived-flow).
+[the variational note, section 3.7](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#37-p2-read-out-realizability-obstruction-and-derived-flow).
 Broader TNFR-derived realizability and coupling remain open under S12.
 
 ## 4. Inverse identifiability
@@ -1885,395 +1878,3 @@ and nonzero metriplectic cross-coupling remain open.
 These aliases route existing citations to their substantive owner.
 
 - <a id="exact-scale-coherence-geometry-and-bridge-results"></a>[Exact scale, coherence-geometry and bridge results](#exact-scale-coherence-geometry-and-bridge-results)
-
-- <a id="sine-replica-inheritance"></a>[sine-replica-inheritance](nodal/SINE_PAIR_STATE.md#sine-replica-inheritance)
-
-- <a id="7-nonlinear-sine-inheritance-with-retained-internal-coordinates"></a>[7. Nonlinear sine inheritance with retained internal coordinates](nodal/SINE_PAIR_STATE.md#7-nonlinear-sine-inheritance-with-retained-internal-coordinates)
-
-- <a id="71-supplied-support-and-an-invertible-description"></a>[7.1. Supplied support and an invertible description](nodal/SINE_PAIR_STATE.md#71-supplied-support-and-an-invertible-description)
-
-- <a id="72-internal-phase-geometry-modulates-inherited-coupling"></a>[7.2. Internal phase geometry modulates inherited coupling](nodal/SINE_PAIR_STATE.md#72-internal-phase-geometry-modulates-inherited-coupling)
-
-- <a id="73-exact-synchronized-inheritance-and-storage-scaling"></a>[7.3. Exact synchronized inheritance and storage scaling](nodal/SINE_PAIR_STATE.md#73-exact-synchronized-inheritance-and-storage-scaling)
-
-- <a id="74-a-nearby-exact-obstruction-to-autonomous-block-means"></a>[7.4. A nearby exact obstruction to autonomous block means](nodal/SINE_PAIR_STATE.md#74-a-nearby-exact-obstruction-to-autonomous-block-means)
-
-- <a id="75-trapping-permits-persistent-internal-organization"></a>[7.5. Trapping permits persistent internal organization](nodal/SINE_PAIR_STATE.md#75-trapping-permits-persistent-internal-organization)
-
-- <a id="76-meaning-and-limits-of-the-scale-result"></a>[7.6. Meaning and limits of the scale result](nodal/SINE_PAIR_STATE.md#76-meaning-and-limits-of-the-scale-result)
-
-- <a id="sine-replica-unordered-state"></a>[sine-replica-unordered-state](nodal/SINE_PAIR_STATE.md#sine-replica-unordered-state)
-
-- <a id="8-an-exact-collective-state-for-unordered-pairs"></a>[8. An exact collective state for unordered pairs](nodal/SINE_PAIR_STATE.md#8-an-exact-collective-state-for-unordered-pairs)
-
-- <a id="81-realizable-invariants-and-their-fibers"></a>[8.1. Realizable invariants and their fibers](nodal/SINE_PAIR_STATE.md#81-realizable-invariants-and-their-fibers)
-
-- <a id="82-closed-dynamics-with-internal-state-retained"></a>[8.2. Closed dynamics with internal state retained](nodal/SINE_PAIR_STATE.md#82-closed-dynamics-with-internal-state-retained)
-
-- <a id="83-evolution-boundaries-and-lift-independence"></a>[8.3. Evolution, boundaries and lift independence](nodal/SINE_PAIR_STATE.md#83-evolution-boundaries-and-lift-independence)
-
-- <a id="84-storage-and-identity-pass-to-the-exact-quotient"></a>[8.4. Storage and identity pass to the exact quotient](nodal/SINE_PAIR_STATE.md#84-storage-and-identity-pass-to-the-exact-quotient)
-
-- <a id="85-what-has-and-has-not-been-reduced"></a>[8.5. What has and has not been reduced](nodal/SINE_PAIR_STATE.md#85-what-has-and-has-not-been-reduced)
-
-- <a id="sine-replica-inherited-poisson"></a>[sine-replica-inherited-poisson](nodal/SINE_PAIR_STATE.md#sine-replica-inherited-poisson)
-
-- <a id="86-the-collective-state-inherits-the-same-poisson-structure"></a>[8.6. The collective state inherits the same Poisson structure](nodal/SINE_PAIR_STATE.md#86-the-collective-state-inherits-the-same-poisson-structure)
-
-- <a id="sine-replica-internal-observability"></a>[sine-replica-internal-observability](nodal/SINE_PAIR_STATE.md#sine-replica-internal-observability)
-
-- <a id="87-temporal-resultant-information-recovers-the-unordered-internal-state"></a>[8.7. Temporal resultant information recovers the unordered internal state](nodal/SINE_PAIR_STATE.md#87-temporal-resultant-information-recovers-the-unordered-internal-state)
-
-- <a id="sine-replica-internal-pulse"></a>[sine-replica-internal-pulse](nodal/SINE_REPLICA_PULSE.md#sine-replica-internal-pulse)
-
-- <a id="9-a-finite-amplitude-internal-pulse-with-persistent-collective-identity"></a>[9. A finite-amplitude internal pulse with persistent collective identity](nodal/SINE_REPLICA_PULSE.md#9-a-finite-amplitude-internal-pulse-with-persistent-collective-identity)
-
-- <a id="91-the-exact-invariant-preparation"></a>[9.1. The exact invariant preparation](nodal/SINE_REPLICA_PULSE.md#91-the-exact-invariant-preparation)
-
-- <a id="92-conserved-amplitude-and-exact-periods"></a>[9.2. Conserved amplitude and exact periods](nodal/SINE_REPLICA_PULSE.md#92-conserved-amplitude-and-exact-periods)
-
-- <a id="93-collective-identity-and-the-stronger-fine-edge-condition"></a>[9.3. Collective identity and the stronger fine-edge condition](nodal/SINE_REPLICA_PULSE.md#93-collective-identity-and-the-stronger-fine-edge-condition)
-
-- <a id="94-boundaries-and-scientific-scope"></a>[9.4. Boundaries and scientific scope](nodal/SINE_REPLICA_PULSE.md#94-boundaries-and-scientific-scope)
-
-- <a id="sine-replica-pulse-variation"></a>[sine-replica-pulse-variation](nodal/SINE_REPLICA_PULSE.md#sine-replica-pulse-variation)
-
-- <a id="10-complete-variation-around-the-finite-internal-pulse"></a>[10. Complete variation around the finite internal pulse](nodal/SINE_REPLICA_PULSE.md#10-complete-variation-around-the-finite-internal-pulse)
-
-- <a id="101-direct-differentiation-of-the-full-retained-law"></a>[10.1. Direct differentiation of the full retained law](nodal/SINE_REPLICA_PULSE.md#101-direct-differentiation-of-the-full-retained-law)
-
-- <a id="102-exact-spatial-decomposition-without-discarding-directions"></a>[10.2. Exact spatial decomposition without discarding directions](nodal/SINE_REPLICA_PULSE.md#102-exact-spatial-decomposition-without-discarding-directions)
-
-- <a id="103-zero-amplitude-control-and-dimensionless-parameters"></a>[10.3. Zero-amplitude control and dimensionless parameters](nodal/SINE_REPLICA_PULSE.md#103-zero-amplitude-control-and-dimensionless-parameters)
-
-- <a id="104-symplectic-blocks-and-the-correct-half-period-return"></a>[10.4. Symplectic blocks and the correct half-period return](nodal/SINE_REPLICA_PULSE.md#104-symplectic-blocks-and-the-correct-half-period-return)
-
-- <a id="105-amplitude-dependent-phase-shear-is-a-neutral-family-effect"></a>[10.5. Amplitude-dependent phase shear is a neutral-family effect](nodal/SINE_REPLICA_PULSE.md#105-amplitude-dependent-phase-shear-is-a-neutral-family-effect)
-
-- <a id="106-a-discriminating-stability-question-not-a-stability-verdict"></a>[10.6. A discriminating stability question, not a stability verdict](nodal/SINE_REPLICA_PULSE.md#106-a-discriminating-stability-question-not-a-stability-verdict)
-
-- <a id="sine-moving-pulse-work-response"></a>[sine-moving-pulse-work-response](nodal/SINE_REPLICA_PULSE.md#sine-moving-pulse-work-response)
-
-- <a id="107-internal-motion-produces-a-finite-same-type-work-response-asymmetry"></a>[10.7. Internal motion produces a finite same-type work-response asymmetry](nodal/SINE_REPLICA_PULSE.md#107-internal-motion-produces-a-finite-same-type-work-response-asymmetry)
-
-- <a id="matched-form-inputs-and-storage-work-outputs"></a>[Matched form inputs and storage-work outputs](nodal/SINE_REPLICA_PULSE.md#matched-form-inputs-and-storage-work-outputs)
-
-- <a id="time-ordering-supplies-the-first-nonzero-antisymmetric-term"></a>[Time ordering supplies the first nonzero antisymmetric term](nodal/SINE_REPLICA_PULSE.md#time-ordering-supplies-the-first-nonzero-antisymmetric-term)
-
-- <a id="a-finite-positive-bound-at-the-declared-horizon"></a>[A finite positive bound at the declared horizon](nodal/SINE_REPLICA_PULSE.md#a-finite-positive-bound-at-the-declared-horizon)
-
-- <a id="reversal-controls-and-scope"></a>[Reversal controls and scope](nodal/SINE_REPLICA_PULSE.md#reversal-controls-and-scope)
-
-- <a id="sine-moving-pulse-finite-work-response"></a>[sine-moving-pulse-finite-work-response](nodal/SINE_REPLICA_PULSE.md#sine-moving-pulse-finite-work-response)
-
-- <a id="108-a-controlled-finite-probe-of-the-complete-fine-law"></a>[10.8. A controlled finite probe of the complete fine law](nodal/SINE_REPLICA_PULSE.md#108-a-controlled-finite-probe-of-the-complete-fine-law)
-
-- <a id="uniform-nonlinear-error-before-evaluating-a-finite-response"></a>[Uniform nonlinear error, before evaluating a finite response](nodal/SINE_REPLICA_PULSE.md#uniform-nonlinear-error-before-evaluating-a-finite-response)
-
-- <a id="domain-preparation-and-interpretation"></a>[Domain, preparation and interpretation](nodal/SINE_REPLICA_PULSE.md#domain-preparation-and-interpretation)
-
-- <a id="sine-moving-pulse-parametric-representation"></a>[sine-moving-pulse-parametric-representation](nodal/SINE_REPLICA_PULSE.md#sine-moving-pulse-parametric-representation)
-
-- <a id="109-parametric-response-and-complete-history-reversal"></a>[10.9. Parametric response and complete-history reversal](nodal/SINE_REPLICA_PULSE.md#109-parametric-response-and-complete-history-reversal)
-
-- <a id="sine-pulse-stiffness-discriminator"></a>[sine-pulse-stiffness-discriminator](nodal/SINE_REPLICA_PULSE.md#sine-pulse-stiffness-discriminator)
-
-- <a id="1010-a-clock-independent-stiffness-family-discriminator"></a>[10.10. A clock-independent stiffness-family discriminator](nodal/SINE_REPLICA_PULSE.md#1010-a-clock-independent-stiffness-family-discriminator)
-
-- <a id="exact-obstruction-for-one-affine-stiffness-control"></a>[Exact obstruction for one affine stiffness control](nodal/SINE_REPLICA_PULSE.md#exact-obstruction-for-one-affine-stiffness-control)
-
-- <a id="sine-replica-pulse-splitting"></a>[sine-replica-pulse-splitting](nodal/SINE_REPLICA_PULSE.md#sine-replica-pulse-splitting)
-
-- <a id="11-small-amplitude-transverse-splitting-with-collective-response-retained"></a>[11. Small-amplitude transverse splitting with collective response retained](nodal/SINE_REPLICA_PULSE.md#11-small-amplitude-transverse-splitting-with-collective-response-retained)
-
-- <a id="111-fix-the-period-before-expanding-the-coefficients"></a>[11.1. Fix the period before expanding the coefficients](nodal/SINE_REPLICA_PULSE.md#111-fix-the-period-before-expanding-the-coefficients)
-
-- <a id="112-the-induced-collective-motion-changes-the-splitting"></a>[11.2. The induced collective motion changes the splitting](nodal/SINE_REPLICA_PULSE.md#112-the-induced-collective-motion-changes-the-splitting)
-
-- <a id="113-exact-algebraic-signs-for-the-two-spatial-modes"></a>[11.3. Exact algebraic signs for the two spatial modes](nodal/SINE_REPLICA_PULSE.md#113-exact-algebraic-signs-for-the-two-spatial-modes)
-
-- <a id="114-analytic-remainder-and-the-actual-sufficiently-small-conclusion"></a>[11.4. Analytic remainder and the actual sufficiently-small conclusion](nodal/SINE_REPLICA_PULSE.md#114-analytic-remainder-and-the-actual-sufficiently-small-conclusion)
-
-- <a id="115-interpretation-and-what-remains-unmeasured"></a>[11.5. Interpretation and what remains unmeasured](nodal/SINE_REPLICA_PULSE.md#115-interpretation-and-what-remains-unmeasured)
-
-- <a id="sine-replica-joint-persistence"></a>[sine-replica-joint-persistence](nodal/SINE_REPLICA_PULSE.md#sine-replica-joint-persistence)
-
-- <a id="12-collective-identity-with-independently-active-constituents"></a>[12. Collective identity with independently active constituents](nodal/SINE_REPLICA_PULSE.md#12-collective-identity-with-independently-active-constituents)
-
-- <a id="121-an-admitted-open-full-state-family"></a>[12.1. An admitted open full-state family](nodal/SINE_REPLICA_PULSE.md#121-an-admitted-open-full-state-family)
-
-- <a id="122-every-nontip-pair-remains-internally-active"></a>[12.2. Every nontip pair remains internally active](nodal/SINE_REPLICA_PULSE.md#122-every-nontip-pair-remains-internally-active)
-
-- <a id="123-bounded-internal-circulation-without-a-common-period"></a>[12.3. Bounded internal circulation without a common period](nodal/SINE_REPLICA_PULSE.md#123-bounded-internal-circulation-without-a-common-period)
-
-- <a id="124-almost-everywhere-recurrence-in-the-same-family"></a>[12.4. Almost-everywhere recurrence in the same family](nodal/SINE_REPLICA_PULSE.md#124-almost-everywhere-recurrence-in-the-same-family)
-
-- <a id="125-overlap-with-the-prepared-pulse-and-its-instability"></a>[12.5. Overlap with the prepared pulse and its instability](nodal/SINE_REPLICA_PULSE.md#125-overlap-with-the-prepared-pulse-and-its-instability)
-
-- <a id="126-captured-source-admission-and-evidence"></a>[12.6. Captured-source admission and evidence](nodal/SINE_REPLICA_PULSE.md#126-captured-source-admission-and-evidence)
-
-- <a id="sine-replica-capacity-asymmetry"></a>[sine-replica-capacity-asymmetry](nodal/SINE_PAIR_STATE.md#sine-replica-capacity-asymmetry)
-
-- <a id="13-unequal-constituent-capacities-persistence-and-its-symmetry-boundary"></a>[13. Unequal constituent capacities: persistence and its symmetry boundary](nodal/SINE_PAIR_STATE.md#13-unequal-constituent-capacities-persistence-and-its-symmetry-boundary)
-
-- <a id="131-exact-asymmetric-mean-and-internal-rows"></a>[13.1. Exact asymmetric mean and internal rows](nodal/SINE_PAIR_STATE.md#131-exact-asymmetric-mean-and-internal-rows)
-
-- <a id="132-collective-trapping-and-ambient-recurrence-survive"></a>[13.2. Collective trapping and ambient recurrence survive](nodal/SINE_PAIR_STATE.md#132-collective-trapping-and-ambient-recurrence-survive)
-
-- <a id="133-exact-counterexamples-to-tip-invariance-and-pointwise-activity"></a>[13.3. Exact counterexamples to tip invariance and pointwise activity](nodal/SINE_PAIR_STATE.md#133-exact-counterexamples-to-tip-invariance-and-pointwise-activity)
-
-- <a id="134-the-unordered-state-must-retain-capacity-correlations"></a>[13.4. The unordered state must retain capacity correlations](nodal/SINE_PAIR_STATE.md#134-the-unordered-state-must-retain-capacity-correlations)
-
-- <a id="135-weighted-centers-remove-direct-cross-terms-not-internal-information"></a>[13.5. Weighted centers remove direct cross terms, not internal information](nodal/SINE_PAIR_STATE.md#135-weighted-centers-remove-direct-cross-terms-not-internal-information)
-
-- <a id="136-shared-engine-scope"></a>[13.6. Shared engine scope](nodal/SINE_PAIR_STATE.md#136-shared-engine-scope)
-
-- <a id="sine-phase-pairing"></a>[sine-phase-pairing](nodal/SINE_PAIR_GROUPING.md#sine-phase-pairing)
-
-- <a id="14-state-derived-phase-partners-and-independent-law-admission"></a>[14. State-derived phase partners and independent law admission](nodal/SINE_PAIR_GROUPING.md#14-state-derived-phase-partners-and-independent-law-admission)
-
-- <a id="141-a-branch-independent-comparison-of-circular-distances"></a>[14.1. A branch-independent comparison of circular distances](nodal/SINE_PAIR_GROUPING.md#141-a-branch-independent-comparison-of-circular-distances)
-
-- <a id="142-the-protected-tube-separates-true-partners"></a>[14.2. The protected tube separates true partners](nodal/SINE_PAIR_GROUPING.md#142-the-protected-tube-separates-true-partners)
-
-- <a id="143-a-prospective-nearest-partner-certificate-and-its-abstentions"></a>[14.3. A prospective nearest-partner certificate and its abstentions](nodal/SINE_PAIR_GROUPING.md#143-a-prospective-nearest-partner-certificate-and-its-abstentions)
-
-- <a id="144-phase-pairing-does-not-certify-the-paired-support"></a>[14.4. Phase pairing does not certify the paired support](nodal/SINE_PAIR_GROUPING.md#144-phase-pairing-does-not-certify-the-paired-support)
-
-- <a id="145-observation-and-admission-interfaces"></a>[14.5. Observation and admission interfaces](nodal/SINE_PAIR_GROUPING.md#145-observation-and-admission-interfaces)
-
-- <a id="sine-replica-acute-critical"></a>[sine-replica-acute-critical](nodal/SINE_PAIR_GROUPING.md#sine-replica-acute-critical)
-
-- <a id="15-exhaustive-fully-acute-equilibria-on-the-doubled-cycle"></a>[15. Exhaustive fully acute equilibria on the doubled cycle](nodal/SINE_PAIR_GROUPING.md#15-exhaustive-fully-acute-equilibria-on-the-doubled-cycle)
-
-- <a id="151-complete-equations-and-the-sector-being-classified"></a>[15.1. Complete equations and the sector being classified](nodal/SINE_PAIR_GROUPING.md#151-complete-equations-and-the-sector-being-classified)
-
-- <a id="152-zero-phase-rates-force-uniform-form"></a>[15.2. Zero phase rates force uniform form](nodal/SINE_PAIR_GROUPING.md#152-zero-phase-rates-force-uniform-form)
-
-- <a id="153-member-phase-equality-follows-without-a-pair-chart"></a>[15.3. Member-phase equality follows without a pair chart](nodal/SINE_PAIR_GROUPING.md#153-member-phase-equality-follows-without-a-pair-chart)
-
-- <a id="154-acute-sine-balance-and-circular-closure-give-exactly-three-windings"></a>[15.4. Acute sine balance and circular closure give exactly three windings](nodal/SINE_PAIR_GROUPING.md#154-acute-sine-balance-and-circular-closure-give-exactly-three-windings)
-
-- <a id="155-exact-families-captured-phases-and-observer-abstention-are-distinct"></a>[15.5. Exact families, captured phases and observer abstention are distinct](nodal/SINE_PAIR_GROUPING.md#155-exact-families-captured-phases-and-observer-abstention-are-distinct)
-
-- <a id="156-the-strict-sector-boundary-and-what-has-not-been-selected"></a>[15.6. The strict sector boundary and what has not been selected](nodal/SINE_PAIR_GROUPING.md#156-the-strict-sector-boundary-and-what-has-not-been-selected)
-
-- <a id="157-shared-classification-and-captured-state-evidence"></a>[15.7. Shared classification and captured-state evidence](nodal/SINE_PAIR_GROUPING.md#157-shared-classification-and-captured-state-evidence)
-
-- <a id="sine-pairing-transition"></a>[sine-pairing-transition](nodal/SINE_PAIR_GROUPING.md#sine-pairing-transition)
-
-- <a id="16-local-onset-and-loss-of-a-support-compatible-observed-grouping"></a>[16. Local onset and loss of a support-compatible observed grouping](nodal/SINE_PAIR_GROUPING.md#16-local-onset-and-loss-of-a-support-compatible-observed-grouping)
-
-- <a id="161-differentiate-the-observation-using-the-complete-law"></a>[16.1. Differentiate the observation using the complete law](nodal/SINE_PAIR_GROUPING.md#161-differentiate-the-observation-using-the-complete-law)
-
-- <a id="162-one-frozen-represented-preparation"></a>[16.2. One frozen represented preparation](nodal/SINE_PAIR_GROUPING.md#162-one-frozen-represented-preparation)
-
-- <a id="163-all-initial-competitors-and-the-two-transverse-ties"></a>[16.3. All initial competitors and the two transverse ties](nodal/SINE_PAIR_GROUPING.md#163-all-initial-competitors-and-the-two-transverse-ties)
-
-- <a id="164-a-complete-local-transition-follows-from-smoothness"></a>[16.4. A complete local transition follows from smoothness](nodal/SINE_PAIR_GROUPING.md#164-a-complete-local-transition-follows-from-smoothness)
-
-- <a id="165-form-reversal-controls-the-direction-with-the-same-phase-geometry"></a>[16.5. Form reversal controls the direction with the same phase geometry](nodal/SINE_PAIR_GROUPING.md#165-form-reversal-controls-the-direction-with-the-same-phase-geometry)
-
-- <a id="166-what-has-appeared-and-what-has-not"></a>[16.6. What has appeared and what has not](nodal/SINE_PAIR_GROUPING.md#166-what-has-appeared-and-what-has-not)
-
-- <a id="167-implementation-and-evidence"></a>[16.7. Implementation and evidence](nodal/SINE_PAIR_GROUPING.md#167-implementation-and-evidence)
-
-- <a id="sine-pairing-window"></a>[sine-pairing-window](nodal/SINE_PAIR_GROUPING.md#sine-pairing-window)
-
-- <a id="17-whole-box-prediction-throughout-a-fixed-observation-window"></a>[17. Whole-box prediction throughout a fixed observation window](nodal/SINE_PAIR_GROUPING.md#17-whole-box-prediction-throughout-a-fixed-observation-window)
-
-- <a id="171-the-frozen-question-and-complete-state"></a>[17.1. The frozen question and complete state](nodal/SINE_PAIR_GROUPING.md#171-the-frozen-question-and-complete-state)
-
-- <a id="172-a-global-full-field-remainder-without-a-reduced-trajectory"></a>[17.2. A global full-field remainder, without a reduced trajectory](nodal/SINE_PAIR_GROUPING.md#172-a-global-full-field-remainder-without-a-reduced-trajectory)
-
-- <a id="173-exact-rational-margins-for-the-whole-window"></a>[17.3. Exact rational margins for the whole window](nodal/SINE_PAIR_GROUPING.md#173-exact-rational-margins-for-the-whole-window)
-
-- <a id="174-the-two-reserved-predictions-and-their-limits"></a>[17.4. The two reserved predictions and their limits](nodal/SINE_PAIR_GROUPING.md#174-the-two-reserved-predictions-and-their-limits)
-
-- <a id="175-shared-consumer-and-numerical-evidence"></a>[17.5. Shared consumer and numerical evidence](nodal/SINE_PAIR_GROUPING.md#175-shared-consumer-and-numerical-evidence)
-
-- <a id="sine-pair-support-symmetry"></a>[sine-pair-support-symmetry](nodal/SINE_PAIR_STATE.md#sine-pair-support-symmetry)
-
-- <a id="18-which-attachments-permit-an-unordered-pair-state-law"></a>[18. Which attachments permit an unordered pair-state law?](nodal/SINE_PAIR_STATE.md#18-which-attachments-permit-an-unordered-pair-state-law)
-
-- <a id="181-equivalence-concerns-the-entire-member-state-on-a-fixed-graph"></a>[18.1. Equivalence concerns the entire member state on a fixed graph](nodal/SINE_PAIR_STATE.md#181-equivalence-concerns-the-entire-member-state-on-a-fixed-graph)
-
-- <a id="182-necessary-and-sufficient-fixed-support-condition"></a>[18.2. Necessary and sufficient fixed-support condition](nodal/SINE_PAIR_STATE.md#182-necessary-and-sufficient-fixed-support-condition)
-
-- <a id="183-internal-edges-preserve-symmetry-but-change-the-inherited-rows"></a>[18.3. Internal edges preserve symmetry but change the inherited rows](nodal/SINE_PAIR_STATE.md#183-internal-edges-preserve-symmetry-but-change-the-inherited-rows)
-
-- <a id="184-frozen-one-edge-control-identical-retained-state-different-future"></a>[18.4. Frozen one-edge control: identical retained state, different future](nodal/SINE_PAIR_STATE.md#184-frozen-one-edge-control-identical-retained-state-different-future)
-
-- <a id="185-what-a-larger-collective-description-must-retain"></a>[18.5. What a larger collective description must retain](nodal/SINE_PAIR_STATE.md#185-what-a-larger-collective-description-must-retain)
-
-- <a id="186-shared-support-reader-and-state-only-evidence"></a>[18.6. Shared support reader and state-only evidence](nodal/SINE_PAIR_STATE.md#186-shared-support-reader-and-state-only-evidence)
-
-- <a id="sine-mixed-pair-state"></a>[sine-mixed-pair-state](nodal/SINE_PAIR_STATE.md#sine-mixed-pair-state)
-
-- <a id="19-sufficient-collective-state-on-asymmetric-support"></a>[19. Sufficient collective state on asymmetric support](nodal/SINE_PAIR_STATE.md#19-sufficient-collective-state-on-asymmetric-support)
-
-- <a id="191-remove-only-the-independently-redundant-member-labels"></a>[19.1. Remove only the independently redundant member labels](nodal/SINE_PAIR_STATE.md#191-remove-only-the-independently-redundant-member-labels)
-
-- <a id="192-inherited-rates-use-the-actual-fine-attachments"></a>[19.2. Inherited rates use the actual fine attachments](nodal/SINE_PAIR_STATE.md#192-inherited-rates-use-the-actual-fine-attachments)
-
-- <a id="193-realizability-synchronized-tips-and-the-chart-boundary"></a>[19.3. Realizability, synchronized tips and the chart boundary](nodal/SINE_PAIR_STATE.md#193-realizability-synchronized-tips-and-the-chart-boundary)
-
-- <a id="194-the-retained-receiver-control-now-discriminates-the-two-states"></a>[19.4. The retained receiver control now discriminates the two states](nodal/SINE_PAIR_STATE.md#194-the-retained-receiver-control-now-discriminates-the-two-states)
-
-- <a id="195-shared-observer-and-scope"></a>[19.5. Shared observer and scope](nodal/SINE_PAIR_STATE.md#195-shared-observer-and-scope)
-
-- <a id="sine-star-moment-chart"></a>[sine-star-moment-chart](nodal/SINE_PAIR_STATE.md#sine-star-moment-chart)
-
-- <a id="196-a-regular-phaserate-chart-of-the-existing-unordered-state"></a>[19.6. A regular phase/rate chart of the existing unordered state](nodal/SINE_PAIR_STATE.md#196-a-regular-phaserate-chart-of-the-existing-unordered-state)
-
-- <a id="sine-pairing-constitutive-scope"></a>[sine-pairing-constitutive-scope](nodal/SINE_PAIR_MOBILITY.md#sine-pairing-constitutive-scope)
-
-- <a id="20-constitutive-scope-of-the-local-grouping-mechanism"></a>[20. Constitutive scope of the local grouping mechanism](nodal/SINE_PAIR_MOBILITY.md#20-constitutive-scope-of-the-local-grouping-mechanism)
-
-- <a id="201-the-common-work-identity-leaves-a-mobility-law-to-specify"></a>[20.1. The common work identity leaves a mobility law to specify](nodal/SINE_PAIR_MOBILITY.md#201-the-common-work-identity-leaves-a-mobility-law-to-specify)
-
-- <a id="202-positive-reciprocal-response-preserves-the-local-direction-of-grouping"></a>[20.2. Positive reciprocal response preserves the local direction of grouping](nodal/SINE_PAIR_MOBILITY.md#202-positive-reciprocal-response-preserves-the-local-direction-of-grouping)
-
-- <a id="203-a-frozen-relative-rate-discriminator"></a>[20.3. A frozen relative-rate discriminator](nodal/SINE_PAIR_MOBILITY.md#203-a-frozen-relative-rate-discriminator)
-
-- <a id="204-shared-comparison-and-evidence-boundary"></a>[20.4. Shared comparison and evidence boundary](nodal/SINE_PAIR_MOBILITY.md#204-shared-comparison-and-evidence-boundary)
-
-- <a id="sine-replica-constitutive-nonselection"></a>[sine-replica-constitutive-nonselection](nodal/SINE_PAIR_MOBILITY.md#sine-replica-constitutive-nonselection)
-
-- <a id="205-recursive-inheritance-and-the-equilibrium-tangent-do-not-select-one-law"></a>[20.5. Recursive inheritance and the equilibrium tangent do not select one law](nodal/SINE_PAIR_MOBILITY.md#205-recursive-inheritance-and-the-equilibrium-tangent-do-not-select-one-law)
-
-- <a id="collective-mean-closure-obstruction"></a>[collective-mean-closure-obstruction](nodal/SINE_PAIR_MOBILITY.md#collective-mean-closure-obstruction)
-
-- <a id="206-universal-collective-mean-closure-forces-a-constant-circular-current"></a>[20.6. Universal collective-mean closure forces a constant circular current](nodal/SINE_PAIR_MOBILITY.md#206-universal-collective-mean-closure-forces-a-constant-circular-current)
-
-- <a id="sine-mobility-relative-geometry"></a>[sine-mobility-relative-geometry](nodal/SINE_PAIR_MOBILITY.md#sine-mobility-relative-geometry)
-
-- <a id="21-protected-relative-geometry-without-an-assumed-invariant-volume"></a>[21. Protected relative geometry without an assumed invariant volume](nodal/SINE_PAIR_MOBILITY.md#21-protected-relative-geometry-without-an-assumed-invariant-volume)
-
-- <a id="211-quotient-only-the-common-origins-of-the-actual-complete-law"></a>[21.1. Quotient only the common origins of the actual complete law](nodal/SINE_PAIR_MOBILITY.md#211-quotient-only-the-common-origins-of-the-actual-complete-law)
-
-- <a id="212-the-existing-storage-barrier-protects-the-relative-pattern"></a>[21.2. The existing storage barrier protects the relative pattern](nodal/SINE_PAIR_MOBILITY.md#212-the-existing-storage-barrier-protects-the-relative-pattern)
-
-- <a id="213-mean-motion-and-divergence-change-although-storage-does-not"></a>[21.3. Mean motion and divergence change although storage does not](nodal/SINE_PAIR_MOBILITY.md#213-mean-motion-and-divergence-change-although-storage-does-not)
-
-- <a id="214-what-is-still-required-for-an-almost-everywhere-return-claim"></a>[21.4. What is still required for an almost-everywhere return claim](nodal/SINE_PAIR_MOBILITY.md#214-what-is-still-required-for-an-almost-everywhere-return-claim)
-
-- <a id="215-shared-balance-and-admission-evidence"></a>[21.5. Shared balance and admission evidence](nodal/SINE_PAIR_MOBILITY.md#215-shared-balance-and-admission-evidence)
-
-- <a id="sine-pair-emission-descent"></a>[sine-pair-emission-descent](nodal/SINE_PAIR_INTERACTION.md#sine-pair-emission-descent)
-
-- <a id="22-local-and-whole-pair-form-actions-on-an-exact-unordered-nfr"></a>[22. Local and whole-pair form actions on an exact unordered NFR](nodal/SINE_PAIR_INTERACTION.md#22-local-and-whole-pair-form-actions-on-an-exact-unordered-nfr)
-
-- <a id="221-keep-the-continuous-quotient-and-the-supplied-event-separate"></a>[22.1. Keep the continuous quotient and the supplied event separate](nodal/SINE_PAIR_INTERACTION.md#221-keep-the-continuous-quotient-and-the-supplied-event-separate)
-
-- <a id="222-exact-obstruction-and-the-two-exceptional-cases"></a>[22.2. Exact obstruction and the two exceptional cases](nodal/SINE_PAIR_INTERACTION.md#222-exact-obstruction-and-the-two-exceptional-cases)
-
-- <a id="223-a-sufficient-marked-port-and-a-symmetric-control"></a>[22.3. A sufficient marked port and a symmetric control](nodal/SINE_PAIR_INTERACTION.md#223-a-sufficient-marked-port-and-a-symmetric-control)
-
-- <a id="224-storage-and-occurrence-remain-separate-obligations"></a>[22.4. Storage and occurrence remain separate obligations](nodal/SINE_PAIR_INTERACTION.md#224-storage-and-occurrence-remain-separate-obligations)
-
-- <a id="sine-autonomous-regional-transfer"></a>[sine-autonomous-regional-transfer](nodal/SINE_PAIR_INTERACTION.md#sine-autonomous-regional-transfer)
-
-- <a id="23-autonomous-regional-transfer-and-supplied-form-injection"></a>[23. Autonomous regional transfer and supplied form injection](nodal/SINE_PAIR_INTERACTION.md#23-autonomous-regional-transfer-and-supplied-form-injection)
-
-- <a id="231-the-regional-balance-of-the-complete-sine-law"></a>[23.1. The regional balance of the complete sine law](nodal/SINE_PAIR_INTERACTION.md#231-the-regional-balance-of-the-complete-sine-law)
-
-- <a id="relative-inventory-and-a-physical-property-boundary"></a>[Relative inventory and a physical-property boundary](nodal/SINE_PAIR_INTERACTION.md#relative-inventory-and-a-physical-property-boundary)
-
-- <a id="sine-two-contact-orientation-response"></a>[sine-two-contact-orientation-response](nodal/SINE_PAIR_INTERACTION.md#sine-two-contact-orientation-response)
-
-- <a id="a-finite-orientation-sensitive-response-with-retained-backreaction"></a>[A finite orientation-sensitive response with retained backreaction](nodal/SINE_PAIR_INTERACTION.md#a-finite-orientation-sensitive-response-with-retained-backreaction)
-
-- <a id="232-a-positive-control-inherited-from-the-existing-pair-pulse"></a>[23.2. A positive control inherited from the existing pair pulse](nodal/SINE_PAIR_INTERACTION.md#232-a-positive-control-inherited-from-the-existing-pair-pulse)
-
-- <a id="233-why-a-positive-al-only-endpoint-is-not-that-closed-flow"></a>[23.3. Why a positive AL-only endpoint is not that closed flow](nodal/SINE_PAIR_INTERACTION.md#233-why-a-positive-al-only-endpoint-is-not-that-closed-flow)
-
-- <a id="234-shared-current-and-endpoint-observations"></a>[23.4. Shared current and endpoint observations](nodal/SINE_PAIR_INTERACTION.md#234-shared-current-and-endpoint-observations)
-
-- <a id="sine-joint-identity-window"></a>[sine-joint-identity-window](nodal/SINE_PAIR_GROUPING.md#sine-joint-identity-window)
-
-- <a id="24-joint-form-phase-identification-during-autonomous-exchange"></a>[24. Joint form-phase identification during autonomous exchange](nodal/SINE_PAIR_GROUPING.md#24-joint-form-phase-identification-during-autonomous-exchange)
-
-- <a id="241-a-storage-defined-observation-not-an-extra-dynamical-rule"></a>[24.1. A storage-defined observation, not an extra dynamical rule](nodal/SINE_PAIR_GROUPING.md#241-a-storage-defined-observation-not-an-extra-dynamical-rule)
-
-- <a id="242-exact-reference-identity-survives-a-phase-only-collision"></a>[24.2. Exact reference identity survives a phase-only collision](nodal/SINE_PAIR_GROUPING.md#242-exact-reference-identity-survives-a-phase-only-collision)
-
-- <a id="243-a-full-field-perturbation-bound-over-a-declared-window"></a>[24.3. A full-field perturbation bound over a declared window](nodal/SINE_PAIR_GROUPING.md#243-a-full-field-perturbation-bound-over-a-declared-window)
-
-- <a id="244-a-fixed-full-exchange-control-and-genuine-degeneracies"></a>[24.4. A fixed full-exchange control and genuine degeneracies](nodal/SINE_PAIR_GROUPING.md#244-a-fixed-full-exchange-control-and-genuine-degeneracies)
-
-- <a id="245-shared-observation-and-window-admission"></a>[24.5. Shared observation and window admission](nodal/SINE_PAIR_GROUPING.md#245-shared-observation-and-window-admission)
-
-- <a id="sine-joint-grouping-comparison"></a>[sine-joint-grouping-comparison](nodal/SINE_PAIR_GROUPING.md#sine-joint-grouping-comparison)
-
-- <a id="25-the-frozen-phase-transition-does-not-change-the-joint-pairing"></a>[25. The frozen phase transition does not change the joint pairing](nodal/SINE_PAIR_GROUPING.md#25-the-frozen-phase-transition-does-not-change-the-joint-pairing)
-
-- <a id="251-compare-two-observations-of-the-same-complete-preparation"></a>[25.1. Compare two observations of the same complete preparation](nodal/SINE_PAIR_GROUPING.md#251-compare-two-observations-of-the-same-complete-preparation)
-
-- <a id="252-a-different-joint-partition-is-already-strictly-present"></a>[25.2. A different joint partition is already strictly present](nodal/SINE_PAIR_GROUPING.md#252-a-different-joint-partition-is-already-strictly-present)
-
-- <a id="253-the-same-joint-pairs-persist-on-the-complete-frozen-boxes"></a>[25.3. The same joint pairs persist on the complete frozen boxes](nodal/SINE_PAIR_GROUPING.md#253-the-same-joint-pairs-persist-on-the-complete-frozen-boxes)
-
-- <a id="254-observation-change-collective-state-and-formation-are-distinct"></a>[25.4. Observation change, collective state and formation are distinct](nodal/SINE_PAIR_GROUPING.md#254-observation-change-collective-state-and-formation-are-distinct)
-
-- <a id="255-a-projection-of-the-existing-window-not-another-forecast"></a>[25.5. A projection of the existing window, not another forecast](nodal/SINE_PAIR_GROUPING.md#255-a-projection-of-the-existing-window-not-another-forecast)
-
-- <a id="sine-joint-boundary-acquisition"></a>[sine-joint-boundary-acquisition](nodal/SINE_PAIR_GROUPING.md#sine-joint-boundary-acquisition)
-
-- <a id="26-acquiring-a-joint-pairing-at-its-exact-observation-boundary"></a>[26. Acquiring a joint pairing at its exact observation boundary](nodal/SINE_PAIR_GROUPING.md#26-acquiring-a-joint-pairing-at-its-exact-observation-boundary)
-
-- <a id="261-a-separately-declared-critical-preparation"></a>[26.1. A separately declared critical preparation](nodal/SINE_PAIR_GROUPING.md#261-a-separately-declared-critical-preparation)
-
-- <a id="262-both-rows-determine-the-crossing-direction"></a>[26.2. Both rows determine the crossing direction](nodal/SINE_PAIR_GROUPING.md#262-both-rows-determine-the-crossing-direction)
-
-- <a id="263-one-sided-acquisition-and-qualitative-full-state-robustness"></a>[26.3. One-sided acquisition and qualitative full-state robustness](nodal/SINE_PAIR_GROUPING.md#263-one-sided-acquisition-and-qualitative-full-state-robustness)
-
-- <a id="264-what-is-acquired-and-what-remains-supplied"></a>[26.4. What is acquired, and what remains supplied](nodal/SINE_PAIR_GROUPING.md#264-what-is-acquired-and-what-remains-supplied)
-
-- <a id="sine-joint-recurrent-episodes"></a>[sine-joint-recurrent-episodes](nodal/SINE_PAIR_GROUPING.md#sine-joint-recurrent-episodes)
-
-- <a id="27-repeated-finite-episodes-of-joint-identification"></a>[27. Repeated finite episodes of joint identification](nodal/SINE_PAIR_GROUPING.md#27-repeated-finite-episodes-of-joint-identification)
-
-- <a id="271-identity-loss-and-a-common-acquisition-interval"></a>[27.1. Identity, loss and a common acquisition interval](nodal/SINE_PAIR_GROUPING.md#271-identity-loss-and-a-common-acquisition-interval)
-
-- <a id="272-one-finite-invariant-ambient-family"></a>[27.2. One finite invariant ambient family](nodal/SINE_PAIR_GROUPING.md#272-one-finite-invariant-ambient-family)
-
-- <a id="273-infinitely-many-distinct-finite-matching-episodes"></a>[27.3. Infinitely many distinct finite matching episodes](nodal/SINE_PAIR_GROUPING.md#273-infinitely-many-distinct-finite-matching-episodes)
-
-- <a id="274-measure-interpretation-and-integration-boundaries"></a>[27.4. Measure, interpretation and integration boundaries](nodal/SINE_PAIR_GROUPING.md#274-measure-interpretation-and-integration-boundaries)
-
-- <a id="sine-zero-resultant-restoration"></a>[sine-zero-resultant-restoration](nodal/SINE_PAIR_INTERACTION.md#sine-zero-resultant-restoration)
-
-- <a id="28-zero-pair-resultant-and-autonomous-restoration-of-form-current"></a>[28. Zero pair resultant and autonomous restoration of form current](nodal/SINE_PAIR_INTERACTION.md#28-zero-pair-resultant-and-autonomous-restoration-of-form-current)
-
-- <a id="281-a-global-current-observation-without-a-midpoint-angle"></a>[28.1. A global current observation without a midpoint angle](nodal/SINE_PAIR_INTERACTION.md#281-a-global-current-observation-without-a-midpoint-angle)
-
-- <a id="282-the-retained-phase-channel-and-internal-form-information"></a>[28.2. The retained phase channel and internal form information](nodal/SINE_PAIR_INTERACTION.md#282-the-retained-phase-channel-and-internal-form-information)
-
-- <a id="283-one-frozen-antipodal-preparation-and-its-complete-response"></a>[28.3. One frozen antipodal preparation and its complete response](nodal/SINE_PAIR_INTERACTION.md#283-one-frozen-antipodal-preparation-and-its-complete-response)
-
-- <a id="284-immediate-restoration-a-magnitude-cusp-and-exact-silence"></a>[28.4. Immediate restoration, a magnitude cusp and exact silence](nodal/SINE_PAIR_INTERACTION.md#284-immediate-restoration-a-magnitude-cusp-and-exact-silence)
-
-- <a id="285-existing-source-owners-and-exact-phase-scope"></a>[28.5. Existing source owners and exact-phase scope](nodal/SINE_PAIR_INTERACTION.md#285-existing-source-owners-and-exact-phase-scope)
-
-- <a id="sine-moving-pattern-interface"></a>[sine-moving-pattern-interface](nodal/SINE_PAIR_INTERACTION.md#sine-moving-pattern-interface)
-
-- <a id="286-retained-interaction-contract-for-a-moving-constituent"></a>[28.6. Retained interaction contract for a moving constituent](nodal/SINE_PAIR_INTERACTION.md#286-retained-interaction-contract-for-a-moving-constituent)
-
-- <a id="sine-global-pair-state"></a>[sine-global-pair-state](nodal/SINE_PAIR_STATE.md#sine-global-pair-state)
-
-- <a id="29-global-unordered-pair-state-through-phase-cancellation"></a>[29. Global unordered pair state through phase cancellation](nodal/SINE_PAIR_STATE.md#29-global-unordered-pair-state-through-phase-cancellation)
-
-- <a id="291-derived-coordinates-and-exact-realizability"></a>[29.1. Derived coordinates and exact realizability](nodal/SINE_PAIR_STATE.md#291-derived-coordinates-and-exact-realizability)
-
-- <a id="292-the-inherited-polynomial-field"></a>[29.2. The inherited polynomial field](nodal/SINE_PAIR_STATE.md#292-the-inherited-polynomial-field)
-
-- <a id="293-storage-current-and-global-continuation"></a>[29.3. Storage, current and global continuation](nodal/SINE_PAIR_STATE.md#293-storage-current-and-global-continuation)
-
-- <a id="294-why-cancellation-needs-the-retained-phase-product"></a>[29.4. Why cancellation needs the retained phase product](nodal/SINE_PAIR_STATE.md#294-why-cancellation-needs-the-retained-phase-product)
-
-- <a id="295-implementation-and-numerical-scope"></a>[29.5. Implementation and numerical scope](nodal/SINE_PAIR_STATE.md#295-implementation-and-numerical-scope)
-
-- <a id="sine-pair-cancellation-observability"></a>[sine-pair-cancellation-observability](nodal/SINE_PAIR_STATE.md#sine-pair-cancellation-observability)
-
-- <a id="296-observable-internal-state-at-cancellation"></a>[29.6. Observable internal state at cancellation](nodal/SINE_PAIR_STATE.md#296-observable-internal-state-at-cancellation)

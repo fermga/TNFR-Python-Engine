@@ -2,7 +2,7 @@
 
 This owner asks when several registered constituent actions are exactly one
 registered action on a specified aggregate. It uses the existing shared
-operator implementation and [ordered-language descent criterion](STRUCTURAL_OPERATORS.md#collective-grammar-descent).
+operator implementation and [ordered-language descent criterion](OPERATOR_MECHANISMS.md#collective-grammar-descent).
 The [native collective calculus](NATIVE_COLLECTIVE_CALCULUS.md) instead retains
 the constituent state needed to describe native execution. A sufficient
 coordinate description does not itself establish operator inheritance.
@@ -281,7 +281,7 @@ registered capacity proposal; it introduces no new source or trajectory.
 When both triggers agree, this capacity obstruction disappears. Matching
 capacity is not sufficient: aggregate form/sign/kind, phase action, U3 and
 associated grammar still need their own common-domain proof under the
-[ordered-action criterion](STRUCTURAL_OPERATORS.md#collective-grammar-descent).
+[ordered-action criterion](OPERATOR_MECHANISMS.md#collective-grammar-descent).
 An effective factor `b*v_active/(2*V)` would reproduce this one capacity row,
 but would be a state-dependent collective rule, not the unchanged registered
 RA factor. Different aggregate capacity maps also require independent
@@ -303,7 +303,7 @@ identification of the two complete graph states.
 
 The proof combines the [native writer domain](nodal/PRIMITIVE_PHASE_CLOSURE.md#native-phase-writer-closure),
 the [conditional moment rows](NATIVE_COLLECTIVE_CALCULUS.md#native-collective-calculus)
-and the [ordered-language criterion](STRUCTURAL_OPERATORS.md#collective-grammar-descent).
+and the [ordered-language criterion](OPERATOR_MECHANISMS.md#collective-grammar-descent).
 The new obligation is descent of the **actual selected** transition to an
 ordinary coarse runtime, after discarding internal form contrast. A
 conditional common request or equal mean pressure alone did not prove it.

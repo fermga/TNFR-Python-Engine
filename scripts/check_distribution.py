@@ -153,7 +153,7 @@ def _classify_member(name: str, kind: str, version: str) -> tuple[str, str | Non
             if relative.startswith("src/tnfr/"):
                 package_name = relative[len("src/tnfr/") :]
                 return _package_category(package_name), package_name
-            if relative in SOURCE_METADATA or relative == "scripts/tnfr_is_prime.py":
+            if relative in SOURCE_METADATA:
                 return "metadata", None
             prefix = "src/tnfr.egg-info/"
             if relative.startswith(prefix) and relative[len(prefix) :] in EGG_METADATA:
@@ -171,7 +171,6 @@ def _required_metadata(kind: str, version: str) -> set[str]:
     root = f"tnfr-{version}/"
     return {
         *(root + name for name in SOURCE_METADATA),
-        root + "scripts/tnfr_is_prime.py",
         root + "src/tnfr.egg-info/SOURCES.txt",
     }
 

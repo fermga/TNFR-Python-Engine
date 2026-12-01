@@ -13,8 +13,8 @@ from typing import Any, TypeVar, cast
 
 from .._exact_time import finite_represented_real
 from ..immutable import _is_immutable
-from .parsing import parse_bool
 from ..types import GraphLike, TNFRConfigValue
+from .parsing import parse_bool
 
 T = TypeVar("T")
 

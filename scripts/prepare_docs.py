@@ -36,7 +36,6 @@ RESEARCH_BOOK = BOOK_PATH
 
 ROOT_FILES = (
     "AGENTS.md",
-    "TNFR_lineas_de_investigacion.txt",
     "ARCHITECTURE.md",
     "CONTRIBUTING.md",
     "TESTING.md",
@@ -224,7 +223,6 @@ def prepare() -> Path:
         "theory",
         "examples",
         "benchmarks",
-        "applications",
         "scripts",
         "src/tnfr",
         "tests",

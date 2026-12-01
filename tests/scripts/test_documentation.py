@@ -1225,18 +1225,28 @@ def test_documentation_size_rejects_oversized_owners_under_optimization(
     for directory in ("theory", "docs"):
         _populate_catalog(workspace, checker, directory)
     owner = workspace / relative
-    owner.write_bytes(b"# Maintained owner\r\n" + b"Content.\r\n" * 3999)
+    limit = checker.MAX_DOCUMENTATION_OWNER_BYTES
+    head, line = b"# Maintained owner\n", b"Content.\n"
+    lines, rest = divmod(limit - len(head), len(line))
+    exact = head + line * lines + b"x" * rest
+    assert len(exact) == limit
+    # CRLF on disk is larger than the budget; the normalized reading cost is not.
+    owner.write_bytes(exact.replace(b"\n", b"\r\n"))
+    assert owner.stat().st_size > limit
     checker.check_documentation_size()
     with owner.open("ab") as document:
-        document.write(b"Final physical line without a terminator.")
+        document.write(b"y")
     before = owner.read_bytes()
 
     result = _run_check(workspace, "check_documentation_size")
 
     assert result.returncode != 0
     assert relative in result.stderr
-    assert "4001 physical lines (limit 4000)" in result.stderr
-    assert "split by responsibility and preserve frozen evidence" in result.stderr
+    assert f"{limit + 1} bytes (limit {limit})" in result.stderr
+    assert (
+        "split by model and responsibility and preserve frozen evidence"
+        in result.stderr
+    )
     assert owner.read_bytes() == before
 
 

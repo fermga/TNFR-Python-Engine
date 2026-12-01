@@ -27,7 +27,6 @@ from tnfr.operators.grammar_types import StructuralGrammarError
 from tnfr.operators.network_stage import TWO_PHASE_JACOBI
 from tnfr.operators.preconditions import OperatorPreconditionError
 from tnfr.operators.word_execution import execute_network_operator_stage
-from tnfr.physics.relational_sine_scale import assess_sine_replica_capacity
 from tnfr.types import require_finite_real_scalar_epi
 
 _PAIRS = tuple((2 * index, 2 * index + 1) for index in range(5))
@@ -171,17 +170,6 @@ def _graph_state(graph):
     return state
 
 
-def _assess(graph):
-    return assess_sine_replica_capacity(
-        graph,
-        reference_model=_MODEL,
-        pairs=_PAIRS,
-        radius=_RADIUS,
-        excess_ceiling=_EXCESS_CEILING,
-        form_mean_bounds=(Q(1, 4), Q(1, 2)),
-    )
-
-
 class _SuppliedClock(datetime):
     @classmethod
     def now(cls, tz=None):
@@ -312,38 +300,3 @@ def test_common_positive_boost_need_not_give_equal_represented_increments():
     before_internal = (Q(source[0]) - Q(source[1])) ** 2 / 4
     after_internal = (Q(proposals[0][1]) - Q(proposals[1][1])) ** 2 / 4
     assert before_internal > 0 and after_internal == 0
-
-
-@pytest.fixture(scope="module")
-def admitted_word_barrier():
-    graph = _source(supplied_context=False)
-    source = deepcopy(graph)
-    operators, sequence = _frozen_word()
-    with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(network_stage, "datetime", _SuppliedClock)
-        for index, operator in enumerate(operators):
-            execute_network_operator_stage(
-                graph, operator, _TARGETS, sequence_context=sequence.step(index)
-            )
-    return source, graph, _assess(source), _assess(graph)
-
-
-def test_actual_complete_word_reuses_the_declared_sine_identity_barrier(
-    admitted_word_barrier,
-):
-    source, graph, before, after = admitted_word_barrier
-    assert before.family.norm_squared_upper_bound < _SOURCE_RADIUS**2
-    assert before.family.source_set_trapping_certified
-    assert after.family.source_set_trapping_certified
-    assert after.family.source_family_membership == "certified_inside"
-    assert after.pair_capacity_means == (Q(1, 2), Q(1), Q(1), Q(1), Q(1))
-    assert after.pair_capacity_half_differences == (Q(0),) * 5
-    assert after.weighted_form_mean == Q(5, 16) + Q(1, 3072)
-    assert after.weighted_mean_rate_residual_bounds.contains(0)
-    for row in after.capacity_aware_rate_residuals:
-        assert all(residual.contains(0) for residual in row)
-    for node in _TARGETS:
-        # The stage did not install or refresh the continuous pressure law.
-        assert graph.nodes[node]["delta_nfr"] == source.nodes[node]["delta_nfr"]
-        assert tuple(graph.nodes[node]["glyph_history"])[-2:] == ("AL", "SHA")
-    assert after.all_time_internal_activity_status == "not_certified_by_this_reader"

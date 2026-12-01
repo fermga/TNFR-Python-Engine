@@ -18,7 +18,6 @@ from tnfr.dynamics.relational import (
     evaluate_relational_exchange,
 )
 from tnfr.physics.forcing_realization import capture_non_epi_forcing
-from tnfr.physics.phase_resultant_sectors import derive_cycle_resultant_sector
 from tnfr.physics.winding_certificates import certify_phase_winding
 
 
@@ -28,144 +27,11 @@ def _cycle(turns):
     return graph, dict(enumerate(turns))
 
 
-def _derive(turns):
-    graph, phases = _cycle(turns)
-    return derive_cycle_resultant_sector(
-        graph, cycle_nodes=tuple(graph), phase_turns=phases
-    )
-
-
 def _snapshot(graph):
     return pickle.dumps(
         (graph.graph, tuple(graph.nodes(data=True)), tuple(graph.edges(data=True))),
         protocol=5,
     )
-
-
-def test_acute_c5_consensus_and_twist_have_different_resultant_sectors():
-    consensus = _derive((Q(0),) * 5)
-    twist = _derive(tuple(Q(i, 5) for i in range(5)))
-    assert consensus.support_winding == 0
-    assert consensus.auxiliary_winding == (0,)
-    assert twist.support_winding == 1
-    assert twist.auxiliary_cycles == ((0, 2, 4, 1, 3),)
-    assert twist.auxiliary_winding == (2,)
-    assert twist.edge_turns == (Q(1, 5),) * 5
-    assert consensus.strict_acute_edges and twist.strict_acute_edges
-    assert consensus.regular_phase_chart and twist.regular_phase_chart
-    assert consensus.resultant_sector_available and twist.resultant_sector_available
-
-
-def test_even_cycle_keeps_separate_parity_sectors():
-    twist = _derive(tuple(Q(i, 6) for i in range(6)))
-    assert twist.support_winding == 1
-    assert twist.auxiliary_cycles == ((0, 2, 4), (1, 3, 5))
-    assert twist.auxiliary_winding == (1, 1)
-    assert twist.strict_acute_edges and twist.regular_phase_chart
-
-
-def test_original_edge_antipode_is_regular_and_does_not_fix_original_winding():
-    boundary = _derive((Q(0), Q(1, 8), Q(1, 4), Q(3, 8), Q(1, 2)))
-    assert boundary.support_winding is None
-    assert boundary.auxiliary_winding == (0,)
-    assert boundary.zero_resultant_nodes == ()
-    assert boundary.negative_real_resultant_nodes == ()
-    assert boundary.regular_phase_chart and boundary.resultant_sector_available
-    assert not boundary.strict_acute_edges
-    before = _derive(tuple(Q(3, 5) * Q(i, 5) for i in range(5)))
-    after = _derive(tuple(Q(13, 20) * Q(i, 5) for i in range(5)))
-    assert (before.support_winding, after.support_winding) == (0, 1)
-    assert before.auxiliary_winding == after.auxiliary_winding == (0,)
-    assert before.regular_phase_chart and after.regular_phase_chart
-
-
-def test_zero_resultant_and_negative_real_branch_are_distinct():
-    zero = _derive((Q(0), Q(1, 4), Q(1, 2), Q(2, 3), Q(5, 6)))
-    assert zero.support_winding == 1
-    assert zero.zero_resultant_nodes == (1,)
-    assert zero.negative_real_resultant_nodes == ()
-    assert zero.auxiliary_winding == (None,)
-    assert not zero.resultant_sector_available and not zero.regular_phase_chart
-    branch = _derive(tuple(Q(2 * i, 5) for i in range(5)))
-    assert branch.support_winding == 2
-    assert branch.zero_resultant_nodes == ()
-    assert branch.negative_real_resultant_nodes == tuple(range(5))
-    assert branch.auxiliary_winding == (-1,)
-    assert branch.resultant_sector_available and not branch.regular_phase_chart
-
-
-def test_exact_turns_preserve_caller_orientation_and_leave_graph_untouched():
-    labels = ("first", ("pair", 1), 7, "last", 2)
-    graph = nx.Graph()
-    graph.add_nodes_from(reversed(labels))
-    graph.add_edges_from(zip(labels, labels[1:] + labels[:1]))
-    graph.graph["payload"] = [1, 2]
-    phases = {node: Q(i, 5) + 7 for i, node in enumerate(labels)}
-    before = _snapshot(graph)
-    report = derive_cycle_resultant_sector(
-        graph, cycle_nodes=labels, phase_turns=phases
-    )
-    reverse = derive_cycle_resultant_sector(
-        graph, cycle_nodes=tuple(reversed(labels)), phase_turns=phases
-    )
-    assert _snapshot(graph) == before
-    assert report.geometry.nodes == tuple(reversed(labels))
-    assert report.cycle_nodes == labels
-    assert report.phase_turns == tuple(Q(i, 5) for i in range(5))
-    assert report.support_winding == 1 and report.auxiliary_winding == (2,)
-    assert reverse.support_winding == -1 and reverse.auxiliary_winding == (-2,)
-
-
-@pytest.mark.parametrize(
-    "issue", ("chord", "missing_edge", "short_cycle", "wrong_order", "duplicate_order")
-)
-def test_wrong_topology_or_order_is_rejected_without_mutation(issue):
-    graph, phases = _cycle(tuple(Q(i, 5) for i in range(5)))
-    order = tuple(graph)
-    if issue == "chord":
-        graph.add_edge(0, 2)
-    elif issue == "missing_edge":
-        graph.remove_edge(0, 4)
-    elif issue == "short_cycle":
-        graph, phases = _cycle((Q(0),) * 4)
-        order = tuple(graph)
-    elif issue == "wrong_order":
-        order = (0, 2, 1, 3, 4)
-    else:
-        order = (0, 1, 2, 3, 3)
-    before = _snapshot(graph)
-    with pytest.raises(ValueError):
-        derive_cycle_resultant_sector(graph, cycle_nodes=order, phase_turns=phases)
-    assert _snapshot(graph) == before
-
-
-@pytest.mark.parametrize("issue", ("missing", "extra", "float", "bool", "unordered"))
-def test_exact_phase_mapping_and_order_admission(issue):
-    graph, phases = _cycle(tuple(Q(i, 5) for i in range(5)))
-    order = tuple(graph)
-    if issue == "missing":
-        phases.pop(4)
-    elif issue == "extra":
-        phases[5] = Q(0)
-    elif issue == "float":
-        phases[0] = 0.0
-    elif issue == "bool":
-        phases[0] = False
-    else:
-        order = set(order)
-    with pytest.raises((TypeError, ValueError)):
-        derive_cycle_resultant_sector(graph, cycle_nodes=order, phase_turns=phases)
-
-
-def test_numpy_rational_components_do_not_overflow_before_modulo_one():
-    np = pytest.importorskip("numpy")
-    denominator = np.int64(2**62)
-    declared = Q(np.int64(2**62 - 1), denominator)
-    report = _derive((declared, Q(0), Q(0), Q(0), Q(0)))
-    assert report.phase_turns[0] == Q(2**62 - 1, 2**62)
-    assert report.support_winding == 0 and report.strict_acute_edges
-    integers = _derive(tuple(np.int64(2**62 + i) for i in range(5)))
-    assert integers.phase_turns == (Q(0),) * 5
 
 
 @pytest.fixture(scope="module")

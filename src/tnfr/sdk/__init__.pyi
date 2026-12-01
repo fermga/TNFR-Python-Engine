@@ -19,13 +19,10 @@ from .self_opt import (
 )
 from .simple import TNFR as TNFR
 from .simple import ConservationReport as ConservationReport
-from .simple import FactorizationReport as FactorizationReport
 from .simple import Network as Network
 from .simple import NodalDynamicsReport as NodalDynamicsReport
 from .simple import NodalStateReport as NodalStateReport
-from .simple import PrimalityReport as PrimalityReport
 from .simple import Results as Results
-from .simple import SymplecticReport as SymplecticReport
 from .simple import TetradSnapshot as TetradSnapshot
 from .study import STUDY_TOPOLOGIES as STUDY_TOPOLOGIES
 from .study import StudyResult as StudyResult

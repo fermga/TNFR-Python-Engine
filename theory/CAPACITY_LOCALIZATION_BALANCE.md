@@ -13,7 +13,7 @@ Laplacian, `B=2L` its conductance Laplacian, `x` its real scalar EPI field and
 `nu_i>0` its structural capacities. Keep a regular phase twist whose absolute
 adjacent gap is strictly below both the effective U3 gate and `pi/2`, so the
 neighbor phasor resultant points along the local phase. Its phase pressure is zero,
-as shown in [Coupling winding persistence](COUPLING_WINDING_PERSISTENCE.md).
+as shown in [Coupling winding persistence](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/COUPLING_WINDING_PERSISTENCE.md).
 The cycle's uniform degree makes topology pressure zero as well.
 
 The remaining canonical gradients are the neighbor mean differences already

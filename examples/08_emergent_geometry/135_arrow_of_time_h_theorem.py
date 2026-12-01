@@ -4,7 +4,7 @@ Example 135 — Dirichlet Dissipation in the EPI Diffusion Channel
 ================================================================
 
 The EPI channel of the nodal equation is the discrete diffusion equation
-(AGENTS.md "Transport content"; examples 99 and 134):
+(example 99):
 
     dEPI/dt = nu_f * DeltaNFR = -nu_f * L_rw * EPI.
 
@@ -34,18 +34,16 @@ M3 INVERSE SENSITIVITY. On every finite graph both forward diffusion and its
 Scope
 -----
 The experiment concerns fixed pure-EPI diffusion. Its Dirichlet functional is
-distinct from the five-field structural-energy candidate in conservation.py and
-from the von Neumann entropy diagnostic in dissipative_conservation.py. The
-nu_f*lambda_2 relaxation scale applies under the corresponding fixed-diffusion
-hypotheses. No thermodynamic identification or open-problem result follows.
+distinct from the five-field structural-energy candidate in conservation.py.
+The nu_f*lambda_2 relaxation scale applies under the corresponding
+fixed-diffusion hypotheses. No thermodynamic identification or open-problem
+result follows.
 
 References
 ----------
 - src/tnfr/physics/structural_diffusion.py
 - src/tnfr/physics/conservation.py
-- src/tnfr/physics/dissipative_conservation.py
 - examples/08_emergent_geometry/99_structural_diffusion.py
-- examples/08_emergent_geometry/134_spectral_dimension_heat_kernel.py
 """
 
 import os

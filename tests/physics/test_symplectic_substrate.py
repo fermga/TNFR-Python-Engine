@@ -765,24 +765,6 @@ class TestSubstrateIntegration:
         assert 0.0 <= res["mean_local_resonance"] <= 1.0
         assert res["n_nodes"] == 20
 
-    def test_sdk_symplectic_substrate_method(self) -> None:
-        from tnfr.sdk import TNFR, SymplecticReport
-
-        net = TNFR.create(20).ring()
-        report = net.symplectic_substrate()
-        assert isinstance(report, SymplecticReport)
-        assert report.is_valid_manifold
-        assert report.phase_space_dimension == 80
-        assert "VALID" in report.summary()
-
-    def test_sdk_analyze_includes_substrate(self) -> None:
-        from tnfr.sdk import TNFR, Network
-
-        net = Network(_canonical_graph(15))
-        analysis = TNFR.analyze(net)
-        assert "symplectic_substrate" in analysis
-        assert analysis["features"]["symplectic_substrate"] is True
-
 
 class TestAdiabaticInvariance:
     """The auxiliary oscillator action is adiabatic under a slow omega ramp."""

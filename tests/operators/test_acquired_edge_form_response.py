@@ -10,7 +10,7 @@ import pytest
 from tests.operators.test_batch_arrival_recipient_action import _snapshot
 from tests.operators.test_coupling_crossing_cuts import PATH, VISITS
 from tests.operators.test_dissonance_arrival_selection import _prepare_offer
-from tests.operators.test_emission_triple_mutation import A, B, C, NODES
+from tests.operators.test_emission_triple_mutation import NODES, A, B, C
 from tnfr import operators
 from tnfr.alias import _node_scalar_epi, get_attr, set_attr
 from tnfr.constants.aliases import ALIAS_EPI, ALIAS_SI

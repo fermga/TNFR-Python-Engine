@@ -309,7 +309,7 @@ def compute_phase_winding(G: Any, cycle_nodes: list[Any]) -> int:
 
 # Nodal-topology classification thresholds (TNFR.pdf §1.4.1: radial / annular /
 # multinodal). MEASURED and validated on canonical topologies (star, ring,
-# complete, barbell, two-hub, build_element_radial_pattern); these are
+# complete, barbell, two-hub and a supplied radial shell pattern); these are
 # calibration cuts, NOT physical constants.
 _NFR_TOPOLOGY_ANNULAR_CONC_MAX = 1.10  # max/mean centrality below this = no
 #   distinguished center (ring/complete ~1.00; center-bearing forms >= 1.17).

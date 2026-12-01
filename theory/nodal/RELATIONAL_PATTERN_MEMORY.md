@@ -13,18 +13,14 @@ or certificates.
 | Chapter | Responsibility |
 | --- | --- |
 | [Native mediated pattern dynamics](RELATIONAL_MEDIATOR_DYNAMICS.md) | One-, two- and three-port reduction, fast-limit premises, memory clocks and causal response. |
-| [Sine environmental state and causal memory](SINE_ENVIRONMENTAL_MEMORY.md) | Cancellation, conserved hidden inventory, exact elimination and conditional state/capacity inference. |
-| [Return-path geometry and collective response](RELATIONAL_RETURN_PATH_GEOMETRY.md) | Native equilibrium and oscillatory response; separately declared sine/cubic storage geometry. |
 | [Retained phase records and finite contact readout](RELATIONAL_PHASE_MEMORY.md) | Isolated recovery, phase records, contact/removal budgets and retained receiver means. |
-| [Sine relative state, recovery and conservative identity](SINE_PATTERN_RECOVERY.md) | Exact relative state, whole-support recovery and separate zero-loss protection and recurrence. |
 | [Eleven-node receiver formation bounds](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/archive/receiver/SINE_RECEIVER_FORMATION_BOUNDS.md) | Preparation-specific directional loss and formation obstructions. |
-| [Eleven-node transfer conditions and endpoint capture](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md) | Port work, passage conditions, equilibrium classification and donor-well capture. |
 
 Exact elimination retains an independent hidden initial-state source; finite
 conservative memory does not become irreversible damping. Whole-support
 recovery and formation claims must retain the live environment. Related
-[sine formation results](SINE_PATTERN_DYNAMICS.md#reading-map) and
-[replica scale states](SINE_PAIR_STATE.md#sine-replica-inheritance) keep their
+[sine formation results](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PATTERN_DYNAMICS.md#reading-map) and
+[replica scale states](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-replica-inheritance) keep their
 own complete-law hypotheses.
 
 Section numbers remain stable. The
@@ -187,7 +183,7 @@ interchangeable runtime mechanism:
 | [Derived EPI memory, sections 9.4 and 10.1](../DERIVED_EPI_MEMORY.md) | Separate visible/hidden quadratic storage and distinguish projected autonomy from lift invariance; the present joint metric and parity require their own derivation. |
 | [Derived form phase, section 21.1](DERIVED_FORM_PHASE.md#211-directed-form-rotation-and-exact-eliminated-state-memory) | Its exact negative kernel already excludes universal memory-kernel positivity; its directed diffusion adapter is not this joint law. |
 | [Cycle memory relaxation](../CYCLE_MEMORY_RELAXATION.md) | Configured delayed REMESH execution is distinct from eliminating current hidden coordinates; no finite delay is derived here. |
-| [Coupling winding persistence, section 51](../COUPLING_WINDING_PERSISTENCE.md) | Carried C6 return-state correlations prevent loss of discrete constraints; they supply neither this continuous kernel nor a new active C6 campaign. |
+| [Coupling winding persistence, section 51](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/COUPLING_WINDING_PERSISTENCE.md) | Carried C6 return-state correlations prevent loss of discrete constraints; they supply neither this continuous kernel nor a new active C6 campaign. |
 
 ## 4. Symmetry supplies a finite-horizon approximation theorem
 
@@ -606,98 +602,6 @@ These aliases route existing citations to their substantive owner.
 
 - <a id="a-branching-intermediary-induces-a-collective-three-port-interaction"></a>[A branching intermediary induces a collective three-port interaction](RELATIONAL_MEDIATOR_DYNAMICS.md#a-branching-intermediary-induces-a-collective-three-port-interaction)
 
-- <a id="sine-mediator-common-geometry"></a>[sine-mediator-common-geometry](SINE_ENVIRONMENTAL_MEMORY.md#sine-mediator-common-geometry)
-
-- <a id="common-mediator-geometry-does-not-select-its-transmitted-pressure"></a>[Common mediator geometry does not select its transmitted pressure](SINE_ENVIRONMENTAL_MEMORY.md#common-mediator-geometry-does-not-select-its-transmitted-pressure)
-
-- <a id="finite-environment-reuse-audit"></a>[finite-environment-reuse-audit](SINE_ENVIRONMENTAL_MEMORY.md#finite-environment-reuse-audit)
-
-- <a id="finite-environmental-state-cancellation-and-causal-response-reuse"></a>[Finite environmental state, cancellation and causal-response reuse](SINE_ENVIRONMENTAL_MEMORY.md#finite-environmental-state-cancellation-and-causal-response-reuse)
-
-- <a id="a-faithful-state-that-remains-regular-at-cancellation"></a>[A faithful state that remains regular at cancellation](SINE_ENVIRONMENTAL_MEMORY.md#a-faithful-state-that-remains-regular-at-cancellation)
-
-- <a id="static-agreement-hides-different-memory-clocks"></a>[Static agreement hides different memory clocks](SINE_ENVIRONMENTAL_MEMORY.md#static-agreement-hides-different-memory-clocks)
-
-- <a id="reuse-the-signed-memory-owner-not-diffusion-only-shortcuts"></a>[Reuse the signed memory owner, not diffusion-only shortcuts](SINE_ENVIRONMENTAL_MEMORY.md#reuse-the-signed-memory-owner-not-diffusion-only-shortcuts)
-
-- <a id="conserved-hidden-inventory"></a>[conserved-hidden-inventory](SINE_ENVIRONMENTAL_MEMORY.md#conserved-hidden-inventory)
-
-- <a id="conserved-inventory-constrains-both-memory-and-its-initial-source"></a>[Conserved inventory constrains both memory and its initial source](SINE_ENVIRONMENTAL_MEMORY.md#conserved-inventory-constrains-both-memory-and-its-initial-source)
-
-- <a id="autonomous-path-cancellation"></a>[autonomous-path-cancellation](SINE_ENVIRONMENTAL_MEMORY.md#autonomous-path-cancellation)
-
-- <a id="an-autonomous-three-node-crossing-closes-the-moving-environment-obstruction"></a>[An autonomous three-node crossing closes the moving-environment obstruction](SINE_ENVIRONMENTAL_MEMORY.md#an-autonomous-three-node-crossing-closes-the-moving-environment-obstruction)
-
-- <a id="one-rational-preparation-and-an-explicit-finite-crossing-bound"></a>[One rational preparation and an explicit finite crossing bound](SINE_ENVIRONMENTAL_MEMORY.md#one-rational-preparation-and-an-explicit-finite-crossing-bound)
-
-- <a id="transient-cancellation-not-persistent-formation"></a>[Transient cancellation, not persistent formation](SINE_ENVIRONMENTAL_MEMORY.md#transient-cancellation-not-persistent-formation)
-
-- <a id="causal-sine-environmental-pressure"></a>[causal-sine-environmental-pressure](SINE_ENVIRONMENTAL_MEMORY.md#causal-sine-environmental-pressure)
-
-- <a id="exact-causal-environmental-pressure-with-retained-internal-state"></a>[Exact causal environmental pressure with retained internal state](SINE_ENVIRONMENTAL_MEMORY.md#exact-causal-environmental-pressure-with-retained-internal-state)
-
-- <a id="exact-interface-and-a-sufficient-hidden-state"></a>[Exact interface and a sufficient hidden state](SINE_ENVIRONMENTAL_MEMORY.md#exact-interface-and-a-sufficient-hidden-state)
-
-- <a id="derivative-free-nonlinear-memory"></a>[Derivative-free nonlinear memory](SINE_ENVIRONMENTAL_MEMORY.md#derivative-free-nonlinear-memory)
-
-- <a id="work-must-be-accounted-for-across-the-interface"></a>[Work must be accounted for across the interface](SINE_ENVIRONMENTAL_MEMORY.md#work-must-be-accounted-for-across-the-interface)
-
-- <a id="a-non-reflected-initial-state-discriminator"></a>[A non-reflected initial-state discriminator](SINE_ENVIRONMENTAL_MEMORY.md#a-non-reflected-initial-state-discriminator)
-
-- <a id="shared-implementation-and-evidence-scope"></a>[Shared implementation and evidence scope](SINE_ENVIRONMENTAL_MEMORY.md#shared-implementation-and-evidence-scope)
-
-- <a id="sine-hidden-state-observability"></a>[sine-hidden-state-observability](SINE_ENVIRONMENTAL_MEMORY.md#sine-hidden-state-observability)
-
-- <a id="prior-visible-observations-and-hidden-state-observability"></a>[Prior visible observations and hidden-state observability](SINE_ENVIRONMENTAL_MEMORY.md#prior-visible-observations-and-hidden-state-observability)
-
-- <a id="two-observed-rows-remove-the-diffusive-contribution"></a>[Two observed rows remove the diffusive contribution](SINE_ENVIRONMENTAL_MEMORY.md#two-observed-rows-remove-the-diffusive-contribution)
-
-- <a id="rank-consistency-and-an-exceptional-unique-branch"></a>[Rank, consistency and an exceptional unique branch](SINE_ENVIRONMENTAL_MEMORY.md#rank-consistency-and-an-exceptional-unique-branch)
-
-- <a id="observation-geometry-differs-from-the-phase-resultant"></a>[Observation geometry differs from the phase resultant](SINE_ENVIRONMENTAL_MEMORY.md#observation-geometry-differs-from-the-phase-resultant)
-
-- <a id="what-instantaneous-observation-still-cannot-identify"></a>[What instantaneous observation still cannot identify](SINE_ENVIRONMENTAL_MEMORY.md#what-instantaneous-observation-still-cannot-identify)
-
-- <a id="sound-bounded-admission-and-shared-implementation"></a>[Sound bounded admission and shared implementation](SINE_ENVIRONMENTAL_MEMORY.md#sound-bounded-admission-and-shared-implementation)
-
-- <a id="sine-hidden-capacity-observability"></a>[sine-hidden-capacity-observability](SINE_ENVIRONMENTAL_MEMORY.md#sine-hidden-capacity-observability)
-
-- <a id="prior-acceleration-identifies-capacity-only-through-an-active-hidden-response"></a>[Prior acceleration identifies capacity only through an active hidden response](SINE_ENVIRONMENTAL_MEMORY.md#prior-acceleration-identifies-capacity-only-through-an-active-hidden-response)
-
-- <a id="a-shared-tangent-chain-rule"></a>[A shared tangent chain rule](SINE_ENVIRONMENTAL_MEMORY.md#a-shared-tangent-chain-rule)
-
-- <a id="a-second-cancellation-improves-the-inference"></a>[A second cancellation improves the inference](SINE_ENVIRONMENTAL_MEMORY.md#a-second-cancellation-improves-the-inference)
-
-- <a id="capacity-information-can-survive-phase-ambiguity"></a>[Capacity information can survive phase ambiguity](SINE_ENVIRONMENTAL_MEMORY.md#capacity-information-can-survive-phase-ambiguity)
-
-- <a id="informative-and-blind-preparations"></a>[Informative and blind preparations](SINE_ENVIRONMENTAL_MEMORY.md#informative-and-blind-preparations)
-
-- <a id="bounded-prior-admission-and-its-limits"></a>[Bounded prior admission and its limits](SINE_ENVIRONMENTAL_MEMORY.md#bounded-prior-admission-and-its-limits)
-
-- <a id="sine-prior-reserved-forecast"></a>[sine-prior-reserved-forecast](SINE_ENVIRONMENTAL_MEMORY.md#sine-prior-reserved-forecast)
-
-- <a id="a-finite-forecast-from-jointly-admitted-prior-environmental-evidence"></a>[A finite forecast from jointly admitted prior environmental evidence](SINE_ENVIRONMENTAL_MEMORY.md#a-finite-forecast-from-jointly-admitted-prior-environmental-evidence)
-
-- <a id="joint-admission-and-a-regular-circular-coordinate"></a>[Joint admission and a regular circular coordinate](SINE_ENVIRONMENTAL_MEMORY.md#joint-admission-and-a-regular-circular-coordinate)
-
-- <a id="a-prepared-source-and-an-explicit-counterfactual"></a>[A prepared source and an explicit counterfactual](SINE_ENVIRONMENTAL_MEMORY.md#a-prepared-source-and-an-explicit-counterfactual)
-
-- <a id="an-analytic-separation-before-any-response-is-evaluated"></a>[An analytic separation before any response is evaluated](SINE_ENVIRONMENTAL_MEMORY.md#an-analytic-separation-before-any-response-is-evaluated)
-
-- <a id="retained-prospective-software-response"></a>[Retained prospective software response](SINE_ENVIRONMENTAL_MEMORY.md#retained-prospective-software-response)
-
-- <a id="sine-finite-sample-admission"></a>[sine-finite-sample-admission](SINE_ENVIRONMENTAL_MEMORY.md#sine-finite-sample-admission)
-
-- <a id="finite-samples-derivative-errors-and-the-remaining-observation-boundary"></a>[Finite samples, derivative errors and the remaining observation boundary](SINE_ENVIRONMENTAL_MEMORY.md#finite-samples-derivative-errors-and-the-remaining-observation-boundary)
-
-- <a id="one-time-one-stencil-and-separate-error-sources"></a>[One time, one stencil and separate error sources](SINE_ENVIRONMENTAL_MEMORY.md#one-time-one-stencil-and-separate-error-sources)
-
-- <a id="smoothness-from-an-independently-declared-nodal-class"></a>[Smoothness from an independently declared nodal class](SINE_ENVIRONMENTAL_MEMORY.md#smoothness-from-an-independently-declared-nodal-class)
-
-- <a id="a-fixed-prospective-derivative-budget"></a>[A fixed prospective derivative budget](SINE_ENVIRONMENTAL_MEMORY.md#a-fixed-prospective-derivative-budget)
-
-- <a id="boundaries-that-prevent-a-false-observation-claim"></a>[Boundaries that prevent a false observation claim](SINE_ENVIRONMENTAL_MEMORY.md#boundaries-that-prevent-a-false-observation-claim)
-
 - <a id="capacity-sets-the-memory-clock-and-the-kernel-need-not-be-positive"></a>[Capacity sets the memory clock, and the kernel need not be positive](RELATIONAL_MEDIATOR_DYNAMICS.md#capacity-sets-the-memory-clock-and-the-kernel-need-not-be-positive)
 
 - <a id="a-prospective-onset-discriminator-in-the-actual-nonlinear-field"></a>[A prospective onset discriminator in the actual nonlinear field](RELATIONAL_MEDIATOR_DYNAMICS.md#a-prospective-onset-discriminator-in-the-actual-nonlinear-field)
@@ -721,60 +625,6 @@ These aliases route existing citations to their substantive owner.
 - <a id="frozen-finite-executor-protocol"></a>[Frozen finite-executor protocol](RELATIONAL_MEDIATOR_DYNAMICS.md#frozen-finite-executor-protocol)
 
 - <a id="reserved-response-and-decision"></a>[Reserved response and decision](RELATIONAL_MEDIATOR_DYNAMICS.md#reserved-response-and-decision)
-
-- <a id="mediated-geometric-boundary"></a>[mediated-geometric-boundary](RELATIONAL_RETURN_PATH_GEOMETRY.md#mediated-geometric-boundary)
-
-- <a id="11-return-path-geometry-and-the-formation-boundary"></a>[11. Return-path geometry and the formation boundary](RELATIONAL_RETURN_PATH_GEOMETRY.md#11-return-path-geometry-and-the-formation-boundary)
-
-- <a id="return-path-equilibrium"></a>[return-path-equilibrium](RELATIONAL_RETURN_PATH_GEOMETRY.md#return-path-equilibrium)
-
-- <a id="111-complete-state-support-and-equilibrium-equations"></a>[11.1 Complete state, support and equilibrium equations](RELATIONAL_RETURN_PATH_GEOMETRY.md#111-complete-state-support-and-equilibrium-equations)
-
-- <a id="112-existence-uniqueness-and-the-forced-zero-mixed-period"></a>[11.2 Existence, uniqueness and the forced zero mixed period](RELATIONAL_RETURN_PATH_GEOMETRY.md#112-existence-uniqueness-and-the-forced-zero-mixed-period)
-
-- <a id="113-recovery-observable-distinction-and-storage-cost"></a>[11.3 Recovery, observable distinction and storage cost](RELATIONAL_RETURN_PATH_GEOMETRY.md#113-recovery-observable-distinction-and-storage-cost)
-
-- <a id="114-static-computational-contract"></a>[11.4 Static computational contract](RELATIONAL_RETURN_PATH_GEOMETRY.md#114-static-computational-contract)
-
-- <a id="return-path-storage-dependence"></a>[return-path-storage-dependence](RELATIONAL_RETURN_PATH_GEOMETRY.md#return-path-storage-dependence)
-
-- <a id="115-coupled-cycle-geometry-changes-with-admitted-phase-storage"></a>[11.5 Coupled-cycle geometry changes with admitted phase storage](RELATIONAL_RETURN_PATH_GEOMETRY.md#115-coupled-cycle-geometry-changes-with-admitted-phase-storage)
-
-- <a id="the-scalar-equation-describes-every-acute-critical-state-in-this-sector"></a>[The scalar equation describes every acute critical state in this sector](RELATIONAL_RETURN_PATH_GEOMETRY.md#the-scalar-equation-describes-every-acute-critical-state-in-this-sector)
-
-- <a id="existence-uniqueness-and-constitutive-dependence-for-every-finite-coefficient"></a>[Existence, uniqueness and constitutive dependence for every finite coefficient](RELATIONAL_RETURN_PATH_GEOMETRY.md#existence-uniqueness-and-constitutive-dependence-for-every-finite-coefficient)
-
-- <a id="reconstruction-identity-and-local-protection"></a>[Reconstruction, identity and local protection](RELATIONAL_RETURN_PATH_GEOMETRY.md#reconstruction-identity-and-local-protection)
-
-- <a id="return-path-geometry-response"></a>[return-path-geometry-response](RELATIONAL_RETURN_PATH_GEOMETRY.md#return-path-geometry-response)
-
-- <a id="116-a-geometric-interval-constrains-a-law-and-a-separate-nodal-response"></a>[11.6 A geometric interval constrains a law and a separate nodal response](RELATIONAL_RETURN_PATH_GEOMETRY.md#116-a-geometric-interval-constrains-a-law-and-a-separate-nodal-response)
-
-- <a id="the-inverse-exists-on-a-proper-half-open-geometric-branch"></a>[The inverse exists on a proper, half-open geometric branch](RELATIONAL_RETURN_PATH_GEOMETRY.md#the-inverse-exists-on-a-proper-half-open-geometric-branch)
-
-- <a id="finite-geometric-accuracy-does-not-imply-uniform-coefficient-accuracy"></a>[Finite geometric accuracy does not imply uniform coefficient accuracy](RELATIONAL_RETURN_PATH_GEOMETRY.md#finite-geometric-accuracy-does-not-imply-uniform-coefficient-accuracy)
-
-- <a id="the-full-nodal-response-probes-curvature-rather-than-only-current-balance"></a>[The full nodal response probes curvature rather than only current balance](RELATIONAL_RETURN_PATH_GEOMETRY.md#the-full-nodal-response-probes-curvature-rather-than-only-current-balance)
-
-- <a id="outward-bounds-retain-the-same-implicit-geometry-and-law"></a>[Outward bounds retain the same implicit geometry and law](RELATIONAL_RETURN_PATH_GEOMETRY.md#outward-bounds-retain-the-same-implicit-geometry-and-law)
-
-- <a id="geometry-does-not-determine-the-clock-or-the-missing-dynamical-scales"></a>[Geometry does not determine the clock or the missing dynamical scales](RELATIONAL_RETURN_PATH_GEOMETRY.md#geometry-does-not-determine-the-clock-or-the-missing-dynamical-scales)
-
-- <a id="frozen-known-source-control"></a>[Frozen known-source control](RELATIONAL_RETURN_PATH_GEOMETRY.md#frozen-known-source-control)
-
-- <a id="shared-collective-pulse"></a>[shared-collective-pulse](RELATIONAL_RETURN_PATH_GEOMETRY.md#shared-collective-pulse)
-
-- <a id="12-a-causally-shared-oscillatory-response-with-a-dissipation-limit"></a>[12. A causally shared oscillatory response, with a dissipation limit](RELATIONAL_RETURN_PATH_GEOMETRY.md#12-a-causally-shared-oscillatory-response-with-a-dissipation-limit)
-
-- <a id="121-the-oscillatory-mechanism-uses-the-existing-two-rows"></a>[12.1 The oscillatory mechanism uses the existing two rows](RELATIONAL_RETURN_PATH_GEOMETRY.md#121-the-oscillatory-mechanism-uses-the-existing-two-rows)
-
-- <a id="122-a-nonzero-transfer-is-stronger-than-a-shared-eigenvector"></a>[12.2 A nonzero transfer is stronger than a shared eigenvector](RELATIONAL_RETURN_PATH_GEOMETRY.md#122-a-nonzero-transfer-is-stronger-than-a-shared-eigenvector)
-
-- <a id="123-certified-existence-of-an-ideal-damped-complex-mode"></a>[12.3 Certified existence of an ideal damped complex mode](RELATIONAL_RETURN_PATH_GEOMETRY.md#123-certified-existence-of-an-ideal-damped-complex-mode)
-
-- <a id="124-persistence-is-a-separate-claim"></a>[12.4 Persistence is a separate claim](RELATIONAL_RETURN_PATH_GEOMETRY.md#124-persistence-is-a-separate-claim)
-
-- <a id="125-retained-static-evidence-and-numerical-boundaries"></a>[12.5 Retained static evidence and numerical boundaries](RELATIONAL_RETURN_PATH_GEOMETRY.md#125-retained-static-evidence-and-numerical-boundaries)
 
 - <a id="13-a-retained-collective-phase-offset-after-isolated-pattern-recovery"></a>[13. A retained collective phase offset after isolated-pattern recovery](RELATIONAL_PHASE_MEMORY.md#13-a-retained-collective-phase-offset-after-isolated-pattern-recovery)
 
@@ -835,50 +685,6 @@ These aliases route existing citations to their substantive owner.
 - <a id="both-isolated-rings-remain-in-their-recovery-basins"></a>[Both isolated rings remain in their recovery basins](RELATIONAL_PHASE_MEMORY.md#both-isolated-rings-remain-in-their-recovery-basins)
 
 - <a id="the-retained-mean-is-exactly-conserved-during-that-recovery"></a>[The retained mean is exactly conserved during that recovery](RELATIONAL_PHASE_MEMORY.md#the-retained-mean-is-exactly-conserved-during-that-recovery)
-
-- <a id="18-relative-pattern-state-without-discarding-internal-dynamics"></a>[18. Relative pattern state without discarding internal dynamics](SINE_PATTERN_RECOVERY.md#18-relative-pattern-state-without-discarding-internal-dynamics)
-
-- <a id="sine-relative-pattern-state"></a>[sine-relative-pattern-state](SINE_PATTERN_RECOVERY.md#sine-relative-pattern-state)
-
-- <a id="an-exact-quotient-by-two-common-origins"></a>[An exact quotient by two common origins](SINE_PATTERN_RECOVERY.md#an-exact-quotient-by-two-common-origins)
-
-- <a id="the-same-complete-law-has-a-dissipative-hamiltonian-representation"></a>[The same complete law has a dissipative Hamiltonian representation](SINE_PATTERN_RECOVERY.md#the-same-complete-law-has-a-dissipative-hamiltonian-representation)
-
-- <a id="reconstruction-from-conserved-means-when-every-capacity-is-positive"></a>[Reconstruction from conserved means when every capacity is positive](SINE_PATTERN_RECOVERY.md#reconstruction-from-conserved-means-when-every-capacity-is-positive)
-
-- <a id="what-observation-uncertainty-cancels-and-what-remains"></a>[What observation uncertainty cancels, and what remains](SINE_PATTERN_RECOVERY.md#what-observation-uncertainty-cancels-and-what-remains)
-
-- <a id="winding-is-retained-information-not-an-unconditional-invariant"></a>[Winding is retained information, not an unconditional invariant](SINE_PATTERN_RECOVERY.md#winding-is-retained-information-not-an-unconditional-invariant)
-
-- <a id="a-whole-set-sufficient-recovery-criterion-under-the-sine-law"></a>[A whole-set sufficient recovery criterion under the sine law](SINE_PATTERN_RECOVERY.md#a-whole-set-sufficient-recovery-criterion-under-the-sine-law)
-
-- <a id="sine-cycle-recovery"></a>[sine-cycle-recovery](SINE_PATTERN_RECOVERY.md#sine-cycle-recovery)
-
-- <a id="computable-whole-set-recovery-for-an-exact-cycle-twist"></a>[Computable whole-set recovery for an exact cycle twist](SINE_PATTERN_RECOVERY.md#computable-whole-set-recovery-for-an-exact-cycle-twist)
-
-- <a id="chart-choice-and-cancellation-before-interval-evaluation"></a>[Chart choice and cancellation before interval evaluation](SINE_PATTERN_RECOVERY.md#chart-choice-and-cancellation-before-interval-evaluation)
-
-- <a id="quadratic-excess-storage-without-subtracting-twist-energy"></a>[Quadratic excess storage without subtracting twist energy](SINE_PATTERN_RECOVERY.md#quadratic-excess-storage-without-subtracting-twist-energy)
-
-- <a id="original-observation-sets-and-propagated-boxes-are-different-inputs"></a>[Original observation sets and propagated boxes are different inputs](SINE_PATTERN_RECOVERY.md#original-observation-sets-and-propagated-boxes-are-different-inputs)
-
-- <a id="an-explicitly-deformed-c5-observation-class-that-passes"></a>[An explicitly deformed C5 observation class that passes](SINE_PATTERN_RECOVERY.md#an-explicitly-deformed-c5-observation-class-that-passes)
-
-- <a id="19-recovering-patterns-with-a-live-retained-intermediary"></a>[19. Recovering patterns with a live retained intermediary](SINE_PATTERN_RECOVERY.md#19-recovering-patterns-with-a-live-retained-intermediary)
-
-- <a id="sine-interacting-recovery"></a>[sine-interacting-recovery](SINE_PATTERN_RECOVERY.md#sine-interacting-recovery)
-
-- <a id="an-exact-critical-target-on-the-full-eleven-node-support"></a>[An exact critical target on the full eleven-node support](SINE_PATTERN_RECOVERY.md#an-exact-critical-target-on-the-full-eleven-node-support)
-
-- <a id="an-independent-full-graph-spectral-gap-bound"></a>[An independent full-graph spectral-gap bound](SINE_PATTERN_RECOVERY.md#an-independent-full-graph-spectral-gap-bound)
-
-- <a id="a-finite-uncertain-class-within-the-interacting-basin"></a>[A finite uncertain class within the interacting basin](SINE_PATTERN_RECOVERY.md#a-finite-uncertain-class-within-the-interacting-basin)
-
-- <a id="exact-nonlinear-donor--intermediary--receiver-onset"></a>[Exact nonlinear donor--intermediary--receiver onset](SINE_PATTERN_RECOVERY.md#exact-nonlinear-donor--intermediary--receiver-onset)
-
-- <a id="influence-followed-by-recovery-and-a-retained-common-form-record"></a>[Influence followed by recovery and a retained common-form record](SINE_PATTERN_RECOVERY.md#influence-followed-by-recovery-and-a-retained-common-form-record)
-
-- <a id="a-symmetry-obstruction-to-forming-the-receiver-twist"></a>[A symmetry obstruction to forming the receiver twist](SINE_PATTERN_RECOVERY.md#a-symmetry-obstruction-to-forming-the-receiver-twist)
 
 - <a id="sine-formation-eligibility"></a>[sine-formation-eligibility](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/archive/receiver/SINE_RECEIVER_FORMATION_BOUNDS.md#sine-formation-eligibility)
 
@@ -943,115 +749,3 @@ These aliases route existing citations to their substantive owner.
 - <a id="sine-formation-clock-covariance"></a>[sine-formation-clock-covariance](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/archive/receiver/SINE_RECEIVER_FORMATION_BOUNDS.md#sine-formation-clock-covariance)
 
 - <a id="constitutive-ratio-and-constant-clock-changes-are-different-operations"></a>[Constitutive ratio and constant clock changes are different operations](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/archive/receiver/SINE_RECEIVER_FORMATION_BOUNDS.md#constitutive-ratio-and-constant-clock-changes-are-different-operations)
-
-- <a id="sine-receiver-transfer-admission"></a>[sine-receiver-transfer-admission](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#sine-receiver-transfer-admission)
-
-- <a id="receiver-identity-transfer-requires-donor-loss-and-its-own-passage-proof"></a>[Receiver identity transfer requires donor loss and its own passage proof](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#receiver-identity-transfer-requires-donor-loss-and-its-own-passage-proof)
-
-- <a id="exact-endpoint-conserved-origins-and-full-state-recovery"></a>[Exact endpoint, conserved origins and full-state recovery](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#exact-endpoint-conserved-origins-and-full-state-recovery)
-
-- <a id="endpoint-budgets-permit-transfer-but-do-not-establish-it"></a>[Endpoint budgets permit transfer but do not establish it](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#endpoint-budgets-permit-transfer-but-do-not-establish-it)
-
-- <a id="a-phase-passage-barrier-and-exact-excluded-controls"></a>[A phase passage barrier and exact excluded controls](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#a-phase-passage-barrier-and-exact-excluded-controls)
-
-- <a id="two-necessary-winding-changes-consume-disjoint-parts-of-one-loss"></a>[Two necessary winding changes consume disjoint parts of one loss](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#two-necessary-winding-changes-consume-disjoint-parts-of-one-loss)
-
-- <a id="what-remains-undecided"></a>[What remains undecided](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#what-remains-undecided)
-
-- <a id="sine-receiver-port-passage"></a>[sine-receiver-port-passage](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#sine-receiver-port-passage)
-
-- <a id="receiver-acquisition-requires-accumulated-port-work-and-a-geometric-passage"></a>[Receiver acquisition requires accumulated port work and a geometric passage](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#receiver-acquisition-requires-accumulated-port-work-and-a-geometric-passage)
-
-- <a id="use-the-actual-full-node-loss-and-the-existing-boundary-work-convention"></a>[Use the actual full-node loss and the existing boundary-work convention](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#use-the-actual-full-node-loss-and-the-existing-boundary-work-convention)
-
-- <a id="the-exact-receiver-barrier-demands-a-running-maximum-not-final-work"></a>[The exact receiver barrier demands a running maximum, not final work](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#the-exact-receiver-barrier-demands-a-running-maximum-not-final-work)
-
-- <a id="a-necessary-order-of-potential-barriers-for-the-original-budget-range"></a>[A necessary order of potential barriers for the original budget range](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#a-necessary-order-of-potential-barriers-for-the-original-budget-range)
-
-- <a id="the-remaining-estimate-is-a-bound-on-actual-accumulated-receiver-supply"></a>[The remaining estimate is a bound on actual accumulated receiver supply](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#the-remaining-estimate-is-a-bound-on-actual-accumulated-receiver-supply)
-
-- <a id="sine-localized-receiver-exclusion"></a>[sine-localized-receiver-exclusion](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#sine-localized-receiver-exclusion)
-
-- <a id="a-complete-nonlinear-prefix-and-dissipative-tail-can-exclude-receiver-acquisition"></a>[A complete nonlinear prefix and dissipative tail can exclude receiver acquisition](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#a-complete-nonlinear-prefix-and-dissipative-tail-can-exclude-receiver-acquisition)
-
-- <a id="the-two-enclosure-obligations-are-different"></a>[The two enclosure obligations are different](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#the-two-enclosure-obligations-are-different)
-
-- <a id="why-these-finite-inequalities-cover-the-whole-future"></a>[Why these finite inequalities cover the whole future](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#why-these-finite-inequalities-cover-the-whole-future)
-
-- <a id="availability-failed-bounds-and-actual-passages-remain-distinct"></a>[Availability, failed bounds and actual passages remain distinct](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#availability-failed-bounds-and-actual-passages-remain-distinct)
-
-- <a id="evaluated-result-for-the-frozen-localized-preparation"></a>[Evaluated result for the frozen localized preparation](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#evaluated-result-for-the-frozen-localized-preparation)
-
-- <a id="exact-relative-coordinates-do-not-replace-failed-numerical-evidence"></a>[Exact relative coordinates do not replace failed numerical evidence](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#exact-relative-coordinates-do-not-replace-failed-numerical-evidence)
-
-- <a id="boundary-of-this-result"></a>[Boundary of this result](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#boundary-of-this-result)
-
-- <a id="sine-eleven-node-asymptotic-equilibria"></a>[sine-eleven-node-asymptotic-equilibria](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#sine-eleven-node-asymptotic-equilibria)
-
-- <a id="every-positive-loss-trajectory-on-this-support-converges-to-one-relative-equilibrium"></a>[Every positive-loss trajectory on this support converges to one relative equilibrium](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#every-positive-loss-trajectory-on-this-support-converges-to-one-relative-equilibrium)
-
-- <a id="reuse-compactness-and-approach-to-the-equilibrium-set"></a>[Reuse compactness and approach to the equilibrium set](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#reuse-compactness-and-approach-to-the-equilibrium-set)
-
-- <a id="critical-bridge-currents-vanish-rather-than-being-discarded"></a>[Critical bridge currents vanish, rather than being discarded](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#critical-bridge-currents-vanish-rather-than-being-discarded)
-
-- <a id="an-odd-cycle-has-finitely-many-complete-sine-critical-branches"></a>[An odd cycle has finitely many complete sine-critical branches](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#an-odd-cycle-has-finitely-many-complete-sine-critical-branches)
-
-- <a id="connectedness-of-the-limit-set-gives-one-relative-endpoint"></a>[Connectedness of the limit set gives one relative endpoint](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#connectedness-of-the-limit-set-gives-one-relative-endpoint)
-
-- <a id="conserved-lifted-phase-reconstructs-the-final-common-origin"></a>[Conserved lifted phase reconstructs the final common origin](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#conserved-lifted-phase-reconstructs-the-final-common-origin)
-
-- <a id="scope-of-the-stronger-long-time-conclusion"></a>[Scope of the stronger long-time conclusion](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#scope-of-the-stronger-long-time-conclusion)
-
-- <a id="sine-eleven-node-equilibrium-stability"></a>[sine-eleven-node-equilibrium-stability](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#sine-eleven-node-equilibrium-stability)
-
-- <a id="exact-local-stability-of-every-classified-equilibrium"></a>[Exact local stability of every classified equilibrium](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#exact-local-stability-of-every-classified-equilibrium)
-
-- <a id="ring-constraints-and-bridge-directions-determine-the-inertia-exactly"></a>[Ring constraints and bridge directions determine the inertia exactly](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#ring-constraints-and-bridge-directions-determine-the-inertia-exactly)
-
-- <a id="the-full-reciprocal-jacobian-rather-than-phase-gradient-descent"></a>[The full reciprocal Jacobian, rather than phase gradient descent](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#the-full-reciprocal-jacobian-rather-than-phase-gradient-descent)
-
-- <a id="nine-local-attractors-with-every-other-relative-branch-unstable"></a>[Nine local attractors, with every other relative branch unstable](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#nine-local-attractors-with-every-other-relative-branch-unstable)
-
-- <a id="stable-composition-retains-causal-interaction-and-its-observations"></a>[Stable composition retains causal interaction and its observations](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#stable-composition-retains-causal-interaction-and-its-observations)
-
-- <a id="the-original-source-budget-excludes-all-four-attracting-coexistence-states"></a>[The original source budget excludes all four attracting coexistence states](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#the-original-source-budget-excludes-all-four-attracting-coexistence-states)
-
-- <a id="shared-geometry-and-law-readers-retain-different-claims"></a>[Shared geometry and law readers retain different claims](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#shared-geometry-and-law-readers-retain-different-claims)
-
-- <a id="sine-donor-well-retention"></a>[sine-donor-well-retention](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#sine-donor-well-retention)
-
-- <a id="a-subcritical-auxiliary-well-selects-the-original-donor-endpoint"></a>[A subcritical auxiliary well selects the original donor endpoint](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#a-subcritical-auxiliary-well-selects-the-original-donor-endpoint)
-
-- <a id="properness-and-critical-points-of-the-existing-auxiliary-function"></a>[Properness and critical points of the existing auxiliary function](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#properness-and-critical-points-of-the-existing-auxiliary-function)
-
-- <a id="different-one-twist-wells-cannot-connect-below-72"></a>[Different one-twist wells cannot connect below `7/2`](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#different-one-twist-wells-cannot-connect-below-72)
-
-- <a id="the-actual-preparation-enters-and-remains-in-the-donor-component"></a>[The actual preparation enters and remains in the donor component](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#the-actual-preparation-enters-and-remains-in-the-donor-component)
-
-- <a id="a-stronger-preparation-control-without-a-claimed-dynamical-threshold"></a>[A stronger preparation control, without a claimed dynamical threshold](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#a-stronger-preparation-control-without-a-claimed-dynamical-threshold)
-
-- <a id="sine-donor-dissipative-capture"></a>[sine-donor-dissipative-capture](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#sine-donor-dissipative-capture)
-
-- <a id="early-dissipation-captures-an-above-threshold-preparation-in-the-donor-well"></a>[Early dissipation captures an above-threshold preparation in the donor well](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#early-dissipation-captures-an-above-threshold-preparation-in-the-donor-well)
-
-- <a id="full-state-norm-bounds-from-the-exact-initial-sine-balance"></a>[Full-state norm bounds from the exact initial sine balance](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#full-state-norm-bounds-from-the-exact-initial-sine-balance)
-
-- <a id="a-directional-initial-loss-of-the-same-auxiliary-function"></a>[A directional initial loss of the same auxiliary function](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#a-directional-initial-loss-of-the-same-auxiliary-function)
-
-- <a id="the-phase-path-stays-below-the-barrier-as-a-consequence-of-the-same-test"></a>[The phase path stays below the barrier as a consequence of the same test](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#the-phase-path-stays-below-the-barrier-as-a-consequence-of-the-same-test)
-
-- <a id="one-fixed-above-threshold-witness-and-its-open-preparation-neighborhood"></a>[One fixed above-threshold witness and its open preparation neighborhood](../research/archive/receiver/SINE_RECEIVER_TRANSFER_AND_CAPTURE.md#one-fixed-above-threshold-witness-and-its-open-preparation-neighborhood)
-
-- <a id="sine-conservative-identity"></a>[sine-conservative-identity](SINE_PATTERN_RECOVERY.md#sine-conservative-identity)
-
-- <a id="23-conservative-phase-identity-with-nonlinear-recurrence"></a>[23. Conservative phase identity with nonlinear recurrence](SINE_PATTERN_RECOVERY.md#23-conservative-phase-identity-with-nonlinear-recurrence)
-
-- <a id="retain-the-law-and-distinguish-trapping-from-recovery"></a>[Retain the law and distinguish trapping from recovery](SINE_PATTERN_RECOVERY.md#retain-the-law-and-distinguish-trapping-from-recovery)
-
-- <a id="a-genuine-phase-chart-with-common-origins-retained"></a>[A genuine phase chart with common origins retained](SINE_PATTERN_RECOVERY.md#a-genuine-phase-chart-with-common-origins-retained)
-
-- <a id="the-coercive-barrier-is-independent-of-dissipation"></a>[The coercive barrier is independent of dissipation](SINE_PATTERN_RECOVERY.md#the-coercive-barrier-is-independent-of-dissipation)
-
-- <a id="open-positive-volume-family-and-almost-everywhere-motion"></a>[Open positive-volume family and almost-everywhere motion](SINE_PATTERN_RECOVERY.md#open-positive-volume-family-and-almost-everywhere-motion)
-
-- <a id="relative-observations-and-the-absolute-mean-slab-are-different-evidence"></a>[Relative observations and the absolute mean slab are different evidence](SINE_PATTERN_RECOVERY.md#relative-observations-and-the-absolute-mean-slab-are-different-evidence)

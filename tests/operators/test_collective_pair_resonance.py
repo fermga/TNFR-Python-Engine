@@ -29,7 +29,6 @@ from tnfr.operators.grammar_patterns import validate_sequence
 from tnfr.operators.network_stage import TWO_PHASE_JACOBI
 from tnfr.operators.preconditions import OperatorPreconditionError
 from tnfr.operators.word_execution import execute_network_operator_stage
-from tnfr.physics.relational_sine_scale import assess_sine_replica_capacity
 from tnfr.types import require_finite_real_scalar_epi
 
 _PAIRS = tuple((2 * index, 2 * index + 1) for index in range(5))
@@ -381,43 +380,3 @@ def test_rejected_resonance_preserves_exactly_the_committed_emission_prefix(
         assert tuple(graph.nodes[node]["glyph_history"]) == ("AL",)
         assert graph.nodes[node]["nu_f"] == 1
         assert "latent" not in graph.nodes[node]
-
-
-@pytest.fixture(scope="module")
-def retained_resonance_word():
-    graph = _source()
-    source = deepcopy(graph)
-    with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(network_stage, "datetime", _SuppliedClock)
-        _execute(graph)
-    reports = tuple(
-        assess_sine_replica_capacity(
-            state,
-            reference_model=_MODEL,
-            pairs=_PAIRS,
-            radius=_RADIUS,
-            excess_ceiling=_EXCESS_CEILING,
-            form_mean_bounds=(Q(1, 4), Q(1, 2)),
-        )
-        for state in (source, graph)
-    )
-    return source, graph, reports
-
-
-def test_complete_word_retains_the_same_declared_sine_identity_barrier(
-    retained_resonance_word,
-):
-    source, graph, (before, after) = retained_resonance_word
-    assert before.family.norm_squared_upper_bound < _SOURCE_RADIUS**2
-    assert before.family.source_set_trapping_certified
-    assert after.family.source_set_trapping_certified
-    assert after.family.source_family_membership == "certified_inside"
-    assert after.pair_capacity_means == (Q(33, 64), Q(1), Q(1), Q(1), Q(1))
-    assert after.pair_capacity_half_differences == (Q(0),) * 5
-    assert after.internal_form_squared[0] == ((1 - _MIX) * _INTERNAL_FORM) ** 2
-    assert after.weighted_mean_rate_residual_bounds.contains(0)
-    for row in after.capacity_aware_rate_residuals:
-        assert all(residual.contains(0) for residual in row)
-    for node in _TARGETS:
-        assert graph.nodes[node]["delta_nfr"] == source.nodes[node]["delta_nfr"]
-    assert after.all_time_internal_activity_status == "not_certified_by_this_reader"

@@ -7,6 +7,7 @@ import io
 import logging
 import re
 import threading
+import warnings
 from collections import Counter, defaultdict, deque
 from datetime import date, datetime, time, timedelta, timezone
 from decimal import Decimal
@@ -1477,6 +1478,38 @@ def test_snapshot_restores_array_strides_before_shared_view_values(layout) -> No
     assert array.flags.writeable
     row[1] = 17
     assert array[0, 1] == 17
+
+
+@pytest.mark.parametrize("attribute", ["dtype", "shape", "strides"])
+def test_snapshot_layout_repair_does_not_depend_on_warning_filters(attribute) -> None:
+    np = pytest.importorskip("numpy")
+    array = np.arange(4, dtype=np.int64).reshape(2, 2)
+    expected = array.copy()
+    graph = nx.Graph()
+    graph.graph["array"] = array
+    snapshot = GraphTransactionSnapshot(graph)
+    changed = {
+        "dtype": np.dtype(np.uint64),
+        "shape": (4,),
+        "strides": array.strides[::-1],
+    }[attribute]
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", DeprecationWarning)
+            setattr(array, attribute, changed)
+    except AttributeError:
+        pytest.skip("This NumPy no longer assigns array layout in place")
+
+    # An error filter used to make the repair raise and rebind a detached copy.
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        snapshot.restore(graph)
+
+    assert graph.graph["array"] is array
+    assert array.dtype == expected.dtype
+    assert array.shape == expected.shape
+    assert array.strides == expected.strides
+    assert np.array_equal(array, expected)
 
 
 @pytest.mark.parametrize("location", ["direct", "nested", "callback"])

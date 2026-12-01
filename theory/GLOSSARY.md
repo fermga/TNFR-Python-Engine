@@ -42,21 +42,11 @@ IDs and update the definition/proof owner before changing its summary.
 | [Structural pressure (DeltaNFR)](#pressure) | constitutive | not-claimed | maintained |
 | [Nodal equation and complete closure](#nodal-equation) | identity | not-claimed | maintained |
 | [Conditional relational exchange law](#relational-law) | constitutive | not-claimed | maintained |
-| [Conditional smooth-sine exchange law](#sine-law) | constitutive | not-claimed | maintained |
 | [Relative resultant, phase metric and mobility](#phase-metric) | derived | not-claimed | maintained |
 | [Joint storage and signed exchange work](#storage-work) | derived | not-claimed | maintained |
 | [Pure-EPI diffusion and relaxation](#diffusion) | derived | conditional | maintained |
 | [Conditional pattern formation and recovery](#pattern-recovery) | derived | conditional | maintained |
-| [Conditional moving-pattern retention](#moving-pattern-retention) | derived | conditional | maintained |
-| [Conditional structural resonance](#resonance) | derived | conditional | maintained |
-| [Conditional autonomous nonlinear pulse](#autonomous-pulse) | derived | conditional | maintained |
-| [Collective contact pulse and internal feedback](#collective-pulse) | derived | not-claimed | maintained |
-| [Conditional parametric pulse instability](#parametric-instability) | derived | conditional | maintained |
-| [Conditional nonlinear recurrence](#nonlinear-recurrence) | derived | conditional | maintained |
 | [Derived form geometry](#form-geometry) | derived | not-claimed | maintained |
-| [Conditional dynamical scale inheritance](#scale-inheritance) | derived | conditional | maintained |
-| [Coarse closure and hidden-state obstruction](#closure) | derived | not-claimed | maintained |
-| [Controlled predictive approximation](#predictive-approximation) | derived | not-claimed | maintained |
 | [Derived hidden-state memory](#hidden-memory) | derived | not-claimed | maintained |
 | [Retained relational phase offset](#retained-phase-offset) | derived | conditional | maintained |
 | [Supplied bridge interfaces](#attachment) | derived | not-claimed | maintained |
@@ -73,10 +63,6 @@ IDs and update the definition/proof owner before changing its summary.
 | [Named structural operators](#operators) | constitutive | not-claimed | maintained |
 | [Grammar and automatic selection](#grammar) | policy | not-claimed | maintained |
 | [Thresholds, gains and numerical tolerances](#thresholds) | policy | not-claimed | maintained |
-| [Spectral pulse and modal rhythm](#pulse) | auxiliary | not-claimed | maintained |
-| [Auxiliary symplectic substrate](#symplectic) | auxiliary | not-claimed | maintained |
-| [Arithmetic and Riemann constructions](#arithmetic) | auxiliary | not-claimed | maintained |
-| [Physical measurement bridge](#measurement-bridge) | constitutive | not-claimed | candidate |
 | [Physical constituents from TNFR](#physical-emergence) | hypothesis | not-claimed | candidate |
 
 <!-- END GENERATED CONCEPT INDEX -->
@@ -100,7 +86,7 @@ IDs and update the definition/proof owner before changing its summary.
 - **Evidence:** [Types and implementation](FUNDAMENTAL_THEORY.md#24-physical-concepts-mathematical-types-and-implementation).
 - **Implementation:** [Scalar admission](../src/tnfr/types.py).
 - **Tests:** [EPI domain](../tests/operators/test_epi_domain_consistency.py).
-- **Limits:** Magnitude discards sign and richer form structure. The model determines whether EPI is primitive or derived and what other coordinates predict its evolution. Comparing EPI with a physical reading requires a [measurement bridge](#measurement-bridge).
+- **Limits:** Magnitude discards sign and richer form structure. The model determines whether EPI is primitive or derived and what other coordinates predict its evolution. Comparing EPI with a physical reading requires an independent measurement model, which this tree does not yet contain.
 
 <a id="capacity"></a>
 
@@ -182,9 +168,9 @@ IDs and update the definition/proof owner before changing its summary.
 - **Premises:** Specify membership, identity, boundary interactions and the state and history needed for the proposed collective response. Distinguish preparing the organization from its acquisition under the model.
 - **Dependencies:** epi, capacity, phase, support
 - **Owner:** [Substrate and scale](FUNDAMENTAL_THEORY.md#29-assumed-substrate-and-emergence-between-scales).
-- **Evidence:** [Formation and identity obligations](EMERGENT_ONTOLOGY.md#11-nfr-formation-definition-birth-and-collective-dynamics); [retained pair state](nodal/SINE_PAIR_STATE.md#sine-global-pair-state).
-- **Implementation:** [SDK observation](../src/tnfr/sdk/simple.py), [collective-state reader](../src/tnfr/physics/relational_sine_pair.py).
-- **Tests:** [Observation scope](../tests/sdk/test_nfr_observation_scope.py), [realizable pair state](../tests/physics/test_sine_global_pair_state.py).
+- **Evidence:** [Formation and identity obligations](EMERGENT_ONTOLOGY.md#11-nfr-formation-definition-birth-and-collective-dynamics).
+- **Implementation:** [SDK observation](../src/tnfr/sdk/simple.py).
+- **Tests:** [Observation scope](../tests/sdk/test_nfr_observation_scope.py).
 - **Limits:** Graph membership records a grouping. Treating the group as one actor requires showing which actions it admits and what it retains to predict their effects. Exact periodicity and maximal coherence are optional, identity-specific criteria.
 
 <a id="pressure"></a>
@@ -238,23 +224,6 @@ IDs and update the definition/proof owner before changing its summary.
 - **Tests:** [Exchange execution](../tests/test_relational_exchange_execution.py).
 - **Limits:** This opt-in law differs from operator execution. The nodal identity does not select its coefficients or locality premises; compatible passive countermodels can change response while sharing equilibria.
 
-<a id="sine-law"></a>
-
-### Conditional smooth-sine exchange law
-
-- **Status:** maintained
-- **Basis:** constitutive
-- **Emergence:** not-claimed
-- **Definition:** With K=diag(nu_i/d_i), unit graph Laplacian L and S_i=sum_neighbors sin(theta_j-theta_i), the baseline rows are xdot=-e*K*L*x+(w/pi)*K*S and thetadot=(w/(beta*pi))*K*L*x.
-- **Domain:** Fixed finite connected simple reciprocal unit support with at least two nodes, held nonnegative capacities, e>=0, w,beta>0 and finite signed form/circular phase.
-- **Premises:** Select both rows, cosine storage and clock without forcing/events. Conservation, locality and phase-information assumptions remain conditional constitutive premises.
-- **Dependencies:** nodal-equation, phase, capacity, support
-- **Owner:** [Complete smooth-law comparison](nodal/SINE_CONSTITUTIVE_INFORMATION.md#global-closure-pressure-comparison).
-- **Evidence:** [Balance and continuation](nodal/SINE_CONSTITUTIVE_INFORMATION.md#complete-balance-continuation-and-inherited-geometry); [constitutive nonselection](nodal/SINE_CONSTITUTIVE_INFORMATION.md#phase-storage-selection-boundary).
-- **Implementation:** [Shared comparison/rates](../src/tnfr/physics/relational_sine_comparison.py), [admission](../src/tnfr/physics/_sine_admission.py).
-- **Tests:** [Complete-law controls](../tests/physics/test_relational_sine_comparison.py), [admission](../tests/physics/test_sine_admission.py).
-- **Limits:** This changes native form and phase rows, not merely phase admission. Storage, smoothness or a shared tangent does not uniquely select it. Individual theorems impose additional premises; detached readers do not replace Network.step_relational.
-
 ## Derived structure and scoped dynamical results
 
 <a id="phase-metric"></a>
@@ -284,11 +253,11 @@ IDs and update the definition/proof owner before changing its summary.
 - **Definition:** For S = E_D + beta*V, with E_D = sum_edges (x_i-x_j)^2/2 and V = sum_edges [1-cos(theta_j-theta_i)], the ideal balances are Sdot=-sum D_i and E_D_dot=-sum D_i+sum J_i. Count unordered edges once.
 - **Domain:** The selected native or baseline smooth-sine law on held unit support. With q=L*x, both have D_i=e*nu_i*q_i^2/d_i; native exchange is J_i=w*nu_i*q_i*g_i, while sine exchange is J_i=(w/pi)*(nu_i/d_i)*q_i*S_i.
 - **Premises:** Use one complete unforced continuous law with held support; boundary inputs and support-event jumps require their separate balance terms.
-- **Dependencies:** relational-law, sine-law
-- **Owner:** [Joint balances](nodal/RELATIONAL_EXCHANGE_ADMISSION.md#3-complete-source-storage-and-mean-balances), [sine channel work](nodal/SINE_REGIONAL_FORMATION.md#sine-regional-channel-accessibility).
-- **Evidence:** [Native work identity](nodal/RELATIONAL_RECOVERY_AND_INTERACTION.md#relational-work-integration); [sine balance](nodal/SINE_CONSTITUTIVE_INFORMATION.md#complete-balance-continuation-and-inherited-geometry).
-- **Implementation:** [Native field work](../src/tnfr/dynamics/relational.py), [sine rate/work kernel](../src/tnfr/physics/relational_sine_comparison.py).
-- **Tests:** [Native work](../tests/test_relational_work_observation.py), [sine complete-law controls](../tests/physics/test_relational_sine_comparison.py).
+- **Dependencies:** relational-law, nodal-equation, phase, capacity, support
+- **Owner:** [Joint balances](nodal/RELATIONAL_EXCHANGE_ADMISSION.md#3-complete-source-storage-and-mean-balances).
+- **Evidence:** [Native work identity](nodal/RELATIONAL_RECOVERY_AND_INTERACTION.md#relational-work-integration).
+- **Implementation:** [Native field work](../src/tnfr/dynamics/relational.py).
+- **Tests:** [Native work](../tests/test_relational_work_observation.py).
 - **Limits:** Storage is not physical or tetrad energy. Equal storage/loss need not give equal trajectories. Instantaneous power, accumulated work and endpoint storage differ; retain boundary work, signed remainders and numerical/event defects.
 
 <a id="diffusion"></a>
@@ -318,114 +287,12 @@ IDs and update the definition/proof owner before changing its summary.
 - **Definition:** Recovery restores a declared identity near it; formation reaches that identity from a preparation lacking it. Retention is an additional time-domain claim.
 - **Domain:** Each native recovery/capture or sine formation theorem retains its own support, loss, capacity and initial/target domains.
 - **Premises:** Match the complete law, environment, clock and uncertainty throughout entry and any retained interval.
-- **Dependencies:** relational-law, sine-law, storage-work, winding, nfr
-- **Owner:** [Native recovery](nodal/RELATIONAL_RECOVERY_AND_INTERACTION.md#relational-local-recovery), [sine formation/retention](nodal/SINE_CONSERVATIVE_PREPARATION.md#sine-conservative-formation-retention).
-- **Evidence:** [Native validated transit](nodal/RELATIONAL_FORMATION_CONTROLS.md#relational-validated-transit); [conservative same-orbit theorem](nodal/SINE_CONSERVATIVE_PREPARATION.md#sine-conservative-formation-retention).
-- **Implementation:** [Native transit](../src/tnfr/physics/relational_transit.py), [sine formation certificate](../src/tnfr/physics/relational_sine_corridor.py).
-- **Tests:** [Native transit](../tests/physics/test_relational_transit_proof.py), [same-orbit formation](../tests/physics/test_sine_formation_bridge.py).
+- **Dependencies:** relational-law, nodal-equation, phase, capacity, support, storage-work, winding, nfr
+- **Owner:** [Native recovery](nodal/RELATIONAL_RECOVERY_AND_INTERACTION.md#relational-local-recovery).
+- **Evidence:** [Native validated transit](nodal/RELATIONAL_FORMATION_CONTROLS.md#relational-validated-transit).
+- **Implementation:** [Native transit](../src/tnfr/physics/relational_transit.py).
+- **Tests:** [Native transit](../tests/physics/test_relational_transit_proof.py).
 - **Limits:** Sufficient storage is not entry. An existential source ball or a mapped-source prefix does not automatically supply an independent numerical preparation ball. Physical identity and source selection remain open.
-
-<a id="moving-pattern-retention"></a>
-
-### Conditional moving-pattern retention
-
-- **Status:** maintained
-- **Basis:** derived
-- **Emergence:** conditional
-- **Definition:** A declared geometric identity persists over a specified interval while the full state can evolve.
-- **Domain:** Conservative unit sine C5 identities with full environment retained; moving-reference and energy-speed certificates have separate domains.
-- **Premises:** Supplied initial identity, full-state uncertainty, positive chart margins and the selected storage/travel bound.
-- **Dependencies:** sine-law, storage-work, winding, closure
-- **Owner:** [Moving-reference window](nodal/SINE_COLLECTIVE_PHASE_DYNAMICS.md#sine-moving-pattern-window), [energy-speed retention](nodal/SINE_CONSERVATIVE_PREPARATION.md#sine-energy-speed-retention).
-- **Evidence:** [Relative-storage bootstrap](nodal/SINE_COLLECTIVE_PHASE_DYNAMICS.md#sine-moving-pattern-window); [whole-network travel bound](nodal/SINE_CONSERVATIVE_PREPARATION.md#sine-energy-speed-retention).
-- **Implementation:** [Reference window](../src/tnfr/physics/relational_sine_partition.py), [cycle retention](../src/tnfr/physics/relational_sine_regional.py).
-- **Tests:** [Full-row window controls](../tests/physics/test_sine_moving_pattern_window_dynamics.py), [cycle retention](../tests/physics/test_sine_cycle_retention.py).
-- **Limits:** Maintenance is not attraction or first acquisition. Backward-valid windows constrain possible entry; regional storage alone cannot replace the full environmental budget.
-
-<a id="resonance"></a>
-
-### Conditional structural resonance
-
-- **Status:** maintained
-- **Basis:** derived
-- **Emergence:** conditional
-- **Definition:** A positive finite-frequency maximum of a declared stable input/output gain.
-- **Domain:** Normalized-sine tangent dynamics at a critical pattern, with positive capacity/loss/coupling and a positive-definite phase Hessian modulo the common origin.
-- **Premises:** Specify probe and readout, retaining full support; collocated and remote-response theorems have different observation hypotheses.
-- **Dependencies:** sine-law, phase, capacity, support, clock
-- **Owner:** [Resonance foundations](nodal/RESONANCE_FOUNDATIONS.md).
-- **Evidence:** [Work-conjugate gain theorem](nodal/RESONANCE_FOUNDATIONS.md#collocated-resonance); [observation-dependent modes](nodal/RESONANCE_FOUNDATIONS.md#modal-resonance).
-- **Implementation:** [Sine resonance assessments](../src/tnfr/physics/relational_sine_resonance.py).
-- **Tests:** [Independent tangent and response controls](../tests/physics/test_relational_sine_resonance.py).
-- **Limits:** A gain peak neither supplies its probe nor proves periodic motion, formation or physical resonance. RA execution and the auxiliary graph-wave model are separate mechanisms.
-
-<a id="autonomous-pulse"></a>
-
-### Conditional autonomous nonlinear pulse
-
-- **Status:** maintained
-- **Basis:** derived
-- **Emergence:** conditional
-- **Definition:** Nonstationary periodic form/phase exchange under a complete autonomous law.
-- **Domain:** Zero-loss sine law: isolated unit P2, nonnegative capacities of positive sum, 0<E<2*beta; separately, the exact doubled-C5 family with common positive held capacity, 0<H<beta*cos(2*pi/5).
-- **Premises:** Supplied support, nonzero preparation, positive beta/coupling and clock; replica internal coordinates obey the exact invariant-family conditions.
-- **Dependencies:** sine-law, phase, capacity, support, clock
-- **Owner:** [Permanent-pulse admission](nodal/RESONANCE_FOUNDATIONS.md#permanent-pulse-admission).
-- **Evidence:** [P2 libration and dissipative obstruction](nodal/RESONANCE_FOUNDATIONS.md#permanent-pulse-admission), [exact internal pulse and observation-dependent period](nodal/SINE_REPLICA_PULSE.md#sine-replica-internal-pulse).
-- **Implementation:** [P2 pulse](../src/tnfr/physics/relational_sine_resonance.py), [replica pulse](../src/tnfr/physics/relational_sine_replica_pulse.py).
-- **Tests:** [P2 controls](../tests/physics/test_relational_sine_resonance.py), [replica field/period](../tests/physics/test_relational_sine_replica.py).
-- **Limits:** Exact continuous periods do not certify Euler orbits. Replica labeled/unordered periods differ by two; means stay fixed while constituents move. Sufficiently small nonzero replica pulses are transversely unstable. Conservation selects neither zero loss nor amplitude and cannot create motion from equilibrium.
-
-<a id="collective-pulse"></a>
-
-### Collective contact pulse and internal feedback
-
-- **Status:** maintained
-- **Basis:** derived
-- **Emergence:** not-claimed
-- **Definition:** Mean form contrast and lifted contact phase obey projected rows with feedback from unequal contacts.
-- **Domain:** Conservative unit-capacity sine law on C5 with five private leaves, using declared continuous contact phase lifts and clock tau=t/pi.
-- **Premises:** Retain actual nodal state and contact deviations; collective storage h_c and the signed remainder H-5h_c depend on the chosen lifts.
-- **Dependencies:** sine-law, storage-work, phase, closure
-- **Owner:** [Actual mean-contact balance](nodal/SINE_COLLECTIVE_PHASE_DYNAMICS.md#sine-collective-pulse-transfer).
-- **Evidence:** [Projected feedback and storage identity](nodal/SINE_COLLECTIVE_PHASE_DYNAMICS.md#sine-collective-pulse-transfer).
-- **Implementation:** [Collective-pulse observer](../src/tnfr/physics/relational_sine_partition.py).
-- **Tests:** [Independent full-row/lift controls](../tests/physics/test_sine_collective_pulse_balance_dynamics.py).
-- **Limits:** The mean coordinates need not close or be periodic. A transfer sign or initial derivative proves neither winding acquisition, maintained identity, resonance nor a physical reservoir.
-
-<a id="parametric-instability"></a>
-
-### Conditional parametric pulse instability
-
-- **Status:** maintained
-- **Basis:** derived
-- **Emergence:** conditional
-- **Definition:** Exponential transverse growth generated by periodic coefficients of a full autonomous variational law, established by an unstable return multiplier.
-- **Domain:** Sufficiently small positive internal amplitude in the exact conservative doubled-C5 pulse family, with the full twenty real state directions retained.
-- **Premises:** Use the pulse theorem's exact family, capacity and clock; retain collective feedback and the amplitude-dependent period.
-- **Dependencies:** autonomous-pulse, storage-work
-- **Owner:** [Complete variation and symmetry-correct return](nodal/SINE_REPLICA_PULSE.md#sine-replica-pulse-variation).
-- **Evidence:** [Exact small-amplitude splitting and analytic remainder](nodal/SINE_REPLICA_PULSE.md#sine-replica-pulse-splitting).
-- **Implementation:** [Detached variation and asymptotic splitting assessments](../src/tnfr/physics/relational_sine_replica_pulse.py).
-- **Tests:** [Full fine Jacobian, harmonic solvability and return-scope controls](../tests/physics/test_relational_sine_replica.py).
-- **Limits:** Existence of a small-amplitude instability interval supplies no numeric threshold or chosen-amplitude verdict. Neutral shear is distinct from exponential growth; leaving a waveform need not destroy geometric identity.
-
-<a id="nonlinear-recurrence"></a>
-
-### Conditional nonlinear recurrence
-
-- **Status:** maintained
-- **Basis:** derived
-- **Emergence:** conditional
-- **Definition:** Full form/circular-phase state returns arbitrarily close to its initial state at unbounded positive times, without requiring a period.
-- **Domain:** Conservative sine law on finite connected unit support with positive held capacities, a positive energy sublevel and a nonzero-width conserved-mean interval.
-- **Premises:** Positive beta/coupling; no input, clipping or events. Use circular phases and the theorem's ambient volume measure.
-- **Dependencies:** sine-law, phase, capacity, support, clock
-- **Owner:** [Full nonlinear recurrence](nodal/RESONANCE_FOUNDATIONS.md#nonlinear-recurrence).
-- **Evidence:** [Compactness, invariant volume and exceptions](nodal/RESONANCE_FOUNDATIONS.md#nonlinear-recurrence).
-- **Implementation:** [Family-level recurrence](../src/tnfr/physics/relational_sine_resonance.py).
-- **Tests:** [Invariant/domain controls](../tests/physics/test_relational_sine_resonance.py).
-- **Limits:** The result is almost everywhere, not a verdict for one chosen state, grid or fixed-energy surface. It gives no return time or frequency. Winding protection needs an independent phase-sector barrier, not recurrence alone.
 
 <a id="form-geometry"></a>
 
@@ -444,57 +311,6 @@ IDs and update the definition/proof owner before changing its summary.
 - **Tests:** [Form geometry](../tests/physics/test_form_geometry.py).
 - **Limits:** The derived angle is unavailable at zero contrast and is not automatically the primitive phase consumed by pressure.
 
-<a id="scale-inheritance"></a>
-
-### Conditional dynamical scale inheritance
-
-- **Status:** maintained
-- **Basis:** derived
-- **Emergence:** conditional
-- **Definition:** A fine-to-collective map intertwines the admitted evolution with a stated law family and explicit unit changes.
-- **Domain:** The supplied synchronized replica submanifold of the native or separately declared sine law; retained internal coordinates are required away from synchronization.
-- **Premises:** Fixed replicated support, fiber-compatible capacities/state and complete law; iterated maps must compose.
-- **Dependencies:** relational-law, sine-law, support, capacity, phase, clock
-- **Owner:** [Scale inheritance](nodal/SINE_PAIR_STATE.md#sine-replica-inheritance).
-- **Evidence:** [Native exact replication](nodal/RELATIONAL_EXCHANGE_ADMISSION.md#4-origin-units-and-exact-replication), [replica composition and constitutive freedom](nodal/SINE_PAIR_MOBILITY.md#sine-replica-constitutive-nonselection).
-- **Implementation:** [Native field](../src/tnfr/dynamics/relational.py), [retained sine state](../src/tnfr/physics/relational_sine_scale.py).
-- **Tests:** [Complete replica rows](../tests/physics/test_relational_sine_replica.py), [counterfamily inheritance](../tests/physics/test_relational_sine_comparison.py).
-- **Limits:** This does not derive generic fractality, a fractal dimension, spontaneous hierarchy or unique dynamics. Discarding internal coordinates requires closure or memory evidence; a repeated graph alone is insufficient. The [effective-law hypothesis](TNFR_SCALE_GEOMETRY_AND_BRIDGE.md#scale-dependent-effective-laws) remains a candidate within the general foundational review.
-
-<a id="closure"></a>
-
-### Coarse closure and hidden-state obstruction
-
-- **Status:** maintained
-- **Basis:** derived
-- **Emergence:** not-claimed
-- **Definition:** A retained state y=R(z) closes when DR(z)F(z) agrees on each fiber of R under the declared fine law.
-- **Domain:** Each linear, native or sine reduction has its own realizable state/support domain; observed outputs need not constitute such a state.
-- **Premises:** Specify law, observation, admissible fine states and discarded information. An autonomous subsystem must retain boundary dynamics or derived memory.
-- **Dependencies:** nodal-equation, relational-law, sine-law
-- **Owner:** [Composition and closure](nodal/RELATIONAL_PATTERN_COMPOSITION.md), [global pair state](nodal/SINE_PAIR_STATE.md#sine-global-pair-state).
-- **Evidence:** [Instantaneous interface versus future state](nodal/SINE_PAIR_INTERACTION.md#sine-moving-pattern-interface); [exact pair realizability/closure](nodal/SINE_PAIR_STATE.md#sine-global-pair-state).
-- **Implementation:** [Linear realization](../src/tnfr/mathematics/linear_observation.py), [retained pair state](../src/tnfr/physics/relational_sine_pair.py).
-- **Tests:** [Linear closure](../tests/test_linear_observation.py), [global pair rows and realizability](../tests/physics/test_sine_global_pair_state.py).
-- **Limits:** Instantaneous interaction sufficiency, future closure and recovery from observations differ. On doubled C5, (X,Z) supplies currents but realized (X,Z,P,U,W) retains predictive internal information through cancellation. These are derived coordinates, not new constitutive parameters; tangent or snapshot agreement alone proves no nonlinear closure.
-
-<a id="predictive-approximation"></a>
-
-### Controlled predictive approximation
-
-- **Status:** maintained
-- **Basis:** derived
-- **Emergence:** not-claimed
-- **Definition:** A bound on the difference between a selected full-state observation and an independently evolved reduced prediction from an admitted initialization.
-- **Domain:** The retained source-child result uses its 45-node reciprocal law, unit held capacities, acute energy domain and no events; other reductions require their own bounds.
-- **Premises:** Match law, clock, initialization, conserved means, domain and norm; retain hidden-state forcing and accumulated error, not only a snapshot discrepancy.
-- **Dependencies:** closure, storage-work, capacity, sine-law
-- **Owner:** [Independent-core comparison](nodal/ORGANIZED_SOURCE_CHILD_ORBIT.md#organized-source-child-tracking).
-- **Evidence:** [Hidden relaxation and instantaneous error](nodal/ORGANIZED_SOURCE_CHILD_ORBIT.md#organized-source-child-relaxation); [uniform accumulated prediction error](nodal/ORGANIZED_SOURCE_CHILD_ORBIT.md#organized-source-child-tracking).
-- **Implementation:** [Shared tracking certificate](../src/tnfr/physics/_organized_source_child_tracking.py).
-- **Tests:** [Certificate contracts](../tests/physics/test_organized_source_child_tracking.py), [complete-law proof controls](../tests/physics/test_organized_source_child_tracking_proof.py).
-- **Limits:** Exact closure, instantaneous tolerance and accumulated prediction error are different claims. This bound does not select an NFR identity, establish formation, transfer across events or changing capacities, or demonstrate a runtime speedup.
-
 <a id="hidden-memory"></a>
 
 ### Derived hidden-state memory
@@ -505,7 +321,7 @@ IDs and update the definition/proof owner before changing its summary.
 - **Definition:** Eliminating unobserved coordinates retains their propagated initialization and history-dependent influence in the visible equation.
 - **Domain:** A complete fine law and fixed observation; diffusion and nonlinear relational results have different hypotheses.
 - **Premises:** Retain hidden initialization and forcing; admit approximation error separately.
-- **Dependencies:** closure
+- **Dependencies:** nodal-equation, relational-law
 - **Owner:** [EPI memory](DERIVED_EPI_MEMORY.md), [relational memory](nodal/RELATIONAL_PATTERN_MEMORY.md).
 - **Evidence:** [Exact elimination](DERIVED_EPI_MEMORY.md#3-exact-elimination-including-the-initial-hidden-state); [reversible omission budget](DERIVED_EPI_MEMORY.md#reversible-memory-omission-budget); [held-profile extension](DERIVED_EPI_MEMORY.md#profile-anchored-memory-omission); [nonlinear forecast scope](nodal/RELATIONAL_PATTERN_MEMORY.md#derived-cubic-memory-forecast).
 - **Implementation:** [EPI memory](../src/tnfr/physics/epi_memory.py), [coordinate elimination](../src/tnfr/mathematics/linear_observation.py).
@@ -557,8 +373,8 @@ IDs and update the definition/proof owner before changing its summary.
 - **Domain:** A supplied oriented cycle and declared branch/availability conditions.
 - **Premises:** Constancy along a path requires exclusion of relevant branch crossings and accounting for support changes.
 - **Dependencies:** phase, support
-- **Owner:** [Native cycle boundary](nodal/RELATIONAL_DOMAIN_AND_CAPTURE.md#relational-cycle-resultant-obstruction), [conservative regional passage](nodal/SINE_REGIONAL_FORMATION.md#conservative-regional-winding-entry).
-- **Evidence:** [Native phase-domain invariant](nodal/RELATIONAL_DOMAIN_AND_CAPTURE.md#relational-cycle-resultant-obstruction); [sine whole-window passage](nodal/SINE_REGIONAL_FORMATION.md#conservative-regional-winding-entry).
+- **Owner:** [Native cycle boundary](nodal/RELATIONAL_DOMAIN_AND_CAPTURE.md#relational-cycle-resultant-obstruction).
+- **Evidence:** [Native phase-domain invariant](nodal/RELATIONAL_DOMAIN_AND_CAPTURE.md#relational-cycle-resultant-obstruction).
 - **Implementation:** [Winding certificates](../src/tnfr/physics/winding_certificates.py).
 - **Tests:** [Winding admission](../tests/physics/test_phase_winding_certificates.py).
 - **Limits:** Winding, acute geometry and maintained identity differ. A principal-branch crossing need not be singular for the smooth sine law; an integer snapshot proves neither formation nor physical charge/spin.
@@ -732,10 +548,10 @@ IDs and update the definition/proof owner before changing its summary.
 - **Premises:** Identify the actual target, primary and secondary writes, consumed state/history and selection origin. Resolve names and tokens through the shared registry. Every canonical continuous or collective dynamics needs a proved realization, restriction, reduction or limit under the [constitutive premise](FUNDAMENTAL_THEORY.md#operator-grammar-constitutive-premise).
 - **Dependencies:** nodal-equation, phase, support
 - **Owner:** [Structural operators](STRUCTURAL_OPERATORS.md).
-- **Evidence:** [Separating operator actions](OPERATOR_EXPRESSIVITY.md#separating-the-actions), [collective action and ordered-language descent](STRUCTURAL_OPERATORS.md#collective-grammar-descent).
+- **Evidence:** [Separating operator actions](OPERATOR_EXPRESSIVITY.md#separating-the-actions), [collective action and ordered-language descent](OPERATOR_MECHANISMS.md#collective-grammar-descent).
 - **Implementation:** [Operator registry](../src/tnfr/operators/operator_contracts.py).
 - **Tests:** [Operator contracts](../tests/operators/test_operator_contracts.py).
-- **Limits:** A finite-duration realization needs a rate, elapsed interval and admitted flow, as in [held Emission](EMISSION_EPISODES.md#native-waiting-emission). Network Recursivity (REMESH) mixing has a separate contract from the node advisory. Registration establishes an inventory. Occurrence, acquisition of collective identity and inheritance of an action each require [causal evidence](STRUCTURAL_OPERATORS.md#operator-causal-role).
+- **Limits:** A finite-duration realization needs a rate, elapsed interval and admitted flow, as in [held Emission](EMISSION_EPISODES.md#native-waiting-emission). Network Recursivity (REMESH) mixing has a separate contract from the node advisory. Registration establishes an inventory. Occurrence, acquisition of collective identity and inheritance of an action each require [causal evidence](OPERATOR_MECHANISMS.md#operator-causal-role).
 
 <a id="grammar"></a>
 
@@ -771,74 +587,6 @@ IDs and update the definition/proof owner before changing its summary.
 - **Tests:** [Threshold resolution](../tests/operators/test_thol_threshold_configuration.py).
 - **Limits:** A CANONICAL name or pi-based formula does not prove universality. The exact radian wrap bound is a different claim.
 
-<a id="pulse"></a>
-
-### Spectral pulse and modal rhythm
-
-- **Status:** maintained
-- **Basis:** auxiliary
-- **Emergence:** not-claimed
-- **Definition:** A supplied graph-wave comparison assigns sqrt(lambda_k) frequencies; nodal pulse reports instead read stored capacity and phase.
-- **Domain:** The declared graph operator, spectrum and supplied wave model.
-- **Premises:** The wave law and units are additional choices, distinct from first-order diffusion.
-- **Dependencies:** support, capacity, phase
-- **Owner:** [Wave correspondence](PHYSICAL_REGIME_CORRESPONDENCES.md#4-finite-spectral-and-wave-correspondence).
-- **Evidence:** [Graph-mode calculation](PHYSICAL_REGIME_CORRESPONDENCES.md#43-retained-graph-mode-calculation); [generator distinction](nodal/RESONANCE_FOUNDATIONS.md#spectral-rhythm-reuse).
-- **Implementation:** [Pulse read-outs](../src/tnfr/physics/structural_diffusion.py).
-- **Tests:** [Pulse scope](../tests/physics/test_nodal_pulse_scope.py).
-- **Limits:** A modal readout is not a maintained wave or physical clock. At e=0, unit held capacities and w=beta=1, the sine consensus tangent has angular frequency lambda in tau=t/pi, not sqrt(lambda). Same-law periodic motion uses the separate autonomous-pulse theorem.
-
-<a id="symplectic"></a>
-
-### Auxiliary symplectic substrate
-
-- **Status:** maintained
-- **Basis:** auxiliary
-- **Emergence:** not-claimed
-- **Definition:** An ambient model assigns canonical pairs to selected graph read-outs and a declared quadratic Hamiltonian.
-- **Domain:** That auxiliary phase space, not arbitrary complete nodal execution.
-- **Premises:** Canonical brackets, conjugate partners and Hamiltonian are supplied construction choices.
-- **Dependencies:** tetrad, balance-diagnostic
-- **Owner:** [Auxiliary substrate](FUNDAMENTAL_THEORY.md#72-auxiliary-symplectic-substrate).
-- **Evidence:** [Nodal correspondence boundary](TNFR_VARIATIONAL_PRINCIPLE.md#3-harmonic-model-and-the-unresolved-nodal-correspondence).
-- **Implementation:** [Symplectic substrate](../src/tnfr/physics/symplectic_substrate.py).
-- **Tests:** [Auxiliary model](../tests/physics/test_symplectic_substrate.py), [graph realizability](../tests/physics/test_symplectic_graph_realizability.py).
-- **Limits:** Its harmonic flow and classical U(2) constructions do not establish quantum states, particle emergence or a Hamiltonian full-engine law.
-
-<a id="arithmetic"></a>
-
-### Arithmetic and Riemann constructions
-
-- **Status:** maintained
-- **Basis:** auxiliary
-- **Emergence:** not-claimed
-- **Definition:** Supplied arithmetic encodings and finite spectral constructions support scoped identities, diagnostics and comparisons.
-- **Domain:** The particular inputs, graph family, cutoff and numerical evaluator.
-- **Premises:** Prime/divisor data, logarithmic frequencies and known-zero targets remain identified when supplied.
-- **Dependencies:** support
-- **Owner:** [Number theory](TNFR_NUMBER_THEORY.md), [Riemann scope](TNFR_RIEMANN_RESEARCH_NOTES.md).
-- **Evidence:** [Construction inventory](TNFR_RIEMANN_RESEARCH_NOTES.md#2-reusable-construction-and-evidence-inventory).
-- **Implementation:** [Arithmetic model](../src/tnfr/mathematics/number_theory.py), [finite pulse](../src/tnfr/riemann/nodal_pulse.py).
-- **Tests:** [Arithmetic contracts](../tests/mathematics/test_number_theory_canonical.py), [finite pulse](../tests/mathematics/test_riemann_nodal_pulse.py).
-- **Limits:** Shared telemetry does not identify arithmetic and physical dynamics. Finite scans or assigned spectra establish no RH proof or unproved asymptotic limit.
-
-<a id="measurement-bridge"></a>
-
-### Physical measurement bridge
-
-- **Status:** candidate
-- **Basis:** constitutive
-- **Emergence:** not-claimed
-- **Definition:** Independently justified map from model state or collective observations to measurements, preparation and laboratory time.
-- **Domain:** A named terrestrial system with declared data/instruments, uncertainty, calibration and reserved evaluation.
-- **Premises:** Specify observables and pressure inputs before observing the response; latent primitive coordinates need not each have a direct sensor.
-- **Dependencies:** epi, capacity, phase, clock, pressure
-- **Owner:** [Physical atlas status](PHYSICAL_REGIME_CORRESPONDENCES.md#verification-status).
-- **Evidence:** [Physical atlas status](PHYSICAL_REGIME_CORRESPONDENCES.md#verification-status).
-- **Implementation:** none: protocol-specific evaluators do not establish an admitted general physical bridge.
-- **Tests:** none: no general physical identification has passed independent measurement admission.
-- **Limits:** Retrospective pressure reconstruction is circular. Compatibility with known physics need not distinguish a unique explanatory mechanism.
-
 <a id="physical-emergence"></a>
 
 ### Physical constituents from TNFR
@@ -849,9 +597,9 @@ IDs and update the definition/proof owner before changing its summary.
 - **Definition:** Hypothesis that justified nodal structure and dynamics generate patterns explaining physical constituents and collective properties.
 - **Domain:** A future identified model with independent observable predictions and terrestrial evidence.
 - **Premises:** Admit complete state, constitutive laws, support/capacity evolution and the physical measurement bridge.
-- **Dependencies:** nfr, nodal-equation, measurement-bridge
+- **Dependencies:** nfr, nodal-equation, epi, capacity, phase, clock, pressure
 - **Owner:** [Matter-emergence hypothesis](EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis).
-- **Evidence:** [Foundation origin ledger](FUNDAMENTAL_THEORY.md#foundational-state-admission); [electromagnetic prerequisites](PHYSICAL_REGIME_CORRESPONDENCES.md#electromagnetic-emergence-audit).
+- **Evidence:** [Foundation origin ledger](FUNDAMENTAL_THEORY.md#foundational-state-admission).
 - **Implementation:** none: the engine implements scoped models, not an established physical ontology.
 - **Tests:** none: model tests cannot replace independent physical validation.
 - **Limits:** Conditional formation, winding, symmetry and memory results do not themselves derive matter, spin, quantum mechanics or substrate creation from nothing.

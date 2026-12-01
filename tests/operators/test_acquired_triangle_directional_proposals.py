@@ -9,6 +9,7 @@ import pytest
 from tests.operators._triangle_directional_state import (
     load_triangle_records,
     reconstruct_endpoint,
+    triangle_source_drift,
 )
 from tests.operators.test_emission_triple_mutation import A, B, C
 from tnfr.alias import get_attr
@@ -18,10 +19,10 @@ from tnfr.operators import _coupling_stage_kernel as kernel
 from tnfr.operators import grammar_application
 from tnfr.operators._argument_validation import require_list_sink
 from tnfr.operators.coupling import (
-    Coupling,
     _CANONICAL_COUPLING_CALL,
     _CANONICAL_COUPLING_CLASS,
     _CANONICAL_COUPLING_EXECUTE,
+    Coupling,
 )
 from tnfr.operators.dissonance_selection import _require_strict_dissonance
 from tnfr.operators.factor_contracts import (
@@ -165,12 +166,18 @@ def _read_direction(arm, source, target, row):
 
 @pytest.mark.parametrize("arm_id,source", [("loss_ab", A), ("loss_bc", C)])
 def test_detached_singleton_controls(arm_id, source, record_property):
-    """Check both recorded live UM calls down to their complete merged proposals."""
+    """Check both recorded live UM calls down to their complete merged proposals.
+
+    This is the behavioral association between the current engine and the
+    archived stages. The recorded drift names the sources that changed since
+    the freeze; exact reproduction here is what a continuation relies on.
+    """
     try:
         arm = load_triangle_records()[arm_id]
+        drift = triangle_source_drift()
     except FileNotFoundError as exc:
         pytest.skip(f"retained triangle evidence unavailable: {exc}")
-    row = dict(source=source, target=B, arm=arm_id)
+    row = dict(source=source, target=B, arm=arm_id, source_drift=list(drift))
     try:
         (call,) = arm["um_calls"]
         cut = arm["native_cuts"][-1]

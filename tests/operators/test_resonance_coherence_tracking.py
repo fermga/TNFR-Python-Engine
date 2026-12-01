@@ -79,8 +79,10 @@ def test_ra_observes_alignment_to_compatible_inputs(
     assert event["node"] == 0
     assert event["compatible_neighbor_count"] == compatible
     assert event["neighbors_influenced"] == compatible
-    assert event["neighbor_epi_mean"] == event["epi_propagated"] == (
-        0.5 if compatible == 1 else 0.625
+    assert (
+        event["neighbor_epi_mean"]
+        == event["epi_propagated"]
+        == (0.5 if compatible == 1 else 0.625)
     )
     assert event["phase_coordinate_changed"] is changed
     assert event["phase_alignment_strengthened"] is improved
