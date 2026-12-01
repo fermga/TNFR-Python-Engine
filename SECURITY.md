@@ -62,14 +62,21 @@ real credentials out of source, logs, examples, reports and artifacts. A
 gitignore rule does not remove an already tracked secret; revoke exposed
 credentials and address the exposure.
 
-### SQL Injection Prevention
+### File Path Validation
 
-[tnfr.security.database](src/tnfr/security/database.py) supplies identifier
-validation and parameterized query helpers. Bind untrusted values through the
-database driver's parameter mechanism. SQL expression strings, including a
-builder's `where(condition, ...)` condition, remain caller-supplied SQL;
-do not interpolate untrusted text into them. Identifier validation and value
-sanitization are not a general SQL parser or replacement for parameter binding.
+[tnfr.security.paths](src/tnfr/security/paths.py) admits the file paths that
+the JSON readers and writers and the persistent cache layers receive. It
+rejects parent-directory components, null bytes, home expansion, line breaks
+and, unless allowed, absolute paths and unlisted extensions; resolution
+against a base directory also rejects a target that leaves it, including
+through a link. These are checks on a path. They do not authenticate file
+content, apply access control or make a later open atomic with the check.
+
+The engine ships no database or command-execution helpers. The unused
+[query](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/security/database.py)
+and [command](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/security/subprocess.py)
+modules were retired; an application validates its own SQL and its own
+subprocess calls.
 
 ### Dependency Management and Static Analysis
 

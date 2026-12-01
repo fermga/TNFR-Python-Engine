@@ -62,7 +62,10 @@ developed:
   cubic source comparison (`physics/phase_response.py`), the inspection and
   restoration adapters of the retired freeze formats
   (`research/frozen_source.py`, `scripts/restore_frozen_source.py`) and the
-  particle labels of the winding read-out (`physics/emergent_particles.py`).
+  particle labels of the winding read-out (`physics/emergent_particles.py`);
+- engine helpers that no path consumed: the query, command and parallel
+  validation modules of `security/`, the service container of `core/` and the
+  interactive validator of `cli/`.
 
 Everything is recoverable from commit `4160b01ccd293ff710b42ac6c50017b49211db22`:
 

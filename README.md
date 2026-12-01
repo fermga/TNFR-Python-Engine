@@ -329,13 +329,11 @@ explains focused extraction and editing.
 | Understand priorities and select a question | [Selection criteria](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#research-selection) |
 | Resume the active task | [Current task and documentation prerequisites](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#research-current-question) |
 
-Auxiliary Hamiltonian, graph-wave, geometric and arithmetic studies keep their
-own premises; the catalog identifies their scope without making them part of
-the same generative model. The repository keeps what serves active research.
-Secondary and superseded records are retired with their evidence and remain
-recoverable from the tag
-[`pre-retirement-2026-11-06`](https://github.com/fermga/TNFR-Python-Engine/tree/pre-retirement-2026-11-06)
-through the [recovery index](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/research/archive/README.md).
+The repository keeps what serves active research. Retired lines (comparison
+laws, physical correspondences, arithmetic studies and applications) and
+superseded records left the tree with their evidence; the
+[recovery index](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/research/archive/README.md)
+names the commit that restores each of them.
 The [selected raw evidence](https://github.com/fermga/TNFR-Python-Engine/blob/main/artifacts/github-consolidation-20261030/PUBLIC_EVIDENCE_README.md)
 lists the published source archives, reviews and retained outcomes.
 User-supplied reference books stay in the local, Git-ignored `bibliografia/`

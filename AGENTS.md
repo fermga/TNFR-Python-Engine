@@ -350,8 +350,9 @@ including the reviewed pillar evidence. Its scope is the structure and dynamics
 of the paradigm: comparison laws, physical correspondences, arithmetic and
 applications stay in Git history until the program selects them. Retire failed,
 superseded, secondary and parked lines together with their evidence, producers
-and tests, after checking imports, public consumers and evidence bindings; Git
-history is their record. Link a retired source by permalink to its recovery
+and tests, after checking imports, public consumers and evidence bindings,
+including names served through a lazy facade or a re-export and files that a
+retained manifest binds by digest; Git history is their record. Link a retired source by permalink to its recovery
 commit instead of keeping a copy, summary or historical capture. Keep a negative
 result only as a concise statement where it prevents repeating work on an active
 question. Superseded instructions and corrected errors do not remain as active
@@ -381,12 +382,16 @@ on working rules.
   isolation and provenance controls.
 - Run affected contracts and explicitly select research owners whose models or
   claims changed. The routine engine/API gate is not full research coverage;
-  [Testing] owns selection and dependencies. Cold-import checks use fixed
+  [Testing] owns selection and dependencies. CI also collects the complete
+  `tests` tree: after removing, renaming or moving a module or a test, run
+  `python -m pytest tests --collect-only -q`. Cold-import checks use fixed
   subprocess timeouts: run gates without competing heavy jobs and rerun a
   timeout in isolation before treating it as a regression.
 - After catalog/registry edits, refresh generated views with
-  `python scripts/check_documentation.py --write-generated`. Edit maintained
-  inputs, not `build/docs-source/` or `site/`.
+  `python scripts/check_documentation.py --write-generated`. After changing
+  the `tnfr.physics` export map, regenerate its typed facade with
+  `python scripts/generate_physics_stub.py --write`. Edit maintained inputs,
+  not `build/docs-source/` or `site/`.
 - For documentation, run the fast gate (`scripts/check_documentation.py` and
   `scripts/verify_internal_references.py --ci`), which verifies the mirror,
   generated views, links and executable examples. Build the strict site locally
