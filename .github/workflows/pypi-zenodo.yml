@@ -6,13 +6,36 @@ on:
   workflow_dispatch:
     inputs:
       force_publish:
-        description: 'Force publish to PyPI'
+        description: 'Publish to PyPI; start the run on the tag v<version>'
         required: false
         default: false
         type: boolean
 
 jobs:
+  release-gate:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+
+    steps:
+    - uses: actions/checkout@v5
+
+    - name: Set up Python for the standard-library gate
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.11'
+
+    - name: Require the version tag and successful CI on this commit
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        RELEASE_TAG: ${{ github.event.release.tag_name }}
+        FORCE_PUBLISH: ${{ inputs.force_publish }}
+      run: python scripts/check_release_gate.py
+
   development-bundle:
+    needs: release-gate
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -91,87 +114,51 @@ jobs:
         RELEASE_TAG: ${{ github.event.release.tag_name }}
       run: |
         python - <<'PY'
-        import hashlib
-        import json
         import os
-        import subprocess
-        import tempfile
+        import sys
         from pathlib import Path
-        from urllib.parse import quote
 
-        tag = os.environ["RELEASE_TAG"]
-        repository = os.environ["GH_REPO"]
+        sys.path.insert(0, "scripts")
+        import attach_release_assets
+
         output = Path(os.environ["RUNNER_TEMP"]) / "tnfr-development-bundle"
         archives = list(output.glob("TNFR-*-light-development.zip"))
         if len(archives) != 1:
             raise SystemExit("Expected exactly one development bundle")
         archive = archives[0]
-        payloads = [archive, archive.with_name(archive.name + ".sha256")]
-        result = subprocess.run([
-            "gh", "api", f"repos/{repository}/releases/tags/{quote(tag, safe='')}",
-        ], check=True, capture_output=True, text=True)
-        release = json.loads(result.stdout)
-        existing = {asset["name"]: asset for asset in release["assets"]}
-        missing = []
-        for path in payloads:
-            expected = hashlib.sha256(path.read_bytes()).hexdigest()
-            asset = existing.get(path.name)
-            if asset is None:
-                missing.append(str(path))
-                continue
-            actual = asset.get("digest")
-            if actual is None:
-                with tempfile.TemporaryDirectory(prefix="tnfr-release-asset-") as directory:
-                    subprocess.run([
-                        "gh", "release", "download", tag, "--repo", repository,
-                        "--pattern", path.name, "--dir", directory,
-                    ], check=True)
-                    downloaded = Path(directory) / path.name
-                    actual = "sha256:" + hashlib.sha256(downloaded.read_bytes()).hexdigest()
-            if asset["size"] != path.stat().st_size or actual != "sha256:" + expected:
-                raise SystemExit(f"Existing release asset differs: {path.name}")
-            print(f"Verified existing release asset: {path.name}")
-        if missing:
-            subprocess.run([
-                "gh", "release", "upload", tag, *missing, "--repo", repository,
-            ], check=True)
+        raise SystemExit(attach_release_assets.main([
+            "--tag", os.environ["RELEASE_TAG"], "--repo", os.environ["GH_REPO"],
+            str(archive), str(archive.with_name(archive.name + ".sha256")),
+        ]))
         PY
 
   pypi-publish:
+    needs: release-gate
     runs-on: ubuntu-latest
     permissions:
       contents: read
-    
+
     steps:
     - uses: actions/checkout@v5
       with:
         fetch-depth: 0
-    
+
     - name: Set up Python
       uses: actions/setup-python@v6
       with:
         python-version: '3.11'
-    
+
     - name: Install build and metadata-validation dependencies
       run: |
         python -m pip install --upgrade pip
         python -m pip install . "build>=1,<2" "twine>=6,<8"
-    
-    - name: Verify publication metadata and release tag
-      env:
-        RELEASE_TAG: ${{ github.event.release.tag_name }}
+
+    - name: Verify publication metadata
       run: |
         python - <<'PY'
-        import os
-        import tomllib
-        from pathlib import Path
         from scripts.check_documentation import check_publication_metadata
 
         check_publication_metadata()
-        version = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
-        tag = os.environ.get("RELEASE_TAG")
-        if tag and tag != f"v{version}":
-            raise SystemExit(f"Release tag {tag!r} does not match package version {version!r}")
         PY
 
     - name: Build distribution
@@ -182,16 +169,78 @@ jobs:
 
     - name: Check distribution
       run: python -m twine check dist/*
-    
+
+    - name: Retain the built distributions
+      uses: actions/upload-artifact@v4
+      with:
+        name: tnfr-distributions
+        path: dist/*
+        if-no-files-found: error
+        retention-days: 14
+
     - name: Publish to PyPI
       if: github.event_name == 'release' || inputs.force_publish
       uses: pypa/gh-action-pypi-publish@release/v1
       with:
         password: ${{ secrets.PYPI_API_TOKEN }}
         attestations: false
-    
+
     - name: External Zenodo integration reminder
       if: github.event_name == 'release'
       run: |
         echo "This workflow does not upload to or verify Zenodo."
         echo "A separately configured GitHub-Zenodo integration may archive this release."
+
+  release-assets:
+    needs: [development-bundle, pypi-publish]
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+    - uses: actions/checkout@v5
+
+    - name: Set up Python for the standard-library asset tool
+      uses: actions/setup-python@v6
+      with:
+        python-version: '3.11'
+
+    - name: Fetch the distributions that were published
+      uses: actions/download-artifact@v4
+      with:
+        name: tnfr-distributions
+        path: ${{ runner.temp }}/release-assets
+
+    - name: Fetch the development bundle
+      uses: actions/download-artifact@v4
+      with:
+        name: tnfr-development-bundle
+        path: ${{ runner.temp }}/release-assets
+
+    - name: Attach the distributions and one checksum file to the release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+        RELEASE_TAG: ${{ github.event.release.tag_name }}
+      run: |
+        python - <<'PY'
+        import os
+        import sys
+        from pathlib import Path
+
+        sys.path.insert(0, "scripts")
+        import attach_release_assets
+
+        folder = Path(os.environ["RUNNER_TEMP"]) / "release-assets"
+        wheels = list(folder.glob("tnfr-*.whl"))
+        sources = list(folder.glob("tnfr-*.tar.gz"))
+        bundles = list(folder.glob("TNFR-*-light-development.zip"))
+        if not len(wheels) == len(sources) == len(bundles) == 1:
+            raise SystemExit("Expected one wheel, one source archive and one bundle")
+        raise SystemExit(attach_release_assets.main([
+            "--tag", os.environ["RELEASE_TAG"], "--repo", os.environ["GH_REPO"],
+            "--checksums", str(folder / "SHA256SUMS"),
+            str(wheels[0]), str(sources[0]), str(bundles[0]),
+        ]))
+        PY

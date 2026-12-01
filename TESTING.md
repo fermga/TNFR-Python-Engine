@@ -644,6 +644,23 @@ attaches the ZIP and sidecar to the release. The source archive and existing
 Zenodo integration remain the full evidence distribution; no separate Zenodo
 deposit is required for this development handoff.
 
+### Release tools
+
+The version bump, the publication gate and the asset attachment have their
+controls in the routine gate. After changing one of them or the publication
+workflow, select:
+
+```sh
+python -m pytest tests/scripts/test_bump_version.py tests/scripts/test_check_release_gate.py tests/scripts/test_attach_release_assets.py -q
+```
+
+The bump controls run on copies of the real version owners and check the
+ordering that refuses an earlier target against the recorded release order.
+The gate and attachment controls
+answer for the `gh` client with declared runs and assets, so they make no
+network request and publish nothing. They do not execute the workflow: a change
+to its YAML is only exercised by the next manual build-only run or release.
+
 ## Security checks
 
 Follow [SECURITY.md](SECURITY.md) for reporting and trust boundaries:
