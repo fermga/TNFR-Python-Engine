@@ -6,9 +6,9 @@ Lookup counts describe the owner selected for this call. An elapsed duration
 does not establish a time or memory saving.
 """
 
-import warnings
 import threading
 import time
+import warnings
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING, Any

@@ -8,7 +8,6 @@ correctly exposed through the simplified Network API.
 from __future__ import annotations
 
 import math
-from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -17,11 +16,9 @@ from tnfr.constants.aliases import ALIAS_DNFR
 from tnfr.sdk.simple import (
     TNFR,
     ConservationReport,
-    FactorizationReport,
     Network,
     NodalDynamicsReport,
     NodalStateReport,
-    PrimalityReport,
     Results,
     TetradSnapshot,
 )
@@ -508,16 +505,6 @@ class TestSDKExports:
 
         assert CR is ConservationReport
 
-    def test_import_factorization_report(self):
-        from tnfr.sdk import FactorizationReport as FR
-
-        assert FR is FactorizationReport
-
-    def test_import_primality_report(self):
-        from tnfr.sdk import PrimalityReport as PR
-
-        assert PR is PrimalityReport
-
     def test_import_nodal_state_report(self):
         from tnfr.sdk import NodalStateReport as NSR
 
@@ -563,85 +550,6 @@ class TestNodalDynamicsBridge:
         analysis = TNFR.analyze(small_ring)
         assert "nodal_dynamics" in analysis
         assert isinstance(analysis["nodal_dynamics"], NodalDynamicsReport)
-
-
-class TestSDKFactorizationBridge:
-    """Report adaptation remains usable with explicitly supplied legacy results."""
-
-    @pytest.fixture
-    def legacy_result(self, monkeypatch):
-        from tnfr.sdk import simple
-
-        def external(n, **options):
-            assert n == 91
-            assert options == {"modulus": None, "trace_certificates": False}
-            return SimpleNamespace(
-                n=n,
-                modulus=97,
-                candidate_factors=[7, 13],
-                tnfr_certified_factors=[],
-                coherence_score=0.5,
-                arithmetic_delta_nfr=2.0,
-                arithmetic_epi=1.0,
-                arithmetic_nu_f=0.75,
-            )
-
-        monkeypatch.setattr(simple, "legacy_factorize", external)
-
-    def test_tnfr_factorize_returns_report(self, legacy_result):
-        report = TNFR.factorize(91)
-        assert isinstance(report, FactorizationReport)
-        assert report.n == 91
-        assert report.modulus == 97
-        assert report.candidate_factors == [7, 13]
-        assert report.tnfr_certified_factors == []
-        assert report.telemetry["delta_nfr"] == 2.0
-
-    def test_network_factorize_includes_synergy(
-        self, small_ring: Network, legacy_result
-    ):
-        report = small_ring.factorize(91)
-        assert isinstance(report, FactorizationReport)
-        assert report.network_synergy is not None
-        assert "synergy_index" in report.network_synergy
-        assert "coherence_alignment" in report.network_synergy
-
-
-class TestSDKPrimalityBridge:
-    """SDK bridge between static arithmetic descriptors and network telemetry."""
-
-    def test_tnfr_primality_returns_report(self):
-        report = TNFR.primality(97)
-        assert isinstance(report, PrimalityReport)
-        assert report.n == 97
-        assert report.is_prime is True
-        assert abs(report.delta_nfr) <= report.tolerance
-        assert isinstance(report.components, dict)
-        assert isinstance(report.triad, dict)
-
-    def test_report_summary_does_not_overclassify_direct_invalid_instance(self):
-        report = PrimalityReport(
-            n=1, is_prime=False, delta_nfr=float("inf"), tolerance=0.0
-        )
-        assert "status=not-prime" in report.summary()
-
-    def test_network_primality_includes_synergy(self, small_ring: Network):
-        report = small_ring.primality(91)
-        assert isinstance(report, PrimalityReport)
-        assert report.network_synergy is not None
-        assert "synergy_index" in report.network_synergy
-        assert "coherence_alignment" in report.network_synergy
-        assert small_ring.is_prime(91) is False
-
-    @pytest.mark.parametrize("candidate", [True, 17.5, float("nan")])
-    def test_primality_rejects_non_integral_candidates(self, candidate):
-        with pytest.raises((TypeError, ValueError)):
-            TNFR.primality(candidate)
-
-    @pytest.mark.parametrize("tolerance", [True, -1.0, float("nan"), float("inf")])
-    def test_primality_rejects_invalid_tolerance(self, tolerance):
-        with pytest.raises((TypeError, ValueError)):
-            TNFR.primality(17, tolerance=tolerance)
 
 
 class TestResearchFunctions:
@@ -700,39 +608,21 @@ class TestResearchFunctions:
         assert info["has_stabilizer"] is True
 
 
-class TestStructuralAndArithmeticReadouts:
-    """Distinct winding, spectral, auxiliary gauge and arithmetic read-outs."""
+class TestStructuralReadouts:
+    """Distinct winding, phase and spectral read-outs."""
 
-    def test_primes_matches_known(self):
-        result = TNFR.primes(30)
-        assert result["primes"] == [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]
-        assert result["count"] == 10
-        assert result["max_number"] == 30
-
-    def test_network_particle(self, small_ring: Network):
+    def test_network_winding(self, small_ring: Network):
         winding = small_ring.winding()
         assert "winding" in winding
         assert "winding_class" in winding
         assert isinstance(winding["orientation_sign"], int)
         assert winding["telemetry_scope"] == "whole_graph_snapshot"
-        assert small_ring.particle() == winding
-
-    @pytest.mark.parametrize("value", [True, 10.9, float("nan")])
-    def test_prime_count_rejects_lossy_or_nonfinite_values(self, value):
-        with pytest.raises((TypeError, ValueError)):
-            TNFR.primes(value)
 
     def test_network_phase(self, small_ring: Network):
         ph = small_ring.phase()
         assert ph["phase"] in ("non_life", "critical", "life")
         assert isinstance(ph["is_life"], bool)
         assert "order_parameter" in ph
-
-    def test_network_gauge(self):
-        net = TNFR.create(8, seed=3).ring().evolve(4)
-        g = net.gauge()
-        assert "dominant_regime" in g
-        assert isinstance(g["regime_distribution"], dict)
 
     def test_network_spectrum(self):
         net = TNFR.create(8, seed=3).ring().evolve(3)
@@ -870,14 +760,6 @@ class TestStructuralEquilibriumPrimitive:
         assert depi_mean == 1.0e308
         assert coherence == structural_coherence(dnfr_mean, depi_mean)
         assert coherence > 0.0
-
-    def test_number_theory_local_coherence_delegates(self):
-        """Arithmetic local coherence routes through the canonical kernel."""
-        from tnfr.mathematics.number_theory import ArithmeticTNFRFormalism as F
-        from tnfr.metrics.common import structural_coherence
-
-        assert F.local_coherence(2.0) == structural_coherence(2.0)
-        assert F.local_coherence(0.0) == 1.0
 
 
 class TestFractalResonantNode:

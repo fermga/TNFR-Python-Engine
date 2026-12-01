@@ -116,13 +116,13 @@ from ._resonance_identity import (
     resonance_proposed_epi_kind,
     validate_resonance_runtime_factors,
 )
-from .pressure_crossing import _POLICY as _CROSSING_POLICY
 from .factor_contracts import (
     _resolve_coupling_flags,
     _resolve_dissonance_noise_mode,
     _resolve_transition_flags,
     resolve_runtime_operator_factors,
 )
+from .pressure_crossing import _POLICY as _CROSSING_POLICY
 
 TWO_PHASE_JACOBI: Final = "two_phase_jacobi"
 OPERATOR_MAJOR_GAUSS_SEIDEL: Final = "operator_major_gauss_seidel"
@@ -2040,6 +2040,21 @@ def _runtime_ndarray_replacement(state: _RuntimeNDArrayState) -> Any:
     return replacement
 
 
+def _assign_runtime_ndarray_layout(value: Any, attribute: str, layout: Any) -> None:
+    """Undo an in-place layout assignment independently of warning filters.
+
+    NumPy deprecates assigning ``dtype``, ``shape`` and ``strides``. Rollback
+    undoes exactly such an assignment through the same base descriptor, so the
+    deprecation is suppressed here: a caller's ``error`` filter must not turn
+    an available repair into the detached fallback. A NumPy without the setter
+    raises and the caller rebinds a detached copy, as the event contract states.
+    """
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        getattr(np.ndarray, attribute).__set__(value, layout)
+
+
 def _restore_runtime_ndarray(
     value: Any,
     state: _RuntimeNDArrayState,
@@ -2051,17 +2066,17 @@ def _restore_runtime_ndarray(
     try:
         if value.dtype != expected.dtype:
             try:
-                value.dtype = expected.dtype
+                _assign_runtime_ndarray_layout(value, "dtype", expected.dtype)
             except Exception:
                 if value.dtype.hasobject or expected.dtype.hasobject:
                     return _runtime_ndarray_replacement(state)
-                value.dtype = np.uint8
+                _assign_runtime_ndarray_layout(value, "dtype", np.uint8)
                 value.resize((expected.nbytes,), refcheck=False)
-                value.dtype = expected.dtype
+                _assign_runtime_ndarray_layout(value, "dtype", expected.dtype)
 
         if value.shape != expected.shape:
             try:
-                value.shape = expected.shape
+                _assign_runtime_ndarray_layout(value, "shape", expected.shape)
             except Exception:
                 value.resize(expected.shape, refcheck=False)
 
@@ -2071,7 +2086,7 @@ def _restore_runtime_ndarray(
             # Repair the existing object before writing values: another
             # graph-owned view may still index the same buffer in its original
             # layout. The detached copy's strides can differ for sliced views.
-            value.strides = state.strides
+            _assign_runtime_ndarray_layout(value, "strides", state.strides)
         # Readonly backing bytes need no write when their captured values are
         # intact. Byte comparison also preserves signed zero and NaN payloads.
         needs_copy = bool(value.flags.writeable) or (

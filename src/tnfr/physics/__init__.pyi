@@ -217,22 +217,6 @@ from .capacity_feedback import (
 from .capacity_feedback import (
     observe_p2_binary64_coupling_lattice as observe_p2_binary64_coupling_lattice,
 )
-from .coupling_support import CompatibleCapacityBalance as CompatibleCapacityBalance
-from .coupling_support import CouplingSupportObservation as CouplingSupportObservation
-from .coupling_support import (
-    derive_compatible_capacity_balance as derive_compatible_capacity_balance,
-)
-from .coupling_support import observe_coupling_support as observe_coupling_support
-from .coupling_support import AntipodalRegionPhaseBalance as AntipodalRegionPhaseBalance
-from .coupling_support import (
-    AntipodalRegionPhaseResponse as AntipodalRegionPhaseResponse,
-)
-from .coupling_support import (
-    derive_antipodal_region_phase_balance as derive_antipodal_region_phase_balance,
-)
-from .coupling_support import (
-    observe_antipodal_region_phase_response as observe_antipodal_region_phase_response,
-)
 from .phase_response import PhaseResponseReference as PhaseResponseReference
 from .phase_response import derive_phase_response as derive_phase_response
 from .coupling_winding import C6WindingPhaseReference as C6WindingPhaseReference
@@ -278,337 +262,6 @@ from .nodal_remainder import NodalRemainderItinerary as NodalRemainderItinerary
 from .nodal_remainder import (
     derive_nodal_remainder_itinerary as derive_nodal_remainder_itinerary,
 )
-from .binary64_pressure_equilibrium import (
-    Binary64PressureEquilibriumRow as Binary64PressureEquilibriumRow,
-)
-from .binary64_pressure_equilibrium import (
-    Binary64C6PressureEquilibriumObstruction as Binary64C6PressureEquilibriumObstruction,
-)
-from .binary64_pressure_equilibrium import (
-    derive_binary64_c6_pressure_equilibrium_obstruction as derive_binary64_c6_pressure_equilibrium_obstruction,
-)
-from .nodal_remainder_pressure import (
-    NodalRemainderPressureReadout as NodalRemainderPressureReadout,
-)
-from .nodal_remainder_pressure import (
-    observe_nodal_remainder_pressure_readout as observe_nodal_remainder_pressure_readout,
-)
-from .nodal_remainder_pressure import (
-    PeriodicPhaseSourceBudget as PeriodicPhaseSourceBudget,
-)
-from .nodal_remainder_pressure import (
-    PeriodicPhaseSourceCompensation as PeriodicPhaseSourceCompensation,
-)
-from .nodal_remainder_pressure import (
-    derive_periodic_phase_source_budget as derive_periodic_phase_source_budget,
-)
-from .nodal_remainder_pressure import (
-    observe_periodic_phase_source_compensation as observe_periodic_phase_source_compensation,
-)
-from .nodal_remainder_pressure import (
-    FiniteNodalPressureDrift as FiniteNodalPressureDrift,
-)
-from .nodal_remainder_pressure import (
-    observe_finite_nodal_pressure_drift as observe_finite_nodal_pressure_drift,
-)
-from .nodal_remainder_pressure import NodalAreaCrossing as NodalAreaCrossing
-from .nodal_remainder_pressure import NodalAreaCrossings as NodalAreaCrossings
-from .nodal_remainder_pressure import (
-    derive_nodal_area_crossings as derive_nodal_area_crossings,
-)
-from .nodal_remainder_pressure import TwoLevelNodalReturn as TwoLevelNodalReturn
-from .nodal_remainder_pressure import (
-    derive_two_level_nodal_return as derive_two_level_nodal_return,
-)
-from .nodal_remainder_pressure import FiniteLevelNodalReturn as FiniteLevelNodalReturn
-from .nodal_remainder_pressure import (
-    derive_finite_level_nodal_return as derive_finite_level_nodal_return,
-)
-from .nodal_remainder_pressure import (
-    NodalRemainderCycleGradient as NodalRemainderCycleGradient,
-)
-from .nodal_remainder_pressure import (
-    observe_nodal_remainder_cycle_gradient as observe_nodal_remainder_cycle_gradient,
-)
-from .c6_pressure_lattice import C6PressureLatticeRow as C6PressureLatticeRow
-from .c6_pressure_lattice import (
-    C6PressureLatticeReference as C6PressureLatticeReference,
-)
-from .c6_pressure_lattice import (
-    C6PressureLatticeObservation as C6PressureLatticeObservation,
-)
-from .c6_pressure_lattice import (
-    derive_c6_pressure_lattice as derive_c6_pressure_lattice,
-)
-from .c6_pressure_lattice import (
-    observe_c6_pressure_lattice as observe_c6_pressure_lattice,
-)
-from .c6_pressure_lattice import C6PressureSignSector as C6PressureSignSector
-from .c6_pressure_lattice import C6PressureSectorExit as C6PressureSectorExit
-from .c6_pressure_lattice import (
-    derive_c6_pressure_sign_sector as derive_c6_pressure_sign_sector,
-)
-from .c6_pressure_lattice import (
-    observe_c6_pressure_sector_exit as observe_c6_pressure_sector_exit,
-)
-from .c6_pressure_lattice import C6FrozenPressureStencil as C6FrozenPressureStencil
-from .c6_pressure_lattice import (
-    observe_c6_frozen_pressure_stencil as observe_c6_frozen_pressure_stencil,
-)
-from .c6_phase_orbit import C6CouplingCoherencePhaseStep as C6CouplingCoherencePhaseStep
-from .c6_phase_orbit import (
-    C6CouplingCoherencePhaseOrbit as C6CouplingCoherencePhaseOrbit,
-)
-from .c6_phase_orbit import (
-    observe_c6_coupling_coherence_phase_step as observe_c6_coupling_coherence_phase_step,
-)
-from .c6_phase_orbit import (
-    derive_c6_coupling_coherence_phase_orbit as derive_c6_coupling_coherence_phase_orbit,
-)
-from .c6_carried_profile import C6CarriedProfile as C6CarriedProfile
-from .c6_carried_profile import derive_c6_carried_profile as derive_c6_carried_profile
-from .c6_carried_profile import C6CarriedProfileStep as C6CarriedProfileStep
-from .c6_carried_profile import (
-    observe_c6_carried_profile_step as observe_c6_carried_profile_step,
-)
-from .c6_carried_tube import C6CarriedContraction as C6CarriedContraction
-from .c6_carried_tube import (
-    derive_c6_carried_contraction as derive_c6_carried_contraction,
-)
-from .c6_carried_tube import C6CarriedTube as C6CarriedTube
-from .c6_carried_tube import derive_c6_carried_tube as derive_c6_carried_tube
-from .c6_carried_tube import C6CarriedBandHorizon as C6CarriedBandHorizon
-from .c6_carried_tube import (
-    derive_c6_carried_band_horizon as derive_c6_carried_band_horizon,
-)
-from .c6_carried_tube import C6CarriedCutExclusion as C6CarriedCutExclusion
-from .c6_carried_tube import (
-    observe_c6_carried_cut_exclusion as observe_c6_carried_cut_exclusion,
-)
-from .c6_carried_closure import C6CarriedClosure as C6CarriedClosure
-from .c6_carried_closure import derive_c6_carried_closure as derive_c6_carried_closure
-from .c6_carried_balance import C6CarriedPressurePoint as C6CarriedPressurePoint
-from .c6_carried_balance import (
-    observe_c6_carried_pressure_point as observe_c6_carried_pressure_point,
-)
-from .c6_carried_balance import C6CarriedPressureBalance as C6CarriedPressureBalance
-from .c6_carried_balance import (
-    derive_c6_carried_pressure_balance as derive_c6_carried_pressure_balance,
-)
-from .c6_carried_passage import (
-    C6CarriedPositivePressurePassage as C6CarriedPositivePressurePassage,
-)
-from .c6_carried_passage import (
-    derive_c6_carried_positive_pressure_passage as derive_c6_carried_positive_pressure_passage,
-)
-from .c6_carried_cell_escape import (
-    C6CarriedCompleteCellObstruction as C6CarriedCompleteCellObstruction,
-)
-from .c6_carried_cell_escape import (
-    derive_c6_carried_complete_cell_obstruction as derive_c6_carried_complete_cell_obstruction,
-)
-from .c6_carried_cell_escape import (
-    C6CarriedCompleteCellEscape as C6CarriedCompleteCellEscape,
-)
-from .c6_carried_cell_escape import (
-    observe_c6_carried_complete_cell_escape as observe_c6_carried_complete_cell_escape,
-)
-from .c6_carried_cell_graph import C6CarriedCellGraph as C6CarriedCellGraph
-from .c6_carried_cell_graph import (
-    derive_c6_carried_cell_graph as derive_c6_carried_cell_graph,
-)
-from .c6_carried_viability import C6CarriedViabilityBox as C6CarriedViabilityBox
-from .c6_carried_viability import (
-    C6CarriedViabilityIteration as C6CarriedViabilityIteration,
-)
-from .c6_carried_viability import C6CarriedViability as C6CarriedViability
-from .c6_carried_viability import (
-    derive_c6_carried_viability as derive_c6_carried_viability,
-)
-from .c6_carried_viability import C6CarriedForwardZone as C6CarriedForwardZone
-from .c6_carried_viability import C6CarriedPairBarrier as C6CarriedPairBarrier
-from .c6_carried_viability import C6CarriedForwardIteration as C6CarriedForwardIteration
-from .c6_carried_viability import C6CarriedForwardEnvelope as C6CarriedForwardEnvelope
-from .c6_carried_viability import (
-    derive_c6_carried_forward_envelope as derive_c6_carried_forward_envelope,
-)
-from .c6_carried_viability import C6CarriedPredecessorLayer as C6CarriedPredecessorLayer
-from .c6_carried_viability import C6CarriedPredecessors as C6CarriedPredecessors
-from .c6_carried_viability import (
-    derive_c6_carried_predecessors as derive_c6_carried_predecessors,
-)
-from .c6_carried_viability import C6CarriedRegionIteration as C6CarriedRegionIteration
-from .c6_carried_viability import C6CarriedRegionExclusion as C6CarriedRegionExclusion
-from .c6_carried_viability import C6CarriedRegionExclusions as C6CarriedRegionExclusions
-from .c6_carried_viability import (
-    derive_c6_carried_region_exclusions as derive_c6_carried_region_exclusions,
-)
-from .c6_carried_viability import (
-    C6CarriedReachableIteration as C6CarriedReachableIteration,
-)
-from .c6_carried_viability import (
-    C6CarriedReachableEnvelope as C6CarriedReachableEnvelope,
-)
-from .c6_carried_viability import (
-    derive_c6_carried_reachable_envelope as derive_c6_carried_reachable_envelope,
-)
-from .c6_carried_excursion import C6CarriedLinearExtremum as C6CarriedLinearExtremum
-from .c6_carried_excursion import C6CarriedExcursionIngress as C6CarriedExcursionIngress
-from .c6_carried_excursion import (
-    C6CarriedExcursionExclusion as C6CarriedExcursionExclusion,
-)
-from .c6_carried_excursion import (
-    derive_c6_carried_excursion_exclusion as derive_c6_carried_excursion_exclusion,
-)
-from .c6_carried_excursion import (
-    C6CarriedExcursionTransition as C6CarriedExcursionTransition,
-)
-from .c6_carried_excursion import (
-    C6CarriedModeExcursionExclusion as C6CarriedModeExcursionExclusion,
-)
-from .c6_carried_excursion import (
-    derive_c6_carried_mode_excursion_exclusion as derive_c6_carried_mode_excursion_exclusion,
-)
-from .c6_carried_return import C6CarriedReturnTransition as C6CarriedReturnTransition
-from .c6_carried_return import C6CarriedReturnIteration as C6CarriedReturnIteration
-from .c6_carried_return import C6CarriedReturnEnvelope as C6CarriedReturnEnvelope
-from .c6_carried_return import (
-    derive_c6_carried_return_envelope as derive_c6_carried_return_envelope,
-)
-from .c6_carried_return import (
-    C6CarriedReturnRegionExclusion as C6CarriedReturnRegionExclusion,
-)
-from .c6_carried_return import (
-    C6CarriedReturnRegionExclusions as C6CarriedReturnRegionExclusions,
-)
-from .c6_carried_return import (
-    derive_c6_carried_return_region_exclusions as derive_c6_carried_return_region_exclusions,
-)
-from .c6_carried_return import (
-    C6CarriedReturnUnionExclusion as C6CarriedReturnUnionExclusion,
-)
-from .c6_carried_return import (
-    C6CarriedReturnUnionExclusions as C6CarriedReturnUnionExclusions,
-)
-from .c6_carried_return import (
-    derive_c6_carried_return_union_exclusions as derive_c6_carried_return_union_exclusions,
-)
-from .c6_carried_return import (
-    C6CarriedReturnCountWitness as C6CarriedReturnCountWitness,
-)
-from .c6_carried_return import (
-    C6CarriedReturnCountRelaxation as C6CarriedReturnCountRelaxation,
-)
-from .c6_carried_return import (
-    derive_c6_carried_return_count_relaxation as derive_c6_carried_return_count_relaxation,
-)
-from .c6_carried_return import C6CarriedReturnWordBudget as C6CarriedReturnWordBudget
-from .c6_carried_return import (
-    derive_c6_carried_return_word_budget as derive_c6_carried_return_word_budget,
-)
-from .c6_carried_return import (
-    C6CarriedReturnMemoryEnvelope as C6CarriedReturnMemoryEnvelope,
-)
-from .c6_carried_return import (
-    derive_c6_carried_return_memory_envelope as derive_c6_carried_return_memory_envelope,
-)
-from .c6_carried_return import (
-    C6CarriedReturnMemoryRegionExclusion as C6CarriedReturnMemoryRegionExclusion,
-)
-from .c6_carried_return import (
-    C6CarriedReturnMemoryRegionExclusions as C6CarriedReturnMemoryRegionExclusions,
-)
-from .c6_carried_return import (
-    derive_c6_carried_return_memory_region_exclusions as derive_c6_carried_return_memory_region_exclusions,
-)
-from .c6_carried_return import (
-    C6CarriedReturnExcludedPiece as C6CarriedReturnExcludedPiece,
-)
-from .c6_carried_return import (
-    C6CarriedReturnSafeSubtraction as C6CarriedReturnSafeSubtraction,
-)
-from .c6_carried_return import (
-    C6CarriedReturnSafePartition as C6CarriedReturnSafePartition,
-)
-from .c6_carried_return import (
-    C6CarriedReturnSafePartitionRegionExclusions as C6CarriedReturnSafePartitionRegionExclusions,
-)
-from .c6_carried_return import (
-    C6CarriedReturnPredecessorPiece as C6CarriedReturnPredecessorPiece,
-)
-from .c6_carried_return import (
-    C6CarriedReturnPredecessorLayer as C6CarriedReturnPredecessorLayer,
-)
-from .c6_carried_return import (
-    C6CarriedReturnPredecessorPartition as C6CarriedReturnPredecessorPartition,
-)
-from .c6_carried_return import (
-    derive_c6_carried_return_safe_partition as derive_c6_carried_return_safe_partition,
-)
-from .c6_carried_return import (
-    derive_c6_carried_return_safe_partition_region_exclusions as derive_c6_carried_return_safe_partition_region_exclusions,
-)
-from .c6_carried_return import (
-    C6CarriedReturnCoverSchedule as C6CarriedReturnCoverSchedule,
-)
-from .c6_carried_return import C6CarriedReturnCoverCheck as C6CarriedReturnCoverCheck
-from .c6_carried_return import C6CarriedReturnSafeCover as C6CarriedReturnSafeCover
-from .c6_carried_return import (
-    C6CarriedReturnSafeCoverRegionExclusions as C6CarriedReturnSafeCoverRegionExclusions,
-)
-from .c6_carried_return import (
-    derive_c6_carried_return_safe_cover as derive_c6_carried_return_safe_cover,
-)
-from .c6_carried_return import (
-    derive_c6_carried_return_safe_cover_region_exclusions as derive_c6_carried_return_safe_cover_region_exclusions,
-)
-from .c6_carried_mean_cylinder import (
-    C6CarriedMeanCylinderObstruction as C6CarriedMeanCylinderObstruction,
-)
-from .c6_carried_mean_cylinder import (
-    derive_c6_carried_mean_cylinder_obstruction as derive_c6_carried_mean_cylinder_obstruction,
-)
-from .c6_carried_mean_cylinder import (
-    C6CarriedMeanCylinderBoundary as C6CarriedMeanCylinderBoundary,
-)
-from .c6_carried_mean_cylinder import (
-    C6CarriedMeanCylinderEscape as C6CarriedMeanCylinderEscape,
-)
-from .c6_carried_mean_cylinder import (
-    observe_c6_carried_mean_cylinder_escape as observe_c6_carried_mean_cylinder_escape,
-)
-from .c6_carried_affine_mean import (
-    C6CarriedAffineMeanObstruction as C6CarriedAffineMeanObstruction,
-)
-from .c6_carried_affine_mean import (
-    derive_c6_carried_affine_mean_obstruction as derive_c6_carried_affine_mean_obstruction,
-)
-from .c6_carried_affine_mean import (
-    C6CarriedAffineMeanBoundary as C6CarriedAffineMeanBoundary,
-)
-from .c6_carried_affine_mean import (
-    C6CarriedAffineMeanEscape as C6CarriedAffineMeanEscape,
-)
-from .c6_carried_affine_mean import (
-    observe_c6_carried_affine_mean_escape as observe_c6_carried_affine_mean_escape,
-)
-from .c6_carried_relay import C6CarriedRelay as C6CarriedRelay
-from .c6_carried_relay import C6CarriedRelayAxis as C6CarriedRelayAxis
-from .c6_carried_relay import C6CarriedRelayPoint as C6CarriedRelayPoint
-from .c6_carried_relay import derive_c6_carried_relay as derive_c6_carried_relay
-from .c6_carried_relay import C6CarriedRelayExit as C6CarriedRelayExit
-from .c6_carried_relay import (
-    observe_c6_carried_relay_exit as observe_c6_carried_relay_exit,
-)
-from .c6_carried_relay import C6CarriedLocalRelayBudget as C6CarriedLocalRelayBudget
-from .c6_carried_relay import (
-    derive_c6_carried_local_relay_budget as derive_c6_carried_local_relay_budget,
-)
-from .c6_carried_relay import C6CarriedLocalRelayPoint as C6CarriedLocalRelayPoint
-from .c6_carried_relay import C6CarriedLocalRelayExit as C6CarriedLocalRelayExit
-from .c6_carried_relay import (
-    observe_c6_carried_local_relay_exit as observe_c6_carried_local_relay_exit,
-)
 from .binary64_nodal_flow import Binary64QuarterSubstep as Binary64QuarterSubstep
 from .binary64_nodal_flow import Binary64UnitQuarterFlow as Binary64UnitQuarterFlow
 from .binary64_nodal_flow import (
@@ -632,11 +285,6 @@ from .coupling_winding import (
 from .coupling_winding import (
     bound_c6_winding_uniform_defects as bound_c6_winding_uniform_defects,
 )
-from .interactions import InteractionResult as InteractionResult
-from .interactions import em_like as em_like
-from .interactions import weak_like as weak_like
-from .interactions import strong_like as strong_like
-from .interactions import gravity_like as gravity_like
 from .life import LifeTelemetry as LifeTelemetry
 from .life import compute_self_generation as compute_self_generation
 from .life import compute_autopoietic_coefficient as compute_autopoietic_coefficient
@@ -717,44 +365,6 @@ from .emergent_particles import WindingSector as WindingSector
 from .emergent_particles import classify_winding_sector as classify_winding_sector
 from .emergent_particles import winding_number as winding_number
 from .emergent_particles import winding_ring as winding_ring
-from .emergent_particles import EmergentParticle as EmergentParticle
-from .emergent_particles import classify_particle as classify_particle
-from .dissipative_conservation import DissipativeSnapshot as DissipativeSnapshot
-from .dissipative_conservation import DissipativeBalance as DissipativeBalance
-from .dissipative_conservation import DissipativeTimeSeries as DissipativeTimeSeries
-from .dissipative_conservation import (
-    DissipativeConservationTracker as DissipativeConservationTracker,
-)
-from .dissipative_conservation import (
-    capture_dissipative_snapshot as capture_dissipative_snapshot,
-)
-from .dissipative_conservation import (
-    compute_dissipation_bound as compute_dissipation_bound,
-)
-from .dissipative_conservation import (
-    compute_dissipator_action as compute_dissipator_action,
-)
-from .dissipative_conservation import (
-    compute_purity_decay_bound as compute_purity_decay_bound,
-)
-from .dissipative_conservation import (
-    verify_dissipative_balance as verify_dissipative_balance,
-)
-from .dissipative_conservation import (
-    predict_amplitude_damping_purity as predict_amplitude_damping_purity,
-)
-from .dissipative_conservation import (
-    predict_dephasing_purity as predict_dephasing_purity,
-)
-from .dissipative_conservation import (
-    analyze_dissipation_rates as analyze_dissipation_rates,
-)
-from .dissipative_conservation import (
-    classify_dissipative_regime as classify_dissipative_regime,
-)
-from .dissipative_conservation import (
-    steady_state_from_generator as steady_state_from_generator,
-)
 from .integrity import StructuralIntegrityMonitor as StructuralIntegrityMonitor
 from .integrity import StructuralIntegrityViolation as StructuralIntegrityViolation
 from .integrity import MonitorMode as MonitorMode
@@ -1039,100 +649,6 @@ from .spectral_conservation import (
     compute_spectral_energy_conservation as compute_spectral_energy_conservation,
 )
 from .spectral_conservation import classify_spectral_modes as classify_spectral_modes
-from .variational import ConjugatePair as ConjugatePair
-from .variational import LagrangianSnapshot as LagrangianSnapshot
-from .variational import EulerLagrangeResidual as EulerLagrangeResidual
-from .variational import SymplecticCheck as SymplecticCheck
-from .variational import GrammarStationarityAnalysis as GrammarStationarityAnalysis
-from .variational import CriticalPointAnalysis as CriticalPointAnalysis
-from .variational import VariationalTimeSeries as VariationalTimeSeries
-from .variational import VariationalTracker as VariationalTracker
-from .variational import compute_kinetic_density as compute_kinetic_density
-from .variational import compute_potential_density as compute_potential_density
-from .variational import compute_lagrangian_density as compute_lagrangian_density
-from .variational import compute_hamiltonian_density as compute_hamiltonian_density
-from .variational import compute_interaction_density as compute_interaction_density
-from .variational import translate_sectors as translate_sectors
-from .variational import identify_conjugate_pairs as identify_conjugate_pairs
-from .variational import compute_phase_space_volume as compute_phase_space_volume
-from .variational import (
-    compute_poisson_bracket_estimate as compute_poisson_bracket_estimate,
-)
-from .variational import capture_lagrangian_snapshot as capture_lagrangian_snapshot
-from .variational import (
-    compute_euler_lagrange_residual as compute_euler_lagrange_residual,
-)
-from .variational import compute_action_functional as compute_action_functional
-from .variational import check_symplectic_preservation as check_symplectic_preservation
-from .variational import classify_operator_canonical as classify_operator_canonical
-from .variational import analyze_grammar_stationarity as analyze_grammar_stationarity
-from .variational import (
-    analyze_potential_critical_points as analyze_potential_critical_points,
-)
-from .variational import compute_variational_suite as compute_variational_suite
-from .symplectic_substrate import PhaseSpacePoint as PhaseSpacePoint
-from .symplectic_substrate import (
-    CanonicalStructureCertificate as CanonicalStructureCertificate,
-)
-from .symplectic_substrate import NoetherChargeCertificate as NoetherChargeCertificate
-from .symplectic_substrate import (
-    HermitianStructureCertificate as HermitianStructureCertificate,
-)
-from .symplectic_substrate import IntegrabilityCertificate as IntegrabilityCertificate
-from .symplectic_substrate import PoincareCartanCertificate as PoincareCartanCertificate
-from .symplectic_substrate import (
-    MarsdenWeinsteinCertificate as MarsdenWeinsteinCertificate,
-)
-from .symplectic_substrate import (
-    PolarizationSymmetryCertificate as PolarizationSymmetryCertificate,
-)
-from .symplectic_substrate import SubstrateGeometryReport as SubstrateGeometryReport
-from .symplectic_substrate import extract_phase_space_point as extract_phase_space_point
-from .symplectic_substrate import symplectic_form_matrix as symplectic_form_matrix
-from .symplectic_substrate import (
-    symplectic_pullback_residual as symplectic_pullback_residual,
-)
-from .symplectic_substrate import complex_structure_matrix as complex_structure_matrix
-from .symplectic_substrate import compatible_metric_matrix as compatible_metric_matrix
-from .symplectic_substrate import substrate_hamiltonian as substrate_hamiltonian
-from .symplectic_substrate import background_potential as background_potential
-from .symplectic_substrate import hamiltonian_vector_field as hamiltonian_vector_field
-from .symplectic_substrate import poisson_bracket as poisson_bracket
-from .symplectic_substrate import canonical_bracket_table as canonical_bracket_table
-from .symplectic_substrate import liouville_divergence as liouville_divergence
-from .symplectic_substrate import (
-    verify_canonical_structure as verify_canonical_structure,
-)
-from .symplectic_substrate import evolve_substrate_flow as evolve_substrate_flow
-from .symplectic_substrate import geometric_sector_energy as geometric_sector_energy
-from .symplectic_substrate import potential_sector_energy as potential_sector_energy
-from .symplectic_substrate import noether_charges as noether_charges
-from .symplectic_substrate import (
-    verify_noether_conservation as verify_noether_conservation,
-)
-from .symplectic_substrate import to_complex_coordinates as to_complex_coordinates
-from .symplectic_substrate import kahler_potential as kahler_potential
-from .symplectic_substrate import (
-    verify_hermitian_structure as verify_hermitian_structure,
-)
-from .symplectic_substrate import to_action_angle as to_action_angle
-from .symplectic_substrate import verify_integrability as verify_integrability
-from .symplectic_substrate import substrate_flow_matrix as substrate_flow_matrix
-from .symplectic_substrate import loop_action_integral as loop_action_integral
-from .symplectic_substrate import verify_poincare_cartan as verify_poincare_cartan
-from .symplectic_substrate import diagonal_moment_map as diagonal_moment_map
-from .symplectic_substrate import (
-    reduced_symplectic_form_matrix as reduced_symplectic_form_matrix,
-)
-from .symplectic_substrate import (
-    verify_symplectic_reduction as verify_symplectic_reduction,
-)
-from .symplectic_substrate import polarization_vector as polarization_vector
-from .symplectic_substrate import polarization_density as polarization_density
-from .symplectic_substrate import (
-    verify_polarization_symmetry as verify_polarization_symmetry,
-)
-from .symplectic_substrate import verify_substrate_geometry as verify_substrate_geometry
 from .structural_diffusion import (
     StructuralDiffusionCertificate as StructuralDiffusionCertificate,
 )
@@ -1200,44 +716,6 @@ from .structural_diffusion import (
     verify_structural_random_walk as verify_structural_random_walk,
 )
 from .structural_diffusion import verify_structural_flow as verify_structural_flow
-from .gauge import GaugeSnapshot as GaugeSnapshot
-from .gauge import GaugeInvarianceResult as GaugeInvarianceResult
-from .gauge import apply_gauge_transformation as apply_gauge_transformation
-from .gauge import compute_gauge_connection as compute_gauge_connection
-from .gauge import compute_gauge_curvature as compute_gauge_curvature
-from .gauge import compute_covariant_derivative as compute_covariant_derivative
-from .gauge import (
-    compute_covariant_derivative_magnitude as compute_covariant_derivative_magnitude,
-)
-from .gauge import compute_topological_norm as compute_topological_norm
-from .gauge import compute_chirality_norm as compute_chirality_norm
-from .gauge import compute_dual_topological_charge as compute_dual_topological_charge
-from .gauge import compute_dual_chirality as compute_dual_chirality
-from .gauge import verify_gauge_invariance as verify_gauge_invariance
-from .gauge import capture_gauge_snapshot as capture_gauge_snapshot
-from .gauge import classify_interaction_regime as classify_interaction_regime
-from .gauge import classify_network_regimes as classify_network_regimes
-from .gauge import compute_yang_mills_action as compute_yang_mills_action
-from .gauge import (
-    compute_gauge_energy_decomposition as compute_gauge_energy_decomposition,
-)
-from .gauge import YangMillsFieldEquations as YangMillsFieldEquations
-from .gauge import BianchiIdentityResult as BianchiIdentityResult
-from .gauge import InteractionRegimeMetrics as InteractionRegimeMetrics
-from .gauge import NetworkInteractionProfile as NetworkInteractionProfile
-from .gauge import N_REGIMES as N_REGIMES
-from .gauge import REGIME_ACTIVITY_SHARE as REGIME_ACTIVITY_SHARE
-from .gauge import compute_matter_current as compute_matter_current
-from .gauge import compute_yang_mills_equations as compute_yang_mills_equations
-from .gauge import verify_bianchi_identity as verify_bianchi_identity
-from .gauge import compute_gauss_law_residual as compute_gauss_law_residual
-from .gauge import compute_gauge_coupling_constant as compute_gauge_coupling_constant
-from .gauge import (
-    classify_interaction_regime_formal as classify_interaction_regime_formal,
-)
-from .gauge import (
-    compute_network_interaction_profile as compute_network_interaction_profile,
-)
 from .phase_transition import Phase as Phase
 from .phase_transition import PhaseTransitionTelemetry as PhaseTransitionTelemetry
 from .phase_transition import PhaseSnapshot as PhaseSnapshot
@@ -1255,17 +733,6 @@ from .phase_scaling import SizePowerLawFit as SizePowerLawFit
 from .phase_scaling import PhaseScalingDiagnostic as PhaseScalingDiagnostic
 from .phase_scaling import (
     analyze_phase_finite_size_scaling as analyze_phase_finite_size_scaling,
-)
-from .topology_transitions import NodalTopologySnapshot as NodalTopologySnapshot
-from .topology_transitions import NodalTopologyStep as NodalTopologyStep
-from .topology_transitions import (
-    NodalTopologyTransitionCertificate as NodalTopologyTransitionCertificate,
-)
-from .topology_transitions import (
-    capture_nodal_topology_snapshot as capture_nodal_topology_snapshot,
-)
-from .topology_transitions import (
-    detect_nodal_topology_transitions as detect_nodal_topology_transitions,
 )
 from .lyapunov import U2PolicyRole as U2PolicyRole
 from .lyapunov import OperatorPolicyMultiplier as OperatorPolicyMultiplier
@@ -1293,10 +760,6 @@ from .lyapunov import compute_operator_energy_bound as compute_operator_energy_b
 from .lyapunov import verify_operator_lyapunov as verify_operator_lyapunov
 from .lyapunov import compute_sequence_energy_bound as compute_sequence_energy_bound
 from .lyapunov import prove_sequence_lyapunov as prove_sequence_lyapunov
-from .metriplectic import (
-    MetriplecticProductCertificate as MetriplecticProductCertificate,
-)
-from .metriplectic import verify_metriplectic_product as verify_metriplectic_product
 from .multiscale_coherence import U5CoherenceAssessment as U5CoherenceAssessment
 from .multiscale_coherence import (
     assess_u5_parent_child_coherence as assess_u5_parent_child_coherence,
@@ -1348,42 +811,6 @@ from .temporal_identifiability import (
 )
 from .lyapunov import analyze_spectral_gap as analyze_spectral_gap
 from .lyapunov import analyze_operator_convergence as analyze_operator_convergence
-from .conservation_gauge_unification import (
-    GrammarSymmetryMapping as GrammarSymmetryMapping,
-)
-from .conservation_gauge_unification import (
-    ActionEnergyConsistency as ActionEnergyConsistency,
-)
-from .conservation_gauge_unification import (
-    NoetherGaugeDecomposition as NoetherGaugeDecomposition,
-)
-from .conservation_gauge_unification import (
-    GaugeConservationCoupling as GaugeConservationCoupling,
-)
-from .conservation_gauge_unification import (
-    SymplecticGaugeCompatibility as SymplecticGaugeCompatibility,
-)
-from .conservation_gauge_unification import (
-    ConservationGaugeUnification as ConservationGaugeUnification,
-)
-from .conservation_gauge_unification import (
-    compute_grammar_symmetry_mapping as compute_grammar_symmetry_mapping,
-)
-from .conservation_gauge_unification import (
-    verify_action_energy_consistency as verify_action_energy_consistency,
-)
-from .conservation_gauge_unification import (
-    compute_noether_gauge_decomposition as compute_noether_gauge_decomposition,
-)
-from .conservation_gauge_unification import (
-    compute_gauge_conservation_coupling as compute_gauge_conservation_coupling,
-)
-from .conservation_gauge_unification import (
-    verify_symplectic_gauge_compatibility as verify_symplectic_gauge_compatibility,
-)
-from .conservation_gauge_unification import (
-    run_conservation_gauge_unification as run_conservation_gauge_unification,
-)
 
 __all__ = [
     "RegionalAffineClosure",
@@ -1510,14 +937,6 @@ __all__ = [
     "P2Binary64CouplingReference",
     "derive_p2_binary64_coupling_lattice",
     "observe_p2_binary64_coupling_lattice",
-    "CompatibleCapacityBalance",
-    "CouplingSupportObservation",
-    "derive_compatible_capacity_balance",
-    "observe_coupling_support",
-    "AntipodalRegionPhaseBalance",
-    "AntipodalRegionPhaseResponse",
-    "derive_antipodal_region_phase_balance",
-    "observe_antipodal_region_phase_response",
     "PhaseResponseReference",
     "derive_phase_response",
     "C6WindingPhaseReference",
@@ -1547,149 +966,6 @@ __all__ = [
     "NodalRemainderItineraryCell",
     "NodalRemainderItinerary",
     "derive_nodal_remainder_itinerary",
-    "Binary64PressureEquilibriumRow",
-    "Binary64C6PressureEquilibriumObstruction",
-    "derive_binary64_c6_pressure_equilibrium_obstruction",
-    "NodalRemainderPressureReadout",
-    "observe_nodal_remainder_pressure_readout",
-    "PeriodicPhaseSourceBudget",
-    "PeriodicPhaseSourceCompensation",
-    "derive_periodic_phase_source_budget",
-    "observe_periodic_phase_source_compensation",
-    "FiniteNodalPressureDrift",
-    "observe_finite_nodal_pressure_drift",
-    "NodalAreaCrossing",
-    "NodalAreaCrossings",
-    "derive_nodal_area_crossings",
-    "TwoLevelNodalReturn",
-    "derive_two_level_nodal_return",
-    "FiniteLevelNodalReturn",
-    "derive_finite_level_nodal_return",
-    "NodalRemainderCycleGradient",
-    "observe_nodal_remainder_cycle_gradient",
-    "C6PressureLatticeRow",
-    "C6PressureLatticeReference",
-    "C6PressureLatticeObservation",
-    "derive_c6_pressure_lattice",
-    "observe_c6_pressure_lattice",
-    "C6PressureSignSector",
-    "C6PressureSectorExit",
-    "derive_c6_pressure_sign_sector",
-    "observe_c6_pressure_sector_exit",
-    "C6FrozenPressureStencil",
-    "observe_c6_frozen_pressure_stencil",
-    "C6CouplingCoherencePhaseStep",
-    "C6CouplingCoherencePhaseOrbit",
-    "observe_c6_coupling_coherence_phase_step",
-    "derive_c6_coupling_coherence_phase_orbit",
-    "C6CarriedProfile",
-    "derive_c6_carried_profile",
-    "C6CarriedProfileStep",
-    "observe_c6_carried_profile_step",
-    "C6CarriedContraction",
-    "derive_c6_carried_contraction",
-    "C6CarriedTube",
-    "derive_c6_carried_tube",
-    "C6CarriedBandHorizon",
-    "derive_c6_carried_band_horizon",
-    "C6CarriedCutExclusion",
-    "observe_c6_carried_cut_exclusion",
-    "C6CarriedClosure",
-    "derive_c6_carried_closure",
-    "C6CarriedPressurePoint",
-    "observe_c6_carried_pressure_point",
-    "C6CarriedPressureBalance",
-    "derive_c6_carried_pressure_balance",
-    "C6CarriedPositivePressurePassage",
-    "derive_c6_carried_positive_pressure_passage",
-    "C6CarriedCompleteCellObstruction",
-    "derive_c6_carried_complete_cell_obstruction",
-    "C6CarriedCompleteCellEscape",
-    "observe_c6_carried_complete_cell_escape",
-    "C6CarriedCellGraph",
-    "derive_c6_carried_cell_graph",
-    "C6CarriedViabilityBox",
-    "C6CarriedViabilityIteration",
-    "C6CarriedViability",
-    "derive_c6_carried_viability",
-    "C6CarriedForwardZone",
-    "C6CarriedPairBarrier",
-    "C6CarriedForwardIteration",
-    "C6CarriedForwardEnvelope",
-    "derive_c6_carried_forward_envelope",
-    "C6CarriedPredecessorLayer",
-    "C6CarriedPredecessors",
-    "derive_c6_carried_predecessors",
-    "C6CarriedRegionIteration",
-    "C6CarriedRegionExclusion",
-    "C6CarriedRegionExclusions",
-    "derive_c6_carried_region_exclusions",
-    "C6CarriedReachableIteration",
-    "C6CarriedReachableEnvelope",
-    "derive_c6_carried_reachable_envelope",
-    "C6CarriedLinearExtremum",
-    "C6CarriedExcursionIngress",
-    "C6CarriedExcursionExclusion",
-    "derive_c6_carried_excursion_exclusion",
-    "C6CarriedExcursionTransition",
-    "C6CarriedModeExcursionExclusion",
-    "derive_c6_carried_mode_excursion_exclusion",
-    "C6CarriedReturnTransition",
-    "C6CarriedReturnIteration",
-    "C6CarriedReturnEnvelope",
-    "derive_c6_carried_return_envelope",
-    "C6CarriedReturnRegionExclusion",
-    "C6CarriedReturnRegionExclusions",
-    "derive_c6_carried_return_region_exclusions",
-    "C6CarriedReturnUnionExclusion",
-    "C6CarriedReturnUnionExclusions",
-    "derive_c6_carried_return_union_exclusions",
-    "C6CarriedReturnCountWitness",
-    "C6CarriedReturnCountRelaxation",
-    "derive_c6_carried_return_count_relaxation",
-    "C6CarriedReturnWordBudget",
-    "derive_c6_carried_return_word_budget",
-    "C6CarriedReturnMemoryEnvelope",
-    "derive_c6_carried_return_memory_envelope",
-    "C6CarriedReturnMemoryRegionExclusion",
-    "C6CarriedReturnMemoryRegionExclusions",
-    "derive_c6_carried_return_memory_region_exclusions",
-    "C6CarriedReturnExcludedPiece",
-    "C6CarriedReturnSafeSubtraction",
-    "C6CarriedReturnSafePartition",
-    "C6CarriedReturnSafePartitionRegionExclusions",
-    "C6CarriedReturnPredecessorPiece",
-    "C6CarriedReturnPredecessorLayer",
-    "C6CarriedReturnPredecessorPartition",
-    "derive_c6_carried_return_safe_partition",
-    "derive_c6_carried_return_safe_partition_region_exclusions",
-    "C6CarriedReturnCoverSchedule",
-    "C6CarriedReturnCoverCheck",
-    "C6CarriedReturnSafeCover",
-    "C6CarriedReturnSafeCoverRegionExclusions",
-    "derive_c6_carried_return_safe_cover",
-    "derive_c6_carried_return_safe_cover_region_exclusions",
-    "C6CarriedMeanCylinderObstruction",
-    "derive_c6_carried_mean_cylinder_obstruction",
-    "C6CarriedMeanCylinderBoundary",
-    "C6CarriedMeanCylinderEscape",
-    "observe_c6_carried_mean_cylinder_escape",
-    "C6CarriedAffineMeanObstruction",
-    "derive_c6_carried_affine_mean_obstruction",
-    "C6CarriedAffineMeanBoundary",
-    "C6CarriedAffineMeanEscape",
-    "observe_c6_carried_affine_mean_escape",
-    "C6CarriedRelay",
-    "C6CarriedRelayAxis",
-    "C6CarriedRelayPoint",
-    "derive_c6_carried_relay",
-    "C6CarriedRelayExit",
-    "observe_c6_carried_relay_exit",
-    "C6CarriedLocalRelayBudget",
-    "derive_c6_carried_local_relay_budget",
-    "C6CarriedLocalRelayPoint",
-    "C6CarriedLocalRelayExit",
-    "observe_c6_carried_local_relay_exit",
     "Binary64QuarterSubstep",
     "Binary64UnitQuarterFlow",
     "observe_binary64_unit_quarter_flow",
@@ -1701,11 +977,6 @@ __all__ = [
     "observe_c6_winding_defect",
     "bound_c6_winding_defect_prefix",
     "bound_c6_winding_uniform_defects",
-    "InteractionResult",
-    "em_like",
-    "weak_like",
-    "strong_like",
-    "gravity_like",
     "LifeTelemetry",
     "compute_self_generation",
     "compute_autopoietic_coefficient",
@@ -1764,22 +1035,6 @@ __all__ = [
     "classify_winding_sector",
     "winding_number",
     "winding_ring",
-    "EmergentParticle",
-    "classify_particle",
-    "DissipativeSnapshot",
-    "DissipativeBalance",
-    "DissipativeTimeSeries",
-    "DissipativeConservationTracker",
-    "capture_dissipative_snapshot",
-    "compute_dissipation_bound",
-    "compute_dissipator_action",
-    "compute_purity_decay_bound",
-    "verify_dissipative_balance",
-    "predict_amplitude_damping_purity",
-    "predict_dephasing_purity",
-    "analyze_dissipation_rates",
-    "classify_dissipative_regime",
-    "steady_state_from_generator",
     "StructuralIntegrityMonitor",
     "StructuralIntegrityViolation",
     "MonitorMode",
@@ -1882,72 +1137,6 @@ __all__ = [
     "decompose_spectral_sectors",
     "compute_spectral_energy_conservation",
     "classify_spectral_modes",
-    "ConjugatePair",
-    "LagrangianSnapshot",
-    "EulerLagrangeResidual",
-    "SymplecticCheck",
-    "GrammarStationarityAnalysis",
-    "CriticalPointAnalysis",
-    "VariationalTimeSeries",
-    "VariationalTracker",
-    "compute_kinetic_density",
-    "compute_potential_density",
-    "compute_lagrangian_density",
-    "compute_hamiltonian_density",
-    "compute_interaction_density",
-    "translate_sectors",
-    "identify_conjugate_pairs",
-    "compute_phase_space_volume",
-    "compute_poisson_bracket_estimate",
-    "capture_lagrangian_snapshot",
-    "compute_euler_lagrange_residual",
-    "compute_action_functional",
-    "check_symplectic_preservation",
-    "classify_operator_canonical",
-    "analyze_grammar_stationarity",
-    "analyze_potential_critical_points",
-    "compute_variational_suite",
-    "PhaseSpacePoint",
-    "CanonicalStructureCertificate",
-    "NoetherChargeCertificate",
-    "HermitianStructureCertificate",
-    "IntegrabilityCertificate",
-    "PoincareCartanCertificate",
-    "MarsdenWeinsteinCertificate",
-    "PolarizationSymmetryCertificate",
-    "SubstrateGeometryReport",
-    "extract_phase_space_point",
-    "symplectic_form_matrix",
-    "symplectic_pullback_residual",
-    "complex_structure_matrix",
-    "compatible_metric_matrix",
-    "substrate_hamiltonian",
-    "background_potential",
-    "hamiltonian_vector_field",
-    "poisson_bracket",
-    "canonical_bracket_table",
-    "liouville_divergence",
-    "verify_canonical_structure",
-    "evolve_substrate_flow",
-    "geometric_sector_energy",
-    "potential_sector_energy",
-    "noether_charges",
-    "verify_noether_conservation",
-    "to_complex_coordinates",
-    "kahler_potential",
-    "verify_hermitian_structure",
-    "to_action_angle",
-    "verify_integrability",
-    "substrate_flow_matrix",
-    "loop_action_integral",
-    "verify_poincare_cartan",
-    "diagonal_moment_map",
-    "reduced_symplectic_form_matrix",
-    "verify_symplectic_reduction",
-    "polarization_vector",
-    "polarization_density",
-    "verify_polarization_symmetry",
-    "verify_substrate_geometry",
     "StructuralDiffusionCertificate",
     "HeterogeneousDiffusionStabilityCertificate",
     "SwitchingDiffusionStabilityCertificate",
@@ -1985,36 +1174,6 @@ __all__ = [
     "verify_structural_stability",
     "verify_structural_random_walk",
     "verify_structural_flow",
-    "GaugeSnapshot",
-    "GaugeInvarianceResult",
-    "apply_gauge_transformation",
-    "compute_gauge_connection",
-    "compute_gauge_curvature",
-    "compute_covariant_derivative",
-    "compute_covariant_derivative_magnitude",
-    "compute_topological_norm",
-    "compute_chirality_norm",
-    "compute_dual_topological_charge",
-    "compute_dual_chirality",
-    "verify_gauge_invariance",
-    "capture_gauge_snapshot",
-    "classify_interaction_regime",
-    "classify_network_regimes",
-    "compute_yang_mills_action",
-    "compute_gauge_energy_decomposition",
-    "YangMillsFieldEquations",
-    "BianchiIdentityResult",
-    "InteractionRegimeMetrics",
-    "NetworkInteractionProfile",
-    "N_REGIMES",
-    "REGIME_ACTIVITY_SHARE",
-    "compute_matter_current",
-    "compute_yang_mills_equations",
-    "verify_bianchi_identity",
-    "compute_gauss_law_residual",
-    "compute_gauge_coupling_constant",
-    "classify_interaction_regime_formal",
-    "compute_network_interaction_profile",
     "Phase",
     "PhaseTransitionTelemetry",
     "PhaseSnapshot",
@@ -2029,11 +1188,6 @@ __all__ = [
     "SizePowerLawFit",
     "PhaseScalingDiagnostic",
     "analyze_phase_finite_size_scaling",
-    "NodalTopologySnapshot",
-    "NodalTopologyStep",
-    "NodalTopologyTransitionCertificate",
-    "capture_nodal_topology_snapshot",
-    "detect_nodal_topology_transitions",
     "U2PolicyRole",
     "OperatorPolicyMultiplier",
     "OperatorPolicyComparison",
@@ -2058,8 +1212,6 @@ __all__ = [
     "verify_operator_lyapunov",
     "compute_sequence_energy_bound",
     "prove_sequence_lyapunov",
-    "MetriplecticProductCertificate",
-    "verify_metriplectic_product",
     "U5CoherenceAssessment",
     "assess_u5_parent_child_coherence",
     "MutationTriggerCertificate",
@@ -2083,16 +1235,4 @@ __all__ = [
     "probe_canonical_operator_identifiability",
     "analyze_spectral_gap",
     "analyze_operator_convergence",
-    "GrammarSymmetryMapping",
-    "ActionEnergyConsistency",
-    "NoetherGaugeDecomposition",
-    "GaugeConservationCoupling",
-    "SymplecticGaugeCompatibility",
-    "ConservationGaugeUnification",
-    "compute_grammar_symmetry_mapping",
-    "verify_action_energy_consistency",
-    "compute_noether_gauge_decomposition",
-    "compute_gauge_conservation_coupling",
-    "verify_symplectic_gauge_compatibility",
-    "run_conservation_gauge_unification",
 ]

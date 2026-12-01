@@ -98,9 +98,7 @@ import sys
 import tnfr.physics as physics
 
 unrequested = {
-    "tnfr.physics.c6_carried_return",
     "tnfr.physics.binary64_remesh_relative_defect",
-    "tnfr.physics.relational_sine_scale",
     "tnfr.physics.runtime_remesh_schedule_block_margin",
 }
 assert unrequested.isdisjoint(sys.modules)

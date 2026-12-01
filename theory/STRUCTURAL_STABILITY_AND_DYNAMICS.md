@@ -465,8 +465,10 @@ instead of being presented as a located critical point. Every exact maximizer
 is retained, so plateaus are marked ambiguous and any boundary contact makes
 the sampled peak unbracketed.
 
-**Implementation**: `src/tnfr/physics/phase_transition.py` provides snapshot and
-time-series classification; `src/tnfr/physics/phase_scaling.py` provides the
+**Implementation**:
+[`physics/phase_transition.py`](../src/tnfr/physics/phase_transition.py)
+provides snapshot and time-series classification;
+[`physics/phase_scaling.py`](../src/tnfr/physics/phase_scaling.py) provides the
 balanced finite-size diagnostic.
 
 ---
@@ -966,7 +968,7 @@ catalog = net.audit_operators()               # dict; 13 controlled probes
 
 - Structural-energy candidate and conservation diagnostics: [STRUCTURAL_CONSERVATION_THEOREM.md](STRUCTURAL_CONSERVATION_THEOREM.md) §8
 - Grammar U2 (stabilizer/debt policy): [UNIFIED_GRAMMAR_RULES.md](UNIFIED_GRAMMAR_RULES.md)
-- Hamiltonian/Lagrangian formulation: [TNFR_VARIATIONAL_PRINCIPLE.md](TNFR_VARIATIONAL_PRINCIPLE.md)
+- Hamiltonian/Lagrangian formulation: [TNFR_VARIATIONAL_PRINCIPLE.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md)
 - Order parameter $\mathcal{S}$: [EXTENDED_FIELDS_AND_DERIVED_QUANTITIES.md](EXTENDED_FIELDS_AND_DERIVED_QUANTITIES.md) §3.2
 - Dissipative extensions: [DISSIPATIVE_AND_OPEN_SYSTEMS.md](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/DISSIPATIVE_AND_OPEN_SYSTEMS.md)
-- Gauge structure: [GAUGE_SYMMETRY_AND_UNIFICATION.md](GAUGE_SYMMETRY_AND_UNIFICATION.md)
+- Gauge structure: [GAUGE_SYMMETRY_AND_UNIFICATION.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/GAUGE_SYMMETRY_AND_UNIFICATION.md)

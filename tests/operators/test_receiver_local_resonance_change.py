@@ -1,10 +1,10 @@
 """Receiver information after the ordinary native batch and before peer EN."""
 
+import json
 from collections.abc import Mapping
 from copy import deepcopy
 from datetime import datetime, timezone
 from fractions import Fraction
-import json
 
 import pytest
 

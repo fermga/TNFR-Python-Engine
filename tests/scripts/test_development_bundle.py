@@ -377,7 +377,7 @@ def test_modular_bundle_uses_committed_catalog_and_physical_chapter_bytes(
     with zipfile.ZipFile(report["archive"]) as archive:
         assert archive.read(prefix + CATALOG_PATH) == catalog
         assert archive.read(prefix + book.chapters[0].path) == book.chapters[0].body
-        assert len(archive.read(prefix + BOOK_PATH)) < 96 * 1024
+        assert len(archive.read(prefix + BOOK_PATH)) < 64 * 1024
 
 
 @pytest.mark.parametrize("missing", ("chapter", "compatibility"))

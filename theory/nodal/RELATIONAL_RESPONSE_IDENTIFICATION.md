@@ -109,7 +109,7 @@ tensor. Already on P2, for `delta=theta_1-theta_0` and
 `h=pi*sinc(delta)`, its Jacobiator on `(x_1,x_0,theta_0)` is
 `-(w/beta)^2*nu_0*nu_1*h'(delta)/h(delta)^3`, nonzero for
 `0<delta<pi/2` and positive capacities. Choosing a positive beta cannot repair
-that defect. The [Jacobi and cotangent owner](../TNFR_VARIATIONAL_PRINCIPLE.md#1319-structural-closure-tests-exchange-jacobi-and-the-remaining-potential)
+that defect. The [Jacobi and cotangent owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1319-structural-closure-tests-exchange-jacobi-and-the-remaining-potential)
 retains alternative geometric premises; they cannot select a coefficient of
 this unchanged tensor merely by being called variational. Selecting critical
 damping as an optimum likewise supplies an objective and constraints, rather
@@ -318,7 +318,7 @@ phase-consensus Jacobian. That detached observation does not integrate the
 constant comparison or certify a nonlinear remainder. The
 [observation contract](../../docs/contracts/relational/RELATIONAL_EXECUTION.md#phase-consensus-tangent-observation)
 separates its admitted source from the evolving nonlinear field. The
-[resonance foundation](RESONANCE_FOUNDATIONS.md#resonance-tangent) supplies
+[resonance foundation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#resonance-tangent) supplies
 the compatible full-network spectral framework and its input/output limits.
 
 <a id="prepared-coefficient-identification"></a>
@@ -735,7 +735,7 @@ prevents attraction to one such orbit from an open neighborhood of other
 energy levels; amplitude, relative timing and an attracting synchronization
 law are not selected. This consolidates the exact P2 sector equivalence in
 [section 8](RELATIONAL_EXCHANGE_ADMISSION.md#8-comparing-the-premises-before-selecting-a-model) and the
-[existing reversible cotangent sector](../TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-phase-exchange),
+[existing reversible cotangent sector](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-phase-exchange),
 rather than introducing a new oscillator mechanism. The engine already
 admits `epi_weight=0`, with effective normalized `phase_weight=1`; that
 constitutive boundary is not inferred from a desire for sustained pulses.

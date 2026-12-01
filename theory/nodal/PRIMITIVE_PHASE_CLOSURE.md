@@ -125,7 +125,7 @@ the existing implementation, without replaying the frozen native experiment.
 The result proves neither that every other writer contracts nor that all
 capacities remain equal. Positive phase contrast is also insufficient for
 positive EPI work. That separate test is the
-[joint transfer budget](../TNFR_VARIATIONAL_PRINCIPLE.md#1318-source-sensitivity-joint-work-and-the-passive-transfer-limit).
+[joint transfer budget](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1318-source-sensitivity-joint-work-and-the-passive-transfer-limit).
 Controls: [configured diameter and finite ledger](../../tests/physics/test_native_phase_diameter_budget.py).
 The [complete native relative-phase map](../NATIVE_COLLECTIVE_CALCULUS.md#native-relative-phase-descent)
 integrates this common-target cancellation with five live event maps, fresh
@@ -374,7 +374,7 @@ a=-he,\quad b=-hk-g,\quad
 Both eigenvalues are real and negative. Thus this restricted linear
 comparison cannot supply a local oscillatory contrast mode. It complements
 the nonlinear one-direction work result in
-[the variational audit](../TNFR_VARIATIONAL_PRINCIPLE.md#1314-existing-optional-feedback-pressure-consistency-before-recurrence).
+[the variational audit](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1314-existing-optional-feedback-pressure-consistency-before-recurrence).
 It is not the implemented independent-pressure system: its different
 pressure row and previously recorded inconsistency remain unchanged.
 No sign reversal or replacement coefficient is installed to manufacture
@@ -433,13 +433,13 @@ comparisons have separate owners:
 - [Permutation and form-only obstruction controls](../../tests/physics/test_phase_origin_symmetry_scope.py).
 - [Existing coordination/phase-model controls](../../tests/physics/test_phase_contrast_coordination_scope.py).
 - [Joint-state, spectrum and memory controls](../../tests/physics/test_phase_source_joint_state_scope.py).
-- [Current G3 execution gate](../research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate).
+- [Current G3 execution gate](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate).
 
 <a id="phase-premise-review"></a>
 
 ### 17.7 Contact obstructions identify closure premises, not a universal limit
 
-The [two-C5 contact results](../COHERENT_PATTERN_CONTACT.md) use held unit
+The [two-C5 contact results](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/COHERENT_PATTERN_CONTACT.md) use held unit
 capacity, fixed reciprocal support, fresh form/phase pressure and the supplied
 U3-gated sine phase row. Their continuous causal structure is triangular:
 `theta_dot=G(theta)` and `x_dot=F(x,theta)`. At the same initial phases,
@@ -537,10 +537,10 @@ potential, and their respective basins and domain boundaries remain separate.
 No revised law or trajectory is installed by this exact static comparison.
 
 **Reuse the existing closure tests before adding feedback.** The
-[mixed-derivative result](../TNFR_VARIATIONAL_PRINCIPLE.md#131-mixed-derivatives-require-reciprocal-coupling)
+[mixed-derivative result](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#131-mixed-derivatives-require-reciprocal-coupling)
 already fixes a reciprocal EPI response under its declared block-gradient
 premise. The independent potential, auxiliary mobilities and time scale remain
-free; [stronger structural constraints](../TNFR_VARIATIONAL_PRINCIPLE.md#1319-structural-closure-tests-exchange-jacobi-and-the-remaining-potential)
+free; [stronger structural constraints](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1319-structural-closure-tests-exchange-jacobi-and-the-remaining-potential)
 do not remove that freedom. A feedback term alone is not a generation result:
 the [audited pressure feedback](#174-admission-conditions-for-a-joint-linear-response)
 is locally dissipative, while the
@@ -560,7 +560,7 @@ candidate intended to generate structure outside the linear regime needs
 the corresponding finite-amplitude argument instead. A chosen relation
 remains a declared model unless independently selected; the same-state,
 different-acceleration controls above expose that distinction. The
-[single execution queue](../research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+[single execution queue](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
 owns the next obligation; these admission conditions create no parallel
 contact, capacity or phase-law campaign.
 
@@ -713,7 +713,7 @@ binary64 operations.
 ### 18.4 Production of orientation is not sustained identity
 
 The full nonlinear work balance, including the mean-pressure term, is
-centralized in [the variational owner, section 13.15](../TNFR_VARIATIONAL_PRINCIPLE.md#1315-full-repeated-triple-feedback-and-the-mean-work-term).
+centralized in [the variational owner, section 13.15](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1315-full-repeated-triple-feedback-and-the-mean-work-term).
 It proves a sufficient finite-pressure-domain dissipation criterion for the
 hypothetical fresh-pressure model. The state in section 18.2 can generate
 oriented area while that comparison energy decreases. This separates a
@@ -722,7 +722,7 @@ nonlinear angular response from a self-maintained pattern.
 The auxiliary harmonic substrate supplies no shortcut: at the current
 prepared nonuniform prism phase state its proposed geometric velocity has
 no primitive-phase lift, even allowing all six phase velocities. The exact
-rank obstruction is in [section 3.8](../TNFR_VARIATIONAL_PRINCIPLE.md#38-prepared-prism-harmonic-geometric-velocity-has-no-phase-lift).
+rank obstruction is in [section 3.8](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#38-prepared-prism-harmonic-geometric-velocity-has-no-phase-lift).
 Passive reciprocal exchange likewise transfers energy without supplying
 the loss; its scoped balance is retained there.
 
@@ -807,9 +807,9 @@ phase pattern already contains structure; no creation from a uniform full
 state is claimed.
 
 The interaction is real within the declared nodal source, but its ongoing
-supply is a separate question. The [full-prism storage theorem](../TNFR_VARIATIONAL_PRINCIPLE.md#1316-full-prism-feedback-boundary-exchange-does-not-remove-all-dissipation)
+supply is a separate question. The [full-prism storage theorem](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1316-full-prism-feedback-boundary-exchange-does-not-remove-all-dissipation)
 now bounds all six independent phase/form directions in a declared domain;
-the [local nonlinear result](../TNFR_VARIATIONAL_PRINCIPLE.md#1317-all-spatial-modes-and-local-nonlinear-attraction)
+the [local nonlinear result](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1317-all-spatial-modes-and-local-nonlinear-attraction)
 also excludes a missing small-amplitude oscillatory mode. Thus a regional
 change must be accounted for together with its environment. An instantaneous
 boundary contribution is not evidence of indefinite replenishment.

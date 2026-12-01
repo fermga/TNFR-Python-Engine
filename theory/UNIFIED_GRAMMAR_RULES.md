@@ -20,7 +20,7 @@ words. Their derivation must retain or justify the elimination of the relevant
 admission and composition state. The current runtime contracts below are a
 concrete formalization to assess, not a proof that every configured threshold,
 selector or monitoring policy is fundamental. The
-[continuous contact audit](STRUCTURAL_OPERATORS.md#continuous-operator-realization-audit)
+[continuous contact audit](OPERATOR_MECHANISMS.md#continuous-operator-realization-audit)
 identifies an unresolved realization rather than an exception to that premise.
 
 The nodal equation
@@ -44,7 +44,7 @@ Its strict-U3 and exactly closed U5 counterexamples delimit two implications
 that cannot be promoted from grammar acceptance.
 
 Applying this language to a collective NFR additionally requires
-[admission and ordered-word descent](STRUCTURAL_OPERATORS.md#collective-grammar-descent)
+[admission and ordered-word descent](OPERATOR_MECHANISMS.md#collective-grammar-descent)
 on its retained execution state. An exact continuous quotient does not by
 itself retain grammar debt, target/history information or monitor baselines.
 The [object-readiness assessment](EMERGENT_ONTOLOGY.md#collective-grammar-readiness)
@@ -140,7 +140,7 @@ admission only; the same scrutiny applies to both source and engine rules.
 
 ### Reuse for composite expressions
 
-The [collective descent contract](STRUCTURAL_OPERATORS.md#collective-grammar-descent)
+The [collective descent contract](OPERATOR_MECHANISMS.md#collective-grammar-descent)
 already requires sufficient constituent, boundary and execution state. It is
 the correct starting point for `THOL[...]` or a composite NFR: preserve internal
 words and inherited context rather than interpreting brackets as evidence of
@@ -170,8 +170,8 @@ branches or emergent parent formation. The [API migration](../docs/API_CONTRACTS
 records the removal of implicit closure and target leakage.
 
 Stabilizer reconciliation also has reusable mathematics: the
-[single-parent IL admission](nodal/SINE_SUCCESSOR_NONSTATIONARY.md#successor-single-parent-il-admission)
-and [pressure-refresh equivalence](nodal/SINE_COLLECTIVE_PRESSURE_HANDOFF.md#collective-pressure-refresh-equivalence)
+[single-parent IL admission](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_SUCCESSOR_NONSTATIONARY.md#successor-single-parent-il-admission)
+and [pressure-refresh equivalence](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_PRESSURE_HANDOFF.md#collective-pressure-refresh-equivalence)
 already distinguish a pressure-only direct IL map from the public/staged map,
 which can reset phase and change storage. Inserting a staged IL is not justified
 as a neutral textual repair. Re-admit its actual resultant, phase branch,
@@ -183,7 +183,7 @@ That separates derived restrictions, conditional sufficient recipes and
 implementation policies. The [research program](RESEARCH_PROGRAM.md#research-current-question)
 alone schedules that work; the source examples activate no campaign.
 
-The [NFR realization and occurrence audit](STRUCTURAL_OPERATORS.md#nfr-operator-realization-and-occurrence)
+The [NFR realization and occurrence audit](OPERATOR_MECHANISMS.md#nfr-operator-realization-and-occurrence)
 owns the related source passages on who or what realizes an operator. Grammar
 admits transformations on retained nodal state; it does not by itself explain
 their occurrence or replace an NFR's relational state with a token string.
@@ -343,12 +343,6 @@ an instantaneous gate does not prove it remains satisfied under later motion.
 The [exact double-star witness](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#10-u3-exact-geometric-content-and-a-strict-gate-counterexample)
 has an extra tangent obstructed at second order, so it supplies no finite
 relative-motion mechanism.
-
-The separate [structural-interface analyzer](../docs/STRUCTURAL_INTERFACE_THEORY.md)
-uses a configured advisory phase threshold, defaulting to pi/4. Its all-edge
-compliance score neither replaces the runtime's admitted neighbor subset nor
-selects Coupling or Resonance. A recommendation must still pass the actual
-word/context and live U3 checks before execution.
 
 ## 5. U4 — Bifurcation dynamics
 

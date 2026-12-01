@@ -87,55 +87,21 @@ except ImportError:
     HAS_FFT_ENGINE = False
     FFTDynamicsEngine = None  # type: ignore
 
-try:
-    from ..integration.emergent_integration import IntegrationOpportunity
-
-    HAS_INTEGRATION_HINTS = True
-except ImportError:
-    HAS_INTEGRATION_HINTS = False
-    IntegrationOpportunity = None  # type: ignore
-
-try:
-    from ...mathematics.number_theory import (
-        ArithmeticStructuralTerms,
-        ArithmeticTNFRFormalism,
-        ArithmeticTNFRParameters,
-    )
-
-    HAS_ARITHMETIC = True
-except ImportError:
-    HAS_ARITHMETIC = False
-    ArithmeticTNFRFormalism = None  # type: ignore
-    ArithmeticTNFRParameters = None  # type: ignore
-    ArithmeticStructuralTerms = None  # type: ignore
-
 # ---------------------------------------------------------------------------
-# Helper utilities for detector subsystems (spectral, field, arithmetic)
+# Helper utilities for detector subsystems (spectral, field)
 # ---------------------------------------------------------------------------
 
 _SHARED_FFT_ENGINE: Any | None = None
 
-_ARITHMETIC_CONTEXT: dict[str, Any] | None = None
-if HAS_INTEGRATION_HINTS:
-    _INTEGRATION_HINT_MAPPING: dict[str, Any] = {
-        "eigenmode_resonance": getattr(
-            IntegrationOpportunity,
-            "SPECTRAL_SHARING",
-            "spectral_sharing",
-        ),
-        "spectral_cascade": getattr(
-            IntegrationOpportunity,
-            "SPECTRAL_SHARING",
-            "spectral_sharing",
-        ),
-        "entropy_flow": getattr(
-            IntegrationOpportunity,
-            "MATHEMATICAL_CONSISTENCY",
-            "mathematical_consistency",
-        ),
-    }
-else:
-    _INTEGRATION_HINT_MAPPING = {}
+# Opportunity labels, equal to the values of ``IntegrationOpportunity`` in
+# ``dynamics/emergent_integration_engine.py``. They are written out because
+# importing that engine here closed an import cycle through the self-optimizing
+# engine, and whichever module loaded first silently lost the other.
+_INTEGRATION_HINT_MAPPING: dict[str, str] = {
+    "eigenmode_resonance": "spectral_sharing",
+    "spectral_cascade": "spectral_sharing",
+    "entropy_flow": "mathematical_consistency",
+}
 
 
 def _get_spectral_basis(graph: Any) -> tuple[np.ndarray, np.ndarray] | None:
@@ -198,24 +164,6 @@ def _get_fft_engine() -> Any | None:
     return _SHARED_FFT_ENGINE
 
 
-def _arithmetic_context() -> dict[str, Any] | None:
-    """Expose canonical arithmetic formalism references."""
-    global _ARITHMETIC_CONTEXT
-    if not HAS_ARITHMETIC:
-        return None
-    if _ARITHMETIC_CONTEXT is None:
-        try:
-            params = ArithmeticTNFRParameters()
-            _ARITHMETIC_CONTEXT = {
-                "params": params,
-                "formalism": ArithmeticTNFRFormalism,
-                "terms_class": ArithmeticStructuralTerms,
-            }
-        except Exception:
-            return None
-    return _ARITHMETIC_CONTEXT
-
-
 def _make_integration_hint(
     kind: str,
     metadata: dict[str, Any] | None = None,
@@ -225,10 +173,7 @@ def _make_integration_hint(
     hint: dict[str, Any] = {"kind": kind, "metadata": metadata}
     opportunity = _INTEGRATION_HINT_MAPPING.get(kind)
     if opportunity is not None:
-        if hasattr(opportunity, "value"):
-            hint["opportunity_type"] = opportunity.value
-        else:
-            hint["opportunity_type"] = str(opportunity)
+        hint["opportunity_type"] = opportunity
     return hint
 
 
@@ -419,16 +364,6 @@ class TNFREmergentPatternEngine:
             except Exception:
                 fft_state_summary = None
 
-        arithmetic_summary = None
-        arithmetic_ctx = _arithmetic_context()
-        if arithmetic_ctx is not None:
-            params = arithmetic_ctx["params"]
-            arithmetic_summary = {
-                "alpha": params.alpha,
-                "beta": params.beta,
-                "gamma": params.gamma,
-            }
-
         # Analyze natural frequencies
         natural_frequencies = np.sqrt(np.abs(eigenvalues))
 
@@ -477,7 +412,6 @@ class TNFREmergentPatternEngine:
                     },
                     field_snapshot=field_info if field_info else None,
                     fft_signature=fft_state_summary,
-                    arithmetic_coefficients=arithmetic_summary,
                     integration_hint=integration_hint,
                 ),
                 temporal_scale=(
@@ -574,16 +508,6 @@ class TNFREmergentPatternEngine:
                         except Exception:
                             fft_signature = None
 
-                    arithmetic_summary = None
-                    arithmetic_ctx = _arithmetic_context()
-                    if arithmetic_ctx is not None:
-                        params = arithmetic_ctx["params"]
-                        arithmetic_summary = {
-                            "nu_0": params.nu_0,
-                            "delta": params.delta,
-                            "epsilon": params.epsilon,
-                        }
-
                     integration_hint = _make_integration_hint(
                         "spectral_cascade",
                         {
@@ -613,7 +537,6 @@ class TNFREmergentPatternEngine:
                             },
                             field_snapshot=field_info if field_info else None,
                             fft_signature=fft_signature,
-                            arithmetic_coefficients=arithmetic_summary,
                             integration_hint=integration_hint,
                         ),
                         temporal_scale=1.0 / np.max(frequencies[valid_indices]),

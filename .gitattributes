@@ -8,12 +8,6 @@ theory/research/archive/** -text -whitespace
 theory/nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 artifacts/** -text -whitespace
 # These maintained producer files still match their pinned raw-source receipts.
-src/tnfr/research/local_capacity_history.py -text
-src/tnfr/research/local_capacity_history_certificate.py -text
-docs/assets/organized_alternative_contact/*.json -text
-docs/assets/organized_alternative_outer_acquisition/*.json -text
-docs/assets/organized_joint_resources/*.json -text
-docs/assets/organized_interface_factorization/*.json -text
 docs/assets/phase_form_exchange_comparison/result.prediction.json -text
 docs/assets/phase_form_exchange_comparison/result.json -text
 docs/assets/relational_capacity_response/result.prediction.json -text
@@ -33,33 +27,3 @@ docs/assets/relational_zero_form_response/result.json -text
 docs/assets/relational_zero_form_response/result.protocol.json -text
 docs/assets/relational_reversed_form_response/result.json -text
 docs/assets/relational_reversed_form_response/result.protocol.json -text
-# This unchanged report uses CRLF; retain the bytes and ordinary space checks.
-docs/assets/sine_formed_classes/organized-receiver-enclosure-v1*.json -text
-docs/assets/sine_formed_classes/organized-receiver-enclosure-v1.steps/*.json -text
-theory/research/archive/EXECUTION_PLAN_PRE_FOUR_FOUNDATIONS_2026-09-26.txt -text -whitespace
-theory/research/archive/PORTFOLIO_PRE_FOUR_FOUNDATIONS_2026-09-26.txt -text -whitespace
-theory/research/archive/ROADMAP_PRE_FIVE_STAGE_2026-09-17.txt -text -whitespace
-theory/research/archive/PORTFOLIO_PRE_COHORT_CONSOLIDATION_2026-09-19.txt -text -whitespace
-theory/research/archive/EXECUTION_PLAN_PRE_DOCUMENTATION_CLEANUP_2026-09-19.txt -text -whitespace
-theory/research/archive/CORE_PROGRAM_PRE_DOCUMENTATION_CLEANUP_2026-09-19.txt -text -whitespace
-theory/research/archive/CATALOG_PROGRAM_PRE_DOCUMENTATION_CLEANUP_2026-09-19.txt -text -whitespace
-theory/research/archive/STRATEGY_PRE_DOCUMENTATION_CLEANUP_2026-09-19.txt -text -whitespace
-theory/research/archive/RIEMANN_NOTEBOOK_PRE_DOCUMENTATION_CLEANUP_2026-09-19.txt -text -whitespace
-theory/research/archive/AGENT_SYNTHESIS_PRE_DOCUMENTATION_CLEANUP_2026-09-19.txt -text -whitespace
-theory/research/archive/NUCLEUS_B_PROPOSAL_PRE_DOCUMENTATION_CLEANUP_2026-09-19.txt -text -whitespace
-theory/research/archive/README_PRE_DOCUMENTATION_CLEANUP_2026-09-19.txt -text -whitespace
-theory/research/archive/APPLIED_ANALYSIS_PRE_DOCUMENTATION_CLEANUP_2026-09-19.txt -text -whitespace
-docs/assets/organized_electrical_source/*.json -text
-docs/assets/organized_electrical_actuation/*.json -text
-docs/assets/organized_finite_observation/*.json -text
-docs/assets/organized_computable_prediction/*.json -text
-docs/assets/organized_computable_prediction/*.zip binary
-docs/assets/organized_observed_prediction/*.json -text
-docs/assets/organized_observed_prediction/*.zip binary
-docs/assets/organized_observed_forecast/*.json -text
-docs/assets/organized_observed_forecast/*.zip binary
-docs/assets/organized_robust_current/*.json -text
-docs/assets/organized_law_contrast_kernels/*.json -text
-docs/assets/organized_law_record_separation/*.json -text
-docs/assets/localized_mobile_interaction/*.json -text
-theory/research/archive/DEVELOPMENT_LOG_PRE_0.0.3.6_2026-09-19.txt -text -whitespace

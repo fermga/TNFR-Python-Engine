@@ -419,6 +419,13 @@ class TNFRAdvancedCacheOptimizer:
             compression_ratio = min(
                 compression_ratio, CACHE_OPT_COMPRESSION_MAX_CANONICAL
             )
+            if compression_ratio <= 1.0:
+                # An estimate at or below one describes no compression. It
+                # must not be reported as a negative saving or as faster I/O.
+                return CacheOptimizationResult(
+                    strategy=CacheOptimizationStrategy.PATTERN_COMPRESSION,
+                    nodes_processed=nodes,
+                )
 
             memory_saved = (
                 nodes

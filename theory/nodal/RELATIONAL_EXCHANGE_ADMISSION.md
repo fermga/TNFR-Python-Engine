@@ -13,7 +13,6 @@ its execution contract; these premises do not select a unique physical law.
 | Chapter | Responsibility |
 | --- | --- |
 | [Relational coefficient and capacity identification](RELATIONAL_RESPONSE_IDENTIFICATION.md) | Spectral and finite-response discrimination, temporal acquisition and capacity-intervention evidence. |
-| [Sine law and constitutive information boundaries](SINE_CONSTITUTIVE_INFORMATION.md) | Global sine comparison, balance/locality premises, storage alternatives and phase-information restrictions. |
 | [Native local recovery and regional interaction](RELATIONAL_RECOVERY_AND_INTERACTION.md) | Full-law recovery, equilibrium stiffness, regional transmission and work accounting. |
 | [Native phase domains and capture](RELATIONAL_DOMAIN_AND_CAPTURE.md) | Regular-domain continuation, winding passage, reflected basins and full-state sector barriers. |
 | [Native validated transit and preparation controls](RELATIONAL_FORMATION_CONTROLS.md) | Continuous transit, bounded law changes and preparation controls with their original evidence scope. |
@@ -21,7 +20,7 @@ its execution contract; these premises do not select a unique physical law.
 <a id="reuse-without-changing-the-complete-law"></a>
 
 Shared form/phase variables do not make native and
-[smooth-sine results](SINE_PATTERN_DYNAMICS.md#reading-map) interchangeable.
+[smooth-sine results](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PATTERN_DYNAMICS.md#reading-map) interchangeable.
 A closure theorem, storage identity or contact response consumes its complete
 law and retained state; it neither selects pressure nor removes independent
 hidden initialization. Formation-to-maintenance handoffs must preserve those
@@ -41,8 +40,8 @@ real form `x`, primitive circular phase `theta`, and a regular phase chart:
 every neighbor resultant is nonzero and its displacement from the node phase
 lies in `(-pi,pi)`. There are no inputs, events, clipping or capacity changes.
 
-The existing [phase metric](../TNFR_VARIATIONAL_PRINCIPLE.md#136-exact-state-dependent-metric-for-canonical-phase-pressure)
-and [Dirichlet balance](../TNFR_VARIATIONAL_PRINCIPLE.md#35-exact-restricted-dirichlet-balance)
+The existing [phase metric](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#136-exact-state-dependent-metric-for-canonical-phase-pressure)
+and [Dirichlet balance](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#35-exact-restricted-dirichlet-balance)
 supply, without a new primitive,
 
 \[
@@ -58,7 +57,7 @@ E_D=\tfrac12x^TBx,\qquad q=\nabla E_D=Bx.
 \]
 
 Within the explicitly edge-additive storage class,
-[native-pressure alignment](../TNFR_VARIATIONAL_PRINCIPLE.md#native-phase-storage-classification)
+[native-pressure alignment](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#native-phase-storage-classification)
 selects the phase cost above up to a positive factor. Continuity selects the
 metric's values at zero phase pressure. We use unit cost normalization, so
 the free positive factor is absorbed into `beta`. This restricted result
@@ -174,7 +173,7 @@ If all capacities are positive, the fixed diffusion weights
 The native Arg source need not make this last numerator zero. Relational
 storage and origin covariance therefore do not imply conserved form mean.
 At zero capacities use the complete raw mean formula, not `rho`.
-The existing [passive-transfer budget](../TNFR_VARIATIONAL_PRINCIPLE.md#1318-source-sensitivity-joint-work-and-the-passive-transfer-limit)
+The existing [passive-transfer budget](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1318-source-sensitivity-joint-work-and-the-passive-transfer-limit)
 explains why a nonincreasing finite storage cannot establish indefinite
 nonzero dissipative form contrast. This candidate supplies exchange from
 prepared phase structure, not an inexhaustible maintenance mechanism.
@@ -273,7 +272,7 @@ source then forces, on connected fibers,
 Thus this premise cannot retain native pressure and supply nontrivial
 relative-phase exchange by choosing a different relative-form storage.
 The isolated zero-mean sector is not an open full-state remedy. The
-[cotangent P2 results](../TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-p2-nonzero-momentum)
+[cotangent P2 results](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-p2-nonzero-momentum)
 remain valid because their corrected form row differs from native pressure.
 Other momentum maps, non-Hamiltonian interconnections and constrained
 models are not excluded.
@@ -1065,7 +1064,7 @@ in capacity and preserves common form shifts, common phase rotations,
 relabeling and simultaneous `(x,theta)->(-x,-theta)` reversal. It also
 vanishes at a node with zero capacity.
 
-The older [passive-transfer comparison](../TNFR_VARIATIONAL_PRINCIPLE.md#1318-source-sensitivity-joint-work-and-the-passive-transfer-limit)
+The older [passive-transfer comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1318-source-sensitivity-joint-work-and-the-passive-transfer-limit)
 already used an additional multiple of `g`. That result employs centered
 Euclidean form storage and unit capacity on a supplied prism. Its cancellation
 method is reused here; its storage, rates and numerical bounds are not
@@ -1448,7 +1447,7 @@ capture obligations nor repeats the original formation computation.
 <a id="capacity-mediated-exchange-counterexample"></a>
 
 The missing capacity premise is consequential. Reuse the earlier
-[power-null construction's method](../TNFR_VARIATIONAL_PRINCIPLE.md#1319-structural-closure-tests-exchange-jacobi-and-the-remaining-potential),
+[power-null construction's method](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1319-structural-closure-tests-exchange-jacobi-and-the-remaining-potential),
 but retain this owner's Dirichlet storage and exact native form row. Write
 `a=grad(V_phi)`, `ell=D^-1 Bx` and define the symmetric pair mobility
 
@@ -1667,82 +1666,6 @@ These aliases route existing citations to their substantive owner.
 - <a id="9-exact-finite-amplitude-discriminator-and-prepared-state-control"></a>[9. Exact finite-amplitude discriminator and prepared-state control](RELATIONAL_RESPONSE_IDENTIFICATION.md#9-exact-finite-amplitude-discriminator-and-prepared-state-control)
 
 - <a id="finite-modal-exchange-discriminator"></a>[finite-modal-exchange-discriminator](RELATIONAL_RESPONSE_IDENTIFICATION.md#finite-modal-exchange-discriminator)
-
-- <a id="116-global-closure-obstruction-and-a-normalized-sine-comparison"></a>[11.6 Global closure obstruction and a normalized-sine comparison](SINE_CONSTITUTIVE_INFORMATION.md#116-global-closure-obstruction-and-a-normalized-sine-comparison)
-
-- <a id="global-closure-pressure-comparison"></a>[global-closure-pressure-comparison](SINE_CONSTITUTIVE_INFORMATION.md#global-closure-pressure-comparison)
-
-- <a id="the-incompatibility-is-stronger-than-the-local-completion-theorem"></a>[The incompatibility is stronger than the local-completion theorem](SINE_CONSTITUTIVE_INFORMATION.md#the-incompatibility-is-stronger-than-the-local-completion-theorem)
-
-- <a id="reuse-an-existing-phase-reading-with-an-explicit-changed-premise"></a>[Reuse an existing phase reading with an explicit changed premise](SINE_CONSTITUTIVE_INFORMATION.md#reuse-an-existing-phase-reading-with-an-explicit-changed-premise)
-
-- <a id="complete-balance-continuation-and-inherited-geometry"></a>[Complete balance, continuation and inherited geometry](SINE_CONSTITUTIVE_INFORMATION.md#complete-balance-continuation-and-inherited-geometry)
-
-- <a id="conditional-selection-and-remaining-freedom"></a>[Conditional selection and remaining freedom](SINE_CONSTITUTIVE_INFORMATION.md#conditional-selection-and-remaining-freedom)
-
-- <a id="an-exact-discriminator-before-any-trajectory"></a>[An exact discriminator before any trajectory](SINE_CONSTITUTIVE_INFORMATION.md#an-exact-discriminator-before-any-trajectory)
-
-- <a id="117-common-exchange-geometry-composition-and-a-controlled-common-regime"></a>[11.7 Common exchange geometry, composition and a controlled common regime](SINE_CONSTITUTIVE_INFORMATION.md#117-common-exchange-geometry-composition-and-a-controlled-common-regime)
-
-- <a id="common-exchange-geometry-and-composition"></a>[common-exchange-geometry-and-composition](SINE_CONSTITUTIVE_INFORMATION.md#common-exchange-geometry-and-composition)
-
-- <a id="geometric-attenuation-is-not-generally-a-change-of-clock"></a>[Geometric attenuation is not generally a change of clock](SINE_CONSTITUTIVE_INFORMATION.md#geometric-attenuation-is-not-generally-a-change-of-clock)
-
-- <a id="a-controlled-near-alignment-regime"></a>[A controlled near-alignment regime](SINE_CONSTITUTIVE_INFORMATION.md#a-controlled-near-alignment-regime)
-
-- <a id="composition-exposes-an-independent-premise"></a>[Composition exposes an independent premise](SINE_CONSTITUTIVE_INFORMATION.md#composition-exposes-an-independent-premise)
-
-- <a id="118-closed-form-balance-can-select-primitive-pressure-composition"></a>[11.8 Closed form balance can select primitive pressure composition](SINE_CONSTITUTIVE_INFORMATION.md#118-closed-form-balance-can-select-primitive-pressure-composition)
-
-- <a id="closed-form-balance-and-source-selection"></a>[closed-form-balance-and-source-selection](SINE_CONSTITUTIVE_INFORMATION.md#closed-form-balance-and-source-selection)
-
-- <a id="diffusion-fixes-the-weight-of-a-possible-linear-form-invariant"></a>[Diffusion fixes the weight of a possible linear form invariant](SINE_CONSTITUTIVE_INFORMATION.md#diffusion-fixes-the-weight-of-a-possible-linear-form-invariant)
-
-- <a id="whole-graph-balance-is-equivalent-to-an-odd-pairwise-source"></a>[Whole-graph balance is equivalent to an odd pairwise source](SINE_CONSTITUTIVE_INFORMATION.md#whole-graph-balance-is-equivalent-to-an-odd-pairwise-source)
-
-- <a id="cosine-exchange-selects-sine-with-a-separate-phase-row-premise"></a>[Cosine exchange selects sine, with a separate phase-row premise](SINE_CONSTITUTIVE_INFORMATION.md#cosine-exchange-selects-sine-with-a-separate-phase-row-premise)
-
-- <a id="the-combined-premises-also-cover-induced-neighborhood-pressure"></a>[The combined premises also cover induced-neighborhood pressure](SINE_CONSTITUTIVE_INFORMATION.md#the-combined-premises-also-cover-induced-neighborhood-pressure)
-
-- <a id="branching-tests-information-that-paths-and-cycles-cannot-determine"></a>[Branching tests information that paths and cycles cannot determine](SINE_CONSTITUTIVE_INFORMATION.md#branching-tests-information-that-paths-and-cycles-cannot-determine)
-
-- <a id="phase-storage-selection-boundary"></a>[phase-storage-selection-boundary](SINE_CONSTITUTIVE_INFORMATION.md#phase-storage-selection-boundary)
-
-- <a id="local-phase-storage-nonselection"></a>[local-phase-storage-nonselection](SINE_CONSTITUTIVE_INFORMATION.md#local-phase-storage-nonselection)
-
-- <a id="exact-local-agreement-does-not-select-global-winding-passage"></a>[Exact local agreement does not select global winding passage](SINE_CONSTITUTIVE_INFORMATION.md#exact-local-agreement-does-not-select-global-winding-passage)
-
-- <a id="first-phase-moment-sufficiency"></a>[first-phase-moment-sufficiency](SINE_CONSTITUTIVE_INFORMATION.md#first-phase-moment-sufficiency)
-
-- <a id="what-restricting-primitive-phase-information-selects"></a>[What restricting primitive phase information selects](SINE_CONSTITUTIVE_INFORMATION.md#what-restricting-primitive-phase-information-selects)
-
-- <a id="balanced-neighborhood-information-admission"></a>[balanced-neighborhood-information-admission](SINE_CONSTITUTIVE_INFORMATION.md#balanced-neighborhood-information-admission)
-
-- <a id="balanced-geometry-does-not-independently-select-the-phase-current"></a>[Balanced geometry does not independently select the phase current](SINE_CONSTITUTIVE_INFORMATION.md#balanced-geometry-does-not-independently-select-the-phase-current)
-
-- <a id="equal-first-moments-conceal-a-higher-harmonic-response"></a>[Equal first moments conceal a higher-harmonic response](SINE_CONSTITUTIVE_INFORMATION.md#equal-first-moments-conceal-a-higher-harmonic-response)
-
-- <a id="finite-phase-information-response"></a>[finite-phase-information-response](SINE_CONSTITUTIVE_INFORMATION.md#finite-phase-information-response)
-
-- <a id="a-finite-observation-of-the-information-restriction"></a>[A finite observation of the information restriction](SINE_CONSTITUTIVE_INFORMATION.md#a-finite-observation-of-the-information-restriction)
-
-- <a id="phase-motion-information"></a>[phase-motion-information](SINE_CONSTITUTIVE_INFORMATION.md#phase-motion-information)
-
-- <a id="phase-information-must-retain-its-pairing-with-motion"></a>[Phase information must retain its pairing with motion](SINE_CONSTITUTIVE_INFORMATION.md#phase-information-must-retain-its-pairing-with-motion)
-
-- <a id="existing-acute-star-observations-separate-the-premises"></a>[Existing acute-star observations separate the premises](SINE_CONSTITUTIVE_INFORMATION.md#existing-acute-star-observations-separate-the-premises)
-
-- <a id="119-form-balance-common-origins-and-the-primitive-information-contract"></a>[11.9 Form balance, common origins and the primitive information contract](SINE_CONSTITUTIVE_INFORMATION.md#119-form-balance-common-origins-and-the-primitive-information-contract)
-
-- <a id="form-balance-common-origin"></a>[form-balance-common-origin](SINE_CONSTITUTIVE_INFORMATION.md#form-balance-common-origin)
-
-- <a id="exact-relative-equivalence-and-its-retained-reconstruction-coordinate"></a>[Exact relative equivalence and its retained reconstruction coordinate](SINE_CONSTITUTIVE_INFORMATION.md#exact-relative-equivalence-and-its-retained-reconstruction-coordinate)
-
-- <a id="the-balancing-pressure-consumes-global-state-and-capacity-ratios"></a>[The balancing pressure consumes global state and capacity ratios](SINE_CONSTITUTIVE_INFORMATION.md#the-balancing-pressure-consumes-global-state-and-capacity-ratios)
-
-- <a id="zero-capacity-rates-and-pressures-have-different-limits"></a>[Zero-capacity rates and pressures have different limits](SINE_CONSTITUTIVE_INFORMATION.md#zero-capacity-rates-and-pressures-have-different-limits)
-
-- <a id="frozen-static-discriminators-and-existing-consumers"></a>[Frozen static discriminators and existing consumers](SINE_CONSTITUTIVE_INFORMATION.md#frozen-static-discriminators-and-existing-consumers)
 
 - <a id="a-scale-independent-reserved-capacity-test"></a>[A scale-independent reserved capacity test](RELATIONAL_RESPONSE_IDENTIFICATION.md#a-scale-independent-reserved-capacity-test)
 

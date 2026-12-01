@@ -1529,31 +1529,179 @@ This establishes conditional feasibility for each source at one endpoint.
 Actual collective repair still requires a law for the simultaneous requests
 and verification of the resulting state.
 
-<a id="triangle-evidence-for-continuation"></a>
-#### Evidence for continuation
+<a id="acquired-triangle-joint-repair"></a>
+### Joint requests after loss of A–C
 
-The [directional evaluator](../tests/operators/test_acquired_triangle_directional_proposals.py)
-consumed its single comparison. The two evidence directories are retained
-locally under `artifacts/` and are omitted from a fresh checkout. For the
-next comparison, restore these original records with their bytes intact:
+The directional comparison leaves a law to choose. Abstention keeps A–C
+absent. Serving A alone or C alone selects one of two different successors.
+The prospective evaluation serves both requests in one ordinary stage:
+`run_acquired_triangle_response(graph, joint_requests=True)` makes every
+requesting leaf a target of a single two-phase Coupling (UM) stage. With at
+most one request it makes the retained law's calls. Joint arbitration is a
+supplied research policy. The merge inside the stage is the engine's
+existing numerical policy for simultaneous targets: each written node
+receives the mean of the shortest-arc phase displacements proposed for it,
+and a pair proposed twice keeps the larger weight. Neither policy is derived
+here from the nodal equation or the grammar, and this test does not rank
+the alternatives.
+
+**What the two singleton records determine.** Let `q = UM_theta_push/2`,
+with `UM_theta_push = 1/(π+1)`. Each leaf proposes to move itself toward B
+by `q` of their separation and to move B toward itself by the same amount.
+In the joint stage each leaf keeps its own phase and capacity write, and B
+receives the mean of the two displacements. The A–C separation becomes
+`(1 − q)(θ_C − θ_A)`. Pressure at each leaf uses its affinity with the
+merged phase of B. The link score uses the merged A–C separation in
+`0.5 + K − g/(2π)`, with the `K` of the directional comparison.
+
+| Predicted quantity | A | B | C |
+| --- | ---: | ---: | ---: |
+| Phase before (rad) | 0.02199082701672178 | 0.2617993877991494 | 0.02926357432134126 |
+| Phase written (rad) | 0.05094207606997786 | 0.2332871454223657 | 0.057336810021652584 |
+| Capacity written | 1.0432448435219126 | none | 1.4725894162360718 |
+| Pressure written | 0.022347755522653737 | none | 0.008298425830377324 |
+
+The predicted A–C separation is 0.006394733951674725 rad and the predicted
+weight is 0.9315671227852051, a margin of +0.17302 over the threshold. The
+final separations from B are 0.18235 and 0.17595 rad against the limit π/2.
+Forms, kinds, the clock, the wait counters and the two surviving weights are
+predicted unchanged. A and C append UM to their bounded histories and B
+does not. Each endpoint appends its new neighbor.
+
+**What "re-created" means.** The endpoint is the presence of A–C at return.
+It is not restoration of the former relation. A–C was a supplied unit edge
+and its predicted weight is 0.9316. A would list its neighbors as B, C
+where the acquired triangle had C, B. The phase of B and the phase,
+capacity and pressure of both leaves change. No identity criterion for the
+three-member organization is assessed. In three nodes the missing pair is
+each leaf's only non-neighbor and the law receives no identity of the lost
+edge, so the outcome cannot separate recovery of a lost relation from
+linking every compatible non-neighbor. The prediction is a closed form of
+the same proposal kernel. Agreement establishes that the stage executed
+under strict admission and that the implementation agrees with its own
+algebra at this state. It adds no support for joint arbitration over the
+alternatives.
+
+**Controls.** The evaluation repeats the retained preparation and all four
+branches under the current source, which differs from the archived one.
+The preparation and the complete intact, A–B and B–C arms must equal the
+retained four-support record, with identical discrete content and floats
+within 2e-13. In every arm the entry, native cuts, Resonance reads,
+decisions, leaf bits, batch, visits and requests are compared with the
+retained arm before its Coupling stage is called. A deviation raises before
+that call, so a failed control stops the evaluation with the reserved stage
+unopened. Inside the joint stage the evaluator also reads the same snapshot
+with the targets reversed and records the raw result. That read commits
+nothing. Order invariance in general is an
+[existing stage contract](../tests/operators/test_coupling_jacobi_stage.py).
+
+**Decision rule.** Apply these in order.
+
+1. A failed control, an unavailable response or a failure that is not a
+   declared gate leaves the question undetermined.
+2. Strict admission rejecting the stage, the final U3 gate or the law's
+   postcondition, with A–C absent, is an obstruction.
+3. A recorded stage other than the declared one, or an unavailable reversed
+   read, is undetermined.
+4. A reversed read that differs from the committed proposal is order
+   dependence.
+5. An executed stage that leaves A–C absent is an obstruction.
+6. Otherwise A–C is repaired as predicted when every proposed and committed
+   coordinate agrees with the prediction within 2e-13, and repaired with
+   different writes when one differs.
+
+The budget is one preparation with its acquisition batch, four branches
+from its checkpoint, one native batch and at most one response stage per
+branch, and one detached reversed read. There is no later visit, search or
+retry. The [evaluator](../tests/operators/test_acquired_triangle_joint_repair.py)
+runs once. The [decision rule](../tests/operators/_triangle_joint_repair_rule.py)
+is frozen with the protocol, and the
+[reader](../tests/operators/test_triangle_joint_repair_evidence.py) applies
+it to the raw record.
+
+**Result.** The single admitted attempt completed without a technical
+failure. The working source differed in 23 engine and test files from the
+one archived with the four-support record. The preparation and the intact, A–B and B–C arms still
+reproduced the retained record bit for bit, and so did the inputs of every
+stage. In the A–C arm both leaves requested and one strict Coupling stage
+with targets A, C executed. The frozen rule classifies the record as
+**repaired as predicted**.
+
+Every proposed and committed coordinate equals its predicted binary64
+value: the seven writes of the table above and the weight
+0.9315671227852051, which both directed candidates scored. The reversed
+read returned the same updates and the same edge. At return the support is
+the complete triangle, with A–B at 0.7655710371707345, B–C at 1 and A–C at
+0.9315671227852051. A lists its neighbors as B, C and C lists B, A. The
+forms, the clock and the wait counters are unchanged. A and C carry one
+more operator step and end their histories with UM. The stored Sense Index
+is the one refreshed before the stage.
+
+The two single-request arms make the retained law's calls. Under the joint
+law each of the three single-edge losses therefore regains its adjacency in
+one supplied batch, and none regains its former weight:
+
+| Removed edge | Requesters | Weight before loss → at return |
+| --- | --- | --- |
+| A–B | A | 0.7655710371707345 → 0.7783966355194711 |
+| B–C | C | 1 → 0.8041311315206139 |
+| A–C | A and C | 1 → 0.9315671227852051 |
+
+After each of these stages no member has a single neighbor, and the law
+makes a request only at such a member. The result establishes an executed
+joint repair at one prepared state under a supplied arbitration policy,
+within the scope stated in the declaration. It does not show that the
+organization recovers an identity.
+
+The evaluator is consumed. Local evidence is under
+`artifacts/acquired-triangle-joint-repair-20261201/`. The protocol has
+SHA-256 `e34049fc117311b47238b48f2a6e72d08b0017d50a23b997acf061112567f5d7`,
+the source archive
+`d4f6db98860a9cb81399b233f745c9b4c211508a88b2b277acc5521d3cde4d00` and the
+result XML
+`0e479acd0547686dbeca4d71a6e7b12580db307a0feed6778fe126cf5fb02c55`. The
+recorded review is an internal consistency review by a separate agent. Its
+first pass required eight changes before admission. The record keeps the
+observations its second pass left open, including a comparison of the
+stage-entry Sense Index that is made after the stage and not before it.
+
+<a id="triangle-evidence-for-continuation"></a>
+### Evidence for continuation
+
+The three triangle evaluators have consumed their budgets. Their evidence
+directories are retained locally under `artifacts/` and are omitted from a
+fresh checkout. A later comparison that consumes them restores the original
+records with their bytes intact:
 
 | Directory under `artifacts/` | Required input and check |
 | --- | --- |
-| `acquired-triangle-robustness-20261130/` | `protocol.json`, `source.zip` and `result.xml` carry the frozen law and last native cut. The [four-support reader](../tests/operators/test_acquired_triangle_evidence.py) pins all three digests and verifies each archived source member. The [state reconstruction](../tests/operators/_triangle_directional_state.py) also checks the relevant working source against the archive. |
+| `acquired-triangle-robustness-20261130/` | `protocol.json`, `source.zip` and `result.xml` carry the frozen law and last native cut. The [four-support reader](../tests/operators/test_acquired_triangle_evidence.py) pins all three digests and verifies each archived source member. The [state reconstruction](../tests/operators/_triangle_directional_state.py) authenticates the records and separately names the archived sources that the working tree no longer reproduces. |
 | `acquired-triangle-direction-admission-20261130/` | `result.xml` contains both complete singleton proposals, including their nodal writes. The [directional evidence reader](../tests/operators/test_triangle_directional_evidence.py) uses this XML and the original four-support XML to check both outcomes independently. |
+| `acquired-triangle-joint-repair-20261201/` | `protocol.json`, `source.zip` and `result.xml` carry the joint law, the frozen decision rule and the executed stage. The [joint repair reader](../tests/operators/test_triangle_joint_repair_evidence.py) pins the three digests, verifies each archived member, requires the working [decision rule](../tests/operators/_triangle_joint_repair_rule.py) to equal its archived bytes and applies it to the raw record. |
 
-From the checkout root, run the two evidence readers with the project
-interpreter. Both named tests must pass to verify the inputs locally:
+From the checkout root, run the three evidence readers with the project
+interpreter. The named tests must pass to verify the inputs locally:
 
 ```shell
-python -m pytest -q tests/operators/test_acquired_triangle_evidence.py::test_retained_triangle_protocol_and_responses tests/operators/test_triangle_directional_evidence.py::test_retained_directional_eligibility
+python -m pytest -q tests/operators/test_acquired_triangle_evidence.py::test_retained_triangle_protocol_and_responses tests/operators/test_triangle_directional_evidence.py::test_retained_directional_eligibility tests/operators/test_triangle_joint_repair_evidence.py::test_retained_joint_repair
 ```
 
 A skip records missing local evidence. Recover original records before
-opening the next comparison. If checkout line endings or later edits change
-a source digest, use the corresponding archive members in an isolated
-checkout and verify their raw bytes. Both original evaluators have consumed
-their budgets.
+opening a comparison that consumes them. Replaying an evaluator would need
+its archived source in an isolated checkout.
+
+A new evaluation that consumes these records follows the
+[continuation workflow](../docs/guides/RESEARCH_EVIDENCE.md#continue-from-retained-records).
+The records are authenticated by their digests. `triangle_source_drift`
+names every engine or test source changed since the freeze, comparing text
+modulo CRLF/LF so that each checkout gives the same answer. The
+[detached singleton controls](../tests/operators/test_acquired_triangle_directional_proposals.py)
+then require the current engine to reproduce both archived Coupling stages
+exactly, down to their complete proposals and written weights. Drift with
+passing controls leaves the records usable. A failed control leaves the new
+question undetermined.
+The joint repair applied this workflow. With 23 drifted sources, every
+control reproduced the retained record bit for bit.
 
 The directional evidence digests (SHA-256) are
 `8c3d5407986d620c74cc5f2ce5093d643697c4011f83e868825df5c995157bbf`
@@ -1562,3 +1710,63 @@ for the prospective declaration,
 for the frozen source and
 `a0a14983e40b8aff874b7f228808b49f2a34a1d38be801fee1e8884619396034`
 for the result XML.
+
+<a id="joint-coupling-ring-window"></a>
+## What a ring would discriminate
+
+The triangle cannot separate recovery of a lost relation from linking every
+compatible non-neighbor. The operator rules themselves indicate a support
+that can. The following is algebra on the recorded rules of Resonance (RA)
+and Coupling (UM) for one batch. The derivation used no engine call, and the
+same arithmetic reproduces the recorded phase steps of the triangle exactly.
+A later review reproduced the table with the proposal kernel on idealized
+rings of five to nine members, without committing a stage. A later
+evaluation treats both as prior information.
+
+**Premises.** A ring of `n ≥ 5` members has unit phase winding, so
+neighboring phases differ by `δ = 2π/n`. One relation is removed. Both of
+its endpoints execute Resonance and request Coupling, and the other phases
+stay at their ring values during the batch. The factors are the defaults.
+Resonance moves a member toward the circular mean of its compatible
+neighbors by `κ = 1/(4π)`, `p = UM_theta_push = 1/(π+1)`, the phase limit
+is `π/2` and the link threshold is `π/(π+1)`.
+
+**One batch.** Each endpoint has one remaining neighbor. Its Resonance
+moves it toward that neighbor by `κδ`. In the joint stage it moves a
+further `q = p/2` of the remaining separation, and its neighbor moves the
+same amount toward it. The two endpoints therefore move away from each
+other. The separation across the cut becomes
+
+`g_n = δ [1 + 2κ + p(1 − κ)] ≈ 1.3814 δ`.
+
+In the triangle the two leaves share their remaining neighbor, which
+receives the mean displacement, and their separation shrinks by the factor
+`1 − q`. A ring opens the gap that the triangle closes. A link needs
+`g_n ≤ π/2` and a score at or above the threshold. With equal form and
+Sense Index at the two endpoints the score is `1 − g_n/(2π)`. Unequal
+values only lower it.
+
+| Members | `g_n` (rad) | Predicted outcome of one batch |
+| --- | ---: | --- |
+| 5 | 1.7359 | Beyond the phase limit. No link, whatever the forms and Sense Index. |
+| 6 | 1.4466 | Only the lost relation, at score 0.7698 for equal endpoints. The margin allows a combined form dissimilarity and Sense Index difference of 0.045. |
+| 7 | 1.2399 | Only the lost relation, at score 0.8027. The margin allows 0.176. |
+| 8 | 1.0849 | The lost relation at 0.8273. A second neighbor now passes the phase limit at 1.4210 rad and scores 0.7738 for equal values, so chords can appear. |
+
+For `n ≤ 7` every second neighbor ends beyond the phase limit, so no chord
+is admitted. Exact re-creation of the lost relation is therefore predicted
+for six and seven members only. The five-member ring used in the
+[native foundation account](nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision)
+is predicted not to regain a lost relation under this operator law. That
+account concerns a different law, state and perturbation, and the two
+statements are not comparable without a derived connection.
+
+**What the derivation leaves open.** It assumes the requests. A leaf
+requests only when its own Resonance executes and changes its form. That
+needs a form contrast with its remaining neighbor, while the link score
+needs nearly equal form and Sense Index at the two endpoints, and the
+native selector must choose Resonance at both. Whether one prepared ring
+meets these conditions together is not derived here. An intact ring has no
+leaf and receives no request. An open chain has a leaf at each end while
+intact, so its ends can request on every batch and it is not a candidate
+fixed support of this law.

@@ -1,8 +1,8 @@
 """Exercise collection and the producer-fixture boundary in a disposable project."""
 
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 

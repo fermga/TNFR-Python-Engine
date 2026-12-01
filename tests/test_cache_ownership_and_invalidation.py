@@ -11,7 +11,7 @@ import networkx as nx
 import numpy as np
 import pytest
 
-from tnfr.cache import (
+from tnfr.utils.cache import (
     CacheLevel,
     GraphChangeTracker,
     PersistentTNFRCache,
@@ -22,7 +22,6 @@ from tnfr.cache import (
     increment_edge_version,
     invalidate_function_cache,
 )
-from tnfr.metrics.buffer_cache import ensure_numpy_buffers
 from tnfr.utils.unified_cache import UnifiedLRUCache
 
 
@@ -127,22 +126,15 @@ def test_shared_cache_type_declarations_retain_runtime_fields():
     assert enum_values == {item.name: item.value for item in types.CacheLevel}
 
 
-def test_copied_graph_does_not_reuse_original_cache_or_scratch_arrays():
+def test_copied_graph_does_not_reuse_the_original_cache_manager():
     original = nx.path_graph(3)
-    first = ensure_numpy_buffers(
-        original, key_prefix="ownership", count=3, buffer_count=1
-    )
-    first[0][:] = 1.0
+    value = edge_version_cache(original, "ownership", object)
     copied = original.copy()
-    second = ensure_numpy_buffers(
-        copied, key_prefix="ownership", count=3, buffer_count=1
-    )
-    second[0][:] = 2.0
-    assert second[0] is not first[0]
-    np.testing.assert_array_equal(first[0], np.ones(3))
+    assert edge_version_cache(copied, "ownership", object) is not value
     assert (
         original.graph["_tnfr_cache_manager"] is not copied.graph["_tnfr_cache_manager"]
     )
+    assert edge_version_cache(original, "ownership", object) is value
 
 
 def test_invalidation_of_copy_preserves_original_cache():
@@ -186,30 +178,6 @@ def test_operator_on_copy_does_not_mutate_original_through_cached_adapter():
     apply_glyph_obj(NodeNX.from_graph(copied, 0), Glyph.IL)
     assert graph.nodes[0]["ΔNFR"] == 0.2
     assert abs(copied.nodes[0]["ΔNFR"]) < 0.2
-
-
-@pytest.mark.parametrize(
-    "dtype", [np.float32, np.int64, np.complex128, np.dtype([("x", "i4")])]
-)
-def test_buffer_key_includes_dtype(dtype):
-    graph = nx.path_graph(2)
-    first = ensure_numpy_buffers(graph, key_prefix="typed", count=2, buffer_count=1)
-    second = ensure_numpy_buffers(
-        graph, key_prefix="typed", count=2, buffer_count=1, dtype=dtype
-    )
-    assert second[0].dtype == np.dtype(dtype)
-    assert first[0].dtype == np.dtype(float)
-
-
-def test_equivalent_buffer_dtype_requests_reuse_storage():
-    graph = nx.Graph()
-    first = ensure_numpy_buffers(
-        graph, key_prefix="typed", count=2, buffer_count=1, dtype="f8"
-    )
-    second = ensure_numpy_buffers(
-        graph, key_prefix="typed", count=2, buffer_count=1, dtype=np.float64
-    )
-    assert first is second
 
 
 @pytest.mark.parametrize("sparse_first", [True, False])
@@ -506,7 +474,7 @@ def test_tracker_invalidates_a_partially_applied_bulk_operation():
 
 
 def test_hot_path_configuration_is_owned_and_merged_across_calls():
-    from tnfr.cache import configure_hot_path_caches
+    from tnfr.metrics.cache_utils import configure_hot_path_caches
 
     graph = nx.Graph()
     configure_hot_path_caches(graph, buffer_max_entries=256)
@@ -554,8 +522,8 @@ class _WriteMarkerOnUnpickle:
 def test_secure_shelve_rejects_extension_opcodes_before_unpickling(
     tmp_path, monkeypatch, extension
 ):
-    from tnfr.cache import SecurityError, create_secure_shelve_layer
     from tnfr.utils import cache_layers
+    from tnfr.utils.cache import SecurityError, create_secure_shelve_layer
 
     layer = create_secure_shelve_layer(str(tmp_path / "extensions"), secret=b"secret")
     calls = []
@@ -576,7 +544,7 @@ def test_secure_shelve_rejects_extension_opcodes_before_unpickling(
 
 
 def test_secure_shelve_rejects_outer_pickle_before_execution(tmp_path):
-    from tnfr.cache import SecurityError, create_secure_shelve_layer
+    from tnfr.utils.cache import SecurityError, create_secure_shelve_layer
 
     marker = tmp_path / "unpickle-marker.txt"
     layer = create_secure_shelve_layer(
@@ -594,7 +562,7 @@ def test_secure_shelve_rejects_outer_pickle_before_execution(tmp_path):
 
 @pytest.mark.parametrize("protocol", range(pickle.HIGHEST_PROTOCOL + 1))
 def test_secure_shelve_roundtrip_bytes_and_objects(tmp_path, protocol):
-    from tnfr.cache import create_secure_shelve_layer
+    from tnfr.utils.cache import create_secure_shelve_layer
 
     layer = create_secure_shelve_layer(
         str(tmp_path / "secure-cache"), secret=b"test-secret", protocol=protocol
@@ -622,7 +590,7 @@ class _RedisMemoryClient:
 
 
 def test_secure_redis_requires_signed_bytes_even_with_nonbinary_client():
-    from tnfr.cache import SecurityError, create_secure_redis_layer
+    from tnfr.utils.cache import SecurityError, create_secure_redis_layer
 
     client = _RedisMemoryClient()
     layer = create_secure_redis_layer(client, secret=b"secret")
@@ -632,7 +600,7 @@ def test_secure_redis_requires_signed_bytes_even_with_nonbinary_client():
 
 
 def test_secure_redis_roundtrip_preserves_raw_bytes_and_objects():
-    from tnfr.cache import create_secure_redis_layer
+    from tnfr.utils.cache import create_secure_redis_layer
 
     layer = create_secure_redis_layer(_RedisMemoryClient(), secret=b"secret")
     for name, value in [("bytes", b"raw data"), ("object", {"value": [1, 2]})]:
@@ -642,7 +610,7 @@ def test_secure_redis_roundtrip_preserves_raw_bytes_and_objects():
 
 @pytest.mark.parametrize("backend", ["shelve", "redis"])
 def test_signature_authenticates_raw_versus_pickle_interpretation(backend, tmp_path):
-    from tnfr.cache import (
+    from tnfr.utils.cache import (
         SecurityError,
         create_secure_redis_layer,
         create_secure_shelve_layer,
@@ -677,7 +645,7 @@ def test_signature_authenticates_raw_versus_pickle_interpretation(backend, tmp_p
 
 
 def test_unsigned_trusted_shelve_keeps_legacy_object_roundtrip(tmp_path, monkeypatch):
-    from tnfr.cache import ShelveCacheLayer
+    from tnfr.utils.cache import ShelveCacheLayer
 
     monkeypatch.setenv("TNFR_ALLOW_UNSIGNED_PICKLE", "1")
     layer = ShelveCacheLayer(str(tmp_path / "legacy"))
@@ -689,7 +657,11 @@ def test_unsigned_trusted_shelve_keeps_legacy_object_roundtrip(tmp_path, monkeyp
 
 
 def test_old_signed_envelopes_are_rejected_for_rebuilding(tmp_path):
-    from tnfr.cache import SecurityError, create_hmac_signer, create_secure_shelve_layer
+    from tnfr.utils.cache import (
+        SecurityError,
+        create_hmac_signer,
+        create_secure_shelve_layer,
+    )
 
     payload = pickle.dumps({"legacy": True})
     signature = create_hmac_signer(b"secret")(payload)

@@ -12,7 +12,7 @@ activation is a legitimate hypothesis. It does not have to be derived from
 nothing. Its consequences must, however, follow from the law actually
 specified, rather than from the operator's name or intended interpretation.
 
-The [operator mechanism audit](../STRUCTURAL_OPERATORS.md#operator-mechanism-and-activation-audit)
+The [operator mechanism audit](../OPERATOR_MECHANISMS.md#operator-mechanism-and-activation-audit)
 distinguishes the implemented action, its admission, its selection and its
 realization. The [native occurrence owner](../NATIVE_OPERATOR_DYNAMICS.md#native-selector-memory-and-occurrence)
 already proves that equal instantaneous physical coordinates can give
@@ -22,7 +22,7 @@ also shows that changing outer runtime calls changes the event schedule,
 even when the continuous elapsed time and internal substeps agree.
 Those results are retained; they are not new evidence in this study.
 
-The [continuous pulse results](GLOBAL_PULSE_HYPOTHESIS.md#global-pulse-hypothesis)
+The [continuous pulse results](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/GLOBAL_PULSE_HYPOTHESIS.md#global-pulse-hypothesis)
 concern a complete conservative sine law with declared pressure and held
 capacities. They remain valid under those premises. They do not by themselves
 derive that law, or the occurrence of its pulses, from the general operator
@@ -65,7 +65,7 @@ No return theorem here requires absolute clock time or an unused cumulative
 log counter to return. The clock origin can be shifted. A proposed quotient
 of lifecycle or history records is legitimate only when it preserves the
 future law and occurrence rule on the selected domain. The existing
-[collective action and occurrence criterion](../STRUCTURAL_OPERATORS.md#collective-operator-descent)
+[collective action and occurrence criterion](../OPERATOR_MECHANISMS.md#collective-operator-descent)
 owns that sufficiency requirement. Discarding capacity while retaining a
 flow that consumes it is not an autonomous closure merely because one form
 observation repeats.
@@ -2207,7 +2207,7 @@ integration. This derivation uses the stated fixed-coordinate law and
 the evidence already recorded in section 22. The numerical examples use
 supplied durations and evaluate the arithmetic without running a new
 trajectory. A's negative rate still needs an
-[operator realization](../STRUCTURAL_OPERATORS.md#continuous-operator-realization-audit).
+[operator realization](../OPERATOR_MECHANISMS.md#continuous-operator-realization-audit).
 
 <a id="reception-emission-signed-transport"></a>
 ## 24. Can Reception sustain A's descent while C emits?

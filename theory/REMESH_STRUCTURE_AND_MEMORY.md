@@ -8,7 +8,7 @@ clarifies local versus collective memory, and owns the finite post-birth
 participation contract. It does not declare a completed canonical REMESH law.
 The [operator owner](STRUCTURAL_OPERATORS.md#43-recursivity-remesh),
 [fixed-delay derivation](REMESH_INFINITY_DERIVATION.md) and
-[collective sine specialization](nodal/SINE_COLLECTIVE_RECURSIVITY.md) retain
+[collective sine specialization](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_RECURSIVITY.md) retain
 their existing maps and mathematical hypotheses. The
 [program](RESEARCH_PROGRAM.md#research-current-question) alone selects work.
 
@@ -145,7 +145,7 @@ For a declared family of admissible words and observations, a sufficient
 retained representation must determine both **whether each word can execute**
 and **what the selected response will be**. Preservation must hold at every
 consumed prefix, not only at the final plotted EPI. This reuses the existing
-[partial-action/grammar descent](STRUCTURAL_OPERATORS.md#collective-grammar-descent)
+[partial-action/grammar descent](OPERATOR_MECHANISMS.md#collective-grammar-descent)
 requirement rather than introducing a second theory of grammatical credit.
 
 A candidate re-expression thus needs an explicit correspondence of members,
@@ -304,7 +304,7 @@ Each realized incoming edge, own target context and pressure/capacity condition
 must admit its action. Preserve both receiver-prefix observations z1,z2;
 the final scalar w1 is not a complete encoding of two independent inputs.
 This is a finite marked-language statement under the existing
-[partial-action criterion](STRUCTURAL_OPERATORS.md#collective-grammar-descent),
+[partial-action criterion](OPERATOR_MECHANISMS.md#collective-grammar-descent),
 not equivalence of arbitrary words or full constitutive dynamics. Individual
 histories and capacities need not be identical across the two representations.
 Arbitrary binary64 evaluation does not inherit a literal real-matrix identity.
@@ -496,7 +496,7 @@ increment to `129/256`. This is an algebraic distinction between latent-test
 domains, not an evaluated eight-event trajectory or proof that every other
 grammar/lifecycle obligation admits that word. It already explains why the
 one-step mean formula cannot certify admission of arbitrary continuations.
-Any full [partial-action descent](STRUCTURAL_OPERATORS.md#collective-grammar-descent)
+Any full [partial-action descent](OPERATOR_MECHANISMS.md#collective-grammar-descent)
 must preserve decisions and successors on its entire declared reachable domain.
 
 The five paired continuations and rejected broadcast satisfy their declared

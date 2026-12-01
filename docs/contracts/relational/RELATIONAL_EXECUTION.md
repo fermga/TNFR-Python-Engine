@@ -14,7 +14,7 @@ The [theory owner](../../../theory/nodal/RELATIONAL_EXCHANGE_ADMISSION.md#capaci
 states the joint-storage, independent-capacity and zero-phase-activity premises.
 No runtime flag implicitly substitutes this model for operator execution.
 
-The [resonance contract](SINE_RESPONSE_AND_MEMORY.md#sine-resonance) separately assesses the normalized-sine
+The [resonance contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/docs/contracts/relational/SINE_RESPONSE_AND_MEMORY.md#sine-resonance) separately assesses the normalized-sine
 comparison law. It does not interpret this native executor's spectrum or the
 configured RA operator as that law's frequency response.
 
@@ -76,7 +76,7 @@ Active/unknown Gamma and a simultaneous independent-pressure extension reject
 without invoking their callbacks; an overridden registry entry for `none`
 cannot hide forcing.
 
-The [phase-storage classification](../../../theory/TNFR_VARIATIONAL_PRINCIPLE.md#native-phase-storage-classification)
+The [phase-storage classification](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#native-phase-storage-classification)
 keeps the existing unit cosine-cost normalization. A mathematical choice
 `U_phi=kappa*V_phi` with coefficient `beta_U` is represented by the single
 `storage_scale=beta_U*kappa`; the API does not add a redundant cost multiplier.
@@ -236,7 +236,7 @@ this report and validates its field's node labels. It exports stored dataclass
 fields; the derived row-sum property can be recomputed from the stored Jacobian.
 No eigenmode classification, event selection, source, time step or live graph
 mutation is part of this observer. Its use in a
-[collective pulse study](../../../theory/nodal/RELATIONAL_RETURN_PATH_GEOMETRY.md#shared-collective-pulse)
+[collective pulse study](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RELATIONAL_RETURN_PATH_GEOMETRY.md#shared-collective-pulse)
 keeps local modal evidence distinct from a maintained nonlinear oscillation.
 
 At an admitted uniform-form state, multiplying `generator` by the concatenated
@@ -461,19 +461,13 @@ executes and reports the full nonlinear state.
 
 <a id="relational-report-export"></a>
 
-`tnfr.sdk.relational_report_to_dict(report)` projects native relational reports
-and explicitly registered owner-managed reports. The
-[shared dispatcher](../../../src/tnfr/sdk/relational_reports.py) owns the accepted
-types; unsupported values reject. Each report's subsection states its scientific
-scope. Having a `to_dict()` method alone does not register an arbitrary object.
-Known-type dispatch resolves only the relevant registered owner, rather than
-importing unrelated research report owners. It checks the actual registered
-class identity and retains support for subclasses inheriting that registered
-base; a matching class name or module string alone is insufficient. This is
+`tnfr.sdk.relational_report_to_dict(report)` projects native relational reports.
+The [shared dispatcher](../../../src/tnfr/sdk/relational_reports.py) owns the
+accepted types; unsupported values reject. Each report's subsection states its
+scientific scope. Having a `to_dict()` method alone does not make an arbitrary
+object exportable, and a matching class name is insufficient: dispatch checks
+the actual class and admits subclasses of a supported report. This is
 dispatch admission, not re-admission of the scientific fields.
-The detached `SineClassPortReadout` and `SineClassStorageReadout` reports use
-the same export path as the existing formation, maintenance and composition
-reports, with no new live-network execution wrapper.
 Its detached JSON-compatible envelope has
 `schema="tnfr.relational-report.v1"`, `report_type` and recursively projected
 `report` fields. Exact fractions use
@@ -490,7 +484,7 @@ validate acquisition or regenerate a producer; report-consuming scientific
 calculations retain their own primitive and evidence reconstruction contracts.
 It supplies no new CLI execution mode.
 [Usage](../../guides/relational/RELATIONAL_EXECUTION.md#observe-a-prepared-relational-pattern) belongs to the
-shared SDK guide; the [formed-object workflow](../../guides/relational/SINE_PATTERNS.md#formed-object-sdk-workflow)
+shared SDK guide; the [formed-object workflow](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/docs/guides/relational/SINE_PATTERNS.md#formed-object-sdk-workflow)
 includes an exact zero-horizon export example.
 
 <a id="relational-attachment-observation"></a>

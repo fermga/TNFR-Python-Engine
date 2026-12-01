@@ -14,15 +14,34 @@ from fractions import Fraction as Q
 import pytest
 
 from tests.physics._internal_mode_fixture import NODES, _graph, _unit_regional_budget
-from tests.physics.test_full_prism_phase_feedback_scope import _full_phase_geometry
 from tnfr.operators._mutation_stage_kernel import propose_mutation_stage
 from tnfr.physics._cycle_algebra import dot
 from tnfr.physics.forcing_realization import capture_non_epi_forcing
+from tnfr.physics.phase_response import derive_phase_response
+from tnfr.physics.support_transport import observe_support_transport
+
+
+def _full_phase_geometry():
+    """Exact nonrepeated unit phasors; their entire spread is below pi/2."""
+    source = observe_support_transport(_graph())
+    phasors = ((Q(3, 5), Q(4, 5)),) + ((Q(1), Q(0)),) * 5
+    gram = tuple(
+        tuple(left[0] * right[0] + left[1] * right[1] for right in phasors)
+        for left in phasors
+    )
+    reference = derive_phase_response(
+        cosine_gram=gram,
+        mean_neighbors=source.support_neighbors,
+        receiver_sources=tuple((i,) for i in range(6)),
+        phase_factor=0,
+    )
+    assert reference.is_nonnegative
+    return source, reference
 
 
 def test_nonlinear_source_response_gives_a_signed_reset_work_condition():
     s = pytest.importorskip("sympy")
-    source, reference, _ = _full_phase_geometry()
+    source, reference = _full_phase_geometry()
     response = s.Matrix(reference.mean_response)
     score = s.Matrix(s.symbols("score0:6", real=True))
     target = 0

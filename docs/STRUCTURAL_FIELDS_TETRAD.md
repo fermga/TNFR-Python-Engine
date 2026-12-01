@@ -15,7 +15,7 @@ nodewise fields and the fourth is a global estimate; four channel names do not
 specify four independent scalar state coordinates. Their
 [dependency and reconstruction scope](../theory/MINIMAL_STRUCTURAL_DEGREES.md)
 retains that distinction. The
-[same-tetrad future witness](../theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-tetrad-future-witness)
+[same-tetrad future witness](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-tetrad-future-witness)
 fixes one conditional joint law and exhibits identical snapshot fields with
 different field derivatives and later relative form. It tests state loss,
 not just uncertainty about the chosen law; temporal observability is a
@@ -74,7 +74,7 @@ field). A partial observation is useful evidence, not a complete tetrad.
 The strict numeric `Network.tetrad()` API still rejects undefined curvature.
 
 `compute_unified_telemetry` retains independent `optional_sector_status` records
-for the auxiliary symplectic substrate, graph-wave pulse and nodal resonance
+for the graph-wave pulse and nodal resonance
 readout. Each records availability, its source and scope, and the exact owner
 error when unavailable. The legacy empty payload remains for compatibility;
 it must not be interpreted as a measured zero. Successful optional readout is
@@ -135,7 +135,7 @@ and Lagrangian snapshots as well as individual field functions.
 
 The array facades return an explicit `nodes` order matching graph iteration;
 mixed node-label types do not require sorting. Unified telemetry derives its
-composite maps and auxiliary substrate coordinates from the same base-field
+composite maps from the same base-field
 collection. A tensor snapshot has no measured temporal conservation quality:
 its compatibility key `conservation_quality` is `None`, accompanied by
 `conservation_sample_available=False` and a scope string. Use the existing

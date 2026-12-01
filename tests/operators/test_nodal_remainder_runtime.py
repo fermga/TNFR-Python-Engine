@@ -406,65 +406,6 @@ def test_nested_flow_input_tampering_invalidates_the_complete_runtime_result():
     assert result.runtime_provenance_certified is False
 
 
-def test_phase_observations_bind_two_live_c6_cycles_to_the_existing_projection():
-    from tnfr.physics.c6_phase_orbit import observe_c6_coupling_coherence_phase_step
-
-    phase = tuple(i * math.pi / 3 for i in range(6))
-    expected_first = observe_c6_coupling_coherence_phase_step(phase=phase)
-    expected_second = observe_c6_coupling_coherence_phase_step(
-        phase=expected_first.phase_after_coherence
-    )
-    graph = nx.cycle_graph(6)
-    inject_defaults(graph)
-    graph.graph.update(
-        _t=0.0, RANDOM_SEED=17, compute_delta_nfr=default_compute_delta_nfr
-    )
-    for node in graph:
-        graph.nodes[node].update(
-            EPI=0.5,
-            nu_f=1.0,
-            theta=phase[node],
-            delta_nfr=0.0,
-            dEPI=0.0,
-            SI=0.5,
-            glyph_history=[],
-        )
-    for edge in graph.edges:
-        graph.edges[edge].update(weight=1.0, length=1.0)
-    names = ("coupling", "coherence") * 2 + ("silence",)
-    schedule = _schedule(graph, names, (0.0, 0.0, 0.25, 0.0, 0.25, 0.0))
-    partitions = tuple(
-        build_physical_flow_partition(interval, (0.0625,) * 4)
-        for interval in schedule.intervals
-        if interval.duration > 0
-    )
-    result = runtime.execute_nodal_remainder_event_schedule(
-        graph,
-        schedule,
-        physical_flow_partitions=partitions,
-        epi_lower=0.375,
-        epi_upper=0.625,
-    )
-    for cycle, expected in enumerate((expected_first, expected_second)):
-        um, il = result.events[2 * cycle : 2 * cycle + 2]
-        assert um.phase_before == expected.phase_before
-        assert um.phase_after == il.phase_before == expected.phase_after_coupling
-        assert il.phase_after == expected.phase_after_coherence
-        for flow in result.flows[4 * cycle : 4 * cycle + 4]:
-            assert flow.phase_before == flow.phase_after == il.phase_after
-            assert flow.step.capacity == (1.0,) * 6
-    terminal = result.events[-1]
-    assert (
-        terminal.phase_before
-        == terminal.phase_after
-        == expected_second.phase_after_coherence
-    )
-    assert terminal.phase_after == tuple(graph.nodes[i]["theta"] for i in graph)
-    assert terminal.before_snapshot.nu_f == (1.0,) * 6
-    assert all(value < 1.0 for value in terminal.after_snapshot.nu_f)
-    assert result.runtime_provenance_certified
-
-
 @pytest.mark.parametrize(
     "location,field",
     (

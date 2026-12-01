@@ -62,6 +62,18 @@ def _node_kind(graph: Any, node: Any) -> str:
     return str(_raw_alias(graph, node, ALIAS_EPI_KIND, ""))
 
 
+def _admitted_reception_scalar(value: Any, *, label: str) -> float:
+    """Read one signed scalar EPI coordinate with Reception's canonical zero.
+
+    The shared scalar reader retains the stored sign of zero. Reception binds
+    its read to endpoint snapshots and realization rows whose zero is
+    canonical, so either signed zero enters as positive zero. Adding positive
+    zero changes no other represented value.
+    """
+
+    return require_real_scalar_epi(value, operator="Reception", label=label) + 0.0
+
+
 def reception_no_sources_warning(node: Any) -> str:
     """Return the shared empty-source telemetry warning for EN."""
 
@@ -115,9 +127,7 @@ def _read_explicit_reception_sources(
         if raw is _MISSING_NEIGHBOR_EPI:
             raise ValueError("An explicit Reception source must have explicit EPI")
         values.append(
-            require_real_scalar_epi(
-                raw, operator="Reception", label=f"selected source EPI for {source!r}"
-            )
+            _admitted_reception_scalar(raw, label=f"selected source EPI for {source!r}")
         )
     return source_nodes, tuple(values)
 
@@ -388,11 +398,7 @@ def capture_reception_read_snapshot(
         ):
             raise ValueError("Reception compatibility decision source request changed")
     raw_target = _raw_alias(graph, node, ALIAS_EPI, 0.0)
-    target_epi = require_real_scalar_epi(
-        raw_target,
-        operator="Reception",
-        label="target EPI state",
-    )
+    target_epi = _admitted_reception_scalar(raw_target, label="target EPI state")
     values: list[float] = []
     dominant_values: list[float] = []
     kinds: list[str] = []
@@ -410,9 +416,8 @@ def capture_reception_read_snapshot(
                 values.append(target_epi)
                 dominant_values.append(0.0)
             else:
-                scalar = require_real_scalar_epi(
+                scalar = _admitted_reception_scalar(
                     raw_neighbor,
-                    operator="Reception",
                     label=f"neighbor EPI for {neighbor!r}",
                 )
                 values.append(scalar)

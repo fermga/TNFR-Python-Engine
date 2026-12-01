@@ -17,12 +17,12 @@ fundamental law remains open.
 
 The [matter-emergence hypothesis] asks whether persistent organizations under
 one justified complete dynamics can account for observed physical properties.
-The [physical assessment] owns the shared electromagnetic, weak, strong,
-gravitational and quantum requirements and their measurement boundaries. Use
-them to select discriminating structural questions: favor common prerequisites,
-keep distinct experimental discriminators and compatible scale matching under
-one law, and never promote a diagnostic label, supplied circuit law or
-illustrative particle profile into a derived physical identification.
+It orients the work and is not under evaluation. The tree keeps what concerns
+the structure and dynamics of the paradigm directly; physical correspondences,
+comparison laws, arithmetic and applications are retired until that base is
+developed and return through the program's selection. Never promote a
+diagnostic label, supplied circuit law or illustrative particle profile into a
+derived physical identification.
 
 **Mandatory foundation prerequisite.** A fundamental-physics mapping, analogy
 campaign, particle identification or experimental fit may start or extend only
@@ -111,7 +111,7 @@ Choose the execution path before applying a result or changing its consumer:
 | --- | --- |
 | Operator studies | `StudySpec` / `run_study` own `tnfr network`; extend them before CLI-specific execution or validation. Cycles count complete words, not seconds. The runner sets topology and execution seeds; `TNFR.create(..., seed=...)` sets only the topology seed. |
 | Continuous flow | Reuse `dynamics/integrators.py` with pressure, capacity, clock and rate/residual evidence. Held and refreshed pressure are different models. Retain the live Gamma registry source in `dx/dt=nu_f*p+Gamma`; unforced certificates require Gamma absent or zero. |
-| Native relational flow | `RelationalExchangeModel` / `Network.step_relational` select `dynamics/relational.py`, with admitted support, held capacity, phase domain and storage premises. This differs from the general operator runtime and the [separate normalized-sine comparison]. |
+| Native relational flow | `RelationalExchangeModel` / `Network.step_relational` select `dynamics/relational.py`, with admitted support, held capacity, phase domain and storage premises. This differs from the general operator runtime. |
 | Detached observations/proofs | Regional reports, hypothetical attachments and capture/transit checks install no laws, edges or event selectors. Apply every hypothesis; Euler steps, continuous theorems and validated enclosures provide different evidence. |
 
 The 13 operators use `operators/operator_contracts.py`. Read executable `token`
@@ -131,7 +131,7 @@ grammar and continued participation in the resulting organization; an
 auxiliary flow or another audit is no substitute. Identify each consumed
 mechanism and justify inactive or eliminated actions; behavior named coupling,
 resonance or self-organization does not establish UM, RA or THOL. The
-[continuous contact audit](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/STRUCTURAL_OPERATORS.md#continuous-operator-realization-audit)
+[continuous contact audit](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/OPERATOR_MECHANISMS.md#continuous-operator-realization-audit)
 records the missing bridge for the postulated weighted contact laws, whose
 conditional results stay non-canonical. The [research program] alone selects
 the next gap; registry coverage is not canonical completeness.
@@ -332,27 +332,30 @@ their checked tables. Glossary checks validate declarations/references, not
 scientific truth. Do not create duplicate catalogs, rule tables or glossaries.
 
 `theory/RESEARCH_PROGRAM.md` is the sole research planning entry point, within a
-96-KiB budget. Each linked chapter has one canonical Markdown file at its
+64-KiB budget. Each linked chapter has one canonical Markdown file at its
 declared path; edit it directly. `theory/research_catalog.json` holds only
 ordering, titles and compatibility routes and generates navigation, not a second
 theory or queue. Never reassemble the corpus into one preview page or edit
 generated website copies; `scripts/research_book.py` supports focused reading
-and [Contributing] gives the workflow. The program, each chapter and each
-maintained docs owner have a 4,000-physical-line limit checked by
-`scripts/check_documentation.py`; split chapters by model and responsibility
-while preserving their published routes and evidence.
+and [Contributing] gives the workflow. Each chapter and each maintained docs
+owner has a 256-KiB budget. `scripts/check_documentation.py` checks both
+budgets in bytes, so reflowing lines changes nothing: split a chapter by model
+and responsibility when it needs room, preserving its published routes and
+evidence.
 
 **Retention policy.** The working tree keeps what serves active research: the
 foundations, the engine and its contracts, the current program, results that it
 or a retained owner consumes, and evidence for claims currently relied on,
-including the reviewed pillar evidence. Retire failed, superseded, secondary and
-parked lines together with their evidence, producers and tests, after checking
-imports, public consumers and evidence bindings; Git history is their record.
-Link a retired source by permalink to its recovery commit instead of keeping a
-copy, summary or historical capture. Keep a negative result only as a concise
-statement where it prevents repeating work on an active question. Superseded
-instructions and corrected errors do not remain as active guidance. Preserve
-uncommitted work until its owner decides.
+including the reviewed pillar evidence. Its scope is the structure and dynamics
+of the paradigm: comparison laws, physical correspondences, arithmetic and
+applications stay in Git history until the program selects them. Retire failed,
+superseded, secondary and parked lines together with their evidence, producers
+and tests, after checking imports, public consumers and evidence bindings; Git
+history is their record. Link a retired source by permalink to its recovery
+commit instead of keeping a copy, summary or historical capture. Keep a negative
+result only as a concise statement where it prevents repeating work on an active
+question. Superseded instructions and corrected errors do not remain as active
+guidance. Preserve uncommitted work until its owner decides.
 
 ## 7. Development and verification workflow
 
@@ -434,12 +437,12 @@ Detailed admission and verification belong to the linked contracts.
 [parameter foundation]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/NODAL_PARAMETER_FOUNDATIONS.md
 [NFR ontology]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md
 [matter-emergence hypothesis]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis
-[physical assessment]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#fundamental-phenomena-synergies
+
 [grammar]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/UNIFIED_GRAMMAR_RULES.md
 [operator]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/STRUCTURAL_OPERATORS.md
 [event contracts]: https://github.com/fermga/TNFR-Python-Engine/blob/main/docs/contracts/OPERATOR_EVENTS.md
 [relational contracts]: https://github.com/fermga/TNFR-Python-Engine/blob/main/docs/contracts/RELATIONAL_DYNAMICS.md
-[separate normalized-sine comparison]: https://github.com/fermga/TNFR-Python-Engine/blob/main/docs/contracts/relational/SINE_COMPARISON_AND_INFERENCE.md#detached-normalized-sine-complete-law-comparison
+
 [pressure contract]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/NODAL_PARAMETER_FOUNDATIONS.md
 [structural field guide]: https://github.com/fermga/TNFR-Python-Engine/blob/main/docs/STRUCTURAL_FIELDS_TETRAD.md
 [research program]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#research-current-question

@@ -72,7 +72,9 @@ def _snapshot(graph):
 
 @pytest.mark.parametrize("invalid_node", (0, 1), ids=("target", "input"))
 @pytest.mark.parametrize("invalid", (True, _TINY))
-def test_kernel_rejects_lossy_epi_before_reading_the_node_adapter(invalid_node, invalid):
+def test_kernel_rejects_lossy_epi_before_reading_the_node_adapter(
+    invalid_node, invalid
+):
     graph = _graph()
     graph.nodes[invalid_node]["EPI"] = invalid
     graph.graph["COLLECT_RA_METRICS"] = True
@@ -85,8 +87,12 @@ def test_kernel_rejects_lossy_epi_before_reading_the_node_adapter(invalid_node, 
 def test_protocol_kernel_blends_the_admitted_signed_coordinate_of_serialized_epi():
     neighbor = SimpleNamespace(EPI=serialize_bepi(-0.5), epi_kind="wave", theta=0.0)
     target = SimpleNamespace(
-        EPI=serialize_bepi(-0.25), epi_kind="wave", vf=1.0, theta=0.0,
-        graph={}, neighbors=lambda: (neighbor,),
+        EPI=serialize_bepi(-0.25),
+        epi_kind="wave",
+        vf=1.0,
+        theta=0.0,
+        graph={},
+        neighbors=lambda: (neighbor,),
     )
     _op_RA(target, {"RA_epi_diff": 0.5})
     assert target.EPI == -0.375

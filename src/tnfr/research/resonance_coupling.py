@@ -9,10 +9,10 @@ from tnfr._exact_time import bounded_represented_real
 from tnfr.dynamics.native_operator_observation import NativeOperatorDecision
 from tnfr.metrics.sense_index import compute_Si
 from tnfr.operators.coupling import (
-    Coupling,
     _CANONICAL_COUPLING_CALL,
     _CANONICAL_COUPLING_CLASS,
     _CANONICAL_COUPLING_EXECUTE,
+    Coupling,
 )
 from tnfr.operators.dissonance_selection import (
     BatchArrivalDecision,
@@ -32,7 +32,11 @@ from tnfr.research._coupling_support import is_exact_unit_path
 
 @dataclass(frozen=True, slots=True)
 class ResonanceCouplingResult:
-    """Requests arising in the batch and the outcome of their arbitration."""
+    """Requests arising in the batch and the outcome of their arbitration.
+
+    ``source`` names a single requester. A joint stage reports its targets in
+    ``requests`` and leaves ``source`` unset.
+    """
 
     status: str
     batch: BatchArrivalDecision
@@ -68,13 +72,23 @@ def run_resonance_coupling(
     return _run_leaf_response(graph, response_enabled=response_enabled)
 
 
-def run_acquired_triangle_response(graph: Any) -> ResonanceCouplingResult:
+def run_acquired_triangle_response(
+    graph: Any, *, joint_requests: bool = False
+) -> ResonanceCouplingResult:
     """Apply the leaf response to the intact strong acquisition or one edge cut.
 
     Admission fixes the original A, B, C visit order and the surviving edge
     weights from the retained strong acquisition. The response itself receives
     only the current graph. The caller supplies the intervention and clock.
+
+    By default several requesting leaves abstain. ``joint_requests=True``
+    instead makes every requesting leaf a target of one ordinary two-phase
+    Coupling stage, which merges their proposals from a single snapshot. With
+    at most one request both policies make the same calls. The stage remains
+    atomic: one rejected target leaves the completed batch without any UM.
     """
+    if type(joint_requests) is not bool:
+        raise TypeError("joint_requests must be bool")
     if (
         graph.is_directed()
         or graph.is_multigraph()
@@ -95,11 +109,13 @@ def run_acquired_triangle_response(graph: Any) -> ResonanceCouplingResult:
             minimum=weight,
             maximum=weight,
         )
-    return _run_leaf_response(graph, response_enabled=True)
+    return _run_leaf_response(
+        graph, response_enabled=True, joint_requests=joint_requests
+    )
 
 
 def _run_leaf_response(
-    graph: Any, *, response_enabled: bool
+    graph: Any, *, response_enabled: bool, joint_requests: bool = False
 ) -> ResonanceCouplingResult:
     """Execute the same batch, request arbitration and optional UM on admitted support."""
     leaves = tuple(n for n in graph if graph.degree(n) == 1)
@@ -114,10 +130,11 @@ def _run_leaf_response(
     requests = tuple(n for n in leaves if changes[n])
     if not requests:
         return ResonanceCouplingResult("no_request", batch, visits, ())
-    if len(requests) > 1:
+    if len(requests) > 1 and not joint_requests:
         return ResonanceCouplingResult("ambiguous_requests", batch, visits, requests)
 
-    (source,) = requests
+    # A joint stage has no single source; its targets are the requests.
+    source = requests[0] if len(requests) == 1 else None
     result = ResonanceCouplingResult("requested", batch, visits, requests, source)
     _require_strict_dissonance(graph)
     operator = Coupling()
@@ -127,7 +144,7 @@ def _run_leaf_response(
         or type(operator)._execute is not _CANONICAL_COUPLING_EXECUTE
     ):
         raise ValueError("a local Resonance response requires canonical Coupling")
-    original_neighbors = set(graph[source])
+    original_neighbors = {node: set(graph[node]) for node in requests}
     transaction = GraphTransactionSnapshot(graph)
     entering_um = False
     try:
@@ -136,19 +153,21 @@ def _run_leaf_response(
         stage = execute_coupling_stage(
             graph,
             operator,
-            (source,),
+            requests,
             validate_preconditions=True,
             transaction_snapshot=transaction,
         )
         if (stage.glyph, stage.schedule, stage.nodes_processed) != (
             "UM",
             TWO_PHASE_JACOBI,
-            1,
+            len(requests),
         ):
-            raise RuntimeError(
-                "the requested singleton Coupling did not execute exactly"
-            )
-        edge_created = any(n not in original_neighbors for n in graph[source])
+            raise RuntimeError("the requested Coupling did not execute exactly")
+        edge_created = any(
+            peer not in original_neighbors[node]
+            for node in requests
+            for peer in graph[node]
+        )
         return replace(
             result, status="executed", stage=stage, edge_created=edge_created
         )

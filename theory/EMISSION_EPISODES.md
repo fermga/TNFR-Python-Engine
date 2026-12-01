@@ -5,7 +5,7 @@
 
 This chapter specifies an **opt-in constitutive proposal**, not a proof that
 ordinary instantaneous Emission (AL) already has a duration. The
-[operator-realization criterion](STRUCTURAL_OPERATORS.md#continuous-operator-realization-audit)
+[operator-realization criterion](OPERATOR_MECHANISMS.md#continuous-operator-realization-audit)
 permits an explicitly stated revision with its own complete law and comparison
 to existing contracts. Ordinary AL, the general runtime and the
 [zero-flow native window](NATIVE_OPERATOR_DYNAMICS.md#native-positive-window)

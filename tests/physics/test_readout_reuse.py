@@ -1,6 +1,5 @@
 """Composite readouts share current fields without retaining graph state."""
 
-from collections import Counter
 from copy import deepcopy
 from dataclasses import asdict
 from fractions import Fraction
@@ -13,8 +12,7 @@ import pytest
 from tests.example_protocol_helpers import load_example
 from tnfr.alias import set_attr
 from tnfr.constants.aliases import ALIAS_DNFR, ALIAS_THETA
-from tnfr.operators import apply_glyph
-from tnfr.physics import conservation, fields, unified, variational
+from tnfr.physics import conservation, fields, unified
 
 READERS = (
     "compute_structural_potential",
@@ -22,15 +20,6 @@ READERS = (
     "compute_phase_curvature",
     "compute_phase_current",
     "compute_dnfr_flux",
-)
-COMPOSITES = (
-    unified.compute_unified_field_suite,
-    variational.compute_variational_suite,
-    variational.capture_lagrangian_snapshot,
-    variational.translate_sectors,
-    conservation.capture_conservation_snapshot,
-    fields.compute_emergent_fields,
-    fields.compute_tensor_invariants,
 )
 GRAPH_KINDS = (nx.Graph, nx.DiGraph, nx.MultiGraph, nx.MultiDiGraph)
 
@@ -110,27 +99,6 @@ def _graph(kind=nx.Graph):
     return graph
 
 
-@pytest.mark.parametrize("readout", COMPOSITES, ids=lambda f: f.__name__)
-def test_composite_requests_each_base_field_once(monkeypatch, readout):
-    """Cache hits still hash state; a suite must not request the same field again."""
-    counts = Counter()
-    for module in (unified, variational, conservation):
-        for name in READERS:
-            # Instrument existing call sites; a module need not re-export every
-            # kernel used by the shared capture in unified.
-            if name not in vars(module):
-                continue
-            original = getattr(module, name)
-
-            def counted(*args, _name=name, _original=original, **kwargs):
-                counts[_name] += 1
-                return _original(*args, **kwargs)
-
-            monkeypatch.setattr(module, name, counted)
-    readout(_graph())
-    assert counts == Counter({name: 1 for name in READERS})
-
-
 @pytest.mark.parametrize("kind", GRAPH_KINDS)
 def test_unified_suite_matches_individual_fields_and_conservation_totals(kind):
     graph = _graph(kind)
@@ -161,32 +129,6 @@ def test_unified_suite_matches_individual_fields_and_conservation_totals(kind):
 
 
 @pytest.mark.parametrize("kind", GRAPH_KINDS)
-def test_variational_suite_matches_standalone_results_and_energy_identity(kind):
-    graph = _graph(kind)
-    result = variational.compute_variational_suite(graph)
-    snap = result["lagrangian_snapshot"]
-    assert snap == variational.capture_lagrangian_snapshot(graph)
-    assert result["critical_points"] == variational.analyze_potential_critical_points(
-        graph
-    )
-    assert result["grammar_stationarity"] == variational.analyze_grammar_stationarity(
-        graph
-    )
-    assert snap.kinetic == variational.compute_kinetic_density(graph)
-    assert snap.potential == variational.compute_potential_density(graph)
-    assert snap.interaction == variational.compute_interaction_density(graph)
-    assert snap.hamiltonian == pytest.approx(
-        variational.compute_hamiltonian_density(graph)
-    )
-    assert snap.total_hamiltonian == pytest.approx(
-        conservation.compute_energy_functional(graph)
-    )
-    sectors = variational.translate_sectors(graph)
-    assert sectors["variational"] == {"T": snap.kinetic, "V": snap.potential}
-    assert sectors["consistency_check"] < 1e-12
-
-
-@pytest.mark.parametrize("kind", GRAPH_KINDS)
 def test_conservation_snapshot_divergence_uses_its_recorded_currents(kind):
     graph = _graph(kind)
     snap = conservation.capture_conservation_snapshot(graph)
@@ -204,24 +146,6 @@ def test_conservation_snapshot_divergence_uses_its_recorded_currents(kind):
     assert conservation._energy_from_snapshot(
         snap
     ) == conservation.compute_energy_functional(graph)
-
-
-@pytest.mark.parametrize("kind", GRAPH_KINDS)
-def test_readout_refreshes_after_canonical_operator_without_changing_old_snapshots(
-    kind,
-):
-    graph = _graph(kind)
-    old_conservation = conservation.capture_conservation_snapshot(graph)
-    old_variational = variational.capture_lagrangian_snapshot(graph)
-    recorded_c, recorded_v = asdict(old_conservation), asdict(old_variational)
-    apply_glyph(graph, ("b", 2), "coherence")
-    current = unified.compute_unified_field_suite(graph)
-    fresh = conservation.capture_conservation_snapshot(graph)
-    assert fresh.phi_s != old_conservation.phi_s
-    assert current["energy_density"] == unified.compute_energy_density(graph)
-    assert fresh == conservation.capture_conservation_snapshot(graph)
-    assert asdict(old_conservation) == recorded_c
-    assert asdict(old_variational) == recorded_v
 
 
 def test_snapshot_owns_maps_even_if_a_kernel_returns_a_shared_mapping(monkeypatch):
@@ -243,27 +167,6 @@ def test_mutating_returned_maps_does_not_corrupt_a_later_readout():
     first["current_j_phi"]["a"] = 99.0
     first["energy_density"]["a"] = 99.0
     assert unified.compute_unified_field_suite(graph) == expected
-
-
-def test_empty_graph_preserves_empty_maps_and_zero_totals():
-    graph = nx.Graph()
-    result = unified.compute_unified_field_suite(graph)
-    assert result.pop("conservation_metrics") == {
-        "noether_charge": 0,
-        "structural_energy": 0,
-    }
-    assert all(value == {} for value in result.values())
-    suite = variational.compute_variational_suite(graph)
-    assert suite["critical_points"] == []
-    snap = suite["lagrangian_snapshot"]
-    assert snap.kinetic == snap.potential == snap.interaction == {}
-    assert snap.total_hamiltonian == snap.total_lagrangian == 0
-    assert snap == variational.capture_lagrangian_snapshot(graph)
-    assert variational.translate_sectors(graph)["consistency_check"] == 0
-    assert all(
-        value == {}
-        for value in asdict(conservation.capture_conservation_snapshot(graph)).values()
-    )
 
 
 def _energy_maps(rows):
@@ -446,15 +349,7 @@ def test_full_field_facade_reuses_one_real_canonical_snapshot(monkeypatch):
     assert result["conservation"]["structural_energy"] == pytest.approx(
         0.5 * sum(result["tensor_invariants"]["energy_density"])
     )
-    # The auxiliary block also consumes the same coordinates, without a graph recapture.
-    assert result["symplectic_substrate"]["phase_space_dimension"] == 4 * len(graph)
     assert result["optional_sector_status"] == {
-        "symplectic_substrate": {
-            "available": True,
-            "source": "tnfr.physics.symplectic_substrate",
-            "scope": "auxiliary_symplectic_model",
-            "error": None,
-        },
         "pulse": {
             "available": True,
             "source": "tnfr.physics.structural_diffusion.compute_emergent_pulse",
@@ -475,7 +370,6 @@ def test_full_field_facade_reuses_one_real_canonical_snapshot(monkeypatch):
 @pytest.mark.parametrize(
     "sector, error_message",
     [
-        ("symplectic_substrate", "n_nodes must be >= 1"),
         ("pulse", "This transport formula requires symmetric adjacency"),
         (
             "resonance",
@@ -486,14 +380,11 @@ def test_full_field_facade_reuses_one_real_canonical_snapshot(monkeypatch):
 def test_optional_telemetry_reports_real_domain_failure_per_sector(
     sector, error_message
 ):
-    if sector == "symplectic_substrate":
-        graph = nx.Graph()
-    else:
-        graph = nx.DiGraph([(0, 1)]) if sector == "pulse" else nx.path_graph(3)
-        for node in graph:
-            graph.nodes[node].update(theta=0.1 * node, delta_nfr=0.2 * node, nu_f=1.0)
-        if sector == "resonance":
-            graph.graph["COHERENCE"] = {"enabled": False}
+    graph = nx.DiGraph([(0, 1)]) if sector == "pulse" else nx.path_graph(3)
+    for node in graph:
+        graph.nodes[node].update(theta=0.1 * node, delta_nfr=0.2 * node, nu_f=1.0)
+    if sector == "resonance":
+        graph.graph["COHERENCE"] = {"enabled": False}
 
     result = fields.compute_unified_telemetry(graph)
     assert result[sector] == {}

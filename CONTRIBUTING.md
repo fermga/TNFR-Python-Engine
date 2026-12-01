@@ -29,7 +29,9 @@ evidence. When the folder or tooling slows down, run
 lists usage per top-level entry and nested Python environments, removing
 nothing. `python scripts/clean_repository.py` (`make clean`) removes declared
 generated outputs; `--caches` (`make clean-caches`) also removes tool caches and
-source `__pycache__` directories; `--dry-run` lists either set first. The
+source `__pycache__` directories, then the source directories left without any
+file, which Python would otherwise import as empty namespace packages;
+`--dry-run` lists either set first. The
 script never removes local evidence under `artifacts/`, frozen `build/`
 preparations, `publish/`, `bibliografia/` or environments. Local evidence that
 no tracked file references does not belong in the checkout: confirm that, then
@@ -117,8 +119,9 @@ python scripts/research_book.py replace theory/NODAL_PARAMETER_FOUNDATIONS.md --
 
 Extraction requires a new output file. Replacement writes the canonical chapter
 while preserving other sources and its published route. Direct chapter edits
-are visible to all documentation tools. Keep the research program within 96 KiB
-and each chapter, program and maintained guide within 4,000 physical lines.
+are visible to all documentation tools. Keep the research program within 64 KiB
+and each chapter and maintained guide within 256 KiB. Both budgets count bytes,
+so split by model and responsibility instead of reflowing lines.
 Do not concatenate the corpus into a maintained Markdown preview. Regenerate
 checked views after changing their inputs and run the
 [documentation checks](TESTING.md#code-quality-and-documentation-checks).

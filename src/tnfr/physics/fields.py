@@ -64,7 +64,7 @@ import math
 import time
 from collections.abc import Callable, Mapping
 from numbers import Real
-from typing import Any, TypedDict
+from typing import TYPE_CHECKING, Any, TypedDict
 
 import networkx as nx
 from numpy.typing import NDArray
@@ -128,18 +128,40 @@ from .telemetry import compute_structural_telemetry
 # Unified field functions are defined in this module below
 
 
-# Import self-optimizing engine for mathematical analysis
-try:
+if TYPE_CHECKING:
     from ..dynamics.self_optimizing_engine import OptimizationObjective as _Objective
     from ..dynamics.self_optimizing_engine import TNFRSelfOptimizingEngine as _Engine
 
-    TNFRSelfOptimizingEngine: type[_Engine] | None = _Engine
-    OptimizationObjective: type[_Objective] | None = _Objective
-    _SELF_OPTIMIZING_AVAILABLE = True
-except ImportError:
-    _SELF_OPTIMIZING_AVAILABLE = False
-    TNFRSelfOptimizingEngine = None
-    OptimizationObjective = None
+# The self-optimizing engine reads this module's telemetry, so the advisory
+# helpers below bind it on first use. Importing it while this module loads ran
+# with one of the two modules half-initialized and silently disabled that side,
+# depending on which was imported first.
+TNFRSelfOptimizingEngine: type[_Engine] | None = None
+OptimizationObjective: type[_Objective] | None = None
+_SELF_OPTIMIZING_AVAILABLE: bool | None = None
+
+
+def _self_optimizing_available() -> bool:
+    """Bind the engine classes once; a caller may preset the three names."""
+
+    global TNFRSelfOptimizingEngine, OptimizationObjective
+    global _SELF_OPTIMIZING_AVAILABLE
+    if _SELF_OPTIMIZING_AVAILABLE is None:
+        try:
+            from ..dynamics.self_optimizing_engine import (
+                OptimizationObjective as objective,
+            )
+            from ..dynamics.self_optimizing_engine import (
+                TNFRSelfOptimizingEngine as engine,
+            )
+        except ImportError:
+            _SELF_OPTIMIZING_AVAILABLE = False
+        else:
+            TNFRSelfOptimizingEngine = engine
+            OptimizationObjective = objective
+            _SELF_OPTIMIZING_AVAILABLE = True
+    return _SELF_OPTIMIZING_AVAILABLE
+
 
 __all__ = [
     # Canonical diagnostic tetrad
@@ -309,7 +331,7 @@ def compute_phase_winding(G: Any, cycle_nodes: list[Any]) -> int:
 
 # Nodal-topology classification thresholds (TNFR.pdf §1.4.1: radial / annular /
 # multinodal). MEASURED and validated on canonical topologies (star, ring,
-# complete, barbell, two-hub, build_element_radial_pattern); these are
+# complete, barbell, two-hub and a supplied radial shell pattern); these are
 # calibration cuts, NOT physical constants.
 _NFR_TOPOLOGY_ANNULAR_CONC_MAX = 1.10  # max/mean centrality below this = no
 #   distinguished center (ring/complete ~1.00; center-bearing forms >= 1.17).
@@ -954,7 +976,7 @@ def compute_unified_telemetry(G: Any) -> dict[str, Any]:
     observer.
 
     ``optional_sector_status`` records availability, source, scope and exception
-    type/message separately for ``symplectic_substrate``, ``pulse`` and
+    type/message separately for ``pulse`` and
     ``resonance``. Their existing empty-dictionary failure placeholders remain
     unchanged. Availability means the corresponding readout completed under
     its owner's contract; it does not certify a trajectory or physical regime.
@@ -1003,31 +1025,6 @@ def compute_unified_telemetry(G: Any) -> dict[str, Any]:
     tensor_invariants = _tensor_field_array_view(nodes, derived)
     conservation = dict(derived["conservation_metrics"])
 
-    # Auxiliary symplectic substrate initialized from extracted graph fields.
-    def read_symplectic_substrate() -> dict[str, Any]:
-        from .symplectic_substrate import (
-            PhaseSpacePoint,
-            background_potential,
-            liouville_divergence,
-            substrate_hamiltonian,
-        )
-
-        k_phi, j_phi, phi_s, j_dnfr, grad_phi = _aligned_field_arrays(
-            nodes,
-            captured.k_phi,
-            captured.j_phi,
-            captured.phi_s,
-            captured.j_dnfr,
-            captured.grad_phi,
-        )
-        _pt = PhaseSpacePoint(nodes, k_phi, j_phi, phi_s, j_dnfr, grad_phi)
-        return {
-            "phase_space_dimension": _pt.dimension,
-            "hamiltonian": substrate_hamiltonian(_pt),
-            "background_potential": background_potential(_pt),
-            "liouville_divergence": liouville_divergence(_pt),
-        }
-
     # Auxiliary graph-wave spectrum and retained frequency-gap/multiplicity
     # summaries. These do not infer an engine trajectory or self-similarity.
     def read_pulse() -> dict[str, Any]:
@@ -1063,12 +1060,6 @@ def compute_unified_telemetry(G: Any) -> dict[str, Any]:
         status["available"] = True
         return value
 
-    symplectic_substrate = capture_optional(
-        "symplectic_substrate",
-        "tnfr.physics.symplectic_substrate",
-        "auxiliary_symplectic_model",
-        read_symplectic_substrate,
-    )
     pulse = capture_optional(
         "pulse",
         "tnfr.physics.structural_diffusion.compute_emergent_pulse",
@@ -1089,7 +1080,6 @@ def compute_unified_telemetry(G: Any) -> dict[str, Any]:
         "emergent_fields": emergent_fields,
         "tensor_invariants": tensor_invariants,
         "conservation": conservation,
-        "symplectic_substrate": symplectic_substrate,
         "pulse": pulse,
         "resonance": resonance,
         "optional_sector_status": optional_sector_status,
@@ -1140,7 +1130,7 @@ def analyze_optimization_potential(G: Any) -> dict[str, Any]:
         - predicted_improvements: Compatibility keys, ``None`` until measured
     """
     if (
-        not _SELF_OPTIMIZING_AVAILABLE
+        not _self_optimizing_available()
         or TNFRSelfOptimizingEngine is None
         or OptimizationObjective is None
     ):
@@ -1223,7 +1213,7 @@ def recommend_field_optimization_strategy(
     Returns:
         Optimization strategy recommendations with mathematical justification
     """
-    if not _SELF_OPTIMIZING_AVAILABLE or TNFRSelfOptimizingEngine is None:
+    if not _self_optimizing_available() or TNFRSelfOptimizingEngine is None:
         return {
             "error": "Self-optimizing engine not available",
             "recommendations": [],
@@ -1286,7 +1276,7 @@ def auto_optimize_field_computation(G: Any, **kwargs: object) -> dict[str, Any]:
     Returns:
         Field telemetry, advisory details, and explicit measurement provenance
     """
-    if not _SELF_OPTIMIZING_AVAILABLE:
+    if not _self_optimizing_available():
         return {
             "result": compute_unified_telemetry(G),
             "optimization_applied": False,

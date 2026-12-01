@@ -15,7 +15,7 @@ joint pressure/phase/capacity/support and tetrad closure.
 The distinction between named operators and these linear maps is not a
 universal within-network/between-network dichotomy: a projector may act on one
 space and a canonical support-changing operation can alter a network. The
-arithmetic certificate helpers are synthetic comparisons, not full executed
+audit examples are synthetic comparisons, not full executed
 operator-equivalence proofs. Compatibility labels containing U5 remain scoped
 to the separately checked finite transport/hierarchy conditions."""
 
@@ -25,7 +25,6 @@ import math
 from collections.abc import Hashable, Iterable
 from dataclasses import dataclass
 from enum import Enum
-from fractions import Fraction
 
 import numpy as np
 from numpy.typing import ArrayLike
@@ -752,20 +751,11 @@ def audit_structural_morphisms() -> list[tuple[str, StructuralMorphismCertificat
     a given shape or derive joint nodal emergence, U5 or a new operator."""
     import networkx as nx
 
-    from ..mathematics.padic_tower import (
-        compatible_connection_set,
-        padic_laplacian,
-        padic_lift_map,
-        projective_scale_map,
-    )
     from .directed_diffusion import directed_rw_laplacian
     from .symmetry_sectors import permutation_matrix, reynolds_projector
 
     def lap(g: TNFRGraph) -> np.ndarray:
         return directed_rw_laplacian(nx.to_numpy_array(g))
-
-    def frac(matrix: Iterable[Iterable[Fraction | int | float]]) -> np.ndarray:
-        return np.array([[float(x) for x in row] for row in matrix], dtype=float)
 
     out: list[tuple[str, StructuralMorphismCertificate]] = []
 
@@ -779,17 +769,14 @@ def audit_structural_morphisms() -> list[tuple[str, StructuralMorphismCertificat
     q = permutation_matrix({0: 2, 1: 0, 2: 3, 3: 1}, list(range(4)))
     out.append(("relabeling", certify_morphism(q, lp, q @ lp @ q.T)))
 
-    # COARSE_GRAINING and LIFT: the p-adic scale adjunction (U5-compatible)
-    base = frozenset({1, 2})
-    l_hi = frac(padic_laplacian(3, 2, compatible_connection_set(3, 2, base)))
-    l_lo = frac(padic_laplacian(3, 1, compatible_connection_set(3, 1, base)))
-    out.append(
-        (
-            "coarse_graining",
-            certify_morphism(frac(projective_scale_map(3, 1)), l_hi, l_lo),
-        )
-    )
-    out.append(("lift", certify_morphism(frac(padic_lift_map(3, 1)), l_lo, l_hi)))
+    # COARSE_GRAINING and LIFT: the antipodal quotient C6 -> C3. Node i joins
+    # class i mod 3; the aggregated conductance is a uniform triangle, whose
+    # random-walk generator is that of C3.
+    l_hi = lap(nx.cycle_graph(6))
+    l_lo = lap(nx.cycle_graph(3))
+    lift = np.tile(np.eye(3), (2, 1))
+    out.append(("coarse_graining", certify_morphism(lift.T / 2.0, l_hi, l_lo)))
+    out.append(("lift", certify_morphism(lift, l_lo, l_hi)))
 
     # INTERTWINER: a non-permutation change of coordinates conjugating L
     ls = lap(nx.cycle_graph(4))

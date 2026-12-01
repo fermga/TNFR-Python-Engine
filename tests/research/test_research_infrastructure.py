@@ -196,7 +196,7 @@ def test_claim_round_trip():
         "NT-C04",
         "eta^2 > 0.9 recovers factors canonically",
         ClaimStatus.SUPERSEDED,
-        references=("theory/TNFR_NUMBER_THEORY.md §9.9",),
+        references=("theory/example.md §9.9",),
     )
     assert Claim.from_dict(claim.to_dict()) == claim
 

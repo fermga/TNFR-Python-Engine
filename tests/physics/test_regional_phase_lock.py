@@ -15,14 +15,15 @@ import networkx as nx
 import numpy as np
 import pytest
 
-from tests.joint_phase_helpers import execute_joint_step, unit_barbell
 from tnfr.alias import set_theta
 from tnfr.dynamics.dnfr import default_compute_delta_nfr
+from tnfr.dynamics.integrators import DefaultIntegrator
 from tnfr.dynamics.phase_evolution import propose_u3_gated_phase_step
 from tnfr.physics.forcing_realization import capture_non_epi_forcing
 from tnfr.physics.regional_phase_lock import derive_regional_phase_lock
 from tnfr.physics.support_transport import (
     observe_regional_support_euler,
+    observe_support_transport,
     observe_support_transport_euler,
 )
 from tnfr.utils import angle_diff
@@ -32,6 +33,62 @@ H, K, EPSILON, STEPS = F(1, 8), F(1, 2), F(1, 32), 256
 PHASE_PERTURBATION = tuple(F(v, 128) for v in (2, -1, 1, -1, 1, -2))
 FORM_PERTURBATION = tuple(F(v, 256) for v in (31, 31, 31, -33, -33, -33))
 HEADROOM = 1e-11  # separate finite binary64 allowance across phase wraps
+
+
+def unit_barbell(*, capacities=(1, 1)):
+    """Prepare zero form and uniform phase on the six-node unit barbell."""
+    graph = nx.barbell_graph(3, 0)
+    graph.graph.update(
+        DNFR_WEIGHTS={"phase": 1.0, "epi": 1.0, "vf": 0.0, "topo": 0.0},
+        DELTA_PHI_MAX=math.pi / 2,
+        UM_MAX_PHASE_DIFF=math.pi / 2,
+        DT_MIN=0.0,
+        GAMMA={"type": "none"},
+        EPI_MIN=-1.0,
+        EPI_MAX=1.0,
+        CLIP_MODE="hard",
+        vectorized_dnfr=True,
+        _t=0.0,
+    )
+    nx.set_edge_attributes(graph, 1.0, "weight")
+    nx.set_edge_attributes(graph, 1.0, "length")
+    for node in graph:
+        graph.nodes[node].update(
+            EPI=0.0,
+            theta=math.pi,
+            nu_f=float(capacities[int(node >= 3)]),
+            delta_nfr=0.0,
+            dEPI=0.0,
+        )
+    default_compute_delta_nfr(graph)
+    return graph
+
+
+def execute_joint_step(graph, *, dt, coupling_strength, time):
+    """Compose the shared phase proposal and nodal Euler in a finite control.
+
+    The caller must have refreshed the initial pressure. This adapter adds no
+    dynamics, controller, chart certificate or numerical convergence claim.
+    """
+    before = capture_non_epi_forcing(graph)
+    phase_after = propose_u3_gated_phase_step(
+        graph,
+        before.snapshot.nodes,
+        before.phase,
+        before.snapshot.capacity,
+        dt=float(dt),
+        coupling_strength=float(coupling_strength),
+    )
+    DefaultIntegrator().integrate(
+        graph, dt=float(dt), t=float(time), method="euler", n_jobs=1
+    )
+    after = observe_support_transport(graph)
+    for node, value in zip(graph, phase_after, strict=True):
+        set_theta(graph, node, float(value))
+    default_compute_delta_nfr(graph)
+    return SimpleNamespace(
+        before=before, after_epi=after, phase_after=tuple(map(float, phase_after))
+    )
 
 
 def _model(epsilon=EPSILON, strength=K):

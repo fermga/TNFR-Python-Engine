@@ -798,8 +798,7 @@ the closed diffusion and its Dirichlet dissipation are already derived. They
 are a reusable positive example of structural dynamics without operator-count
 thresholds. Extending that result requires accounting for source work,
 changing geometry, auxiliary channels and jumps, not assuming the extension.
-The auxiliary symplectic model and its conserved quantities have their own
-premises; the [variational bridge](TNFR_VARIATIONAL_PRINCIPLE.md) cannot be
+The retired [variational bridge](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md) cannot be
 promoted into a derivation of the complete nodal dynamics without proving
 the correspondence of their states and trajectories.
 
@@ -847,14 +846,14 @@ require keeping an inconsistent dimensional equation or a lossy chart claim.
 | Component | Implemented or derived content | Missing implication |
 |-----------|--------------------------------|---------------------|
 | EPI flow | Shared integrator implements capacity times declared pressure; isolated EPI diffusion has its exact Dirichlet balance. | The nodal identity alone does not choose the state space or pressure functional. |
-| Detached smooth-sine research | [Reciprocal form/phase exchange](nodal/RESONANCE_FOUNDATIONS.md#reciprocal-exchange) derives joint balances and response under a complete, globally defined comparison law. | The sine kernel, cosine storage, exchange/loss scales, held capacities/support, clock, preparation and events remain premises. The [storage counterfamily](nodal/SINE_CONSTITUTIVE_INFORMATION.md#phase-storage-selection-boundary) retains balances and organized equilibria without uniquely selecting that law; it is separate from native argument-pressure execution. |
+| Detached smooth-sine research | [Reciprocal form/phase exchange](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#reciprocal-exchange) derives joint balances and response under a complete, globally defined comparison law. | The sine kernel, cosine storage, exchange/loss scales, held capacities/support, clock, preparation and events remain premises. The [storage counterfamily](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CONSTITUTIVE_INFORMATION.md#phase-storage-selection-boundary) retains balances and organized equilibria without uniquely selecting that law; it is separate from native argument-pressure execution. |
 | Phase relaxation | [coordination.py](../src/tnfr/dynamics/coordination.py) blends global/local circular means per invocation with configured, possibly adaptive gains. | Invocation time, gains and their adjustment policy are not derived by the EPI identity. |
 | Oscillator proposal | [phase_evolution.py](../src/tnfr/dynamics/phase_evolution.py) adds `dt*nu` and a configured sine coupling over admitted neighbors. | Capacity as angular speed and the coupling coefficient are additional constitutive premises. This is distinct from mean relaxation. |
 | Capacity adaptation | [adaptation.py](../src/tnfr/dynamics/adaptation.py) applies clipped neighbor averaging after stored Si/pressure gates and a consecutive-call count. | Averaging gain, thresholds, waiting count and use of that diagnostic as a controller are supplied policies; there is no independently derived capacity rate. |
 | Optional extended system | [canonical.py](../src/tnfr/dynamics/canonical.py) supplies explicit nonlinear phase/pressure responses; the [integrator](../src/tnfr/dynamics/integrators.py) retains the live additive Gamma source in the EPI row. | Its coefficients, source and flux correspondence need justification; it provides no capacity law and does not follow from the EPI product. |
 | Edge creation | [_coupling_stage_kernel.py](../src/tnfr/operators/_coupling_stage_kernel.py) combines candidate sampling, phase checks and configured link scores. | U3 constrains which proposed links may be accepted; it does not select their occurrence, weight or persistence. |
 | Remeshed topology | [remesh.py](../src/tnfr/operators/remesh.py) provides declared MST/neighbor/random rewiring policies. | EPI-distance construction and seeded reproducibility are not a derived support evolution law. |
-| Variational completion | [Variational section 13](TNFR_VARIATIONAL_PRINCIPLE.md#13-forced-potential-family-and-reciprocal-closure-constraints) derives the joint potential family compatible with a specified EPI mobility. | Its free non-EPI function, auxiliary mobilities and invocation law remain undetermined. |
+| Variational completion | [Variational section 13](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#13-forced-potential-family-and-reciprocal-closure-constraints) derives the joint potential family compatible with a specified EPI mobility. | Its free non-EPI function, auxiliary mobilities and invocation law remain undetermined. |
 
 The ordinary [runtime](../src/tnfr/dynamics/runtime.py) integrates EPI before
 phase coordination and capacity adaptation. Disabling glyph selection or
@@ -903,7 +902,7 @@ path. Reversing one sign would not derive agreement
 with the full multichannel chain rule. Its arithmetic is retained while
 unwarranted conservation/invariant claims are removed. Three unused private
 synthetic flux helpers are removed; execution already used the shared real
-field readers and divergence owner. The [fresh-pressure phase comparison](TNFR_VARIATIONAL_PRINCIPLE.md#1314-existing-optional-feedback-pressure-consistency-before-recurrence)
+field readers and divergence owner. The [fresh-pressure phase comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1314-existing-optional-feedback-pressure-consistency-before-recurrence)
 has a separate exact dissipation identity on a regular prism chart and is
 not silently substituted for the optional model. Controls:
 [extended-pressure scope](../tests/physics/test_extended_pressure_feedback_scope.py).
@@ -1032,7 +1031,7 @@ For claimed operator actions, select the actual execution path and apply its
 [event-map and composition contracts](STRUCTURAL_OPERATORS.md#22-operator-as-transformation),
 including live admission, target/history dependence, primary and secondary
 state changes, ordering and event costs. A collective description also needs
-the [operator descent criterion](STRUCTURAL_OPERATORS.md#collective-operator-descent).
+the [operator descent criterion](OPERATOR_MECHANISMS.md#collective-operator-descent).
 The [grammar scope](UNIFIED_GRAMMAR_RULES.md#purpose-and-authority) remains
 distinct from continuous-law selection and autonomous event occurrence.
 A detached continuous comparison has its own laws and declared interventions;
@@ -1054,7 +1053,7 @@ A tangent is derived from a specified nonlinear field at a stated reference.
 It can be evaluated as a separate comparison model, with its own domain and
 conserved quantities, without becoming a second claimed fundamental TNFR law.
 Linear or nonlinear form alone determines neither canonicity nor NFR status.
-In the [weighted-star study](nodal/SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md),
+In the [weighted-star study](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md),
 canonical refers to the registered AL/UM/SHA preparation; the weighted sine
 continuation is declared separately. Its full real-lift tangent is a control
 for mechanism and reachability, not a competing ontological proposal.
@@ -1065,7 +1064,7 @@ constitutive pressure differs. Adding a refresh between events, requiring
 every event to commute with flow, or imposing continuous storage conservation
 on a jump would introduce extra premises. A same-word comparison must check
 the consumed state at every prefix, not just matching final coordinates.
-The [actual weighted-star handoff](nodal/SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md#weighted-star-constitutive-handoff-result)
+The [actual weighted-star handoff](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md#weighted-star-constitutive-handoff-result)
 admits the same AL/UM/SHA prefixes with two distinct fresh continued fields,
 a shared consensus tangent and independently retained constituent identities.
 Its current/potential comparison consumes already retained primitive phases;
@@ -1075,15 +1074,15 @@ default law or universal all-operator realization.
 
 The existing [parameter ledger](NODAL_PARAMETER_FOUNDATIONS.md#2-parameter-and-dependency-ledger)
 identifies the missing premises. The
-[phase/storage alternatives](nodal/SINE_CONSTITUTIVE_INFORMATION.md#phase-storage-selection-boundary)
-and [replication counterfamily](nodal/SINE_PAIR_MOBILITY.md#sine-replica-constitutive-nonselection)
+[phase/storage alternatives](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CONSTITUTIVE_INFORMATION.md#phase-storage-selection-boundary)
+and [replication counterfamily](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_MOBILITY.md#sine-replica-constitutive-nonselection)
 show why balance, symmetry, organized equilibria or a shared local response
 cannot alone select the complete nonlinear law. An added information or
 selection principle needs independent justification; reproducing a desired
 pattern does not provide it. Distinguish genuinely different completions from
 coordinate or clock changes that transform every row of the same model.
 
-The [matrix-response comparison](nodal/ORGANIZED_EFFECTIVE_LAW.md)
+The [matrix-response comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_EFFECTIVE_LAW.md)
 makes that distinction explicit for a changed collective form row: it needs
 its own storage and input action, whereas a regular charge-like chart
 transforms both rows of that same law. Shared equilibria do not transfer the
@@ -1091,17 +1090,17 @@ old storage bound, fine-source acquisition or finite observation certificate.
 Neither a static matrix nor closed collective equations supply an eliminated
 hidden-state history or a collective event's occurrence law.
 
-The [organized-target comparison](nodal/ORGANIZED_PATTERN_CONSTITUTIVE_FREEDOM.md#organized-pattern-constitutive-freedom)
+The [organized-target comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_PATTERN_CONSTITUTIVE_FREEDOM.md#organized-pattern-constitutive-freedom)
 retains positive loss, target storage, the complete tangent and the quadratic
 field, yet reverses the nominal mixed interaction's leading nonlinear sign.
 Its additional phase moments `Z9,Z18` make the remaining information premise
 explicit. Matching these local object properties therefore does not replace
 constitutive admission. Its separate
-[same-source acquisition proof](nodal/ORGANIZED_PATTERN_CONSTITUTIVE_FREEDOM.md#organized-pattern-same-source-acquisition)
+[same-source acquisition proof](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_PATTERN_CONSTITUTIVE_FREEDOM.md#organized-pattern-same-source-acquisition)
 retains both formed identities across the continuous constitutive family,
 using each law's own force, storage and capture bounds. Formation from this
 supplied source therefore does not select one member either. Beyond the nominal
-local onset, the [finite carried-state comparison](nodal/ORGANIZED_PATTERN_CONSTITUTIVE_FREEDOM.md#organized-pattern-finite-carried-response)
+local onset, the [finite carried-state comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_PATTERN_CONSTITUTIVE_FREEDOM.md#organized-pattern-finite-carried-response)
 retains opposite mixed responses under its own-law recovery, contact-work and
 observation-error premises. Physical sensor calibration and law selection remain
 open.
@@ -1111,7 +1110,7 @@ generative claim requires more than the present preparation, identity and
 interaction results, then revisit the premise that blocks it. For example,
 [uniqueness at full equilibrium](FUNDAMENTAL_THEORY.md#environment-substrate-and-pressure)
 does not supply spontaneous initial activity, and
-[finite positive-loss dynamics](nodal/RESONANCE_FOUNDATIONS.md#permanent-pulse-admission)
+[finite positive-loss dynamics](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#permanent-pulse-admission)
 restricts sustained nonstationary motion. Neither restriction excludes static
 organized identities or every other admitted completion. Autonomous source
 preparation, contact occurrence, scale selection and a physical observation
@@ -1130,388 +1129,6 @@ derivative, regularity, source or trapping bounds. Match every consumed
 hypothesis before inheriting a certificate; otherwise derive it for the new
 complete law. A local response coefficient alone is not a finite-response
 separation with an admitted error budget.
-
-<a id="law-selection-and-boundary-information"></a>
-### Law distinction, independent premises and retained boundary information
-
-The [complete noisy-record separation](nodal/ORGANIZED_LAW_OBSERVATION.md#organized-law-record-separation-result)
-establishes that two supplied laws are distinguishable under one declared
-protocol despite independently unknown initialization. It neither chooses a
-law from a measured response nor supplies a new constitutive axiom. The
-following premise audit separates restrictions already justified by their
-owners from restrictions that would need an additional argument.
-
-Circular phase, odd reciprocal currents, the nodal row and an exact work/loss
-balance still admit the [storage alternatives](nodal/SINE_CONSTITUTIVE_INFORMATION.md#phase-storage-selection-boundary).
-Fixing cosine storage can conditionally select its matching current, but it
-would assume the storage whose uniqueness is in question. Likewise,
-[first-resultant sufficiency](nodal/SINE_CONSTITUTIVE_INFORMATION.md#first-phase-moment-sufficiency)
-selects sine in its stated additive information class; universal
-[balanced-neighborhood cancellation](nodal/SINE_CONSTITUTIVE_INFORMATION.md#balanced-neighborhood-information-admission)
-restates that restriction rather than independently justifying it. Repeating
-these conditional uniqueness proofs cannot remove their premises.
-
-The [C9 composition classification](nodal/COMPOSITION_COMPATIBLE_CONSTITUTIVE_LAWS.md#composition-compatible-classification)
-admits nonsine profiles with matched target storage, tangent and quadratic
-field. Requiring an unchanged profile across the
-[oriented interface interval](nodal/ORIENTED_INTERFACE_PROFILE_INHERITANCE.md)
-is a stronger conditional selector. The
-[NFR requirements](EMERGENT_ONTOLOGY.md#12-can-nfr-properties-justify-a-joint-law)
-also permit retained boundary-dependent laws and derived memory; they do
-not require that stronger profile premise. Acquisition from one supplied
-source and local stability remain useful conditional results, while
-[operator descent](STRUCTURAL_OPERATORS.md#collective-operator-descent)
-has separate event, target, history, admission and occurrence obligations.
-None of these reviewed results supplies an independently justified unique
-law selector.
-
-The [physical comparison atlas](PHYSICAL_REGIME_CORRESPONDENCES.md#collective-properties-and-fundamental-phenomena)
-contains no completely admitted physical identification. Its retained
-[electrical review](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/ORGANIZED_ELECTRICAL_FEASIBILITY.md#organized-electrical-physical-admission)
-and [recovery-area review](research/ORGANIZED_RECOVERY_OBSERVATION.md#recovery-operational-admission)
-expose preparation, observation and complete-law gaps. They concern different
-laws and protocols from the new harmonic record theorem: their apparatus
-bounds and uncertainty certificates do not transfer to it. What remains
-common is the obligation to admit preparation, loading, clock and measurement
-under the actual model. This is a review of the repository's admitted
-bridges, not a claim that no physical realization can exist.
-
-An information requirement can be studied without assuming that nature
-minimizes it. For a declared additive current and marked boundary, distinguish
-the data sufficient for an instantaneous response at every relative phase
-from the state needed to evolve those data. A minimality theorem must name
-the boundary class, regularity, retained degree, allowed decoding and phase
-transformation. An explicit sufficient moment list alone does not prove a
-lower bound on all descriptions in that class. Universal finite-boundary
-claims also need not give the minimum on a fixed small-degree support or
-an invariant prepared family. The
-[regular boundary-information theorem](nodal/SINE_CONSTITUTIVE_INFORMATION.md#minimal-regular-boundary-information)
-now supplies such a sharp bound for finite odd Fourier currents, including
-nonlinear decoders. It measures the information required by a supplied law;
-even the minimum two is shared by different single-harmonic laws with the
-same consensus slope. Neither finite dimension nor a two-coordinate
-preference by itself selects the fundamental sine harmonic.
-
-This distinction connects law admission to the information a collective
-interface consumes, while retaining two existing obstructions.
-[Repeated composition](nodal/REPEATED_ORGANIZED_COMPOSITION.md)
-can require the child-to-port association; aggregate marginal observations
-do not authorize its removal. And
-[phase-moment motion](nodal/SINE_CONSTITUTIVE_INFORMATION.md#phase-motion-information)
-depends on phase/rate association, so an instantaneous response summary
-need not be an autonomous dynamical state. Finite information, exact
-aggregation or fewer channels must not be promoted to fundamental selection
-principles without an independent argument.
-
-<a id="post-contact-foundation-decision"></a>
-<a id="what-the-contact-results-change-in-the-foundation-audit"></a>
-### Complete-law scope of contact and maintenance
-
-The [own-law source](nodal/ORGANIZED_ALTERNATIVE_OUTER_ACQUISITION.md)
-and [finite contact](nodal/ORGANIZED_ALTERNATIVE_CONTACT.md) certificates
-retain both endpoint laws through the actual preparation and intervention
-history. Their common marked identity does not make the complete laws
-equivalent. The [ideal contact theorem](nodal/ORGANIZED_CONTACT_DYNAMIC_CANCELLATION.md)
-separates complete-field reflection protection from law-dependent response
-onset. Its limiting preparation is not the acquired source. The
-[preparation theorem](nodal/ORGANIZED_CONTACT_PREPARATION_SENSITIVITY.md)
-shows that all 96 internal directions are invisible at first amplitude
-variation along the carrier, while explicit internal disturbances generate
-quadratic response. This is neither finite-amplitude transverse stability
-nor an all-times retention certificate. Its dynamical reflection is also
-not the stationary sector assumed in the older reflection obstruction.
-
-The following dependencies retain those distinct complete-law scopes.
-
-| Question | What the existing evidence permits | Missing admission |
-| --- | --- | --- |
-| Independent constitutive justification | The two supplied laws form the retained identities and are mathematically distinguishable; the information minimum constrains a description of a law | An independently justified restriction or a complete physical observation. Matching targets, dissipation, symmetry, onset order or operator labels does not select a law |
-| Continued-contact maintenance | The original unit-strength sine law has full-state stationary acceptance and restricted instability theorems. The separately supplied [weak-contact law](nodal/ORGANIZED_WEAK_CONTACT_MAINTENANCE.md#weak-contact-source-basin) certifies actual-source capture by strict minima on five explicit donor-origin intervals at fixed eta=1e-5, with every original uncertainty retained | Unit-strength nonseparable feasibility remains open. Weak-contact gaps retain saddle-converging origins and otherwise unclassified destinations. Neither selected contact strength nor capture justifies the complete law or its event occurrence |
-| Independent physical property | Collective measurement maps remain admissible in principle; existing electrical comparisons expose explicit failures | A joint certificate of independently prepared state, complete loaded law/support, input and clock calibration, and observation errors, obtained without the reserved response |
-| Additional collective coordinates | Constituent memory already derives quadratic feedback and nonclosure; compression already supplies a controlled finite prediction | A named missing predictive capability. Another covariance representation alone closes none of the preceding gaps |
-
-The stationary target question concerns a **stable organization
-in the original complete marked class under the original unit-strength
-law**. Its unresolved status does not obstruct every supplied contact law:
-the weighted comparison has its own source-to-target obligations.
-Identity retention alone need not approach
-a stable point; the separate basin theorem establishes that stronger
-conclusion for its declared source intervals and strength.
-The ontology distinguishes formation, finite interaction and
-[maintenance](EMERGENT_ONTOLOGY.md#generative-bound-organization); the
-finite-interaction theorems alone do not settle that last obligation.
-
-The [marked-class proof](nodal/ORGANIZED_CONTACT_STATIONARY_SEARCH.md#marked-cycle-information-and-connected-chambers)
-retains the mixed cycles omitted by the fifteen reported windings. The
-actual source lies in its product class, and uninterrupted cut-free
-maintenance cannot leave that class. A search in another class cannot
-repair this source dependency. The full problem includes nonacute gaps,
-reflection-breaking states and the strips removed by the previous search's
-artificial margin. All 53 relative phases remain; the relative donor origin
-is included in those coordinates, not an additional degree of freedom.
-
-There are useful reductions but no full-domain stationary stability decision. The
-[full-fine curvature witness](nodal/ORGANIZED_CONTACT_MAINTENANCE.md#5-a-full-fine-obstruction-to-stable-retention-near-the-carrier)
-retains its original acute outer-gap and internal-gap-defect hypotheses.
-The subsequent
-[winding-triangle argument](nodal/ORGANIZED_CONTACT_MAINTENANCE.md#full-chamber-phase-curvature-tests)
-removes the acute outer-gap requirement from a stronger necessary defect
-bound and excludes every common internal phase profile from stable
-stationary contact. An exact counterexample proves its nine fixed
-phase-pair sums are incomplete. The
-[stationarity extension](nodal/ORGANIZED_CONTACT_MAINTENANCE.md#stationary-resultant-and-slot-comparison)
-proves nonzero aligned neighbor resultants for every PSD stationary
-candidate and requires negative midpoint edge curvature in the cyclic slot
-comparison, even for degenerate Hessians. This is not a sign verdict on the
-total curvature. Nonseparable targets meeting those necessary conditions
-still require a full stationary/curvature decision. The
-[exact donor relaxation](nodal/ORGANIZED_CONTACT_MAINTENANCE.md#exact-donor-relaxation)
-preserves that decision through nine strictly positive donor directions
-and 44 host-relative directions. Its local reduced potential preserves
-stationary points and local minima. Separately, the
-[global stationary reconstruction](nodal/ORGANIZED_CONTACT_MAINTENANCE.md#global-stationary-donor-reconstruction)
-uses all host balance equations to determine at most one donor completion
-for compatible host data. Host residuals, unit modulus, donor equations
-and marked lifts remain separate feasibility requirements. This does
-not extend the local reduced potential globally or close a reduced
-evolution law. The
-[common-host-profile obstruction](nodal/ORGANIZED_CONTACT_MAINTENANCE.md#common-host-profile-obstruction)
-further excludes a common internal profile of the five hosts: stationarity
-forces the donor to share it, putting the full state in the already
-excluded common-profile sector. The
-[stationary compatibility manifold](nodal/ORGANIZED_CONTACT_MAINTENANCE.md#stationary-compatibility-manifold)
-then makes the regular local constraint count precise. At an admitted
-stationary point with strictly positive joined host Hessian block A,
-the host residual and unit-circle guards
-have rank 36; nine donor coordinates parameterize host compatibility
-locally. Host relaxation preserves eight relative curvature directions
-and 45 positive directions. Positivity of A is not a global premise already
-proved by donor reconstruction. At PSD singular A with nullity r, the guard
-Jacobian has rank `36-r` and r host-only neutral directions persist; the
-regular chart cannot be assumed there. These are stationary charts, not
-closed temporal laws.
-
-The [finite host-reorganization exclusion](nodal/ORGANIZED_CONTACT_MAINTENANCE.md#finite-host-reorganization-exclusion)
-adds an actual stationary restriction beyond those coordinate reductions.
-For a cut-free winding-one reference rim, an explicit neighborhood of
-common host profiles contains no PSD equilibrium, even with an arbitrary
-donor profile. Near the uniform rim, host balance alone excludes every
-equilibrium. The distance is a maximum phasor chord error on the fine host
-coordinates. The closed uniform-rim neighborhood cannot retain the
-unforced flow indefinitely: compactness and the exact storage loss force
-equilibrium omega limits, which its residual bound excludes. Arbitrarily
-late returns would give a limit in that closed tube, so eventual exit is
-permanent. It has no uniform time bound and does not imply winding loss.
-It cannot be transferred to a general PSD-only neighborhood that may
-contain saddles.
-The [actual outer-one corollary](nodal/ORGANIZED_CONTACT_MAINTENANCE.md#actual-outer-one-host-reorganization)
-combines the retained acquisition and complete observation-history bounds:
-all twelve original allowances, all 96 relative preparation directions and
-every donor origin enter the uniform-rim tube of radius `1/25`. Under the
-unchanged unforced law, each eventually remains outside that tube. This is
-an analytical consequence of the existing source proofs, not a new
-numerical source assessment or a change to frozen response flags. It gives
-no uniform exit-time bound or winding-loss result.
-
-The [complete-flow convergence theorem](nodal/ORGANIZED_CONTACT_MAINTENANCE.md#full-contact-convergence)
-adds a single limiting equilibrium and finite total variation of the
-continuous phase lifts for every finite initial state on the fixed law's
-zero-form-mean leaf; all forms tend to zero. It derives this from the
-analytic potential and complete dissipative equations without assuming
-convexity, symmetry or a positive Hessian. The actual outer-one sources
-therefore have limiting uniform-reference host distance at least
-`1/(9*sqrt(2))`. Convergence does not select a stable target: saddle,
-degenerate and marked-cut limits remain possible. Only a cut-free limit
-guarantees eventual constancy of the marked windings. The permanent
-uniform-tube exit uses compactness and loss alone; the analytic argument
-is needed for the single limit and finite phase variation. Sustained
-nonstationary motion cannot bypass stationary maintenance in this model.
-
-A separate compactness argument gives a positive uniform distance between
-the common-host family and all PSD stationary states in the compact closure
-of the original marked phasor class, if any exist. It includes degenerate
-host blocks and approach to marked cuts, but computes no global gap or
-target. The remaining sector requires finite nonseparable host
-reorganization; its existence and stability are still undecided. No
-physical identification follows. The
-[reflection obstruction](nodal/ORGANIZED_CONTACT_REFLECTION_OBSTRUCTION.md#5-complete-law-consequence-and-scope)
-requires its static sector. The
-[root and stability certificate](nodal/ORGANIZED_CONTACT_STATIONARY_SEARCH.md#root-and-stability-acceptance)
-can accept a constructed target, but supplies neither that target nor a
-global exclusion. The frozen 24-start nonfinding adds neither. Carrier
-mode separation does not extend those tools to arbitrary stationary states.
-The generic root/Hessian certificate is reusable independently of that
-search's `1/1024` marked margin; the full-class question retains strict
-avoidance of the actual cuts, including the omitted margin strips.
-
-For the fixed sine law, strict positive relative phase curvature at a
-certified stationary point gives local asymptotic stability of the complete
-two-row law on its fixed-mean leaf. A negative relative phase direction
-instead gives an unstable complete tangent mode. A global obstruction must
-therefore establish a negative direction at **every** stationary point in
-the declared class; merely failing to find a strictly positive Hessian does
-not exclude degenerate stable points. Conversely, a certified stable point
-would establish an available target, not capture of the actual source or
-indefinite maintenance of its fifteen identities. Even a global stationary
-instability theorem would leave possible special-source saddle manifolds
-and asymptotic approaches to marked cuts to be addressed separately.
-
-Thus the review identifies an analytical certificate mechanism as the
-missing admission, rather than authorizing another numerical search.
-The original sine law has the existing stationary acceptance tools; choosing
-it for this question does not prefer it as a fundamental law or transfer
-its conclusions to the alternative. A subsequent comparison needs its own
-force derivatives, storage and stability proof.
-
-The [law-selection boundary](#law-selection-and-boundary-information) and
-the failed physical-admission reviews remain unchanged. The required physical
-certificate is more than improved voltage precision: absent phase or hidden
-preparation information, loading and joint sensor coverage remain independent
-obligations. Likewise, supplying a support event to preserve an identity
-would add an occurrence law; the
-[support-law nonselection result](nodal/RELATIONAL_SUPPORT_EVENTS.md)
-does not derive that law from passivity or desired retention. These are analytical scope restrictions; they do not supply an evaluated
-trajectory or a reserved observation.
-
-<a id="post-capture-foundation-decision"></a>
-<a id="what-source-to-attractor-capture-changes"></a>
-### Capture and constitutive dependence
-
-The [actual-source basin theorem](nodal/ORGANIZED_WEAK_CONTACT_MAINTENANCE.md#weak-contact-source-basin)
-closes a specific generative dependency: the acquired and observed host,
-joined to its independently prepared donor at fixed eta=1e-5, reaches a
-specified strict relative minimum on five declared origin intervals.
-The conclusion retains the full fine state and original errors. It is
-stronger than stationary existence, finite retention or mean-only
-attraction. The [ontology](EMERGENT_ONTOLOGY.md#generative-bound-organization)
-still distinguishes this conditional organization from physical binding,
-autonomous support formation and identification as a material constituent.
-
-The five target labels describe symmetry-related relative registrations.
-Their multiplicity is not a species count. Graph symmetry constrains the
-allowed reduced torque, but does not by itself fix its nonzero harmonics,
-sign or stable zeros. The sine proof uses its supplied potential in host
-shape elimination, the fifth-order restoring coefficient, the uniform
-remainder and source transport. Those premises cannot be removed by
-calling the resulting registration a property of topology alone.
-
-Constitutive robustness is a separate property from capture under one law.
-The [retained harmonic alternative](nodal/ORGANIZED_ALTERNATIVE_CONTACT.md#organized-alternative-contact)
-already has own-law preparation and finite interaction results. It is a
-declared counterlaw with the same primitive domains, reciprocal support
-and loss structure, rather than a newly fitted explanation. The
-[own-law weak-contact classification](nodal/ORGANIZED_ALTERNATIVE_WEAK_CONTACT.md)
-changes the attracting registrations themselves: its admitted tube
-contains ten minima and ten index-one saddles, and the five sine-attracting
-relative origins are saddles under the alternative. Own-law normal
-curvature and uniform torque remainders retain all fine directions in
-this verdict. Marked identity and support symmetry therefore do not
-determine these attracting geometries for the retained pair.
-
-The separate [own-source theorem](nodal/ORGANIZED_ALTERNATIVE_WEAK_CONTACT.md#alternative-weak-contact-source-capture)
-carries the actual alternative-law preparation, its observation
-history and every original error through the changed weak contact.
-It retains marked identity at every donor origin and assigns an
-attracting destination on ten declared intervals. On one common
-primitive preparation interval, sine and the alternative have disjoint
-asymptotic registrations, each with its own reached state. This supplies
-an acquired-outcome distinction without a finite settling deadline or
-an independent physical readout.
-
-The separate [joint transition theorem](nodal/ORGANIZED_CONSTITUTIVE_TRANSITION.md)
-quantifies a local loss of stability within the existing constitutive
-family. Its critical deformation scales cubically with contact strength,
-with explicit joint derivative errors for 0<eta<=1e-12. All 52 normal
-phase directions remain positive while the soft registration undergoes
-a supercritical pitchfork. The central critical state has quartic
-restoring storage and remains asymptotically attracting, without
-exponential stability. The marked identity survives the local transition.
-
-This distinguishes robustness at fixed contact from a deformation
-tolerance uniform as contact vanishes. It is stronger than qualitative
-hyperbolic persistence, but it does not certify the transition at eta=1e-5,
-capture intermediate-law sources or select a unique fundamental law.
-The comparison coordinate connecting deformation and contact is not a
-new autonomous evolution rule. A stationary shape elimination also does
-not supply the effective dynamics of a parent interacting with another
-organization: retained slow state and causal memory remain separate
-obligations. Existing closure and event counterexamples must be checked
-before treating either as a new research gap.
-
-The related conditional questions retain their own boundaries. Narrowing
-basin gaps or enlarging eta refines the same conditional construction
-without yet distinguishing an independent premise. The original
-unit-strength stationary problem concerns a different supplied law.
-[Assembly work](nodal/ORGANIZED_ASSEMBLY_WORK.md) and
-[event admission](nodal/RELATIONAL_SUPPORT_EVENTS.md#support-event-premise-admission)
-already explain why a permitted contact is not an occurrence law; another
-proof of that distinction would not classify the maintained organization.
-The [physical review](research/ORGANIZED_RECOVERY_OBSERVATION.md#recovery-operational-admission)
-still lacks independent preparation and measurement coverage. Capture
-does not supply those missing observations, a laboratory clock or a
-unique microscopic law.
-
-Endpoint capture
-and the local transition distinguish retained identity from law-dependent
-registration. They do not select nature's law, globally classify the
-intermediate models, admit their sources or supply autonomous occurrence.
-
-<a id="post-transition-dynamics-decision"></a>
-<a id="priority-after-a-soft-collective-mode-appears"></a>
-### Slow collective dynamics and sufficient initialization
-
-Slow registration depends on both the complete kinetic law and the retained
-initial state. The local reduction and marked-contact results below establish
-scoped inherited dynamics. Eliminating stationary host shape alone does not
-prove that the same graph is invariant under the two-row flow.
-
-Two complementary state results have different domains. The
-[constituent-memory result](nodal/ORGANIZED_CONSTITUENT_MEMORY.md#organized-constituent-memory-result)
-excludes general closure by means or instantaneous current corrections
-on the earlier five-child model. The
-[controlled slow-phase theorem](nodal/SINE_FORM_PHASE_REDUCTION.md#sine-controlled-slow-phase)
-retains form initialization and proves finite-horizon errors at fixed
-support as a different constitutive ratio decreases. Neither supplies
-the new critical registration's mobility, local full-state projection
-or relaxation at fixed positive weak contact. Their methods transfer;
-their coefficients and error bounds do not.
-
-The [repeated-composition theorem](nodal/REPEATED_ORGANIZED_COMPOSITION.md)
-already retains child-to-port association in one finite parent interaction.
-That boundary requirement survives a new reduction: a scalar isolated-mode
-description cannot inherit another support's interaction certificate merely
-because both objects are composed of C9 children.
-
-| Obligation | Existing conclusion and genuinely missing premise |
-| --- | --- |
-| Independent law justification or observation | Compatibility, information cost and acquired outcomes do not select a unique law. A new independent restriction or jointly admitted preparation, clock and physical readout is needed; the scoped electrical and recovery obstructions remain valid. |
-| Autonomous preparation and contact occurrence | Event admissibility, passivity and assembly work do not select occurrence. Progress requires a named access, timing, reset or reservoir mechanism with its own justification; the pitchfork supplies none. |
-| Sufficient parent dynamics | The isolated reduction and one admitted marked interaction derive original-clock drift, released means, full-state initialization and local identity retention. Their effective coordinates do not close arbitrary states; a changed boundary must re-admit the surviving mode and its dynamics. |
-
-The [local reduction](nodal/ORGANIZED_CONSTITUTIVE_TRANSITION.md#constitutive-transition-local-dynamics)
-closes the selected consequence: inherited mobility and algebraic critical
-recovery follow from the complete law, with a strong-stable exception.
-Equal initial phases can approach from opposite sides because the center
-initialization also consumes form. This rules out resetting that initial
-coordinate to the observed registration alone.
-
-The [marked-contact result](nodal/CRITICAL_PARENT_INTERACTION.md)
-re-admits relative form and phase means alongside the critical
-registration. One organized neighbor changes the asymptotic recovery
-coefficient through the joined tangent geometry. At matched means and
-storage, the internal registration still determines the sign of the
-initial receiver exchange. A separate hidden-form witness excludes an
-exact instantaneous quotient even in those three coordinates.
-
-These results do not authorize arbitrary contacts, operator descent,
-intermediate-law acquisition or a uniform reduced solver. The
-[boundary-constraint theorem](nodal/COLLECTIVE_BOUNDARY_CONSTRAINTS.md)
-separates the reusable local mechanism from its constitutive input:
-positive boundary curvature constrains precisely the old neutral
-directions visible at that boundary. Normal compliance changes the
-static coefficient; the complete kinetic pencil, memory and hidden
-initialization determine the dynamic response. At fixed total weight,
-split contact removes the critical mode retained by a single port.
 
 <a id="boundary-criterion-foundation-decision"></a>
 <a id="post-resource-foundation-decision"></a>
@@ -1532,7 +1149,7 @@ The matched-conductance example is a discriminator for that distinction,
 not grounds for further contact variants. Independent law justification
 and physical admission remain open for their existing reasons.
 
-The [phase-response classification](nodal/SINE_CONSTITUTIVE_INFORMATION.md#phase-response-faithfulness)
+The [phase-response classification](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CONSTITUTIVE_INFORMATION.md#phase-response-faithfulness)
 tests one distinct premise: every nontrivial primitive phase rotation
 must be visible to some query of the declared current channel. Exact
 Fourier support determines its invisible subgroup, but both retained
@@ -1541,15 +1158,15 @@ identity do not impose faithfulness on every current or collective
 observable. A many-to-one flow quotient can lose native U3 or winding
 information even when both continuous rows descend exactly.
 
-The [free probe](nodal/ORGANIZED_FREE_PHASE_PROBE.md) and
-[small-phase comparison](nodal/ORGANIZED_SMALL_RESOURCE_INFORMATION.md)
+The [free probe](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_FREE_PHASE_PROBE.md) and
+[small-phase comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SMALL_RESOURCE_INFORMATION.md)
 provide conditional access, including full fine-state errors, preparation
 resources and distinguishable or overlapping reading sets. The latter removes
 large initial mean forms as a requirement for every observation in this family.
 Neither result supplies a new restriction on the current, kinetic rows or
 accessible physical preparations. A lower information or attachment cost does
 not become a selection principle without independent justification for that
-requirement. The [reciprocal resource envelope](nodal/RECIPROCAL_FORM_RESOURCE_ENVELOPE.md)
+requirement. The [reciprocal resource envelope](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RECIPROCAL_FORM_RESOURCE_ENVELOPE.md)
 also bounds what changing contacts can supply; it does not produce an occurrence
 law or transfer its weighted comparison model to native phase-pressure support.
 
@@ -1565,15 +1182,15 @@ The remaining distinction is between an unresolved proof and an absent premise:
   not another derivation from the same premises or replacement of the nodal row.
 - **Equivalence and observation.** The
   [form chart foundation](FUNDAMENTAL_THEORY.md#foundational-state-admission),
-  [complete interface maps](nodal/ORIENTED_INTERFACE_PROFILE_INHERITANCE.md#oriented-interface-selection)
-  and [scalar calibration theorem](nodal/ORGANIZED_PATTERN_CONSTITUTIVE_FREEDOM.md#organized-pattern-calibrated-observation)
+  [complete interface maps](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORIENTED_INTERFACE_PROFILE_INHERITANCE.md#oriented-interface-selection)
+  and [scalar calibration theorem](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_PATTERN_CONSTITUTIVE_FREEDOM.md#organized-pattern-calibrated-observation)
   have stated transformation classes. Disjoint record sets exclude equivalence
   preserving that preparation, clock, input and observation contract. They do
   not classify arbitrary nonlinear state conjugacies with changed inputs and
   readouts. A broader equivalence question first needs a justified operational
   class; an unspecified class is not a missing theorem to solve by enumeration.
 - **Generative occurrence.** The
-  [operator activation audit](STRUCTURAL_OPERATORS.md#operator-mechanism-and-activation-audit)
+  [operator activation audit](OPERATOR_MECHANISMS.md#operator-mechanism-and-activation-audit)
   and [event premises](nodal/RELATIONAL_SUPPORT_EVENTS.md#support-event-premise-admission)
   already separate candidate access, eligibility, action, cost and occurrence.
   A reservoir or source port retains its own preparation and constitutive law.
@@ -1583,7 +1200,7 @@ The remaining distinction is between an unresolved proof and an absent premise:
 - **Independent physical bridge.** The small-phase theorem consumes a supplied
   relative phase and fine-state budget, a declared clock and an observation law.
   Gain and exposure allowances presume those inputs. The
-  [recovery preparation counterexample](research/ORGANIZED_RECOVERY_OBSERVATION.md#recovery-operational-admission)
+  [recovery preparation counterexample](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/ORGANIZED_RECOVERY_OBSERVATION.md#recovery-operational-admission)
   shows why voltage precision alone cannot certify unobserved relative phases.
   The [electrical review](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/ORGANIZED_ELECTRICAL_FEASIBILITY.md#organized-electrical-physical-admission)
   separately retains complete-law and preparation mismatches. Those older
@@ -1593,7 +1210,7 @@ The remaining distinction is between an unresolved proof and an absent premise:
 
 There are still conditional mathematical questions, including receiver
 acquisition or an all-future exclusion beyond its
-[finite nonacquisition result](nodal/CONSTITUTIVE_RECEIVER_COMPARISON.md#constitutive-receiver-comparison-result).
+[finite nonacquisition result](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/CONSTITUTIVE_RECEIVER_COMPARISON.md#constitutive-receiver-comparison-result).
 That question requires a new source-valid invariant-domain or capture argument;
 extending the finite run does not supply one. It is not evidence that another
 law or engine mechanism is already justified. The same distinction applies to

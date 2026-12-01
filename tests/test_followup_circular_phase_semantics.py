@@ -9,9 +9,6 @@ import pytest
 
 from tnfr.dynamics.emergent_centralization import TNFREmergentCentralizationEngine
 from tnfr.dynamics.propagation import propagate_dissonance
-from tnfr.mathematics import number_theory
-from tnfr.mathematics.number_theory import ArithmeticTNFRNetwork
-from tnfr.multiscale.hierarchical import HierarchicalTNFRNetwork, ScaleDefinition
 from tnfr.operators._phase_gate import U3PhaseGateError, resolve_u3_phase_neighbors
 from tnfr.physics.integrity import _postcond_transition
 from tnfr.validation.invariants import Invariant5_ExplicitPhaseChecks
@@ -38,23 +35,6 @@ def test_phase_centralization_clusters_neighbors_across_wrap() -> None:
         signature["phase_distance_affinity"]
     )
     assert signature["phase_metric_kind"] == "reciprocal_mean_wrapped_distance"
-
-
-def test_cross_scale_synchrony_uses_shortest_arc_at_branch_cut() -> None:
-    hierarchy = HierarchicalTNFRNetwork(
-        [
-            ScaleDefinition("micro", 1, 1.0),
-            ScaleDefinition("macro", 1, 1.0),
-        ],
-        seed=7,
-        parallel=False,
-    )
-    hierarchy.networks_by_scale["micro"].nodes[0]["phase"] = math.pi - 0.01
-    hierarchy.networks_by_scale["macro"].nodes[0]["phase"] = math.pi + 0.01
-
-    synchrony = hierarchy._compute_cross_scale_synchrony()
-
-    assert synchrony == pytest.approx(1.0 - 0.02 / math.pi)
 
 
 def test_dissonance_propagates_to_phase_neighbor_across_wrap() -> None:
@@ -110,29 +90,3 @@ def test_shared_u3_gate_rejects_multiturn_antiphase() -> None:
             phase_getter=lambda node: theta_j,
             operator_code="UM",
         )
-
-
-def test_arithmetic_network_u3_rejects_multiturn_antiphase() -> None:
-    network = ArithmeticTNFRNetwork(max_number=4)
-    network.graph.nodes[2]["phi"] = 4.0 * math.pi
-    network.graph.nodes[4]["phi"] = math.pi
-
-    coupled = network.apply_coupling(delta_phi_max=math.pi / 2.0)
-
-    assert coupled[(2, 4)] is False
-    assert network._neighbor_contrib(2, delta_phi_max=math.pi / 2.0) == []
-
-
-def test_arithmetic_phase_gradient_fallback_wraps_multiturn_phases(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    network = ArithmeticTNFRNetwork(max_number=4)
-    network.graph.nodes[2]["phi"] = 4.0 * math.pi
-    network.graph.nodes[3]["phi"] = 0.0
-    network.graph.nodes[4]["phi"] = math.pi
-    monkeypatch.setattr(number_theory, "HAS_CENTRALIZED_FIELDS", False)
-
-    gradient = network.compute_phase_gradient()
-
-    assert gradient[2] == pytest.approx(math.pi)
-    assert gradient[4] == pytest.approx(math.pi)

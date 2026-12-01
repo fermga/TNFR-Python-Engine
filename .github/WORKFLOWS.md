@@ -32,10 +32,6 @@ percentage, prove physical theorems or certify every optional backend. Audit
 coverage excludes optional compute, documentation and deployment environments
 unless their dependencies happen to be installed through the declared groups.
 
-The factorization lab and advanced primality adapters are retired, not implicit
-CI or self-optimization regression targets. The basic primality utility has the
-separate maintained test selection in [TESTING.md](../TESTING.md).
-
 The main test matrix uses `-n 2 --dist loadfile`; worker scheduling changes
 execution order, not test selection or assertions. Each file stays on one worker,
 so its module fixtures are reused across its tests. Workers own separate Python

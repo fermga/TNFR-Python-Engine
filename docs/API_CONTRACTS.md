@@ -19,10 +19,6 @@ For executable calls and examples, use the [CLI and SDK guide](CLI_AND_SDK.md).
 Mathematical definitions, hypotheses and proofs remain with the linked theory
 owners. A serialized declaration or diagnostic report does not bypass live
 preconditions or certify future stability.
-For calculations that consume conditional sine reports, the
-[chained-report contract](contracts/relational/SINE_COMPARISON_AND_INFERENCE.md#sine-chained-report-admission)
-owns primitive re-admission, derived-field rebuilding and source-association
-limits. Public adapters delegate to those shared consumers.
 The [relational contract index](contracts/RELATIONAL_DYNAMICS.md) distinguishes
 complete-state observations, exact collective families, finite maintenance
 bounds and observations of saved forecasts. Sharing a storage identity or
@@ -665,35 +661,36 @@ mathematical model. Source recovery belongs to the
 | `tnfr.operators.algebra.validate_identity_property`, `validate_idempotence`, `validate_commutativity_nul` | Use the actual [operator event contracts](contracts/OPERATOR_EVENTS.md) and compare the same admitted transformations. The retired routines compared different words or unsupported words; they did not prove the advertised algebra. Silence attenuates capacity and is not generally idempotent. |
 | `tnfr.dynamics.DynamicLimits`, `DynamicLimitsConfig`, `compute_dynamic_limits` and `tnfr.dynamics.dynamic_limits` | No replacement emergent-limit law. The unused score-based proposal mixed configured coefficients and a fabricated missing-Si baseline. Declare application bounds explicitly through the model's existing configuration and admission. |
 | `tnfr.compat` and `tnfr._compat` | Import `dataclass` from `dataclasses` and `TypeAlias` from `typing` on supported Python versions. NumPy is required; optional dependencies use their actual libraries and the engine's existing dependency admission. Unused fake-library stubs are removed. |
-| `tnfr.secure_config` | Import the same implementations from `tnfr.config.security`. |
+| `tnfr.secure_config` and `tnfr.config.security` | No replacement in the engine. No engine path consumed these credential helpers; an application reads its own secrets from the process environment. |
+| `tnfr.cache` | Import the cache manager, graph caches and decorators from `tnfr.utils.cache`, and the hot-path configuration helpers from `tnfr.metrics.cache_utils`. The retired module only re-exported them. |
+| `tnfr.io` | Import JSON helpers from `tnfr.utils.io`. The module that raised a migration notice is gone, so the import now fails as a missing module. |
+| `tnfr.physics.EmergentParticle`, `classify_particle` and the winding read-out fields `particle_class`, `chirality`, `energy_density`, `charge_density_mean`, `is_quantized` | Use `WindingSector`, `classify_winding_sector` and the fields `winding_class`, `orientation_sign`, `global_energy_density_mean`, `global_q_density_mean`, `is_integral`. `Network.winding()` returns only these structural names; the read-out is a topological winding class, not a particle identification. |
+| The phase-information readers of `tnfr.physics.phase_response` (`assess_phase_moment_information`, `assess_phase_information_response`, `derive_phase_moment_motion`, `derive_sine_star_moment_closure` and their report classes) and owner-managed dispatch in `relational_report_to_dict` | Retired with the sine/cubic source comparison they served; they are recoverable from the [former owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/phase_response.py). `relational_report_to_dict` accepts the native relational reports only. |
 | `evaluate_bifurcation_risk` from `tnfr`, `tnfr.math`, `tnfr.mathematics` and `tnfr.math.symbolic` | No bifurcation detector replaces it. A threshold on supplied acceleration neither proves stability nor justifies automatic operator selection. `compute_second_derivative_symbolic()` retains the product-rule identity; actual event admission belongs to the operator contracts. |
 | `tnfr.operators.discover_operators`, `tnfr.operators.registry.discover_operators` and `structural_operator` | Remove the no-op discovery calls and decorator. `get_operator_class()` retains lazy class lookup and explicit subclass registration; `TNFR.operators()` owns the canonical contract inventory. Registering a class does not create a canonical operator contract. |
 | `tnfr.operators.registry.invalidate_operator_cache` and `get_operator_cache_stats` | Removed unused telemetry; the invalidation function did not clear a cache. Operator class lookup and actual graph/state cache invalidation keep their separate owners. |
 | `tnfr.math.grammar_validators`, `tnfr.math.optimizer` and their facade exports | Use `tnfr.operators.grammar` for word admission. Removed duplicate role scores and a greedy score-based word extension; neither certified dynamical stability nor an optimum. Application objectives remain supplied policies. |
 | `tnfr.math.fields_symbolic` and its facade exports | Use `tnfr.physics.fields` for the implemented graph diagnostics. The removed continuum expressions were a different model, not symbolic versions of those fields. Nodal calculus in `tnfr.math.symbolic` remains available. |
-| `tnfr.riemann.operator_catalog_discipline_signature` and its facade exports | Use `TNFR.operators()` and `operator_contracts.verify_contract_consistency()` for canonical inventory checks. Those checks do not prove ontological completeness; compatibility class registration remains separate. |
 | `tnfr.operators.grammar.validate_sequence_cached`, `clear_validation_cache`, `get_validation_cache_stats` and `get_grammar_cache_stats` | Use `validate_grammar()` for operator objects, `validate_sequence()`/`parse_sequence()` for canonical names, and `GrammarValidator` for detailed configured checks. The retired cache wrapper did not validate live graph context; node/edge counts cannot replace live preconditions. |
 | Private duplicate start/end/U2 checks in `grammar_patterns` | Use the shared public word validators. Their core checks delegate to `GrammarValidator`; explicit `legacy` retains only additional compatibility preferences. Private helper names are not independent admission contracts. |
 | `tnfr.utils.clear_orjson_param_warnings` (also in `tnfr.utils.io`) and `tnfr.config.presets.legacy_preset_guidance` | Remove these no-op calls. Shared JSON admission/encoding and `get_preset()` retain their existing behavior; unknown presets still raise `KeyError`. |
 | Global `tnfr.validation.config.ValidationConfig` fields `epi_range`, `vf_range`, `phase_coupling_threshold`, `cache_validation_results`, `max_validation_time_ms` | Removed unconsumed settings. Scalar domains, live U3 admission and the separate cached-validator configuration retain their own owners. Construction rejects the removed keywords; `configure_validation()` rejects them without committing other supplied settings. |
 
 <a id="arithmetic-application-boundaries"></a>
-### Arithmetic application boundaries
+### Retired application surfaces
 
-The [basic primality utility](../applications/primality-test/README.md) retains
-static arithmetic descriptors and a numerical predicate. Its CLI and
-`python -m tnfr_primality` use the same basic implementation; advanced
-adapters, advanced/legacy console names and the `full` extra are retired.
-Core arithmetic pressure and residue-graph theorems retain their own premises
-and implementations.
-
-`tnfr.factorization`, `TNFR.factorize` and `Network.factorize` are deprecated
-compatibility bridges for a separately supplied legacy `tnfr_factorization`
-package. They do not discover or activate the
-[archived lab](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/applications/factorization-lab/README.md).
-An absent or archived implementation raises retirement guidance; an admitted
-external package emits `DeprecationWarning`. Historical factor-candidate,
-acceptance and completeness labels are not independent arithmetic certificates.
+The SDK no longer exposes `TNFR.factorize`, `TNFR.primality`, `TNFR.is_prime`,
+`TNFR.primes`, `Network.factorize`, `Network.primality`, `Network.is_prime`,
+`Network.particle`, `Network.gauge`, `Network.symplectic_substrate` or
+`Network.relational_sine_pair_emission`, nor the report classes
+`FactorizationReport`, `PrimalityReport` and `SymplecticReport`. The
+`tnfr-is-prime` console script and the packages `tnfr.riemann`,
+`tnfr.factorization`, `tnfr.primality`, `tnfr.recipes`, `tnfr.services`,
+`tnfr.parallel`, `tnfr.sparse`, `tnfr.multiscale` and `tnfr.visualization` are
+retired. `Network.winding()` remains the structural winding read-out. These
+surfaces served investigations outside the structure and dynamics of the
+paradigm; the [recovery records](../theory/research/archive/README.md#recovery-records)
+name the commit that keeps them.
 
 The SDK self-optimization helpers keep generic manifest orchestration in the
 engine. They require the checkout scripts and an explicit graph payload;
@@ -1892,11 +1889,8 @@ also verify support-cache invalidation after functional-link creation.
 ## Conditional relational execution
 
 The maintained contract is [Conditional relational execution](contracts/relational/RELATIONAL_EXECUTION.md#conditional-relational-execution).
-The separate [sine report admission](contracts/relational/SINE_COMPARISON_AND_INFERENCE.md#sine-chained-report-admission)
-also covers exact supplied primitives, captured binary64 coordinates and
-derived-field reconstruction. The [regional guide](guides/REGIONAL_AND_RELATIONAL.md)
-routes those readers by task; none is an implicit sine mode of the native
-relational executor.
+The [regional guide](guides/REGIONAL_AND_RELATIONAL.md) routes its readers by
+task.
 
 ### Exact linear observations of a supplied generator
 
@@ -1925,10 +1919,6 @@ See [Conditional relational capture](contracts/relational/RELATIONAL_CAPTURE_AND
 ### Validated conditional relational transit
 
 See [Validated conditional relational transit](contracts/relational/RELATIONAL_CAPTURE_AND_MEMORY.md#validated-conditional-relational-transit).
-
-### Exact cycle resultant sectors
-
-See [Exact cycle resultant sectors](contracts/relational/OBSERVATION_AND_INFORMATION.md#exact-cycle-resultant-sectors).
 
 ## Operator-event timeline
 
@@ -2216,47 +2206,10 @@ does not redefine the nonnegative nodal-capacity domain. Forward GKSL
 interpretation requires a nonnegative overall generator factor and its other
 [model hypotheses](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/DISSIPATIVE_AND_OPEN_SYSTEMS.md#1-gksl-generator).
 
-The auxiliary dissipative diagnostics require representable snapshot purity,
-computed actions, bounds, rates and comparison thresholds as well as finite
-primitive inputs.
-They reject nonfinite results before issuing bound or unitality verdicts;
-nonzero collapse-norm squares lost to underflow also reject. Frobenius norms
-use the shared scaled fallback when direct squaring exceeds the numeric range,
-and observed balance rates use the shared signed secant reader. These checks
-preserve the [diagnostic availability conventions](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/DISSIPATIVE_AND_OPEN_SYSTEMS.md#6-validation-and-reproducibility):
-absent collapse or reference data retain explicit NaNs and unevaluated flags.
-The trace-distance ratio remains infinite when the initial distance is at or below
-its configured floor but the final distance is not; that observation fails
-the contraction check and is distinct from arithmetic overflow.
-Generator spectral scales, eigenspectra and residuals must also be finite
-before stationarity, trace-preservation or mode classifications.
-`DissipativeConservationTracker.record` commits its snapshot history and
-diagnostic series only after snapshot admission and all diagnostics succeed.
-
-The optimized arithmetic sieve uses Python integers for divisor sums before
-evaluating the supplied floating pressure formula. `FiniteField` admits an
-integer prime characteristic, supported positive integer extension degree and
-integer modulus coefficients; a composite-characteristic ring is not admitted
-as a field. These are premises of the
-[arithmetic models](../theory/TNFR_NUMBER_THEORY.md), not physical identifications.
 `cayley_diffusion_action` preserves support-derived exact stationary Fourier
 modes, including disconnected supports. Unrepresentable positive clock
 products or nonfinite Fourier intermediates reject explicitly; the calculation
 remains a floating evaluation of a supplied fixed circulant law.
-
-Finite-field arithmetic normalizes integer/index elements to Python integers
-before operations and requires `0 <= element < q`; powers require nonnegative
-integer exponents, and power-set orders are positive integers.
-For built-in field arithmetic, normalized periods can reuse character values
-within one invocation while preserving the original summation order. Later
-calls read the current presentation anew; customized arithmetic and character
-hooks retain their direct dispatch.
-`OptimizedTNFRPrimality` applies the same strict `abs(delta_nfr) < threshold`
-policy with and without sieve coverage. The cut must be finite, positive and
-representable; the default `0.5` separates the prime zero set for its configured
-weights. Larger cuts may admit composites and do not alter the exact theorem.
-Returned reports and nested metrics are detached from the cache; subsequent
-calls do not change previous `cache_hit` observations.
 
 ## Auxiliary spectral-expectation contract
 

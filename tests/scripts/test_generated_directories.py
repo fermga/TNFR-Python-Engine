@@ -120,6 +120,41 @@ def test_cache_cleanup_is_limited_to_tool_caches_and_source_bytecode(
     assert all((tmp_path / relative).exists() for relative in kept)
 
 
+def test_cache_cleanup_prunes_source_directories_left_without_files(
+    tmp_path, monkeypatch, capsys
+):
+    monkeypatch.setattr(clean_repository, "ROOT", tmp_path)
+    kept = [
+        "src/tnfr/core.py",
+        "src/tnfr/physics/fields.py",
+        "src/environment/pyvenv.cfg",
+        "artifacts/run/__pycache__/record.cpython-313.pyc",
+    ]
+    _write(
+        tmp_path,
+        kept
+        + [
+            "src/tnfr/yang_mills/__pycache__/solver.cpython-313.pyc",
+            "src/tnfr/retired/deep/__pycache__/leaf.cpython-313.pyc",
+        ],
+    )
+    (tmp_path / "src/tnfr/node").mkdir()
+    (tmp_path / "artifacts/empty-record").mkdir()
+    residue = ("yang_mills", "retired/deep", "retired", "node")
+
+    assert clean_repository.main(["--dry-run", "--caches"]) == 0
+    assert "would remove 4 source directories without files" in capsys.readouterr().out
+    assert all((tmp_path / "src/tnfr" / name).is_dir() for name in residue)
+    assert clean_repository.main() == 0
+    assert all((tmp_path / "src/tnfr" / name).is_dir() for name in residue)
+
+    assert clean_repository.main(["--caches"]) == 0
+
+    assert not any((tmp_path / "src/tnfr" / name).exists() for name in residue)
+    assert all((tmp_path / relative).exists() for relative in kept)
+    assert (tmp_path / "artifacts/empty-record").is_dir()
+
+
 def test_default_cleanup_retains_caches(tmp_path, monkeypatch):
     monkeypatch.setattr(clean_repository, "ROOT", tmp_path)
     cache = "src/tnfr/__pycache__/core.cpython-313.pyc"

@@ -32,18 +32,25 @@ and [scope of the thirteen operators](https://github.com/fermga/TNFR-Python-Engi
 | Foundations | Four pillars (operator causality, sufficient state versus observation, persistent organizational identity and justified model selection) have [reviewed resolutions](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/research_prerequisites.json) for a [prepared native organization](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision): two five-node rings joined by one supplied bridge, with evolving capacity, local recovery and transmitted response |
 | Open | Which local decisions can sustain and repair a collective identity under one law, whether a fundamental law is uniquely selected, and how to identify an observable with measured physics |
 
+The four resolutions cover the continuous mechanisms of that prepared
+organization and predate the operator premise, so operator causality stays
+open for operator-driven claims.
+[Recorded scope](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#recorded-resolution-scope).
+A recorded review is an internal consistency check made before execution,
+usually by a separate agent. It is not external peer review.
+[What a recorded review establishes](https://github.com/fermga/TNFR-Python-Engine/blob/main/docs/guides/RESEARCH_EVIDENCE.md#recorded-review-scope)
+
 **Physical mapping remains blocked** until a separate final readiness review
 binds the four resolutions; the
 [acceptance criteria](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#foundational-pillars)
 govern any extension. The long-term
 [matter-emergence hypothesis](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis)
 asks whether persistent organizations under one complete dynamics could
-account for matter and its observed properties. The
-[shared physical targets](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#fundamental-phenomena-synergies)
-include electromagnetic, weak, strong and gravitational phenomena and quantum
-matter. Electromagnetism is the highlighted route; its
-[assessment](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#electromagnetic-emergence-audit)
-records the field, source and observation conditions still to be derived.
+account for matter and its observed properties. It orients the work and is
+not under evaluation: the repository keeps the structure and dynamics of the
+paradigm, and physical correspondences, arithmetic studies and applications
+wait in Git history until that base is developed
+([recovery records](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/research/archive/README.md#recovery-records)).
 
 <a id="what-a-tnfr-network-contains"></a>
 ### From nodal state to an organized object
@@ -200,13 +207,17 @@ and [outgoing pressure](https://github.com/fermga/TNFR-Python-Engine/blob/main/t
 
 **Repair of an acquired triangle.** Three trials started from the same
 three connected NFRs. Each trial removed a different link as a disturbance. Local
-requests led Coupling (UM) to restore two of the missing links, each at a
-new weight. In the third trial both endpoints requested Coupling and the
-single-request rule left the link absent. Considered separately at that
-same state, either endpoint could propose the missing link. The proposals
-gave different weights and different phase updates to their shared neighbor.
-[Observed repairs](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/COUPLING_COMPOSITION.md#acquired-triangle-single-loss)
-and [directional comparison](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/COUPLING_COMPOSITION.md#acquired-triangle-direction-admission)
+requests led Coupling (UM) to re-create two of the missing links, each at a
+new weight. In the third trial both endpoints requested Coupling and a
+single-request rule left the link absent. When one ordinary Coupling stage
+served both requests, it re-created that link as well, with the phases,
+capacities, pressures and weight predicted from the two separate proposals.
+In three nodes the missing pair is each endpoint's only non-neighbor, so
+this does not yet separate recovering a lost relation from linking every
+compatible pair.
+[Observed repairs](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/COUPLING_COMPOSITION.md#acquired-triangle-single-loss),
+[joint repair](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/COUPLING_COMPOSITION.md#acquired-triangle-joint-repair)
+and [what a ring would discriminate](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/COUPLING_COMPOSITION.md#joint-coupling-ring-window)
 
 | Capability | Established scope | Mathematical owner |
 | --- | --- | --- |
@@ -214,10 +225,8 @@ and [directional comparison](https://github.com/fermga/TNFR-Python-Engine/blob/m
 | Native organization with evolving capacity | Prepared joined C5 rings retain their identity, recover locally and transmit a perturbation under one complete law | [Joint foundation account](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision) |
 | Acquired native organizations and response | Formation/selection evidence and conditional regional response under a two-bridge dynamic-capacity law; quantitative entry of the actual sources into the response domains remains open | [Acquired native response](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/NATIVE_ACQUIRED_RESPONSE.md) |
 | Acquisition through passive contact | Small preparations without an initial bridge acquire a stable common-form/common-phase organization with a predictive relation value, under postulated auxiliary contact laws rather than operator-driven formation | [Passive contact acquisition](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/RELATION_FOUNDATIONS.md#passive-contact-acquired-response) |
-| Formation, retention and recovery | Prepared families under specified laws, with source, stability and uncertainty conditions | [Pattern dynamics](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/SINE_PATTERN_DYNAMICS.md) |
 | Collective state, interaction and memory | Exact reductions or bounded descriptions that retain required constituent and boundary information | [Emergent ontology](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md) |
 | Controlled EPI simplification | Finite error bounds for omitted memory under fixed reversible dynamics; a held-input extension preserves the maintained profile and mean drift | [Memory omission and profile preservation](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/DERIVED_EPI_MEMORY.md#profile-anchored-memory-omission) |
-| Localized motion | Finite transport of a prepared full-state identity on supplied support | [Identity transport](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/LOCALIZED_IDENTITY_TRANSPORT.md) |
 | Operator actions on organized states | Admitted words and state-dependent decisions at supplied opportunities, including Resonance and Contraction maintenance, Coupling between organizations, Emission episodes, Mutation and Recursivity | [Structural operators](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/STRUCTURAL_OPERATORS.md) |
 
 Combine results only when their state, law, support, capacity, clock and
@@ -233,14 +242,12 @@ Choose the interface for the intended model and action:
 | Task | Interface or owner | Contract |
 | --- | --- | --- |
 | Evolve native relational form and phase | `RelationalExchangeModel`, `Network.step_relational` | Resultant-direction pressure and a joint phase law; supplied support, held capacity and admitted phase domain |
-| Assess the normalized-sine model | [Shared assessment owners](https://github.com/fermga/TNFR-Python-Engine/blob/main/ARCHITECTURE.md#normalized-sine-proof-adapters) and [usage guide](https://github.com/fermga/TNFR-Python-Engine/blob/main/docs/guides/relational/SINE_COMPARISON_AND_INFERENCE.md) | A distinct form/phase law using neighboring sine differences; scoped observations, certificates and continuous enclosures |
 | Run operator words | `TNFR`, `StudySpec`, `run_study`, `tnfr network` | Registered transformations, grammar, live preconditions and declared hybrid events |
 | Offer one native operator visit | `tnfr.dynamics.apply_native_operator_batch` | Ordered decisions using stored state, waiting counts and grammar at the current clock |
 | Read stored network state | `diagnose_network` | Detached diagnostics with explicit availability; stored pressure is not refreshed |
 | Study regions, contacts and retained responses | [Regional workflows](https://github.com/fermga/TNFR-Python-Engine/blob/main/docs/guides/REGIONAL_AND_RELATIONAL.md) | Declared regions, hypothetical support changes, preparation-specific bounds and evidence |
 
-A `reference_model` in a sine assessment does not make `step_relational`
-execute the sine law, and a hypothetical attachment report adds no live edge.
+A hypothetical attachment report adds no live edge.
 Continuous theorems, numerical steps and validated enclosures provide
 different guarantees. The [API contracts](https://github.com/fermga/TNFR-Python-Engine/blob/main/docs/API_CONTRACTS.md)
 define admission, mutation scope, provenance and reporting.
@@ -318,7 +325,7 @@ explains focused extraction and editing.
 | Find a definition, proof or model | [Research reading route](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#reading-the-research-as-one-program) and [chapter index](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/README.md) |
 | Locate its implementation and tests | [Theory-to-execution map](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/THEORY_TO_EXECUTION.md) |
 | Distinguish premises, results, diagnostics and hypotheses | [Glossary](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/GLOSSARY.md) |
-| Assess possible physical emergence | [Hypothesis and scope](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis), [electromagnetic prerequisites](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#electromagnetic-emergence-audit) |
+| Assess possible physical emergence | [Hypothesis and scope](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis) and the [prerequisite gate](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#physical-mapping-prerequisite) |
 | Understand priorities and select a question | [Selection criteria](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#research-selection) |
 | Resume the active task | [Current task and documentation prerequisites](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#research-current-question) |
 
@@ -353,11 +360,12 @@ calibration and evaluation data, and competing explanations.
 
 A resonance study asks which driving frequency produces a peak in a specified
 response. An internal pulse asks whether form and phase repeat under the
-system's own evolution. A prepared pair under the lossless sine law admits
-such a pulse. Deriving one from structural operators also requires explaining
-which actions occur, their timing and how their effects sustain the motion.
-Resonance (RA) has its own contract for changing a node through compatible
-neighbors. See the [response and pulse results](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/RESONANCE_FOUNDATIONS.md)
+system's own evolution. Deriving one from structural operators requires
+explaining which actions occur, their timing and how their effects sustain the
+motion. Resonance (RA) has its own contract for changing a node through
+compatible neighbors: on a paired domain, two constituent actions equal one
+action on the aggregate. See the
+[aggregate result](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/NATIVE_AGGREGATE_OPERATORS.md#native-resonance-inheritance-domain)
 and the [operator requirements](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/OPERATOR_PULSE_CLOSURE.md#operator-pulse-causal-closure).
 
 ## Repository map
@@ -370,7 +378,6 @@ and the [operator requirements](https://github.com/fermga/TNFR-Python-Engine/blo
 | `tests/` | Contract checks and explicitly selected research tests; selection in [Testing](https://github.com/fermga/TNFR-Python-Engine/blob/main/TESTING.md) |
 | `examples/`, `benchmarks/` | [Runnable illustrations](https://github.com/fermga/TNFR-Python-Engine/blob/main/examples/README.md) and [scoped instruments](https://github.com/fermga/TNFR-Python-Engine/blob/main/benchmarks/README.md) |
 | `docs/assets/`, `artifacts/` | Evidence that retained claims consume: protocols, source archives and responses; missing local evidence remains unavailable |
-| [applications/](https://github.com/fermga/TNFR-Python-Engine/blob/main/applications/README.md) | The basic arithmetic utility and the scope of retired applications |
 | `bibliografia/` (local only) | User-supplied reference books, ignored by Git |
 
 ## Contribute and verify

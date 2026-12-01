@@ -4,4 +4,3 @@
 global-exclude *
 include MANIFEST.in pyproject.toml README.md LICENSE.md CITATION.cff
 recursive-include src/tnfr *.py *.pyi *.typed *.json
-include scripts/tnfr_is_prime.py

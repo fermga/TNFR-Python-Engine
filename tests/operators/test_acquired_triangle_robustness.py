@@ -15,7 +15,7 @@ from tests.operators.test_acquired_edge_form_response import _acquire
 from tests.operators.test_acquired_edge_recovery import REFERENCE, REFERENCE_SHA
 from tests.operators.test_batch_arrival_recipient_action import _snapshot
 from tests.operators.test_dissonance_arrival_selection import _prepare_offer
-from tests.operators.test_emission_triple_mutation import A, B, C, NODES
+from tests.operators.test_emission_triple_mutation import NODES, A, B, C
 from tests.operators.test_resonance_coupling_response import _stored_senses
 from tnfr import operators
 from tnfr.alias import _node_scalar_epi
@@ -78,7 +78,8 @@ def _intervene(graph, missing):
     return after
 
 
-def _run_arm(graph, record):
+def _run_arm(graph, record, **policy):
+    """Observe one response; ``policy`` selects the law's request arbitration."""
     cuts, reads, calls, proposals, scores = [], [], [], [], []
     record.update(
         native_cuts=cuts,
@@ -168,7 +169,7 @@ def _run_arm(graph, record):
             patch.object(kernel, "propose_coupling_stage", observe_proposal),
             patch.object(kernel, "_link_weight", observe_score),
         ):
-            response = law.run_acquired_triangle_response(graph)
+            response = law.run_acquired_triangle_response(graph, **policy)
             record["response"] = asdict(response)
     finally:
         record.update(exit=_coordinates(graph), exit_support=_support(graph))

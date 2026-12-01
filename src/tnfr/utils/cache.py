@@ -3208,7 +3208,7 @@ def cache_tnfr_computation(
 
     Examples
     --------
-    >>> from tnfr.cache import cache_tnfr_computation, CacheLevel
+    >>> from tnfr.utils.cache importcache_tnfr_computation, CacheLevel
     >>> @cache_tnfr_computation(
     ...     level=CacheLevel.DERIVED_METRICS,
     ...     dependencies={'node_vf', 'node_phase'},
@@ -3220,7 +3220,7 @@ def cache_tnfr_computation(
 
     With custom cache instance:
 
-    >>> from tnfr.cache import TNFRHierarchicalCache
+    >>> from tnfr.utils.cache importTNFRHierarchicalCache
     >>> my_cache = TNFRHierarchicalCache(max_memory_mb=256)
     >>> @cache_tnfr_computation(
     ...     level=CacheLevel.NODE_PROPERTIES,
@@ -3360,7 +3360,7 @@ class GraphChangeTracker:
     Examples
     --------
     >>> import networkx as nx
-    >>> from tnfr.cache import (
+    >>> from tnfr.utils.cache import(
     ...     TNFRHierarchicalCache,
     ...     GraphChangeTracker,
     ...     CacheLevel,
@@ -3542,8 +3542,8 @@ def track_node_property_update(
     Examples
     --------
     >>> import networkx as nx
-    >>> from tnfr.cache import TNFRHierarchicalCache, GraphChangeTracker
-    >>> from tnfr.cache import track_node_property_update
+    >>> from tnfr.utils.cache importTNFRHierarchicalCache, GraphChangeTracker
+    >>> from tnfr.utils.cache importtrack_node_property_update
     >>> cache = TNFRHierarchicalCache()
     >>> G = nx.Graph()
     >>> G.add_node("n1", epi=0.5)
@@ -3595,7 +3595,7 @@ class PersistentTNFRCache:
     Examples
     --------
     >>> from pathlib import Path
-    >>> from tnfr.cache import PersistentTNFRCache, CacheLevel
+    >>> from tnfr.utils.cache importPersistentTNFRCache, CacheLevel
     >>> cache = PersistentTNFRCache(cache_dir=Path("/tmp/tnfr_cache"))
     >>> # Cache is automatically persisted for expensive operations
     >>> cache.set_persistent(

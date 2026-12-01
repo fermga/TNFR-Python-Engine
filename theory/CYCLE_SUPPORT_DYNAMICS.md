@@ -19,7 +19,7 @@ where `p` is periodic. Require every oriented lifted gap to have absolute
 value strictly below both the effective U3 gate and `pi/2`. Each neighbor
 phasor sum then has a nonzero resultant on its unambiguous midpoint arc.
 The canonical phase-pressure channel is exactly `g_phi=-L*a`; this is the midpoint
-identity of [Coupling winding persistence](COUPLING_WINDING_PERSISTENCE.md),
+identity of [Coupling winding persistence](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/COUPLING_WINDING_PERSISTENCE.md),
 not an independently imposed phase differential equation.
 
 The regular unit cycle has zero topology gradient. Its EPI, capacity and

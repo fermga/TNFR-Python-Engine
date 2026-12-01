@@ -1,10 +1,9 @@
 """Phase-winding classes on declared closed graph cycles.
 
-The legacy module, ``EmergentParticle``, ``classify_particle``, and
-``particle_class`` public names are retained for API compatibility. Prefer
-``WindingSector``, ``classify_winding_sector``, and ``winding_class``. The
-implemented result is narrower: a non-ambiguous phase map on a declared
-oriented cycle has an integer winding class
+The module keeps its historical file name; its public names are
+``WindingSector``, ``classify_winding_sector``, ``winding_number`` and
+``winding_ring``. A non-ambiguous phase map on a declared oriented cycle has
+an integer winding class
 
     W = (1 / 2π) Σ_edges wrap(φ_j - φ_i) ∈ ℤ.
 
@@ -238,66 +237,36 @@ def winding_number(
 
 
 @dataclass(frozen=True)
-class EmergentParticle:
-    """Legacy result name for a phase-winding sector and global telemetry."""
+class WindingSector:
+    """Phase-winding sector of a declared cycle and whole-graph telemetry."""
 
     winding: int  # integer winding class W
     raw_winding: float  # circulation / 2π (≈ W)
-    chirality: int  # historical name for the orientation-sensitive sign(W)
-    energy_density: float | None  # legacy whole-graph mean ℰ snapshot
-    charge_density_mean: float | None  # legacy whole-graph historical-Q mean
-    particle_class: str  # historical field name for the winding-class label
-    is_quantized: bool  # legacy name for |raw - W| being small
+    orientation_sign: int  # sign(W); it depends on the cycle orientation
+    global_energy_density_mean: float | None  # whole-graph mean ℰ snapshot
+    global_q_density_mean: float | None  # whole-graph historical-Q mean
+    winding_class: str  # topological label of |W|
+    is_integral: bool  # |raw - W| is small
     cycle_nodes: tuple[Any, ...] = ()
     telemetry_available: bool = False
     telemetry_scope: str = "unspecified"
     telemetry_unavailable_reason: str | None = None
 
     @property
-    def winding_class(self) -> str:
-        """Preferred name for the legacy ``particle_class`` field."""
-        return self.particle_class
-
-    @property
-    def orientation_sign(self) -> int:
-        """Preferred name for the legacy ``chirality`` field."""
-        return self.chirality
-
-    @property
-    def global_energy_density_mean(self) -> float | None:
-        """Whole-graph mean behind the legacy ``energy_density`` field."""
-        return self.energy_density
-
-    @property
-    def global_q_density_mean(self) -> float | None:
-        """Whole-graph mean behind the legacy ``charge_density_mean`` field."""
-        return self.charge_density_mean
-
-    @property
     def q_density_mean(self) -> float | None:
-        """Non-physical alias for the whole-graph historical Q-density mean."""
-        return self.charge_density_mean
-
-    @property
-    def is_integral(self) -> bool:
-        """Preferred name for the legacy ``is_quantized`` field."""
-        return self.is_quantized
+        """Short alias for the whole-graph historical Q-density mean."""
+        return self.global_q_density_mean
 
     def as_dict(self) -> dict[str, object]:
         return {
             "winding": self.winding,
             "raw_winding": self.raw_winding,
             "orientation_sign": self.orientation_sign,
-            "chirality": self.chirality,
             "global_energy_density_mean": self.global_energy_density_mean,
-            "energy_density": self.energy_density,
             "global_q_density_mean": self.global_q_density_mean,
             "q_density_mean": self.q_density_mean,
-            "charge_density_mean": self.charge_density_mean,
             "winding_class": self.winding_class,
-            "particle_class": self.particle_class,
             "is_integral": self.is_integral,
-            "is_quantized": self.is_quantized,
             "cycle_nodes": self.cycle_nodes,
             "telemetry_available": self.telemetry_available,
             "telemetry_scope": self.telemetry_scope,
@@ -312,9 +281,6 @@ def _class_from_winding(w: int) -> str:
     if aw == 1:
         return "unit-winding defect class"
     return f"multi-winding defect class (|W|={aw})"
-
-
-WindingSector = EmergentParticle
 
 
 def classify_winding_sector(
@@ -349,11 +315,11 @@ def classify_winding_sector(
     return WindingSector(
         winding=w,
         raw_winding=raw,
-        chirality=int(orientation_sign),
-        energy_density=energy_density,
-        charge_density_mean=q_density_mean,
-        particle_class=_class_from_winding(w),
-        is_quantized=abs(raw - round(raw)) < 1e-6,
+        orientation_sign=int(orientation_sign),
+        global_energy_density_mean=energy_density,
+        global_q_density_mean=q_density_mean,
+        winding_class=_class_from_winding(w),
+        is_integral=abs(raw - round(raw)) < 1e-6,
         cycle_nodes=cycle_nodes,
         telemetry_available=telemetry_available,
         telemetry_scope="whole_graph_snapshot",
@@ -361,18 +327,9 @@ def classify_winding_sector(
     )
 
 
-def classify_particle(
-    G: nx.Graph, *, order: Iterable[Any] | None = None
-) -> EmergentParticle:
-    """Compatibility wrapper for :func:`classify_winding_sector`."""
-    return classify_winding_sector(G, order=order)
-
-
 __all__ = [
-    "EmergentParticle",
     "WindingSector",
     "winding_ring",
     "winding_number",
     "classify_winding_sector",
-    "classify_particle",
 ]

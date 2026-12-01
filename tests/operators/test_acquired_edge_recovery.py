@@ -10,7 +10,7 @@ from zipfile import ZipFile
 import pytest
 
 from tests.operators.test_coupling_crossing_cuts import PATH, VISITS
-from tests.operators.test_emission_triple_mutation import A, B, C, NODES
+from tests.operators.test_emission_triple_mutation import NODES, A, B, C
 from tnfr.operators.network_stage import TWO_PHASE_JACOBI
 from tnfr.utils.io import json_loads
 

@@ -15,7 +15,7 @@ current repository.
 | `research_book.py` | Read the modular research catalog and canonical chapters, with legacy monolithic compatibility; list, extract or atomically replace one chapter. |
 | `verify_internal_references.py` | Validate repository-relative Markdown targets and GitHub-style heading fragments. |
 | `prepare_docs.py` | Build the deterministic MkDocs source tree under `build/docs-source`, hard-linking non-Markdown inputs when possible. |
-| `clean_repository.py` | Preflight declared generated directories and package metadata before deletion; reject redirected paths and retain frozen source under `build/`. `--caches` adds tool and source bytecode caches, `--dry-run` lists targets and `--report` summarizes local disk usage without removing anything. |
+| `clean_repository.py` | Preflight declared generated directories and package metadata before deletion; reject redirected paths and retain frozen source under `build/`. `--caches` adds tool and source bytecode caches and the source directories left without files, `--dry-run` lists targets and `--report` summarizes local disk usage without removing anything. |
 
 Run `python scripts/check_distribution.py dist` after building distributions.
 The [package checks](../TESTING.md#package-content-and-size-checks) define the
@@ -44,7 +44,7 @@ reads `docs/README.md`; theory navigation and its repository index are generated
 from `theory/research_catalog.json`. The glossary index reads concept cards in
 `theory/GLOSSARY.md`. Edit canonical chapters directly, or use the optional
 `research_book.py` extract/replace workflow; do not edit generated navigation.
-Keep `theory/RESEARCH_PROGRAM.md` within its 96-KiB preview budget. After an intentional contract, chapter
+Keep `theory/RESEARCH_PROGRAM.md` within its 64-KiB budget. After an intentional contract, chapter
 metadata or concept-card change, run
 `python scripts/check_documentation.py --write-generated` and review the diff.
 The ordinary gate verifies these generated views and complete catalog coverage;
@@ -73,19 +73,13 @@ retained; the parent directory is not a disposable output.
 | --- | --- |
 | `rebuild_failure_manifest.py` | Recover the latest failure record per integer input from an explicitly selected artifact directory; validate inputs before replacing the index. |
 | `replay/register_manifest.py` | Register replay metadata for a stored run. |
-| `restore_frozen_source.py` | Inspect a supported freeze against its complete Git base; optionally restore verified supplements in a new detached worktree, without executing archived code. |
 | `run_self_optimization.py` | Execute the manifest-driven self-optimization workflow. |
 | `run_self_opt_validation.py` | Run current-code regression suites selected by recommendation operation type; it does not apply or evaluate the recommendations. |
-| `tnfr_is_prime.py` | Compatibility entry point for the TNFR primality tool. |
 
 Use `--help` on scripts that expose command-line options. Reproducible runs retain source/configuration, inputs, seed, node/target order,
 precision/backend, law, clock, events and residuals as applicable. The
 [research evidence guide](../docs/guides/RESEARCH_EVIDENCE.md) owns artifact
 admission and the distinction between inspection, preparation and execution.
-
-Frozen-source restoration follows the [research evidence workflow](../docs/guides/RESEARCH_EVIDENCE.md).
-The default is read-only inspection; `--destination` must name a new location.
-Source restoration does not verify installed dependencies or execute an evaluation.
 
 Failure-manifest recovery requires `--artifacts-dir` and `--manifest`;
 `--expected-count` optionally checks the number of distinct inputs. It does not
@@ -126,9 +120,7 @@ reductions preserve representable means and cancellation, while unrepresentable
 differences fail explicitly. CLI progress goes to stderr; stdout contains the
 strict JSON summary.
 
-Partitions supply an explicit serialized graph. A modulus and member list
-alone no longer reconstruct a graph through the archived factorization lab.
-The SDK wrapper uses these checkout scripts without importing that application;
+Partitions supply an explicit serialized graph. The SDK wrapper uses these checkout scripts;
 an installation lacking the scripts receives an explicit checkout requirement.
 Its assessment is a dry run: it does not dispatch the proposed operators and
 its `promotable` mapping is empty.

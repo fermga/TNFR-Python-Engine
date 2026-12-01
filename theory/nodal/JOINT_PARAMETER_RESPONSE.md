@@ -265,7 +265,7 @@ d_U=(3,1,1,1),        d_U^T J=(0,2/37,2/37,-4/37).
 All edge gaps are below pi/2 and all resultants are nonzero. For `q=(0,0,0,1)`
 the weighted sum is `-4/37`, so no capacity velocity cancels this phase-source
 motion. This extends the same strict-star geometry used by the
-[reciprocal-closure audit](../TNFR_VARIATIONAL_PRINCIPLE.md#13-forced-potential-family-and-reciprocal-closure-constraints)
+[reciprocal-closure audit](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#13-forced-potential-family-and-reciprocal-closure-constraints)
 without assuming a variational law or adding a controller.
 
 There are also exact finite compatible families. In one fixed normalized
@@ -597,7 +597,7 @@ source evolution and support evolution unselected. They do not prove
 autonomous generation, attraction, stability or a physical particle. The
 single execution plan carries the next constitutive-closure gate.
 
-The [restoring-contribution test](../TNFR_VARIATIONAL_PRINCIPLE.md#135-necessary-restoring-contribution-on-the-compatible-p2-preparation)
+The [restoring-contribution test](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#135-necessary-restoring-contribution-on-the-compatible-p2-preparation)
 now separates this finite compatibility from a conditional joint energy
 minimum. It derives the missing capacity slope and curvature requirements
 without choosing their physical origin. A source-compatible P2 perturbation

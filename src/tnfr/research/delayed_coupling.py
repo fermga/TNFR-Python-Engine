@@ -33,10 +33,10 @@ from tnfr.operators.network_stage import (
     execute_coupling_stage,
 )
 from tnfr.operators.preconditions import OperatorPreconditionError
+from tnfr.research._coupling_support import is_exact_unit_path
 from tnfr.rng import resolve_graph_seed
 from tnfr.types import Glyph
 from tnfr.utils.cache import ensure_node_offset_map
-from tnfr.research._coupling_support import is_exact_unit_path
 
 _SAMPLE = "_delayed_coupling_sample"
 

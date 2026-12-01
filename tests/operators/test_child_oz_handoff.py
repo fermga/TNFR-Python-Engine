@@ -14,13 +14,7 @@ import networkx as nx
 import pytest
 
 from tnfr.alias import get_attr, set_attr
-from tnfr.constants.aliases import (
-    ALIAS_D2EPI,
-    ALIAS_DNFR,
-    ALIAS_EPI,
-    ALIAS_THETA,
-    ALIAS_VF,
-)
+from tnfr.constants.aliases import ALIAS_DNFR, ALIAS_EPI, ALIAS_THETA, ALIAS_VF
 from tnfr.constants.canonical import DELTA_PHI_MAX
 from tnfr.dynamics.propagation import (
     DissonancePropagationPolicy,
@@ -30,20 +24,9 @@ from tnfr.dynamics.propagation import (
 from tnfr.errors import TNFRValueError
 from tnfr.operators import network_stage
 from tnfr.operators._oz_config import OZStrictPolicy, resolve_oz_strict_policy
-from tnfr.operators.definitions import Dissonance, SelfOrganization, Silence
-from tnfr.operators.factor_contracts import resolve_runtime_operator_factors
-from tnfr.operators.grammar_debt import node_debt
-from tnfr.operators.grammar_dynamics import validate_candidate
-from tnfr.operators.grammar_execution import ValidatedSequence
-from tnfr.operators.nodal_equation import observe_structural_acceleration
+from tnfr.operators.definitions import SelfOrganization
 from tnfr.operators.preconditions import OperatorPreconditionError
 from tnfr.operators.preconditions.dissonance import validate_dissonance_strict
-from tnfr.operators.preconditions.self_organization import (
-    validate_self_organization_strict,
-)
-from tnfr.operators.word_execution import execute_network_operator_stage
-from tnfr.research.local_capacity_history import capture, refresh_pressure
-from tnfr.types import Glyph
 from tnfr.utils._structural_signature import structural_proof_signature
 from tnfr.utils.cache import GRAPH_RUNTIME_CACHE_KEYS
 
@@ -276,117 +259,3 @@ def _synthetic_storage(graph):
     return 0.5 * graph.edges["parent", "synthetic_child"][
         "weight"
     ] * difference**2 + (1.0 - cos(angle))
-
-
-def _run_synthetic_oz_refresh(graph):
-    operators = (Dissonance(), SelfOrganization(), Silence())
-    sequence = ValidatedSequence(
-        operators,
-        context={"initial_epi_nonzero": True, "compatibility_profile": "core"},
-    )
-    raw = []
-
-    def handoff(live):
-        raw.append(
-            (
-                _pressures(live),
-                _primary_state(live),
-                _synthetic_storage(live),
-                capture(live),
-            )
-        )
-        protected = _pressure_preservation_signature(live, runtime=True)
-        refresh_pressure(live)
-        assert _pressure_preservation_signature(live, runtime=True) == protected
-
-    stage = execute_network_operator_stage(
-        graph,
-        operators[0],
-        ("synthetic_child",),
-        sequence_context=sequence.step(0),
-        compute_delta_nfr=handoff,
-    )
-    assert len(raw) == 1
-    return stage, raw[0]
-
-
-@pytest.mark.parametrize(
-    "settings,propagates", (({}, False), ({"OZ_MIN_PROPAGATION": 0.0}, True))
-)
-def test_synthetic_oz_changes_raw_pressure_and_history_but_refresh_preserves_primary_law(
-    settings, propagates
-):
-    graph = _synthetic_graph(**settings)
-    refresh_pressure(graph)
-    before = _primary_state(graph)
-    pressure = _pressures(graph)
-    storage = _synthetic_storage(graph)
-    law = capture(graph)
-    gain = resolve_runtime_operator_factors(None, Glyph.OZ, graph.graph)[
-        "OZ_dnfr_factor"
-    ]
-    assert gain == (pi + 1) / pi
-
-    stage, (raw_pressure, raw_primary, raw_storage, raw_law) = (
-        _run_synthetic_oz_refresh(graph)
-    )
-
-    assert stage.schedule == "two_phase_jacobi" and stage.glyph == "OZ"
-    assert stage.nodes_processed == 1
-    assert raw_primary == before == _primary_state(graph)
-    assert raw_storage - storage == 0.0
-    assert raw_law.form_storage == law.form_storage
-    assert raw_law.phase_storage == law.phase_storage
-    assert raw_law.storage == law.storage
-    assert _pressures(graph) == pressure
-    local_after = gain * pressure["synthetic_child"]
-    magnitude = local_after - pressure["synthetic_child"]
-    assert raw_pressure["synthetic_child"] == local_after
-    assert 0 < magnitude * 0.75 < 0.05
-    expected_parent = pressure["parent"]
-    if propagates:
-        expected_parent += magnitude * 0.75 * (1 - 0.125 / DELTA_PHI_MAX)
-    assert raw_pressure["parent"] == expected_parent
-    events = graph.graph["_oz_propagation_events"]
-    assert len(events) == 1
-    assert events[0]["affected_nodes"] == (["parent"] if propagates else [])
-    assert events[0]["affected_count"] == int(propagates)
-    assert ("_oz_propagation" in graph.nodes["parent"]) is propagates
-    child = graph.nodes["synthetic_child"]
-    assert tuple(child["glyph_history"]) == ("OZ",)
-    assert child["_operator_step"] == 1 and node_debt(child) == 1
-    assert graph.nodes["parent"]["glyph_history"] == []
-    assert child["epi_history"] == [3 / 8]
-    assert "epi_time_history" not in child
-    assert not observe_structural_acceleration(graph, "synthetic_child").available
-    assert not any(key in child for key in ALIAS_D2EPI)
-    assert "_bifurcation_ready" not in child
-
-
-def test_synthetic_history_and_actual_oz_context_are_distinct_thol_gates():
-    graph = _synthetic_graph()
-    refresh_pressure(graph)
-    blocked = validate_candidate(graph, "synthetic_child", "THOL")
-    assert {item.rule for item in blocked.violations} == {"U4b"}
-    _run_synthetic_oz_refresh(graph)
-    assert validate_candidate(graph, "synthetic_child", "THOL").allowed
-    with pytest.raises(OperatorPreconditionError, match="1 samples; 3 required"):
-        validate_self_organization_strict(graph, "synthetic_child", emit_warnings=False)
-
-    # Manufactured polynomial x(s)=3/8+4*s**2 tests the reader and live gates.
-    # These are not acquired samples of the selected sine law or retained child.
-    child = graph.nodes["synthetic_child"]
-    times = (12.0, 12.125, 12.25)
-    samples = tuple((time, 3 / 8 + 4 * (time - 12.0) ** 2) for time in times)
-    child["epi_time_history"] = samples
-    set_attr(child, ALIAS_EPI, samples[-1][1])
-    graph.graph["_t"] = times[-1]
-    observation = observe_structural_acceleration(graph, "synthetic_child")
-    assert observation.available and observation.value == 8.0
-    assert observation.source == "epi_time_history"
-    assert observation.current_endpoint_matches_state is True
-    validate_self_organization_strict(graph, "synthetic_child", emit_warnings=False)
-    assert validate_candidate(graph, "synthetic_child", "THOL").allowed
-    assert tuple(child["glyph_history"]) == ("OZ",)
-    assert node_debt(child) == 1
-    assert tuple(graph) == ("parent", "synthetic_child")

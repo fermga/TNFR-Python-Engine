@@ -50,7 +50,7 @@ preparations, collective state descriptions and observation interfaces.
 For operator actions, retain the actual targets and the history/context consumed
 by their preconditions. Applying an operator to a constituent is not
 automatically an action on the organization as a whole. Use the
-[collective action criterion](../theory/STRUCTURAL_OPERATORS.md#collective-grammar-descent)
+[collective action criterion](../theory/OPERATOR_MECHANISMS.md#collective-grammar-descent)
 before interpreting a requested word as collective evolution. The registered
 word example below exercises its own prepared graph and execution path.
 
@@ -213,21 +213,9 @@ Detailed admission and report fields belong to the
 [relational contracts](contracts/RELATIONAL_DYNAMICS.md); their theorems remain
 in the [theory catalog](../theory/README.md).
 
-The same guide covers [hidden bridge memory](guides/relational/SINE_RESPONSE_AND_MEMORY.md#retain-sine-bridge-memory),
-[exact collective families](guides/relational/SINE_REGIONAL_DYNAMICS.md#phase-offset-partition),
-[finite maintenance with uncertainty](guides/relational/SINE_REGIONAL_DYNAMICS.md#moving-pattern-window)
-and [actual collective-pulse feedback](guides/relational/SINE_REGIONAL_DYNAMICS.md#collective-pulse-balance).
-These are detached module-level readers with different support and evidence
-requirements. `relational_report_to_dict` exports their scopes, exact fractions,
-intervals and unavailable fields through the shared SDK envelope; exporting a
-report neither advances a network nor admits it as input to another theorem.
-
-For acquired winding classes, recovery, joined interfaces and complete-state
-readouts, follow the [formed-object workflow](guides/relational/SINE_PATTERNS.md#formed-object-sdk-workflow).
-It uses the existing mathematical owners and the same exact report exporter,
-with a zero-horizon storage example that performs no evolution. These APIs
-retain their supplied source and complete law; they do not implicitly read
-`Network.G` or change the native relational execution model.
+`relational_report_to_dict` exports the scopes, exact fractions, intervals and
+unavailable fields of those reports through the shared SDK envelope; exporting
+a report neither advances a network nor admits it as input to another theorem.
 
 ## Run and export the same study from either interface
 
@@ -364,14 +352,6 @@ accept `--output` for JSON export. Python accesses the same named words with
 The [operator contracts](API_CONTRACTS.md) own operator metadata, while
 [grammar scope](../theory/DIAGNOSTIC_AND_GRAMMAR_SCOPE.md) distinguishes admission
 policies from mathematical stability results.
-
-`TNFRCookbook` in `tnfr.recipes` searches the same registered words by name
-or operator and filters them by length and structural grammar score. For
-example, `TNFRCookbook().get_recipe("structural", "basic_activation")`
-returns a word and its computed diagnostics. The domain is `structural`.
-The four former application domains depended on a retired example catalog.
-Their historical identifiers and examples are available in the
-[pre-release source](https://github.com/fermga/TNFR-Python-Engine/tree/b243e5f958251c1d963262d986bf4b9ba0e0aff0/examples/domain_applications).
 
 Use English operator names when explaining a word. The SDK already returns
 these names alongside compact glyph notation; pass ordered executable tokens
@@ -602,30 +582,7 @@ cooldown remains independent. Limiting history does not remove metric names or
 prevent bounded REMESH transactions, and detached stage validation cannot append
 advisory events into the live history.
 
-The auxiliary `dynamics.computational_hub.batch_execute_computations` dispatcher
-accepts a positive integer `max_parallel` and limits that batch's outstanding
-requests through the shared hub. Results retain request order, including
-adapter failures. A 300-second collection timeout raises `TimeoutError` before
-further submissions; already submitted work continues without cancellation or
-rollback. This limit does not govern unrelated hub clients. Execution durations
-use one monotonic clock.
-
 The [example index](../examples/README.md) classifies the other demonstrations.
 The SDK's fluent builders, auxiliary physics adapters and optimizer policies
 have their own scopes; this guide does not promote them into autonomous nodal
 laws.
-
-## Auxiliary arithmetic command
-
-`tnfr-is-prime` uses the declared integer arithmetic-pressure model, separately
-from network evolution. Basic execution reuses the shared divisor and factor
-functions. `--optimized` reuses one sieve/result-cache owner; `--batch` evaluates
-sorted distinct inputs. `--cached` and `--no-optimize` select the basic route.
-`--benchmark N` requires `N >= 100` and prints the mathematics benchmark report;
-its timings are machine/input dependent. Automatic arithmetic execution uses
-NumPy and requires no GPU runtime.
-
-The historical `tnfr.tools.tnfr_is_prime_cli_optimized` module delegates to this
-same command. Its `benchmark_basic` compatibility call returns the shared
-benchmark schema (`total_numbers_tested`, `total_time_ms`, `cache_statistics`,
-and related fields), replacing its former basic-versus-cached timing schema.

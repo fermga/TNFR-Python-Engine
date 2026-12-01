@@ -38,7 +38,7 @@ new members. The deductions below use the TNFR maps on their stated domains.
 | THOL, ZHIR | Equal current coordinates and equal last EPI velocity can coexist with unequal accelerations. THOL can create a child on just one such history, although both histories admit ZHIR. Newly created ancestry supplies a parent reference. Communication with the child still needs an admitted relation. | Preserve the older sample for THOL. Keep the signed velocity trigger and U4b history for ZHIR. Existing IL memory and a recent OZ, VAL or ZHIR play different roles. |
 | REMESH, EN | The temporal REMESH map reads two lags of each member's own EPI. The order of delayed REMESH and actual EN decides whether another member's old EPI reaches the receiver in the same two operations. | A delayed same-member memory and transport over a relation already compose. Calling this a collective memory requires a specified readout and a demonstrated later response. |
 
-[Mechanism and activation audit](STRUCTURAL_OPERATORS.md#operator-mechanism-and-activation-audit)
+[Mechanism and activation audit](OPERATOR_MECHANISMS.md#operator-mechanism-and-activation-audit)
 · [U2 and U4 rules](UNIFIED_GRAMMAR_RULES.md)
 · [Executable separating experiments](../tests/operators/test_operator_expressivity.py)
 
@@ -103,7 +103,7 @@ the new pressure uses the incoming capacity and loses the old pressure on
 this projection. At x=0.75, v=0.3 and η=1/2, pressures 0.1 and 0.2 both
 give 0.24 in the strict active branch. The event log can still distinguish
 the histories. A claim about irreversibility therefore needs the retained
-state, branch and observation precision. [NAV reset equations](nodal/SINE_COLLECTIVE_TRANSITION.md#2-selected-primary-reset-and-raw-pressure)
+state, branch and observation precision. [NAV reset equations](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_TRANSITION.md#2-selected-primary-reset-and-raw-pressure)
 
 At unit sample spacing, compare EPI histories (1/4, 3/8, 1/2) and
 (3/8, 3/8, 1/2) with the same current local state, neighbour and IL→OZ

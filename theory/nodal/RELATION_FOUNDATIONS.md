@@ -6,7 +6,7 @@ properties of a complete law and additional support-evolution premises.
 It does not install an edge law or identify a graph relation with a physical
 bond. The [parameter ledger](../NODAL_PARAMETER_FOUNDATIONS.md#2-parameter-and-dependency-ledger)
 owns the general variable definitions; the
-[research plan](../research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+[research plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
 owns the next task.
 
 ## 1. A relation state card
@@ -113,7 +113,7 @@ is a separate declared construction. These results provide identification
 conditions, not a derivation of a unique physical metric from nodal dynamics.
 
 Removing a clock factor from two response rates does not by itself remove
-hidden state. The [maintained-contact counterexample](SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md#weighted-star-relational-observation-result)
+hidden state. The [maintained-contact counterexample](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md#weighted-star-relational-observation-result)
 preserves both observed forms and the weighted phase mean while changing
 their projected orbit direction. This is stronger than unequal speeds on
 one projected curve. A curve in observation space is not a spatial separation
@@ -128,7 +128,7 @@ Fix a finite simple connected undirected support with at least two nodes,
 nonnegative conductances `W`, positive held capacities `nu`, degree `d_i` and weighted strength
 `s_i=sum_j W_ij`. In the original structural clock, select the zero-loss,
 unit-exchange, unit-beta law used by the
-[retained contact](SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md#weighted-star-canonical-contact-retention):
+[retained contact](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md#weighted-star-canonical-contact-retention):
 
 \[
 \dot x_i=F_i(\theta)=\frac{\nu_i}{\pi d_i}
@@ -149,7 +149,7 @@ Global supremum-norm Lipschitz constants are
 `B=2*max_i(nu_i*s_i/d_i)/pi` for `K`. Upper bounds on these constants work as
 well. Their units are respectively form/(phase*time) and phase/(form*time),
 so `A*B*h^2` is dimensionless. The existing
-[same-law perturbation reader](../../src/tnfr/physics/relational_sine_support.py)
+[same-law perturbation reader](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/relational_sine_support.py)
 rebuilds these bounds from primitive state. For `h>0` and `D=1-A*B*h^2>0`,
 its integral comparison gives a whole-window form difference
 `X<=delta/D`. At each `0<=t<=h`, successively integrating the two rows yields
@@ -210,7 +210,7 @@ sampling and invocation are configured. Topological
 [REMESH](../../src/tnfr/operators/remesh.py) similarly constructs support from
 declared candidate access and settings; ordinary delayed REMESH mixes form on
 existing support. Neither is an unrecorded autonomous connection theorem.
-The [all-operator mechanism map](../STRUCTURAL_OPERATORS.md#operator-mechanism-and-activation-audit)
+The [all-operator mechanism map](../OPERATOR_MECHANISMS.md#operator-mechanism-and-activation-audit)
 owns their complete scope.
 
 Candidate access is logically distinct from realized coupling. Supplying all
@@ -266,7 +266,7 @@ actual reset and budget.
 To separate the second obstruction, consider an explicitly different,
 **conditional mathematical extension**, not an installed engine model.
 Its operator realization is unresolved: the
-[causal audit](../STRUCTURAL_OPERATORS.md#continuous-operator-realization-audit)
+[causal audit](../OPERATOR_MECHANISMS.md#continuous-operator-realization-audit)
 does not identify the equations below with UM, RA or THOL. All later weighted
 contact results in this chapter retain this auxiliary scope, including the
 elementary acquisition and source-to-response theorems.
@@ -413,7 +413,7 @@ These are autonomous equations for `(X,a)`, not an external invocation or
 thresholded diagnostic. Autonomy here means that the supplied state determines
 the derivative; it does not mean that the law was derived from structural
 operators. These rows execute no UM event and consume no U3 or ordered grammar
-state. The [operator audit](../STRUCTURAL_OPERATORS.md#continuous-operator-realization-audit)
+state. The [operator audit](../OPERATOR_MECHANISMS.md#continuous-operator-realization-audit)
 gives an explicit regular source where they grow a candidate that UM excludes,
 and the additional bridge required for a canonical structural claim.
 On a regular positive-background chart they are
@@ -572,7 +572,7 @@ no additional closure or evolution law follows from this monotonicity proof.
 
 The freedom in `Psi` and its mobility is the support-dependent version of
 the undetermined potential and mobility in the
-[variational owner](../TNFR_VARIATIONAL_PRINCIPLE.md#131-mixed-derivatives-require-reciprocal-coupling).
+[variational owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#131-mixed-derivatives-require-reciprocal-coupling).
 It exposes a concrete missing premise: whether a relation carries intrinsic
 storage or work beyond nodal mismatch, and how that quantity couples to nodal
 reorganization. Pure nodal evolution at fixed support cannot answer it.
@@ -919,7 +919,7 @@ compared premises, not impossibility of autonomous continuous formation. The
 event-law comparison retains different support and occurrence hypotheses;
 placing both results in a table does not exclude every future completion.
 Primitive formation and independent selection of its law remain open. The
-[execution plan](../research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+[execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
 owns the next bounded admission, not a theorem that these premises are exhaustive.
 
 ### A possible regime transition is an open interpretation

@@ -171,7 +171,7 @@ does not justify another F4 transmission campaign. It exposes a missing
 premise instead: which admissible support intervention occurs, if any.
 The [support-event analysis](#support-event-premise-admission) separates
 inherited accounting from an additional passivity premise and an occurrence
-law. The [single queue](../research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+law. The [single queue](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
 owns subsequent work; this report supplies no selector.
 
 <a id="support-event-premise-admission"></a>
@@ -205,7 +205,7 @@ The relevant owners already separate action from occurrence:
 | [Relational flow](../../src/tnfr/dynamics/relational.py) | Joint storage and fixed-support loss, with represented arithmetic defects kept separate from the exact-real identity |
 | [Attachment observation](../../src/tnfr/physics/relational_observations.py) | Fresh component/joined fields for a supplied bridge; no event is executed or selected |
 | [Support transport](../../src/tnfr/physics/support_transport.py) | Exact same-node, same-form added/removed-edge Dirichlet reset; this accounts for form storage, not the full phase contribution |
-| [Pattern contact](../COHERENT_PATTERN_CONTACT.md#model-and-prospective-control) | A supplied attachment/removal schedule under a different sine phase law; neither that schedule nor that law follows from relational exchange |
+| [Pattern contact](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/COHERENT_PATTERN_CONTACT.md#model-and-prospective-control) | A supplied attachment/removal schedule under a different sine phase law; neither that schedule nor that law follows from relational exchange |
 | [THOL birth and transport](../THOL_BIRTH_AND_TRANSPORT.md) | Configured birth, coupling and dispatch contracts; a child construction or weighted coupling action is not this state-preserving unit-edge event |
 
 The existing [selector symmetry owner](../../src/tnfr/physics/selector_symmetry.py)
@@ -402,7 +402,7 @@ premises; a test of finite arithmetic is not their proof.
 restriction and the unselected occurrence decision are now distinct.
 Nontrivial support dynamics requires an explicitly admitted continuation
 of this state/event card; the
-[execution plan](../research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+[execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
 owns that choice. These results introduce no selector, reservoir or runtime
 support mutation.
 
@@ -606,7 +606,7 @@ certify either single-bridge graph.
 identities and enter an explicit continuous recovery domain on an open set.
 It reorganizes existing support; it does not create the substrate or select
 whether, when or which relocation occurs. The
-[execution plan](../research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+[execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
 owns the constitutive decision that remains; no autonomous event law is
 introduced here.
 
@@ -853,7 +853,7 @@ is a potential-contact relation, not a relation created by the search itself.
 UM first needs an existing compatible neighbor at its target; it can join
 nontrivial components or attach an isolate, but does not bootstrap two
 isolates. RA uses the [shared neighbor stage](../../src/tnfr/operators/network_stage.py).
-The existing [child/coupling feedback](../CHILD_COUPLING_FEEDBACK.md) and
+The existing [child/coupling feedback](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/CHILD_COUPLING_FEEDBACK.md) and
 [THOL transport](../THOL_BIRTH_AND_TRANSPORT.md) already retain supplied
 targets and schedules; they are useful mechanisms, not forgotten autonomous
 selection theorems.
@@ -1057,7 +1057,7 @@ owners. Native AL/EN serialized uniform-real BEPI passes shared signed-scalar
 admission directly; no test-only state conversion substitutes for integration.
 Rich, complex and unrepresentable scalar inputs still reject.
 
-The [all-thirteen mechanism map](../STRUCTURAL_OPERATORS.md#operator-mechanism-and-activation-audit)
+The [all-thirteen mechanism map](../OPERATOR_MECHANISMS.md#operator-mechanism-and-activation-audit)
 adds IL phase relaxation, capacity-only versus edge-aware VAL/NUL resets,
 stored-pressure lifetime, THOL's isolated birth and the three REMESH paths.
 It distinguishes implemented writes, eligibility, configured dispatch and
@@ -1081,7 +1081,7 @@ admission, and an actual nodal action can make a positive-cost connection
 compatible with total nonincrease. They are not yet one autonomous trajectory:
 their preparations, candidate access and execution contracts differ.
 
-The [recovered-organization work theorem](ORGANIZED_ASSEMBLY_WORK.md) gives
+The [recovered-organization work theorem](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_ASSEMBLY_WORK.md) gives
 a distinct obstruction under the weighted sine comparison: three nearly
 relaxed C9 children cannot fund the two prescribed contact supports through
 any simultaneous reset retaining their acute winding-one endpoints. The
@@ -1101,7 +1101,7 @@ occurrence and clock, and the post-action evolution domain. Emission or
 Reception may supply the form contrast used by the phase mechanism, but their
 input and work must then be included in the same account. A named operator
 does not by itself justify its source or timing. The
-[sole plan](../research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate) defers that
+[sole plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate) defers that
 primitive-event question while prioritizing collective geometry below; no
 functional-link policy is relabeled as emergent.
 
@@ -1294,6 +1294,6 @@ controls. Primitive support birth remains unresolved and has its own
 collective organization on finer support does not settle that question.
 A threshold, dwell time or phase-slip count can define a configured observation,
 but is not derived merely by naming synchronization. The
-[sole queue](../research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+[sole queue](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
 owns the next quantitative admission without reopening completed modal,
 transmission or memory calculations.

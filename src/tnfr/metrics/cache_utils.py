@@ -83,8 +83,8 @@ def configure_hot_path_caches(
     G : GraphLike
         Graph to configure.
     buffer_max_entries : int or None, optional
-        Maximum number of buffer sets cached by ensure_numpy_buffers.
-        None means use default (128).
+        Requested capacity of the shared edge-version cache for scratch
+        buffers. None means use default (128).
     si_chunk_size : int or None, optional
         Chunk size for Si computation. None means auto-detect.
     trig_cache_size : int or None, optional

@@ -11,10 +11,7 @@ from fractions import Fraction as Q
 import networkx as nx
 import pytest
 
-from tests.operators.test_collective_reception import _contact, _fields
-from tests.operators.test_collective_transition import PORTS, _preparation, _transition
 from tnfr.mathematics import BEPIElement
-from tnfr.mathematics._rational_interval import pi_interval
 from tnfr.operators._mutation_gate import (
     mutation_threshold_sample,
     validate_mutation_runtime_gate,
@@ -24,13 +21,6 @@ from tnfr.operators.preconditions import OperatorPreconditionError
 from tnfr.operators.preconditions.mutation import diagnose_mutation_readiness
 from tnfr.physics.mutation_trigger import certify_mutation_trigger
 from tnfr.types import require_finite_real_scalar_epi, serialize_bepi
-
-
-@pytest.fixture(scope="module")
-def nav_successor():
-    graph = _preparation()
-    _transition(graph)
-    return graph
 
 
 def _reader_graph(*, temporal=True, recent_destabilizer=True):
@@ -61,31 +51,6 @@ def _certificate(node, metadata):
         epi_history=node.get("epi_history"),
         legacy_epi_history=node.get("_epi_history"),
     )
-
-
-def test_nav_successor_has_two_separate_missing_admission_obligations(nav_successor):
-    before_nodes = deepcopy(dict(nav_successor.nodes(data=True)))
-    for node in PORTS:
-        data = nav_successor.nodes[node]
-        assert tuple(data["glyph_history"])[-3:] == ("IL", "SHA", "NAV")
-        certificate = _certificate(data, nav_successor.graph)
-        assert not certificate.evidence_available
-        assert certificate.reason == "missing_history"
-        assert certificate.observed_depi_dt is None
-        assert certificate.observed_crossed is None
-        assert certificate.capacity_active
-        with pytest.raises(OperatorPreconditionError, match="at least two"):
-            validate_mutation_runtime_gate(data, nav_successor.graph)
-        grammar = validate_candidate(nav_successor, node, "ZHIR")
-        assert not grammar.allowed
-        assert {item.rule for item in grammar.violations} == {"U4b"}
-        readiness = diagnose_mutation_readiness(nav_successor, node)
-        assert not readiness["ready"]
-        assert readiness["checks"]["minimum_vf"]["passed"]
-        assert readiness["checks"]["il_precedence"]["passed"]
-        assert not readiness["checks"]["threshold_crossing"]["passed"]
-        assert not readiness["checks"]["recent_destabilizer"]["passed"]
-    assert dict(nav_successor.nodes(data=True)) == before_nodes
 
 
 def test_general_positive_nodal_prediction_and_valid_grammar_do_not_supply_history():
@@ -243,46 +208,6 @@ def test_reader_clock_rescaling_transforms_capacity_and_threshold():
     )
     unscaled_policy = _certificate(node, graph.graph)
     assert not unscaled_policy.threshold_gate_satisfied
-
-
-def test_general_acute_sine_state_can_exceed_threshold_without_observed_history():
-    graph = _contact()
-    for node in graph:
-        graph.nodes[node].update(theta=0.0 if node == 0 else 0.5, nu_f=1.0)
-    fields = _fields(graph)
-    threshold = Q.from_float(0.1)
-    assert fields.capacity[0] > pi_interval().hi * threshold
-    assert fields.form_rates[0].lo > threshold
-    assert all(
-        abs(fields.phase[j] - fields.phase[i]) < pi_interval().lo / 2
-        for i, j in fields.edges
-    )
-    # All phases lie in one short global lift: no winding is imposed here.
-    assert max(fields.phase) - min(fields.phase) == Q(1, 2)
-    certificate = certify_mutation_trigger(
-        current_epi=float(fields.epi[0]),
-        nu_f=float(fields.capacity[0]),
-        delta_nfr=float(fields.pressure[0].midpoint),
-        xi=float(threshold),
-    )
-    assert certificate.predicted_crossed
-    assert certificate.reason == "missing_history"
-    assert certificate.observed_crossed is None
-    assert not certificate.threshold_gate_satisfied
-    rescaled = deepcopy(graph)
-    for node in rescaled:
-        rescaled.nodes[node]["nu_f"] /= 4
-    slower = _fields(rescaled)
-    assert slower.pressure == fields.pressure
-    assert slower.form_gradient == fields.form_gradient
-    assert slower.form_rates == tuple(rate / 4 for rate in fields.form_rates)
-    assert slower.phase_rate_numerators() == tuple(
-        rate / 4 for rate in fields.phase_rate_numerators()
-    )
-    for original, scaled in zip(fields.phase_rates, slower.phase_rates, strict=True):
-        expected = original / 4
-        assert scaled.lo <= expected.hi and expected.lo <= scaled.hi
-        assert abs(scaled.midpoint - expected.midpoint) < Q(1, 10**35)
 
 
 def test_equal_time_event_snapshots_are_not_an_observed_temporal_rate():

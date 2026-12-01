@@ -260,7 +260,7 @@ imported particle label therefore cannot fill the missing source law.
 This completes the bounded tangency calculation. Any proposed law for the
 missing channel rates/activation must be independently justified and checked
 against this identity. That requirement does not assign a new law-search
-task; the [execution plan](../research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+task; the [execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
 owns the current gate.
 No controller experiment, C6 restart, topology sweep or new public physics
 claim follows. The finite exact controls reuse existing algebra and are
@@ -617,8 +617,8 @@ infinite-time certificate.
 
 Controls: [clock scope](../../tests/physics/test_structural_clock_scope.py) and
 [existing structural-time implementation](../../tests/physics/test_structural_time.py).
-The complementary [oriented source/form work identity](../TNFR_VARIATIONAL_PRINCIPLE.md#1312-oriented-sourceform-work-without-a-selected-clock)
+The complementary [oriented source/form work identity](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1312-oriented-sourceform-work-without-a-selected-clock)
 allows a proposed loop to be rejected before choosing its speed. The
-[single execution plan](../research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+[single execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
 uses these conditions within G3; no synchrony statistic is promoted to a
 controller or a fundamental time law.

@@ -544,7 +544,7 @@ reuse the shared field, uniform tangent and rational interval kernels. They
 check the exact symmetry, crossing budget and initial derivative signs against
 independent expressions. They do not integrate this new initial-value problem,
 modify a frozen response, install an event or certify a finite-time outcome.
-The [single queue](../research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
+The [single queue](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
 owns the subsequent whole-time validation obligation.
 
 ## 19. A bounded continuous response of the fixed regular preparation
@@ -596,7 +596,7 @@ flags are checked on every whole tube, separately from target capture.
 
 ### Frozen prediction and separately identified numerical correction
 
-The [producer](../../benchmarks/relational_seeded_response.py) freezes the
+The [producer](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/benchmarks/relational_seeded_response.py) freezes the
 existing preparation, support, unit capacities, `e=w=1/2`, `beta=1`, no inputs
 or events, structural horizon `T=1/8`, step `h=1/64`, Taylor order six and
 128-bit outward interval arithmetic. Its endpoint-width budget is `2^-20`.
@@ -649,7 +649,7 @@ response-v2.json  183c762fa4853a1f42c566a3683eb948263e0327f60c50819684cf4bb51ece
 The hashes bind retained bytes, not chronology, physical authenticity or
 dependency binaries. [Static flow controls](../../tests/physics/test_relational_reflected_flow.py),
 [proof admission](../../tests/test_relational_reflected_transit.py) and
-[producer plumbing](../../tests/test_relational_seeded_protocol.py) remain
+[producer plumbing](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/test_relational_seeded_protocol.py) remain
 separate from evaluating this response. The optional
 [retained-response audit](../../tests/physics/test_relational_seeded_response.py)
 checks both archives, strict Picard inclusion, endpoint chains, storage/loss
@@ -736,7 +736,7 @@ budget-t1-v1.protocol.json  5c748341025197b1c6219c2b553b37f29bee8199ca1088edf157
 budget-t1-v1.source.zip     37e2150bed71757de7399e03bf13158919c090330af1b5909784f7cfa66f059d
 ```
 
-The [budget disposition controls](../../tests/test_relational_seeded_budget.py)
+The [budget disposition controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/test_relational_seeded_budget.py)
 check strict signs, partial horizons and protocol admission without evolving
 this IVP. The [optional retained audit](../../tests/physics/test_relational_seeded_response.py)
 checks the archive, interval chain, loss balance and independent geometry

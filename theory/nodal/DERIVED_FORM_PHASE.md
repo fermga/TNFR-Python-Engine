@@ -922,7 +922,7 @@ information that its separate parts omit. The existing passive dissipation
 boundary still applies: it neither produces sustained contrast nor establishes
 autonomous formation, material constituents, physical spin or universal TNFR
 closure. The active continuation belongs only to the
-[execution plan](../research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate).
+[execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate).
 
 <a id="held-affine-source-closure"></a>
 #### Held affine sources and the S0-to-D consistency verdict
@@ -1574,9 +1574,9 @@ and reverses `g`. Nor does it contradict the phase metric in variational
 section 13.6: differentiating a state-dependent mobility contributes another
 term to `Dg` away from equilibrium. Cycle imbalance is neither oriented
 source work nor an autonomous oscillation. The
-[complete metric differential](../TNFR_VARIATIONAL_PRINCIPLE.md#136-exact-state-dependent-metric-for-canonical-phase-pressure)
+[complete metric differential](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#136-exact-state-dependent-metric-for-canonical-phase-pressure)
 now accounts for every weighted antisymmetric entry. The
-[joint source/work classification](../TNFR_VARIATIONAL_PRINCIPLE.md#1318-source-sensitivity-joint-work-and-the-passive-transfer-limit)
+[joint source/work classification](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1318-source-sensitivity-joint-work-and-the-passive-transfer-limit)
 separately retains the phase velocity and mean: identical response geometry
 can give opposite source work. The matrix-asymmetry branch is closed in
 scope; the missing maintenance law cannot be replaced by this diagnostic.
@@ -1627,14 +1627,14 @@ even though `mu_dot=0` there. This is different from the rejected harmonic
 motion of the extracted tetrad fields. Controls:
 [centered wave lift and mean](../../tests/physics/test_centered_phase_wave_lift.py).
 
-The stronger [constitutive-condition classification](../TNFR_VARIATIONAL_PRINCIPLE.md#1319-structural-closure-tests-exchange-jacobi-and-the-remaining-potential)
+The stronger [constitutive-condition classification](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1319-structural-closure-tests-exchange-jacobi-and-the-remaining-potential)
 distinguishes power balance, a Poisson tensor and a chosen Hamiltonian.
 In this selected centered symplectic chart, `ydot=v` restricts the
 Hamiltonian to `3||v||^2/2+U(y)` but leaves `U` undetermined. This is
 stronger than arbitrary-acceleration realizability and weaker than a
 derived wave law. The exact tests retain the original form and distinguish
 the alternatives by its existing transverse mode, not a new trajectory.
-The subsequent [locality/transport classification](../TNFR_VARIATIONAL_PRINCIPLE.md#1320-locality-and-exact-diffusion-compatibility)
+The subsequent [locality/transport classification](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1320-locality-and-exact-diffusion-compatibility)
 separates one-hop acceleration from one-hop primitive-phase dependence.
 On the retained phase, a common-phase gauge cannot make the selected
 `-kappa*L*y` lift primitive-local. Exact diffusion embedding also differs

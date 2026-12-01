@@ -8,22 +8,18 @@ continuation is invoked. Supplied trace/counter states are admitted inputs,
 not reconstructed past trajectories or a derived occurrence law.
 """
 
-from fractions import Fraction as Q
-
 import networkx as nx
 import pytest
 
 from tnfr.alias import get_attr
 from tnfr.constants import inject_defaults
-from tnfr.constants.aliases import ALIAS_EPI, ALIAS_SI
+from tnfr.constants.aliases import ALIAS_EPI
 from tnfr.dynamics import runtime, selectors
 from tnfr.dynamics.dnfr import default_compute_delta_nfr
 from tnfr.dynamics.integrators import prepare_integration_params
 from tnfr.dynamics.selectors import DefaultGlyphSelector, _apply_glyphs
 from tnfr.glyph_history import push_glyph
 from tnfr.metrics.sense_index import compute_Si
-from tnfr.operators.grammar_debt import PRIOR_COHERENCE_KEY, U2_DEBT_KEY
-from tnfr.physics.relational_sine_pair import derive_sine_global_pair_state
 from tnfr.types import real_scalar_epi
 
 NODES = tuple(range(10))
@@ -87,20 +83,6 @@ def _physical_state(graph):
     )
 
 
-def _coordinates(graph):
-    assert all(graph.nodes[node]["theta"] == 0.0 for node in NODES)
-    result = derive_sine_global_pair_state(_forms(graph), ((Q(1), Q(0)),) * 10)
-    # Retain only the coordinate map. Its sine-law rates and storage do not
-    # certify the native hybrid path exercised by this test.
-    return (
-        result.form_means,
-        result.resultants,
-        result.phase_products,
-        result.internal_form_squared,
-        result.form_phase_moments,
-    )
-
-
 def _base_proposals(graph):
     selector = DefaultGlyphSelector()
     selector.prepare(graph, NODES)
@@ -111,62 +93,6 @@ def _base_proposals(graph):
 
 def _realized(graph):
     return tuple(graph.nodes[node]["glyph_history"][-1] for node in NODES)
-
-
-def test_same_pair_coordinates_and_default_proposal_have_distinct_realized_actions():
-    quiet, quiet_memory = _prepared(0)
-    due, due_memory = _prepared(5)
-    assert _physical_state(quiet) == _physical_state(due)
-    assert _coordinates(quiet) == _coordinates(due)
-    assert dict(quiet.nodes(data=True)) == dict(due.nodes(data=True))
-    for key in (
-        "GLYPH_FACTORS",
-        "GRAMMAR_CANON",
-        "GRAMMAR_REJECTION_MODE",
-        "SELECTOR_THRESHOLDS",
-        "DNFR_WEIGHTS",
-        "AL_MAX_LAG",
-        "EN_MAX_LAG",
-        "CLIP_MODE",
-        "EPI_MIN",
-        "EPI_MAX",
-        "RANDOM_SEED",
-        "_t",
-    ):
-        assert quiet.graph[key] == due.graph[key]
-    assert all(
-        get_attr(graph.nodes[node], ALIAS_SI) > 0.9
-        for graph in (quiet, due)
-        for node in NODES
-    )
-    assert _base_proposals(quiet) == _base_proposals(due) == ("IL",) * 10
-    assert quiet_memory["since_EN"] == due_memory["since_EN"]
-    before = _physical_state(quiet)
-    boost = due.graph["GLYPH_FACTORS"]["AL_boost"]
-    expected_form = 0.25 + boost
-    assert 0.25 < expected_form < due.graph["EPI_MAX"]
-
-    _apply_glyphs(quiet, DefaultGlyphSelector(), quiet_memory)
-    _apply_glyphs(due, DefaultGlyphSelector(), due_memory)
-
-    assert _realized(quiet) == ("IL",) * 10
-    assert _realized(due) == ("AL",) + ("IL",) * 9
-    assert _physical_state(quiet) == before
-    assert _forms(due) == (expected_form,) + (0.25,) * 9
-    assert _physical_state(due)[1:] == before[1:]
-    represented_increment = Q(expected_form) - Q(1, 4)
-    assert represented_increment > 0
-    assert _coordinates(due)[0] == (
-        Q(1, 4) + represented_increment / 2,
-        *(Q(1, 4),) * 4,
-    )
-    assert _coordinates(due)[3] == ((represented_increment / 2) ** 2,) + (Q(0),) * 4
-    assert quiet_memory["since_AL"] == dict.fromkeys(NODES, 1)
-    assert due_memory["since_AL"] == {0: 0, **dict.fromkeys(NODES[1:], 1)}
-    assert quiet_memory["since_EN"] == due_memory["since_EN"] == dict.fromkeys(NODES, 1)
-    for graph in (quiet, due):
-        assert graph.graph["_t"] == 1.0
-        assert all(graph.nodes[node][U2_DEBT_KEY] == 0 for node in NODES)
 
 
 @pytest.mark.parametrize(
@@ -180,59 +106,6 @@ def test_lag_boundary_counts_native_batches_before_strict_limit(lag, mark, next_
     assert memory["since_AL"][0] == next_lag
     assert memory["since_EN"][0] == 1
     assert graph.graph["_t"] == 1.0
-
-
-def test_different_admission_memory_can_still_give_the_same_realized_action():
-    unpaid, unpaid_memory = _prepared(target_history=("AL", "IL", "VAL", "VAL", "EN"))
-    paid, paid_memory = _prepared(target_history=("AL", "IL", "VAL", "IL", "EN"))
-    assert _physical_state(unpaid) == _physical_state(paid)
-    assert _coordinates(unpaid) == _coordinates(paid)
-    assert unpaid.nodes[0]["glyph_history"] == paid.nodes[0]["glyph_history"]
-    assert tuple(unpaid.nodes[0]["glyph_history"]) == ("EN",)
-    assert (
-        unpaid.nodes[0][PRIOR_COHERENCE_KEY]
-        is paid.nodes[0][PRIOR_COHERENCE_KEY]
-        is True
-    )
-    assert (unpaid.nodes[0][U2_DEBT_KEY], paid.nodes[0][U2_DEBT_KEY]) == (2, 0)
-    before = _physical_state(unpaid)
-
-    for graph, memory in ((unpaid, unpaid_memory), (paid, paid_memory)):
-        assert _base_proposals(graph) == ("IL",) * 10
-        _apply_glyphs(graph, DefaultGlyphSelector(), memory)
-        assert _realized(graph) == ("IL",) * 10
-        assert _physical_state(graph) == before
-    # A common action does not erase the difference in complete bookkeeping.
-    assert (unpaid.nodes[0][U2_DEBT_KEY], paid.nodes[0][U2_DEBT_KEY]) == (1, 0)
-
-
-def test_one_current_eligibility_bit_does_not_predict_repeated_batch_occurrence():
-    # EN is held away from its lag limit for all five declared batches. This
-    # supplied policy differs from the default-EN single-batch controls above.
-    early, early_memory = _prepared(0, en_limit=8)
-    later, later_memory = _prepared(1, en_limit=8)
-    assert _coordinates(early) == _coordinates(later)
-    assert early_memory["since_AL"][0] < 5 and later_memory["since_AL"][0] < 5
-    traces = [[], []]
-    for batch in range(1, 6):
-        for index, (graph, memory) in enumerate(
-            ((early, early_memory), (later, later_memory))
-        ):
-            default_compute_delta_nfr(graph)
-            compute_Si(graph, inplace=True)
-            assert _base_proposals(graph) == ("IL",) * 10
-            _apply_glyphs(graph, DefaultGlyphSelector(), memory)
-            traces[index].append(_realized(graph)[0])
-            assert _realized(graph)[1:] == ("IL",) * 9
-            assert graph.graph["_t"] == 1.0
-            assert memory["since_EN"][0] == batch
-        if batch < 5:
-            assert _physical_state(early) == _physical_state(later)
-    assert traces == [["IL"] * 5, ["IL"] * 4 + ["AL"]]
-    assert early_memory["since_AL"][0] == 5
-    assert later_memory["since_AL"][0] == 0
-    assert _forms(early) == (0.25,) * 10
-    assert _forms(later)[0] == 0.25 + later.graph["GLYPH_FACTORS"]["AL_boost"]
 
 
 def _runtime_source(*, subdivision_floor=0.0):

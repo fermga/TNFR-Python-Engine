@@ -1,9 +1,9 @@
 """Read the four-support record independently of the engine and its producer."""
 
-from hashlib import sha256
-from io import BytesIO
 import json
 import math
+from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 from xml.etree import ElementTree
 from zipfile import ZipFile

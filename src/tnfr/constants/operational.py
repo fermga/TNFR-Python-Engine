@@ -68,15 +68,6 @@ PATTERN_COMPRESS_WEIGHT_CANONICAL = 0.93  # operational tuning (not TNFR physics
 PATTERN_LINEAR_WEIGHT_CANONICAL = 0.18  # operational tuning (not TNFR physics)
 
 # ============================================================================
-# PHYSICS NETWORK-STUDY CALIBRATION (physics/calibration.py — Watts–Strogatz
-# regression coefficients; empirical study fit, not nodal physics)
-# ============================================================================
-PHYSICS_EXPECTED_CORRELATION_WS_CANONICAL = 0.1  # operational tuning (not TNFR physics)
-PHYSICS_N_NODES_DEPENDENCY_CANONICAL = 0.04  # operational tuning (not TNFR physics)
-PHYSICS_K_DEGREE_DEPENDENCY_CANONICAL = -0.16  # operational tuning (not TNFR physics)
-PHYSICS_P_REWIRE_DEPENDENCY_CANONICAL = 0.09  # operational tuning (not TNFR physics)
-
-# ============================================================================
 # OPTIMIZATION ORCHESTRATOR (dynamics/optimization_orchestrator.py)
 # ============================================================================
 OPT_ORCH_DENSITY_THRESHOLD_CANONICAL = 0.1  # operational tuning (not TNFR physics)
@@ -103,7 +94,7 @@ MULTIMODAL_CACHE_TARGET_CANONICAL = 0.74  # operational tuning (not TNFR physics
 
 # ============================================================================
 # FFT ENGINES (dynamics/advanced_fft_arithmetic.py, fft_engine.py,
-# fft_cache_coordinator.py, cache_aware_fft_engine.py)
+# fft_cache_coordinator.py)
 # ============================================================================
 FFT_ARITHMETIC_IMPORTANCE_CANONICAL = (
     PI  # π (incidental mathematical importance weight)
@@ -164,7 +155,7 @@ SELF_OPT_CACHE_CONTRACTION_CANONICAL = 0.74  # operational tuning (not TNFR phys
 
 # ============================================================================
 # EMERGENT CENTRALIZATION (dynamics/emergent_centralization.py,
-# cache_aware_fft_engine.py, propagation.py, physics/signatures.py)
+# propagation.py, physics/signatures.py)
 # ============================================================================
 EMERGENT_CENTRALITY_THRESHOLD_CANONICAL = 0.74  # operational tuning (not TNFR physics)
 EMERGENT_COORDINATION_THRESHOLD_CANONICAL = (

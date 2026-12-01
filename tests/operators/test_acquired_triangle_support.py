@@ -71,6 +71,85 @@ def test_support_only_changes_which_leaves_can_request(
     assert calls == (["batch", "Si", "UM"] if status == "executed" else ["batch"])
 
 
+def _stub_joint(monkeypatch, graph, marked, stage):
+    def batch(live, *, decision_trace, leaf_resonance_changes):
+        for node in marked:
+            leaf_resonance_changes[node] = True
+        return law.BatchArrivalDecision(())
+
+    monkeypatch.setattr(law, "_execute_batch_arrival_decision", batch)
+    monkeypatch.setattr(law, "compute_Si", lambda live, *, inplace, n_jobs: None)
+    monkeypatch.setattr(law, "execute_coupling_stage", stage)
+
+
+@pytest.mark.parametrize(
+    ("cut", "marked"),
+    [(None, ()), ((A, B), (A,)), ((A, B), (A, B)), ((A, C), (A, C))],
+)
+def test_joint_policy_sends_every_request_to_one_ordinary_stage(
+    monkeypatch, cut, marked
+):
+    graph = _graph(cut)
+    stages = []
+
+    def stage(live, operator, targets, **kwargs):
+        assert live is graph and type(operator) is law.Coupling
+        assert kwargs["validate_preconditions"] is True
+        assert "potential_partner" not in kwargs
+        stages.append(targets)
+        if cut is not None:
+            live.add_edge(*cut, weight=0.5)
+        return SimpleNamespace(
+            glyph="UM", schedule=law.TWO_PHASE_JACOBI, nodes_processed=len(targets)
+        )
+
+    _stub_joint(monkeypatch, graph, marked, stage)
+    result = law.run_acquired_triangle_response(graph, joint_requests=True)
+
+    assert result.requests == marked and stages == ([marked] if marked else [])
+    assert result.status == ("executed" if marked else "no_request")
+    assert result.source == (marked[0] if len(marked) == 1 else None)
+    assert result.edge_created is bool(marked)
+
+
+@pytest.mark.parametrize("failure", ["partial_stage", "grammar"])
+def test_joint_stage_is_atomic_for_both_requesters(monkeypatch, failure):
+    graph = _graph((A, C))
+    before = deepcopy(nx.node_link_data(graph))
+
+    def stage(live, operator, targets, **kwargs):
+        assert targets == (A, C)
+        live.add_edge(A, C, weight=0.5)
+        if failure == "grammar":
+            raise law.StructuralGrammarError(
+                rule="U1", candidate="UM", message="test veto"
+            )
+        return SimpleNamespace(
+            glyph="UM", schedule=law.TWO_PHASE_JACOBI, nodes_processed=1
+        )
+
+    _stub_joint(monkeypatch, graph, (A, C), stage)
+    if failure == "grammar":
+        result = law.run_acquired_triangle_response(graph, joint_requests=True)
+        assert result.status == "grammar_rejected" and result.requests == (A, C)
+        assert result.source is None and result.stage is None
+    else:
+        with pytest.raises(RuntimeError, match="did not execute exactly"):
+            law.run_acquired_triangle_response(graph, joint_requests=True)
+    assert nx.node_link_data(graph) == before
+
+
+def test_joint_policy_flag_is_a_strict_boolean(monkeypatch):
+    graph = _graph((A, C))
+    monkeypatch.setattr(
+        law,
+        "_execute_batch_arrival_decision",
+        lambda *a, **kw: pytest.fail("batch opened"),
+    )
+    with pytest.raises(TypeError, match="joint_requests"):
+        law.run_acquired_triangle_response(graph, joint_requests=1)
+
+
 @pytest.mark.parametrize(
     "bad",
     [

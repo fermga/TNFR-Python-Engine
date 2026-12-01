@@ -8,8 +8,8 @@ from functools import partial
 import pytest
 
 from tests.operators import test_bilateral_second_return as previous
-from tests.operators import test_recurrent_pooled_return as recurrent
 from tests.operators import test_reciprocal_dissonance_renewal as renewal
+from tests.operators import test_recurrent_pooled_return as recurrent
 from tnfr.alias import get_attr
 from tnfr.constants.aliases import ALIAS_DNFR, ALIAS_EPI, ALIAS_VF
 from tnfr.operators import Resonance

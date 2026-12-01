@@ -2,8 +2,8 @@
 
 Use ``TNFRConfig``, ``DEFAULTS`` and ``get_param`` from this package.
 Subsystems own their configured policies; validation does not derive those
-choices from the nodal identity. Safe configuration parsing and validation
-live in ``tnfr.config.security``.
+choices from the nodal identity. Shared Boolean parsing lives in
+``tnfr.config.parsing``.
 """
 
 from __future__ import annotations

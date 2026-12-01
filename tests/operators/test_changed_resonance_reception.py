@@ -9,10 +9,7 @@ from tests.operators import test_native_reception_crossing as crossing
 from tests.operators import test_reception_return_timing as timing
 from tests.operators import test_reciprocal_dissonance_renewal as renewal
 from tnfr.constants.aliases import ALIAS_DNFR, ALIAS_VF
-from tnfr.operators import (
-    execute_native_reception_return,
-    reception_return,
-)
+from tnfr.operators import execute_native_reception_return, reception_return
 from tnfr.operators.preconditions import OperatorPreconditionError
 
 A, B = crossing.PAIR
@@ -122,9 +119,10 @@ def test_change_at_resonance_and_change_since_peer_read(record_property):
 def test_delivery_failure_restores_first_reception(monkeypatch):
     """Exercise the second transaction without replaying a measured pair return."""
     from types import SimpleNamespace
-    from tnfr.operators import apply_glyph
 
     import networkx as nx
+
+    from tnfr.operators import apply_glyph
 
     graph = nx.Graph()
     graph.add_node(A, EPI=0.125, nu_f=1.0, delta_nfr=0.125, theta=0.0)

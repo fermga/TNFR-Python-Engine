@@ -28,7 +28,6 @@ See Also
 unified.py : 𝒮 and χ field computations (authoritative)
 life.py    : Autopoietic coefficient A (static threshold)
 cell.py    : Cellular criteria (static thresholds)
-gauge.py   : U(1) gauge structure of Ψ = K_φ + i·J_φ
 """
 
 from __future__ import annotations

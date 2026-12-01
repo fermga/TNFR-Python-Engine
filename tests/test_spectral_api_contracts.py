@@ -12,7 +12,6 @@ import scipy.sparse.linalg
 
 from tnfr.dynamics.advanced_cache_optimizer import CacheOptimizationStrategy
 from tnfr.dynamics.advanced_fft_arithmetic import TNFRAdvancedFFTEngine
-from tnfr.dynamics.cache_aware_fft_engine import TNFRCacheAwareFFTEngine
 from tnfr.engines.computation.unified_fft_engine import (
     TNFRUnifiedFFTEngine,
     UnifiedFFTConfig,
@@ -305,21 +304,6 @@ class _CapturingCacheOptimizer:
         del graph
         self.strategies = list(strategies)
         return []
-
-
-def test_predictive_prefetch_flag_controls_requested_cache_strategy() -> None:
-    graph = _irregular_weighted_graph()
-    engine = TNFRCacheAwareFFTEngine(
-        enable_cache_optimization=True,
-        enable_predictive_prefetch=False,
-    )
-    optimizer = _CapturingCacheOptimizer()
-    engine.cache_optimizer = optimizer
-
-    engine.spectral_convolution_cached(graph)
-
-    assert CacheOptimizationStrategy.PREDICTIVE_PREFETCH not in optimizer.strategies
-    assert CacheOptimizationStrategy.SPECTRAL_PERSISTENCE in optimizer.strategies
 
 
 def test_public_spectrum_arrays_cannot_poison_cached_eigensystem() -> None:

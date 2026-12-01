@@ -9,9 +9,7 @@ The probes compare selected scalar channels on original nodes after refreshing
 pressure. They do not prove all-state equivariance, compare every created node,
 changed edge, history or attribute, or certify arbitrary operator words.
 Cache isolation prevents the specific inherited-cache contamination addressed
-by these fixtures; finite small residuals retain their sampled scope.
-For exact fixed-graph diffusion and conditional composition results, see
-theory/TNFR_STRUCTURAL_OBSERVABILITY.md."""
+by these fixtures; finite small residuals retain their sampled scope."""
 
 from __future__ import annotations
 

@@ -1082,7 +1082,6 @@ class TNFRSelfOptimizingEngine:
                     "spectral_methods": OptimizationStrategy.SPECTRAL_FFT,
                     "use_spectral_methods": OptimizationStrategy.SPECTRAL_FFT,
                     "vectorized": OptimizationStrategy.NODAL_VECTORIZED,
-                    "cache": OptimizationStrategy.ADELIC_CACHE,
                     "structural": OptimizationStrategy.STRUCTURAL_MEMO,
                     "hybrid": OptimizationStrategy.HYBRID,
                 }

@@ -25,13 +25,6 @@ Choose the execution contract before following an example:
   [joint execution guide](guides/relational/RELATIONAL_EXECUTION.md#execute-the-conditional-relational-model)
   and [contract](contracts/relational/RELATIONAL_EXECUTION.md#conditional-relational-execution)
   describe the argument-based law, held capacity and phase-domain checks.
-- **Normalized-sine constructions and comparisons:** the
-  [formed-object workflow](guides/relational/SINE_PATTERNS.md#formed-object-sdk-workflow)
-  and [comparison contract](contracts/relational/SINE_COMPARISON_AND_INFERENCE.md#detached-normalized-sine-complete-law-comparison)
-  retain their distinct smooth law. These observation, certificate and forecast
-  APIs do not change the law executed by `Network.step_relational`. Alternative
-  reciprocal mobilities have their own complete laws; shared storage does not
-  transfer every theorem between them.
 - **Operator words:** [CLI and SDK](CLI_AND_SDK.md) and
   [event contracts](contracts/OPERATOR_EVENTS.md) cover registered operators,
   grammar and live admission. For an event followed by a measured interval,
@@ -55,19 +48,11 @@ to estimate coherence length, consult the [structural field contract](STRUCTURAL
 | Maintained owner | Use it for | Boundary |
 | --- | --- | --- |
 | [CLI and SDK](CLI_AND_SDK.md) | Organized-object entry points, requested operator studies, diagnostics, JSON and command routes | Object identity and action admission belong to their models; word counts are not physical time |
-| [Research evidence and frozen source restoration](guides/RESEARCH_EVIDENCE.md) | Shared artifact admission, read-only audits and preparation of the declared source revision | Restoration does not execute an experiment; archive integrity does not prove scientific premises |
-| [Engine optimization plan](guides/ENGINE_OPTIMIZATION_PLAN.md) | Completed engine audits, corrections and verification results | The research program owns scientific continuation |
-| [Regional and relational SDK](guides/REGIONAL_AND_RELATIONAL.md) | Native joint evolution, separate sine assessments, regional observations and scoped certificates | Preparations, references and uncertainty are inputs; captured states and declared exact families have different admission |
+| [Research evidence](guides/RESEARCH_EVIDENCE.md) | Shared artifact admission, read-only audits, source drift and continuation from retained records | Archive integrity does not prove scientific premises; reported drift is not a behavioral control |
+| [Regional and relational SDK](guides/REGIONAL_AND_RELATIONAL.md) | Native joint evolution, regional observations and scoped certificates | Preparations, references and uncertainty are inputs; captured states and declared exact families have different admission |
 | [Native relational execution and observations](guides/relational/RELATIONAL_EXECUTION.md) | Argument-based field and finite-step execution, native tangents, prepared patterns and hypothetical support/state events. | Euler steps retain numerical defects; hypothetical events do not change the live graph |
 | [Native relational capture, memory and continuous proofs](guides/relational/RELATIONAL_CAPTURE_AND_MEMORY.md) | Native capture and exclusions, cycle/contact memory, transit, reflected proofs, regularity and retained robustness evidence. | Capture, transit and memory require their own domain, source and uncertainty premises |
-| [Shared observations, information and finite-sample bounds](guides/relational/OBSERVATION_AND_INFORMATION.md) | Regional and source-relative observations, exact linear and phase-moment information, finite-sample evidence and shared circular geometry. | Observations retain unavailable cases and uncertainty; a projection need not close the dynamics |
-| [Normalized-sine comparison, inference and forecasts](guides/relational/SINE_COMPARISON_AND_INFERENCE.md) | Shared sine-law report admission, captured comparison, retained mediation, sampling, hidden state/capacity inference and prior-only forecasting. | The sine law is separate from native execution; inferred constraints need not identify full state |
-| [Sine response, constitutive comparisons and hidden memory](guides/relational/SINE_RESPONSE_AND_MEMORY.md) | Declared input/output resonance, bridge-law and clock discrimination, return-path geometry, causal hidden memory, autonomous pulses and recurrence distinctions. | Input/output response, internal pulses and hidden memory have distinct complete-law hypotheses |
-| [Sine pattern geometry, formation and recovery](guides/relational/SINE_PATTERNS.md) | Relative patterns and origins, composition, equilibrium and symmetry, prepared formation, recovery/capture, controlled slow references and budget exclusions. | Prepared formation and recovery retain supplied support, inputs and source families |
-| [Conservative sine saddle preparations and certificates](guides/relational/SINE_SADDLE_CERTIFICATES.md) | Signed-involution preparation, the C5/private-leaf saddle, directed passage, same-orbit retention, sensitivity, retained-metric forecasts and constitutive controls. | Source and metric certificates do not select preparation or event occurrence |
-| [Conservative sine regional and collective dynamics](guides/relational/SINE_REGIONAL_DYNAMICS.md) | Regional storage and currents, conservative winding acquisition and retention, compatible collective families, actual contact feedback and forecast-derived organization. | Collective dynamics retains fine-state information and separates contact work from continuous loss |
-| [Retained sine pair state, identification and pulses](guides/relational/SINE_PAIR_DYNAMICS.md) | Sufficient unordered/mixed pair state and cancellation inversion, capacities and support symmetry, pairing observations and windows, emission/transfer and doubled-C5 pulse response. | Pair state and pulse certificates retain their support, capacity and preparation domains |
-| [Observational interfaces](STRUCTURAL_INTERFACE_THEORY.md) | Feature graphs, multichannel signals, comparisons and reserved forecasts | Engineering adapters do not independently identify canonical physical variables |
+| [Shared observations, information and finite-sample bounds](guides/relational/OBSERVATION_AND_INFORMATION.md) | Regional and source-relative observations, exact linear information and finite-sample evidence. | Observations retain unavailable cases and uncertainty; a projection need not close the dynamics |
 | [Optional Torch backend](TORCH_BACKEND.md) | Backend selection, device checks and execution limits | Requested backend, effective device and measured acceleration are different claims |
 
 ## Contracts and diagnostics
@@ -75,16 +60,10 @@ to estimate coherence length, consult the [structural field contract](STRUCTURAL
 | Maintained owner | Responsibility | Primary evidence |
 | --- | --- | --- |
 | [API contracts](API_CONTRACTS.md) | Shared admission, nodal solvers and generated operator metadata | Actual execution owners and operator registry |
-| [Relational dynamics](contracts/RELATIONAL_DYNAMICS.md) | Native field/step, separate sine-law reports, support budgets, uncertainty and forecast admission | Exact continuous theorems, finite steps, validated enclosures and retained records have distinct guarantees |
+| [Relational dynamics](contracts/RELATIONAL_DYNAMICS.md) | Native field/step, support budgets, uncertainty and forecast admission | Exact continuous theorems, finite steps, validated enclosures and retained records have distinct guarantees |
 | [Native relational execution and observations](contracts/relational/RELATIONAL_EXECUTION.md) | Argument-based field and finite-step execution, native tangents, prepared patterns and hypothetical support/state events. | Euler steps retain numerical defects; hypothetical events do not change the live graph |
 | [Native relational capture, memory and continuous proofs](contracts/relational/RELATIONAL_CAPTURE_AND_MEMORY.md) | Native capture and exclusions, cycle/contact memory, transit, reflected proofs, regularity and retained robustness evidence. | Capture, transit and memory require their own domain, source and uncertainty premises |
-| [Shared observations, information and finite-sample bounds](contracts/relational/OBSERVATION_AND_INFORMATION.md) | Regional and source-relative observations, exact linear and phase-moment information, finite-sample evidence and shared circular geometry. | Observations retain unavailable cases and uncertainty; a projection need not close the dynamics |
-| [Normalized-sine comparison, inference and forecasts](contracts/relational/SINE_COMPARISON_AND_INFERENCE.md) | Shared sine-law report admission, captured comparison, retained mediation, sampling, hidden state/capacity inference and prior-only forecasting. | The sine law is separate from native execution; inferred constraints need not identify full state |
-| [Sine response, constitutive comparisons and hidden memory](contracts/relational/SINE_RESPONSE_AND_MEMORY.md) | Declared input/output resonance, bridge-law and clock discrimination, return-path geometry, causal hidden memory, autonomous pulses and recurrence distinctions. | Input/output response, internal pulses and hidden memory have distinct complete-law hypotheses |
-| [Sine pattern geometry, formation and recovery](contracts/relational/SINE_PATTERNS.md) | Relative patterns and origins, composition, equilibrium and symmetry, prepared formation, recovery/capture, controlled slow references and budget exclusions. | Prepared formation and recovery retain supplied support, inputs and source families |
-| [Conservative sine saddle preparations and certificates](contracts/relational/SINE_SADDLE_CERTIFICATES.md) | Signed-involution preparation, the C5/private-leaf saddle, directed passage, same-orbit retention, sensitivity, retained-metric forecasts and constitutive controls. | Source and metric certificates do not select preparation or event occurrence |
-| [Conservative sine regional and collective dynamics](contracts/relational/SINE_REGIONAL_DYNAMICS.md) | Regional storage and currents, conservative winding acquisition and retention, compatible collective families, actual contact feedback and forecast-derived organization. | Collective dynamics retains fine-state information and separates contact work from continuous loss |
-| [Retained sine pair state, identification and pulses](contracts/relational/SINE_PAIR_DYNAMICS.md) | Sufficient unordered/mixed pair state and cancellation inversion, capacities and support symmetry, pairing observations and windows, emission/transfer and doubled-C5 pulse response. | Pair state and pulse certificates retain their support, capacity and preparation domains |
+| [Shared observations, information and finite-sample bounds](contracts/relational/OBSERVATION_AND_INFORMATION.md) | Regional and source-relative observations, exact linear information and finite-sample evidence. | Observations retain unavailable cases and uncertainty; a projection need not close the dynamics |
 | [Operator events](contracts/OPERATOR_EVENTS.md) | Schedules, jumps, atomic stages, REMESH and finite executor evidence | Shared event and history owners; no unrestricted stability guarantee |
 | [Structural fields](STRUCTURAL_FIELDS_TETRAD.md) | Tetrad definitions, units, availability and estimator provenance | Shared field readers; the tetrad is not a complete state basis |
 
@@ -102,7 +81,7 @@ to estimate coherence length, consult the [structural field contract](STRUCTURAL
 | Definitions, derivations and scientific scope | [Theory catalog](../theory/README.md); [glossary](../theory/GLOSSARY.md) for classified concept cards |
 | Grammar policies and verification | [Unified grammar](../theory/UNIFIED_GRAMMAR_RULES.md); rules and evidence share that owner |
 | Research objective, priorities and current state | [Research program](../theory/RESEARCH_PROGRAM.md#research-objective), with the [sole current question](../theory/RESEARCH_PROGRAM.md#research-current-question) |
-| Maintained runnable entry points | [Examples](../examples/README.md), [benchmarks](../benchmarks/README.md), [basic arithmetic utility](../applications/primality-test/README.md) |
+| Maintained runnable entry points | [Examples](../examples/README.md), [benchmarks](../benchmarks/README.md) |
 | Retained evidence and retirement provenance | [Archive](../theory/research/archive/README.md); source-bound records remain separate from maintained contracts |
 
 ## Update rules
@@ -118,11 +97,11 @@ opened and edited directly. `theory/research_catalog.json` supplies metadata
 for generated navigation. The compiled site reads these same sources; the
 optional `scripts/research_book.py` workflow is described in
 [Contributing](../CONTRIBUTING.md#documentation). Generated pages preserve
-paths, relative links and frozen proof associations. Old plan, strategy and
-portfolio routes are compact compatibility views, not active guidance.
+paths, relative links and frozen proof associations. Four retired chapter
+routes remain as compact compatibility views, not active guidance.
 
-Keep the research program within 96 KiB and each research chapter, program and
-maintained guide at most 4,000 physical lines. These limits are checked by
+Keep the research program within 64 KiB and each research chapter and
+maintained guide within 256 KiB. Both budgets count bytes and are checked by
 `scripts/check_documentation.py`. Split chapters
 by model and responsibility. Put shared admission in its contract, proofs in
 their chapter, and examples in the matching guide. Preserve published routes

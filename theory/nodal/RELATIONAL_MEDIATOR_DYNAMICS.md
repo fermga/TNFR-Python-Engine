@@ -794,7 +794,7 @@ prediction remain separate obligations in the sole execution plan.
 <a id="mediator-orientation-scope"></a>
 ### Orientation sensitivity: winding sign is invisible at a single symmetric port
 
-The [magnetic binding comparison](../PHYSICAL_REGIME_CORRESPONDENCES.md#magnetic-binding-comparison)
+The [magnetic binding comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#magnetic-binding-comparison)
 asks whether a pattern's orientation changes its interaction. The present
 one-port-per-ring geometry has an exact limitation. Reflect the donor ring by
 `R=(1 4)(2 3)`, fixing port 0, mediator 10 and the entire receiving ring.

@@ -19,7 +19,7 @@ evolution separate from that reduced recurrence.
 
 These detached algebraic observations do not infer a winding integer from
 the supplied rational gap sum, admit an operator word, bind a live graph,
-or certify a binary64 trajectory. See ``COUPLING_WINDING_PERSISTENCE.md``.
+or certify a binary64 trajectory.
 """
 
 from __future__ import annotations

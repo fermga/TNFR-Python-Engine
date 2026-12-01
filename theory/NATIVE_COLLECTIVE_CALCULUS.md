@@ -918,7 +918,7 @@ and proves the same statements again on `F(A)`, then
 and induction. The second observer may enclose more states than are reachable;
 all consumed decisions must still be admitted on its declared family. Neither
 one representative lift nor agreement of marginal means proves this inclusion.
-The [exact ordered-action criterion](STRUCTURAL_OPERATORS.md#collective-grammar-descent)
+The [exact ordered-action criterion](OPERATOR_MECHANISMS.md#collective-grammar-descent)
 has stronger equality obligations; a bounded successor set does not establish
 an exact smaller node or a uniquely determined collective response.
 
@@ -1426,7 +1426,7 @@ first call also appends its own OZ, creating the missing recent destabilizer
 and debt one. This is a conditional forecast of the recorder's output from
 the same admitted flow, not measured native evidence inserted into a graph.
 An actual later execution must consume its actual records. The general
-[Mutation-history contract](nodal/SINE_COLLECTIVE_MUTATION_ADMISSION.md#4-sufficient-temporal-and-execution-state)
+[Mutation-history contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_MUTATION_ADMISSION.md#4-sufficient-temporal-and-execution-state)
 does not permit replacing those records by the predicted nodal product.
 
 All first endpoints stay inside the form rails. The held pressures remain
@@ -3283,7 +3283,7 @@ The scientific target is a declared NFR identity and its admitted structural
 response under a complete law. A successful registered action, a maintained
 identity and a useful diagnostic are different claims. The
 [ontology](EMERGENT_ONTOLOGY.md#collective-grammar-readiness) and
-[ordered-action criterion](STRUCTURAL_OPERATORS.md#collective-grammar-descent)
+[ordered-action criterion](OPERATOR_MECHANISMS.md#collective-grammar-descent)
 already supply their obligations; no new universal scalar criterion is added.
 
 **What the renewal problem assumes.** The frozen two-call problem retains
@@ -3352,7 +3352,7 @@ margin/ledger distinctions. They install no history, event or selection law.
 
 Current nodal channels alone also fail to determine Mutation admission when
 associated histories differ. The existing
-[context controls](../tests/operators/test_collective_grammar_context.py)
+[context controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/operators/test_collective_grammar_context.py)
 hold the physical state fixed and distinguish fresh positive growth from a
 flat record, or equal recent traces with different prior Coherence/debt.
 These are supplied-context counterexamples, not acquired histories. Together
@@ -3386,7 +3386,7 @@ alone chooses the next proof obligation.
 The joint native state retains unequal constituent forms and capacities but
 one primitive phase per pair. Its [five-action theorem](#native-relative-phase-descent)
 does not establish preservation of that chart by Mutation (ZHIR). The
-[general equal-shift criterion](nodal/SINE_COLLECTIVE_MUTATION_ACTION.md#5-collective-descent-and-complete-word-context)
+[general equal-shift criterion](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_MUTATION_ACTION.md#5-collective-descent-and-complete-word-context)
 has an existing event owner; the result here specializes it to the native
 mixed-pressure law, actual constituent admission and sequential execution.
 No source search, acquired-history claim or diameter-renewal condition is used.

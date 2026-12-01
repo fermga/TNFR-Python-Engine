@@ -28,6 +28,8 @@ from tnfr.utils.io import json_loads
 
 REGISTRY = "theory/research_prerequisites.json"
 PROGRAM = "theory/RESEARCH_PROGRAM.md"
+# Same budget as MAX_RESEARCH_PROGRAM_BYTES in scripts/check_documentation.py.
+PROGRAM_ADMISSION_BYTES = 64 * 1024
 REQUIREMENTS = (
     "operator_causality",
     "state_observation",
@@ -183,7 +185,7 @@ def _requirement_review(root, identifier, entry):
 
 def _activity(root):
     path = _local_file(root, PROGRAM)
-    data = _bytes(path, 96 * 1024)
+    data = _bytes(path, PROGRAM_ADMISSION_BYTES)
     try:
         document = data.decode("utf-8")
     except UnicodeError as exc:

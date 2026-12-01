@@ -232,9 +232,9 @@ def _native_graph():
     ],
 )
 def test_requested_transition_rejects_invalid_raw_coordinate(route, key, value):
-    from tnfr.operators import apply_glyph
-    from tnfr.dynamics.selectors import apply_native_operator_batch
     from tnfr.constants.aliases import ALIAS_DNFR, ALIAS_VF
+    from tnfr.dynamics.selectors import apply_native_operator_batch
+    from tnfr.operators import apply_glyph
 
     graph = _native_graph()
     data = graph.nodes[0]
@@ -269,8 +269,8 @@ def test_requested_transition_rejects_invalid_raw_coordinate(route, key, value):
 def test_native_and_direct_transition_share_signed_seeded_arithmetic(
     capacity, random_mode
 ):
-    from tnfr.operators import apply_glyph
     from tnfr.dynamics.selectors import apply_native_operator_batch
+    from tnfr.operators import apply_glyph
 
     native = _native_graph()
     native.nodes[0].update(nu_f=capacity, delta_nfr=-0.25)
@@ -287,6 +287,7 @@ def test_native_and_direct_transition_share_signed_seeded_arithmetic(
 
 def test_unwrapped_node_protocol_rejects_before_random_draw(monkeypatch):
     from types import SimpleNamespace
+
     from tnfr import operators
     from tnfr.errors import TNFRValueError
 

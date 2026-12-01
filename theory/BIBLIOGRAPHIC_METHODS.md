@@ -673,7 +673,7 @@ their grammar, state domains, access and occurrence laws.
 
 The selected integrations cover local stability, signed boundaries, symmetry,
 projection, memory, scaling, time-scale separation and viability. The
-[two-port exclusion](nodal/SINE_TWO_PORT_COMPATIBILITY.md#sine-formed-two-port-original-period-exclusion)
+[two-port exclusion](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_TWO_PORT_COMPATIBILITY.md#sine-formed-two-port-original-period-exclusion)
 now closes one source-dependent selection question. Its unresolved outgoing
 destination does not automatically make another trajectory the best priority.
 A bounded literature assessment may also question a premise, connect existing
@@ -916,8 +916,8 @@ one way to obtain the future bound; monotonicity alone does not establish the
 stationary-limit premise. Neither unique limiting equilibrium nor a uniform
 departure time follows.
 
-The [single-ring source selection](nodal/SINE_PREPARATION_PATH_SELECTION.md#sine-preparation-transient-winding-obstruction),
-[continued-contact analysis](nodal/ORGANIZED_CONTACT_MAINTENANCE.md#full-contact-convergence)
+The [single-ring source selection](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PREPARATION_PATH_SELECTION.md#sine-preparation-transient-winding-obstruction),
+[continued-contact analysis](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONTACT_MAINTENANCE.md#full-contact-convergence)
 and the two-port result already realize this pattern under their own laws.
 This is a synthesis of existing mathematical mechanisms, not a new universal
 TNFR law or a positive acquisition criterion. Closedness matters: the orbit
@@ -1111,7 +1111,7 @@ The next selected reading began with nonuniform profiles and was redirected
 by the user's requirement that structural operators remain fundamental in
 coupling, resonance and organization. It supplies useful conditional methods,
 but also makes the distinction between a proposed law and its consequences
-unavoidable. The [operator audit](STRUCTURAL_OPERATORS.md#continuous-operator-realization-audit)
+unavoidable. The [operator audit](OPERATOR_MECHANISMS.md#continuous-operator-realization-audit)
 owns the causal result and counterexample; the program alone owns priority.
 
 | Source | New complete printed pages (one-based PDF pages) | Rendered checks, printed pages | Applicable method and limit |
@@ -1234,7 +1234,7 @@ Local invariance allows boundary crossings; the slow manifold is generally
 not unique. An unspecified small-parameter threshold and asymptotic error do
 not certify our fixed parameter or the incoming source.
 
-The existing [two-row identity](nodal/SINE_FORM_PHASE_REDUCTION.md#form-reconstruction-scope)
+The existing [two-row identity](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_PHASE_REDUCTION.md#form-reconstruction-scope)
 has the form `theta_sigma=v`, `eta*v_sigma=-A*(v-f(theta))`.
 The fast derivative is the constant `-A` on the declared weighted-mean-zero
 space. Loss of positivity of the reference Hessian is therefore not evidence
@@ -1304,7 +1304,7 @@ These selections do not certify either whole book or all proofs cited by it.
 
 ### A concrete calculation: turn model defect into a source-aware error bound
 
-The new [velocity-graph comparison](nodal/SINE_FORM_PHASE_REDUCTION.md#sine-velocity-graph-defect)
+The new [velocity-graph comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_PHASE_REDUCTION.md#sine-velocity-graph-defect)
 connects the fast/slow and boundary methods for the existing held complete
 sine law. Given a declared graph `v=g(theta)`, it computes the failure of
 that graph to satisfy the full evolution. A direct chain-rule identity and
@@ -1331,10 +1331,10 @@ this reading introduces no parallel numerical implementation.
 
 | Intersection | Existing TNFR owner and additional opportunity | Required discriminator |
 | --- | --- | --- |
-| Slow tracking and predictive identity | [Initialized slow comparison](nodal/SINE_FORM_PHASE_REDUCTION.md#sine-controlled-slow-phase) already retains the form transient. Kuehn clarifies why position, tangent and exit-map accuracy are different products. | Use a position margin for membership; establish the stronger derivative control actually needed for sensitivity/transversality. A small position error alone supplies no tangent guarantee. |
-| Boundary geometry and retained information | [Source transport](nodal/SINE_TWO_PORT_CAPTURE.md#sine-formed-two-port-source-transport) already uses signed normal rates and correlated error. Compute the support of the admitted error set in each consumed direction instead of summing unrelated coordinate bounds. | Check the whole relevant boundary and preserve source correlations. If an outer inclusion is too permissive, retain lag or internal coordinates before claiming the actual flow fails. |
-| Connection and composition of organizations | The connection proof matches full forward/backward states. [Lifted interface composition](nodal/SINE_CLASS_INTERFACE_COMPOSITION.md#sine-composition-lifted-residual) already retains hidden paths and source memory. A concrete consumer is proving the coupled input-domain premise assumed by [feedback substitution](nodal/SINE_CLASS_INTERFACE_COMPOSITION.md#sine-composition-output-substitution). | An interface must match sufficient state, ports, means, clock and errors. Overlapping observations or outer enclosures do not establish a common reachable state or allow unrelated histories to be spliced. |
-| Continuous persistence and structural events | [Pulse causal closure](nodal/OPERATOR_PULSE_CLOSURE.md#operator-pulse-causal-closure) already separates flow, jumps, occurrence and resources; [through-word error](nodal/ORGANIZED_SOURCE_CHILD_QUOTIENT.md#organized-source-child-word-error) retains event timing. | A maintained successor must admit the incoming state, actual reset, resources and next law. Infinite viable resets need not give progress, a maintained full-state pulse or eventual target entry. |
+| Slow tracking and predictive identity | [Initialized slow comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_PHASE_REDUCTION.md#sine-controlled-slow-phase) already retains the form transient. Kuehn clarifies why position, tangent and exit-map accuracy are different products. | Use a position margin for membership; establish the stronger derivative control actually needed for sensitivity/transversality. A small position error alone supplies no tangent guarantee. |
+| Boundary geometry and retained information | [Source transport](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_TWO_PORT_CAPTURE.md#sine-formed-two-port-source-transport) already uses signed normal rates and correlated error. Compute the support of the admitted error set in each consumed direction instead of summing unrelated coordinate bounds. | Check the whole relevant boundary and preserve source correlations. If an outer inclusion is too permissive, retain lag or internal coordinates before claiming the actual flow fails. |
+| Connection and composition of organizations | The connection proof matches full forward/backward states. [Lifted interface composition](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CLASS_INTERFACE_COMPOSITION.md#sine-composition-lifted-residual) already retains hidden paths and source memory. A concrete consumer is proving the coupled input-domain premise assumed by [feedback substitution](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CLASS_INTERFACE_COMPOSITION.md#sine-composition-output-substitution). | An interface must match sufficient state, ports, means, clock and errors. Overlapping observations or outer enclosures do not establish a common reachable state or allow unrelated histories to be spliced. |
+| Continuous persistence and structural events | [Pulse causal closure](nodal/OPERATOR_PULSE_CLOSURE.md#operator-pulse-causal-closure) already separates flow, jumps, occurrence and resources; [through-word error](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_CHILD_QUOTIENT.md#organized-source-child-word-error) retains event timing. | A maintained successor must admit the incoming state, actual reset, resources and next law. Infinite viable resets need not give progress, a maintained full-state pulse or eventual target entry. |
 
 The exchange-lemma example has stable and unstable fast directions. The current
 A2 fast operator is attracting on the mean-zero space; importing its saddle
@@ -1376,10 +1376,10 @@ quotients, retained-memory interfaces and source-aware comparisons are the
 starting points. The new graph-defect bound supplies another conditional tool;
 using it requires an actual graph/domain and a benefit over the current bound.
 A later event consumer additionally needs matched crossing and reset errors.
-The subsequent [source-conditioned application](nodal/SINE_TWO_PORT_CAPTURE.md#sine-formed-two-port-relative-progress)
+The subsequent [source-conditioned application](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_TWO_PORT_CAPTURE.md#sine-formed-two-port-relative-progress)
 retains the evolving defect forcing and proves relative velocity tracking
 and actual phase-potential descent for the original source. Its
-[correlated endpoint enclosure](nodal/SINE_TWO_PORT_CAPTURE.md#sine-formed-two-port-transport-seed)
+[correlated endpoint enclosure](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_TWO_PORT_CAPTURE.md#sine-formed-two-port-transport-seed)
 provides a starting set, with transport boundaries and destination still open.
 These are later analytical applications, not results supplied by the books.
 Further reading should address a named missing proof or structural hypothesis;
@@ -1435,11 +1435,11 @@ change and retained predictive consequence. An observation undefined before
 contact is not measured absence. Retention of the constituents is not by
 itself retention of their joint relation.
 
-The [two-port target](nodal/SINE_TWO_PORT_COMPATIBILITY.md#sine-two-port-compatibility)
-and [prepared-source capture](nodal/SINE_TWO_PORT_CAPTURE.md#sine-two-port-capture-result)
+The [two-port target](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_TWO_PORT_COMPATIBILITY.md#sine-two-port-compatibility)
+and [prepared-source capture](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_TWO_PORT_CAPTURE.md#sine-two-port-capture-result)
 are existing, different results. Connecting an actual formed source to that
 organization remains a source-dependent question. Likewise, the
-[single-bridge cycle obstruction](nodal/SINE_FORMED_CLASS_CONTACT.md#sine-formed-joint-cycle-eligibility)
+[single-bridge cycle obstruction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORMED_CLASS_CONTACT.md#sine-formed-joint-cycle-eligibility)
 excludes one proposed carrier of identity, not interaction, response or all
 collective organization. These examples make a new general ontology chapter
 or another generic geometry scan unnecessary.
@@ -1477,9 +1477,9 @@ Before choosing a relational-response test, check whether its observation is
 forced to hide the proposed change by symmetry. Passing this filter establishes
 only that a witness is not excluded that way, not a nonzero response or gap.
 
-The [two-port capture owner](nodal/SINE_TWO_PORT_CAPTURE.md#sine-two-port-capture-result)
+The [two-port capture owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_TWO_PORT_CAPTURE.md#sine-two-port-capture-result)
 already separates its symmetric reference from the surrounding error family.
-The [reduced-port owner](nodal/SINE_REDUCED_CLASS_PORTS.md#sine-reduced-class-ports)
+The [reduced-port owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_REDUCED_CLASS_PORTS.md#sine-reduced-class-ports)
 retains a controlled linear internal surrogate and nonlinear bridge; it does
 not claim that its reflection restriction is an exact quotient of the full
 nonlinear sine law. Reuse these distinctions rather than install another
@@ -1511,9 +1511,9 @@ initialization term is deterministic once the fine initial state is fixed;
 calling it noise does not make it white, Gaussian, independent or negligible.
 An equation for an ensemble mean is not a closed equation for every member.
 
-The [reached-state closure obstruction](nodal/SINE_CLASS_MEDIATED_MEMORY.md#sine-class-memory-reached-closure-obstruction)
+The [reached-state closure obstruction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CLASS_MEDIATED_MEMORY.md#sine-class-memory-reached-closure-obstruction)
 already shows why equal visible data can hide different later responses.
-The [reduced-port model](nodal/SINE_REDUCED_CLASS_PORTS.md#sine-reduced-class-ports)
+The [reduced-port model](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_REDUCED_CLASS_PORTS.md#sine-reduced-class-ports)
 retains initialization and nonlinear discrepancy. Both are useful methods
 with model-specific coefficients, not transferable source verdicts.
 
@@ -1544,14 +1544,14 @@ already identifies a missing useful domain/metric/rate certificate. A generic
 Lyapunov argument does not fill it. For semidefinite loss, zero instantaneous
 loss need not mean equilibrium; compactness, forward continuation and the
 invariant zero-loss set matter. The existing
-[permanent-pulse account](nodal/RESONANCE_FOUNDATIONS.md#permanent-pulse-admission)
+[permanent-pulse account](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#permanent-pulse-admission)
 owns the actual law-specific argument.
 
 A decaying complex mode, conservative recurrent motion, externally maintained
 response and an attracting self-sustained cycle are different mechanisms.
-TNFR has [damped collective response](nodal/RELATIONAL_RETURN_PATH_GEOMETRY.md#shared-collective-pulse),
-[conservative organization](EMERGENT_ONTOLOGY.md#organization-and-internal-pulse)
-and an [exact phase-advance branch with finite timing retention](nodal/GLOBAL_PULSE_HYPOTHESIS.md#phase-advance-nonlinear-retention).
+TNFR has [damped collective response](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RELATIONAL_RETURN_PATH_GEOMETRY.md#shared-collective-pulse),
+[conservative organization](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/EMERGENT_ONTOLOGY.md#organization-and-internal-pulse)
+and an [exact phase-advance branch with finite timing retention](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/GLOBAL_PULSE_HYPOTHESIS.md#phase-advance-nonlinear-retention).
 Keep those positive results and their limits. The bibliography neither
 derives a universal sustaining pulse nor licenses adding a favorable damping
 term or operator schedule. A complex eigenpair is not by itself a Hopf
@@ -1585,12 +1585,12 @@ does not choose among them.
 This connects three already useful TNFR tools: symmetry can identify a
 candidate invariant family; observation can require additional state or
 memory; scale/clock transformation must retain their initialization and error.
-The [registered-pattern inheritance](nodal/ORGANIZED_PATTERN_CONSTITUTIVE_INHERITANCE.md#organized-constitutive-inheritance)
+The [registered-pattern inheritance](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_PATTERN_CONSTITUTIVE_INHERITANCE.md#organized-constitutive-inheritance)
 and [nested reduction](DERIVED_EPI_MEMORY.md#92-the-memory-is-removed-by-a-genuine-nested-nodal-quotient)
 give scoped examples. They do not imply an indefinitely iterable hierarchy
 or a universal fractal exponent.
 
-The [energy-informed slow comparison](nodal/SINE_TWO_PORT_TRANSIT.md#sine-energy-informed-slow-comparison)
+The [energy-informed slow comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_TWO_PORT_TRANSIT.md#sine-energy-informed-slow-comparison)
 already offers a more relevant method than an unqualified slow-manifold
 approximation: it carries the fast transient, reconstruction and finite-time
 error. Reuse it only after matching the actual source, degree normalization,
@@ -1672,7 +1672,7 @@ automatically to TNFR.
 The [linear observation implementation](../src/tnfr/mathematics/linear_observation.py)
 already constructs an exact sufficient linear state for a fixed generator and
 output, as well as coordinate memory with hidden initialization. The
-[organized reservoir](nodal/ORGANIZED_PARENT_RESERVOIR_MEMORY.md) already shows
+[organized reservoir](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_PARENT_RESERVOIR_MEMORY.md) already shows
 locally attracting geometries on fixed-J leaves under its supplied
 zero-leakage auxiliary law. These results do not yet derive that reservoir from
 the interior of an arbitrary organization or make a state sufficient for
@@ -1681,9 +1681,9 @@ every new connection.
 Existing results also cover more than a fixed isolated flow:
 [finite diffusion/REMESH words](DERIVED_EPI_MEMORY.md#95-exact-composition-with-a-declared-temporal-echo)
 have a sufficient retained history state; the
-[nonlinear sine interface](nodal/SINE_CLASS_COLLECTIVE_INTERFACE.md)
+[nonlinear sine interface](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CLASS_COLLECTIVE_INTERFACE.md)
 carries hidden initialization across a finite impulse family; and
-[causal component composition](nodal/SINE_CLASS_INTERFACE_COMPOSITION.md#sine-composition-output-substitution)
+[causal component composition](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CLASS_INTERFACE_COMPOSITION.md#sine-composition-output-substitution)
 bounds substitution through both form and phase input channels after feedback.
 The [bounded contact-continuation record](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/nodal/SINE_CONTACT_COMPOSITION.md#sine-interface-continuation)
 already carries the original preparation and a contact-history bit into its
@@ -1698,7 +1698,7 @@ not cover, with a useful cost/error advantage? A mode invisible in isolation
 can become visible through a new port. Choose the permitted inputs, outputs
 and continuations before eliminating it. Full state remains a valid reference;
 compression is not a prerequisite for source or identity admission. Reuse the
-[collective action criterion](STRUCTURAL_OPERATORS.md#collective-operator-descent):
+[collective action criterion](OPERATOR_MECHANISMS.md#collective-operator-descent):
 if two fine states have the same retained state but the event exposes different
 successor observations, the old state cannot determine that successor.
 
@@ -1715,9 +1715,9 @@ a witness identifying the extra information it requires. If exact compression
 returns the full state, that is an informative answer.
 
 A further optimization is available only when nonlinear hidden feedback is
-actually resolved by the observation. [Constituent memory](nodal/ORGANIZED_CONSTITUENT_MEMORY.md)
+actually resolved by the observation. [Constituent memory](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONSTITUENT_MEMORY.md)
 already derives quadratic interface corrections and higher-order obstructions;
-[compressed memory](nodal/ORGANIZED_COMPRESSED_MEMORY.md) already has a useful
+[compressed memory](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_COMPRESSED_MEMORY.md) already has a useful
 static-variance forecast. For a justified tangent, deterministic products of
 hidden coordinates evolve linearly in product space. One could apply the
 existing observation method to retain only combinations needed for the chosen
@@ -1745,7 +1745,7 @@ own argument, not a transfer of that result's constants.
 Golubitsky/Stewart's coupled-cell and spatiotemporal viewpoint suggests looking
 at the inputs received by a group, rather than relying only on global graph
 automorphisms. TNFR already goes beyond that suggestion: the star construction
-in [collective phase dynamics](nodal/SINE_COLLECTIVE_PHASE_DYNAMICS.md)
+in [collective phase dynamics](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_PHASE_DYNAMICS.md)
 includes a non-orbital grouping with an exact input criterion, retained
 collective state and transverse control. Different degrees and capacities
 need not prevent a collective description when the complete rows balance.
@@ -1777,7 +1777,7 @@ of exact synchrony. It does not show spontaneous acquisition of the group.
 
 Pikovsky/Rosenblum/Kurths, sections 8.1-8.2, make reciprocal amplitude and timing
 effects a useful source of questions. TNFR already derives
-[collective-wave timing effects and reciprocal response](nodal/GLOBAL_PULSE_HYPOTHESIS.md#free-collective-pulse-interaction),
+[collective-wave timing effects and reciprocal response](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/GLOBAL_PULSE_HYPOTHESIS.md#free-collective-pulse-interaction),
 in addition to its exact phase-advance branch and finite retention. Neither
 phase advances, distinct symmetry-related periods nor the existence of that
 feedback is a new proposal here.
@@ -1794,7 +1794,7 @@ has broken its observational equivalence.
 The first decision is whether the real event's tangent has a nonzero effect
 on a preselected relative crossing-time observation. Then, if justified,
 bound one finite event image and its full-state remainder using the existing
-[branch retention](nodal/GLOBAL_PULSE_HYPOTHESIS.md#phase-advance-nonlinear-retention).
+[branch retention](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/GLOBAL_PULSE_HYPOTHESIS.md#phase-advance-nonlinear-retention).
 Retain amplitude, neutral shear and collective perturbations. Conservative
 pulses do not automatically admit the attracting-cycle phase-reset model in
 the book. The branch theorem also supplies no arbitrary practical amplitude
@@ -1835,9 +1835,9 @@ Compare the final output of direct and staged reduction, exactly or with a
 controlled error. First check that both operations are admitted; multiplying
 parameter factors while ignoring their domains is not this comparison.
 
-The [registered inheritance map](nodal/ORGANIZED_PATTERN_CONSTITUTIVE_INHERITANCE.md#organized-inheritance-chart)
+The [registered inheritance map](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_PATTERN_CONSTITUTIVE_INHERITANCE.md#organized-inheritance-chart)
 already changes form, clock and constitutive coefficients. Its output is not
-automatically another C9 organization. [Network compatibility](nodal/ORGANIZED_NETWORK_COMPATIBILITY.md)
+automatically another C9 organization. [Network compatibility](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_NETWORK_COMPATIBILITY.md)
 already shows why valid pair charts can fail to coexist around a cycle while
 a richer description closes. The nested P5 example already separates exact
 first reduction from memory at the second. Preserve those controls. The new
@@ -1847,7 +1847,7 @@ precise description of the additional information needed for it.
 A related question concerns *dynamical response classes*: can different
 admitted internal laws or geometries have the same bounded response after
 justified state/clock transformations? The
-[constitutive counterfamilies](nodal/COMPOSITION_COMPATIBLE_CONSTITUTIVE_LAWS.md)
+[constitutive counterfamilies](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/COMPOSITION_COMPATIBLE_CONSTITUTIVE_LAWS.md)
 match some targets and local derivatives while retaining different nonlinear
 profiles. Select one existing alternative and a fixed response domain to
 distinguish coordinate equivalence, finite approximate similarity and a
@@ -1860,8 +1860,8 @@ grouping. Neither construction alone establishes asymptotic universality;
 a geometric exponent cannot replace its response contract.
 
 Reuse structural_morphism.py, the existing organized inheritance and memory
-owners. The supplied graphs in multiscale/hierarchical.py and the descriptive
-fits in fields.py are different instruments. No new hierarchy engine or
+owners. The descriptive fits in fields.py are a different instrument. No new
+hierarchy engine or
 renormalization API is justified before a specific composition test succeeds
 and a consumer benefits. Formation of the hierarchy remains separate from
 representing one that has been supplied.
@@ -2074,7 +2074,7 @@ The state here retains both form and phase, memberwise conserved means and
 continuous lifts on the fixed support. A proposed phase-gap crossing must
 use the complete form-dependent phase rate. A conditional sign on one face
 alone supplies no global trapping region or final identity. The
-[stationary reduction and full-cut obstruction](nodal/SINE_TWO_PORT_COMPATIBILITY.md#sine-formed-two-port-stationary-reduction)
+[stationary reduction and full-cut obstruction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_TWO_PORT_COMPATIBILITY.md#sine-formed-two-port-stationary-reduction)
 already explain why current balance, curvature and a common energy floor
 cannot select this source's destination. No equilibrium catalogue or generic
 stable-manifold construction is an additional prerequisite for one useful
@@ -2082,7 +2082,7 @@ source-conditioned argument.
 
 **Retain the stronger result already proved for the actual law.** Wiggins'
 Theorem 15.0.3 identifies existing omega-limit points of a gradient field as
-stationary. The [complete-law convergence proof](nodal/SINE_TWO_PORT_CAPTURE.md#sine-formed-two-port-post-acute-control)
+stationary. The [complete-law convergence proof](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_TWO_PORT_CAPTURE.md#sine-formed-two-port-post-acute-control)
 already supplies a separate analytic finite-length argument for A2, including
 its relative phase torus and both evolution rows. Its conclusion remains
 convergence to an unspecified equilibrium, without a uniform arrival time.
@@ -2161,9 +2161,9 @@ text and page images are not publication material.
 | Connection | Reuse and concrete benefit | Premise that must survive |
 | --- | --- | --- |
 | Wiggins' invariant manifolds + Cross/Greenside's critical amplitudes + Zwanzig's memory | Use [linear observation and coordinate memory](../src/tnfr/mathematics/linear_observation.py) and the [scale/closure owner](TNFR_SCALE_GEOMETRY_AND_BRIDGE.md) to distinguish an exact quotient, a local invariant restriction and a controlled approximation. A smaller predictive model can reduce repeated observation cost. | Admit the full law, spectral splitting, reconstruction, hidden initialization and output error over the requested horizon. A stationary Schur complement is not a closed dynamical law. |
-| Wiggins' basin geometry + Cross/Greenside's full perturbation stability | Combine [source transport](nodal/SINE_TWO_PORT_CAPTURE.md#sine-formed-two-port-post-acute-control) with [stationary condensation](nodal/SINE_TWO_PORT_COMPATIBILITY.md#sine-formed-two-port-stationary-reduction). Use local stability to assess a candidate destination, and a separate signed boundary or trapping argument to connect the actual source to it. | Convergence to some equilibrium does not select one. Full-state, symmetry-breaking perturbations, recrossings and all admitted source members remain relevant. |
+| Wiggins' basin geometry + Cross/Greenside's full perturbation stability | Combine [source transport](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_TWO_PORT_CAPTURE.md#sine-formed-two-port-post-acute-control) with [stationary condensation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_TWO_PORT_COMPATIBILITY.md#sine-formed-two-port-stationary-reduction). Use local stability to assess a candidate destination, and a separate signed boundary or trapping argument to connect the actual source to it. | Convergence to some equilibrium does not select one. Full-state, symmetry-breaking perturbations, recrossings and all admitted source members remain relevant. |
 | Cross/Greenside's structured numerical algebra + Newman's graph structure | Reuse [exact linear algebra](../src/tnfr/mathematics/_exact_linear_algebra.py), [static path condensation](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/src/tnfr/research/formed_two_port_stationary.py) and [spectral kernels](../src/tnfr/mathematics/spectral.py) instead of parallel study-specific solvers. Exploit exact zeros or a proved block structure before changing precision or hardware. | Elimination can create fill-in. A cached operator must retain the actual support, coefficients, ordering and matrix type; symmetric eigensolvers do not admit a general directed generator. |
-| Wiggins' Lyapunov geometry + existing signed metric estimates | Share [modified-energy bounds](../src/tnfr/physics/_sine_lyapunov.py) and [metric Taylor arithmetic](../src/tnfr/mathematics/_validated_metric.py). Keeping signed cross terms and direct observation duals can avoid pessimistic independent-coordinate bounds. | The metric must be positive on the declared retained state, and its growth bound must hold on every consumed segment. Improving a bound does not prove source entry or revive a failed attempt. |
+| Wiggins' Lyapunov geometry + existing signed metric estimates | Share [modified-energy bounds](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/_sine_lyapunov.py) and [metric Taylor arithmetic](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/mathematics/_validated_metric.py). Keeping signed cross terms and direct observation duals can avoid pessimistic independent-coordinate bounds. | The metric must be positive on the declared retained state, and its growth bound must hold on every consumed segment. Improving a bound does not prove source entry or revive a failed attempt. |
 | Cross/Greenside's time stepping + Barenblatt's scale discipline | Use the [shared integrator](../src/tnfr/dynamics/integrators.py) and the selected law's owner to separate stiffness, time units and observation resolution. Repeated fixed linear solves are potential preprocessing opportunities. | Splitting order, live versus held pressure, phase/capacity rows, sources and events determine the method and model. Changing them needs a fresh error and admission contract, not just a smaller runtime. |
 | Cross/Greenside's phase/defect descriptions + the existing identity contract | Keep [winding observations](../src/tnfr/physics/winding_certificates.py) distinct from [organizational identity](EMERGENT_ONTOLOGY.md). Use the least expensive observation that can actually distinguish the proposed transition. | Acute exit, principal-cut crossing, winding change and acquisition are different conclusions. A detector of one cannot silently certify another or identify a physical defect. |
 
@@ -2282,7 +2282,7 @@ missing coefficients. Books, extracts and page images remain private.
    capacities, input/port action and reconstruction. Static elimination can
    accelerate a curvature calculation without reducing the dynamical state.
    The existing [morphism and closure owner](TNFR_SCALE_GEOMETRY_AND_BRIDGE.md)
-   and [collective operator descent](STRUCTURAL_OPERATORS.md#collective-operator-descent)
+   and [collective operator descent](OPERATOR_MECHANISMS.md#collective-operator-descent)
    already own those distinctions.
 2. **Approximation with a response budget.** A smaller state can be useful
    even when exact closure fails. Keep the hidden source and memory, or

@@ -3,8 +3,7 @@ r"""Numerical certificates for floating-point research claims.
 A floating-point measurement is only admissible with a certificate that ties its
 verdict to numerical error rather than a hand-picked cut: the derived tolerance,
 the backward error and the condition number of the problem, and the working
-precision.  This complements the exact invariant-subspace certificate of
-:mod:`tnfr.physics.spectral_certificates`.
+precision.
 """
 
 from __future__ import annotations

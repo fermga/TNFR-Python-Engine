@@ -103,16 +103,3 @@ def test_first_unresolved_tube_is_retained_without_retry(monkeypatch):
 def test_storage_intersection_cannot_hide_an_inconsistent_certificate():
     with pytest.raises(ArithmeticError, match="disjoint"):
         owner._intersection(I(0, 1), I(2, 3))
-
-
-def test_altered_reserved_protocol_rejects_before_any_response(monkeypatch):
-    from tnfr.research import relational_seeded_response as response
-
-    def forbidden(*args, **kwargs):
-        pytest.fail("an altered protocol must not evolve")
-
-    monkeypatch.setattr(response, "certify_relational_reflected_transit", forbidden)
-    declaration = response.prepare_relational_seeded_response()
-    declaration["order"] += 1
-    with pytest.raises(ValueError, match="altered"):
-        response.evaluate_relational_seeded_response(declaration)
