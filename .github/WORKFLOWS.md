@@ -13,7 +13,7 @@ not establish current GitHub run health, branch protection or enabled secrets.
 | [docs.yml](workflows/docs.yml) | Filtered push/PR to main and manual invocation. References, documentation integrity, staging and strict MkDocs build; publishes Pages only on pushes to main. |
 | [verify-references.yml](workflows/verify-references.yml) | Filtered Markdown/notebook changes on PRs and pushes to main/develop. Independent local Markdown target and fragment check. |
 | [pip-audit.yml](workflows/pip-audit.yml) | Push/PR to main/master, Monday 05:00 UTC and manual invocation. Audits the installed core, test-all and serialization environment; captures available reports and fails when the JSON audit fails. |
-| [pypi-zenodo.yml](workflows/pypi-zenodo.yml) | Published GitHub release or manual invocation. Builds/checks PyPI distributions and an independent lightweight development bundle. Publishes to PyPI on release or when the existing manual force-publish input is true; attaches the bundle only on release events. |
+| [pypi-zenodo.yml](workflows/pypi-zenodo.yml) | Published GitHub release or manual invocation. A gate requires the tag `v<version>` and a successful CI run of the exact commit before anything is published. Builds/checks PyPI distributions and an independent lightweight development bundle. Publishes to PyPI on release, or on a manual run started on that tag with the force-publish input; attaches the bundle, the published distributions and `SHA256SUMS` only on release events. |
 | [lint-workflows.yml](workflows/lint-workflows.yml) | Filtered workflow/script changes on PRs and pushes to main. Searches for unsupported Bandit SARIF invocation; this is not a general Actions schema linter. |
 | [copilot-setup-steps.yml](workflows/copilot-setup-steps.yml) | Manual invocation or edits to its own workflow. Installs a Python 3.11 development/test environment and verifies importability. |
 
@@ -70,20 +70,27 @@ deployment history rather than accumulating a copy of every former site.
 
 ## Package publication
 
-[pypi-zenodo.yml](workflows/pypi-zenodo.yml) installs the checkout and its declared
-core dependencies with
-the build tools so metadata validation can use the shared JSON reader. It then
-checks publication metadata and, for a release event,
-requires the tag to match the declared package version. It then performs build,
+[pypi-zenodo.yml](workflows/pypi-zenodo.yml) starts with the `release-gate`
+job, which runs `scripts/check_release_gate.py`. A published release must
+carry the tag `v<version>` of the declared package version, compared exactly.
+A manual run publishes only when its force-publish input is true and it was
+started on that tag; a normal manual invocation builds and checks only. Before
+any publication the latest `ci.yml` run of the exact commit must have completed
+successfully: a missing, running, cancelled, skipped or failed run refuses, and
+success on another commit does not count. The other jobs wait for this gate.
+It reads the declared CI result; it does not rerun the numerical test suite or
+replace the review of the other validation runs described below.
+
+The `pypi-publish` job installs the checkout and its declared core dependencies
+with the build tools so metadata validation can use the shared JSON reader. It
+checks publication metadata, then performs build,
 [distribution content/size](../TESTING.md#package-content-and-size-checks)
-and Twine checks and publishes using the repository secret `PYPI_API_TOKEN`,
+and Twine checks, retains the built distributions as an Actions artifact and
+publishes using the repository secret `PYPI_API_TOKEN`,
 which must contain an API token scoped to the `tnfr` PyPI project.
 This token-based path disables attestations and does not request an OIDC token;
-it does not provide trusted-publishing attestations. It neither creates a
-release nor runs the numerical test suite.
-Release preparation must consider relevant validation evidence; the workflow
-does not itself enforce a dependency on successful CI runs. A normal manual
-invocation builds/checks only; its existing force-publish input enables publishing.
+it does not provide trusted-publishing attestations. It does not create a
+release.
 
 An independent `development-bundle` job uses the standard-library builder
 `scripts/build_development_bundle.py` to create the mandatory
@@ -92,11 +99,17 @@ commit. It validates the release tag/version and verifies the extracted bundle
 with its included evidence helper. It requires neither PyPI credentials nor
 engine dependencies, and its output is outside `dist/`. Both manual and release
 runs retain an Actions artifact. Only release events attach the ZIP and sidecar
-to the existing release; only this job has `contents: write`. Existing matching
-assets are accepted by size and SHA256; conflicting assets fail without
-overwriting. This job's checksum/extraction checks do not replace the
+to the existing release. This job's checksum/extraction checks do not replace the
 [onboarding and selected execution checks](../TESTING.md#lightweight-development-bundle)
 required during release preparation.
+
+On release events the `release-assets` job runs after both jobs succeed. It
+attaches the wheel and the source distribution that `pypi-publish` built and
+uploaded, the same bytes, and one `SHA256SUMS` covering them and the
+development ZIP. Both attaching jobs use `scripts/attach_release_assets.py`
+and are the only ones with `contents: write`. Existing matching assets are
+accepted by size and SHA256; conflicting assets fail without overwriting. A
+checksum binds bytes; it does not authenticate who built them.
 
 Publishing a GitHub release therefore also requests PyPI publication. Before
 that trigger, review validation runs for the exact commit being released:
@@ -113,11 +126,17 @@ verify a DOI. No GitHub/PyPI/Zenodo settings are inferred from this file.
 
 ### Release checklist
 
-1. Update every version owner that `scripts/check_documentation.py`
+1. Run `python scripts/bump_version.py` to see the current version and the
+   next one, then `python scripts/bump_version.py --next`.
+   It moves every version owner that `scripts/check_documentation.py`
    cross-checks: `pyproject.toml`, `src/tnfr/_version.py`, `CITATION.cff`
-   (version, date, release URL and abstract), `.zenodo.json` (description
-   links, version, publication date and PyPI identifier), `README.md`,
-   `ARCHITECTURE.md` and `AGENTS.md` with its byte-identical mirror.
+   (version, date and release URL), `.zenodo.json` (description links,
+   version, publication date and PyPI identifier), `README.md`,
+   `ARCHITECTURE.md` and `AGENTS.md` with its byte-identical mirror. Each
+   release raises the last component by one (0.0.4 is followed by 0.0.5); any
+   other number needs `--allow-jump`. The tool changes no file when a marker
+   is missing, repeated or left over. Then write by hand what the release
+   contains in the `CITATION.cff` abstract and the `.zenodo.json` description.
 2. Run the documentation, reference and prerequisite checks and the
    [package checks](../TESTING.md#package-content-and-size-checks). Commit, then
    build a [development bundle](../TESTING.md#lightweight-development-bundle)
@@ -126,14 +145,18 @@ verify a DOI. No GitHub/PyPI/Zenodo settings are inferred from this file.
    commit.
 4. Create and push the annotated tag `v<version>` on the commit, then publish
    the GitHub release from it with notes on scientific scope, engine changes,
-   compatibility and verification.
+   compatibility and verification. The publication gate refuses a release
+   whose tag differs from `v<version>` or whose commit has no successful CI
+   run; after correcting the cause, rerun the failed jobs.
 5. Confirm the publication run: PyPI lists the wheel and source distribution,
-   and the release carries the development ZIP and sidecar. Optionally compare
-   the ZIP digest with a local build of the same commit; the builder fixes
-   member order, timestamps and attributes.
-6. Download the PyPI files, check them against PyPI's SHA256 digests and attach
-   them with a `SHA256SUMS` covering the wheel, source distribution and
-   development ZIP.
+   and the release carries the development ZIP and sidecar, the wheel, the
+   source distribution and `SHA256SUMS`. Optionally compare the ZIP digest with
+   a local build of the same commit; the builder fixes member order, timestamps
+   and attributes.
+6. Compare the SHA256 digests that PyPI lists for the wheel and the source
+   distribution with `SHA256SUMS`. The workflow attaches the files it uploaded,
+   so a difference means the published files were replaced or the run was not
+   the one that published them.
 7. Confirm the new Zenodo version record (version, date, archive and DOI) under
    the concept DOI, then record the version DOI and payload sizes in the
    release notes.

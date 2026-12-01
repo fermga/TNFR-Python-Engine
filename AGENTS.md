@@ -399,16 +399,19 @@ on working rules.
 - For distribution changes, check fresh wheel and source archives with
   `scripts/check_distribution.py` and the release checks in [Testing].
 
-**Releases** follow the [release checklist]. Bump the version in every owner
-that `scripts/check_documentation.py` cross-checks: `pyproject.toml`,
+**Releases** follow the [release checklist]. Move the version with
+`scripts/bump_version.py`, one step at a time: it rewrites every owner that
+`scripts/check_documentation.py` cross-checks (`pyproject.toml`,
 `src/tnfr/_version.py`, `CITATION.cff`, `.zenodo.json`, README, ARCHITECTURE and
-this file with its mirror. Validate the exact commit locally and in CI, then
+this file with its mirror). Write the release prose of the citation and the
+archive description by hand. Validate the exact commit locally and in CI, then
 publish the GitHub release from an annotated `v<version>` tag. The publication
-workflow uploads to PyPI and attaches the lightweight development bundle from
-`scripts/build_development_bundle.py` with its SHA256 sidecar: code, theory,
-instructions, examples and tests with onboarding and verified retrieval of
-omitted evidence. Then attach the PyPI-identical wheel and sdist with
-`SHA256SUMS` and confirm the Zenodo version DOI of the complete repository
+workflow refuses a tag that differs from the declared version and a commit
+without a successful CI run. It uploads to PyPI and attaches the lightweight
+development bundle from `scripts/build_development_bundle.py` with its SHA256
+sidecar (code, theory, instructions, examples and tests with onboarding and
+verified retrieval of omitted evidence), the wheel and sdist it uploaded and
+`SHA256SUMS`. Then confirm the Zenodo version DOI of the complete repository
 archive.
 
 Distinguish grammar rejection, live-state rejection, solver defects, unavailable
