@@ -236,21 +236,8 @@ CYCLE_OPTIMAL_BALANCE_CANONICAL = FRAGMENTATION_THRESHOLD  # 1/(π+1) ≈ 0.2415
 # PHASE 5: MATHEMATICS AND PHYSICS CONSTANTS (Advanced Systems Canonicalization)
 # ============================================================================
 
-# Prime detection: prime ⟺ ΔNFR = 0 EXACTLY (canonical unit coefficients
-# ζ=η=θ=1), and every composite has ΔNFR > 1 (the η·(τ−2) ≥ 1 term plus a
-# positive σ-pressure). Any cut in (0, 1) separates them; 0.5 is the unit-gap
-# midpoint — a structural separator, not a fitted value.
-MATH_DELTA_NFR_THRESHOLD_CANONICAL = 0.5  # prime ⟺ ΔNFR = 0 separator (gap midpoint)
-MATH_DELTA_NFR_THRESHOLD_2X_CANONICAL = (
-    2.0 * MATH_DELTA_NFR_THRESHOLD_CANONICAL
-)  # 1.0 (looser emergent-pattern band; composites still excluded, all > 1)
-
 # PHYSICS_* network-study calibration knobs (operational) →
 # moved to tnfr.constants.operational (audit 2026).
-
-# Dynamics/Adelic Constants (temporal evolution and resonance)
-DYNAMICS_ADELIC_DRIFT_CANONICAL = 0.1  # adelic drift (tunable)
-DYNAMICS_ADELIC_DT_STEP_CANONICAL = 1.0 / 16.0  # adelic timestep = DT_MIN (tunable)
 
 # Legacy compatibility value. Current adaptation reads SELECTOR_THRESHOLDS;
 # this is not its default Si cut and must not act as a second fallback owner.

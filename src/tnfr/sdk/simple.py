@@ -1669,11 +1669,10 @@ class Network:
         Returns
         -------
         dict
-            Preferred fields include ``winding``, ``raw_winding``,
+            Fields include ``winding``, ``raw_winding``,
             ``orientation_sign``, ``winding_class``, ``is_integral``,
             ``cycle_nodes`` and explicitly scoped whole-graph snapshot
-            telemetry. Historical particle/charge/chirality names remain as
-            compatibility aliases.
+            telemetry.
         """
         from ..physics.emergent_particles import classify_winding_sector
 

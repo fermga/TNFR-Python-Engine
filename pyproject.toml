@@ -12,7 +12,6 @@ dependencies = [
   "scipy>=1.9",
   "networkx>=2.6,<4.0",
   "cachetools>=5.0,<8.0",
-  "mpmath>=1.3,<2.0",
   "typing-extensions>=4.4",
 ]
 
@@ -48,9 +47,6 @@ compute-torch = ["torch>=2.1,<3.0"]
 # Serialization formats
 serialization = ["pyyaml>=6.0,<7.0", "orjson>=3,<4"]
 
-# Pinned optional decoder for the public-data research benchmark (Python >=3.11).
-research-data = ["rdata==1.1.0; python_version >= '3.11'"]
-
 # Visualization
 viz-basic = ["matplotlib>=3.7,<4.0", "sympy>=1.12,<2.0"]
 
@@ -72,6 +68,9 @@ test-unit = [
   "pytest>=7.4,<10",
   "pytest-cov>=4,<8",
   "pytest-timeout>=2,<3",
+  # High-precision references of independent test controls; the engine itself
+  # does not import mpmath.
+  "mpmath>=1.3,<2.0",
 ]
 test-property = [
   "hypothesis>=6,<7",
@@ -240,6 +239,7 @@ testpaths = [
   "tests/physics/test_tetrad_bounds.py",
   "tests/physics/test_tetrad_geometry_scope.py",
   "tests/physics/test_xi_c_parity.py",
+  "tests/research/test_frozen_source.py",
 ]
 addopts = "-m 'not slow'"
 markers = [

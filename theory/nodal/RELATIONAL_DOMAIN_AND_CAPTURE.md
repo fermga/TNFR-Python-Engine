@@ -271,9 +271,8 @@ turns, leaving live radians and runtime admission separate. The
 [admission controls](../../tests/physics/test_relational_formation_admission.py)
 check those observations, the sharp C5 budget and the two-port phasor, tangent
 and native-pressure identities. They contain no time integration or formation
-parameter search. [API scope](../../docs/contracts/relational/OBSERVATION_AND_INFORMATION.md#exact-cycle-resultant-sectors)
-owns inputs and availability; the symbolic proof above owns the conditional
-continuous conclusions.
+parameter search. The symbolic proof above owns the conditional continuous
+conclusions.
 
 ## 18. Certified phase-domain execution and a retained crossing control
 

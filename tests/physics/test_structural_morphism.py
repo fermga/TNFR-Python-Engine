@@ -14,18 +14,13 @@ import networkx as nx
 import numpy as np
 import pytest
 
-from tnfr.mathematics.padic_tower import (
-    compatible_connection_set,
-    padic_laplacian,
-    padic_lift_map,
-    projective_scale_map,
-)
 from tnfr.physics import structural_morphism as sm
 from tnfr.physics.directed_diffusion import directed_rw_laplacian
 from tnfr.physics.structural_morphism import (
     StructuralMorphismCertificate,
     StructuralMorphismKind,
     audit_structural_morphisms,
+    certify_epi_coarse_graining,
     certify_morphism,
     classify_morphism,
     finite_time_intertwining_bound,
@@ -42,21 +37,34 @@ def _lap(g):
     return directed_rw_laplacian(nx.to_numpy_array(g))
 
 
-def _frac(matrix):
-    return np.array([[float(x) for x in row] for row in matrix], dtype=float)
+def _antipodal_quotient():
+    """C6 -> C3: fiber-average projection, lift and both generators."""
+    lift = np.tile(np.eye(3), (2, 1))  # node i joins class i mod 3
+    return lift.T / 2.0, lift, _lap(nx.cycle_graph(6)), _lap(nx.cycle_graph(3))
 
 
 # --------------------------------------------------------------------------- #
 # The emergence theorem: intertwining <=> nodal-flow preservation
 # --------------------------------------------------------------------------- #
 def test_intertwiner_preserves_nodal_flow():
-    # p-adic coarse-graining is an exact intertwiner
-    base = frozenset({1, 2})
-    l_hi = _frac(padic_laplacian(3, 2, compatible_connection_set(3, 2, base)))
-    l_lo = _frac(padic_laplacian(3, 1, compatible_connection_set(3, 1, base)))
-    r = _frac(projective_scale_map(3, 1))
+    # the antipodal quotient of a cycle is an exact intertwiner
+    r, _, l_hi, l_lo = _antipodal_quotient()
     assert intertwining_residual(r, l_hi, l_lo) < 1e-9
     assert nodal_flow_preservation_residual(r, l_hi, l_lo) < 1e-9
+
+
+def test_quotient_matches_the_reversible_partition_geometry():
+    # independent owner: the module's own partition quotient of pure EPI flow
+    ring = nx.cycle_graph(6)
+    for node in ring:
+        ring.nodes[node].update(EPI=float(node), nu_f=1.0)
+    certificate = certify_epi_coarse_graining(ring, [(0, 3), (1, 4), (2, 5)])
+    r, lift, l_hi, l_lo = _antipodal_quotient()
+    assert np.array_equal(certificate.projection, r)
+    assert np.array_equal(certificate.lift, lift)
+    assert np.allclose(certificate.micro_generator, l_hi, rtol=0.0, atol=1e-15)
+    assert np.allclose(certificate.macro_generator, l_lo, rtol=0.0, atol=1e-15)
+    assert certificate.nodal_closure_within_tolerance
 
 
 def test_non_intertwiner_does_not_preserve_nodal_flow():
@@ -140,12 +148,8 @@ def test_full_rank_intertwiner_classification_is_scale_invariant():
     )
 
 
-def test_padic_scale_maps_are_coarse_graining_and_lift():
-    base = frozenset({1, 2})
-    l_hi = _frac(padic_laplacian(3, 2, compatible_connection_set(3, 2, base)))
-    l_lo = _frac(padic_laplacian(3, 1, compatible_connection_set(3, 1, base)))
-    r = _frac(projective_scale_map(3, 1))
-    lift = _frac(padic_lift_map(3, 1))
+def test_quotient_maps_are_coarse_graining_and_lift():
+    r, lift, l_hi, l_lo = _antipodal_quotient()
     assert classify_morphism(r, l_hi, l_lo) is StructuralMorphismKind.COARSE_GRAINING
     assert classify_morphism(lift, l_lo, l_hi) is StructuralMorphismKind.LIFT
 
@@ -186,7 +190,7 @@ def test_predicates():
     perm = permutation_matrix({0: 1, 1: 0}, [0, 1])
     assert is_permutation_matrix(perm)
     assert not is_permutation_matrix(np.array([[0.5, 0.5], [0.5, 0.5]]))
-    r = _frac(projective_scale_map(3, 1))
+    r, _, _, _ = _antipodal_quotient()
     assert is_partition_average(r)  # fiber quotient
     assert not is_partition_average(np.eye(3))  # not dimension-dropping
     assert is_idempotent(np.array([[1.0, 0.0], [0.0, 0.0]]))

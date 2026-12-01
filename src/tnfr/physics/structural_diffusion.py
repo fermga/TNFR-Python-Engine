@@ -44,8 +44,7 @@ Under held pressure F the nodal equation is the first-order mobility law
 q_dot = nu_f*F. The damped graph-wave model q_ddot + gamma*q_dot + L*q = 0
 has a slow diffusion limit with mobility 1/gamma. The wave-to-diffusion
 checks below concern that specified graph-wave model. They do not prove
-that the isotropic Hamiltonian implemented by symplectic_substrate, or all
-13 engine operators, induces that graph wave.
+that the 13 engine operators induce that graph wave.
 
 verify_structural_diffusion checks the canonical pressure on a replica and
 samples the actual frozen-capacity flow. It reports global uniformity and
@@ -73,11 +72,12 @@ E_D = (1/4)*sum_ij W_ij*(EPI_i-EPI_j)^2. Its gradient is (D-W)*EPI,
 and the mobility is diag(nu_i/d_i), zero at isolates. Hence the frozen
 EPI-only flow satisfies dE_D/dt = -sum_i mobility_i*gradient_i^2 <= 0.
 compute_diffusion_energy reports this balance without evolving the graph.
-This energy is distinct from the tetrad potential in physics.variational.
+This energy is distinct from the tetrad energy candidate in
+physics.conservation.
 
 References within the implementation: dynamics.dnfr (canonical pressure),
-directed_diffusion (nonsymmetric transport), symplectic_substrate (specified
-Hamiltonian), and physics.conservation (tetrad diagnostics).
+directed_diffusion (nonsymmetric transport) and physics.conservation (tetrad
+diagnostics).
 """
 
 from __future__ import annotations
@@ -1857,20 +1857,13 @@ def structural_frequency_rank(G: Any, decimals: int = 8) -> int:
     ``relaxation_spectrum`` (which returns the rates themselves).
 
     For a connected graph, s distinct eigenvalues bound the diameter by s−1,
-    and s = 2 iff the graph is complete (regular case). On arithmetic Cayley
-    networks the rank is a primality / cyclotomy diagnostic (see
-    :mod:`tnfr.mathematics.number_theory`): the quadratic-residue network on an
-    odd prime has rank 3, and the k-th power residue network on a prime p has
-    rank ``gcd(k, p-1) + 1``.
+    and s = 2 iff the graph is complete (regular case).
 
     Note
     ----
     For large or dense graphs the distinct-eigenvalue count is sensitive to the
     ``decimals`` rounding (floating-point noise in ``eigvals`` can split truly
-    equal eigenvalues). For arithmetic residue networks the exact multiplicative
-    :func:`tnfr.mathematics.number_theory.quadratic_residue_annotated_rank` is
-    the robust closed-form object; this scalar count agrees with it for small
-    moduli.
+    equal eigenvalues).
 
     Parameters
     ----------
@@ -2165,9 +2158,9 @@ class OverdampedRegimeCertificate:
 
     This is the empirically-demonstrated overdamped regime (Stokes 1851,
     Einstein 1905, terminal velocity, sedimentation, electrophoresis).  The
-    inertial Newtonian regime (q̈ = F/m, second order) is the separate
-    :mod:`tnfr.physics.symplectic_substrate` Hamiltonian flow. This held-force
-    diagnostic does not establish a projection from that Hamiltonian.
+    inertial Newtonian regime (q̈ = F/m, second order) is a separate
+    second-order model. This held-force diagnostic does not establish a
+    projection from it.
 
     Attributes
     ----------
@@ -2393,8 +2386,7 @@ class OverdampedProjectionCertificate:
     the strong-damping (Smoluchowski) limit collapses it onto the
     first-order structural diffusion q̇ = −(1/γ) L q, with the
     identification **ν_f = 1/γ** (structural frequency = inverse damping =
-    mobility). This does not establish a projection of the different isotropic
-    Hamiltonian implemented in :mod:`tnfr.physics.symplectic_substrate`.
+    mobility).
 
     Attributes
     ----------

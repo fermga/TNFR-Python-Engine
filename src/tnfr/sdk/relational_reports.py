@@ -10,7 +10,6 @@ import math
 from collections.abc import Iterable
 from dataclasses import fields, is_dataclass
 from fractions import Fraction
-from importlib import import_module
 from typing import TYPE_CHECKING, Any, overload
 
 from .._report_types import JSONValue
@@ -27,32 +26,6 @@ if TYPE_CHECKING:
     from ..physics.support_transport import RegionalSupportCut, SupportTransportSnapshot
 
 __all__ = ("relational_report_to_dict",)
-
-
-# One dispatch registry: values are trusted import owners, never report metadata.
-# The owning class identity is checked through the actual MRO before delegation.
-_OWNER_MANAGED_REPORTS = {
-    "PhaseInformationResponse": "tnfr.physics.phase_response",
-    "PhaseMomentInformationAssessment": "tnfr.physics.phase_response",
-    "PhaseMomentMotion": "tnfr.physics.phase_response",
-    "SineStarMomentClosure": "tnfr.physics.phase_response",
-}
-
-
-def _is_owner_managed_report(report: Any) -> bool:
-    """Recognize registered classes and their real subclasses lazily.
-
-    A matching name/module only selects a trusted owner; it is not admission.
-    An arbitrary object exposing ``to_dict`` remains unsupported.
-    """
-    # Bypass metaclass attribute overrides and metaclass MRO properties alike.
-    for base in type.__dict__["__mro__"].__get__(type(report)):
-        owner_name = _OWNER_MANAGED_REPORTS.get(base.__name__)
-        if owner_name is not None and base.__module__ == owner_name:
-            owner = import_module(owner_name)
-            if base is getattr(owner, base.__name__):
-                return True
-    return False
 
 
 def _validate_label(value: Any) -> None:
@@ -163,25 +136,17 @@ def relational_report_to_dict(report: Any) -> dict[str, Any]:
     """Project a supported relational report through its admission contract.
 
     The envelope has schema ``tnfr.relational-report.v1``, its concrete
-    ``report_type`` and an exact projected ``report`` body. Owner-managed
-    reports delegate to their ``to_dict`` method, preserving label admission,
-    nested evidence, unavailable values and model-specific scope.
+    ``report_type`` and an exact projected ``report`` body. Supported types
+    are the native relational reports listed below; an object that merely
+    exposes ``to_dict`` is rejected.
 
     Fractions become ``{numerator, denominator}`` records; tuples become
     ordered arrays, including tuple node labels. Opaque labels and nonfinite
     numbers reject. Save with ``export_to_json(relational_report_to_dict(report),
     path)`` to use the shared atomic writer. Projection is detached, not a
     typed round trip, resumable checkpoint or provenance authentication.
-    Owner-managed reports rebuild the admission declared by their contract;
-    no producer or trajectory runs.
+    No producer or trajectory runs.
     """
-    if _is_owner_managed_report(report):
-        return {
-            "schema": "tnfr.relational-report.v1",
-            "report_type": type(report).__name__,
-            "report": report.to_dict()["report"],
-        }
-
     from ..dynamics.relational import (
         RelationalConsensusTangent,
         RelationalExchangeField,

@@ -798,8 +798,7 @@ the closed diffusion and its Dirichlet dissipation are already derived. They
 are a reusable positive example of structural dynamics without operator-count
 thresholds. Extending that result requires accounting for source work,
 changing geometry, auxiliary channels and jumps, not assuming the extension.
-The auxiliary symplectic model and its conserved quantities have their own
-premises; the [variational bridge](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md) cannot be
+The retired [variational bridge](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md) cannot be
 promoted into a derivation of the complete nodal dynamics without proving
 the correspondence of their states and trajectories.
 

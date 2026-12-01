@@ -12,7 +12,6 @@ from .._exact_time import finite_represented_real, nonnegative_represented_time
 __all__ = [
     "StructuralObservation",
     "observe_graph_tetrad",
-    "observe_arithmetic_nfr",
 ]
 
 
@@ -171,27 +170,4 @@ def _available_field(values: Any) -> bool:
         isinstance(values, Mapping)
         and bool(values)
         and all(_available_scalar(value) for value in values.values())
-    )
-
-
-def observe_arithmetic_nfr(readout: Mapping[str, Any]) -> StructuralObservation:
-    """Wrap an arithmetic NFR readout with explicit aggregate semantics."""
-    unavailable = (
-        not bool(readout)
-        or readout.get("readout_available") is False
-        or readout.get("coherence") is None
-    )
-    return StructuralObservation(
-        domain="arithmetic",
-        pressure_realization="arithmetic_divisor_pressure",
-        aggregation="canonical_static_coherence_of_mean_absolute_pressure",
-        derivative_kind="static_zero_readout",
-        equilibrium_tolerance=1e-12,
-        scope="descriptive arithmetic fixed-point observation",
-        value=dict(readout),
-        metadata={
-            "unavailable": unavailable,
-            "canonical_field": "coherence",
-            "descriptive_field": "mean_local_coherence",
-        },
     )

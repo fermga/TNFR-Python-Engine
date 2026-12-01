@@ -549,7 +549,7 @@ b^256 + (a^256-b^256)/(23*(lambda_x-lambda_p)) < 1/5.
 The selected acceptance is a phase error below one tenth and a full fixed
 mean form error below one fifth of their initial norms. These are scoped
 ideal-Euler predictions, not a posteriori choices of a favorable time.
-The [finite execution controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_regional_phase_lock.py)
+The [finite execution controls](../../tests/physics/test_regional_phase_lock.py)
 use the existing phase proposal, fresh canonical pressure and shared nodal
 integrator. They separately retain source and Euler defects, non-symmetric
 mean drift, overload and configured-gate controls. Common rotation crosses

@@ -19,7 +19,6 @@ from tnfr.operators.definitions import (
 from tnfr.operators.preconditions import OperatorPreconditionError
 from tnfr.physics.emergent_particles import (
     WindingSector,
-    classify_particle,
     classify_winding_sector,
     winding_number,
     winding_ring,
@@ -227,9 +226,10 @@ def test_winding_word_rejects_invalid_phase_before_mutation(bad_phase):
     assert graph.nodes[0]["EPI"] == epi_before
 
 
-def test_legacy_particle_api_returns_only_winding_sector_labels():
+def test_winding_sector_labels_are_topological_only():
     results = {
-        target: classify_particle(winding_ring(12, target)) for target in (0, 1, 2)
+        target: classify_winding_sector(winding_ring(12, target))
+        for target in (0, 1, 2)
     }
     labels = {target: result.winding_class for target, result in results.items()}
     assert labels == {
@@ -243,26 +243,34 @@ def test_legacy_particle_api_returns_only_winding_sector_labels():
         for term in ("boson", "fermion", "matter", "particle")
     )
     assert all(
-        result.particle_class == result.winding_class
-        and result.as_dict()["winding_class"] == result.winding_class
+        result.as_dict()["winding_class"] == result.winding_class
         for result in results.values()
     )
 
 
-def test_preferred_winding_sector_api_exposes_nonphysical_aliases():
+def test_winding_sector_exposes_only_structural_names():
     result = classify_winding_sector(winding_ring(12, -1))
     assert isinstance(result, WindingSector)
     assert result.winding_class == "unit-winding defect class"
     assert result.orientation_sign == -1
     assert result.q_density_mean == result.global_q_density_mean
-    assert result.global_energy_density_mean == result.energy_density
-    assert result.is_integral == result.is_quantized
+    assert result.is_integral is True
     assert result.telemetry_available
     assert result.telemetry_scope == "whole_graph_snapshot"
     payload = result.as_dict()
     assert payload["orientation_sign"] == -1
     assert payload["q_density_mean"] == result.q_density_mean
     assert payload["is_integral"] is True
+    # The read-out carries no particle, charge or chirality vocabulary.
+    retired = {
+        "chirality",
+        "energy_density",
+        "charge_density_mean",
+        "particle_class",
+        "is_quantized",
+    }
+    assert retired.isdisjoint(payload)
+    assert all(not hasattr(result, name) for name in retired)
 
 
 @pytest.mark.parametrize("n_nodes", [True, 3.0, 3.5, "3"])
@@ -370,13 +378,13 @@ def test_missing_dnfr_makes_supporting_telemetry_explicitly_unavailable():
     result = classify_winding_sector(graph)
 
     assert result.winding == 1
-    assert result.energy_density is None
+    assert result.global_energy_density_mean is None
     assert result.q_density_mean is None
     assert not result.telemetry_available
     assert result.telemetry_scope == "whole_graph_snapshot"
     assert "delta_nfr" in result.telemetry_unavailable_reason
     payload = result.as_dict()
-    assert payload["energy_density"] is None
+    assert payload["global_energy_density_mean"] is None
     assert payload["q_density_mean"] is None
     assert payload["telemetry_unavailable_reason"]
 
@@ -389,7 +397,7 @@ def test_invalid_off_cycle_phase_marks_global_telemetry_unavailable():
 
     assert result.winding == 1
     assert not result.telemetry_available
-    assert result.energy_density is None
+    assert result.global_energy_density_mean is None
     assert "phase at node 'outside' must be finite" == (
         result.telemetry_unavailable_reason
     )

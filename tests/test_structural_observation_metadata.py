@@ -7,12 +7,7 @@ from fractions import Fraction
 import networkx as nx
 import pytest
 
-from tnfr.mathematics.number_theory import ArithmeticTNFRNetwork
-from tnfr.metrics import (
-    StructuralObservation,
-    observe_arithmetic_nfr,
-    observe_graph_tetrad,
-)
+from tnfr.metrics import StructuralObservation, observe_graph_tetrad
 from tnfr.metrics.common import is_structural_equilibrium, structural_coherence
 from tnfr.metrics.tetrad import collect_tetrad_snapshot
 from tnfr.sdk.simple import Network
@@ -21,8 +16,8 @@ from tnfr.sdk.simple import Network
 def test_observation_metadata_is_detached_and_serializable():
     metadata = {"source": "unit-test"}
     observation = StructuralObservation(
-        domain="arithmetic",
-        pressure_realization="divisor_functions",
+        domain="graph",
+        pressure_realization="laplacian",
         aggregation="mean_local",
         derivative_kind="static_zero",
         equilibrium_tolerance=1e-12,
@@ -113,38 +108,13 @@ def test_observation_metadata_rejects_incomplete_or_negative_provenance():
         )
 
 
-def test_domain_observation_adapters_preserve_distinct_semantics():
-    graph = nx.path_graph(3)
-    for node in graph:
-        graph.nodes[node].update(EPI=float(node), **{"ΔNFR": 0.0, "θ": 0.1})
-    graph_observation = observe_graph_tetrad(collect_tetrad_snapshot(graph))
-    arithmetic_observation = observe_arithmetic_nfr({"coherence": 1.0})
-    assert graph_observation.aggregation == "per_node_field_statistics_plus_global_xi_c"
-    assert arithmetic_observation.aggregation == (
-        "canonical_static_coherence_of_mean_absolute_pressure"
-    )
-    assert arithmetic_observation.metadata["canonical_field"] == "coherence"
-    assert (
-        arithmetic_observation.metadata["descriptive_field"] == "mean_local_coherence"
-    )
-
-
-def test_empty_arithmetic_observation_is_marked_unavailable():
-    observation = observe_arithmetic_nfr(
-        {"coherence": None, "readout_available": False, "n_nodes": 0}
-    )
-
-    assert observation.metadata["unavailable"] is True
-
-
-def test_public_domain_readouts_expose_opt_in_observation_envelopes():
+def test_public_graph_readouts_expose_opt_in_observation_envelopes():
     graph = nx.path_graph(3)
     for node in graph:
         graph.nodes[node].update(EPI=float(node), nu_f=1.0, theta=0.1, delta_nfr=0.0)
     network = Network(graph)
     assert network.tetrad_observation().domain == "graph"
     assert network.nfr_observation().domain == "graph"
-    assert ArithmeticTNFRNetwork(10).nfr_observation().domain == "arithmetic"
 
 
 def test_summary_and_per_node_tetrads_keep_distinct_complete_metadata():
@@ -213,9 +183,8 @@ def test_invalid_summary_scalar_does_not_inherit_available_flag(invalid):
     assert observation.metadata["complete"] is False
 
 
-def test_cross_domain_fixed_point_logic_and_frozen_state_remain_distinct():
-    arithmetic = observe_arithmetic_nfr({"coherence": structural_coherence(0.0)})
+def test_fixed_point_logic_and_frozen_state_remain_distinct():
     assert is_structural_equilibrium(0.0)
-    assert arithmetic.value["coherence"] == 1.0
+    assert structural_coherence(0.0) == 1.0
     assert not is_structural_equilibrium(2.0, 0.0)
     assert structural_coherence(2.0, 0.0) < 1.0

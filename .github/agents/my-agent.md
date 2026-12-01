@@ -5,10 +5,6 @@ its claims. Keep `.github/agents/my-agent.md` byte-identical to this file.
 The [README] introduces TNFR; the [owner map](#6-documentation-and-implementation-owners)
 routes definitions, contracts and implementation work.
 
-**Maintenance in progress.** A scoped cleanup of this repository is under
-way. Before any other work, read `CLEANUP_PLAN.md` at the repository root and
-continue from its progress log. The last step of that plan removes this notice.
-
 ## 1. Scientific and editorial responsibility
 
 TNFR investigates organized mathematical objects: their identity, dynamics,

@@ -36,6 +36,8 @@ SDK directories and the listed production-field owners. The broad historical
 research/certificate directories are not part of every routine run.
 Production Hilbert-space, projector, generator and auxiliary-runtime boundary
 tests are included even though their files live under `tests/mathematics`.
+The source-drift control under `tests/research` is included because retained
+evidence audits in the operator directory consume that owner.
 CI also collects the complete retained inventory on Python 3.11, catching test
 module name collisions and import errors outside the routine execution gate.
 Collection alone does not execute fixtures or validate their assertions.
@@ -142,22 +144,20 @@ bugs or of the physical claims.
 
 The [evidence workflow](docs/guides/RESEARCH_EVIDENCE.md) separates maintained
 artifact mechanics, model-specific audits and immutable archived programs.
-For changes to their shared owners, select exact-record, archive and restoration
+For changes to their shared owners, select exact-record, archive and source-drift
 controls separately from scientific producers:
 
 ```sh
-python -m pytest tests/research/test_artifact_io.py tests/scripts/test_restore_frozen_source.py tests/mathematics/test_validated_taylor_arithmetic.py tests/mathematics/test_validated_box_taylor.py -q
+python -m pytest tests/research/test_artifact_io.py tests/research/test_frozen_source.py tests/mathematics/test_validated_taylor_arithmetic.py tests/mathematics/test_validated_box_taylor.py -q
 ```
 
 Exercise duplicate/nonfinite JSON, exact tags before scalar comparison, unsafe or
 duplicate archive names, expanded-byte limits, altered hashes and refusal to
-replace an existing record. Restoration controls use disposable synthetic Git
-repositories and read-only inspection of the committed freeze. Verify the full
-pinned base, admitted supplemental files and destination rejection; do not
-create a real reserved workspace or invoke an evaluator during regression.
+replace an existing record. Do not create a real reserved workspace or invoke
+an evaluator during regression.
 Source-drift controls compare synthetic archived bytes with a temporary tree:
 CRLF and LF checkouts of one text agree, while a reformatted, changed or
-missing file is named.
+missing file is named and a name outside the declared root is rejected.
 
 Retained Taylor reconstruction checks primitive shape/source admission and
 Horner/remainder/endpoint arithmetic. It does not prove stored derivative
@@ -461,7 +461,7 @@ CI requires the whole-engine mypy check, the staged-operator check and the
 backend consumer test. The consumer test exercises accepted and rejected
 uses of the public API.
 
-For the SymPy and mpmath declarations,
+For the SymPy declarations,
 [typings/README.md](typings/README.md) gives the runtime comparison command.
 
 Pass affected files for a focused edit where supported. Black and isort use
@@ -478,10 +478,11 @@ source AST without importing TNFR, and the
 runtime object identity and cold import boundaries.
 
 For shared relational report export, select
-`tests/sdk/test_relational_reports.py`. Preserve every registered owner-managed
-type, actual-class and subclass admission, native label validation, exact
-fractions and unavailable fields. Cold-process controls must show that export
-does not import unrelated research owners. Use guarded zero-horizon reports
+`tests/sdk/test_relational_reports.py`. Preserve actual-class and subclass
+admission, rejection of objects that only expose `to_dict`, native label
+validation, exact fractions and unavailable fields. The cold-process control
+must show that report owners load on the first export and that export imports
+no research owner. Use guarded zero-horizon reports
 or synthetic wiring for producer-backed types; an SDK export test must not
 regenerate a selected scientific response.
 

@@ -34,9 +34,9 @@ def test_explicit_service_survives_automatic_size_preferences():
 def test_unavailable_requested_service_is_not_replaced_by_another_computation():
     orchestrator = _bare()
     result = orchestrator.optimize_graph_operation(
-        _graph(), "general", strategy=OptimizationStrategy.ADELIC_CACHE
+        _graph(), "general", strategy=OptimizationStrategy.STRUCTURAL_MEMO
     )
-    assert result.strategy_used is OptimizationStrategy.ADELIC_CACHE
+    assert result.strategy_used is OptimizationStrategy.STRUCTURAL_MEMO
     assert result.accuracy_preserved is False
     assert "not available" in result.details["error"]
 
@@ -79,7 +79,6 @@ def _bare(**engines) -> TNFROptimizationOrchestrator:
     orchestrator.nodal_optimizer = engines.get("nodal_optimizer")
     orchestrator.structural_cache = engines.get("structural_cache")
     orchestrator.fft_engine = engines.get("fft_engine")
-    orchestrator.adelic_engine = engines.get("adelic_engine")
     orchestrator.optimization_history = []
     orchestrator.strategy_performance = {}
     orchestrator.global_cache = None
@@ -249,43 +248,6 @@ def test_structural_cache_mismatch_is_a_failed_verification() -> None:
     assert result.accuracy_preserved is False
     assert result.details["accuracy_verification"]["entries_equal"] is False
     assert result.details["accuracy_verification"]["passed"] is False
-
-
-class _AdelicTrace:
-    def __init__(self) -> None:
-        self.primes = np.asarray([2.0, 3.0])
-        self.nu_f = np.log(self.primes)
-        self._trace_cache = None
-
-    def precompute_trace_landscape(self, start, end, resolution):
-        times = np.linspace(start, end, resolution)
-        self._trace_cache = (times, np.zeros_like(times))
-
-    def compute_geometric_trace(self, time):
-        weights = self.nu_f / np.sqrt(self.primes)
-        return float(abs(np.sum(weights * np.exp(1j * float(time) * self.nu_f))))
-
-
-def test_adelic_route_measures_grid_storage_and_verifies_against_formula() -> None:
-    orchestrator = _bare(adelic_engine=_AdelicTrace())
-
-    result = orchestrator.execute_optimization(
-        None,
-        "trace",
-        OptimizationStrategy.ADELIC_CACHE,
-        landscape_resolution=17,
-        verification_samples=9,
-        adelic_interpolation_tolerance=1e-14,
-    )
-
-    measurements = result.details["performance_measurements"]
-    assert result.accuracy_preserved is True
-    assert result.speedup_factor == 1.0
-    assert measurements["speedup_factor"] is None
-    assert measurements["memory_used_mb"] > 0.0
-    assert measurements["memory_scope"] == "managed_trace_grid_only"
-    assert result.details["cache_measurements"]["hits"] is None
-    assert result.details["accuracy_verification"]["max_absolute_residual"] < 1e-14
 
 
 class _ResidualFFTEngine:

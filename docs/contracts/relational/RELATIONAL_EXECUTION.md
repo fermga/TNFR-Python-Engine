@@ -461,15 +461,12 @@ executes and reports the full nonlinear state.
 
 <a id="relational-report-export"></a>
 
-`tnfr.sdk.relational_report_to_dict(report)` projects native relational reports
-and explicitly registered owner-managed reports. The
-[shared dispatcher](../../../src/tnfr/sdk/relational_reports.py) owns the accepted
-types; unsupported values reject. Each report's subsection states its scientific
-scope. Having a `to_dict()` method alone does not register an arbitrary object.
-Known-type dispatch resolves only the relevant registered owner, rather than
-importing unrelated research report owners. It checks the actual registered
-class identity and retains support for subclasses inheriting that registered
-base; a matching class name or module string alone is insufficient. This is
+`tnfr.sdk.relational_report_to_dict(report)` projects native relational reports.
+The [shared dispatcher](../../../src/tnfr/sdk/relational_reports.py) owns the
+accepted types; unsupported values reject. Each report's subsection states its
+scientific scope. Having a `to_dict()` method alone does not make an arbitrary
+object exportable, and a matching class name is insufficient: dispatch checks
+the actual class and admits subclasses of a supported report. This is
 dispatch admission, not re-admission of the scientific fields.
 Its detached JSON-compatible envelope has
 `schema="tnfr.relational-report.v1"`, `report_type` and recursively projected

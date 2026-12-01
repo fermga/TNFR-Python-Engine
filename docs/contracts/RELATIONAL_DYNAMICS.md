@@ -8,7 +8,7 @@ Choose the complete law and evidence contract before using a relational API. Nat
 | --- | --- |
 | [Native relational execution and observations](relational/RELATIONAL_EXECUTION.md) | Argument-based field and finite-step execution, native tangents, prepared patterns and hypothetical support/state events. |
 | [Native relational capture, memory and continuous proofs](relational/RELATIONAL_CAPTURE_AND_MEMORY.md) | Native capture and exclusions, cycle/contact memory, transit, reflected proofs, regularity and retained robustness evidence. |
-| [Shared observations, information and finite-sample bounds](relational/OBSERVATION_AND_INFORMATION.md) | Regional and source-relative observations, exact linear and phase-moment information, finite-sample evidence and shared circular geometry. |
+| [Shared observations, information and finite-sample bounds](relational/OBSERVATION_AND_INFORMATION.md) | Regional and source-relative observations, exact linear information and finite-sample evidence. |
 
 The [research program](../../theory/RESEARCH_PROGRAM.md#research-current-question) selects the active question.
 
@@ -39,22 +39,6 @@ route direct citations to their substantive owner.
 - <a id="form-loss-observation-bound"></a>[form-loss-observation-bound](relational/OBSERVATION_AND_INFORMATION.md#form-loss-observation-bound)
 
 - <a id="conservative-observation-versus-form-only-loss"></a>[Conservative observation versus form-only loss](relational/OBSERVATION_AND_INFORMATION.md#conservative-observation-versus-form-only-loss)
-
-- <a id="phase-moment-information"></a>[phase-moment-information](relational/OBSERVATION_AND_INFORMATION.md#phase-moment-information)
-
-- <a id="exact-firstthird-moment-information-comparison"></a>[Exact first/third moment information comparison](relational/OBSERVATION_AND_INFORMATION.md#exact-firstthird-moment-information-comparison)
-
-- <a id="phase-information-response"></a>[phase-information-response](relational/OBSERVATION_AND_INFORMATION.md#phase-information-response)
-
-- <a id="finite-equal-information-star-response"></a>[Finite equal-information star response](relational/OBSERVATION_AND_INFORMATION.md#finite-equal-information-star-response)
-
-- <a id="phase-moment-motion"></a>[phase-moment-motion](relational/OBSERVATION_AND_INFORMATION.md#phase-moment-motion)
-
-- <a id="motion-retained-by-paired-phase-and-rate-information"></a>[Motion retained by paired phase and rate information](relational/OBSERVATION_AND_INFORMATION.md#motion-retained-by-paired-phase-and-rate-information)
-
-- <a id="sine-star-moment-chart"></a>[sine-star-moment-chart](relational/OBSERVATION_AND_INFORMATION.md#sine-star-moment-chart)
-
-- <a id="exact-phaserate-coordinates-of-the-conservative-star"></a>[Exact phase/rate coordinates of the conservative star](relational/OBSERVATION_AND_INFORMATION.md#exact-phaserate-coordinates-of-the-conservative-star)
 
 - <a id="relational-coefficient-jet"></a>[relational-coefficient-jet](relational/OBSERVATION_AND_INFORMATION.md#relational-coefficient-jet)
 
@@ -155,9 +139,5 @@ route direct citations to their substantive owner.
 - <a id="global-regularity-evidence-and-boundary-access-limits"></a>[Global regularity evidence and boundary-access limits](relational/RELATIONAL_CAPTURE_AND_MEMORY.md#global-regularity-evidence-and-boundary-access-limits)
 
 - <a id="retained-formation-robustness"></a>[Retained formation robustness](relational/RELATIONAL_CAPTURE_AND_MEMORY.md#retained-formation-robustness)
-
-- <a id="shared-circular-geometry"></a>[Shared circular geometry](relational/OBSERVATION_AND_INFORMATION.md#shared-circular-geometry)
-
-- <a id="exact-cycle-resultant-sectors"></a>[Exact cycle resultant sectors](relational/OBSERVATION_AND_INFORMATION.md#exact-cycle-resultant-sectors)
 
 </details>

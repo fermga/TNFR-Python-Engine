@@ -28,7 +28,7 @@ state. None of these readers supplies an occurrence law by returning a report.
 | --- | --- |
 | [Native relational execution and observations](relational/RELATIONAL_EXECUTION.md) | Argument-based field and finite-step execution, native tangents, prepared patterns and hypothetical support/state events. |
 | [Native relational capture, memory and continuous proofs](relational/RELATIONAL_CAPTURE_AND_MEMORY.md) | Native capture and exclusions, cycle/contact memory, transit, reflected proofs, regularity and retained robustness evidence. |
-| [Shared observations, information and finite-sample bounds](relational/OBSERVATION_AND_INFORMATION.md) | Regional and source-relative observations, exact linear and phase-moment information, finite-sample evidence and shared circular geometry. |
+| [Shared observations, information and finite-sample bounds](relational/OBSERVATION_AND_INFORMATION.md) | Regional and source-relative observations, exact linear information and finite-sample evidence. |
 
 The [research program](../../theory/RESEARCH_PROGRAM.md#research-current-question) selects the active question.
 
@@ -139,21 +139,5 @@ route direct citations to their substantive owner.
 - <a id="validate-continuous-transit-to-a-protected-basin"></a>[Validate continuous transit to a protected basin](relational/RELATIONAL_CAPTURE_AND_MEMORY.md#validate-continuous-transit-to-a-protected-basin)
 
 - <a id="audit-robustness-of-the-retained-formation-proof"></a>[Audit robustness of the retained formation proof](relational/RELATIONAL_CAPTURE_AND_MEMORY.md#audit-robustness-of-the-retained-formation-proof)
-
-- <a id="compare-phase-moment-information"></a>[compare-phase-moment-information](relational/OBSERVATION_AND_INFORMATION.md#compare-phase-moment-information)
-
-- <a id="compare-information-retained-by-phase-moments"></a>[Compare information retained by phase moments](relational/OBSERVATION_AND_INFORMATION.md#compare-information-retained-by-phase-moments)
-
-- <a id="phase-information-response"></a>[phase-information-response](relational/OBSERVATION_AND_INFORMATION.md#phase-information-response)
-
-- <a id="predict-a-finite-response-from-equal-initial-phase-summaries"></a>[Predict a finite response from equal initial phase summaries](relational/OBSERVATION_AND_INFORMATION.md#predict-a-finite-response-from-equal-initial-phase-summaries)
-
-- <a id="phase-moment-motion"></a>[phase-moment-motion](relational/OBSERVATION_AND_INFORMATION.md#phase-moment-motion)
-
-- <a id="retain-which-rate-belongs-to-each-phase"></a>[Retain which rate belongs to each phase](relational/OBSERVATION_AND_INFORMATION.md#retain-which-rate-belongs-to-each-phase)
-
-- <a id="sine-star-moment-chart"></a>[sine-star-moment-chart](relational/OBSERVATION_AND_INFORMATION.md#sine-star-moment-chart)
-
-- <a id="recover-the-relative-state-on-a-regular-star-chart"></a>[Recover the relative state on a regular star chart](relational/OBSERVATION_AND_INFORMATION.md#recover-the-relative-state-on-a-regular-star-chart)
 
 </details>

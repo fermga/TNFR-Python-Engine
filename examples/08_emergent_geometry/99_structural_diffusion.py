@@ -169,8 +169,7 @@ def experiment_4_overdamped_regime():
     print("mapping and clock are supplied; it does not establish that mapping.")
     print("A separately damped graph wave q''+γq'+L_rw q=0 can approach")
     print("diffusion with mobility 1/γ in its overdamped slow-rate limit.")
-    print("The isotropic substrate instead has identity stiffness, q''=-q.")
-    print("No projection from it to the full nodal dynamics is established.")
+    print("No projection from that wave to the full nodal dynamics is established.")
     print()
 
 
@@ -197,8 +196,7 @@ def experiment_5_discrete_modes():
     print()
     print("With normalized modal coordinates, fixed diffusion decays as")
     print("exp(−νf·λ_k·t); the separate wave q''=-L_sym q oscillates at")
-    print("ω_k=√λ_k. The isotropic substrate has different stiffness and")
-    print("does not inherit these graph-wave frequencies automatically.")
+    print("ω_k=√λ_k.")
     print()
 
 
@@ -334,8 +332,7 @@ def main():
     print("  • νf is the diffusivity/mobility, ΔNFR the structural pressure;")
     print("  • the phase experiment uses a separately supplied synchronization law;")
     print("  • a selected mobility/force interpretation gives a first-order drift;")
-    print("    the units and physical force mapping require separate justification.")
-    print("    The auxiliary symplectic substrate is a different declared model;")
+    print("    the units and physical force mapping require separate justification;")
     print("  • a finite reciprocal graph has normalized Laplacian modes;")
     print("    a separately supplied graph wave assigns their frequencies;")
     print("  • the dispersion relation σ_k=r−νf·λ_k governs stability; above")
@@ -349,8 +346,8 @@ def main():
     print("models of diffusion, separately supplied synchronization, mobility,")
     print("standing waves, linear stability, and random walks / resistance —")
     print("with declared mappings and units, rather than physical identification.")
-    print("The auxiliary substrate and full multichannel dynamics require their own")
-    print("bridge, realizability and conservation assumptions.")
+    print("The full multichannel dynamics requires its own bridge, realizability")
+    print("and conservation assumptions.")
     print()
 
 

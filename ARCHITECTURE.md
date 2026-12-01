@@ -68,7 +68,7 @@ owns these mathematical obligations.
 | JSON decoding and atomic file writes | [`utils/io.py`](src/tnfr/utils/io.py); one strict JSON value policy shared by configuration and SDK readers |
 | JSON report I/O | [`sdk/utils.py`](src/tnfr/sdk/utils.py); delegates to shared decoding/writing, also used by the CLI and fluent `save()` |
 | Research artifact records and byte integrity | [`research/artifact_io.py`](src/tnfr/research/artifact_io.py); exact tagged records, bounded reads/hashes, receipts, ZIP inventory and exclusive creation; scientific admission remains with each consumer |
-| Pinned frozen-source preparation | [`research/frozen_source.py`](src/tnfr/research/frozen_source.py); explicit freeze-schema inspection and detached source restoration, without evaluator execution or runtime certification |
+| Archived-source drift | [`research/frozen_source.py`](src/tnfr/research/frozen_source.py); names archived members a working tree no longer reproduces modulo CRLF/LF, without restoring a revision or certifying a runtime |
 | Model-specific research instruments | [Theory-to-execution map](theory/THEORY_TO_EXECUTION.md) connects model-specific claims, instruments and tests |
 | Configured validation orchestration | [`validation/validator.py`](src/tnfr/validation/validator.py); fresh checks, shared input/precondition owners and explicit runtime clamp effects |
 | Manifest graph transport | [`engines/manifest.py`](src/tnfr/engines/manifest.py); strict v1 records for the supported finite JSON state subset |
@@ -267,9 +267,8 @@ Frozen helper programs and archives remain immutable. Current maintenance code
 can audit their bytes without executing them. A later frozen execution requires
 its entire declared base revision plus admitted overlays and original environment;
 selected archived snapshots are not a replacement for unlisted dependencies.
-`research/frozen_source.py` and its `scripts/restore_frozen_source.py` adapter
-inspect the explicit supported freeze schema and can prepare a new detached
-worktree; they never invoke its scientific entry point or certify its runtime.
+`research/frozen_source.py` names the archived members that a working tree no
+longer reproduces; it restores no revision and certifies no runtime.
 The [evidence workflow](docs/guides/RESEARCH_EVIDENCE.md) separates audit,
 immutable freeze, source restoration and first-outcome execution.
 
@@ -326,9 +325,8 @@ boundaries.
 - `tnfr.mathematics` owns numerical backends and domain-neutral mathematical
   structures. Its private `_complex_arrays` reader shares original-component
   admission and range-safe normalization across spectral consumers.
-  `_integer_admission` owns exact integer/index admission for arithmetic
-  modules; primality dispatch and optional SymPy selection remain with
-  `number_theory`.
+  `_integer_admission` owns exact integer/index admission for the circulant,
+  Krylov and discrete-step helpers.
 - `tnfr.math.symbolic` owns supplied-law symbolic calculus when SymPy is
   installed. Its public helpers are re-exported by `tnfr.mathematics` and
   `tnfr`; those import paths share the same implementations.
@@ -354,11 +352,7 @@ boundaries.
 
 `tnfr.research` owns reusable evidence and admission infrastructure. It does
 not redefine the operator catalog, grammar, coherence kernel or tetrad.
-Three arithmetic helpers remain only because engine services still import
-them: `mathematics/number_theory.py` (pattern discovery), `mathematics/padic_tower.py`
-(the scale examples of the structural-morphism audit) and `dynamics/adelic.py`
-(one orchestrator strategy). They are not a maintained research line and leave
-with those consumers. The Riemann, factorization and primality packages and
+The arithmetic, Riemann, factorization and primality modules and
 `applications/` were retired on 2026-12-01; see the
 [recovery records](theory/research/archive/README.md#recovery-records).
 SDK manifest orchestration reports do not execute operator words or establish
@@ -447,9 +441,9 @@ The [CLI/SDK guide](docs/CLI_AND_SDK.md) owns executable usage, and the
 [API contracts](docs/API_CONTRACTS.md) own admission and migration. Low-level
 operator and dynamics APIs retain their separate event/runtime contracts.
 
-[`relational_report_to_dict`](src/tnfr/sdk/relational_reports.py) uses one
-explicit owner registry for supported report types and delegates to their
-projections without importing unrelated research modules. Exact fractions,
+[`relational_report_to_dict`](src/tnfr/sdk/relational_reports.py) holds one
+explicit list of supported native report types and projects them with a
+shared exact projection. Exact fractions,
 unavailable values and nested evidence retain their representation. Dispatch
 establishes supported Python types; scientific admission remains with the
 consuming model. A report export neither authenticates a source nor installs

@@ -365,8 +365,6 @@ from .emergent_particles import WindingSector as WindingSector
 from .emergent_particles import classify_winding_sector as classify_winding_sector
 from .emergent_particles import winding_number as winding_number
 from .emergent_particles import winding_ring as winding_ring
-from .emergent_particles import EmergentParticle as EmergentParticle
-from .emergent_particles import classify_particle as classify_particle
 from .integrity import StructuralIntegrityMonitor as StructuralIntegrityMonitor
 from .integrity import StructuralIntegrityViolation as StructuralIntegrityViolation
 from .integrity import MonitorMode as MonitorMode
@@ -651,69 +649,6 @@ from .spectral_conservation import (
     compute_spectral_energy_conservation as compute_spectral_energy_conservation,
 )
 from .spectral_conservation import classify_spectral_modes as classify_spectral_modes
-from .symplectic_substrate import PhaseSpacePoint as PhaseSpacePoint
-from .symplectic_substrate import (
-    CanonicalStructureCertificate as CanonicalStructureCertificate,
-)
-from .symplectic_substrate import NoetherChargeCertificate as NoetherChargeCertificate
-from .symplectic_substrate import (
-    HermitianStructureCertificate as HermitianStructureCertificate,
-)
-from .symplectic_substrate import IntegrabilityCertificate as IntegrabilityCertificate
-from .symplectic_substrate import PoincareCartanCertificate as PoincareCartanCertificate
-from .symplectic_substrate import (
-    MarsdenWeinsteinCertificate as MarsdenWeinsteinCertificate,
-)
-from .symplectic_substrate import (
-    PolarizationSymmetryCertificate as PolarizationSymmetryCertificate,
-)
-from .symplectic_substrate import SubstrateGeometryReport as SubstrateGeometryReport
-from .symplectic_substrate import extract_phase_space_point as extract_phase_space_point
-from .symplectic_substrate import symplectic_form_matrix as symplectic_form_matrix
-from .symplectic_substrate import (
-    symplectic_pullback_residual as symplectic_pullback_residual,
-)
-from .symplectic_substrate import complex_structure_matrix as complex_structure_matrix
-from .symplectic_substrate import compatible_metric_matrix as compatible_metric_matrix
-from .symplectic_substrate import substrate_hamiltonian as substrate_hamiltonian
-from .symplectic_substrate import background_potential as background_potential
-from .symplectic_substrate import hamiltonian_vector_field as hamiltonian_vector_field
-from .symplectic_substrate import poisson_bracket as poisson_bracket
-from .symplectic_substrate import canonical_bracket_table as canonical_bracket_table
-from .symplectic_substrate import liouville_divergence as liouville_divergence
-from .symplectic_substrate import (
-    verify_canonical_structure as verify_canonical_structure,
-)
-from .symplectic_substrate import evolve_substrate_flow as evolve_substrate_flow
-from .symplectic_substrate import geometric_sector_energy as geometric_sector_energy
-from .symplectic_substrate import potential_sector_energy as potential_sector_energy
-from .symplectic_substrate import noether_charges as noether_charges
-from .symplectic_substrate import (
-    verify_noether_conservation as verify_noether_conservation,
-)
-from .symplectic_substrate import to_complex_coordinates as to_complex_coordinates
-from .symplectic_substrate import kahler_potential as kahler_potential
-from .symplectic_substrate import (
-    verify_hermitian_structure as verify_hermitian_structure,
-)
-from .symplectic_substrate import to_action_angle as to_action_angle
-from .symplectic_substrate import verify_integrability as verify_integrability
-from .symplectic_substrate import substrate_flow_matrix as substrate_flow_matrix
-from .symplectic_substrate import loop_action_integral as loop_action_integral
-from .symplectic_substrate import verify_poincare_cartan as verify_poincare_cartan
-from .symplectic_substrate import diagonal_moment_map as diagonal_moment_map
-from .symplectic_substrate import (
-    reduced_symplectic_form_matrix as reduced_symplectic_form_matrix,
-)
-from .symplectic_substrate import (
-    verify_symplectic_reduction as verify_symplectic_reduction,
-)
-from .symplectic_substrate import polarization_vector as polarization_vector
-from .symplectic_substrate import polarization_density as polarization_density
-from .symplectic_substrate import (
-    verify_polarization_symmetry as verify_polarization_symmetry,
-)
-from .symplectic_substrate import verify_substrate_geometry as verify_substrate_geometry
 from .structural_diffusion import (
     StructuralDiffusionCertificate as StructuralDiffusionCertificate,
 )
@@ -825,10 +760,6 @@ from .lyapunov import compute_operator_energy_bound as compute_operator_energy_b
 from .lyapunov import verify_operator_lyapunov as verify_operator_lyapunov
 from .lyapunov import compute_sequence_energy_bound as compute_sequence_energy_bound
 from .lyapunov import prove_sequence_lyapunov as prove_sequence_lyapunov
-from .metriplectic import (
-    MetriplecticProductCertificate as MetriplecticProductCertificate,
-)
-from .metriplectic import verify_metriplectic_product as verify_metriplectic_product
 from .multiscale_coherence import U5CoherenceAssessment as U5CoherenceAssessment
 from .multiscale_coherence import (
     assess_u5_parent_child_coherence as assess_u5_parent_child_coherence,
@@ -1104,8 +1035,6 @@ __all__ = [
     "classify_winding_sector",
     "winding_number",
     "winding_ring",
-    "EmergentParticle",
-    "classify_particle",
     "StructuralIntegrityMonitor",
     "StructuralIntegrityViolation",
     "MonitorMode",
@@ -1208,47 +1137,6 @@ __all__ = [
     "decompose_spectral_sectors",
     "compute_spectral_energy_conservation",
     "classify_spectral_modes",
-    "PhaseSpacePoint",
-    "CanonicalStructureCertificate",
-    "NoetherChargeCertificate",
-    "HermitianStructureCertificate",
-    "IntegrabilityCertificate",
-    "PoincareCartanCertificate",
-    "MarsdenWeinsteinCertificate",
-    "PolarizationSymmetryCertificate",
-    "SubstrateGeometryReport",
-    "extract_phase_space_point",
-    "symplectic_form_matrix",
-    "symplectic_pullback_residual",
-    "complex_structure_matrix",
-    "compatible_metric_matrix",
-    "substrate_hamiltonian",
-    "background_potential",
-    "hamiltonian_vector_field",
-    "poisson_bracket",
-    "canonical_bracket_table",
-    "liouville_divergence",
-    "verify_canonical_structure",
-    "evolve_substrate_flow",
-    "geometric_sector_energy",
-    "potential_sector_energy",
-    "noether_charges",
-    "verify_noether_conservation",
-    "to_complex_coordinates",
-    "kahler_potential",
-    "verify_hermitian_structure",
-    "to_action_angle",
-    "verify_integrability",
-    "substrate_flow_matrix",
-    "loop_action_integral",
-    "verify_poincare_cartan",
-    "diagonal_moment_map",
-    "reduced_symplectic_form_matrix",
-    "verify_symplectic_reduction",
-    "polarization_vector",
-    "polarization_density",
-    "verify_polarization_symmetry",
-    "verify_substrate_geometry",
     "StructuralDiffusionCertificate",
     "HeterogeneousDiffusionStabilityCertificate",
     "SwitchingDiffusionStabilityCertificate",
@@ -1324,8 +1212,6 @@ __all__ = [
     "verify_operator_lyapunov",
     "compute_sequence_energy_bound",
     "prove_sequence_lyapunov",
-    "MetriplecticProductCertificate",
-    "verify_metriplectic_product",
     "U5CoherenceAssessment",
     "assess_u5_parent_child_coherence",
     "MutationTriggerCertificate",

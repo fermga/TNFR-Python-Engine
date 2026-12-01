@@ -5,11 +5,6 @@ from __future__ import annotations
 import networkx as nx
 import numpy as np
 
-from tnfr.mathematics.padic_tower import (
-    compatible_connection_set,
-    padic_laplacian,
-    projective_scale_map,
-)
 from tnfr.physics.reduction_certificates import (
     composed_reduction_certificate,
     kron_reduction_certificate,
@@ -81,37 +76,22 @@ def test_kron_reduction_preserves_resistance_not_arbitrary_dynamics():
     assert certificate.memory_kernel_initial_norm > 0.0
 
 
-def _fraction_matrix(matrix) -> np.ndarray:
-    return np.asarray([[float(value) for value in row] for row in matrix])
-
-
-def _padic_graph(p: int, exponent: int, base: frozenset[int]) -> nx.DiGraph:
-    size = p**exponent
-    graph = nx.DiGraph()
-    graph.add_nodes_from(range(size))
-    for source in range(size):
-        for shift in compatible_connection_set(p, exponent, base):
-            graph.add_edge(source, (source + shift) % size, weight=1.0)
-    return graph
+def _antipodal_quotient(size: int) -> np.ndarray:
+    """Fiber average C(2n) -> C(n): node i joins class i mod n."""
+    return np.tile(np.eye(size // 2), (1, 2)) / 2.0
 
 
 def test_composed_reductions_bound_transport_and_observer_error():
-    p = 3
-    base = frozenset({1, 2})
-    source = _fraction_matrix(
-        padic_laplacian(p, 3, compatible_connection_set(p, 3, base))
-    )
-    middle = _fraction_matrix(
-        padic_laplacian(p, 2, compatible_connection_set(p, 2, base))
-    )
-    target = _fraction_matrix(
-        padic_laplacian(p, 1, compatible_connection_set(p, 1, base))
-    )
-    first = _fraction_matrix(projective_scale_map(p, 2))
-    second = _fraction_matrix(projective_scale_map(p, 1))
-    state = np.linspace(-1.0, 1.0, 27)
-    source_graph = _padic_graph(p, 3, base)
-    target_graph = _padic_graph(p, 1, base)
+    # Two antipodal quotients, C12 -> C6 -> C3. Each aggregated conductance is
+    # a uniform cycle, so its random-walk generator is that of the next cycle.
+    source_graph = nx.cycle_graph(12)
+    target_graph = nx.cycle_graph(3)
+    _, source = structural_diffusion_operator(source_graph)
+    _, middle = structural_diffusion_operator(nx.cycle_graph(6))
+    _, target = structural_diffusion_operator(target_graph)
+    first = _antipodal_quotient(12)
+    second = _antipodal_quotient(6)
+    state = np.linspace(-1.0, 1.0, 12)
     _, source_kernel = potential_operator_from_graph(source_graph)
     _, target_kernel = potential_operator_from_graph(target_graph)
     observer = np.array([[1.0, 0.0, -1.0]])

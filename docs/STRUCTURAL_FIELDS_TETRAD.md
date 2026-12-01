@@ -74,7 +74,7 @@ field). A partial observation is useful evidence, not a complete tetrad.
 The strict numeric `Network.tetrad()` API still rejects undefined curvature.
 
 `compute_unified_telemetry` retains independent `optional_sector_status` records
-for the auxiliary symplectic substrate, graph-wave pulse and nodal resonance
+for the graph-wave pulse and nodal resonance
 readout. Each records availability, its source and scope, and the exact owner
 error when unavailable. The legacy empty payload remains for compatibility;
 it must not be interpreted as a measured zero. Successful optional readout is
@@ -135,7 +135,7 @@ and Lagrangian snapshots as well as individual field functions.
 
 The array facades return an explicit `nodes` order matching graph iteration;
 mixed node-label types do not require sorting. Unified telemetry derives its
-composite maps and auxiliary substrate coordinates from the same base-field
+composite maps from the same base-field
 collection. A tensor snapshot has no measured temporal conservation quality:
 its compatibility key `conservation_quality` is `None`, accompanied by
 `conservation_sample_available=False` and a scope string. Use the existing

@@ -344,12 +344,6 @@ The [exact double-star witness](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#10-u3-exact-geom
 has an extra tangent obstructed at second order, so it supplies no finite
 relative-motion mechanism.
 
-The separate [structural-interface analyzer](../docs/STRUCTURAL_INTERFACE_THEORY.md)
-uses a configured advisory phase threshold, defaulting to pi/4. Its all-edge
-compliance score neither replaces the runtime's admitted neighbor subset nor
-selects Coupling or Resonance. A recommendation must still pass the actual
-word/context and live U3 checks before execution.
-
 ## 5. U4 — Bifurcation dynamics
 
 ### U4a: Triggers need handlers

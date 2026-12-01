@@ -50,14 +50,19 @@ developed:
   `docs/` and the eleven-node receiver study formerly archived here;
 - organized source ports, the maintained-parent and child hierarchy studies,
   collective winding and contact response, collective maintenance and assembly;
-- localized transport, the variational and gauge auxiliary models, and the
-  observational-interface application;
+- localized transport, the variational, gauge, symplectic and metriplectic
+  auxiliary models, and the observational-interface application;
 - physical correspondences, arithmetic, number-theory and Riemann studies, the
   parked research chapters and `applications/`;
 - the engine packages that only those lines used (`riemann`, `factorization`,
   `primality`) and engine modules that nothing reached (`parallel`, `sparse`,
   `multiscale`, `visualization`, `services`, `recipes`, the n-body and FFT
-  dispatch modules and four compatibility shims).
+  dispatch modules and four compatibility shims);
+- inside kept engine modules: the phase-information readers of the sine and
+  cubic source comparison (`physics/phase_response.py`), the inspection and
+  restoration adapters of the retired freeze formats
+  (`research/frozen_source.py`, `scripts/restore_frozen_source.py`) and the
+  particle labels of the winding read-out (`physics/emergent_particles.py`).
 
 Everything is recoverable from commit `4160b01ccd293ff710b42ac6c50017b49211db22`:
 

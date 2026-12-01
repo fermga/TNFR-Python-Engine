@@ -5,7 +5,6 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
-from tnfr.mathematics import number_theory
 from tnfr.mathematics._integer_admission import _integer_argument
 
 
@@ -52,7 +51,3 @@ def test_integer_admission_rejects_truncation_and_coercion(value):
         TypeError, match="^modulus must be an integer, not a truncated value$"
     ):
         _integer_argument(value, "modulus")
-
-
-def test_number_theory_retains_the_shared_reader_alias():
-    assert number_theory._integer_argument is _integer_argument

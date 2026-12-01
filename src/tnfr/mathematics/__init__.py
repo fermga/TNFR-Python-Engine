@@ -47,21 +47,6 @@ from .liouville import (
     store_liouvillian_spectrum,
 )
 from .metrics import dcoh, spectral_weighted_angle
-from .number_theory import (
-    ArithmeticStructuralTerms,
-    ArithmeticTNFRFormalism,
-    ArithmeticTNFRNetwork,
-    PrimeCertificate,
-    arithmetic_cayley_digraph,
-    power_residue_rank,
-    power_residue_set,
-    quadratic_residue_annotated_rank,
-    quadratic_residue_set,
-    residue_network_rank,
-    run_basic_validation,
-    unit_power_residue_set,
-    unitary_residue_set,
-)
 from .operators import CoherenceOperator, FrequencyOperator, SpectralExpectationOperator
 from .operators_factory import (
     make_coherence_operator,
@@ -230,21 +215,6 @@ __all__ = [
     "CacheStats",
     "CacheLevel",
     "cache_tnfr_computation",
-    # Number theory (prime emergence)
-    "ArithmeticTNFRFormalism",
-    "ArithmeticStructuralTerms",
-    "ArithmeticTNFRNetwork",
-    "PrimeCertificate",
-    "run_basic_validation",
-    # Arithmetic residue networks (structural-frequency rank, cyclotomy)
-    "quadratic_residue_set",
-    "power_residue_set",
-    "unit_power_residue_set",
-    "unitary_residue_set",
-    "arithmetic_cayley_digraph",
-    "residue_network_rank",
-    "power_residue_rank",
-    "quadratic_residue_annotated_rank",
 ]
 
 # Reuse the symbolic facade's existing export order without its module metadata.

@@ -349,15 +349,7 @@ def test_full_field_facade_reuses_one_real_canonical_snapshot(monkeypatch):
     assert result["conservation"]["structural_energy"] == pytest.approx(
         0.5 * sum(result["tensor_invariants"]["energy_density"])
     )
-    # The auxiliary block also consumes the same coordinates, without a graph recapture.
-    assert result["symplectic_substrate"]["phase_space_dimension"] == 4 * len(graph)
     assert result["optional_sector_status"] == {
-        "symplectic_substrate": {
-            "available": True,
-            "source": "tnfr.physics.symplectic_substrate",
-            "scope": "auxiliary_symplectic_model",
-            "error": None,
-        },
         "pulse": {
             "available": True,
             "source": "tnfr.physics.structural_diffusion.compute_emergent_pulse",
@@ -378,7 +370,6 @@ def test_full_field_facade_reuses_one_real_canonical_snapshot(monkeypatch):
 @pytest.mark.parametrize(
     "sector, error_message",
     [
-        ("symplectic_substrate", "n_nodes must be >= 1"),
         ("pulse", "This transport formula requires symmetric adjacency"),
         (
             "resonance",
@@ -389,14 +380,11 @@ def test_full_field_facade_reuses_one_real_canonical_snapshot(monkeypatch):
 def test_optional_telemetry_reports_real_domain_failure_per_sector(
     sector, error_message
 ):
-    if sector == "symplectic_substrate":
-        graph = nx.Graph()
-    else:
-        graph = nx.DiGraph([(0, 1)]) if sector == "pulse" else nx.path_graph(3)
-        for node in graph:
-            graph.nodes[node].update(theta=0.1 * node, delta_nfr=0.2 * node, nu_f=1.0)
-        if sector == "resonance":
-            graph.graph["COHERENCE"] = {"enabled": False}
+    graph = nx.DiGraph([(0, 1)]) if sector == "pulse" else nx.path_graph(3)
+    for node in graph:
+        graph.nodes[node].update(theta=0.1 * node, delta_nfr=0.2 * node, nu_f=1.0)
+    if sector == "resonance":
+        graph.graph["COHERENCE"] = {"enabled": False}
 
     result = fields.compute_unified_telemetry(graph)
     assert result[sector] == {}

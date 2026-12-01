@@ -664,6 +664,8 @@ mathematical model. Source recovery belongs to the
 | `tnfr.secure_config` and `tnfr.config.security` | No replacement in the engine. No engine path consumed these credential helpers; an application reads its own secrets from the process environment. |
 | `tnfr.cache` | Import the cache manager, graph caches and decorators from `tnfr.utils.cache`, and the hot-path configuration helpers from `tnfr.metrics.cache_utils`. The retired module only re-exported them. |
 | `tnfr.io` | Import JSON helpers from `tnfr.utils.io`. The module that raised a migration notice is gone, so the import now fails as a missing module. |
+| `tnfr.physics.EmergentParticle`, `classify_particle` and the winding read-out fields `particle_class`, `chirality`, `energy_density`, `charge_density_mean`, `is_quantized` | Use `WindingSector`, `classify_winding_sector` and the fields `winding_class`, `orientation_sign`, `global_energy_density_mean`, `global_q_density_mean`, `is_integral`. `Network.winding()` returns only these structural names; the read-out is a topological winding class, not a particle identification. |
+| The phase-information readers of `tnfr.physics.phase_response` (`assess_phase_moment_information`, `assess_phase_information_response`, `derive_phase_moment_motion`, `derive_sine_star_moment_closure` and their report classes) and owner-managed dispatch in `relational_report_to_dict` | Retired with the sine/cubic source comparison they served; they are recoverable from the [former owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/phase_response.py). `relational_report_to_dict` accepts the native relational reports only. |
 | `evaluate_bifurcation_risk` from `tnfr`, `tnfr.math`, `tnfr.mathematics` and `tnfr.math.symbolic` | No bifurcation detector replaces it. A threshold on supplied acceleration neither proves stability nor justifies automatic operator selection. `compute_second_derivative_symbolic()` retains the product-rule identity; actual event admission belongs to the operator contracts. |
 | `tnfr.operators.discover_operators`, `tnfr.operators.registry.discover_operators` and `structural_operator` | Remove the no-op discovery calls and decorator. `get_operator_class()` retains lazy class lookup and explicit subclass registration; `TNFR.operators()` owns the canonical contract inventory. Registering a class does not create a canonical operator contract. |
 | `tnfr.operators.registry.invalidate_operator_cache` and `get_operator_cache_stats` | Removed unused telemetry; the invalidation function did not clear a cache. Operator class lookup and actual graph/state cache invalidation keep their separate owners. |
@@ -1917,10 +1919,6 @@ See [Conditional relational capture](contracts/relational/RELATIONAL_CAPTURE_AND
 ### Validated conditional relational transit
 
 See [Validated conditional relational transit](contracts/relational/RELATIONAL_CAPTURE_AND_MEMORY.md#validated-conditional-relational-transit).
-
-### Exact cycle resultant sectors
-
-See [Exact cycle resultant sectors](contracts/relational/OBSERVATION_AND_INFORMATION.md#exact-cycle-resultant-sectors).
 
 ## Operator-event timeline
 

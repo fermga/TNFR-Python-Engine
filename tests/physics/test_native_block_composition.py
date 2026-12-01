@@ -146,7 +146,12 @@ def _observe_call(graph, *, scalar):
     The inner resolver delegates recursively. Only its outer invocation is
     one actual target request. Forced AL/EN rows come from the exact admission
     object consumed by this batch, with its incremented lag counts and priority.
-    No target is executed, reselected or substituted by this observer.
+    The batch admits before preparation, again after it and once more after
+    selection. It consumes the lag counts of the post-preparation record; here
+    preparation changes neither targets nor lag counts, so the first two
+    records agree, and the post-selection record must show those counts
+    consumed exactly once. No target is executed, reselected or substituted by
+    this observer.
     """
     selectors = base.selectors
     actual_preflight = selectors._preflight_glyph_batch
@@ -181,7 +186,26 @@ def _observe_call(graph, *, scalar):
     def observe_admission(*args, **kwargs):
         admission = actual_preflight(*args, **kwargs)
         if state["active"]:
-            assert state["admission"] is None
+            consumed = state["admission"]
+            if consumed is not None:
+                assert admission.nodes == consumed.nodes
+                assert admission.al_max == consumed.al_max
+                assert admission.en_max == consumed.en_max
+                if (admission.next_al, admission.next_en) != (
+                    consumed.next_al,
+                    consumed.next_en,
+                ):
+                    # Post-selection context: the lag record was consumed once.
+                    assert admission.next_al == {
+                        node: count + 1 for node, count in consumed.next_al.items()
+                    }
+                    assert admission.next_en == {
+                        node: count + 1 for node, count in consumed.next_en.items()
+                    }
+                    assert state["gate_count"] == state["primitive_count"] == 0
+                    return admission
+                # Re-admission after preparation precedes every selection.
+                assert state["selected"] == {}
             state["admission"] = admission
             state["forced"] = {
                 node: "AL" if admission.next_al[node] > admission.al_max else "EN"

@@ -69,16 +69,6 @@ def enforce_canonical_grammar(
     _decision_trace: list[Any] | None = None,
 ) -> Any: ...
 
-from .signal_confrontation import (
-    ModalRootDiagnostic,
-    NodalPredictionSkill,
-    SignalConfrontation,
-    confront_signal,
-    diagnose_modal_roots,
-    emergent_wave_fraction,
-    estimate_quality_factor,
-    nodal_prediction_skill,
-)
 from .soft_filters import (
     acceleration_norm,
     check_repeats,
@@ -86,12 +76,6 @@ from .soft_filters import (
     soft_grammar_filters,
 )
 from .spectral import NFRValidator
-from .temporal_interface import (
-    ProspectiveWarningComparison,
-    TemporalWarningCalibration,
-    calibrate_temporal_warning,
-    evaluate_prospective_warning,
-)
 from .unified_validation_system import ValidationConfig as ValidationConfig
 from .window import validate_window
 
@@ -158,16 +142,4 @@ __all__ = (
     "forecast_nodal_response",
     "score_nodal_forecast",
     "write_nodal_forecast",
-    "ModalRootDiagnostic",
-    "NodalPredictionSkill",
-    "SignalConfrontation",
-    "confront_signal",
-    "diagnose_modal_roots",
-    "emergent_wave_fraction",
-    "estimate_quality_factor",
-    "nodal_prediction_skill",
-    "ProspectiveWarningComparison",
-    "TemporalWarningCalibration",
-    "calibrate_temporal_warning",
-    "evaluate_prospective_warning",
 )

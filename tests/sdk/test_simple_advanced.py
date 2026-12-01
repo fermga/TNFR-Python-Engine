@@ -8,7 +8,6 @@ correctly exposed through the simplified Network API.
 from __future__ import annotations
 
 import math
-from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -761,14 +760,6 @@ class TestStructuralEquilibriumPrimitive:
         assert depi_mean == 1.0e308
         assert coherence == structural_coherence(dnfr_mean, depi_mean)
         assert coherence > 0.0
-
-    def test_number_theory_local_coherence_delegates(self):
-        """Arithmetic local coherence routes through the canonical kernel."""
-        from tnfr.mathematics.number_theory import ArithmeticTNFRFormalism as F
-        from tnfr.metrics.common import structural_coherence
-
-        assert F.local_coherence(2.0) == structural_coherence(2.0)
-        assert F.local_coherence(0.0) == 1.0
 
 
 class TestFractalResonantNode:

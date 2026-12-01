@@ -881,7 +881,7 @@ law or exact pointwise derivatives. Event resolution and physical clock
 calibration remain separate obligations.
 
 Likewise `E_D=1/2*x^T(D-W)x` is a conditional transport energy, while the
-tetrad sum of squares and auxiliary substrate Hamiltonian are other functionals.
+tetrad sum of squares is another functional.
 Adding quantities with different raw units requires scales/metric coefficients.
 Packing curvature and current into a complex number supplies neither their
 unit conversion nor a physical quantum state. The existing variational and

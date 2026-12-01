@@ -1650,57 +1650,21 @@ admissible-isomorphism test rather than merely charging a nonzero distance.
 
 ## 3. Dissipative-symplectic direct product
 
-Let `z` be the `4N`-dimensional harmonic substrate coordinate and `x` the EPI
-field. Define
-
-```text
-X = (z,x),
-H = (1/2)||z||^2,
-V = (1/2)x^T Bx,
-J = diag(J_sub,0),
-G = diag(0,diag(nu_i/d_i)).
-```
-
-Then
-
-```text
-X' = J grad(H) - G grad(V)
-```
-
-simultaneously reproduces the specified auxiliary harmonic-substrate flow and
-fixed symmetric EPI diffusion. The degeneracy identities
-
-```text
-J grad(V) = 0,             G grad(H) = 0
-```
-
-give `H'=0` and `V'<=0`. This is an exact metriplectic-style **direct product**.
-[`verify_metriplectic_product`](../src/tnfr/physics/metriplectic.py) checks the
-antisymmetry, positive semidefiniteness, degeneracies and both vector-field
-residuals.
-
-The graph's stored `DeltaNFR` initializes part of the auxiliary coordinate `z`
-through `Phi_s` and `J_DeltaNFR`. The dissipative EPI block nevertheless
-constructs its pressure independently as `p_epi=-D^-1 Bx` from the `weight`
-conductance and supplied EPI. It does not replace the stored value. The
-certificate returns
-`stored_pressure_consistency_residual=||DeltaNFR_stored-p_epi||_2` and the
-separate relative-tolerance decision `stored_pressure_matches_epi_channel`.
-Neither is included in `is_decoupled_metriplectic_bridge`: the block-product
-identity can pass while stored pressure contains other channels or is otherwise
-inconsistent with pure-EPI diffusion. A caller asserting a pure-EPI graph state
-must therefore require both the bridge Boolean and the pressure-consistency
-Boolean. This separation is exercised by
-[`test_metriplectic_product.py`](../tests/physics/test_metriplectic_product.py).
-
-The cross blocks are zero, so the result does not derive how a pulse changes
-EPI relaxation or how dissipation feeds back into the substrate. A coupled
-bridge requires a TNFR derivation and preservation of the realizable graph-field
-image, as well as its stated balance laws. Nonzero cross tensors alone are
-insufficient. Fixed mutual-singleton P2 already excludes nonzero continuous
-harmonic evolution of the same geometric read-outs; its fixed-phase pure-EPI
-potential/flux sector instead has a closed dissipative law with rate
-`nu_0+nu_1`. The exact proof and production regressions are centralized in
+This construction was retired with the auxiliary symplectic substrate; the
+[derivation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_SCALE_GEOMETRY_AND_BRIDGE.md#3-dissipative-symplectic-direct-product)
+and its checker
+[`metriplectic.py`](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/metriplectic.py)
+remain recoverable. Its result is negative for a bridge. Placing that
+isotropic oscillator and fixed symmetric EPI diffusion in one block equation
+`X' = J grad(H) - G grad(V)` conserves `H` and dissipates `V` exactly, and
+the cross blocks are zero. It therefore does not derive how a pulse changes
+EPI relaxation or how dissipation feeds back into the oscillator. A coupled
+bridge requires a TNFR derivation and preservation of the realizable
+graph-field image, as well as its stated balance laws. Nonzero cross tensors
+alone are insufficient. Fixed mutual-singleton P2 already excludes nonzero
+continuous harmonic evolution of the same geometric read-outs; its fixed-phase
+pure-EPI potential/flux sector instead has a closed dissipative law with rate
+`nu_0+nu_1`. The exact proof is in
 [the variational note, section 3.7](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#37-p2-read-out-realizability-obstruction-and-derived-flow).
 Broader TNFR-derived realizability and coupling remain open under S12.
 
@@ -1802,8 +1766,8 @@ A passing Boolean demonstrates simultaneous endpoint membership in this shared
 restricted numerical hypothesis class under the declared tolerance. It does not
 certify a trajectory or persistence between the endpoints. Phase dynamics,
 nonlinear or multichannel pressure,
-operator histories and words, S15 inverse identification, REMESH/nesting,
-changing support/topology and nonzero dissipative-symplectic coupling remain
+operator histories and words, S15 inverse identification, REMESH/nesting and
+changing support/topology remain
 open. The exact L1 coherence level-set result also remains a separate theorem;
 the current S16 Boolean does not consume it. Explicit `length` values contribute
 to the numeric state distance; they may still differ unless the caller includes
@@ -1870,8 +1834,8 @@ also evaluates the analytic fixed-generator semigroup numerically through the sy
 `H^(-1/2) B H^(-1/2)`. The fine solution is closer at every noninitial common
 time in this experiment. This finite result does not prove numerical
 convergence or its order. Phase evolution, nonlinear/multichannel pressure,
-operator histories, REMESH/nesting, adaptive/event timesteps, changing support
-and nonzero metriplectic cross-coupling remain open.
+operator histories, REMESH/nesting, adaptive/event timesteps and changing
+support remain open.
 
 ## Section link directory
 

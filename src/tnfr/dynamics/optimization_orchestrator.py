@@ -1,8 +1,8 @@
 """Evidence-aware coordination of TNFR computational strategies.
 
 The orchestrator dispatches nodal proposals, the scoped FFT EPI-diffusion
-realization, adelic trace interpolation, and structural-field memoization. It
-records elapsed wall time and cache counters when an engine exposes them.
+realization and structural-field memoization. It records elapsed wall time and
+cache counters when an engine exposes them.
 Speedup and process-memory claims require an explicit measured baseline; absent
 that evidence, their authoritative values are ``None`` in
 ``details["performance_measurements"]``. Legacy scalar result fields retain
@@ -44,7 +44,6 @@ except ImportError:
 
 # Import all optimization engines
 try:
-    from .adelic import AdelicDynamics
     from .fft_engine import FFTDynamicsEngine, create_fft_engine
     from .nodal_optimizer import NodalEquationOptimizer, create_nodal_optimizer
     from .structural_cache import StructuralCoherenceCache, get_structural_cache
@@ -55,7 +54,6 @@ except ImportError:
 
 # Operational engine-tuning knobs (not TNFR physics) → tnfr.constants.operational
 from ..constants.operational import (
-    OPT_ORCH_ARITHMETIC_BOOST_CANONICAL,
     OPT_ORCH_BEST_THRESHOLD_CANONICAL,
     OPT_ORCH_DENSE_BOOST_CANONICAL,
     OPT_ORCH_DENSITY_THRESHOLD_CANONICAL,
@@ -71,7 +69,6 @@ class OptimizationStrategy(Enum):
     AUTO = "auto"  # Automatic selection
     SPECTRAL_FFT = "spectral_fft"  # Public compatibility name for spectral methods
     NODAL_VECTORIZED = "nodal_vec"  # Vectorized nodal equation
-    ADELIC_CACHE = "adelic_cache"  # Cached trace computations
     STRUCTURAL_MEMO = "struct_memo"  # Structural field memoization
     HYBRID = "hybrid"  # Combination approach
 
@@ -85,11 +82,6 @@ class _OptimizationOptions(TypedDict, total=False):
     num_steps: int
     dt: float
     nodal_residual_tolerance: float
-    t_start: float
-    t_end: float
-    landscape_resolution: int
-    verification_samples: int
-    adelic_interpolation_tolerance: float
 
 
 def validate_fft_epi_diffusion_dispatch(
@@ -157,17 +149,6 @@ def _finite_real(value: Any, label: str, *, nonnegative: bool = False) -> float:
     if not math.isfinite(result) or (nonnegative and result < 0.0):
         qualifier = "nonnegative finite" if nonnegative else "finite"
         raise TNFRValueError(f"{label} must be a {qualifier} real scalar")
-    return result
-
-
-def _positive_integer(value: Any, label: str) -> int:
-    """Return a strictly positive non-Boolean integer."""
-
-    if isinstance(value, (bool, np.bool_)) or not isinstance(value, Integral):
-        raise TNFRValueError(f"{label} must be a positive integer")
-    result = int(value)
-    if result <= 0:
-        raise TNFRValueError(f"{label} must be a positive integer")
     return result
 
 
@@ -309,12 +290,10 @@ class TNFROptimizationOrchestrator:
                 get_structural_cache()
             )
             self.fft_engine: "FFTDynamicsEngine | None" = create_fft_engine()
-            self.adelic_engine: "AdelicDynamics | None" = AdelicDynamics()
         else:
             self.nodal_optimizer = None
             self.structural_cache = None
             self.fft_engine = None
-            self.adelic_engine = None
 
         # Performance tracking
         self.optimization_history: list[OptimizationResult] = []
@@ -351,10 +330,6 @@ class TNFROptimizationOrchestrator:
         # Nodal proposal service is eligible above the configured size band.
         if num_nodes > 10:
             available_strategies.append(OptimizationStrategy.NODAL_VECTORIZED)
-
-        # Adelic trace interpolation is scoped to its declared operation labels.
-        if operation_type in ["temporal", "arithmetic", "trace"]:
-            available_strategies.append(OptimizationStrategy.ADELIC_CACHE)
 
         # Structural memoization remains an available read-only service.
         available_strategies.append(OptimizationStrategy.STRUCTURAL_MEMO)
@@ -429,11 +404,6 @@ class TNFROptimizationOrchestrator:
                     # Operational medium-size policy multiplier.
                     score *= OPT_ORCH_VECTORIZED_BOOST_CANONICAL
 
-            elif strategy == OptimizationStrategy.ADELIC_CACHE:
-                if profile.operation_type in ["temporal", "arithmetic"]:
-                    # Operational adelic-label policy multiplier.
-                    score *= OPT_ORCH_ARITHMETIC_BOOST_CANONICAL
-
             # Density preferences
             if strategy == OptimizationStrategy.SPECTRAL_FFT:
                 if (
@@ -481,8 +451,6 @@ class TNFROptimizationOrchestrator:
                 result = self._execute_fft_optimization(G, operation, **kwargs)
             elif selected_strategy == OptimizationStrategy.NODAL_VECTORIZED:
                 result = self._execute_nodal_optimization(G, operation, **kwargs)
-            elif selected_strategy == OptimizationStrategy.ADELIC_CACHE:
-                result = self._execute_adelic_optimization(G, operation, **kwargs)
             elif selected_strategy == OptimizationStrategy.STRUCTURAL_MEMO:
                 result = self._execute_structural_optimization(G, operation, **kwargs)
             elif selected_strategy == OptimizationStrategy.HYBRID:
@@ -763,126 +731,6 @@ class TNFROptimizationOrchestrator:
             },
         )
 
-    def _execute_adelic_optimization(
-        self, G: Any, operation: str, **kwargs: Unpack[_OptimizationOptions]
-    ) -> OptimizationResult:
-        """Precompute an adelic trace grid and verify interpolation residuals."""
-
-        del G
-        if not self.adelic_engine:
-            return _unavailable_result(
-                OptimizationStrategy.ADELIC_CACHE,
-                "Adelic engine not available",
-            )
-
-        t_start = _finite_real(kwargs.get("t_start", 10.0), "t_start")
-        t_end = _finite_real(kwargs.get("t_end", 20.0), "t_end")
-        if t_end <= t_start:
-            raise TNFRValueError("t_end must be greater than t_start")
-        resolution = _positive_integer(
-            kwargs.get("landscape_resolution", 1000),
-            "landscape_resolution",
-        )
-        if resolution < 2:
-            raise TNFRValueError("landscape_resolution must be at least 2")
-        sample_count = _positive_integer(
-            kwargs.get("verification_samples", 100),
-            "verification_samples",
-        )
-        interpolation_tolerance = _finite_real(
-            kwargs.get("adelic_interpolation_tolerance", 1e-3),
-            "adelic_interpolation_tolerance",
-            nonnegative=True,
-        )
-
-        local_start = time.perf_counter()
-        self.adelic_engine.precompute_trace_landscape(
-            t_start, t_end, resolution=resolution
-        )
-        test_times = np.linspace(t_start, t_end, sample_count)
-        interpolated = np.asarray(
-            [self.adelic_engine.compute_geometric_trace(float(t)) for t in test_times],
-            dtype=float,
-        )
-
-        primes = np.asarray(self.adelic_engine.primes, dtype=float)
-        frequencies = np.asarray(self.adelic_engine.nu_f, dtype=float)
-        if (
-            primes.ndim != 1
-            or frequencies.shape != primes.shape
-            or np.any(primes <= 0.0)
-            or not np.all(np.isfinite(primes))
-            or not np.all(np.isfinite(frequencies))
-        ):
-            raise TNFRValueError("Adelic prime and frequency arrays are inconsistent")
-        weights = frequencies / np.sqrt(primes)
-        direct = np.abs(
-            np.sum(
-                np.exp(1j * np.outer(test_times, frequencies)) * weights,
-                axis=1,
-            )
-        )
-        residual = np.abs(interpolated - direct)
-        max_residual = float(np.max(residual)) if residual.size else 0.0
-        verified = bool(
-            np.all(np.isfinite(interpolated))
-            and np.all(np.isfinite(direct))
-            and math.isfinite(max_residual)
-            and max_residual <= interpolation_tolerance
-        )
-        local_elapsed = time.perf_counter() - local_start
-
-        trace_cache = getattr(self.adelic_engine, "_trace_cache", None)
-        managed_cache_bytes: int | None = None
-        if isinstance(trace_cache, tuple) and len(trace_cache) == 2:
-            managed_cache_bytes = sum(
-                int(np.asarray(component).nbytes) for component in trace_cache
-            )
-        managed_memory_mb = (
-            managed_cache_bytes / (1024.0 * 1024.0)
-            if managed_cache_bytes is not None
-            else None
-        )
-
-        return OptimizationResult(
-            strategy_used=OptimizationStrategy.ADELIC_CACHE,
-            execution_time=local_elapsed,
-            speedup_factor=1.0,
-            cache_hits=0,
-            cache_misses=0,
-            memory_used_mb=managed_memory_mb or 0.0,
-            accuracy_preserved=verified,
-            details={
-                "operation": operation,
-                "trace_evaluations": sample_count,
-                "landscape_resolution": resolution,
-                "performance_measurements": _performance_measurements(
-                    memory_used_mb=managed_memory_mb,
-                    trace_evaluations_per_second=(
-                        sample_count / local_elapsed if local_elapsed > 0.0 else None
-                    ),
-                    memory_scope=(
-                        "managed_trace_grid_only"
-                        if managed_cache_bytes is not None
-                        else None
-                    ),
-                ),
-                "cache_measurements": {
-                    "hits": None,
-                    "misses": None,
-                    "landscape_interpolation_evaluations": sample_count,
-                },
-                "accuracy_verification": {
-                    "basis": "interpolated_trace_against_direct_formula",
-                    "max_absolute_residual": max_residual,
-                    "tolerance": interpolation_tolerance,
-                    "verification_samples": sample_count,
-                    "passed": verified,
-                    "baseline_comparison_performed": True,
-                },
-            },
-        )
-
     def _execute_structural_optimization(
         self, G: Any, operation: str, **kwargs: Unpack[_OptimizationOptions]
     ) -> OptimizationResult:
@@ -1106,7 +954,6 @@ class TNFROptimizationOrchestrator:
                 "nodal_optimizer": self.nodal_optimizer is not None,
                 "structural_cache": self.structural_cache is not None,
                 "fft_engine": self.fft_engine is not None,
-                "adelic_engine": self.adelic_engine is not None,
             },
             "cache_available": self.structural_cache is not None,
         }

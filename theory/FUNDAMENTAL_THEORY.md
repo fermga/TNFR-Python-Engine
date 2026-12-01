@@ -1067,42 +1067,20 @@ The connected homogeneous formulas require their stated assumptions; the
 spectral stability of nonstationary modes does not alone settle stationary
 sources, nonlinear operator gains, or general U2 compliance.
 
-### 7.2 Auxiliary Symplectic Substrate
-
-The substrate implementation specifies an ambient phase space with pairs
-(K_φ, J_φ) and (Φ_s, J_ΔNFR). Its isotropic Hamiltonian is
-
-    H_sub = ½ Σ_i (K_φ² + J_φ² + Φ_s² + J_ΔNFR²),
-
-with the phase-gradient term treated as a fixed background in the corresponding
-readout. The canonical symplectic form and harmonic flow are well-defined on
-these independent ambient coordinates. Hamiltonian flow preserves symplectic
-form and phase volume; that theorem does not certify all 13 implemented
-operator maps.
-
-The isotropic model has its specified U(1)/U(2) invariances and oscillator
-charges. Action-angle coordinates apply away from zero actions; singular
-levels and global quotient topology need separate treatment. Extracting
-coordinates from a graph can impose dependencies that an ambient-coordinate
-certificate does not remove.
-
-**Implementation:** [symplectic_substrate.py](../src/tnfr/physics/symplectic_substrate.py).
-See its current certificate assumptions and
-[the variational note](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md).
-
-### 7.3 Orthogonal Structure and the Overdamped Projection
+### 7.2 Orthogonal Structure and the Overdamped Projection
 
 A separately specified damped graph wave with stiffness L_rw has an
 overdamped diffusion limit under its damping, time-scale, and coordinate
-assumptions. The isotropic substrate evolves with identity stiffness, so the
-graph-wave calculation is not a derivation of the full nodal equation from
-that substrate.
+assumptions. That calculation is not a derivation of the full nodal equation.
 
 Likewise an orthogonal decomposition of selected graph currents is a result
 in its specified graph metric. It does not establish a universal orthogonal
 decomposition of every four-channel nonlinear evolution. The exact EPI
-Dirichlet gradient flow, the graph-wave approximation, and the independent
-harmonic substrate should be reported separately.
+Dirichlet gradient flow and the graph-wave approximation should be reported
+separately. The auxiliary ambient
+[symplectic substrate](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/symplectic_substrate.py),
+an isotropic oscillator on independent field coordinates that the nodal flow
+does not derive, was retired.
 
 ---
 <a id="8-empirical-validation"></a>
@@ -1152,7 +1130,6 @@ A test count measures tested behavior; it does not establish an open theorem.
 | Integrity monitor | `src/tnfr/physics/integrity.py` |
 | Canonical constants | `src/tnfr/constants/canonical.py` |
 | SDK access (tetrad, conservation) | `src/tnfr/sdk/simple.py` |
-| Auxiliary symplectic substrate | `src/tnfr/physics/symplectic_substrate.py` |
 | Structural diffusion (transport) | `src/tnfr/physics/structural_diffusion.py` |
 | Test suite | `tests/` (current executable verification; counts are obtained from pytest) |
 

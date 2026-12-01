@@ -1,4 +1,4 @@
-"""SymPy scalar expression, equation, and arithmetic APIs consumed by TNFR."""
+"""SymPy scalar expression and equation APIs consumed by TNFR."""
 
 from collections.abc import Callable, Iterable, Mapping
 from typing import Literal, Protocol, TypeAlias, overload
@@ -45,9 +45,6 @@ class Rational(Expr):
     def __new__(
         cls, p: int, q: int | None = ..., gcd: int | None = ...
     ) -> Rational: ...
-
-class Integer(Rational):
-    def __new__(cls, i: int) -> Integer: ...
 
 class Mul(Expr):
     @overload
@@ -123,23 +120,3 @@ class _ExpressionPrinter(Protocol):
 
 latex: _ExpressionPrinter
 pretty: _ExpressionPrinter
-
-def isprime(n: int) -> bool: ...
-def divisor_count(n: int, modulus: int = ..., proper: bool = ...) -> int | Integer: ...
-
-class _DivisorSigma(Protocol):
-    def __call__(self, n: int, k: int = ...) -> Integer: ...
-
-divisor_sigma: _DivisorSigma
-
-def factorint(
-    n: int,
-    limit: int | None = ...,
-    use_trial: bool = ...,
-    use_rho: bool = ...,
-    use_pm1: bool = ...,
-    use_ecm: bool = ...,
-    verbose: bool = ...,
-    visual: Literal[False] | None = ...,
-    multiple: Literal[False] = ...,
-) -> dict[int, int]: ...

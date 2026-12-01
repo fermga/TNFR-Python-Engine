@@ -40,34 +40,35 @@ Documentation
 - Individual engine docs in each subdirectory
 """
 
-# Import all engines for convenient access
-try:
-    from .self_optimization.engine import TNFRSelfOptimizingEngine
+from importlib import import_module
+from typing import Any
 
-    __all__ = ["TNFRSelfOptimizingEngine"]
-except ImportError:
-    __all__ = []
+# The engines import one another through this hub. Resolving the four exports
+# on first access keeps a half-initialized engine from silently dropping out
+# of the hub, which an eager import here did depending on the import order.
+_EXPORT_MODULES = {
+    "TNFRSelfOptimizingEngine": ".self_optimization.engine",
+    "TNFREmergentPatternEngine": ".pattern_discovery.mathematical_patterns",
+    "FFTDynamicsEngine": ".computation.fft_engine",
+    "TNFREmergentIntegrationEngine": ".integration.emergent_integration",
+}
 
-try:
-    from .pattern_discovery.mathematical_patterns import TNFREmergentPatternEngine
+__all__ = list(_EXPORT_MODULES)
 
-    __all__.append("TNFREmergentPatternEngine")
-except ImportError:
-    pass
 
-try:
-    from .computation.fft_engine import FFTDynamicsEngine
+def __getattr__(name: str) -> Any:
+    try:
+        module_name = _EXPORT_MODULES[name]
+    except KeyError:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}") from None
+    value = getattr(import_module(module_name, __name__), name)
+    globals()[name] = value
+    return value
 
-    __all__.append("FFTDynamicsEngine")
-except ImportError:
-    pass
 
-try:
-    from .integration.emergent_integration import TNFREmergentIntegrationEngine
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | set(__all__))
 
-    __all__.append("TNFREmergentIntegrationEngine")
-except ImportError:
-    pass
 
 # Version info
 __version__ = "0.0.1"
