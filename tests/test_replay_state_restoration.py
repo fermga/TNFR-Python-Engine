@@ -1,8 +1,4 @@
-"""Core trace snapshots retain detached recorded state.
-
-Retired lab-specific replay controls are recoverable through
-applications/factorization-lab/RETIREMENT.json.
-"""
+"""Trace snapshots retain detached recorded state."""
 
 from types import MappingProxyType
 
@@ -45,20 +41,3 @@ def test_recorded_trace_detaches_custom_field_and_nested_proxy():
     values["nested"]["values"].append(9)
     assert snapshot["items"] == [1]
     assert snapshot["nested"]["values"] == [2]
-
-
-def test_default_trace_context_detaches_transition_inputs_and_saved_history():
-    from tnfr.core.default_implementations import DefaultTraceContext
-
-    graph = nx.Graph()
-    pre = {"coherence": 0.5, "nested": [1]}
-    post = {"coherence": 0.8, "nested": [2]}
-    with DefaultTraceContext(graph) as context:
-        context.record_transition("IL", pre, post)
-        pre["nested"].append(9)
-        post["coherence"] = 0.1
-    saved = graph.graph["_trace_transitions"][0]
-    assert saved["pre"]["nested"] == [1]
-    assert saved["post"]["coherence"] == 0.8
-    context.transitions[0]["post"]["nested"].append(9)
-    assert saved["post"]["nested"] == [2]

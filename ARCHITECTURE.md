@@ -342,8 +342,8 @@ boundaries.
 
 ### Orchestration and public APIs
 
-- `tnfr.core` defines service protocols, default implementations, and the
-  dependency container.
+- `tnfr.core.exceptions` holds the exception hierarchy shared with the
+  computational backends.
 - `tnfr.sdk` provides the supported Simple and fluent user interfaces.
 - `tnfr.engines` groups optimization, discovery, integration, and computation
   services that build on the canonical core.

@@ -7,9 +7,7 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
-from tnfr.errors import TNFRValueError
 from tnfr.metrics.common import validate_structural_coherence
-from tnfr.security.validation import validate_coherence_value
 from tnfr.validation.unified_validation_system import TNFRUnifiedValidationSystem
 
 
@@ -18,7 +16,6 @@ from tnfr.validation.unified_validation_system import TNFRUnifiedValidationSyste
 )
 def test_coherence_validators_accept_the_closed_unit_interval(value: float) -> None:
     assert validate_structural_coherence(value) == value
-    assert validate_coherence_value(value) == value
     result = TNFRUnifiedValidationSystem().validate_coherence(value)
     assert result.is_valid is True
     assert result.validated_value == value
@@ -29,8 +26,6 @@ def test_coherence_validators_reject_the_same_invalid_domain(value: object) -> N
     expected = TypeError if isinstance(value, bool) else ValueError
     with pytest.raises(expected):
         validate_structural_coherence(value)
-    with pytest.raises(TNFRValueError):
-        validate_coherence_value(value)
 
     result = TNFRUnifiedValidationSystem().validate_coherence(value)
     assert result.is_valid is False
@@ -42,9 +37,8 @@ def test_coherence_validators_reject_the_same_invalid_domain(value: object) -> N
     [Fraction(1, 2**1075), Fraction(-1, 2**1075), Fraction(2**55 + 1, 2**55)],
 )
 def test_coherence_values_cannot_round_into_an_admitted_boundary(value):
-    for validate in (validate_structural_coherence, validate_coherence_value):
-        with pytest.raises((ValueError, TNFRValueError)):
-            validate(value)
+    with pytest.raises(ValueError):
+        validate_structural_coherence(value)
     assert not TNFRUnifiedValidationSystem().validate_coherence(value).is_valid
 
 
@@ -52,5 +46,4 @@ def test_coherence_values_cannot_round_into_an_admitted_boundary(value):
 def test_coherence_admission_uses_the_shared_raw_real_domain(value):
     with pytest.raises(TypeError):
         validate_structural_coherence(value)
-    with pytest.raises(TNFRValueError):
-        validate_coherence_value(value)
+    assert not TNFRUnifiedValidationSystem().validate_coherence(value).is_valid
