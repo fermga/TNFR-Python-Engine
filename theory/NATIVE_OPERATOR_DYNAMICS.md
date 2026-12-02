@@ -59,6 +59,7 @@ successor debts are zero and one. Different eligibility information therefore
 need not cause different realized actions. This distinguishes the new actual
 selector witness from an admission-only counterexample.
 
+<a id="native-lag-rule"></a>
 **Restricted sufficient policy memory.** Suppose every base proposal is Coherence,
 the proposed Emission, Reception (EN) and Coherence actions pass live admission,
 no execution fails, and
@@ -701,7 +702,8 @@ and descent of collective operators therefore remain separate research goals.
 
 The native path already generates real actions from supplied state and memory;
 its admissibility predicates do not uniquely select a competing action. For one
-original target, after once-incrementing waiting counts, the request is
+original target, after once-incrementing waiting counts, the request is the
+[lag rule](#native-lag-rule) with the configured selector as its base choice:
 
 ```text
 r_i = AL if a_i+1 > L,
@@ -1113,7 +1115,8 @@ hard-clipped Emission can return a uniform endpoint.
 The default `alpha+beta` is approximately `0.9417`, above `si_hi=0.5`.
 Consequently every base proposal is Coherence, including for nonuniform form.
 The selector prepares these inputs before any event; it does not recompute
-them between targets. The existing increment-before-comparison policy gives
+them between targets. The existing increment-before-comparison policy, the
+[lag rule](#native-lag-rule) at the default limits `L=5`, `E=3`, gives
 
 ```text
 g_i = AL if a_i >= 5, else EN if e_i >= 3, else IL.
@@ -1392,7 +1395,9 @@ Si_i = alpha*v_i/V + beta*(1-|d_i|/pi)
        + gamma*(1-|p_i|/P),
 ```
 
-where the normalized pressure is zero when `P=0`. The phasor mean belongs to
+where the normalized pressure is zero when `P=0`. Dropping that nonnegative
+term is the [node-wise bound](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#sense-index-capacity-bound)
+of the selector owner. The phasor mean belongs to
 the common lift interval, hence `|d_i|<=D`. Consequently
 
 ```text
@@ -2051,7 +2056,7 @@ J_i = h*(B_i+[-R_i,R_i]).
 
 Both fine post-Coherence pressures belong to `J_i`. Their possible signs are
 not reconstructed from a mean. A positive capacity hull `[v_min,v_max]` and
-zero phase give `Si>=alpha*v_min/v_max+beta`; the stated sources satisfy the
+zero phase give `Si>=alpha*v_min/v_max+beta` by the same node-wise bound; the stated sources satisfy the
 default high cut with a strict margin. This admits Coherence (IL) everywhere
 before any lag override, independently of normalized pressure. Live grammar
 and scalar domains are still required. Without this Si certificate, the
@@ -3352,7 +3357,9 @@ The common phase arc persists under these four events and the default
 coordinator, but this alone does not admit a later Resonance subset.
 
 **Actual lag policy.** For incoming Emission/Reception lags `a,e`, first set
-`A=a+1,E=e+1`. The native effective request and successor lags are
+`A=a+1,E=e+1`. Here `A,E` are the incremented lags, whereas the
+[lag rule](#native-lag-rule) writes `L,E` for the limits, here 5 and 3; the
+rows below are that rule in incremented form. The native effective request and successor lags are
 
 ```text
 A>5:           AL, (0,min(E,3)),

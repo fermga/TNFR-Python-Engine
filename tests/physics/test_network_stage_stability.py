@@ -390,3 +390,73 @@ def test_repetition_count_is_strictly_positive_integer(repetitions) -> None:
             fixed_support_declared=True,
             repetitions=repetitions,
         )
+
+
+def _unit_conductance_euler_map(
+    graph: nx.Graph, exposure: Fraction
+) -> tuple[tuple[Fraction, ...], ...]:
+    """``I - exposure * L_rw`` of the unit-conductance support, row by row."""
+    nodes = list(graph)
+    rows = []
+    for target in nodes:
+        neighbours = list(graph.neighbors(target))
+        row = {node: Fraction(0) for node in nodes}
+        row[target] = 1 - exposure
+        for neighbour in neighbours:
+            row[neighbour] += exposure / len(neighbours)
+        rows.append(tuple(row[node] for node in nodes))
+    return tuple(rows)
+
+
+def test_reception_stage_is_the_euler_map_of_unit_conductance_diffusion() -> None:
+    topology = nx.path_graph(4)
+    for (left, right), weight in zip(topology.edges, (3.0, 0.5, 2.0)):
+        topology.edges[left, right]["weight"] = weight
+    graph = _graph(
+        topology=topology,
+        epi=(0.0, 0.2, 0.9, 0.4),
+        phase=(0.0, 0.1, 0.2, 0.3),
+    )
+
+    step = certify_reception_all_target_stage(graph, fixed_support_declared=True).steps[
+        0
+    ]
+
+    # One explicit-Euler step of x' = -nu L_rw x with dt * nu = m at every node;
+    # the handler reads an unweighted mean, so the edge weights do not enter.
+    assert step.exact_mix_factor == Fraction(1, 4)
+    assert step.ideal_real_stage_map == _unit_conductance_euler_map(
+        graph, Fraction(1, 8) * Fraction(2)
+    )
+
+
+@pytest.mark.parametrize("size, undamped", [(4, True), (5, False)])
+def test_full_reception_mix_leaves_the_bipartite_mode_undamped(size, undamped) -> None:
+    graph = _graph(
+        topology=nx.cycle_graph(size),
+        epi=tuple(0.1 * (index + 1) for index in range(size)),
+        phase=(0.0,) * size,
+    )
+
+    result = certify_reception_all_target_stage(
+        graph, fixed_support_declared=True, mix_factor=1.0
+    )
+    stage = result.steps[0].ideal_real_stage_map
+
+    assert stage == _unit_conductance_euler_map(graph, Fraction(1))
+    alternating = tuple(Fraction((-1) ** index) for index in range(size))
+    image = tuple(
+        sum(entry * value for entry, value in zip(row, alternating)) for row in stage
+    )
+    # m * lambda_max = 2 exactly on a bipartite support: the factor is -1.
+    assert (image == tuple(-value for value in alternating)) is undamped
+    gain = result.exact_represented_repeated_energy_gain_bound
+    if undamped:
+        assert gain == 1
+    else:
+        # The odd cycle keeps max |1 - lambda| = cos(pi/5), so the energy
+        # factor is (3 + sqrt(5))/8 and its rational bound stays below one.
+        assert (3.0 + 5.0**0.5) / 8.0 <= float(gain) < 0.66
+    assert (
+        result.represented_asymptotic_disagreement_convergence_certified is not undamped
+    )

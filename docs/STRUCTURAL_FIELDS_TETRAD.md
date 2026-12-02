@@ -565,7 +565,7 @@ readers, each with its documented default.
 | Phase-gradient warning | π/16 | Selected early-warning level |
 | Curvature maximum | π | Exact wrapped-angle bound |
 | Curvature warning | 0.9π | Selected margin below π |
-| Correlation-length comparisons | Diameter and configured mean-distance ratios | Diagnostic policy, not a proof of criticality |
+| Coherence-length comparisons | Diameter and configured mean-distance ratios | Diagnostic policy, not a proof of criticality |
 
 Record the baseline, node aggregation, pressure scale, graph geometry, and
 operator sequence for potential drift. Crossing a threshold flags a policy

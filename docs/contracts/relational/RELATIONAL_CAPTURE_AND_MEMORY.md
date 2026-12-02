@@ -375,7 +375,9 @@ This is an ideal family declaration, not admission of a materialized graph.
 For `D*v = v_(i+1)-v_(i-1)` and `kappa=target_sector*2*pi/5`, the exact
 `cyclic_pairing=u.T*D*v` supplies
 `C=w*sin(kappa)*cyclic_pairing/(10*e*beta*pi*cos(kappa)^2)`.
-The limiting lifted phase shift is `C*epsilon^2+O(epsilon^3)`.
+The limiting lifted phase shift is `C*epsilon^2+O(epsilon^3)`. This `C` is
+the quadratic coefficient of the report; the theory chapter reserves `C` for
+`cos(kappa)` and writes the coefficient out.
 The positive common capacity cancels from C; it still affects the clock
 and the response to an added connection. A zero pairing makes this quadratic
 term zero, without proving the absence of all higher-order memory.
@@ -767,18 +769,20 @@ The first unresolved tube is retained without automatic step refinement.
 `to_dict()` reuses exact SDK dataclass projection, preserving rational bounds;
 it does not authenticate publicly constructed certificates.
 
-The retired [frozen producer](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/benchmarks/relational_seeded_response.py) separates
-preparation from response, retains source archives and never overwrites a
+The retired [frozen producer](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/benchmarks/relational_seeded_response.py) separated
+preparation from response, retained source archives and never overwrote a
 record. A separately identified numerical correction retains its prior-record
 hash and cannot be described as an independent blind replication. This proof
 API is not a new operator, event law or SDK graph-projection workflow.
 
-Its `target-budget` study retains the same ideal initial state and law, starting
-at zero with default total horizon one. An explicit exact rational `horizon`
-can declare a separate bounded continuation (at most 256 steps); it must match
-at preparation and evaluation. The short study's horizon is fixed.
-The protocol declares the strict sign test
-before evaluation. `passed` means full-horizon admission, the declared endpoint
+Its `target-budget` study retained the same ideal initial state and law,
+starting at zero with default total horizon one; an explicit exact rational
+`horizon` declared a separate bounded continuation (at most 256 steps) that
+had to match at preparation and evaluation. The protocol declared the strict
+sign test before evaluation. The producer is no longer in the tree and none of
+its options can be called; its retained records keep these fields, which the
+[retained-response audit](../../../tests/physics/test_relational_seeded_response.py)
+reads without replay. `passed` means full-horizon admission, the declared endpoint
 width and a resolved sign, whether positive or negative; it is not a formation
 verdict. `target_budget_verdict` describes the declared endpoint, while
 `budget_sign_at_validated_horizon` preserves partial evidence. The first

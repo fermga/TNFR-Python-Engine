@@ -52,8 +52,16 @@ consumed or added.
 `horizon` is nonnegative and `hidden_decay_lower` is strictly positive in
 the same declared clock as the generator. Exact/represented-real admission
 rejects booleans and nonfinite scalars before arithmetic. The supplied
-decay bound must satisfy `Q.T*(H*A-lambda*H)*Q >= 0`; exact semidefinite
-admission checks this on the hidden subspace without an eigenvalue search.
+decay bound must satisfy `V.T*(H*A-lambda*H)*V >= 0`, where the columns of
+`V` span the **coupled hidden subspace**: the smallest subspace invariant
+under `T=QAQ` that contains `range(C)`, built exactly by the shared Krylov
+owner. Exact semidefinite admission checks this without an eigenvalue search.
+The report gives `coupled_hidden_dimension`, `coupled_decay_slack` and
+`coupled_decay_certified`. The stronger whole-hidden statement
+`Q.T*(H*A-lambda*H)*Q >= 0` is reported as `hidden_decay_slack` and
+`hidden_decay_certified`; the bound does not require it, because hidden
+modes outside the coupled subspace never reach the observation. With no
+coupling (`C=0`) the dimension is zero and every positive rate is admitted.
 
 The [proof](../../../theory/DERIVED_EPI_MEMORY.md#reversible-memory-omission-budget)
 bounds the **squared Hbar norm** of `Rx(t)-y_M(t)` uniformly on
@@ -64,8 +72,8 @@ gap slack, coupling bound, initial norm squares, time factors and separate
 `error_squared_upper` combines those bounds; it is not a measured error,
 an equilibrium decision, or an identity/coherence score.
 
-A failing gap returns `status="unavailable"` with reason
-`hidden_decay_lower_not_certified` and all three error fields `None`.
+A gap that fails on the coupled subspace returns `status="unavailable"` with
+reason `hidden_decay_lower_not_certified` and all three error fields `None`.
 Malformed state/law/parameters raise through the existing admission owners.
 There is no fallback gap, zero-error substitute, trajectory integration or
 matrix exponential. Rational squared bounds preserve tiny nonzero scales.

@@ -43,7 +43,10 @@ B_0=-\tfrac12D_0,\qquad
 C_0=\begin{pmatrix}e/3&w/(\pi r)\\-w/(\beta\pi r)&0\end{pmatrix}.
 \]
 
-The Jacobian of the admitted full field has hidden row
+`D_0` and `B_0` are the diagonal and neighbor blocks of the
+[consensus tangent](RELATIONAL_RESPONSE_IDENTIFICATION.md#native-consensus-full-state-tangent)
+at a degree-two node: the mediator row has that form because both its
+neighbors share its phase. The Jacobian of the admitted full field has hidden row
 `z_m_dot=mu*D_0*z_m+mu*B_0*(z_0+z_5)`. Each visible port receives
 `nu*C_0*z_m`; its other instantaneous terms remain in the full visible block
 `A`. Here `z_0,z_5` denote the two form/phase port pairs within `y`, not
@@ -846,7 +849,10 @@ and the exact initial acceleration imply
 
 With positive coefficients and nonzero epsilon, this difference is nonzero
 for every sufficiently small positive time. The first derivative vanishes
-at zero; a finite waiting interval does not follow. A threshold-based time
+at zero; a finite waiting interval does not follow. This is the
+[unique-path transfer](RELATIONAL_EFFECTIVE_CONNECTIONS.md#a-unique-shortest-path-gives-a-full-pair-causal-response)
+at length two: donor and receiver are joined only through the mediator, so
+the leading block is `(t^2/2)*P_50`. A threshold-based time
 of detection would be an observation policy, not an autonomous support event.
 The unperturbed equilibrium itself generates no signal. At zero mediator
 capacity, equal mediator initial states stay equal and the receiving dynamics

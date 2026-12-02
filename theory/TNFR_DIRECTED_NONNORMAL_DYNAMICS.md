@@ -61,6 +61,27 @@ Because $e^{-sL}=e^{-s}\sum_{k\geq0}s^kP^k/k!$, the diffusion semigroup is a
 contraction in $L^2(\pi)$. This exact weighted result does not make the raw
 Euclidean norm canonical for U2. The APIs expose both metrics.
 
+The contraction has a rate. Write $F_{ij}=\pi_iP_{ij}$ for the stationary flow
+and $B_\pi=\Pi-(F+F^T)/2$ for the Laplacian of its symmetrization, with
+$\Pi=\operatorname{diag}(\pi)$. On the non-consensus space $\{f:\pi^Tf=0\}$,
+
+$$\frac{d}{ds}\|f\|_{2,\pi}^2=-2f^TB_\pi f=-\sum_{i,j}F_{ij}(f_i-f_j)^2
+\leq-2\omega_\pi\|f\|_{2,\pi}^2,$$
+
+where $\omega_\pi$ is the first positive generalized eigenvalue of
+$B_\pi v=\lambda\Pi v$. It is positive because the symmetrized flow of a
+strongly connected graph is connected. Since
+$\pi_{\min}\|f\|_2^2\leq\|f\|_{2,\pi}^2\leq\pi_{\max}\|f\|_2^2$, the Euclidean
+norm inherits an envelope whose constants are computed instead of declared:
+
+$$\|e^{-sL}f\|_2\leq\sqrt{\pi_{\max}/\pi_{\min}}\;e^{-\omega_\pi s}\|f\|_2,
+\qquad\pi^Tf=0.$$
+
+`stationary_envelope_constants` returns both constants. The gain
+$\sqrt{\pi_{\max}/\pi_{\min}}$ is the price of reading a $\pi$-weighted
+contraction in the unweighted norm: it bounds the transient of section 3 and
+is not its size.
+
 ## 3. Exact pressure-transient criterion
 
 For fixed $L=L_{\mathrm{rw}}$,
@@ -113,6 +134,20 @@ yields the sufficient bound
 
 $$J\leq \frac{M\|LQ\|\|x_0\|}{\omega}.$$
 
+The envelope need not be declared. Section 2 supplies
+$M=\sqrt{\pi_{\max}/\pi_{\min}}$ and $\omega=\omega_\pi$ on every strongly
+connected graph, so
+
+$$J\leq\sqrt{\pi_{\max}/\pi_{\min}}\;\frac{\|LV\|\,\|Qx_0\|}{\omega_\pi}$$
+
+is finite also when $\mu_2>0$, where the Euclidean dissipative envelope gives
+no bound (`stationary_envelope_bound` beside `dissipative_envelope_bound`). On
+the retained six-node weighted counterexample $\mu_2=+0.0013$,
+$M=\sqrt{13}$ and $\omega_\pi=0.0531$; for one initial state the bound is `594`
+against a sampled `4.80`. It is sufficient and far from sharp.
+[A control](../tests/physics/test_stationary_envelope.py) holds the constants,
+the envelope and the bound.
+
 The bound is restricted to the fixed linear EPI channel and its stated norm.
 Choosing the canonical directed U2 metric and extending the result to the full
 four-channel dynamics remain open.
@@ -151,7 +186,22 @@ the trajectory. Several useful results survive:
 1. A frozen nonnegative generator $-D_{\nu_f}L$ is Metzler with zero row sums,
    so its semigroup preserves the scalar convex hull.
 2. For fixed positive capacity on a strongly connected graph, the invariant
-   measure is proportional to $\pi_i/\nu_{f,i}$.
+   measure is proportional to $h_i=\pi_i/\nu_{f,i}$, and the symmetric
+   [diffusion theorem](TNFR_DIFFUSION_STABILITY_THEOREM.md#ideal-real-arithmetic-theorem)
+   holds in it. With $H=\operatorname{diag}(h)$, $c=h^Tx/h^T1$ and $y=x-c1$,
+   the mean $c$ is conserved and $V=y^THy/2$ obeys
+   $$\dot V=-y^TB_\pi y\leq-2\lambda_hV,$$
+   where $\lambda_h>0$ is the first positive generalized eigenvalue of
+   $B_\pi v=\lambda Hv$ and $B_\pi$ is the symmetrized-flow Laplacian of
+   section 2. On symmetric conductance $\pi\propto d$ and $B_\pi\propto D-W$:
+   this is that theorem. Direction changes the metric and replaces the
+   conductance by the symmetrized stationary flow; it does not remove the
+   Lyapunov structure. `stationary_envelope_constants` with `capacity`
+   returns $\lambda_h$ and the Euclidean gain $\sqrt{h_{\max}/h_{\min}}$. This
+   is the ideal real-arithmetic statement with a binary64
+   [control](../tests/physics/test_stationary_envelope.py); the
+   represented-coefficient certificate of the symmetric theorem is not
+   extended to directed conductance.
 3. On fixed symmetric conductance $B=D-W$, the Dirichlet energy
    $E_D=x^TBx/2$ obeys
    $$\dot E_D=-(Bx)^TM(t)(Bx)\leq0,
@@ -178,6 +228,8 @@ capacity ratios, and they do not cover changing node sets.
 | Spectral abscissa alone classifies transient pressure gain | False; counterexamples retained |
 | Every random-walk graph, directed or not, contracts in restricted Euclidean pressure energy | False; a weighted directed counterexample and two undirected trees are retained |
 | Stationary-weighted pressure norm $\sum_i\pi_i p_i^2$ is nonincreasing | Exact; the Jensen contraction applied to $p$ |
+| The stationary contraction has rate $\omega_\pi$ and gives a Euclidean envelope with gain $\sqrt{\pi_{\max}/\pi_{\min}}$ | Exact on strongly connected graphs; a sufficient bound, not sharp |
+| Fixed heterogeneous capacity keeps the symmetric theorem's Lyapunov structure in the measure $\pi_i/\nu_{f,i}$ | Exact ideal statement; no represented-coefficient certificate |
 | Scalar $\nu_f(t)$ is a clock change | Exact on a fixed graph |
 | General heterogeneous $\nu_f(t)$ is one scalar clock | False when generators do not commute |
 | Fixed-symmetric Dirichlet energy decreases under nonnegative heterogeneous capacity | Exact instantaneous identity |

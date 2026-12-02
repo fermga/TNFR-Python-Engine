@@ -1178,6 +1178,10 @@ D_N <= D_0*product_(j=0..N-1)(1-kG_j) <= q^N*D_0,
 q=1-m < 1,  m=the represented default adaptive global-gain floor.
 ```
 
+On doubled C5 each factor sharpens to the exact oscillation coefficient
+`1-kG_j-kL_j/2` of the [renewal criterion](#native-mutation-renewal-admission);
+the consequences below keep the support-independent factor.
+
 The last bound assumes the default enabled adaptive policy. The hull step
 and the [coordinator diameter theorem](nodal/PRIMITIVE_PHASE_CLOSURE.md#native-phase-contrast-budget)
 prove the result by induction for any successful segment remaining in the
@@ -1317,7 +1321,8 @@ configured disruptor load but is not a U2/U4b destabilizer.
 Fresh default selection requests Mutation only if the high-Si branch has
 not already applied, `Si<=si_lo`, and `abs(p)/P<=dnfr_hi`. The divisor is one
 when the pressure peak is zero. With positive capacities, the necessary
-low-pressure-branch bound is
+low-pressure-branch bound, the [node-wise bound](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#sense-index-capacity-bound)
+with the pressure term kept at that branch's cut, is
 
 ```text
 Si >= alpha*(nu/vmax)+beta*(1-abs(phase_offset)/pi_rep)
@@ -3615,7 +3620,9 @@ recover S and eta. Preserve their common constituent/port association.
 
 **Admission and pair action.** Denote the actual factors by
 `rho=RA_epi_diff`, `b=RA_vf_amplification`, `c=RA_phase_coupling`, with
-`0<rho<=1`, `b>0`, `0<c<=1`. Let T be the shared represented amplification
+`0<rho<=1`, `b>0`, `0<c<=1`. The five-operator table at the head of the
+chapter writes `r` and `a` for the first two; in this section `a_i` is a
+phase contrast and `b` is this factor, not the capacity weight `w_vf`. Let T be the shared represented amplification
 trigger, and let clip denote the admitted operator boundary policy. Each
 target proposes
 

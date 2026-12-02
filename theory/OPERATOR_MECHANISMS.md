@@ -279,6 +279,13 @@ realization question. The zero-gain identity here is a formal extension of
 an ideal primary-channel map, not an admitted zero-gain invocation or an
 identity of the public operator's lifecycle and metadata effects.
 
+A retained instance is the [waiting Emission](EMISSION_EPISODES.md#native-waiting-emission).
+Its duration is the configured gain over the target's held positive rate,
+`T=b/r`, so `a=1/r>0`: the observed form velocity is `r`, no phase moves, and
+the held row is constant, which also meets the second-order condition. The
+criterion explains why that entry refuses a target without a positive held
+rate; it does not select the visit that opens it.
+
 The retired [organized-source application](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-regular-stopping)
 derives the exact tangent locus for the actual two-row law and a constrained
 state that passes it but fails at second order. It supplies no event selector
@@ -542,7 +549,9 @@ instead of assigning energy signs from operator names.
 
 - **Form changes influence phase evolution.** For held support, phase and
   capacity, an AL/EN jump `d` changes the next phase row by
-  `(w/beta)*diag(nu/H)*B*d`. One unclipped EN target has nonpositive form cost
+  `(w/beta)*diag(nu/H)*B*d`, where `B=diag(d)-W` is the combinatorial
+  Laplacian of the support and not the endpoint allocation `B` of the
+  admission obstruction above. One unclipped EN target has nonpositive form cost
   on this native unit support; the retired [weighted-contact result](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_RECEPTION.md#3-exact-event-work-and-its-sign)
   instead requires the full event sign criterion and simultaneous cross terms;
   an AL jump from uniform form supplies positive cost. RA/VAL/NUL may also
@@ -555,7 +564,9 @@ instead of assigning energy signs from operator names.
   target with fixed neighbors and nonzero resultant `R*exp(i*mu)` moves from
   `theta` toward `mu` by a fraction `lambda` in `[0,1]`. With the selected
   shortest displacement `a=wrap(mu-theta)`, the ideal phase cost change is
-  `R*(cos(a)-cos((1-lambda)*a))<=0`. This proves a conditional single-target
+  `R*(cos(a)-cos((1-lambda)*a))<=0`, as the
+  [Coherence owner](STRUCTURAL_OPERATORS.md#61-coherence-il) states with its
+  limits. This is a conditional single-target
   result; it does not extend automatically to overlapping simultaneous resets.
 - **Capacity controls response, not stored identity.** Held form/phase/support
   makes a capacity-only reset neutral in `S`. The later dynamics still changes.
@@ -641,6 +652,7 @@ of an event family with a transformed target does not establish closure after
 discarding that target. These are conditional descent criteria, not claims
 that the named engine operators already satisfy them.
 
+<a id="marked-occurrence-corollary"></a>
 **Marked occurrence corollary.** Fix supplied inputs and configuration `u`,
 including any consumed clock or random draws. Let `S(s,u)` be the *realized*
 admitted action after proposal and live admission, or explicit abstention;

@@ -57,7 +57,7 @@ IDs and update the definition/proof owner before changing its summary.
 | [Structural potential (Phi_s)](#potential) | diagnostic | not-claimed | maintained |
 | [Phase gradient magnitude](#phase-gradient) | diagnostic | not-claimed | maintained |
 | [Circular phase curvature (K_phi)](#phase-curvature) | diagnostic | not-claimed | maintained |
-| [Coherence range (xi_C)](#coherence-length) | diagnostic | not-claimed | maintained |
+| [Coherence length (xi_C)](#coherence-length) | diagnostic | not-claimed | maintained |
 | [Structural currents and balance diagnostic](#balance-diagnostic) | diagnostic | not-claimed | maintained |
 | [Named structural operators](#operators) | constitutive | not-claimed | maintained |
 | [Grammar and automatic selection](#grammar) | policy | not-claimed | maintained |
@@ -501,7 +501,7 @@ IDs and update the definition/proof owner before changing its summary.
 
 <a id="coherence-length"></a>
 
-### Coherence range (xi_C)
+### Coherence length (xi_C)
 
 - **Status:** maintained
 - **Basis:** diagnostic
@@ -510,8 +510,8 @@ IDs and update the definition/proof owner before changing its summary.
 - **Domain:** A negative fitted log slope and a representable positive length give path-distance units. The tagged spectral fallback is dimensionless. Both methods can be unavailable.
 - **Premises:** Pressure-derived products and fallback rules specify the observation.
 - **Dependencies:** pressure, support
-- **Owner:** [Shared fit definition](NODAL_PARAMETER_FOUNDATIONS.md#52-one-coherence-fit-definition-across-implementations).
-- **Evidence:** [Correlation scope](MINIMAL_STRUCTURAL_DEGREES.md#44-correlation-length); [finite profile identities and observation limits](COHERENCE_OBSERVATION_FOUNDATIONS.md).
+- **Owner:** [Coherence length contract](../docs/STRUCTURAL_FIELDS_TETRAD.md#coherence-length).
+- **Evidence:** [Shared fit across implementations](NODAL_PARAMETER_FOUNDATIONS.md#52-one-coherence-fit-definition-across-implementations); [fit scope](MINIMAL_STRUCTURAL_DEGREES.md#44-correlation-length); [finite profile identities and observation limits](COHERENCE_OBSERVATION_FOUNDATIONS.md).
 - **Implementation:** [Estimator](../src/tnfr/physics/fields.py).
 - **Tests:** [Estimator provenance](../tests/sdk/test_nfr_observation_scope.py), [profile contract](../tests/physics/test_coherence_profile.py), [observation witnesses](../tests/physics/test_coherence_observation_scope.py).
 - **Limits:** Fit acceptance tests the slope sign and sampling policy. Assess the exponential shape separately using the profile and residuals. Static products alone cannot establish correlated fluctuations or predict evolution.

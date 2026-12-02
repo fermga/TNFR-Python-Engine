@@ -193,7 +193,7 @@ phase-gradient warning level π/16 is also a policy value.
 ## 5. Diagnostic channels and state reconstruction
 
 The tetrad selects four useful readouts: source accumulation Φ_s, local phase
-mismatch |∇φ|, local circular curvature K_φ, and correlation length ξ_C. These
+mismatch |∇φ|, local circular curvature K_φ, and coherence length ξ_C. These
 are canonical telemetry channels. Canonical status does not establish that
 their values reconstruct all state variables or every independent observable.
 

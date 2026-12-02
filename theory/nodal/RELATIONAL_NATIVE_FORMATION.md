@@ -597,8 +597,8 @@ flags are checked on every whole tube, separately from target capture.
 
 The retired [producer](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/benchmarks/relational_seeded_response.py) froze the preparation, support, unit capacities, `e=w=1/2`, `beta=1`, no inputs
 or events, structural horizon `T=1/8`, step `h=1/64`, Taylor order six and
-128-bit outward interval arithmetic. Its endpoint-width budget is `2^-20`.
-Before evaluation it predicts an admitted full window, positive receiver port
+128-bit outward interval arithmetic. Its endpoint-width budget was `2^-20`.
+Before evaluation it predicted an admitted full window, positive receiver port
 phase `A(T)`, a source-port argument below its initial `-3*pi/5`, positive
 accumulated loss, positive remaining target budget and winding `(1,0)` throughout.
 None is a prediction of receiver formation within that short window.

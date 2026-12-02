@@ -4,6 +4,11 @@
 <a id="operator-pulse-causal-closure"></a>
 ## 1. A causal model must close the action and its occurrence
 
+Symbols are local to each numbered section: `m`, `k`, `g`, `b`, `h` and `d`
+name different quantities in different sections. The Reception mixing
+coefficient, for example, is `k` in section 20 and `g` in section 37. Read a
+formula with the definitions of its own section.
+
 The question here is whether structural operators can constitute a dynamics
 that produces and maintains a pulse. An operator need not be an additional
 acting entity: it can name a transformation realized in an NFR's state and
@@ -461,6 +466,9 @@ same graph, time and selector policy. If the two cuts have identical
 P, a deterministic decision rule depending only on P must give the
 same answer on both. A rule that opens one opportunity in the delivered
 arm and zero in the other therefore requires additional information.
+This is the necessity half of the
+[marked occurrence corollary](../OPERATOR_MECHANISMS.md#marked-occurrence-corollary);
+the later matched pairs of this chapter apply it to their own observations.
 For this invocation one bit suffices: whether the just-committed stage
 delivered to the named receiver. The receiver still needs the structural
 state and grammar to select and execute its glyph.
@@ -1892,6 +1900,7 @@ would stop before the refused action, leaving any already returned
 prefix. The strict latent ceiling on a held AL belongs to the episode
 entry. The direct point dispatcher uses its own admission and projection.
 
+<a id="rounded-reception-corner"></a>
 **Lower-bound proof.** Write `x` for a receiver's represented form and
 `y` for its sole neighbor's current form. Assume both are in [m,1].
 
@@ -1973,7 +1982,11 @@ ordered binary64 Euler operations on the two represented inputs.
 
 For fixed positive capacities define `J = x_A/nu_A + x_C/nu_C`. During
 unclipped, unforced ideal held flow its derivative is `p_A + p_C`.
-Opposite pressures therefore preserve J. At entry J exceeds the joint
+Opposite pressures therefore preserve J. It is the degree-one case of the
+weighted sum `sum_i d_i*x_i/nu_i` that the form channel conserves in the
+[diffusion theorem](../TNFR_DIFFUSION_STABILITY_THEOREM.md#ideal-real-arithmetic-theorem);
+on a single edge every channel of the native mixture is antisymmetric, so
+fresh pressures are opposite as well. At entry J exceeds the joint
 floor value `(3/8)*(1/nu_A + 1/nu_C)` by about 0.0073312228.
 Both forms strictly below the floor would contradict this reserve.
 For the stored control the predicted ideal increment in J is 5/1024.
@@ -2259,7 +2272,8 @@ For the [implemented scalar blend](../../src/tnfr/operators/_neighbor_epi_kernel
 let `fl` denote round-to-nearest, ties-to-even, and set
 `F(x,y)=fl(fl((1-k)*x)+fl(k*y))`. Both represented coefficients are
 nonnegative and the one-neighbor mean returns y. Each product, their
-rounded sum and the hard projection are monotone. It suffices to check
+rounded sum and the hard projection are monotone. By the
+[corner argument](#rounded-reception-corner) it suffices to check
 the corner (c,c) for the actual gain. The two rounded products are
 `5228453403807585/2^54` and `6657073631532981/2^56`. Their exact sum
 is `c+2^-56`, one quarter of the spacing at c, so `F(c,c)=c`.
@@ -3686,7 +3700,8 @@ distinguish this stop from exhausting the clock budget.
    and C cannot regenerate the floor crossing. For `U=25/128` both
    forms are below `U<m`. The actual binary64 [EN kernel](../../src/tnfr/operators/_neighbor_epi_kernel.py)
    is monotone in both inputs at this fixed positive mixing coefficient
-   and gives `F(U,U)=U`, where here `F(a,c)=(1−g)*a+g*c`.
+   and gives `F(U,U)=U`, where here `F(a,c)=(1−g)*a+g*c`: the
+   [corner argument](#rounded-reception-corner) applied to an upper bound.
    Induction preserves that upper bound for any order of these
    receptions without intervening form growth. This bound starts
    before the granted second AL.

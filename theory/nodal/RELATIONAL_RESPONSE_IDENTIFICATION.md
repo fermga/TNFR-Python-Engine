@@ -210,7 +210,10 @@ new runtime law.
 
 The consensus derivative does not require uniform initial form. Retain the
 same fixed connected unit support, strictly positive held capacities and
-unforced native law. Write `L` for the Laplacian denoted `B` above, and put
+unforced native law. Write `L` for the combinatorial Laplacian denoted `B`
+above, as the execution contract does; section 5 and the
+[exchange owner](RELATIONAL_EXCHANGE_ADMISSION.md) use `L=D^-1*B` for the
+random-walk one, which is why `Dg` reads `-L/pi` there and `-D^-1*L/pi` here. Put
 `K=ND^-1`, `a=w/pi`, `b=w/(beta*pi)`. At any state with all phases equal,
 the relative resultant is `z_i=d_i`. For a phase variation `v`,
 `Dz_i[v]=i*sum_j(v_j-v_i)` is purely imaginary. Therefore
@@ -1235,6 +1238,8 @@ Use the common-rotation-invariant contrast
 \chi=\theta_0-\frac{\theta_1+\theta_2}{2}.
 \]
 
+In this section `chi` is this phase contrast, not the coefficient combination
+`beta*(e/w)^2` that section 5 defines and section 9 reuses under that name.
 Use the common real lift fixed by the supplied preparation and retained by
 the admitted Euler segments. On this chart, the exact neighbor-midpoint identity gives
 `g_0=-chi/pi`. Thus the proposed phase observation directly determines the

@@ -355,7 +355,9 @@ rank-one form and strict coefficient. For two vertices with no interior, use
 `K` itself. The minimum phase contribution is
 `beta*k_ab*(v_b-v_a)^2/2`. This generalizes the
 [two-edge calculation](#mediated-restoring-geometry); it is static curvature,
-not a new pressure, conductance or instantaneous evolution law.
+not a new pressure, conductance or instantaneous evolution law. On an aligned
+unit path of length `ell` it is the series value `k_ab=1/ell`, and the
+two-edge `k_eff=1/2` is its case `ell=2`.
 
 Under the positive-capacity premises, the existing
 [local recovery theorem and sufficient basin](RELATIONAL_RECOVERY_AND_INTERACTION.md#relational-local-recovery)
@@ -619,8 +621,9 @@ interval. The common gap is consequently `s*2*pi/5`.
 The strict loss bound and positive capacities force `q=B_R*x_R=0` on the
 invariant zero-loss set. To preserve this condition, the unchanged form row
 requires `B_R*N_R*g_R=0`, so `N_R*g_R=a*1`. The identity
-`sum(H_i*g_i)=0` then gives `a*sum(H_i/nu_i)=0`, hence `a=0` and `g_R=0`.
-Rest makes that target invariant. Compactness and LaSalle's principle give
+`sum(H_i*g_i)=0` then gives `a*sum(H_i/nu_i)=0`, hence `a=0` and `g_R=0`:
+the [zero-loss lemma](RELATIONAL_DOMAIN_AND_CAPTURE.md#compactness-the-target-and-the-zero-loss-set)
+on the retained ring. Rest makes that target invariant. Compactness and LaSalle's principle give
 convergence. The [local law-class proof](RELATIONAL_DOMAIN_AND_CAPTURE.md#relational-sector-law-class)
 uses only connected support, positive capacities, a positive acute phase
 Hessian and the full-neighborhood strict loss bound for its Hurwitz step;

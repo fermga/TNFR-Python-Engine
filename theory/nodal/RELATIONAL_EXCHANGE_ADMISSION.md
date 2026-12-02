@@ -1406,7 +1406,9 @@ comparison, by its own argument.
 
 Within it, the largest invariant subset of `L=0` has `q=0`. There `Z=0` and
 `F_rel=0`. Keeping `q=0` requires `Ng` to be common across the connected graph;
-`sum_i H_i*g_i=0` and positive `H,N` force that common value to vanish. Strict
+`sum_i H_i*g_i=0` and positive `H,N` force that common value to vanish, by
+the argument of the
+[zero-loss lemma](RELATIONAL_DOMAIN_AND_CAPTURE.md#compactness-the-target-and-the-zero-loss-set). Strict
 convexity in the acute quotient neighborhood then selects the reference phase
 shape. LaSalle's argument gives convergence, and the unchanged Hurwitz
 Jacobian gives exponential convergence near the limit. Common-offset

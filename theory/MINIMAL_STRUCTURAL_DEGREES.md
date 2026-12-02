@@ -494,12 +494,12 @@ trigonometric singularity or a singularity of a continuous manifold.
 
 ### 4.4 Correlation length
 
-The current estimator first fits pressure-derived coherence products against
+This section concerns the coherence length `xi_C`; the heading keeps its earlier name for its published route. The current estimator first fits pressure-derived coherence products against
 graph distance. If that fit is unavailable under its admission policy, it uses a
 spectral reference from the graph: the inverse square root of its smallest
 normalized-Laplacian eigenvalue above `1e-9`. On an admitted connected undirected
 graph this is 1/√λ₂ only when that gap clears the numerical cutoff. A fitted
-correlation length need not equal that reference for every
+coherence length need not equal that reference for every
 state; exponential spatial decay is itself a fitting assumption.
 
 The fitted statistic is an uncentered product of static pressure-only

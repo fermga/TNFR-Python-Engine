@@ -608,14 +608,12 @@ The runtime validates 0 < alpha <= 1 rather than clamping, so the three raw
 coefficients are a convex partition and sum to one. Both delays must be strict
 positive integers; neither booleans nor fractional values are coerced.
 
-The operation is guarded by max(tau_l, tau_g) + 1 stored snapshots. Before that
-point it returns an immutable insufficient-history no-op. Empty live support is
-a separate side-effect-free no-op. Once the guard passes, the selected
-local-lag and global-lag entries must each be a node-to-EPI mapping
-whose support equals the current graph support. Both are temporal per-node
-snapshots; the global lag is not a spatial network mean. Hard or soft structural
-clipping acts only after the raw recurrence and can make the committed map
-nonlinear.
+The operation needs max(tau_l, tau_g) + 1 stored snapshots and returns an
+immutable no-op before that point or on empty live support. Both lags are
+temporal per-node snapshots; the global lag is not a spatial network mean. Hard
+or soft structural clipping acts only after the raw recurrence and can make the
+committed map nonlinear. The derivation owner states the
+[guards and shape admission](REMESH_INFINITY_DERIVATION.md#12-guards-shape-and-clipping).
 
 **Properties**:
 - **Depth parameter**: Recursion depth $\geq 1$ (validated at construction; raises error if $< 1$).
@@ -636,25 +634,19 @@ nonlinear.
   \beta V_h(x_0)+\gamma V_h(x_l)+\delta V_h(x_g).
   $$
 
-  This bound uses all three inputs. It is not a gain bound relative to the
-  current state alone when delayed histories are free. With the two delayed
-  vectors fixed, write b = gamma x_l + delta x_g. The raw map of the current
-  vector preserves the consensus subspace, and has disagreement gain at most
-  beta squared, when b is uniform. Otherwise a consensus current vector can be
-  sent to positive disagreement, so no finite global multiplicative gain
-  exists. Weighted-mean preservation is reported separately from disagreement.
-  Clipping intervention is reported separately from the raw recurrence. None
-  of these one-step facts establishes repeated-map stability, pressure closure,
-  a structural-charge conservation law or U2 convergence.
+  This bound uses all three inputs: with free delayed histories it is not a
+  gain bound relative to the current state alone. The
+  [fixed-history statements](REMESH_INFINITY_DERIVATION.md#13-mean-and-disagreement-statements)
+  give the consensus condition, the beta-squared gain, the clipping bounds and
+  the separate mean identity. None of these one-step facts establishes
+  repeated-map stability, pressure closure, a structural-charge conservation
+  law or U2 convergence.
 
 - **Execution boundary**: plan_network_remesh returns the immutable proposal;
-  apply_network_remesh commits it and returns an immutable result. Strict
-  validation precedes writes. A commit, metadata, history or propagated
-  callback failure restores graph-owned state, topology, caches and capturable
-  callback state. External effects already emitted by callbacks are outside
-  this rollback boundary. Exact evidence values that exceed the finite
-  binary64 diagnostic range are rejected explicitly before commit. The
-  function reads the EPI history but does not append or shift it.
+  apply_network_remesh validates it, commits it inside one rollback boundary
+  and returns an immutable result. It reads the EPI history but does not
+  append or shift it. The rollback scope and the evidence limits are stated
+  with the [guards](REMESH_INFINITY_DERIVATION.md#12-guards-shape-and-clipping).
 
 **Grammar**: Generator (U1a), Closure (U1b); Recursive generator (U5).
 

@@ -637,7 +637,8 @@ retention do not supply that conservation law.
 The actual Emission counter increments before comparison with five and
 resets only on an accepted AL. With an admitted nonnegative initial lag
 `a_i`, its first AL is on one-based call `max(1,6-a_i)`, then every sixth
-call. Reception never resets this counter, and AL has priority when both
+call: the [waiting recurrence](nodal/OPERATOR_PULSE_CLOSURE.md#equal-emission-waits)
+`q -> (q+1) mod (L+1)` at the limit `L=5`. Reception never resets this counter, and AL has priority when both
 lags exceed their limits. Hence each block receives an AL in every six
 consecutive successful calls. No assumption about a periodic phase
 controller or an externally supplied word is needed.

@@ -451,7 +451,8 @@ opportunity under the same defaults in both arms.
 
 For initial C form `z` between 1/4 and 1/2, holding the measured
 phase and Si terms, the path, and the same admitted RA, IL, RA branches,
-the ideal score is `K - (b-x)/[4*(b+x+1e-9)]`. Here `b=25/64`,
+the ideal score is `K - (b-x)/[4*(b+x+1e-9)]`, the form term of the
+[three-term link score](STRUCTURAL_OPERATORS.md#81-coupling-um) with the other two held. Here `b=25/64`,
 `x=1/4+(z-1/4)/(2*pi)` and `K=0.8026206508018711` is the score
 for equal endpoint forms at these phase and Si values. Throughout the
 interval `x<b`, and the score increases strictly with z. With
@@ -1516,7 +1517,8 @@ satisfied the phase limit of π/2 and the inclusive threshold
 
 The origin of the weight difference can be isolated algebraically.
 For this fixed candidate, let `K` denote the combined EPI and Si terms
-in the ordinary link score. These terms are symmetric in the endpoints
+in the ordinary link score; it is not the equal-form score that the
+form-variation study above also calls `K`. These terms are symmetric in the endpoints
 and contribute 0.43258487630337167 in either direction. With final wrapped
 phase gap `g` in radians, the score is `0.5 + K − g/(2π)`.
 The score threshold therefore allows gaps up to 1.0935122713 rad for

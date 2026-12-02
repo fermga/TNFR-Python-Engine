@@ -31,6 +31,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import Enum
+from numbers import Real
 from typing import Callable
 
 import numpy as np
@@ -75,6 +76,8 @@ __all__ = [
     "reorganization_time_invariance_residual",
     "total_variation_bound",
     "dissipative_envelope_bound",
+    "stationary_envelope_constants",
+    "stationary_envelope_bound",
     "StructuralTimeCertificate",
     "certify_structural_time",
 ]
@@ -647,6 +650,99 @@ def dissipative_envelope_bound(adjacency: ArrayLike, x0: ArrayLike) -> float:
         * float(np.linalg.norm(q, 2))
         * float(np.linalg.norm(np.asarray(x0, dtype=float), 2))
         / mu
+    )
+
+
+def _finite_real_vector(values: ArrayLike, size: int, message: str) -> np.ndarray:
+    """Admit original scalar kinds before binary64 conversion.
+
+    Booleans, complex values, text and nonfinite entries are refused instead
+    of being coerced, and the vector must be aligned with the node order.
+    """
+    try:
+        raw = np.asarray(values, dtype=object)
+        if raw.shape != (size,) or any(
+            isinstance(value, (bool, np.bool_)) or not isinstance(value, Real)
+            for value in raw
+        ):
+            raise ValueError(message)
+        vector = np.array(raw, dtype=float)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError(message) from exc
+    if not np.all(np.isfinite(vector)):
+        raise ValueError(message)
+    return vector
+
+
+def stationary_envelope_constants(
+    adjacency: ArrayLike, *, capacity: ArrayLike | None = None
+) -> tuple[float, float]:
+    r"""``(M, omega)`` of the Euclidean envelope given by stationary-metric decay.
+
+    For fixed positive capacity ``nu`` (unit when omitted) the flow
+    ``x' = −diag(nu) L x`` conserves the mean weighted by ``h_i = π_i/nu_i``,
+    and the centred energy ``V = ½ Σ h_i y_i²`` obeys
+    ``V' = −½ Σ_ij π_i P_ij (y_i − y_j)² ≤ −2 omega V``. Here ``omega`` is the
+    first positive generalized eigenvalue of ``B_π v = λ diag(h) v`` and
+    ``B_π = Π − (ΠP + PᵀΠ)/2`` is the Laplacian of the symmetrized stationary
+    flow. Because ``h_min ‖y‖₂² ≤ 2V ≤ h_max ‖y‖₂²``, every centred state obeys
+    ``‖y(t)‖₂ ≤ M e^{−omega t} ‖y(0)‖₂`` with ``M = √(h_max/h_min)``.
+
+    ``omega`` is positive on a strongly connected graph, including generators
+    whose Euclidean logarithmic norm certifies nothing. On symmetric
+    conductance ``π ∝ d`` and ``omega`` is the rate of the symmetric diffusion
+    theorem. The envelope is a sufficient bound in the Euclidean norm and does
+    not select the canonical U2 metric. A rate at or below the derived
+    tolerance is returned as ``0.0``: no rate is certified. A single node
+    returns ``(1.0, inf)``.
+    """
+    pi = stationary_distribution(adjacency)
+    size = len(pi)
+    weights = pi
+    if capacity is not None:
+        message = "capacity must be a finite positive vector aligned with adjacency"
+        rates = _finite_real_vector(capacity, size, message)
+        if np.any(rates <= 0.0):
+            raise ValueError(message)
+        weights = pi / rates
+    if size == 1:
+        return 1.0, float("inf")
+    flow = pi[:, None] * directed_rw_laplacian(adjacency)
+    root = np.sqrt(weights)
+    reduced = (flow + flow.T) / 2.0 / root[:, None] / root[None, :]
+    omega = float(np.linalg.eigvalsh(reduced)[1])
+    if omega <= derived_tolerance(reduced):
+        omega = 0.0
+    return float(np.sqrt(np.max(weights) / np.min(weights))), omega
+
+
+def stationary_envelope_bound(adjacency: ArrayLike, x0: ArrayLike) -> float:
+    r"""Total-variation envelope from the stationary-metric decay rate.
+
+    With ``(M, omega)`` of :func:`stationary_envelope_constants` at unit
+    capacity, ``J = ∫₀^∞ ‖L e^{−sL} Q x0‖₂ ds ≤ M ‖L V‖₂ ‖Q x0‖₂ / omega``.
+    The bound is finite for every strongly connected graph, including the
+    generators for which :func:`dissipative_envelope_bound` returns infinity.
+    Return infinity when no positive rate is certified.
+    """
+    from .transient_u2 import nonconsensus_basis
+
+    gain, omega = stationary_envelope_constants(adjacency)
+    q = consensus_projection(adjacency)
+    state = _finite_real_vector(
+        x0, len(q), "x0 must be a finite vector aligned with adjacency"
+    )
+    if len(q) == 1:
+        return 0.0
+    if omega <= 0.0:
+        return float("inf")
+    laplacian = directed_rw_laplacian(adjacency)
+    basis = nonconsensus_basis(adjacency)
+    return (
+        gain
+        * float(np.linalg.norm(laplacian @ basis, 2))
+        * float(np.linalg.norm(q @ state, 2))
+        / omega
     )
 
 

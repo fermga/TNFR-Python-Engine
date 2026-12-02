@@ -79,6 +79,9 @@ Then `sum u_i=0`. Multiplication of the gap equation by u gives
 gamma = K*cos(rho)*lambda_C/2 > 0.
 ```
 
+Every cycle degree is two, so `gamma=K*cos(rho)*lambda_2(D^(-1)*L_cycle)`:
+the expression of the P2 and barbell rates of
+[Sections 26 and 28](FORCED_PHASE_LOCKING.md#28-geometry-limited-regional-phase-locking-on-the-unit-barbell).
 Consequently `||u(t)||_2<=Q*exp(-gamma*t)`, where `Q=||u(0)||_2`.
 This is convergence to uniform **oriented gaps**, not to equal phases when
 `ell!=0`. The phase-rate error also satisfies
@@ -1531,7 +1534,8 @@ does not supply a hidden capacity update. The relevant source owners are
 Let `m=min_i(nu_i)` and `M=max_i(nu_i)` at the selection snapshot. Write
 `a` for the default normalized Si capacity weight and `hi=0.5` for its
 upper selection threshold. The other Si contributions are nonnegative,
-so the ideal fresh definition gives `Si_i>=a*nu_i/M`. An ordinary RA
+so the ideal fresh definition gives `Si_i>=a*nu_i/M`, the
+[node-wise bound](../DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#sense-index-capacity-bound). An ordinary RA
 choice requires `Si_i<hi`; hence
 
 ```text
@@ -1553,7 +1557,9 @@ therefore the entire admitted sequential batch remains in `[m,M]`.
 This argument uses the selection snapshot bound, not the false claim
 that RA is itself a convex neighbor average.
 
-For an eligible adaptation target, the ideal update is
+For an eligible adaptation target, the ideal update is, with `eta` the
+adaptation fraction `VF_ADAPT_MU` that Section 34 writes `mu` (in this section
+`mu` is a profile mean),
 
 ```text
 nu_i^+ = (1-eta)*nu_i + eta*mean(nu_neighbors),       0<=eta<=1.

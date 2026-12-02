@@ -1614,7 +1614,7 @@ the wave coordinate. **Choosing that acceleration is still a constitutive
 premise**: the same invertibility permits other accelerations and proves no
 global continuation. At uniform phase, `k=w/pi` gives
 `theta_dot=(y-e*v)/k` modulo rotation; eigenvalue-one modes require
-`a=(1+e^2)/k`, `b=e` in [section 17.4](PRIMITIVE_PHASE_CLOSURE.md#174-admission-conditions-for-a-joint-linear-response), its active neutral boundary.
+`a=(1+e^2)/k`, `b=e` in [section 17.4](PRIMITIVE_PHASE_CLOSURE.md#174-admission-conditions-for-a-joint-linear-response), its active neutral boundary. There the conserved quadratic of that section is `Q=(|z|^2+|e*z+k*zeta|^2)/k=H/(3*k)` on these repeated modes: the comparison quadratic and the wave energy are one invariant.
 
 Mean motion is essential. At the retained prepared phase
 `theta=(0,pi/3,pi/6)` repeated, with `y=a*(1,1,-2)` repeated, `a>0`,

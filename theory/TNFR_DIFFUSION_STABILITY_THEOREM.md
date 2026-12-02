@@ -229,7 +229,10 @@ The fixed-graph theorem above does not cover:
   switching family, or time-dependent `nu_i` without the positive finite bounds
   treated below; nesting or REMESH;
 - zero-capacity nodes or disconnected effective conductance;
-- directed non-normal transport;
+- directed non-normal transport: its ideal analogue in the measure
+  `pi_i/nu_i` is stated in the
+  [directed chapter](TNFR_DIRECTED_NONNORMAL_DYNAMICS.md#6-structural-time-and-heterogeneous-capacity),
+  without a represented-coefficient certificate;
 - explicit finite-step stability;
 - convergence of every grammar-compliant operator word.
 
@@ -891,6 +894,20 @@ stages. A fixed-map EN theorem additionally requires declared fixed support. RA
 also requires declared fixed U3 neighbour sets and a forward-invariant common
 sign/kind domain. The certificate checks the observed neighbour sets, maps,
 identity admissions and pre/post diffusion metrics at every requested stage.
+
+The ideal all-target Reception map is one explicit-Euler step of this
+chapter's flow. Every row is `e_i^T + m(p_i^T-e_i^T)`, so the stage matrix is
+`I - m L_rw` on the unit-conductance support: the
+[modal window](#explicit-euler-modal-window) applies with `dt*nu_i = m` at
+every node, and each nonstationary mode is multiplied by `1 - m lambda_k`. The
+handler reads an unweighted mean, so on a weighted support the stage is a step
+of the unit-conductance flow and not of the weighted one that defines the
+certificate metric. Since `lambda_max <= 2`, with equality exactly on a
+bipartite support, every `0 < m < 1` contracts all nonstationary modes, while
+`m=1` on a bipartite support multiplies the alternating mode by `-1`: the
+disagreement gain is one and no asymptotic certificate is issued.
+[A control](../tests/physics/test_network_stage_stability.py) holds the
+identity on a weighted path, the four-cycle and the five-cycle.
 
 The represented fixed map is promoted only when its rational row sums preserve
 the consensus subspace exactly. Its repeated disagreement bound is

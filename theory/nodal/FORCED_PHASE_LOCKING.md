@@ -211,7 +211,8 @@ this controller preserves the supporting capacities of Section 26.
 
 Retain the positive P2 capacities and definitions of Section 26. Let
 `a0,a1` be the eligibility indicators at one event, and let `0<=mu<=1` be
-the configured adaptation fraction. In exact arithmetic, with clipping
+the configured adaptation fraction `VF_ADAPT_MU`; in this section `mu` is that
+fraction, not the decay rate `2*K*cos(rho)` of Section 26. In exact arithmetic, with clipping
 inactive, the simultaneous capacity proposals are
 
 ```text
@@ -424,6 +425,20 @@ conserved. With that mean set to zero,
 ||y(t)||_D <= exp(-K*cos(|beta|+osc(y(0)))*lambda_2*t) ||y(0)||_D,
 lambda_2 = (11-sqrt(73))/12.
 ```
+
+The exponential rates of Sections 26, 28 and 32 are one expression,
+`K*cos(rho)*lambda_2(D^(-1)*L)`, where `rho` bounds the edge arguments inside
+the chart and `L` is the unit Laplacian of the phase support. On P2
+`lambda_2=2`, which gives Section 26's `mu=2*K*cos(rho)` for the phase
+difference; here `lambda_2=(11-sqrt(73))/12` for the degree-weighted error; on
+the n-cycle `lambda_2=1-cos(2*pi/n)`, which gives the
+`gamma=K*cos(rho)*lambda_C/2` of
+[Section 32](FORCED_WINDING_AND_WRITERS.md#32-acute-cycle-relaxation-retains-phase-winding-while-form-relaxes)
+for the gaps. The constant is the first positive rate of the pure-EPI
+diffusion spectrum on the same unit support, which is why the form bound
+below reuses it. [A control](../../tests/physics/test_phase_locking_rate.py)
+reads the three constants from that spectrum and checks the barbell and
+cycle envelopes against an independent integration.
 
 The same range argument holds for ideal simultaneous Euler when `h*K<=1`.
 For the norm bound it suffices to require `h*K<=1/2`; the symmetric error
@@ -975,7 +990,14 @@ consensus. No enumeration of every graph or a new numerical recovery sweep
 is needed to obtain these obstructions.
 
 At each admitted acute lock, `B*f=0` and positive neighbor cosines imply zero
-canonical phase pressure, as proved in Section 29. Nonzero winding still
+canonical phase pressure, as proved in Section 29. The converse holds on the
+same domain: with every edge gap acute, `Re(Z_i)>0`, so `g_i=0` exactly when
+the neighbor sine sum vanishes. The acute states with zero canonical phase
+pressure at every node are therefore exactly these circulation states, and the
+classification of this section, one state per winding sector and the graph
+obstructions above, applies to them without the supplied sine law, which only
+names them locks. [Section 24](FORCED_SOURCE_AND_CLOCK.md#24-rigidity-and-flexibility-of-a-held-phase-source)
+gives their local rigidity. Nonzero winding still
 gives nonzero local absolute phase gradients on its nonzero-gap edges. A
 unique phase geometry in a sector can therefore retain information that a
 zero-pressure label alone does not describe. This classifies candidate phase

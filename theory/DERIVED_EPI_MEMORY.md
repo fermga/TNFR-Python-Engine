@@ -238,7 +238,23 @@ $$
 This is precisely a lower decay bound on the hidden subspace, not on the
 ambient $T=QAQ$, whose lifted macro directions remain null. The condition
 can be checked by the shared exact semidefinite owner without a spectral
-search. Define
+search.
+
+The bound needs less. Let $\mathcal K_C=\operatorname{span}\{T^kCv\}$ be the
+coupled hidden subspace: the smallest $T$-invariant subspace containing
+$\operatorname{range}(C)$. It suffices that
+
+$$
+V^\top H(A-\lambda I)V\succeq0 \tag{MB1'}
+$$
+
+for a matrix $V$ whose columns span $\mathcal K_C$. Hidden modes outside
+$\mathcal K_C$ may decay arbitrarily slowly: they never reach the observation.
+On the P5 witness of section 6 the hidden subspace has dimension three and
+(MB1) holds only up to $\lambda=1-1/\sqrt2\approx0.293$, while $\mathcal K_C$
+is the line of $u$ and (MB1') holds up to $\lambda=5/3$; at horizon two the
+budget (MB4) below falls from $80/3$ to $96/25$ for the state $(0,0,3,0,0)$.
+Define
 
 $$
 \mu=\operatorname{tr}(\bar H^{-1}C^\top HC),\quad
@@ -279,7 +295,13 @@ U_h+V_h,&U_hV_h=0,\\
 $$
 
 **Proof.** By (MB1), the hidden semigroup has norm at most
-$e^{-\lambda t}$. Weighted adjointness and section 4's kernel identity give
+$e^{-\lambda t}$; by (MB1') it has that norm on $\mathcal K_C$, which is all
+the argument uses. Indeed $T$ is self-adjoint in $H$, so $\mathcal K_C$ and
+its $H$-orthogonal complement in $\mathcal Z$ are both invariant; the columns
+of $e^{-Tt}C$ stay in $\mathcal K_C$, and since $RAQ=\bar H^{-1}C^\top H$ the
+source is $f(t)=-\bar H^{-1}(e^{-Tt}C)^\top HQx_0$, which sees only the
+component of $Qx_0$ in $\mathcal K_C$. Weighted adjointness and section 4's
+kernel identity give
 
 $$
 \|f(t)\|_{\bar H}\le\sqrt{\mu Z_0}\,e^{-\lambda t},
@@ -362,14 +384,20 @@ two-port source and establishes no phase dynamics or organization.
 The existing [EPI memory owner](../src/tnfr/physics/epi_memory.py) exposes
 `bound_epi_memory_omission(reference, blocks, *, horizon, hidden_decay_lower,
 epi=None)`. It rebuilds the reference and exact partition through
-`observe_forced_support_closure`, rejects nonzero forcing, verifies (MB1)
-and returns both contributions and (MB4). A failed supplied gap gives an
+`observe_forced_support_closure`, rejects nonzero forcing, builds
+$\mathcal K_C$ with the shared exact [Krylov owner](../src/tnfr/mathematics/krylov.py),
+verifies (MB1') and returns both contributions and (MB4); the verdict of
+(MB1) is reported beside it and is not required. It keeps $Z_0$ as the whole
+hidden norm, although the proof would admit the norm of the coupled
+component. A supplied gap that fails on $\mathcal K_C$ gives an
 explicit unavailable result, not a new gap search or zero error.
 All norm squares and products remain rational, including very small
 preparation amplitudes. The
 [independent controls](../tests/physics/test_epi_memory_omission.py) cover the
 triangle family, its closed-form response, zero memory, clock and common-form
-invariance, stale derived fields, invalid inputs and exact small scales.
+invariance, stale derived fields, invalid inputs and exact small scales, and
+the P5 witness, whose coupled-rate budget encloses the closed system of
+section 6.
 The [API contract](../docs/contracts/relational/OBSERVATION_AND_INFORMATION.md#epi-memory-omission-budget)
 retains the numerical/source boundary. No scientific producer is replayed.
 

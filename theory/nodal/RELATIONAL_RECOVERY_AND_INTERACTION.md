@@ -163,7 +163,9 @@ this ball. The quotient stays in a compact interior sublevel, its metric
 remains nonsingular, and the smooth law continues for all future time.
 The largest invariant set with zero loss has `Bx=0`. To retain that equality,
 `N*g` must be a common vector; `1^T H*g=0` and positive `H,N` force it to be
-zero. Sector uniqueness then gives precisely the reference phase shape.
+zero, by the argument of the
+[zero-loss lemma](RELATIONAL_DOMAIN_AND_CAPTURE.md#compactness-the-target-and-the-zero-loss-set).
+Sector uniqueness then gives precisely the reference phase shape.
 LaSalle's argument consequently gives convergence in this sufficient basin;
 the local Hurwitz result supplies exponential convergence near its limit.
 These statements do not give a graph-independent decay rate or an error

@@ -772,7 +772,7 @@ declared kernels. This correction selects no new phase evolution law.
 
 ### 5.2 One coherence-fit definition across implementations
 
-The scalar and vector implementations now share
+The [field guide](../docs/STRUCTURAL_FIELDS_TETRAD.md#coherence-length) owns the public definition of `xi_C`; this section states the one fit behind both implementations. The scalar and vector implementations share
 [_coherence_fit.py](../src/tnfr/physics/_coherence_fit.py). The fitted field is
 the static pressure-only read-out `c_i=1/(1+|p_i|)`, with zero rate argument;
 it is not generally the full runtime coherence. The fitted statistic is

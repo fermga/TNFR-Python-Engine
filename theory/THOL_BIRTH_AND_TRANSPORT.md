@@ -234,7 +234,9 @@ transport differ.
 ## 5. Connection has an exact energy reset, not a conservation claim
 
 On fixed ordered support, let `W` be symmetric conductance, `D` its
-strength diagonal and `B=D-W`. The existing EPI Dirichlet diagnostic is
+strength diagonal and `B=D-W`. The existing EPI Dirichlet diagnostic, written
+`E_D` in section 3 and `F_W` here to carry its conductance (`F` without a
+subscript is the forcing of section 6), is
 
 $$
 F_W(x)=\tfrac12x^\top Bx
@@ -326,7 +328,9 @@ is an exact-model statement; the actual binary64 weighted phase
 contribution must be measured as a residual.
 For the exact represented capacity difference `delta` above, the
 weighted capacity contribution is instead
-`2*w_vf*(omega-1)*delta/3`, with the same strictly negative sign.
+`2*w_vf*(omega-1)*delta/3`, with the same strictly negative sign. Both are
+the one-parent case, `m=1` and `s=omega`, of the
+[support identity of section 11](#energy-accounting-and-the-capacity-source).
 
 The captured connected state confirms that sign: the weighted capacity
 pressure is approximately `-0.0003191519727040398`, while the weighted

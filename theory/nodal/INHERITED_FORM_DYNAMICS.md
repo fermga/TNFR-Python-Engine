@@ -535,7 +535,7 @@ This pressure independence uses the declared zero phase-channel coefficient.
 
 The spectral fallback for `xi_C` is identical across these pressure/phase
 witnesses because the held graph is unchanged. It supplies no evidence that
-a fitted correlation length is generally pressure-independent. Retaining
+a fitted coherence length is generally pressure-independent. Retaining
 all primitive phase data is sufficient for the phase-sector read-outs; no
 minimal phase reconstruction theorem is claimed. When those data are fixed
 by preparation, that restriction must accompany the reduced state.

@@ -3441,10 +3441,10 @@ Let `r` be capacity divided by the population maximum and `d` absolute
 pressure divided by its population maximum. With aligned phases the fresh
 index is `alpha*r + beta + gamma*(1-d)`. Both members have the maximum
 capacity of 2. Their index is therefore at least `alpha+beta`, about
-0.94170, above the IL cutoff of 0.5. Even with other phases, the bound
-`Si >= alpha*r` holds for nonnegative normalized weights. It applies
-node by node on this heterogeneous graph, extending the
-[uniform-capacity argument](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#uniform-capacity-and-default-selector-reachability).
+0.94170, above the IL cutoff of 0.5. Even with other phases, the
+[node-wise bound](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#sense-index-capacity-bound)
+`Si >= alpha*r` holds for nonnegative normalized weights on this
+heterogeneous graph.
 Changing phase or pressure alone cannot make these two maximum-capacity
 members request Dissonance (OZ) under this selector.
 

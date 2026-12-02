@@ -353,7 +353,10 @@ Q=a|z|^2+2e\operatorname{Re}(\bar z\zeta)+k|\zeta|^2
 
 is positive definite and conserved for the declared linear model. It is a
 derived comparison quadratic, not the tetrad energy or a new canonical
-Hamiltonian. Neutral linear oscillation is not amplitude selection,
+Hamiltonian. With `a=(1+e^2)/k` it is `(|z|^2+|e*z+k*zeta|^2)/k`, the centered
+wave energy `H/(3*k)` of
+[section 21.4](DERIVED_FORM_PHASE.md#214-local-wave-realizability-does-not-select-a-wave-law)
+on the repeated prism modes. Neutral linear oscillation is not amplitude selection,
 attraction, nonlinear stability or source generation; the complete mean
 must still solve `mu_dot=w*c(zeta)` and stay in its allowed band.
 

@@ -441,7 +441,12 @@ along theta_i and
 
 `R_ij=1[j in N(i)] cos(theta_j-theta_i)/|S_i|>0`.
 
-Connected support then has the same rigidity. This does not automatically
+Connected support then has the same rigidity. These states are classified
+globally: with acute separations `g_i=0` is `sum_j sin(theta_j-theta_i)=0`, so
+they are exactly the circulation states of
+[Section 30](FORCED_PHASE_LOCKING.md#30-acute-phase-locks-are-circulation-states-with-integral-cycle-periods),
+at most one per winding sector up to rotation and only consensus on a tree.
+This does not automatically
 extend to nonzero g: the row resultant need not point along its center.
 The closed pi/2 gate permits zero projections and needs separate treatment.
 

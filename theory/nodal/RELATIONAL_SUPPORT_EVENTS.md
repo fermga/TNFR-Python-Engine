@@ -1138,7 +1138,9 @@ Initially `u=0`, so the differentiated metric term vanishes, while
 phase geometry through form evolution, not a hidden external frequency.
 The damping term also vanishes at this instant; the result holds for `e>=0`.
 The two pairs even have the same consensus tangent spectrum. Matching that
-spectrum or a port's current phase/speed cannot certify sustained locking.
+spectrum or a port's current phase/speed cannot certify sustained locking:
+equal port observations with opposite accelerations are a fiber witness of the
+[projectability criterion](../FUNDAMENTAL_THEORY.md#projectability-criterion).
 
 ### Exact prepared locking does not select attachment
 

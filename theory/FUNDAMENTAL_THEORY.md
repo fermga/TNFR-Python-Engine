@@ -121,7 +121,12 @@ The starting point is coherent form and its reorganization through a declared
 nodal law. A proposed formula or a Python type does not establish that its
 formalization is necessary.
 The [joint closure review](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#14-constitutive-closure-audit-from-the-nodal-law)
-uses the following distinctions before selecting any new dynamics.
+uses the following distinctions before selecting any new dynamics. Three
+tables read the same primitives for different purposes: this one gives their
+mathematical types, the [decision ledger](#foundational-state-admission)
+records what the foundation admits, and the
+[parameter ledger](NODAL_PARAMETER_FOUNDATIONS.md#2-parameter-and-dependency-ledger)
+lists their executable owners and established boundaries.
 
 | Quantity | Minimum mathematical meaning | What remains to be established |
 |----------|------------------------------|--------------------------------|
@@ -952,7 +957,7 @@ physical necessity.
 | Coherence length | $\xi_C$ | Configured length comparisons | Correlation fit or spectral reference using the stated positive-mode cutoff |
 
 The phase bounds are kinematic identities. The warning margins and potential
-thresholds are engine policies. Fitted correlation lengths need not
+thresholds are engine policies. Fitted coherence lengths need not
 equal the graph-spectral reference for every state.
 The exact curvature exception and its support/chart premises belong to
 [the low-degree phase result](nodal/PRESSURE_CONSTITUTIVE_SCOPE.md#41-exact-low-degree-reduction-and-its-nonlinear-boundary).

@@ -9,6 +9,7 @@ from tnfr.mathematics.krylov import (
     exact_rank,
     hankel_matrix,
     hankel_rank,
+    krylov_basis,
     krylov_dimension,
     matvec,
     moment_sequence,
@@ -140,3 +141,48 @@ def test_one_shot_inputs_are_detached_before_recurrence():
     seed = iter((1, 1))
     assert moment_sequence(rows, seed, 4) == [Q(2), Q(7), Q(29), Q(133)]
     assert exact_rank(iter((iter((1, 2)), iter((2, 4))))) == 1
+
+
+def test_krylov_basis_spans_the_smallest_invariant_subspace_of_several_seeds():
+    generator = ((1, 0, 0, 0), (0, 2, 0, 0), (0, 0, 3, 0), (0, 0, 0, 3))
+    basis = krylov_basis(generator, ((1, 1, 0, 0), (0, 0, 1, 1)))
+    # The first seed excites two eigenvalues and the second only one.
+    assert basis == (
+        (Q(1), Q(1), Q(0), Q(0)),
+        (Q(0), Q(0), Q(1), Q(1)),
+        (Q(1), Q(2), Q(0), Q(0)),
+    )
+    for vector in basis:
+        assert exact_rank((*basis, tuple(matvec(generator, vector)))) == 3
+    assert exact_rank((*basis, (0, 0, 1, -1))) == 4
+
+
+def test_krylov_basis_drops_zero_and_dependent_seeds():
+    generator, seed = ((0, 1), (-1, 2)), (1, 0)
+    assert len(krylov_basis(generator, (seed,))) == 2
+    assert krylov_dimension(generator, seed) == 2
+    assert krylov_basis(generator, ()) == ()
+    assert krylov_basis(generator, ((0, 0),)) == ()
+    identity = ((1, 0), (0, 1))
+    assert krylov_basis(identity, ((2, 4), (1, 2), (0, 0))) == ((Q(2), Q(4)),)
+    assert krylov_basis((), ()) == ()
+    one_shot = krylov_basis(iter((iter((2, 0)), iter((0, 5)))), iter((iter((1, 1)),)))
+    assert one_shot == ((Q(1), Q(1)), (Q(2), Q(5)))
+
+
+@pytest.mark.parametrize(
+    "matrix, seeds, error, match",
+    [
+        (((1, 2),), ((1, 0),), ValueError, "square"),
+        (((1, 0), (0, 1)), ((1,),), ValueError, "seed must match"),
+        (((1, 0), (0, 1)), "ab", TypeError, "ordered collection"),
+        (((1, 0), (0, 1)), ({1, 2},), TypeError, "ordered collection"),
+        (((1, 0), (0, 1)), ((True, 0),), (TypeError, ValueError), None),
+        (((1, float("nan")), (0, 1)), ((1, 0),), (TypeError, ValueError), None),
+    ],
+)
+def test_krylov_basis_admits_shapes_and_scalars_before_reduction(
+    matrix, seeds, error, match
+):
+    with pytest.raises(error, match=match):
+        krylov_basis(matrix, seeds)

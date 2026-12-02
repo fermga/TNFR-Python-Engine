@@ -24,10 +24,16 @@ particle interpretation follows from these finite linear-algebra identities.
 
 from __future__ import annotations
 
+from collections import deque
 from collections.abc import Iterable, Sequence
 from fractions import Fraction
 
-from ._exact_linear_algebra import _ExactRowBasis, _rational_matrix, _rational_vector
+from ._exact_linear_algebra import (
+    _ExactRowBasis,
+    _ordered,
+    _rational_matrix,
+    _rational_vector,
+)
 from ._integer_admission import _integer_argument
 
 __all__ = [
@@ -36,6 +42,7 @@ __all__ = [
     "hankel_matrix",
     "exact_rank",
     "krylov_dimension",
+    "krylov_basis",
     "hankel_rank",
 ]
 
@@ -141,6 +148,35 @@ def krylov_dimension(L: Matrix, v: Vector) -> int:
         if dimension + 1 < n:
             w = _matvec(matrix, w)
     return n
+
+
+def krylov_basis(L: Matrix, seeds: Iterable[Vector]) -> tuple[RationalVector, ...]:
+    """Basis of the smallest ``L``-invariant subspace containing the seeds.
+
+    The returned vectors are exact images ``Lᵏ s`` of the seeds, accepted in
+    breadth-first order whenever one adds a direction, so their span is
+    ``span{Lᵏ s : k ≥ 0, s ∈ seeds}``. A zero or dependent seed contributes
+    nothing, and no seeds give the empty basis. The basis is not normalized
+    in any metric: a consumer that needs one supplies it.
+    """
+    matrix = _rational_matrix(L, "matrix", allow_empty=True)
+    n = len(matrix)
+    if any(len(row) != n for row in matrix):
+        raise ValueError("matrix must be square")
+    frontier = deque(
+        _rational_vector(seed, f"seeds[{index}]")
+        for index, seed in enumerate(_ordered(seeds, "seeds"))
+    )
+    if any(len(seed) != n for seed in frontier):
+        raise ValueError("every seed must match the matrix dimension")
+    basis = _ExactRowBasis(n)
+    accepted: list[RationalVector] = []
+    while frontier and len(accepted) < n:
+        vector = frontier.popleft()
+        if basis.add(vector):
+            accepted.append(vector)
+            frontier.append(tuple(_matvec(matrix, vector)))
+    return tuple(accepted)
 
 
 def hankel_rank(L: Matrix, v: Vector, *, count: int | None = None) -> int:
