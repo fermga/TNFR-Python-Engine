@@ -1,7 +1,7 @@
 [project]
 name = "tnfr"
 version = "0.0.4"
-description = "TNFR: organized mathematical objects, declared nodal dynamics, structural operators and reproducible research tools."
+description = "Python research engine for TNFR (Resonant Fractal Nature Theory): identity, dynamics and interactions of organized mathematical objects under declared nodal laws, with structural operators and their grammar as the mechanisms of change."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -15,12 +15,33 @@ dependencies = [
   "typing-extensions>=4.4",
 ]
 
+# One description and one keyword list serve every public listing. The
+# documentation gate keeps the citation, archive and site copies identical;
+# scripts/sync_repository_about.py writes them to the repository's About box,
+# with each keyword as a topic.
 keywords = [
-  "TNFR", "Resonant Fractal Nature Theory", "complex systems", "fractals", "resonance", 
-  "networks", "structural dynamics", "structural operators", "coherence theory",
-  "physics simulation", "emergence", "synchronization", "zenodo", "doi"
+  "TNFR",
+  "Resonant Fractal Nature Theory",
+  "nodal equation",
+  "structural operators",
+  "operator grammar",
+  "complex systems",
+  "dynamical systems",
+  "hybrid systems",
+  "network dynamics",
+  "network science",
+  "self-organization",
+  "emergence",
+  "coherence",
+  "resonance",
+  "phase synchronization",
+  "mathematical modeling",
+  "scientific computing",
+  "reproducible research",
+  "research software"
 ]
 classifiers = [
+  "Development Status :: 3 - Alpha",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
   "Programming Language :: Python :: 3.10",
@@ -31,7 +52,8 @@ classifiers = [
   "Intended Audience :: Science/Research",
   "Topic :: Scientific/Engineering",
   "Topic :: Scientific/Engineering :: Information Analysis",
-  "Topic :: Scientific/Engineering :: Mathematics"
+  "Topic :: Scientific/Engineering :: Mathematics",
+  "Typing :: Typed"
 ]
 
 [tool.tnfr.metadata]

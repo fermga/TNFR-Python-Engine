@@ -201,6 +201,49 @@ def check_publication_metadata() -> None:
     )
 
 
+def check_descriptive_metadata() -> None:
+    """Keep one description and one keyword list across the public listings.
+
+    The package description and keywords of ``pyproject.toml`` are the source.
+    The archive and the citation repeat the keywords, the documentation site
+    repeats the description and the repository topics derive from the
+    keywords, so the texts must also fit what the repository host admits.
+    """
+    from scripts import sync_repository_about as about
+    from tnfr.utils.io import json_loads
+
+    try:
+        declared = about.declared(REPO_ROOT)
+        keywords = list(about.project_keywords(REPO_ROOT))
+    except ValueError as exc:
+        raise RuntimeError(str(exc)) from exc
+    archive = json_loads((REPO_ROOT / ".zenodo.json").read_bytes())
+    require(
+        archive.get("keywords") == keywords,
+        "Zenodo keywords differ from the project keywords",
+    )
+    citation = (REPO_ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    block = re.search(r"(?m)^keywords:[ \t]*\n((?:[ \t]+-[^\n]*(?:\n|\Z))+)", citation)
+    entries = block.group(1).splitlines() if block else []
+    cited = [
+        match.group(1)
+        for match in (
+            re.fullmatch(r'[ \t]+-[ \t]+"([^"\\]*)"[ \t]*', line) for line in entries
+        )
+        if match is not None
+    ]
+    require(
+        bool(entries) and len(cited) == len(entries) and cited == keywords,
+        "citation keywords differ from the project keywords",
+    )
+    site = (REPO_ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+    described = re.findall(r'(?m)^site_description:[ \t]*"([^"\\\n]*)"[ \t]*$', site)
+    require(
+        described == [declared.description],
+        "site description differs from the project description",
+    )
+
+
 CONTRACT_START = "<!-- BEGIN GENERATED OPERATOR CONTRACTS -->"
 CONTRACT_END = "<!-- END GENERATED OPERATOR CONTRACTS -->"
 GRAMMAR_START = "<!-- BEGIN GENERATED GRAMMAR ROLES -->"
@@ -844,6 +887,7 @@ def main() -> int:
         check_agent_mirror,
         check_versions_and_retired_claims,
         check_publication_metadata,
+        check_descriptive_metadata,
         check_contract_view,
         check_grammar_view,
         check_documentation_size,

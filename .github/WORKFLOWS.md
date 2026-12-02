@@ -122,44 +122,94 @@ advisory; assess their relevance without presenting them as enforced gates.
 
 The final Zenodo step only prints a reminder. A separately configured external
 integration may archive a release; this workflow does not upload an archive or
-verify a DOI. No GitHub/PyPI/Zenodo settings are inferred from this file.
+verify a DOI. The release command below reads the archive's public record
+after publication. No GitHub/PyPI/Zenodo settings are inferred from this file.
 
 ### Release checklist
 
-1. Run `python scripts/bump_version.py` to see the current version and the
-   next one, then `python scripts/bump_version.py --next`.
-   It moves every version owner that `scripts/check_documentation.py`
-   cross-checks: `pyproject.toml`, `src/tnfr/_version.py`, `CITATION.cff`
-   (version, date and release URL), `.zenodo.json` (description links,
-   version, publication date and PyPI identifier), `README.md`,
-   `ARCHITECTURE.md` and `AGENTS.md` with its byte-identical mirror. Each
-   release raises the last component by one (0.0.4 is followed by 0.0.5); any
-   other number needs `--allow-jump`. The tool changes no file when a marker
-   is missing, repeated or left over. Then write by hand what the release
-   contains in the `CITATION.cff` abstract and the `.zenodo.json` description.
-2. Run the documentation, reference and prerequisite checks and the
-   [package checks](../TESTING.md#package-content-and-size-checks). Commit, then
-   build a [development bundle](../TESTING.md#lightweight-development-bundle)
-   from that commit and complete its extraction and onboarding checks.
-3. Push and wait until the validation runs described above pass on that exact
-   commit.
-4. Create and push the annotated tag `v<version>` on the commit, then publish
-   the GitHub release from it with notes on scientific scope, engine changes,
-   compatibility and verification. The publication gate refuses a release
-   whose tag differs from `v<version>` or whose commit has no successful CI
-   run; after correcting the cause, rerun the failed jobs.
-5. Confirm the publication run: PyPI lists the wheel and source distribution,
-   and the release carries the development ZIP and sidecar, the wheel, the
-   source distribution and `SHA256SUMS`. Optionally compare the ZIP digest with
-   a local build of the same commit; the builder fixes member order, timestamps
-   and attributes.
-6. Compare the SHA256 digests that PyPI lists for the wheel and the source
-   distribution with `SHA256SUMS`. The workflow attaches the files it uploaded,
-   so a difference means the published files were replaced or the run was not
-   the one that published them.
-7. Confirm the new Zenodo version record (version, date, archive and DOI) under
-   the concept DOI, then record the version DOI and payload sizes in the
-   release notes.
+`scripts/release.py` runs a release from a clean `main` that GitHub already
+has. Without `--execute` it changes nothing and prints each step as done or
+pending. With a version and `--execute` it runs the pending steps in order.
+Every step first reads what already exists, so a run that stopped continues
+where it left off and a finished release only reports. Publication cannot be
+undone: PyPI never accepts the same version twice.
+
+```sh
+python scripts/release.py              # state of the next release
+python scripts/release.py 0.0.5 --notes-file NOTES.md --summary "..." --execute
+```
+
+Prepare what the command cannot decide:
+
+- Write the release notes: scientific scope, engine changes, compatibility
+  and verification. Leave out a `## Publication` section; the command appends
+  it from the facts it confirms. `--summary` is a short phrase for the
+  release title and the commit subject.
+- On the commit to release, run the
+  [package checks](../TESTING.md#package-content-and-size-checks) and build a
+  [development bundle](../TESTING.md#lightweight-development-bundle),
+  completing its extraction and onboarding checks.
+
+The command then performs these steps and stops at the first one that
+refuses. Correct the cause and run the same command again.
+
+1. **Version owners.** It requires successful workflows on the starting
+   commit and moves every owner that `scripts/check_documentation.py`
+   cross-checks, through `scripts/bump_version.py`: `pyproject.toml`,
+   `src/tnfr/_version.py`, `CITATION.cff` (version, date and release URL),
+   `.zenodo.json` (description links, version, publication date and PyPI
+   identifier), `README.md`, `ARCHITECTURE.md` and `AGENTS.md` with its
+   byte-identical mirror. The release can only be the declared version or the
+   one after it: each release raises the last component by one (0.0.4 is
+   followed by 0.0.5). It runs the documentation and reference gates, commits
+   and pushes; a failing gate or commit restores the owners.
+2. **Validation.** It waits until the latest run of every workflow that the
+   push started on that exact commit has succeeded, CI among them, and applies
+   the rule of the publication gate. Runs started by a tag, a schedule or a
+   release do not count; a cancelled, skipped or failed run refuses.
+3. **Tag and release.** It pushes the annotated tag `v<version>` and publishes
+   the GitHub release with the notes, which starts the publication workflow.
+   The publication gate refuses a release whose tag differs from `v<version>`
+   or whose commit has no successful CI run; after correcting the cause, rerun
+   the failed jobs.
+4. **Publication.** It waits for that workflow and confirms that the release
+   carries the development ZIP and sidecar, the wheel, the source distribution
+   and `SHA256SUMS`, that the digests GitHub recorded for those files are the
+   ones in `SHA256SUMS`, and that PyPI lists the wheel and the source
+   distribution with the same digests. A difference means the published files
+   were replaced or the run was not the one that published them.
+5. **Archive.** It confirms the Zenodo record of this version, with the tag's
+   archive, under the concept DOI of `CITATION.cff`. If none appears, read the
+   integration log in the Zenodo account.
+6. **Record and listing.** It appends a `## Publication` section to the
+   release notes with the payload sizes, the publication run and the version
+   DOI, and writes the repository's About box from the
+   [descriptive texts](#descriptive-texts).
+
+These confirmations read what each service publishes. They do not rerun the
+tests, review the notes or compare the development ZIP with a local build of
+the same commit; the builder fixes member order, timestamps and attributes, so
+that comparison remains available. `python scripts/release.py <version>`
+without `--execute` repeats the confirmations of a published release at any
+time.
+
+### Descriptive texts
+
+One description and one keyword list serve every public listing. The package
+description and keywords of `pyproject.toml` are the source. PyPI shows them
+with the README as long description; `CITATION.cff` and `.zenodo.json` repeat
+the keywords; `mkdocs.yml` repeats the description; and the repository's About
+box shows the description, the documentation address and each keyword as a
+topic. `scripts/check_documentation.py` refuses copies that drift or texts
+that the repository host cannot hold, and
+`python scripts/sync_repository_about.py --apply` writes the About box, which
+the release command also does as its last step.
+
+PyPI and Zenodo take their texts from the tagged tree, so an edit reaches them
+with the next release; earlier records keep the texts they were published
+with. The `CITATION.cff` abstract and the `.zenodo.json` description describe
+the project, not one release: change them when the scope of the project
+changes, and write what a release contains in its notes.
 
 ### Published payloads
 

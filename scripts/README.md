@@ -32,13 +32,17 @@ make docs
 
 | Script | Purpose |
 | --- | --- |
+| `release.py` | Print each step of a release as done or pending. With a version and `--execute`, run the pending steps: version owners and release commit, workflow validation, tag, GitHub release, publication workflow, confirmation of the release files, PyPI and the Zenodo record, publication record in the notes and the About box. Every step first reads what exists, so a stopped run continues. |
 | `bump_version.py` | Print the current version and the next one, or with `--next` move every version owner to that release number and date. It writes nothing when a marker is missing, repeated or left over, and creates no commit, tag or release. |
+| `sync_repository_about.py` | Compare the repository's About box with the description, documentation address and keywords of `pyproject.toml`; `--apply` writes the description, the website and the topics. |
 | `check_release_gate.py` | Publication gate of the release workflow: the tag must be `v<version>` and the latest CI run of the exact commit must have succeeded. |
 | `attach_release_assets.py` | Attach built files and an optional `SHA256SUMS` to an existing GitHub release; verify assets that already exist and never replace them. |
 
 The [release checklist](../.github/WORKFLOWS.md#release-checklist) orders these
-steps. The last two run inside the publication workflow through the runner's
-`gh` client; they are not local release commands.
+steps. The first three run locally through `git` and the maintainer's `gh`
+client; `release.py` changes nothing without `--execute`. The last two run
+inside the publication workflow through the runner's `gh` client; they are not
+local release commands.
 
 The reference check covers maintained Markdown and skips ignored `artifacts/`,
 `output/`, `outputs/` and `results/` captures, whose paths and assertions retain

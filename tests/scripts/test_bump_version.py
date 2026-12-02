@@ -7,13 +7,17 @@ tag or release and never touch the working tree.
 import ast
 import json
 import shutil
-import tomllib
 from datetime import date
 from pathlib import Path
 
 import pytest
 
 from scripts import bump_version as bump
+
+try:  # The standard TOML parser exists from Python 3.11 on.
+    import tomllib
+except ModuleNotFoundError:
+    tomllib = None
 
 ROOT = Path(__file__).resolve().parents[2]
 OWNERS = (
@@ -58,6 +62,11 @@ def _snapshot(root):
 
 
 def _declared(root):
+    # An independent TOML reading where the interpreter provides one. Python
+    # 3.10 falls back to the tool's reader; the other owners are still read
+    # independently below.
+    if tomllib is None:
+        return bump.current_version(root)
     project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
     return project["project"]["version"]
 

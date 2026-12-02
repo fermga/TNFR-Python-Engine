@@ -268,6 +268,93 @@ def test_publication_metadata_reuses_strict_json_admission(
     assert path.read_text(encoding="utf-8") == corrupted
 
 
+DESCRIBED = "An engine for declared test objects: forms, clocks and events."
+LISTED = ("TNFR", "Declared Test Objects", "self-organization")
+
+
+def _write_listings(workspace, *, description=DESCRIBED, keywords=LISTED):
+    """Write four independent listings that repeat one description and list."""
+    entries = "".join(f'  "{keyword}",\n' for keyword in keywords)
+    (workspace / "pyproject.toml").write_text(
+        "[project]\n"
+        'name = "example"\n'
+        f'description = "{description}"\n'
+        f"keywords = [\n{entries}]\n"
+        "\n[project.urls]\n"
+        'Documentation = "https://example.org/docs/"\n',
+        encoding="utf-8",
+    )
+    (workspace / ".zenodo.json").write_text(
+        json.dumps({"keywords": list(keywords)}) + "\n", encoding="utf-8"
+    )
+    (workspace / "CITATION.cff").write_text(
+        'title: "Example"\nkeywords:\n'
+        + "".join(f'  - "{keyword}"\n' for keyword in keywords)
+        + 'abstract: "Text."\n',
+        encoding="utf-8",
+    )
+    (workspace / "mkdocs.yml").write_text(
+        f'site_name: Example\nsite_description: "{description}"\n', encoding="utf-8"
+    )
+
+
+def test_one_description_and_keyword_list_pass_with_optimization(tmp_path):
+    _write_listings(tmp_path)
+
+    result = _run_check(tmp_path, "check_descriptive_metadata")
+
+    assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize(
+    "relative, old, new, expected",
+    (
+        (".zenodo.json", '"TNFR", ', "", "Zenodo keywords differ"),
+        (
+            ".zenodo.json",
+            '"TNFR", "Declared Test Objects"',
+            '"Declared Test Objects", "TNFR"',
+            "Zenodo keywords differ",
+        ),
+        ("CITATION.cff", '  - "TNFR"\n', "", "citation keywords differ"),
+        (
+            "CITATION.cff",
+            '"self-organization"',
+            "emergence",
+            "citation keywords differ",
+        ),
+        ("mkdocs.yml", "forms, clocks", "forms", "site description differs"),
+        ("mkdocs.yml", f'"{DESCRIBED}"', "Unquoted text", "site description differs"),
+        ("pyproject.toml", '  "TNFR",\n', '  "TNFR",\n  "TNFR",\n', "repeat an entry"),
+        ("pyproject.toml", '"self-organization"', '"###"', "repository topic"),
+        ("pyproject.toml", '"self-organization"', "'single'", "double-quoted"),
+        ("pyproject.toml", "forms, clocks", "forms,  " + "x" * 340, "at most 350"),
+    ),
+)
+def test_listings_that_drift_from_the_project_are_refused(
+    tmp_path, relative, old, new, expected
+):
+    _write_listings(tmp_path)
+    path = tmp_path / relative
+    original = path.read_text(encoding="utf-8")
+    assert original.count(old) == 1
+    path.write_text(original.replace(old, new), encoding="utf-8")
+
+    result = _run_check(tmp_path, "check_descriptive_metadata")
+
+    assert result.returncode != 0
+    assert expected in result.stderr
+
+
+def test_keywords_beyond_the_topic_limit_are_refused(tmp_path):
+    _write_listings(tmp_path, keywords=tuple(f"keyword {n}" for n in range(21)))
+
+    result = _run_check(tmp_path, "check_descriptive_metadata")
+
+    assert result.returncode != 0
+    assert "at most 20 distinct repository topics" in result.stderr
+
+
 @pytest.fixture
 def quickstart_workspace(documented_workspace, monkeypatch):
     workspace, checker = documented_workspace
@@ -1567,6 +1654,7 @@ def test_write_generated_updates_both_registry_contracts_and_catalog_navigation(
         "check_research_prerequisites",
         "check_versions_and_retired_claims",
         "check_publication_metadata",
+        "check_descriptive_metadata",
         "check_documented_examples",
         "check_build_inputs",
         "check_glossary",

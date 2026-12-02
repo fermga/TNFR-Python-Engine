@@ -646,20 +646,28 @@ deposit is required for this development handoff.
 
 ### Release tools
 
-The version bump, the publication gate and the asset attachment have their
-controls in the routine gate. After changing one of them or the publication
-workflow, select:
+The release command, the version bump, the About-box synchronization, the
+publication gate and the asset attachment have their controls in the routine
+gate. After changing one of them or the publication workflow, select:
 
 ```sh
-python -m pytest tests/scripts/test_bump_version.py tests/scripts/test_check_release_gate.py tests/scripts/test_attach_release_assets.py -q
+python -m pytest tests/scripts/test_release.py tests/scripts/test_bump_version.py tests/scripts/test_sync_repository_about.py tests/scripts/test_check_release_gate.py tests/scripts/test_attach_release_assets.py -q
 ```
 
 The bump controls run on copies of the real version owners and check the
 ordering that refuses an earlier target against the recorded release order.
-The gate and attachment controls
-answer for the `gh` client with declared runs and assets, so they make no
-network request and publish nothing. They do not execute the workflow: a change
-to its YAML is only exercised by the next manual build-only run or release.
+The release controls drive the command against an in-memory model of the
+checkout's Git state, GitHub, the package index and the archive. They assert
+the order of the changes, that a stopped run continues without repeating a
+step and that a publication which cannot be confirmed is not recorded. The
+gate, attachment and About-box controls answer for the `gh` client with
+declared runs, assets and repository texts. None of them makes a network
+request or publishes anything, and none executes the workflow: a change to its
+YAML is only exercised by the next manual build-only run or release.
+
+`python scripts/release.py <published version>` reads the real services and
+changes nothing. Run it after changing the command to check its readers
+against a release that already exists.
 
 ## Security checks
 
