@@ -84,7 +84,13 @@ batch. The exported `node_preparations` records the count, seed and stream for
 each batch. Mixed preparation seeds yield a null aggregate seed.
 The latter study's existing `initial_coupling` and `final_coupling` parameters
 vary the probability of an edge with unit default weight. Each arm records its
-`edge_probability`. The legacy `auto_stabilization` setting is accepted for
+`edge_probability`. Both comparison studies return every arm: when live
+admission refuses the word on an arm, for example Coupling or Resonance at a
+node with no neighbor inside the U3 phase limit, that arm carries
+`word_refusal` (the word, the refusing operator and its reason) and its
+measurements describe the state at the refusal, where earlier completed stages
+remain applied. With random phases over the whole circle this is the usual
+outcome on a sparse support. The legacy `auto_stabilization` setting is accepted for
 compatibility. Operator words and their grammar determine stabilization.
 Adaptive selection requires a finite target coherence in [0, 1] and a populated
 graph.
@@ -103,7 +109,7 @@ completed stages remain applied, and a post-word diagnostic failure does not
 roll back that word; recording adds no transaction beyond the stage contract.
 
 Construction and cloning of a fluent `TNFRNetwork` build an owned canonical
-`NetworkConfig` from its five declared fields, re-admitting flags, seed and
+`NetworkConfig` from its six declared fields, re-admitting flags, both seeds and
 initialization ranges. Ranges become owned numeric endpoint tuples.
 Subclass copy hooks and undeclared extra fields do not define the engine's
 recipe. Later changes to the external declaration cannot alter that recipe
@@ -349,6 +355,15 @@ tnfr operators emission
 These commands expose existing catalogs rather than a second grammar. They
 accept `--output` for JSON export. Python accesses the same named words with
 `list_sequences()` or `list_sequences("basic_activation")` from `tnfr.sdk`.
+Named words have one registry,
+[named_words.py](../src/tnfr/operators/named_words.py): the study words and the
+words of the fluent recipes are the same table, and a name is a label, not a
+claim about an effect. Each entry also lists `live_prerequisites`, the evidence
+a word needs from the state and that a freshly built network cannot have. It
+is derived from the operators of the word: a word that contains Mutation needs
+observed EPI growth at that step, so a study on a new network refuses it before
+any operator runs. State-dependent admission, such as U3 phase compatibility,
+is checked live and is not listed.
 The [operator contracts](API_CONTRACTS.md) own operator metadata, while
 [grammar scope](../theory/DIAGNOSTIC_AND_GRAMMAR_SCOPE.md) distinguishes admission
 policies from mathematical stability results.

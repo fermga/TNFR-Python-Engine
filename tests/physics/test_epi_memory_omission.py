@@ -376,3 +376,107 @@ def test_scalar_admission_precedes_the_static_calculation(predictor, field, valu
     arguments[field] = value
     with pytest.raises((TypeError, ValueError)):
         predictor(reference, BLOCKS, **arguments)
+
+
+P5_BLOCKS = ((0, 4), (1, 2, 3))
+
+
+def _p5_reference():
+    graph = nx.path_graph(5)
+    for node in graph:
+        graph.nodes[node].update(EPI=0, nu_f=1, theta=0, delta_nfr=0)
+    return derive_forced_support_balance(
+        observe_support_transport(graph), epi_weight=F(1), forcing=(F(0),) * 5
+    )
+
+
+def _p5_bound(initial, horizon, decay):
+    return owner.bound_epi_memory_omission(
+        _p5_reference(),
+        P5_BLOCKS,
+        epi=initial,
+        horizon=horizon,
+        hidden_decay_lower=decay,
+    )
+
+
+def test_coupled_subspace_admits_the_rate_the_whole_hidden_subspace_refuses():
+    initial = (F(0), F(0), F(3), F(0), F(0))
+    slow = _p5_bound(initial, F(2), F(1, 4))
+    coupled = _p5_bound(initial, F(2), F(5, 3))
+    above = _p5_bound(initial, F(2), F(167, 100))
+
+    # Three hidden coordinates, one of them coupled to the observation. The
+    # whole hidden subspace decays no faster than 1-1/sqrt(2); the coupled
+    # coordinate u = x2-(x1+x3)/2 decays at exactly 5/3.
+    assert slow.hidden_decay_certified and slow.coupled_decay_certified
+    assert not _p5_bound(initial, F(2), F(293, 1000)).hidden_decay_certified
+    assert coupled.coupled_hidden_dimension == 1
+    assert coupled.coupled_decay_slack == ((F(0),),)
+    assert coupled.coupled_decay_certified and not coupled.hidden_decay_certified
+    assert coupled.status == "bounded" and not coupled.unavailable_reasons
+    assert coupled.coupling_squared_upper == F(2, 9)
+    assert coupled.initial_hidden_norm_squared == 12
+    assert coupled.error_squared_upper < slow.error_squared_upper
+    assert not above.coupled_decay_certified
+    assert above.coupled_decay_slack == ((F(-1, 900),),)
+    assert above.status == "unavailable"
+    assert above.unavailable_reasons == ("hidden_decay_lower_not_certified",)
+    assert above.error_squared_upper is None
+
+
+@pytest.mark.parametrize(
+    "initial",
+    ((0, 0, 3, 0, 0), (1, 0, 0, 0, 1), (2, -1, 0, 1, 5)),
+)
+@pytest.mark.parametrize("horizon", (F(1, 4), F(1), F(2), F(8)))
+def test_coupled_rate_budget_encloses_the_independent_reduced_solution(
+    initial, horizon
+):
+    result = _p5_bound(tuple(F(value) for value in initial), horizon, F(5, 3))
+    assert result.status == "bounded"
+    with mp.workdps(50):
+        third = mp.mpf(1) / 3
+        # The closed system of the chapter for a, b and the coupled coordinate u.
+        full = mp.matrix(
+            [[-1, 1, -third], [third, -third, third / 3], [-0.5, 0.5, -5 * third]]
+        )
+        memoryless = mp.matrix([[-1, 1], [third, -third]])
+        a0 = mp.mpf(initial[0] + initial[4]) / 2
+        b0 = mp.mpf(initial[1] + initial[2] + initial[3]) / 3
+        u0 = initial[2] - mp.mpf(initial[1] + initial[3]) / 2
+        upper = mp.mpf(result.error_squared_upper.numerator) / (
+            result.error_squared_upper.denominator
+        )
+        end = mp.mpf(horizon.numerator) / horizon.denominator
+        for step in range(41):
+            time = end * step / 40
+            exact = mp.expm(full * time) * mp.matrix([a0, b0, u0])
+            closed = mp.expm(memoryless * time) * mp.matrix([a0, b0])
+            # Hbar = diag(2, 6) on the two block means.
+            error = 2 * (exact[0] - closed[0]) ** 2 + 6 * (exact[1] - closed[1]) ** 2
+            assert error <= upper
+
+
+def test_zero_memory_needs_no_hidden_rate():
+    _, reference = _reference(delta=F(0))
+    result = _bound(reference, (F(1), F(-1), F(0)), decay=F(301, 100))
+
+    assert not result.hidden_decay_certified
+    assert result.coupled_hidden_dimension == 0
+    assert result.coupled_decay_slack == ()
+    assert result.coupled_decay_certified
+    assert result.status == "bounded"
+    assert result.error_squared_upper == 0
+
+
+def test_coupled_fields_equal_the_hidden_ones_when_every_hidden_mode_is_coupled():
+    _, reference = _reference()
+    certified = _bound(reference, (F(1), F(1), F(-2)))
+    refused = _bound(reference, (F(1), F(1), F(-2)), decay=F(301, 100))
+
+    assert certified.coupled_hidden_dimension == 1
+    assert certified.coupled_decay_certified is certified.hidden_decay_certified
+    assert refused.coupled_hidden_dimension == 1
+    assert not refused.coupled_decay_certified
+    assert refused.coupled_decay_slack[0][0] < 0

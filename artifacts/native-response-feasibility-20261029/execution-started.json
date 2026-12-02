@@ -1,0 +1,10 @@
+{
+  "source_freeze":{
+    "path":"artifacts/native-response-feasibility-20261029/evaluation-freeze.json",
+    "bytes":2712,
+    "sha256":"41914d7333061ac030231078039ccebda495862ff92ac6f5a905a7d3d154c1f1"
+  },
+  "attempt":1,
+  "retries":0,
+  "timeout_seconds":60
+}

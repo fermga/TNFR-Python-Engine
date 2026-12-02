@@ -82,6 +82,36 @@ compatibility pages remain under `theory/` only because the frozen
 [foundational account](../../nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md) links those
 retired chapters.
 
+<a id="engine-facades-2026-12-01"></a>
+Later the same day the engine lost seven facades that no engine path, script,
+example or maintained document consumed: the sequence and distributed FFT
+facades (`dynamics/advanced_fft_arithmetic.py`, `dynamics/distributed_fft.py`,
+`dynamics/fft_backend.py` and `engines/computation/unified_fft_engine.py`),
+the emergent integration engine (`dynamics/emergent_integration_engine.py` and
+`engines/integration/`) and the unified cache orchestrator
+(`dynamics/unified_mathematical_cache_orchestrator.py`), all under `src/tnfr/`,
+with their tests and the sixteen operational constants that only they read.
+Thirty-two further constants that no path read left `constants/canonical.py`
+and `constants/operational.py`, together with the placeholder
+`TNFRNetwork.visualize`, which always raised. All of it is recoverable from
+commit `b045dd8b475cb571a79c13cc6bd19b8c376fe359`, the last one that holds it:
+
+```sh
+git show b045dd8b475c:<path> > <file>
+```
+
+<a id="temporal-ordering-telemetry-2026-12-02"></a>
+On 2026-12-02 the experimental telemetry of an earlier use of the name U6,
+for temporal spacing, was retired because no engine path consumed it and U6
+names the structural-potential monitor: `src/tnfr/operators/metrics_u6.py`
+(a relaxation snapshot that observed no trajectory, an accumulation factor and
+a bifurcation index), `src/tnfr/utils/topology.py` (a normalized-Laplacian
+spectrum, its Fiedler value and the empirical factor `k_top`), their test and
+three `K_TOP` constants. The opt-in spacing diagnostic of the word validator
+(`GrammarValidator.validate_temporal_ordering` and its flag `experimental_u6`,
+in `src/tnfr/operators/grammar_core.py`) went with them. They are recoverable
+from the same commit `b045dd8b475cb571a79c13cc6bd19b8c376fe359`.
+
 <a id="remesh-historical-claims"></a>
 ### REMESH claim ledger
 

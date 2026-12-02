@@ -27,13 +27,19 @@ __all__ = [
 ]
 
 
-def get_bifurcation_paths(G: "TNFRGraph", node: "NodeId") -> list["Glyph"]:
-    """Suggest glyphs using a stored readiness flag and configured cuts.
+def get_bifurcation_paths(
+    G: "TNFRGraph", node: "NodeId", *, ready: bool | None = None
+) -> list["Glyph"]:
+    """Suggest glyphs from a readiness reading and configured cuts.
 
-    A true ``_bifurcation_ready`` flag enables this advisory policy. The
-    returned glyphs still require their own current public preconditions and
-    grammar admission. This function neither refreshes the flag nor proves
-    that any suggested glyph resolves the current pressure.
+    Readiness has one rule: the magnitude of the three-sample acceleration
+    exceeds the resolved Dissonance threshold. Its one stored form is the
+    ``_bifurcation_ready`` flag that the Dissonance precondition sets and
+    clears. Without ``ready`` this function reads that stored flag and does
+    not refresh it; a caller that has just evaluated the rule passes its
+    result as ``ready`` instead of writing the flag. The returned glyphs still
+    require their own current public preconditions and grammar admission, and
+    nothing here proves that a suggested glyph resolves the current pressure.
 
     Parameters
     ----------
@@ -41,6 +47,9 @@ def get_bifurcation_paths(G: "TNFRGraph", node: "NodeId") -> list["Glyph"]:
         Graph containing the node
     node : NodeId
         Node identifier
+    ready : bool, optional
+        A readiness reading supplied by the caller. ``None`` reads the stored
+        flag.
 
     Returns
     -------
@@ -77,8 +86,12 @@ def get_bifurcation_paths(G: "TNFRGraph", node: "NodeId") -> list["Glyph"]:
     tnfr.operators.definitions.SelfOrganization : Spawns sub-EPIs on bifurcation
     """
     # The stored flag is an advisory input, not rederived eligibility.
-    if not G.nodes[node].get("_bifurcation_ready", False):
-        return []  # No stored readiness declaration
+    if ready is None:
+        ready = G.nodes[node].get("_bifurcation_ready", False)
+    elif not isinstance(ready, bool):
+        raise TypeError("ready must be a boolean or None")
+    if not ready:
+        return []  # No readiness declaration
 
     # Get node state for path evaluation
     epi = float(get_attr(G.nodes[node], ALIAS_EPI, 0))

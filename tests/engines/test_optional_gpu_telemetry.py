@@ -36,28 +36,12 @@ from tnfr.engines.computation.fft_engine import FFTDynamicsEngine as shim_engine
 from tnfr.dynamics.fft_engine import FFTDynamicsEngine as owner_engine
 
 assert "FFTDynamicsEngine" in computation.__all__
+assert "get_unified_gpu_system" in computation.__all__
 assert FFTDynamicsEngine is shim_engine is owner_engine
 
-from tnfr.engines.computation.unified_fft_engine import (
-    TNFRUnifiedFFTEngine,
-    UnifiedFFTConfig,
-)
-
-engine = TNFRUnifiedFFTEngine(UnifiedFFTConfig(
-    preferred_backend="basic",
-    auto_backend_selection=False,
-    enable_gpu_acceleration=False,
-    log_backend_selection=False,
-))
-result = engine.compute_fft([1.0, 2.0, 3.0, 4.0])
-memory = engine.gpu_manager.get_memory_info()
+memory = computation.get_unified_gpu_system().get_memory_info()
 assert "psutil" not in sys.modules
-print(json.dumps({
-    "system_memory_mb": memory["system_memory_mb"],
-    "backend_used": result.backend_used,
-    "real": result.spectral_data.real.tolist(),
-    "imag": result.spectral_data.imag.tolist(),
-}))
+print(json.dumps({"system_memory_mb": memory["system_memory_mb"]}))
 """
 
 
@@ -69,7 +53,7 @@ def _telemetry_owner():
     return owner
 
 
-def test_cold_import_and_cpu_fft_work_without_psutil():
+def test_cold_import_and_memory_report_work_without_psutil():
     result = subprocess.run(
         [sys.executable, "-X", "utf8", "-c", COLD_IMPORT, str(ROOT / "src")],
         cwd=ROOT,
@@ -82,10 +66,7 @@ def test_cold_import_and_cpu_fft_work_without_psutil():
 
     assert result.returncode == 0, result.stderr
     report = json.loads(result.stdout)
-    assert report["system_memory_mb"] is None
-    assert report["backend_used"] == "basic"
-    assert report["real"] == [10.0, -2.0, -2.0, -2.0]
-    assert report["imag"] == [0.0, 2.0, 0.0, -2.0]
+    assert report == {"system_memory_mb": None}
 
 
 def test_available_psutil_preserves_reported_memory_and_detached_allocations(

@@ -4,6 +4,8 @@ Regional and source-relative observations, exact linear information and finite-s
 
 Part of [Relational dynamics contract index](../RELATIONAL_DYNAMICS.md). Section links remain stable; hypotheses and model changes remain local to each result.
 
+`Network.regional_form` and `Network.source_relative_form` are detached readers of stored state. Their usage is in the [observation guide](../../guides/relational/OBSERVATION_AND_INFORMATION.md); their admission and their exact-versus-estimated fields follow the [form observation contract](../../../theory/nodal/DERIVED_FORM_PHASE.md#collective-interaction-closure-and-relational-state). The sections below state the linear-information and finite-sample contracts.
+
 ### Exact linear observations of a supplied generator
 
 `tnfr.mathematics.linear_observation.derive_linear_observation(J, O, *,
@@ -50,8 +52,16 @@ consumed or added.
 `horizon` is nonnegative and `hidden_decay_lower` is strictly positive in
 the same declared clock as the generator. Exact/represented-real admission
 rejects booleans and nonfinite scalars before arithmetic. The supplied
-decay bound must satisfy `Q.T*(H*A-lambda*H)*Q >= 0`; exact semidefinite
-admission checks this on the hidden subspace without an eigenvalue search.
+decay bound must satisfy `V.T*(H*A-lambda*H)*V >= 0`, where the columns of
+`V` span the **coupled hidden subspace**: the smallest subspace invariant
+under `T=QAQ` that contains `range(C)`, built exactly by the shared Krylov
+owner. Exact semidefinite admission checks this without an eigenvalue search.
+The report gives `coupled_hidden_dimension`, `coupled_decay_slack` and
+`coupled_decay_certified`. The stronger whole-hidden statement
+`Q.T*(H*A-lambda*H)*Q >= 0` is reported as `hidden_decay_slack` and
+`hidden_decay_certified`; the bound does not require it, because hidden
+modes outside the coupled subspace never reach the observation. With no
+coupling (`C=0`) the dimension is zero and every positive rate is admitted.
 
 The [proof](../../../theory/DERIVED_EPI_MEMORY.md#reversible-memory-omission-budget)
 bounds the **squared Hbar norm** of `Rx(t)-y_M(t)` uniformly on
@@ -62,8 +72,8 @@ gap slack, coupling bound, initial norm squares, time factors and separate
 `error_squared_upper` combines those bounds; it is not a measured error,
 an equilibrium decision, or an identity/coherence score.
 
-A failing gap returns `status="unavailable"` with reason
-`hidden_decay_lower_not_certified` and all three error fields `None`.
+A gap that fails on the coupled subspace returns `status="unavailable"` with
+reason `hidden_decay_lower_not_certified` and all three error fields `None`.
 Malformed state/law/parameters raise through the existing admission owners.
 There is no fallback gap, zero-error substitute, trajectory integration or
 matrix exponential. Rational squared bounds preserve tiny nonzero scales.
@@ -128,7 +138,7 @@ zero hidden preparation, or any independent hidden family containing that
 subset. The witness time can be earlier than `T`. Zero damping/horizon gives
 zero, which does not certify equality or an accurate approximation.
 
-The [proof and exact bound](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#effective-loss-covariance-bound)
+The retired [proof and exact bound](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#effective-loss-covariance-bound)
 use rational arithmetic without an exponential evaluation. Exclusion requires
 the bound to exceed the independently declared tolerance strictly. This
 detached reader authenticates the supplied matrix identities, not a TNFR
@@ -145,7 +155,7 @@ Its `method="orthogonal_initial_response"` retains the exact row-sum bound
 `generator_norm_upper_bound=N`. With `M=gamma+omega`, it evaluates
 `gamma*s-(N^2+M^2)*s^2/2` at `s=min(T,gamma/(N^2+M^2))`. This follows from
 the skew initial observed derivative and contractive Taylor remainders;
-see the [geometry-independent obstruction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#structural-channel-distinction).
+see the retired [geometry-independent obstruction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#structural-channel-distinction).
 The original reader keeps `method="quadrature_covariance"` and its stronger
 symmetry-specific bound, with no required generator norm. Both methods
 retain their full-response, zero-hidden-subset and conditional scopes.
@@ -335,7 +345,7 @@ budget, both exact rational estimates, and `value_bounds`, `rate_bounds`
 and `acceleration_bounds`. It reuses one set of stencil arithmetic for
 both legacy adapters. The shared SDK exporter supports both new reports
 through `relational_report_to_dict` and the existing atomic JSON writer.
-See the [joint error proof](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_ENVIRONMENTAL_MEMORY.md#sine-finite-sample-admission)
+See the retired [joint error proof](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_ENVIRONMENTAL_MEMORY.md#sine-finite-sample-admission)
 for the unequal-error coefficients and error/spacing tradeoff.
 
 Angular values must describe one supplied continuous real lift. No

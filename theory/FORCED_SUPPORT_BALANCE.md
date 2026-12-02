@@ -6,12 +6,12 @@ Fixed-support form balance is the common starting point. Regional response, phas
 
 | Chapter | Responsibility |
 | --- | --- |
-| [Retained forced-support regional observations](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/archive/support/REGIONAL_OBSERVATIONS.md) | Frozen finite regional comparisons and their original preparation and numerical limitations. |
-| [Forced regional response and environmental readouts](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/nodal/FORCED_REGIONAL_RESPONSE.md) | Regional balances, represented phase reduction and environmental-input geometry. |
+| Retired: [Retained forced-support regional observations](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/archive/support/REGIONAL_OBSERVATIONS.md) | Frozen finite regional comparisons and their original preparation and numerical limitations. |
+| Retired: [Forced regional response and environmental readouts](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/nodal/FORCED_REGIONAL_RESPONSE.md) | Regional balances, represented phase reduction and environmental-input geometry. |
 | [Forced-source closure and phase clocks](nodal/FORCED_SOURCE_AND_CLOCK.md) | Phase/capacity tangency, source constraints and the limits of synchronization as a clock. |
 | [Conditional phase locking and circulation geometry](nodal/FORCED_PHASE_LOCKING.md) | P2 and network locking, capacity adaptation, circulation and cycle periods. |
 | [Winding generation and native writer boundaries](nodal/FORCED_WINDING_AND_WRITERS.md) | Acute winding retention, chart escape and native Mutation/capacity writer obstructions. |
-| [Geometric identity and capacity-feedback bounds](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/nodal/FORCED_GEOMETRIC_IDENTITY.md) | Local restoring response, geometric identity and prospective capacity tubes. |
+| Retired: [Geometric identity and capacity-feedback bounds](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/nodal/FORCED_GEOMETRIC_IDENTITY.md) | Local restoring response, geometric identity and prospective capacity tubes. |
 
 Section numbers remain stable across this collection. The [research program](RESEARCH_PROGRAM.md#research-current-question) alone assigns research work.
 
@@ -144,8 +144,7 @@ E(u)=\tfrac12u^\top Bu,
 \dot E=-e(Bu)^\top\operatorname{diag}(\nu_i/d_i)(Bu)\leq0.
 $$
 
-The positive nonuniform spectrum implies `u(t)->0` in the exact held
-model. Thus the relative profile attracts every initial field after
+The positive nonuniform spectrum implies `u(t)->0` in the exact held model. Explicitly, `u'=-A*u` is the ideal law of the [diffusion theorem](TNFR_DIFFUSION_STABILITY_THEOREM.md) in the time `e*t`, so `V(u(t))<=exp(-2*e*lambda_**t)*V(u(0))` with `V=u^T*H*u/2` and `lambda_*` the first positive generalized eigenvalue of `B*v=lambda*H*v`. Thus the relative profile attracts every initial field after
 matching its initial weighted mean. When `b!=0`, the complete EPI field
 continues to drift and does not converge to a stationary state.
 
@@ -312,7 +311,9 @@ policy that actually changes the support, capacities or phases.
 
 ## Section link directory
 
-These aliases route existing citations to their substantive owner.
+These aliases route existing citations to the place where each section
+lives. An alias pinned to a commit leads to a retired chapter at its
+recovery commit; that chapter is not an owner of current statements.
 
 - <a id="relative-form-and-mean-drift-on-a-held-canonical-support"></a>[Relative form and mean drift on a held canonical support](#relative-form-and-mean-drift-on-a-held-canonical-support)
 

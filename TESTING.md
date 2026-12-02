@@ -14,12 +14,13 @@ environment. Install the editable project and the dependency groups used by
 the main CI test job:
 
 ```sh
-python -m pip install -e ".[test,numpy,yaml,orjson]"
+python -m pip install -e ".[test,yaml]"
 python -m pytest
 ```
 
-`test` is the compatibility alias for `test-all`; NumPy is already a core
-dependency. There are no `dev` or `all` extras. Smaller extras such as
+`test` is the compatibility alias for `test-all`; `yaml` adds PyYAML for the
+structured-file readers. NumPy is a core dependency and JSON uses the standard
+library, so there are no `numpy` or `orjson` extras, nor `dev` or `all` ones. Smaller extras such as
 `test-unit` install only their declared tools and may not support collection
 of the whole repository.
 Aggregate extras reference the smaller groups so their dependency bounds have
@@ -361,8 +362,7 @@ a module fixture for numerical and scope checks. The shared
 a sentinel protocol and synthetic report, without rerunning a scientific producer.
 
 Reusable independent oracles belong in test support modules rather than in
-another collected test suite. The [pair oracle helper](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/_sine_pair_oracles.py)
-shares fine support, exact jets and high-precision reductions without importing
+another collected test suite. The retired [pair oracle helper](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/_sine_pair_oracles.py) was one: it shared fine support, exact jets and high-precision reductions without importing
 production certificates or pytest fixtures. Each consuming suite retains its
 own complete-law assumptions, preparation budgets and module-scoped reports.
 When optimizing a shared certificate kernel, compare complete exact projections
@@ -646,20 +646,28 @@ deposit is required for this development handoff.
 
 ### Release tools
 
-The version bump, the publication gate and the asset attachment have their
-controls in the routine gate. After changing one of them or the publication
-workflow, select:
+The release command, the version bump, the About-box synchronization, the
+publication gate and the asset attachment have their controls in the routine
+gate. After changing one of them or the publication workflow, select:
 
 ```sh
-python -m pytest tests/scripts/test_bump_version.py tests/scripts/test_check_release_gate.py tests/scripts/test_attach_release_assets.py -q
+python -m pytest tests/scripts/test_release.py tests/scripts/test_bump_version.py tests/scripts/test_sync_repository_about.py tests/scripts/test_check_release_gate.py tests/scripts/test_attach_release_assets.py -q
 ```
 
 The bump controls run on copies of the real version owners and check the
 ordering that refuses an earlier target against the recorded release order.
-The gate and attachment controls
-answer for the `gh` client with declared runs and assets, so they make no
-network request and publish nothing. They do not execute the workflow: a change
-to its YAML is only exercised by the next manual build-only run or release.
+The release controls drive the command against an in-memory model of the
+checkout's Git state, GitHub, the package index and the archive. They assert
+the order of the changes, that a stopped run continues without repeating a
+step and that a publication which cannot be confirmed is not recorded. The
+gate, attachment and About-box controls answer for the `gh` client with
+declared runs, assets and repository texts. None of them makes a network
+request or publishes anything, and none executes the workflow: a change to its
+YAML is only exercised by the next manual build-only run or release.
+
+`python scripts/release.py <published version>` reads the real services and
+changes nothing. Run it after changing the command to check its readers
+against a release that already exists.
 
 ## Security checks
 

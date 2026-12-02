@@ -43,8 +43,12 @@ and obtains
 
     4 * (r**2 - y**2) / D <= 135/124.
 
-Equality occurs at ``(c,l,g)=(-3,-2,-3)*s``.  Symmetric hard clipping can only
-reduce the runtime squared separation.  Composition with the existing robust
+Equality occurs at ``(c,l,g)=(-3,-2,-3)*s`` and at ``(-2,-3,-3)*s``, and at
+their negatives.  The second has equal local and global entries, so the bound
+is also sharp when the two delays coincide and both delayed states are one
+history row; the stored witness is the second in that case and the first
+otherwise.  Symmetric hard clipping can only reduce the runtime squared
+separation.  Composition with the existing robust
 envelope is strict exactly when ``q < 124/259``.  These are REMESH-only numeric
 claims, not runtime execution or full TNFR stability claims.
 """
@@ -214,12 +218,14 @@ def _round_half_integer_ties_even(value: int) -> int:
 
 
 def _enumerate_half_class_subnormal_core() -> (
-    tuple[Fraction, tuple[int, int, int], int, int]
+    tuple[Fraction, tuple[int, int, int], int, int, Fraction, tuple[int, int, int]]
 ):
     """Exhaust the exact ``sqrt(D) < 11*s`` integer reduction."""
 
     maximum: Fraction | None = None
     maximizer = (0, 0, 0)
+    equal_delay_maximum: Fraction | None = None
+    equal_delay_maximizer = (0, 0, 0)
     candidate_count = 0
     admissible_count = 0
     for current in range(-10, 11):
@@ -240,9 +246,22 @@ def _enumerate_half_class_subnormal_core() -> (
                 if maximum is None or ratio > maximum:
                     maximum = ratio
                     maximizer = (current, local, global_)
-    if maximum is None:
+                # Equal delays read one history row: local and global agree.
+                if local == global_ and (
+                    equal_delay_maximum is None or ratio > equal_delay_maximum
+                ):
+                    equal_delay_maximum = ratio
+                    equal_delay_maximizer = (current, local, global_)
+    if maximum is None or equal_delay_maximum is None:
         raise RuntimeError("half-alpha subnormal core enumeration is empty")
-    return maximum, maximizer, candidate_count, admissible_count
+    return (
+        maximum,
+        maximizer,
+        candidate_count,
+        admissible_count,
+        equal_delay_maximum,
+        equal_delay_maximizer,
+    )
 
 
 (
@@ -250,6 +269,8 @@ def _enumerate_half_class_subnormal_core() -> (
     _HALF_CLASS_CORE_MAXIMIZER,
     _HALF_CLASS_CORE_CANDIDATE_COUNT,
     _HALF_CLASS_CORE_ADMISSIBLE_COUNT,
+    _HALF_CLASS_EQUAL_DELAY_MAXIMUM,
+    _HALF_CLASS_EQUAL_DELAY_MAXIMIZER,
 ) = _enumerate_half_class_subnormal_core()
 
 
@@ -1146,14 +1167,30 @@ def _positive_half_class_bound(value: Any) -> float:
     return result
 
 
+def _half_class_witness_amplitudes(
+    configuration: DelayedRemeshConfiguration,
+) -> tuple[int, int, int]:
+    """Return a maximizer that the declared delays can realize.
+
+    With equal delays the local and global delayed states are one history
+    row, so only a maximizer with equal local and global entries belongs to
+    the class.
+    """
+
+    if configuration.tau_local == configuration.tau_global:
+        return _HALF_CLASS_EQUAL_DELAY_MAXIMIZER
+    return _HALF_CLASS_CORE_MAXIMIZER
+
+
 def _half_class_sharpness_witness(
     configuration: DelayedRemeshConfiguration,
 ) -> Binary64RemeshPairRelativeDefectObservation:
     smallest = _MIN_BINARY64_SUBNORMAL
+    current, local, global_ = _half_class_witness_amplitudes(configuration)
     return observe_binary64_remesh_pair_relative_defect(
-        (-3.0 * smallest, 3.0 * smallest),
-        (-2.0 * smallest, 2.0 * smallest),
-        (-3.0 * smallest, 3.0 * smallest),
+        (current * smallest, -current * smallest),
+        (local * smallest, -local * smallest),
+        (global_ * smallest, -global_ * smallest),
         alpha=0.5,
         epi_min=configuration.epi_min,
         epi_max=configuration.epi_max,
@@ -1193,23 +1230,29 @@ def _half_class_conditions(
         and remesh.gamma == Fraction(1, 4)
         and remesh.delta == Fraction(1, 2)
     )
+    current, local, global_ = _half_class_witness_amplitudes(configuration)
     witness_valid = bool(
         witness.pair_relative_defect_observation_certified
         and witness.alpha == Fraction(1, 2)
         and witness.binary64_current_pair
         == (
-            -3.0 * _MIN_BINARY64_SUBNORMAL,
-            3.0 * _MIN_BINARY64_SUBNORMAL,
+            current * _MIN_BINARY64_SUBNORMAL,
+            -current * _MIN_BINARY64_SUBNORMAL,
         )
         and witness.binary64_local_pair
         == (
-            -2.0 * _MIN_BINARY64_SUBNORMAL,
-            2.0 * _MIN_BINARY64_SUBNORMAL,
+            local * _MIN_BINARY64_SUBNORMAL,
+            -local * _MIN_BINARY64_SUBNORMAL,
         )
         and witness.binary64_global_pair
         == (
-            -3.0 * _MIN_BINARY64_SUBNORMAL,
-            3.0 * _MIN_BINARY64_SUBNORMAL,
+            global_ * _MIN_BINARY64_SUBNORMAL,
+            -global_ * _MIN_BINARY64_SUBNORMAL,
+        )
+        # A witness outside the class would prove nothing about it.
+        and (
+            configuration.tau_local != configuration.tau_global
+            or witness.binary64_local_pair == witness.binary64_global_pair
         )
         and witness.runtime_bounded_pair
         == (
@@ -1271,7 +1314,9 @@ def _half_class_conditions(
             _HALF_CLASS_CORE_CANDIDATE_COUNT == 6615
             and _HALF_CLASS_CORE_ADMISSIBLE_COUNT == 3890
             and _HALF_CLASS_CORE_MAXIMUM == _HALF_CLASS_ETA
-            and _HALF_CLASS_CORE_MAXIMIZER == (-3, -2, -3),
+            and _HALF_CLASS_CORE_MAXIMIZER == (-3, -2, -3)
+            and _HALF_CLASS_EQUAL_DELAY_MAXIMUM == _HALF_CLASS_ETA
+            and _HALF_CLASS_EQUAL_DELAY_MAXIMIZER == (-2, -3, -3),
         ),
         ("stored_subnormal_witness_attains_uniform_eta", witness_valid),
         (

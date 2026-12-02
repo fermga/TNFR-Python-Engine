@@ -344,17 +344,46 @@ def test_outer_telemetry_cache_binds_the_coherence_numerical_path(monkeypatch):
     assert second is not first
     assert second["xi_c"] == pytest.approx(first["xi_c"], rel=2e-14)
     assert len(calls) == 2
+    # The value travels with its estimation method: this field is a fit.
+    for reading in (first, second):
+        assert reading["xi_c_provenance"]["method"] == "autocorrelation_fit"
+        assert "value" not in reading["xi_c_provenance"]
+
+
+def test_composite_readers_report_the_method_beside_the_length():
+    from tnfr.sdk.simple import Network
+
+    fitted = _exponential_star(leaves=12)
+    flat = nx.path_graph(3)
+    for node in flat:
+        flat.nodes[node].update(EPI=0.0, nu_f=1.0, theta=0.0, delta_nfr=0.0)
+    for graph, method in ((fitted, "autocorrelation_fit"), (flat, "spectral_gap")):
+        owner = canonical.estimate_coherence_length_with_provenance(graph)
+        assert owner.method == method
+        telemetry = compute_structural_telemetry(graph)
+        snapshot = Network(graph).tetrad()
+        for value, provenance in (
+            (telemetry["xi_c"], telemetry["xi_c_provenance"]),
+            (snapshot.xi_c, snapshot.xi_c_provenance),
+        ):
+            assert value == pytest.approx(owner.value, rel=2e-14)
+            assert provenance["method"] == method
+        assert Network(graph).fields()["xi_c_provenance"]["method"] == method
+        assert (
+            Network(graph).results().to_dict()["tetrad"]["xi_c_provenance"]["method"]
+            == method
+        )
 
 
 def _count_telemetry_coherence_calls(monkeypatch):
     from tnfr.physics import telemetry
 
     calls = []
-    original = telemetry.estimate_coherence_length
+    original = telemetry.estimate_coherence_length_with_provenance
 
     def counted(graph):
         calls.append(tuple(graph))
         return original(graph)
 
-    monkeypatch.setattr(telemetry, "estimate_coherence_length", counted)
+    monkeypatch.setattr(telemetry, "estimate_coherence_length_with_provenance", counted)
     return calls

@@ -1,0 +1,13 @@
+{
+  "command":[
+    "C:\\TNFR-Python-Engine\\.venv313\\Scripts\\python.exe",
+    "C:\\TNFR-Python-Engine\\artifacts\\native-acquired-response-20261029\\evaluate_jet.py"
+  ],
+  "timeout_seconds":60,
+  "retries":0,
+  "source_freeze":{
+    "path":"artifacts/native-acquired-response-20261029/evaluation-freeze.json",
+    "bytes":3261,
+    "sha256":"cf7331a95119161926b7c6aa210f5c672baafe74b85f80a2eec03b1dc521cedb"
+  }
+}

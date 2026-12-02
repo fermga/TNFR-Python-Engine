@@ -58,21 +58,9 @@ LN_2 = math.log(2)  # Natural log of 2 ≈ 0.693147180559945 (binary information
 INV_PI = 1.0 / PI  # 1/π ≈ 0.318309886183791
 
 # ============================================================================
-# CIRCULAR (π) HELPER
-# ============================================================================
-
-# Semi-inverse circular constant (π-only)
-HALF_INV_PI = 1.0 / (2.0 * PI)  # 1/(2π) ≈ 0.159 (semi-inverse circular)
-
-# ============================================================================
 # TNFR STRUCTURAL CONSTANTS (only the π phase-wrap bounds and the spectral-gap
 # reference for ξ_C is conditional and dimensionless — see header)
 # ============================================================================
-
-# Heuristic regime-classification / spectral-shift scale (audit 2026: NOT a
-# derived critical exponent; the measured phase-transition exponent is
-# protocol-dependent). A small π-fraction, labeled tunable.
-CRITICAL_EXPONENT = PI / 16  # π/16 ≈ 0.196 (heuristic regime/shift scale, tunable)
 
 # Selected coherence band, centralized as one value and its complement.
 # [1/(π+1), π/(π+1)] ≈ [0.2415, 0.7585] is a telemetry/admission policy;
@@ -135,12 +123,6 @@ VAL_MIN_COHERENCE = math.sin(
     PI / 3
 )  # sin(π/3) = √3/2 ≈ 0.8660 (60° harmonic coherence)
 
-# Deprecated compatibility alias. THOL no longer reads this value and it does
-# not certify canonical C(t) or the U5 parent/child target. New code should use
-# FRAGMENTATION_THRESHOLD for the coherence-band cut and
-# assess_u5_parent_child_coherence(..., alpha=...) for an explicit hierarchy.
-THOL_MIN_COLLECTIVE_COHERENCE = FRAGMENTATION_THRESHOLD
-
 # Coupling and mixing thresholds (operational)
 # Coupling forms when the composite compatibility (phase 50% + EPI 25% + Si 25%)
 # exceeds the HIGH-COHERENCE level π/(π+1), the complement of the fragmentation
@@ -158,11 +140,6 @@ VAL_SCALE_FACTOR = 1.0 + _CAPACITY_STEP  # 1 + 1/(4π) ≈ 1.0796 (gentle expans
 NUL_DENSIFICATION_FACTOR = (
     1.0 / NUL_SCALE_FACTOR  # 1/λ ≈ 1.0865 (configured reciprocal densification)
 )
-
-# Binary/structural escape threshold = 2.0. This is the EPI dynamic range
-# (EPI_MAX − EPI_MIN = 1 − (−1) = 2, the maximum coherent-form span) — a plain
-# configured chart span, not a bound on every admissible EPI representation.
-STRUCTURAL_ESCAPE_THRESHOLD_THEORETICAL = 2.0  # EPI span (unit form range)
 
 
 # ============================================================================
@@ -194,7 +171,6 @@ UP_CANONICAL = 1.0 / (4.0 * PI)  # increment rate (tunable)
 DOWN_CANONICAL = 1.0 / (2.0 * PI)  # decrement rate (tunable)
 
 # Operator gain parameters (free magnitudes; contracts fix channel+sign).
-AL_BOOST_CANONICAL = 0.10  # emission EPI increment (tunable; no energy identity)
 VF_ADAPT_MU_CANONICAL = 0.10  # νf adaptation rate (tunable)
 
 # Bifurcation thresholds (tunable parameters; midpoint of the unit range).
@@ -208,20 +184,6 @@ ZHIR_THRESHOLD_XI_CANONICAL = 0.1
 
 # Configured selector hysteresis margin; not floating-point precision.
 GLYPH_SELECTOR_MARGIN_CANONICAL = KL_MIN_CANONICAL  # = 1/(8π) (selected score margin)
-
-# ============================================================================
-# TOPOLOGY AND SPECTRAL CONSTANTS (Phase 3 Canonicalization)
-# ============================================================================
-
-# Topological factor bounds for k_top = 1/λ₁ (Fiedler-inverse relaxation scale).
-# k_top itself is spectral (emergent); these are operational clamp rails.
-K_TOP_MIN_CANONICAL = 1.0 / (8.0 * PI)  # 1/(8π) ≈ 0.040 (fast-relaxation floor)
-K_TOP_MAX_CANONICAL = 1.0  # unit ceiling (star-graph normalization reference)
-K_TOP_FALLBACK_CANONICAL = K_TOP_MAX_CANONICAL  # = 1.0 (disconnected graph → max-relaxation ceiling, consistent with the clamp)
-
-THERAPEUTIC_EXCELLENT_CANONICAL = math.sin(
-    PI / 3
-)  # sin(π/3) ≈ 0.8660 (excellent therapeutic result)
 
 # ============================================================================
 # PHASE 4: STRUCTURAL OPERATORS CONSTANTS (Canonical Operator Replacements)
@@ -253,10 +215,6 @@ DYNAMICS_SI_HI_THRESHOLD_CANONICAL = (
 INTEGRATORS_RK4_SIXTH_CANONICAL = 6.0  # 6.0 (RK4 divisor: dt/6)
 INTEGRATORS_HALF_STEP_CANONICAL = 2.0  # 2.0 (half-step divisor: dt/2)
 INTEGRATORS_DNFR_BOUNDS_CANONICAL = 2.0  # 2.0 (ΔNFR bounds: max(-2,min(2,x)))
-INTEGRATORS_CLIP_SOFT_K_CANONICAL = PI  # π ≈ 3.1416 (soft clipping K parameter)
-INTEGRATORS_J_PHI_SCALE_CANONICAL = 0.1  # J_φ flux scaling factor (tunable)
-INTEGRATORS_SYNTHETIC_DIV_CANONICAL = -0.15  # conservation coefficient (tunable)
-INTEGRATORS_FLUX_FALLBACK_CANONICAL = 0.75  # neighbor flux fallback fraction (tunable)
 INTEGRATORS_SIGMOID_OFFSET_CANONICAL = 0.5  # sigmoid coupling offset (unit midpoint)
 
 
@@ -326,11 +284,6 @@ XI_C_WATCH_RATIO = PI  # selected watch multiplier for mean node eccentricity
 # Selected U3 admission ceiling, not the kinematic pi wrap bound. The runtime
 # shared resolver may tighten it; admission alone does not imply phase motion.
 DELTA_PHI_MAX = PI / 2  # π/2 ≈ 1.5708 rad (90° maximum phase mismatch for U3 coupling)
-# Legacy exported trigonometric score cuts, currently not consumed by live
-# phase admission. These dimensionless sine/cosine values are not angles.
-PHASE_SYNC_THRESHOLD = math.sin(PI / 6)  # approximately 0.5, not 30 degrees
-PHASE_DESYNC_LIMIT = math.cos(PI / 3)  # approximately 0.5, not 60 degrees
-ANTIPHASE_THRESHOLD = math.cos(2 * PI / 3)  # approximately -0.5
 
 # NOTE: the νf (structural-frequency) bounds are VF_MIN_CANONICAL = 0 and
 # VF_MAX_CANONICAL = 2π (defined above). The former MIN/MAX_STRUCTURAL_FREQUENCY
@@ -343,17 +296,6 @@ ANTIPHASE_THRESHOLD = math.cos(2 * PI / 3)  # approximately -0.5
 # Grammar validation
 # Selected U6 drift policy, not a phase-wrap theorem.
 U6_STRUCTURAL_POTENTIAL_LIMIT = PI / 2
-# Inert compatibility exports; current grammar/U3 consumers do not read these.
-# In particular, U3 does not silently add a one-degree acceptance margin.
-GRAMMAR_TOLERANCE = 1e-10
-PHASE_VERIFICATION_TOLERANCE = PI / 180
-
-# Legacy finite-comparison tolerance, currently unused. No finite tolerance
-# decides convergence of an improper integral or supplies a tail bound.
-INTEGRAL_CONVERGENCE_TOLERANCE = 1e-8
-BIFURCATION_DETECTION_SENSITIVITY = 1e-6  # ∂²EPI/∂t² threshold detection
-# Deprecated inert compatibility cut; no stability theorem.
-COHERENCE_PRESERVATION_MINIMUM = 0.1
 
 # Emergent-centralization, FFT-coordination, and cache-aware FFT knobs
 # (operational) → moved to tnfr.constants.operational (audit 2026).
@@ -363,16 +305,6 @@ COHERENCE_PRESERVATION_MINIMUM = 0.1
 # ============================================================================
 
 # Physics interactions thresholds
-# Phase-gradient early-warning level (audit 2026: HEURISTIC, not derived —
-# the kinematic |∇φ| bound is π (wrap); the sync-onset is σ-dependent).
-PHASE_GRADIENT_THRESHOLD_CANONICAL = (
-    GRAD_PHI_CANONICAL_THRESHOLD  # π/16 ≈ 0.196 heuristic |∇φ| early-warning (alias)
-)
-# Legacy alias for backward compatibility
-PHYSICS_GRAD_THRESHOLD_CANONICAL = PHASE_GRADIENT_THRESHOLD_CANONICAL
-PHYSICS_CURVATURE_HOTSPOT_CANONICAL = (
-    K_PHI_CANONICAL_THRESHOLD  # 0.9×π ≈ 2.8274 (alias)
-)
 # Legacy Au-like permissive threshold: the midpoint between the selected
 # 0.9·π warning level and the kinematic π wrap bound. The midpoint is exact
 # once those endpoints are chosen, but it is an operational policy rather than
@@ -380,7 +312,6 @@ PHYSICS_CURVATURE_HOTSPOT_CANONICAL = (
 AU_CURVATURE_PERMISSIVE_THRESHOLD = (
     K_PHI_CANONICAL_THRESHOLD + PI
 ) / 2.0  # (0.9π+π)/2 = 0.95π ≈ 2.985 (permissive |K_φ|)
-PHYSICS_HOTSPOT_FRACTION_CANONICAL = 0.1  # curvature-hotspot fraction warning (tunable)
 
 # Operator pattern-scoring and domain-suitability weights (operational) →
 # moved to tnfr.constants.operational (audit 2026).
@@ -392,8 +323,6 @@ PHYSICS_HOTSPOT_FRACTION_CANONICAL = 0.1  # curvature-hotspot fraction warning (
 # Mathematics spectral-operator constants.  A Hermitian expectation is an
 # auxiliary, unbounded observable; it is not canonical structural C(t).
 MATH_SPECTRAL_EXPECTATION_FLOOR_DEFAULT = 0.1  # auxiliary default (tunable)
-# Backward-compatible import alias.  New code must use the spectral name above.
-MATH_COHERENCE_MIN_CANONICAL = MATH_SPECTRAL_EXPECTATION_FLOOR_DEFAULT
 MATH_TOLERANCE_CANONICAL = 1.0e4  # numerical tolerance floor (operational)
 MATH_PRECISION_ENHANCEMENT_CANONICAL = (
     MATH_TOLERANCE_CANONICAL / 100

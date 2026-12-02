@@ -122,10 +122,9 @@ mathematical objects.
 
 At fixed graph, phase, EPI, and pure-EPI pressure, a uniform rescaling of ν_f
 leaves the tetrad unchanged while scaling ∂EPI/∂t = ν_f ΔNFR. Consequently the
-tetrad alone does not determine the full dynamical state. The structural triad,
-frequency, pressure law, and graph remain part of the model.
+tetrad alone does not determine the full dynamical state. The structural triad, whose capacity is conventionally named structural frequency, the pressure law and the graph remain part of the model.
 
-The [same-law P2 witness](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-tetrad-future-witness)
+The retired [same-law P2 witness](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-tetrad-future-witness)
 is stronger: it fixes capacity, clock and a complete conditional cotangent law.
 Two states with identical full tetrads, pressure and initial form rates have
 different potential derivatives and relative-form accelerations because their
@@ -361,7 +360,9 @@ their separately stated assumptions.
 For a complete smooth law `z'=F(z)` and observation `y=O(z)`, the initial
 observed rate is `D O(z) F(z)`. A necessary condition for an autonomous
 first-order law in `y` is that this rate agree on every admitted fiber
-`O(z)=y`. Existence, uniqueness and domain/event behavior are additional
+`O(z)=y`, the
+[projectability criterion](FUNDAMENTAL_THEORY.md#projectability-criterion).
+Existence, uniqueness and domain/event behavior are additional
 requirements. The
 [same-law coherence tangent](COHERENCE_OBSERVATION_FOUNDATIONS.md#51-same-full-tetrad-and-law-different-length-derivative)
 violates that fiber condition even after retaining the expanded static
@@ -493,12 +494,12 @@ trigonometric singularity or a singularity of a continuous manifold.
 
 ### 4.4 Correlation length
 
-The current estimator first fits pressure-derived coherence products against
+This section concerns the coherence length `xi_C`; the heading keeps its earlier name for its published route. The current estimator first fits pressure-derived coherence products against
 graph distance. If that fit is unavailable under its admission policy, it uses a
 spectral reference from the graph: the inverse square root of its smallest
 normalized-Laplacian eigenvalue above `1e-9`. On an admitted connected undirected
 graph this is 1/√λ₂ only when that gap clears the numerical cutoff. A fitted
-correlation length need not equal that reference for every
+coherence length need not equal that reference for every
 state; exponential spatial decay is itself a fitting assumption.
 
 The fitted statistic is an uncentered product of static pressure-only
@@ -570,7 +571,7 @@ channels would duplicate information. The phase-resultant magnitude already
 retained by the curvature observer can help describe directional conditioning,
 but is not a new dynamical law or a substitute for an error certificate.
 
-The [post-Silence parent-child case](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_MAINTAINED_PARENT_CLOSURE.md#post-sha-pair-nonclosure)
+The retired [post-Silence parent-child case](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_MAINTAINED_PARENT_CLOSURE.md#post-sha-pair-nonclosure)
 makes this distinction concrete on a retained composition. A marked pair's
 form and phase differences need the parent's boundary inputs even for their
 first derivative. Equal pair state and equal instantaneous inputs can still
@@ -602,7 +603,7 @@ Conjugate coordinates belong to a separately specified substrate model.
 Likewise a continuity residual or measured energy descent is evidence about
 the tested trajectory. Universal Noether conservation and asymptotic stability
 require the stated symmetry, flow, and Lyapunov hypotheses. The mathematical
-scope is developed in [the variational note](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md) and
+scope is developed in the retired [variational note](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md) and
 [the conservation note](STRUCTURAL_CONSERVATION_THEOREM.md); the tetrad's
 canonical diagnostic status does not supply those proofs.
 
@@ -618,7 +619,7 @@ The REMESH-∞ and Riemann programs use separate projection and observability
 constructions. Their particular graph certificates do not establish a
 universal complete “smooth structural sector” on arbitrary networks.
 See [REMESH_INFINITY_DERIVATION.md](REMESH_INFINITY_DERIVATION.md) and
-[TNFR_RIEMANN_RESEARCH_NOTES.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_RIEMANN_RESEARCH_NOTES.md) for the precise
+the retired [TNFR_RIEMANN_RESEARCH_NOTES.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_RIEMANN_RESEARCH_NOTES.md) for the precise
 program assumptions and open conjectures.
 
 ## 8. Verification scope

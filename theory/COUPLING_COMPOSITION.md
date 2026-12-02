@@ -294,7 +294,7 @@ relief. A and C already share phase, so their phases should stay fixed.
 In all arms A should reach capacity `v=17/32+(1-17/32)/(4*pi)` and
 pressure `p=(1-1/(2*pi))/2`, with all forms unchanged. The
 [shared coupling kernel](../src/tnfr/operators/_coupling_stage_kernel.py)
-uses the stored pre-UM Si when scoring a candidate. Here A and B have
+uses the stored pre-UM Si when scoring a candidate (an absent one is rebuilt from the same stage state under the default `UM_ABSENT_SI_POLICY`; this protocol measures it first). Here A and B have
 Si approximately 0.25031647 and 0.98473721 in both main arms, phase
 affinity 11/12 and different form similarities. The compatibility scores
 should fall on opposite sides of the unchanged 0.75854699 threshold.
@@ -451,7 +451,8 @@ opportunity under the same defaults in both arms.
 
 For initial C form `z` between 1/4 and 1/2, holding the measured
 phase and Si terms, the path, and the same admitted RA, IL, RA branches,
-the ideal score is `K - (b-x)/[4*(b+x+1e-9)]`. Here `b=25/64`,
+the ideal score is `K - (b-x)/[4*(b+x+1e-9)]`, the form term of the
+[three-term link score](STRUCTURAL_OPERATORS.md#81-coupling-um) with the other two held. Here `b=25/64`,
 `x=1/4+(z-1/4)/(2*pi)` and `K=0.8026206508018711` is the score
 for equal endpoint forms at these phase and Si values. Throughout the
 interval `x<b`, and the score increases strictly with z. With
@@ -1516,7 +1517,8 @@ satisfied the phase limit of π/2 and the inclusive threshold
 
 The origin of the weight difference can be isolated algebraically.
 For this fixed candidate, let `K` denote the combined EPI and Si terms
-in the ordinary link score. These terms are symmetric in the endpoints
+in the ordinary link score; it is not the equal-form score that the
+form-variation study above also calls `K`. These terms are symmetric in the endpoints
 and contribute 0.43258487630337167 in either direction. With final wrapped
 phase gap `g` in radians, the score is `0.5 + K − g/(2π)`.
 The score threshold therefore allows gaps up to 1.0935122713 rad for
@@ -1753,15 +1755,13 @@ values only lower it.
 | 7 | 1.2399 | Only the lost relation, at score 0.8027. The margin allows 0.176. |
 | 8 | 1.0849 | The lost relation at 0.8273. A second neighbor now passes the phase limit at 1.4210 rad and scores 0.7738 for equal values, so chords can appear. |
 
-For `n ≤ 7` every second neighbor ends beyond the phase limit, so no chord
-is admitted. Exact re-creation of the lost relation is therefore predicted
-for six and seven members only. The five-member ring used in the
+For `n ≤ 7` every second neighbor ends beyond the phase limit, so no chord is admitted. Under the assumed requests, six and seven members are therefore predicted to regain the removed adjacency and no other edge. As in the triangle, the endpoint is the presence of that pair at return: its weight is the score of the table, not the weight that the removed edge had, and both endpoints and their remaining neighbors have moved. It is not restoration of the former relation, and no identity criterion for the ring is assessed. The five-member ring used in the
 [native foundation account](nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision)
 is predicted not to regain a lost relation under this operator law. That
 account concerns a different law, state and perturbation, and the two
 statements are not comparable without a derived connection.
 
-**What the derivation leaves open.** It assumes the requests. A leaf
+**What the derivation leaves open.** It takes every non-neighbor of a requesting endpoint as a candidate of its search and compares equal Sense Index at the two endpoints; an evaluation declares the candidate count and mode under which the first holds, and which observation of the index the link score reads: a stored index measured before the batch, or the one that the default `UM_ABSENT_SI_POLICY` rebuilds from the stage state when none is stored. The native selector reads the stored index and its declared baseline. It also assumes the requests. A leaf
 requests only when its own Resonance executes and changes its form. That
 needs a form contrast with its remaining neighbor, while the link score
 needs nearly equal form and Sense Index at the two endpoints, and the

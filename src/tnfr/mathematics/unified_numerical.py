@@ -20,7 +20,6 @@ from typing_extensions import TypedDict, Unpack
 
 from .._exact_time import finite_represented_real
 from ..constants.canonical import (
-    FRAGMENTATION_THRESHOLD,
     GRAD_PHI_CANONICAL_THRESHOLD,
     K_PHI_CANONICAL_THRESHOLD,
 )
@@ -82,11 +81,7 @@ class TNFRConstants:
 
     PI: float = CANONICAL_PI  # π — exact phase-wrap scale
 
-    # Coherence telemetry cuts (heuristic; not derived from the dynamics)
-    MIN_BUSINESS_COHERENCE: float = 0.75  # strong-coherence cut (operational heuristic)
-    # Deprecated, inert compatibility alias. This is the fragmentation-risk
-    # cut, not THOL amplitude alignment or an implicit U5 threshold.
-    THOL_MIN_COLLECTIVE_COHERENCE: float = float(FRAGMENTATION_THRESHOLD)
+    # Telemetry cut (heuristic; not derived from the dynamics)
     HIGH_CORRELATION_THRESHOLD: float = 0.8  # Selected generic correlation cut
 
     # Phase and frequency bounds
@@ -230,7 +225,7 @@ class TNFRNumericalUtilities:
         else:
             self._rng = random.Random(self.seed)
 
-        logger.info(f"Initialized TNFR numerical utilities with seed {self.seed}")
+        logger.debug(f"Initialized TNFR numerical utilities with seed {self.seed}")
 
     @overload
     def normalize_phase(self, phase: float) -> float: ...
@@ -601,7 +596,7 @@ def get_unified_numerical_utils(seed: int | None = None) -> TNFRNumericalUtiliti
 
     if _unified_numerical_utils is None:
         _unified_numerical_utils = TNFRNumericalUtilities(seed)
-        logger.info("Created global unified numerical utilities")
+        logger.debug("Created global unified numerical utilities")
 
     return _unified_numerical_utils
 

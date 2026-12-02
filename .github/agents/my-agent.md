@@ -238,9 +238,8 @@ Physical mapping requires the separate readiness review in §1.
 
 When a question closes, keep the result and its scope in the responsible
 chapter. Update the program with the next question justified by the global
-objective, its evidence dependencies and what would decide it. Generated
-plan, strategy and portfolio pages route readers to that handoff. Apply
-F1-F4 to the admitted question:
+objective, its evidence dependencies and what would decide it. Apply F1-F4 to the
+admitted question:
 
 1. Define identity, sufficient constituent/boundary state, domains, units,
    observations and discarded information.
@@ -404,20 +403,30 @@ on working rules.
 - For distribution changes, check fresh wheel and source archives with
   `scripts/check_distribution.py` and the release checks in [Testing].
 
-**Releases** follow the [release checklist]. Move the version with
-`scripts/bump_version.py`, one step at a time: it rewrites every owner that
+**Releases** follow the [release checklist] and run through
+`scripts/release.py`, on the owner's explicit request only: publication cannot
+be undone. Without `--execute` the command reports each step as done or
+pending; with a version and `--execute` it runs the pending ones, and a stopped
+run continues where it left off. It moves the version one step with
+`scripts/bump_version.py`, which rewrites every owner that
 `scripts/check_documentation.py` cross-checks (`pyproject.toml`,
 `src/tnfr/_version.py`, `CITATION.cff`, `.zenodo.json`, README, ARCHITECTURE and
-this file with its mirror). Write the release prose of the citation and the
-archive description by hand. Validate the exact commit locally and in CI, then
-publish the GitHub release from an annotated `v<version>` tag. The publication
-workflow refuses a tag that differs from the declared version and a commit
-without a successful CI run. It uploads to PyPI and attaches the lightweight
-development bundle from `scripts/build_development_bundle.py` with its SHA256
-sidecar (code, theory, instructions, examples and tests with onboarding and
-verified retrieval of omitted evidence), the wheel and sdist it uploaded and
-`SHA256SUMS`. Then confirm the Zenodo version DOI of the complete repository
-archive.
+this file with its mirror), pushes the commit, waits for the workflows of that
+exact commit, pushes the annotated `v<version>` tag and publishes the GitHub
+release with the notes written for it. The publication workflow refuses a tag
+that differs from the declared version and a commit without a successful CI
+run. It uploads to PyPI and attaches the lightweight development bundle from
+`scripts/build_development_bundle.py` with its SHA256 sidecar (code, theory,
+instructions, examples and tests with onboarding and verified retrieval of
+omitted evidence), the wheel and sdist it uploaded and `SHA256SUMS`. The
+command then confirms those files, the PyPI digests and the Zenodo version DOI
+of the complete repository archive, and records them in the notes.
+
+One description and one keyword list in `pyproject.toml` serve PyPI, the
+citation, the archive record, the site and the repository's About box; the
+documentation gate refuses copies that drift. The citation abstract and the
+archive description describe the project and change with its scope, not with
+each release: what a release contains belongs in its notes.
 
 Distinguish grammar rejection, live-state rejection, solver defects, unavailable
 observations and unsupported theorem domains. Coherence decrease violates only

@@ -34,54 +34,29 @@ The [research program](../../theory/RESEARCH_PROGRAM.md#research-current-questio
 
 ## Detached collective-organization instruments
 
+The instruments that this section routed were private analytical assessors of
+the organized-source studies under the normalized-sine comparison: matched-source
+and single-history observation, explicit-origin registration, contact
+maintenance and a prepared C5 matrix comparison. They were retired with that
+comparison on 2026-12-01; no public SDK method depended on them, and none of
+their verdicts transfers to the native relational readers of this guide.
+Their retired chapters stay at the recovery commit:
+[matched-source observation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_OUTER_OBSERVATION.md),
+[single-history observation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SEQUENTIAL_OBSERVATION.md),
+[explicit-origin registration](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_EXTERNAL_REGISTRATION.md#7-state-sufficiency-and-implementation-boundary),
+[external interaction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_EXTERNAL_INTERACTION.md),
+[contact maintenance](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONTACT_MAINTENANCE.md),
+[prepared C5 matrix comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_EFFECTIVE_LAW.md),
+[finite-window design](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/ORGANIZED_FINITE_WINDOW_DESIGN.md) and
+[recovery observation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/ORGANIZED_RECOVERY_OBSERVATION.md).
 The [collective NFR ontology](../../theory/EMERGENT_ONTOLOGY.md#generative-bound-organization)
-and [theory-to-execution map](../../theory/THEORY_TO_EXECUTION.md) route
-acquired composite identities and prepared references to their private
-analytical assessors and tests. Each consumes its own complete-law contract;
-they are separate from public SDK report dispatch and native relational
-execution. Constituent state, boundary relations and original source errors
-remain part of the model after an identity has been acquired or observed.
-
-Choose the [matched-source observation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_OUTER_OBSERVATION.md)
-when its repeated initial-state premise is supplied, or the
-[single-history observation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SEQUENTIAL_OBSERVATION.md)
-for its prescribed continuing sequence of probes and readings. Each inverse
-consumes its own primitive records and error contract. A reversed phase command
-does not reset the evolved state or cancel earlier work. A unique winding is
-conditional on the declared source, law, clock and observation premises;
-it neither authenticates arbitrary readings nor replaces the state needed
-to predict a later interaction.
-
-For a subsequent contact, the [explicit-origin reader](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_EXTERNAL_REGISTRATION.md#7-state-sufficiency-and-implementation-boundary)
-consumes all 108 fine form/phase-offset coordinates and a supplied relative
-origin. Its shared [contact owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_EXTERNAL_INTERACTION.md)
-retains the complete fields, both reactions and attachment work. The family
-assessors instead consume the twelve original preparation allowances and
-rebuild the source and observation history. Use the relative-origin assessor
-for its finite response envelope and the [maintenance assessor](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONTACT_MAINTENANCE.md#8-detached-implementation-and-verification-boundary)
-for stationary geometry and the separately declared zero-origin outer-zero
-control. A finite envelope or a stationary target does not supply actual
-source capture. Use the [maintenance proof owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONTACT_MAINTENANCE.md)
-for its admitted sources and asymptotic conclusions, and the
-[theory-to-execution map](../../theory/THEORY_TO_EXECUTION.md) for
-assessors under other contact strengths. Do not transfer their verdicts to
-the fixed interface consumed by this reader.
-These readers accept no incoming report as a substitute for primitive premises.
-
-The [prepared C5 matrix comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_EFFECTIVE_LAW.md)
-has its own supplied collective form/phase preparation and retains no acquired
-fine-source certificate by default. Its loaded observations also require
-sensor initialization: use the [finite-window owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/ORGANIZED_FINITE_WINDOW_DESIGN.md)
-for a mean over the pulse, or the [recovery owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/ORGANIZED_RECOVERY_OBSERVATION.md)
-for raw signed area through later unforced evolution. An area-error allowance
-cannot replace a mean-error allowance. The recovery window extends the
-observation while keeping the pulse and sensor time constant fixed. These
-conditional proofs supply neither physical preparation nor a public SDK method.
+and the [theory-to-execution map](../../theory/THEORY_TO_EXECUTION.md) route
+what the tree keeps.
 
 ## Section link directory
 
 Use the chapter table above for normal navigation. These stable section links
-route direct citations to their substantive owner.
+route direct citations to the place where each section lives.
 
 <details markdown="1">
 <summary>Direct section links</summary>

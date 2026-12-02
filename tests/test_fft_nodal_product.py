@@ -480,3 +480,15 @@ def test_fft_coordinator_basis_is_readonly_and_cache_safe() -> None:
     second = coordinator.get_spectral_basis(graph)
     assert np.array_equal(second.eigenvectors, baseline_vectors)
     assert np.array_equal(second.eigenvalues, baseline_values)
+
+
+def test_graph_fft_euler_step_exposes_uncertified_stability_scope() -> None:
+    graph = nx.path_graph(2)
+    for node, epi in enumerate((0.0, 1.0)):
+        graph.nodes[node].update(EPI=epi, nu_f=1.0, theta=0.0)
+
+    result = FFTDynamicsEngine().run_fft_simulation(graph, num_steps=1, dt=0.1)
+
+    assert result["integration_method"] == "forward_euler"
+    assert result["stability_not_certified"] is True
+    assert result["stability_evidence"] == "arbitrary_dt_without_step_size_certificate"

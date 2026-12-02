@@ -75,11 +75,13 @@ def _phase_mean_from_iter(
     """Return circular mean from an iterator of cosine/sine pairs.
 
     ``it`` yields optional ``(cos, sin)`` tuples. ``fallback`` is returned if
-    no valid pairs are processed.
+    no valid pairs are processed, and also when the represented sums are both
+    exactly zero: a vanishing resultant has no direction, and ``atan2(0, 0)``
+    would select the arbitrary angle zero.
     """
 
     sum_cos, sum_sin, processed = accumulate_cos_sin(it)
-    if not processed:
+    if not processed or (sum_cos == 0.0 and sum_sin == 0.0):
         return fallback
     return math.atan2(sum_sin, sum_cos)
 
@@ -90,7 +92,15 @@ def _neighbor_phase_mean_core(
     sin_map: dict[Any, float],
     fallback: float,
 ) -> float:
-    """Return circular mean of neighbour phases given trig mappings."""
+    """Return circular mean of neighbour phases given trig mappings.
+
+    ``fallback`` is returned without neighbours and when the represented
+    neighbour resultant is exactly zero. No direction is chosen there, as in
+    the exact resultant owner and the phase pressure, whose value is zero at
+    that point. Callers pass the node's own phase, so their wrapped difference
+    is zero. A small nonzero resultant keeps its numerical direction: no
+    tolerance is applied.
+    """
 
     def _iter_pairs() -> Iterator[tuple[float, float]]:
         for v in neigh:
@@ -108,11 +118,13 @@ def _neighbor_phase_mean_core(
         if cos_arr.size:
             mean_cos = float(np.mean(cos_arr))
             mean_sin = float(np.mean(sin_arr))
+            if mean_cos == 0.0 and mean_sin == 0.0:
+                return fallback
             return float(np.arctan2(mean_sin, mean_cos))
         return fallback
 
     sum_cos, sum_sin, processed = accumulate_cos_sin(pairs)
-    if not processed:
+    if not processed or (sum_cos == 0.0 and sum_sin == 0.0):
         return fallback
     return math.atan2(sum_sin, sum_cos)
 
@@ -334,7 +346,12 @@ def neighbor_phase_mean_bulk(
                 where=has_neighbors,
             )
 
-    mean_theta = np.where(has_neighbors, np.arctan2(mean_sin, mean_cos), theta_arr)
+    # A node without neighbours, or whose represented neighbour resultant is
+    # exactly zero, has no mean direction: it keeps its own phase, so the
+    # wrapped difference a caller takes is zero. ``arctan2(0, 0)`` would
+    # select the arbitrary angle zero.
+    defined = has_neighbors & ((mean_sin != 0.0) | (mean_cos != 0.0))
+    mean_theta = np.where(defined, np.arctan2(mean_sin, mean_cos), theta_arr)
     return mean_theta, has_neighbors
 
 

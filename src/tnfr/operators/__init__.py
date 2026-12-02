@@ -1620,9 +1620,7 @@ def _make_scale_op(glyph: Glyph) -> GlyphOperation:
         default = _SCALE_FACTORS[glyph]
         factor = get_factor(gf, key, default)
         edge_aware_enabled = strict_bool(
-            node.graph.get(
-                "EDGE_AWARE_ENABLED", DEFAULTS.get("EDGE_AWARE_ENABLED", True)
-            ),
+            node.graph.get("EDGE_AWARE_ENABLED", DEFAULTS["EDGE_AWARE_ENABLED"]),
             operator=glyph.value,
             label="EDGE_AWARE_ENABLED",
         )
@@ -1645,8 +1643,7 @@ def _make_scale_op(glyph: Glyph) -> GlyphOperation:
             epi_min=node.graph.get("EPI_MIN", DEFAULTS.get("EPI_MIN", -1.0)),
             epi_max=node.graph.get("EPI_MAX", DEFAULTS.get("EPI_MAX", 1.0)),
             epsilon=node.graph.get(
-                "EDGE_AWARE_EPSILON",
-                DEFAULTS.get("EDGE_AWARE_EPSILON", 1e-12),
+                "EDGE_AWARE_EPSILON", DEFAULTS["EDGE_AWARE_EPSILON"]
             ),
             clip_mode=node.graph.get("CLIP_MODE", "hard"),
             clip_soft_k=node.graph.get("CLIP_SOFT_K", DEFAULTS["CLIP_SOFT_K"]),

@@ -544,8 +544,7 @@ reuse the shared field, uniform tangent and rational interval kernels. They
 check the exact symmetry, crossing budget and initial derivative signs against
 independent expressions. They do not integrate this new initial-value problem,
 modify a frozen response, install an event or certify a finite-time outcome.
-The [single queue](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-owns the subsequent whole-time validation obligation.
+The [research program](../RESEARCH_PROGRAM.md#research-current-question) owns the subsequent whole-time validation obligation.
 
 ## 19. A bounded continuous response of the fixed regular preparation
 
@@ -596,11 +595,10 @@ flags are checked on every whole tube, separately from target capture.
 
 ### Frozen prediction and separately identified numerical correction
 
-The [producer](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/benchmarks/relational_seeded_response.py) freezes the
-existing preparation, support, unit capacities, `e=w=1/2`, `beta=1`, no inputs
+The retired [producer](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/benchmarks/relational_seeded_response.py) froze the preparation, support, unit capacities, `e=w=1/2`, `beta=1`, no inputs
 or events, structural horizon `T=1/8`, step `h=1/64`, Taylor order six and
-128-bit outward interval arithmetic. Its endpoint-width budget is `2^-20`.
-Before evaluation it predicts an admitted full window, positive receiver port
+128-bit outward interval arithmetic. Its endpoint-width budget was `2^-20`.
+Before evaluation it predicted an admitted full window, positive receiver port
 phase `A(T)`, a source-port argument below its initial `-3*pi/5`, positive
 accumulated loss, positive remaining target budget and winding `(1,0)` throughout.
 None is a prediction of receiver formation within that short window.
@@ -649,13 +647,12 @@ response-v2.json  183c762fa4853a1f42c566a3683eb948263e0327f60c50819684cf4bb51ece
 The hashes bind retained bytes, not chronology, physical authenticity or
 dependency binaries. [Static flow controls](../../tests/physics/test_relational_reflected_flow.py),
 [proof admission](../../tests/test_relational_reflected_transit.py) and
-[producer plumbing](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/test_relational_seeded_protocol.py) remain
+the retired [producer plumbing](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/test_relational_seeded_protocol.py) remain
 separate from evaluating this response. The optional
 [retained-response audit](../../tests/physics/test_relational_seeded_response.py)
 checks both archives, strict Picard inclusion, endpoint chains, storage/loss
 and saved gates without replaying the IVP; it skips absent local bundles.
-The single execution plan owns any
-new continuation; these artifacts must not be regenerated to follow unrelated
+The [research program](../RESEARCH_PROGRAM.md#research-current-question) owns any new continuation; these artifacts must not be regenerated to follow unrelated
 source changes.
 
 ## 20. Fixed-IVP continuation and the remaining target budget
@@ -736,13 +733,11 @@ budget-t1-v1.protocol.json  5c748341025197b1c6219c2b553b37f29bee8199ca1088edf157
 budget-t1-v1.source.zip     37e2150bed71757de7399e03bf13158919c090330af1b5909784f7cfa66f059d
 ```
 
-The [budget disposition controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/test_relational_seeded_budget.py)
-check strict signs, partial horizons and protocol admission without evolving
+The retired [budget disposition controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/test_relational_seeded_budget.py) checked strict signs, partial horizons and protocol admission without evolving
 this IVP. The [optional retained audit](../../tests/physics/test_relational_seeded_response.py)
 checks the archive, interval chain, loss balance and independent geometry
 without replay. Record digests establish byte consistency, not independent
-physical evidence or authenticated chronology. The single execution plan
-owns any new continuation.
+physical evidence or authenticated chronology. The [research program](../RESEARCH_PROGRAM.md#research-current-question) owns any new continuation.
 
 ### Prospective extension to nine eighths
 
@@ -820,8 +815,7 @@ storage therefore gives the sharp bound
 Equality is attained by zero forms, `a=A=m` and `b=B=m/2`. Thus the copied-ring
 phase profile already used in the restricted transit study also bounds the
 full unequal eight-coordinate state. No equality of the evolving rings or
-closed scalar equation for `m` is inferred. Form and mismatch coordinates
-remain necessary to determine its evolution.
+closed scalar equation for `m` is inferred. Form and mismatch coordinates remain necessary to determine its evolution, as the [projectability criterion](../FUNDAMENTAL_THEORY.md#projectability-criterion) requires.
 
 ### Regularity protects the lift; storage protects a separating surface
 

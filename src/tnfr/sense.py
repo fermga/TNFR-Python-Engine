@@ -343,13 +343,24 @@ def push_sigma_snapshot(G: TNFRGraph, t: float | None = None) -> None:
 # -------------------------
 
 
+def _push_sigma_snapshot_after_step(G: TNFRGraph, ctx: Mapping[str, Any]) -> None:
+    """Record the snapshot of a completed step at the graph clock.
+
+    The callback bus calls ``func(G, ctx)``. The context of a step holds its
+    index and read-outs, not the structural time, so the snapshot reads the
+    clock from the graph as a direct call without ``t`` does.
+    """
+
+    push_sigma_snapshot(G)
+
+
 def register_sigma_callback(G: TNFRGraph) -> None:
-    """Attach :func:`push_sigma_snapshot` to the ``AFTER_STEP`` callback bus."""
+    """Attach the σ snapshot to the ``AFTER_STEP`` callback bus."""
 
     callback_manager.register_callback(
         G,
         event=CallbackEvent.AFTER_STEP.value,
-        func=push_sigma_snapshot,
+        func=_push_sigma_snapshot_after_step,
         name="sigma_snapshot",
     )
 

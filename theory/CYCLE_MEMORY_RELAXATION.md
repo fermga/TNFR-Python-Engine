@@ -2,7 +2,6 @@
 
 **Status:** Exact conditional cycle relaxation derived from the existing
 REMESH history theorem; finite runtime correspondence is checked separately.
-**Research links:** B2.d.4/O3.a, S3, S8, S9 and S16.
 
 ## 1. Retained positive capacity removes the finite-clock obstruction
 

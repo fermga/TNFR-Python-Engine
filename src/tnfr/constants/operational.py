@@ -81,9 +81,6 @@ OPT_ORCH_BEST_THRESHOLD_CANONICAL = 0.7  # operational tuning (not TNFR physics)
 # ============================================================================
 # MULTI-MODAL CACHE (dynamics/multi_modal_cache.py)
 # ============================================================================
-MULTIMODAL_CACHE_TARGET_FRACTION_CANONICAL = (
-    0.74  # operational tuning (not TNFR physics)
-)
 MULTIMODAL_CACHE_SPECTRAL_IMPORTANCE_CANONICAL = (
     1.16  # operational tuning (not TNFR physics)
 )
@@ -93,38 +90,21 @@ MULTIMODAL_CACHE_TETRAD_IMPORTANCE_CANONICAL = (
 MULTIMODAL_CACHE_TARGET_CANONICAL = 0.74  # operational tuning (not TNFR physics)
 
 # ============================================================================
-# FFT ENGINES (dynamics/advanced_fft_arithmetic.py, fft_engine.py,
-# fft_cache_coordinator.py)
+# FFT ENGINES (dynamics/fft_engine.py, fft_cache_coordinator.py)
 # ============================================================================
-FFT_ARITHMETIC_IMPORTANCE_CANONICAL = (
-    PI  # π (incidental mathematical importance weight)
-)
-FFT_LOW_CUTOFF_CANONICAL = 0.34  # operational tuning (not TNFR physics)
-FFT_HIGH_CUTOFF_CANONICAL = 0.6  # operational tuning (not TNFR physics)
-FFT_BANDWIDTH_CANONICAL = 0.1  # operational tuning (not TNFR physics)
-FFT_COHERENT_THRESHOLD_CANONICAL = 0.62  # operational tuning (not TNFR physics)
-FFT_CACHE_IMPORTANCE_HIGH_CANONICAL = PI  # π (incidental high-importance weight)
 FFT_ENGINE_COUPLING_CANONICAL = 0.1  # operational tuning (not TNFR physics)
 FFT_OPT_SEQUENTIAL_IMPROVEMENT_CANONICAL = 0.11  # operational tuning (not TNFR physics)
-ARITHMETIC_FFT_ENHANCEMENT_CANONICAL = 1.06  # operational tuning (not TNFR physics)
 
 # ============================================================================
 # EMERGENT MATHEMATICAL PATTERNS (engines/pattern_discovery/mathematical_patterns.py)
 # ============================================================================
 PATTERNS_HIGH_CONFIDENCE_CANONICAL = 0.75  # operational tuning (not TNFR physics)
-PATTERNS_COMPRESSION_RATIO_CANONICAL = 1.16  # operational tuning (not TNFR physics)
 PATTERNS_RSQUARED_THRESHOLD_CANONICAL = 0.44  # operational tuning (not TNFR physics)
 PATTERNS_SLOPE_THRESHOLD_CANONICAL = 0.34  # operational tuning (not TNFR physics)
-PATTERNS_HORIZON_LONG_CANONICAL = 0.93  # operational tuning (not TNFR physics)
-PATTERNS_COMPRESSION_OSCILLATORY_CANONICAL = (
-    0.6  # operational tuning (not TNFR physics)
-)
 PATTERNS_ENTROPY_THRESHOLD_CANONICAL = 1.04  # operational tuning (not TNFR physics)
 PATTERNS_DIVERGENCE_THRESHOLD_CANONICAL = 0.34  # operational tuning (not TNFR physics)
-PATTERNS_HORIZON_MEDIUM_CANONICAL = PI  # π (incidental medium prediction horizon)
 PATTERNS_RSQUARED_HIGH_CANONICAL = 0.44  # operational tuning (not TNFR physics)
 PATTERNS_SLOPE_MINIMAL_CANONICAL = 0.1  # operational tuning (not TNFR physics)
-PATTERNS_HORIZON_SHORT_CANONICAL = 1.16  # operational tuning (not TNFR physics)
 PATTERNS_COMPRESSION_SIGNIFICANT_CANONICAL = (
     0.6  # operational tuning (not TNFR physics)
 )
@@ -134,9 +114,7 @@ PATTERNS_CONFIDENCE_BROKEN_CANONICAL = 0.74  # operational tuning (not TNFR phys
 # ============================================================================
 # SELF-OPTIMIZING ENGINE (dynamics/self_optimizing_engine.py)
 # ============================================================================
-SELF_OPT_CACHE_SIZE_CANONICAL = 2**8  # 256 (cache size MB)
 SELF_OPT_COMPRESSION_HIGH_CANONICAL = 1.16  # operational tuning (not TNFR physics)
-SELF_OPT_HORIZON_HIGH_CANONICAL = PI  # π (incidental high prediction horizon)
 SELF_OPT_CHIRALITY_THRESHOLD_CANONICAL = 0.62  # operational tuning (not TNFR physics)
 SELF_OPT_SYMMETRY_THRESHOLD_CANONICAL = 0.34  # operational tuning (not TNFR physics)
 SELF_OPT_COUPLING_LOW_CANONICAL = 0.49  # operational tuning (not TNFR physics)
@@ -164,7 +142,6 @@ EMERGENT_COORDINATION_THRESHOLD_CANONICAL = (
 EMERGENT_STABILITY_THRESHOLD_CANONICAL = 0.59  # operational tuning (not TNFR physics)
 EMERGENT_COUPLING_STRENGTH_CANONICAL = 0.44  # operational tuning (not TNFR physics)
 EMERGENT_FREQ_BALANCE_CANONICAL = 0.46  # operational tuning (not TNFR physics)
-EMERGENT_EFFICIENCY_GAIN_CANONICAL = 0.18  # operational tuning (not TNFR physics)
 EMERGENT_COORDINATION_BOOST_CANONICAL = 1.03  # operational tuning (not TNFR physics)
 
 # ============================================================================
@@ -191,29 +168,6 @@ CACHE_OPT_SPECTRAL_TIME_CANONICAL = 1.8e-05  # operational tuning (not TNFR phys
 CACHE_OPT_SPECTRAL_MEMORY_CANONICAL = 0.00147  # operational tuning (not TNFR physics)
 
 # ============================================================================
-# UNIFIED MATHEMATICAL CACHE ORCHESTRATOR
-# (dynamics/unified_mathematical_cache_orchestrator.py)
-# ============================================================================
-UNIFIED_CACHE_MIN_COHERENCE_CANONICAL = 0.62  # operational tuning (not TNFR physics)
-
-# ============================================================================
-# EMERGENT INTEGRATION ENGINE (dynamics/emergent_integration_engine.py —
-# evidence-neutral discovery thresholds)
-# ============================================================================
-INTEGRATION_CONFIDENCE_HIGH_CANONICAL = 0.75  # operational tuning (not TNFR physics)
-INTEGRATION_CENTRALITY_THRESHOLD_CANONICAL = (
-    0.74  # operational tuning (not TNFR physics)
-)
-INTEGRATION_CONFIDENCE_MEDIUM_CANONICAL = 0.43  # operational tuning (not TNFR physics)
-INTEGRATION_CONFIDENCE_LOW_CANONICAL = 0.37  # operational tuning (not TNFR physics)
-INTEGRATION_CONFIDENCE_MINIMAL_CANONICAL = 0.34  # operational tuning (not TNFR physics)
-INTEGRATION_SYNC_THRESHOLD_CANONICAL = 0.74  # operational tuning (not TNFR physics)
-INTEGRATION_CONFIDENCE_SYNC_CANONICAL = 0.28  # operational tuning (not TNFR physics)
-INTEGRATION_CONFIDENCE_THRESHOLD_CANONICAL = (
-    0.74  # operational tuning (not TNFR physics)
-)
-
-# ============================================================================
 # NODAL OPTIMIZER (dynamics/nodal_optimizer.py + shared coupling default)
 # ============================================================================
 NODAL_OPT_COUPLING_CANONICAL = 0.1  # operational tuning (not TNFR physics)
@@ -223,7 +177,6 @@ NODAL_OPT_TARGET_DT_CANONICAL = 0.1  # operational tuning (not TNFR physics)
 # STRUCTURAL CACHE (dynamics/structural_cache.py)
 # ============================================================================
 STRUCT_CACHE_INTERPOLATE_CANONICAL = 0.1  # operational tuning (not TNFR physics)
-STRUCT_CACHE_EVICTION_CANONICAL = 0.74  # operational tuning (not TNFR physics)
 
 # ============================================================================
 # OPERATOR PATTERN SCORING (operators/patterns.py — structural-complexity and
@@ -245,8 +198,3 @@ OPERATORS_THERAPEUTIC_HIGH_CANONICAL = 0.49  # operational tuning (not TNFR phys
 OPERATORS_EDUCATIONAL_HIGH_CANONICAL = 0.3  # operational tuning (not TNFR physics)
 OPERATORS_CREATIVE_BASE_CANONICAL = 0.6  # operational tuning (not TNFR physics)
 OPERATORS_ORGANIZATIONAL_CANONICAL = 0.37  # operational tuning (not TNFR physics)
-
-# ============================================================================
-# BUSINESS HEALTH (config/defaults_core.py, sdk health read-outs)
-# ============================================================================
-MIN_BUSINESS_COHERENCE_CANONICAL = 0.75  # operational tuning (not TNFR physics)

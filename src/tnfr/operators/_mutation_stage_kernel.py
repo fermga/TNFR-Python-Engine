@@ -22,12 +22,9 @@ from ..constants.canonical import INV_PI
 from ..errors import TNFRValueError
 from ..mathematics.unified_numerical import normalize_phase
 from ..types import Glyph
-from ._argument_validation import (
-    finite_real,
-    reject_operator_argument,
-    require_list_sink,
-)
+from ._argument_validation import reject_operator_argument, require_list_sink
 from ._mutation_gate import MutationRuntimeGate, validate_mutation_runtime_gate
+from ._thol_config import resolve_bifurcation_threshold
 
 __all__ = [
     "MutationNetworkStageProposal",
@@ -254,17 +251,8 @@ def propose_mutation_network_stage(
 
     structural_acceleration = float(compute_d2epi_dt2(graph, node, store=False))
     acceleration_magnitude = abs(structural_acceleration)
-    tau_raw = tau
-    if tau_raw is None:
-        tau_raw = graph.graph.get(
-            "BIFURCATION_THRESHOLD_TAU",
-            graph.graph.get("ZHIR_BIFURCATION_THRESHOLD", 0.5),
-        )
-    resolved_tau = finite_real(
-        tau_raw,
-        operator="Mutation",
-        label="tau",
-        lower=0.0,
+    resolved_tau = resolve_bifurcation_threshold(
+        graph.graph, "ZHIR_BIFURCATION_THRESHOLD", tau, operator="Mutation"
     )
     bifurcation_potential = acceleration_magnitude > resolved_tau
     mode = graph.graph.get("ZHIR_BIFURCATION_MODE", "detection")

@@ -91,8 +91,8 @@ the algorithm defines a model, not a derivation of its thresholds or selection.
 An operator mechanism may itself have a realization in another NFR or in a
 larger organization. The existing collective-action criteria make that proposal
 testable; no universal identification between glyphs and formed NFRs is assumed.
-The [organized-source Emission test](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-emission-realization)
-provides a concrete realization obstruction: the existing 45-node source's
+The retired [organized-source Emission test](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-emission-realization)
+provided a concrete realization obstruction: its 45-node source's
 all-duration form envelope excludes the default nonclipped increment at all
 nine constituents of its contacted child. The proof allows donor reaction
 and relaxes collateral endpoint conditions. It neither executes a word nor
@@ -230,8 +230,8 @@ approximate map is not excluded. A zero increment also gives no contradiction.
 Changing the observation requires re-admitting its regularity and meaning;
 thresholded labels are not analytic observations automatically.
 
-The [organized-source application](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-open-domain-emission)
-verifies these hypotheses for the existing lifted 45-node law and its
+The retired [organized-source application](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-open-domain-emission)
+verified these hypotheses for its lifted 45-node law and its
 child-form mean. It does not impose this continuous realization on the
 native hybrid engine. Grammar and event maps retain their own admission;
 neither an operator registry nor this obstruction supplies an occurrence law.
@@ -279,11 +279,18 @@ realization question. The zero-gain identity here is a formal extension of
 an ideal primary-channel map, not an admitted zero-gain invocation or an
 identity of the public operator's lifecycle and metadata effects.
 
-The [organized-source application](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-regular-stopping)
+A retained instance is the [waiting Emission](EMISSION_EPISODES.md#native-waiting-emission).
+Its duration is the configured gain over the target's held positive rate,
+`T=b/r`, so `a=1/r>0`: the observed form velocity is `r`, no phase moves, and
+the held row is constant, which also meets the second-order condition. The
+criterion explains why that entry refuses a target without a positive held
+rate; it does not select the visit that opens it.
+
+The retired [organized-source application](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-regular-stopping)
 derives the exact tangent locus for the actual two-row law and a constrained
 state that passes it but fails at second order. It supplies no event selector
 or alteration of the registered Emission contract.
-Its [local carrier classification](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-carrier-persistence)
+Its retired [local carrier classification](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-carrier-persistence)
 then identifies all nearby phase-stationary states of that exact invariant
 restriction: an antisymmetric family can move internally while its target
 form stays fixed. A six-derivative rank certificate and the implicit-function
@@ -359,21 +366,21 @@ operator can affect no other part of a richer form.
 
 | Operator | Actual mechanism relevant to interaction | Reusable synergy and boundary | Historical role still to justify |
 | --- | --- | --- | --- |
-| **AL — Emission** | Adds/projected form on existing support; the separate [finite-duration proposal](EMISSION_EPISODES.md#emission-episode-status) integrates held form flow with one admitted AL lifecycle | [Collective descent](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_INTERACTION.md#sine-pair-emission-descent) and the [complete AL/SHA word](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_WORD.md) retain targets, source, context and work. A local form contrast changes phase rates. The [episode observation](EMISSION_EPISODES.md#emission-selector-observation) separates law-derived activity from solver diagnostics for actual native selection. No node/edge creation or autonomous input timing. | pp80-82: endogenous activation of a latent organization is broader than a supplied finite boost on an existing node; its source and occurrence remain to be grounded. |
-| **EN — Reception** | Blends realized incoming form from all neighbors, an [explicit tuple](STRUCTURAL_OPERATORS.md#reception-causal-sources), or a [declared compatibility policy](STRUCTURAL_OPERATORS.md#reception-compatibility-policy) at a supplied attempt | The [weighted contact action](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_RECEPTION.md) retains its original all-input EN/IL/SHA and work premises. Selected mean/kind and compatibility evidence retain their associated sources; changed actions do not inherit the old affine certificate. | pp83-86: one conditional phase/capacity family does not derive unique compatibility, autonomous attempt timing or richer identity retention. It is not U3; capacity is not an observed oscillation frequency. |
-| **IL — Coherence** | Glyph contracts stored pressure; public/staged path also aligns target phase with its neighbor resultant | The [collective handoff](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_PRESSURE_HANDOFF.md) accounts for actual adjacent-target phase work and refresh; its [identity domain](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_IDENTITY_TRANSITION.md) retains context. The stabilizer label supplies no universal storage theorem. | pp86-89: persistent functional coherence and an asymptotic coherence-matrix condition do not follow from one stored-pressure contraction. The richer form/coherence representation and continued law are required. |
-| **OZ — Dissonance** | Perturbs stored pressure, with near-zero/jitter branches and optional neighbor propagation | The [handoff](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_PRESSURE_HANDOFF.md) separates changed context from pressure erased on constitutive refresh. A [persistent pressure extension](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PRESSURE_COMPLETION.md) needs its own mean, storage and law premises. Signed propagation can cancel pressure. | pp89-93: opening a controlled reorganization is not proof of a bifurcation. Amplification, signed jitter, incoming propagation and pressure persistence have distinct contracts. |
-| **UM — Coupling** | Moves phase, optionally aligns capacity/contracts stored pressure and proposes links; explicit [isolated-partner](STRUCTURAL_OPERATORS.md#coupling-potential-pair) and [disjoint-component](COUPLING_COMPOSITION.md#connected-coupling-request) requests retain distinct domains | The [actual birth/contact](STRUCTURAL_OPERATORS.md#coupling-connected-parent), [weighted support](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_COUPLING.md), [maintained contact](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PROXIMITY_CONTACT.md) and [one-way return domain](REMESH_STRUCTURE_AND_MEMORY.md#operator-maintenance-return) retain different laws and participation premises. The [reciprocal boundary result](REMESH_STRUCTURE_AND_MEMORY.md#reciprocal-maintenance-boundary) motivates optional [incident-relation preservation](COUPLING_COMPOSITION.md#ordinary-coupling-relation-preservation): actual merged writers retain their original U3 boundary through atomic return. Legacy behavior, affinity and access remain explicit; bounded capacity is separate. | pp93-97: functional union does not automatically merge identities or acquire a collective NFR. Reciprocal persistence, endogenous candidate access and overlapping organizations remain open. |
-| **RA — Resonance** | Mixes form over existing U3-compatible neighbors; configured phase interpolation and triggered capacity amplification | The [collective AL/RA/SHA contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_RESONANCE.md) proves a conditional complete action and retention domain. The [reciprocal return](REMESH_STRUCTURE_AND_MEMORY.md#reciprocal-maintenance-boundary) exposes capacity growth; [RA/NUL composition and live renewal](NUL_SYNTHESIS.md#amplification-contraction-maintenance) distinguish neutral capacity, pressure growth and participant-supported numerical retention. RA creates no support and does not contract stored pressure; passivity and identity require their own premises. | pp97-100: propagation preserving organization is broader than a local scalar blend. Existing EPI realization and collective-action proofs are partial bridges, not a derivation of autonomous sustained resonance. |
-| **SHA — Silence** | Attenuates capacity and records latency information, preserving form at the event | The [complete word](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_WORD.md), [lifecycle-sensitive NAV action](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_TRANSITION.md) and [retained reactivation prefix](REMESH_STRUCTURE_AND_MEMORY.md#retained-silence-reactivation) retain own memory and successor domains. Capacity-only work is zero, but future rows change; finite attenuation need not freeze flow. | pp101-105: a continued law must sustain recovery beyond the admitted finite prefix. Finite attenuation is not total silence; zero capacity does not recover through multiplicative VAL/NAV alone. |
-| **VAL — Expansion** | Ordinary VAL scales capacity and optionally form; the separate [derived-member family](STRUCTURAL_OPERATORS.md#derived-expansion-member) adds one isolated successor with explicit inheritance and fresh context | The [retained-member action](STRUCTURAL_OPERATORS.md#retained-member-scale-actions) preserves individual ports/context; the opt-in birth composes actual scalar VAL with shared materialization and separate UM/EN/RA participation. The [full form-capacity action](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_CAPACITY_ACTION.md) retains its own work/flow premises. | pp105-108: one bounded supplied family does not select unique inheritance, arbitrary branching, autonomous proliferation or persistent identity. Existing scalar VAL remains unchanged; a graph clone alone does not realize the historical role. |
-| **NUL — Contraction** | Lowers capacity and reciprocally rescales stored pressure; optional form scaling remains separate from the [NUL/EN concentration fragment](STRUCTURAL_OPERATORS.md#retained-synthesis-concentration) | The fragment retains actual members/ports and adds internal Reception; the [full reset owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_CAPACITY_ACTION.md) and [directional continuation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_DIRECTIONAL_MAINTENANCE.md) retain their distinct work and flow premises. The [amplification/renewal analysis](NUL_SYNTHESIS.md#amplification-contraction-maintenance) retains NUL's pressure cost and the closed-population capacity obstruction. Form agreement, context and identity are not interchangeable. | pp109-112: elementary retained concentration does not derive memory-preserving reabsorption, a unique synthesis map or persistent identity. No member is merged/deleted, and NUL still supplies no live U1 closure or U2 stabilization credit. |
-| **THOL — Self-organization** | Primitive signed acceleration/pressure reset; public/staged path can create an isolated nested child after history/hierarchy gates | The [collective hierarchy contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_HIERARCHY.md) separates no-child refresh equivalence from a changed domain. [Maintained-parent birth](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_MAINTAINED_PARENT_THOL.md) supplies one actual event with genuine parent history and a declared frozen-isolate continuation. The [episode selection boundary](EMISSION_EPISODES.md#emission-selector-observation) distinguishes cached acceleration requests from THOL's actual history-derived pressure action. Parent metadata is neither an edge nor child temporal evidence. | pp112-116: a history-gated nested child is a construction, not yet a proof of autonomous self-organization, its connectivity or its inherited dynamics. Acceleration gain and clock units remain declared. |
-| **ZHIR — Mutation** | Configured phase reset following a live signed EPI-growth test and separate grammar context; [retained participation](STRUCTURAL_OPERATORS.md#retained-mutation-participation) can change later actual EN/RA response | [Temporal admission](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_MUTATION_ADMISSION.md) and the [complete phase action](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_MUTATION_ACTION.md) retain separate obligations, work and successor-domain conditions. [Actual episode/native competition](EMISSION_EPISODES.md#emission-native-source-competition) retains own grammar and shared consumption of matching physical intervals; selected sources and phase/port association remain necessary. | pp116-121: indirect form response does not complete richer-form mutation or organizational identity. NFR-generated request and timing remain distinct from supplied invocation; a retained kind label is insufficient. |
-| **NAV — Transition** | Primitive pressure change; public/staged regimes can also change phase and capacity | The [contextual Transition contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_TRANSITION.md) separates lasting phase/capacity changes from jitter erased on refresh. Its admitted word can leave the original acute sector; regimes and invocation remain policies. | pp121-124: activation of a prepared regime is not node creation from nothing. Regime labels and warnings are configured policies, not a proved bifurcation or source-acquisition law. |
-| **REMESH — Recursivity** | Advisory glyph, delayed same-support EPI mixing, and explicitly invoked topological replacement are distinct APIs | The [collective delayed-state contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_RECURSIVITY.md) retains associated histories, actual mixing and reset work. The advisory does not mix form; topology replacement requires its own before/after state and law admission. | pp124-128: structural recursion across scales needs a state/identity map. Advisory, delayed mixing and topological reconstruction are distinct partial realizations, not interchangeable operations. |
+| **AL — Emission** | Adds/projected form on existing support; the separate [finite-duration proposal](EMISSION_EPISODES.md#emission-episode-status) integrates held form flow with one admitted AL lifecycle | [Collective descent](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_INTERACTION.md#sine-pair-emission-descent) (retired) and the [complete AL/SHA word](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_WORD.md) retain targets, source, context and work. A local form contrast changes phase rates. The [episode observation](EMISSION_EPISODES.md#emission-selector-observation) separates law-derived activity from solver diagnostics for actual native selection. No node/edge creation or autonomous input timing. | pp80-82: endogenous activation of a latent organization is broader than a supplied finite boost on an existing node; its source and occurrence remain to be grounded. |
+| **EN — Reception** | Blends realized incoming form from all neighbors, an [explicit tuple](STRUCTURAL_OPERATORS.md#reception-causal-sources), or a [declared compatibility policy](STRUCTURAL_OPERATORS.md#reception-compatibility-policy) at a supplied attempt | The retired [weighted contact action](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_RECEPTION.md) retains its original all-input EN/IL/SHA and work premises. Selected mean/kind and compatibility evidence retain their associated sources; changed actions do not inherit the old affine certificate. | pp83-86: one conditional phase/capacity family does not derive unique compatibility, autonomous attempt timing or richer identity retention. It is not U3; capacity is not an observed oscillation frequency. |
+| **IL — Coherence** | Glyph contracts stored pressure; public/staged path also aligns target phase with its neighbor resultant | The retired [collective handoff](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_PRESSURE_HANDOFF.md) accounts for actual adjacent-target phase work and refresh; its [identity domain](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_IDENTITY_TRANSITION.md) retains context. The stabilizer label supplies no universal storage theorem. | pp86-89: persistent functional coherence and an asymptotic coherence-matrix condition do not follow from one stored-pressure contraction. The richer form/coherence representation and continued law are required. |
+| **OZ — Dissonance** | Perturbs stored pressure, with near-zero/jitter branches and optional neighbor propagation | The retired [handoff](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_PRESSURE_HANDOFF.md) separates changed context from pressure erased on constitutive refresh. A [persistent pressure extension](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PRESSURE_COMPLETION.md) needs its own mean, storage and law premises. Signed propagation can cancel pressure. | pp89-93: opening a controlled reorganization is not proof of a bifurcation. Amplification, signed jitter, incoming propagation and pressure persistence have distinct contracts. |
+| **UM — Coupling** | Moves phase, optionally aligns capacity/contracts stored pressure and proposes links; explicit [isolated-partner](STRUCTURAL_OPERATORS.md#coupling-potential-pair) and [disjoint-component](COUPLING_COMPOSITION.md#connected-coupling-request) requests retain distinct domains | The [actual birth/contact](STRUCTURAL_OPERATORS.md#coupling-connected-parent), the retired [weighted support](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_COUPLING.md), [maintained contact](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PROXIMITY_CONTACT.md) and [one-way return domain](REMESH_STRUCTURE_AND_MEMORY.md#operator-maintenance-return) retain different laws and participation premises. The [reciprocal boundary result](REMESH_STRUCTURE_AND_MEMORY.md#reciprocal-maintenance-boundary) motivates optional [incident-relation preservation](COUPLING_COMPOSITION.md#ordinary-coupling-relation-preservation): actual merged writers retain their original U3 boundary through atomic return. Legacy behavior, affinity and access remain explicit; bounded capacity is separate. | pp93-97: functional union does not automatically merge identities or acquire a collective NFR. Reciprocal persistence, endogenous candidate access and overlapping organizations remain open. |
+| **RA — Resonance** | Mixes form over existing U3-compatible neighbors; configured phase interpolation and triggered capacity amplification | The retired [collective AL/RA/SHA contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_RESONANCE.md) proves a conditional complete action and retention domain. The [reciprocal return](REMESH_STRUCTURE_AND_MEMORY.md#reciprocal-maintenance-boundary) exposes capacity growth; [RA/NUL composition and live renewal](NUL_SYNTHESIS.md#amplification-contraction-maintenance) distinguish neutral capacity, pressure growth and participant-supported numerical retention. RA creates no support and does not contract stored pressure; passivity and identity require their own premises. | pp97-100: propagation preserving organization is broader than a local scalar blend. Existing EPI realization and collective-action proofs are partial bridges, not a derivation of autonomous sustained resonance. |
+| **SHA — Silence** | Attenuates capacity and records latency information, preserving form at the event | The retired [complete word](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_WORD.md), [lifecycle-sensitive NAV action](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_TRANSITION.md) and [retained reactivation prefix](REMESH_STRUCTURE_AND_MEMORY.md#retained-silence-reactivation) retain own memory and successor domains. Capacity-only work is zero, but future rows change; finite attenuation need not freeze flow. | pp101-105: a continued law must sustain recovery beyond the admitted finite prefix. Finite attenuation is not total silence; zero capacity does not recover through multiplicative VAL/NAV alone. |
+| **VAL — Expansion** | Ordinary VAL scales capacity and optionally form; the separate [derived-member family](STRUCTURAL_OPERATORS.md#derived-expansion-member) adds one isolated successor with explicit inheritance and fresh context | The [retained-member action](STRUCTURAL_OPERATORS.md#retained-member-scale-actions) preserves individual ports/context; the opt-in birth composes actual scalar VAL with shared materialization and separate UM/EN/RA participation. The retired [full form-capacity action](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_CAPACITY_ACTION.md) retains its own work/flow premises. | pp105-108: one bounded supplied family does not select unique inheritance, arbitrary branching, autonomous proliferation or persistent identity. Existing scalar VAL remains unchanged; a graph clone alone does not realize the historical role. |
+| **NUL — Contraction** | Lowers capacity and reciprocally rescales stored pressure; optional form scaling remains separate from the [NUL/EN concentration fragment](STRUCTURAL_OPERATORS.md#retained-synthesis-concentration) | The fragment retains actual members/ports and adds internal Reception; the retired [full reset chapter](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_CAPACITY_ACTION.md) and [directional continuation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_DIRECTIONAL_MAINTENANCE.md) retain their distinct work and flow premises. The [amplification/renewal analysis](NUL_SYNTHESIS.md#amplification-contraction-maintenance) retains NUL's pressure cost and the closed-population capacity obstruction. Form agreement, context and identity are not interchangeable. | pp109-112: elementary retained concentration does not derive memory-preserving reabsorption, a unique synthesis map or persistent identity. No member is merged/deleted, and NUL still supplies no live U1 closure or U2 stabilization credit. |
+| **THOL — Self-organization** | Primitive signed acceleration/pressure reset; public/staged path can create an isolated nested child after history/hierarchy gates | The retired [collective hierarchy contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_HIERARCHY.md) separates no-child refresh equivalence from a changed domain. [Maintained-parent birth](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_MAINTAINED_PARENT_THOL.md) supplies one actual event with genuine parent history and a declared frozen-isolate continuation. The [episode selection boundary](EMISSION_EPISODES.md#emission-selector-observation) distinguishes cached acceleration requests from THOL's actual history-derived pressure action. Parent metadata is neither an edge nor child temporal evidence. | pp112-116: a history-gated nested child is a construction, not yet a proof of autonomous self-organization, its connectivity or its inherited dynamics. Acceleration gain and clock units remain declared. |
+| **ZHIR — Mutation** | Configured phase reset following a live signed EPI-growth test and separate grammar context; [retained participation](STRUCTURAL_OPERATORS.md#retained-mutation-participation) can change later actual EN/RA response | [Temporal admission](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_MUTATION_ADMISSION.md) (retired) and the [complete phase action](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_MUTATION_ACTION.md) retain separate obligations, work and successor-domain conditions. [Actual episode/native competition](EMISSION_EPISODES.md#emission-native-source-competition) retains own grammar and shared consumption of matching physical intervals; selected sources and phase/port association remain necessary. | pp116-121: indirect form response does not complete richer-form mutation or organizational identity. NFR-generated request and timing remain distinct from supplied invocation; a retained kind label is insufficient. |
+| **NAV — Transition** | Primitive pressure change; public/staged regimes can also change phase and capacity | The retired [contextual Transition contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_TRANSITION.md) separates lasting phase/capacity changes from jitter erased on refresh. Its admitted word can leave the original acute sector; regimes and invocation remain policies. | pp121-124: activation of a prepared regime is not node creation from nothing. Regime labels and warnings are configured policies, not a proved bifurcation or source-acquisition law. |
+| **REMESH — Recursivity** | Advisory glyph, delayed same-support EPI mixing, and explicitly invoked topological replacement are distinct APIs | The retired [collective delayed-state contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_RECURSIVITY.md) retains associated histories, actual mixing and reset work. The advisory does not mix form; topology replacement requires its own before/after state and law admission. | pp124-128: structural recursion across scales needs a state/identity map. Advisory, delayed mixing and topological reconstruction are distinct partial realizations, not interchangeable operations. |
 
-Execution owners are linked in §15. The particularly relevant shared kernels
+Execution owners are linked in the [implementation reference](STRUCTURAL_OPERATORS.md#15-implementation-reference). The particularly relevant shared kernels
 are [AL/SHA proposals](../src/tnfr/operators/al_sha_stage_proposals.py),
 [reception input](../src/tnfr/operators/_reception_kernel.py),
 [UM proposals](../src/tnfr/operators/_coupling_stage_kernel.py),
@@ -457,7 +464,7 @@ coverage includes REMESH's advisory, not its separate delayed mixing API.
 For an organized object, complete-word integration still consumes the actual
 fine state, member-to-history and boundary associations, live eligibility,
 reset work and the successor law at every prefix. A valid word can leave a
-declared identity, as the [directional counterexample](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_DIRECTIONAL_MAINTENANCE.md#directional-maintenance-result)
+declared identity, as the retired [directional counterexample](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_DIRECTIONAL_MAINTENANCE.md#directional-maintenance-result)
 shows. Unsupported observations must remain unavailable rather than being
 filled from a parent, a previous support or a diagnostic label.
 
@@ -466,9 +473,9 @@ Their coefficients and source domains must remain attached to each result.
 
 | Technical owner | Admitted result and continuing boundary |
 | --- | --- |
-| [Maintained-parent THOL](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_MAINTAINED_PARENT_THOL.md) and [committed UM](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_MAINTAINED_PARENT_UM.md#maintained-um-committed-result) | Genuine parent history, actual birth and a connected endpoint admitted by primitive-state review into the [finite motion family](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_SUCCESSOR_NONSTATIONARY.md#successor-nonstationary-result). The [original failed transaction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_MAINTAINED_PARENT_UM.md#maintained-um-transaction-result) and first assessment remain immutable evidence, distinct from the corrected committed result. |
-| [Weighted-star handoff](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md#weighted-star-constitutive-handoff-result) | The actual no-refresh AL/UM/SHA output admits two complete continuations with different fresh pressure/form rates, each with its own storage balance and constituent maintenance. This selects neither law and covers no unexamined operator. |
-| [Maintained-parent SHA](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_MAINTAINED_PARENT_CLOSURE.md#maintained-parent-sha-result) and [changed-law retention](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_MAINTAINED_PARENT_CLOSURE.md#maintained-sha-retention-result) | Zero storage jump, changed capacities and nonzero parent rates; all 53 principal branches are separately certified through elapsed `[0,1/2]`. The earlier UM certificate is not transferred through SHA. |
+| Retired: [Maintained-parent THOL](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_MAINTAINED_PARENT_THOL.md) and [committed UM](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_MAINTAINED_PARENT_UM.md#maintained-um-committed-result) | Genuine parent history, actual birth and a connected endpoint admitted by primitive-state review into the retired [finite motion family](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_SUCCESSOR_NONSTATIONARY.md#successor-nonstationary-result). The [original failed transaction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_MAINTAINED_PARENT_UM.md#maintained-um-transaction-result) and first assessment remain immutable evidence, distinct from the corrected committed result. |
+| Retired: [Weighted-star handoff](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md#weighted-star-constitutive-handoff-result) | The actual no-refresh AL/UM/SHA output admits two complete continuations with different fresh pressure/form rates, each with its own storage balance and constituent maintenance. This selects neither law and covers no unexamined operator. |
+| Retired: [Maintained-parent SHA](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_MAINTAINED_PARENT_CLOSURE.md#maintained-parent-sha-result) and [changed-law retention](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_MAINTAINED_PARENT_CLOSURE.md#maintained-sha-retention-result) | Zero storage jump, changed capacities and nonzero parent rates; all 53 principal branches are separately certified through elapsed `[0,1/2]`. The earlier UM certificate is not transferred through SHA. |
 
 SHA is one capacity-only closure control, not a preferred ending for every
 organization. Another closing action needs its own full word, live context
@@ -491,14 +498,11 @@ organization's complete law, history and context.
 Population scheduling is another explicit composition boundary. The shared
 word runner fixes targets at invocation, across all stages and cycles, so a
 THOL-born child is not a later target in that invocation. A subsequent call
-selects the population again. SDK trajectory recording currently separates
-cycles into calls, while unrecorded evolution batches them; its current named
-words contain no THOL. Extending those words to birth requires a declared
-target-population policy and checks that recording preserves that policy.
+selects the population again. Recorded and unrecorded SDK evolution share one invocation and its initial target order ([CLI and SDK guide](../docs/CLI_AND_SDK.md)), so a child born inside a recorded run becomes a target only in a later call. One registered word, `therapeutic_protocol`, contains Self-organization (THOL); any further birth-capable word keeps that declared target-population policy.
 This scheduling question does not invalidate the retained single-target
 birth or hypothetical successor certificates.
 
-The [hierarchy-to-contact composition](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_HIERARCHY_CONTACT.md)
+The retired [hierarchy-to-contact composition](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_HIERARCHY_CONTACT.md)
 admits one concrete boundary under an explicit frozen-isolate intermediate
 law. Actual parent-target UM connects the new child, with complete support
 work and nonzero child response on a declared source family. This does not
@@ -516,7 +520,7 @@ which missing function is active; this ledger is not a second queue.
 
 | Function | Owners | Retained boundary |
 | --- | --- | --- |
-| UM creation and births | [bounded creating domain](STRUCTURAL_OPERATORS.md#coupling-potential-pair); [isolated-](STRUCTURAL_OPERATORS.md#operator-birth-contact-composition) and [connected-parent](STRUCTURAL_OPERATORS.md#coupling-connected-parent) births | Partner, histories and access supplied; no creating domain for two connected endpoints; bidirectional phase writes need not preserve other U3 relations. Positive capacity underflow is rejected. |
+| UM creation and births | [bounded creating domain](STRUCTURAL_OPERATORS.md#coupling-potential-pair); [isolated-](STRUCTURAL_OPERATORS.md#operator-birth-contact-composition) and [connected-parent](STRUCTURAL_OPERATORS.md#coupling-connected-parent) births | Partner, histories and access supplied; in the default isolated scope no creating domain for two connected endpoints (the opt-in [disjoint-component request](COUPLING_COMPOSITION.md) creates one between two components); bidirectional phase writes need not preserve other U3 relations. Positive capacity underflow is rejected. |
 | EN sources | [causal sources](STRUCTURAL_OPERATORS.md#reception-causal-sources); [compatibility family](STRUCTURAL_OPERATORS.md#reception-compatibility-policy) | Supplied tolerances and selection, conditional abstention; no unique tolerance or occurrence law. Do not search tolerances without a discriminating question. |
 | VAL/NUL scale | [retained members](STRUCTURAL_OPERATORS.md#retained-member-scale-actions); [derived Expansion](STRUCTURAL_OPERATORS.md#derived-expansion-member); [NUL/EN synthesis](NUL_SYNTHESIS.md) | The full graph remains the state; no general regular scalar reduction; ordering, ratios, deletion and pooled context are not implied. |
 | ZHIR | [retained Mutation](STRUCTURAL_OPERATORS.md#retained-mutation-participation); [native request](NATIVE_OPERATOR_DYNAMICS.md#native-mutation-request-participation); [interval policy](NATIVE_OPERATOR_DYNAMICS.md#native-mutation-interval-occurrence); [growth source](NATIVE_OPERATOR_DYNAMICS.md#native-operator-growth-source-boundary) | Richer-form mutation and a unique occurrence law remain open; native form jumps invalidate continuous history. |
@@ -545,8 +549,10 @@ instead of assigning energy signs from operator names.
 
 - **Form changes influence phase evolution.** For held support, phase and
   capacity, an AL/EN jump `d` changes the next phase row by
-  `(w/beta)*diag(nu/H)*B*d`. One unclipped EN target has nonpositive form cost
-  on this native unit support; the [weighted-contact result](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_RECEPTION.md#3-exact-event-work-and-its-sign)
+  `(w/beta)*diag(nu/H)*B*d`, where `B=diag(d)-W` is the combinatorial
+  Laplacian of the support and not the endpoint allocation `B` of the
+  admission obstruction above. One unclipped EN target has nonpositive form cost
+  on this native unit support; the retired [weighted-contact result](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_RECEPTION.md#3-exact-event-work-and-its-sign)
   instead requires the full event sign criterion and simultaneous cross terms;
   an AL jump from uniform form supplies positive cost. RA/VAL/NUL may also
   change form, but their auxiliary writes and clipping must be included.
@@ -558,12 +564,14 @@ instead of assigning energy signs from operator names.
   target with fixed neighbors and nonzero resultant `R*exp(i*mu)` moves from
   `theta` toward `mu` by a fraction `lambda` in `[0,1]`. With the selected
   shortest displacement `a=wrap(mu-theta)`, the ideal phase cost change is
-  `R*(cos(a)-cos((1-lambda)*a))<=0`. This proves a conditional single-target
+  `R*(cos(a)-cos((1-lambda)*a))<=0`, as the
+  [Coherence owner](STRUCTURAL_OPERATORS.md#61-coherence-il) states with its
+  limits. This is a conditional single-target
   result; it does not extend automatically to overlapping simultaneous resets.
 - **Capacity controls response, not stored identity.** Held form/phase/support
   makes a capacity-only reset neutral in `S`. The later dynamics still changes.
   VAL/NUL's default EPI effects and post-event pressure refresh prevent a
-  blanket capacity-only interpretation. The [full contact analysis](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_CAPACITY_ACTION.md)
+  blanket capacity-only interpretation. The retired [full contact analysis](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_CAPACITY_ACTION.md)
   distinguishes both fresh rows, mean leaves, form-origin dependence and
   an explicit scalar-storage certificate obstruction. Zero capacity and
   nonzero Gamma retain their separate contracts.
@@ -579,7 +587,7 @@ changes from IL/OZ/THOL/NAV affect a held-pressure interval. If every argument
 of a state-based constitutive law is unchanged, its next refresh restores the
 same pressure. A pressure intervention needs an explicit lifetime or retained
 state to have a lasting role. The relational observer does not infer either.
-The [pressure-completion analysis](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PRESSURE_COMPLETION.md)
+The retired [pressure-completion analysis](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PRESSURE_COMPLETION.md)
 derives the resulting mean/power constraints and a conditional smooth-storage
 obstruction. Its alternative models show which premises can be changed; the
 result does not require every continuous model to retain every pressure write.
@@ -629,7 +637,7 @@ magnitude surrogate. These are integration corrections, not new physics.
 
 Let `z'=f(z)` be one declared complete fine law, `y=R(z)` a proposed NFR
 description, and `T` a supplied event map. An autonomous continuous law in `y`
-requires `DR(z) f(z)` to agree on every admitted state with the same `R(z)`.
+requires `DR(z) f(z)` to agree on every admitted state with the same `R(z)`; this is the [projectability criterion](FUNDAMENTAL_THEORY.md#projectability-criterion) with `h=R` and `F=f`.
 An event on that same description additionally exists precisely when
 
 `R(z1)=R(z2) => R(T(z1))=R(T(z2))`.
@@ -644,6 +652,7 @@ of an event family with a transformed target does not establish closure after
 discarding that target. These are conditional descent criteria, not claims
 that the named engine operators already satisfy them.
 
+<a id="marked-occurrence-corollary"></a>
 **Marked occurrence corollary.** Fix supplied inputs and configuration `u`,
 including any consumed clock or random draws. Let `S(s,u)` be the *realized*
 admitted action after proposal and live admission, or explicit abstention;
@@ -668,8 +677,8 @@ admitted action or abstaining on both states may still descend. A continuous
 closed quotient alone decides neither case. Retain or derive the required
 memory before attributing such selection to the collective NFR.
 
-The [unordered-pair state](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-replica-unordered-state)
-provides an existing exact continuous quotient under its sine-law premises.
+The retired [unordered-pair state](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-replica-unordered-state)
+provided an exact continuous quotient under its sine-law premises.
 It retains internal coordinates; means alone generally fail. Whether an action
 at one constituent descends requires its own target and symmetry test. A
 continuous fine flow cannot cause a finite jump in a continuous observation;
@@ -687,15 +696,15 @@ Refreshing pressure can erase a pressure-only intervention; changing capacity
 or support requires new theorem admission. None of these endpoint checks
 selects an action or proves that it follows from the fine continuous dynamics.
 
-The [AL pair comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_INTERACTION.md#sine-pair-emission-descent)
-now supplies an exact example: the same admitted scalar form map on both
+The retired [AL pair comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_INTERACTION.md#sine-pair-emission-descent)
+supplies an exact example: the same admitted scalar form map on both
 interchangeable members descends, whereas a fixed singleton target generally
 needs a retained port mark. Its two exceptional source cases are a synchronized
 tip and two actual no-ops. Equal reset storage costs need not give equal
 collective outputs. This result uses actual AL form clipping, without claiming
 closure of its complete grammar, history and lifecycle runtime.
 
-The [regional-transfer identity](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_INTERACTION.md#sine-autonomous-regional-transfer)
+The retired [regional-transfer identity](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_INTERACTION.md#sine-autonomous-regional-transfer)
 adds a distinct realizability test: the closed normalized-sine law preserves
 degree/capacity-weighted form. Any actual positive AL-only increment changes
 that invariant, even when the event descends to a collective state. Autonomous
@@ -781,7 +790,7 @@ The [grammar owner](UNIFIED_GRAMMAR_RULES.md#8-composition-and-implementation)
 specifies these existing contracts; no sum or average of constituent histories
 is established here as a collective grammar state.
 
-The [weighted phase-offset family](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_PHASE_DYNAMICS.md#sine-weighted-capacity-descent)
+The retired [weighted phase-offset family](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_PHASE_DYNAMICS.md#sine-weighted-capacity-descent)
 supplies another precise primary-map boundary: on its connected positive
 support, the post-reset law preserves the entire family exactly when actual
 capacity ratios are constant inside each block. This
@@ -794,7 +803,7 @@ A pointwise pair quotient, or an AL map that descends on it, is consequently
 not yet a quotient of the full operator runtime. Conversely, a continuous
 collective model need not carry unused runtime history merely to define its
 mathematical dynamics. The claim determines the information obligation.
-The [weighted-star sufficient chart](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_PHASE_DYNAMICS.md#sine-weighted-star-state-sufficiency)
+The retired [weighted-star sufficient chart](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_PHASE_DYNAMICS.md#sine-weighted-star-state-sufficiency)
 is a concrete continuous example: retained internal coordinates and a dynamic
 boundary reconstruct all consumed flow rows, while its detached report
 supplies no measured histories, debt, hierarchy or lifecycle. Such a report
@@ -843,14 +852,14 @@ Configuration, externally supplied clocks and any consumed node-order policy
 must also transform or be fixed under the declared symmetry. A timestamp
 record is not the structural evolution clock.
 
-The [complete selected-pair AL/SHA word](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_WORD.md) verifies
+The retired [complete selected-pair AL/SHA word](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_WORD.md) verifies
 these obligations on one explicit positive-width physical source domain and
 associated lifecycle stratum. Live admission holds at both prefixes; the
 primary resets have an exact binary64 subdomain, and the postword sine law
 retains the existing geometric identity. This is a supplied two-step action,
 not closure under arbitrary words, histories or repeated interventions.
 
-The [AL/RA/SHA extension](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_RESONANCE.md) adds a relational
+The retired [AL/RA/SHA extension](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_RESONANCE.md) adds a relational
 action whose neighbor resultant depends on retained internal phase geometry.
 It proves exact-real descent, conditional RA passivity in the sine storage,
 and continued identity on its declared all-neighbor domain. Full represented
@@ -858,7 +867,7 @@ stages have separate finite controls and arithmetic defects; this result
 does not assert general floating-point permutation invariance or transfer
 passivity to arbitrary U3 subsets and adjacent target sets.
 
-The [same-law relative-phase response](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_INTERACTION.md#sine-pair-autonomous-relative-phase)
+The retired [same-law relative-phase response](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_INTERACTION.md#sine-pair-autonomous-relative-phase)
 also distinguishes the internal preparation without executing any operator.
 Its finite-window bound retains the complete constituent dynamics and small
 preparation/readout errors. This connects a state dependency of RA with an
@@ -877,7 +886,7 @@ on its declared domain. Generic quotient diagnostics remain
 [sampled or linear observations](../src/tnfr/physics/operator_quotient.py),
 not certificates for graph mutation or complete runtime grammar.
 
-The [marked-contact NUL/IL/SHA transition](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_IDENTITY_TRANSITION.md)
+The retired [marked-contact NUL/IL/SHA transition](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_IDENTITY_TRANSITION.md)
 instantiates the criterion on an exact eleven-cell physical stratum with
 retained ordered constituent context. Its one-word domains distinguish
 organizational class from predictive state: the ideal word preserves an

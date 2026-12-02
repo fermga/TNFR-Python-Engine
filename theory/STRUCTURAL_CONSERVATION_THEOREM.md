@@ -31,8 +31,7 @@
 
 Noether's theorem relates continuous symmetries of a specified action to
 conserved currents under its mathematical hypotheses. TNFR operates on
-*discrete* graphs with *discrete* operator sequences constrained by grammar
-rules U1–U6. The question is therefore:
+*discrete* graphs with *discrete* operator sequences constrained by the admission rules U1–U5 and monitored by U6. The question is therefore:
 
 > **Do the grammar constraints play the role of continuous symmetries and
 > generate conservation laws?**
@@ -102,7 +101,7 @@ its assumptions and do not automatically apply to every operator trajectory.
 
 ### 2.3 Grammar Constraints
 
-Canonical operator histories are admitted through the U1–U6 contracts:
+Canonical operator histories are admitted through the U1–U5 contracts and monitored through U6:
 
 - **U2** (stabilization/debt policy): destabilizers require stabilizers within
   the configured finite-history policy
@@ -281,7 +280,7 @@ analysis.
 **Step 1. Operational multipliers do not prove a trajectory bound.**
 
 The implementation assigns nominal pressure-role multipliers to IL, OZ and
-other operators. For example, the configured OZ–IL product can exceed one.
+other operators. For example, the default OZ and IL multipliers are reciprocal, `(pi+1)/pi` and `pi/(pi+1)`, so their product is one, and other configured factors can exceed it.
 U2 requires stabilizer coverage and limits uncompensated debt; it does not
 prove absolute integrability of $\nu_f\Delta\mathrm{NFR}$ for every pressure
 law or every valid word.
@@ -610,7 +609,7 @@ Neither result establishes or refutes grammar validity; U2 is checked by the
 grammar/debt owner and actual energy change is read from the trajectory.
 
 *Example*: OZ followed by 4×IL:
-$(1 + 3.0) \times (1 - 0.438)^4 = 4.0 \times 0.0997 \approx 0.40 < 1$ ✓
+with the default multipliers, $\tfrac{\pi+1}{\pi}\left(\tfrac{\pi}{\pi+1}\right)^4=\left(\tfrac{\pi}{\pi+1}\right)^3\approx0.4365<1$ ✓
 
 ### 8.5 Independent spectral context
 
@@ -679,7 +678,7 @@ monotonicity and asymptotic-stability questions for $E$.
 In particular, $F$ is not an additive component of the displayed $E$.
 The proof of $\dot F\le0$ cannot be subtracted from an unproved $\dot E\le0$
 claim to leave only a phase-sector remainder. The shared
-[Dirichlet balance](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#35-exact-restricted-dirichlet-balance)
+retired [Dirichlet balance](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#35-exact-restricted-dirichlet-balance)
 is the authoritative formula and normalization.
 
 A separate Parry/Markov model was explored in the retired

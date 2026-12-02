@@ -15,7 +15,7 @@ nodewise fields and the fourth is a global estimate; four channel names do not
 specify four independent scalar state coordinates. Their
 [dependency and reconstruction scope](../theory/MINIMAL_STRUCTURAL_DEGREES.md)
 retains that distinction. The
-[same-tetrad future witness](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-tetrad-future-witness)
+retired [same-tetrad future witness](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-tetrad-future-witness)
 fixes one conditional joint law and exhibits identical snapshot fields with
 different field derivatives and later relative form. It tests state loss,
 not just uncertainty about the chosen law; temporal observability is a
@@ -467,7 +467,13 @@ raw series and frozen responses are preserved.
 Use `estimate_coherence_length_with_provenance(G)` to retain the method,
 distance/units, source selection, fit policy and graph regime.
 `estimate_coherence_length(G)` retains its scalar return for compatibility;
-neither function accepts a `coherence_key` argument. A large estimate, flat
+neither function accepts a `coherence_key` argument. Every composite reader
+returns the method beside the value: `Network.tetrad()` in
+`TetradSnapshot.xi_c_provenance` (also in `Network.fields()` and the tetrad
+block of `Network.results()`), the unified telemetry and the telemetry emitter
+under `xi_c_provenance`, the unified backend under
+`coherence_length_provenance` and the structural cache entry as `xi_c_method`.
+A large estimate, flat
 profile or failed fit alone proves no critical transition. The weighted-star
 controls in [the distance-contract tests](../tests/physics/test_coherence_distance_contract.py)
 check a known exponential product and its distance scaling without a trajectory
@@ -546,8 +552,10 @@ full-source default for U6 decisions, with its numerical scope retained.
 
 ## 5. Validation and safety thresholds
 
-Current values are centralized in
-[constants/canonical.py](../src/tnfr/constants/canonical.py).
+The potential, gradient and curvature values are declared in
+[constants/canonical.py](../src/tnfr/constants/canonical.py). The length
+comparisons take their ratios as call arguments of the telemetry and signature
+readers, each with its documented default.
 
 | Quantity | Value | Interpretation |
 |----------|-------|----------------|
@@ -557,7 +565,7 @@ Current values are centralized in
 | Phase-gradient warning | π/16 | Selected early-warning level |
 | Curvature maximum | π | Exact wrapped-angle bound |
 | Curvature warning | 0.9π | Selected margin below π |
-| Correlation-length comparisons | Diameter and configured mean-distance ratios | Diagnostic policy, not a proof of criticality |
+| Coherence-length comparisons | Diameter and configured mean-distance ratios | Diagnostic policy, not a proof of criticality |
 
 Record the baseline, node aggregation, pressure scale, graph geometry, and
 operator sequence for potential drift. Crossing a threshold flags a policy

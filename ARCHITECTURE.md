@@ -216,10 +216,9 @@ lost in that conversion.
 | [`physics/relational_observations.py`](src/tnfr/physics/relational_observations.py) | Native field, region and hypothetical support-change reports; separately, graph-independent coefficient/rate/sample-jet bounds. Sample adapters share stencils and outward error propagation. |
 | [`mathematics/linear_observation.py`](src/tnfr/mathematics/linear_observation.py) | Exact row-space realization and visible/hidden memory for a supplied rational generator; scoped lower bounds distinguish conservative observation from a supplied form-loss model. `physics/epi_memory.py` retains its own diffusion admission. |
 | [`mathematics/_exact_linear_algebra.py`](src/tnfr/mathematics/_exact_linear_algebra.py) | Shared rational products, powers, inverses and semidefinite tests. Exact LDL skips zero Schur products in the evolving matrix, retaining fill-in and primitive admission; observation, fixed-map stage and arithmetic consumers retain their own model admission. |
-| [`mathematics/krylov.py`](src/tnfr/mathematics/krylov.py) | Exact rational rank, Krylov reachability and Hankel moment calculations under their declared input/output premises. |
+| [`mathematics/krylov.py`](src/tnfr/mathematics/krylov.py) | Exact rational rank, Krylov reachability, invariant-subspace bases of several seeds and Hankel moment calculations under their declared input/output premises. |
 | [`mathematics/_phase_resultant_chamber.py`](src/tnfr/mathematics/_phase_resultant_chamber.py) | Rational trigonometric/resultant bounds, principal-argument charts and supplied-rate kinematics. Reused geometry does not transfer a law. |
 | [`mathematics/_validated_taylor.py`](src/tnfr/mathematics/_validated_taylor.py) | Strict Picard tubes and Taylor remainders; comparison propagation retains its 1–24-coordinate policy, while direct source-box propagation has its separate 1–64-coordinate policy. Each flow adapter retains its layout and other admission budgets. |
-| [`mathematics/_validated_metric.py`](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/mathematics/_validated_metric.py) | Reuses Picard/Taylor machinery while retaining an SPD-metric radius between steps. The caller proves its whole-tube logarithmic bound; local truncation/rounding errors enter the same norm. Coordinate projections do not replace the retained uncertainty. |
 | [`sdk/relational_reports.py`](src/tnfr/sdk/relational_reports.py) | Shared exact JSON projection and supported report delegation, using the atomic SDK writer; not a checkpoint or provenance authenticator. |
 
 Native regional reports consume `dynamics/relational.py`, preserving its nodal
@@ -345,8 +344,8 @@ boundaries.
 - `tnfr.core.exceptions` holds the exception hierarchy shared with the
   computational backends.
 - `tnfr.sdk` provides the supported Simple and fluent user interfaces.
-- `tnfr.engines` groups optimization, discovery, integration, and computation
-  services that build on the canonical core.
+- `tnfr.engines` groups self-optimization advisories, pattern discovery and
+  computation services that build on the canonical core.
 
 ### Research modules
 
@@ -383,12 +382,7 @@ and alters a subsequent action. The matched THOL and OZ controls follow a
 public operator call with a field reading and a held nodal step.
 [Pressure interventions and measured responses](theory/THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity)
 
-The [physical-emergence atlas](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#electromagnetic-emergence-audit)
-separates actual transport and organized-object laws from auxiliary gauge,
-wave and harmonic models. Legacy particle-named profile constructors and
-interaction-named convenience words do not establish physical species or
-forces. Their supplied state, operator execution and diagnostic readouts
-retain their own owners; no shared physics label makes their laws equivalent.
+The retired [physical-emergence atlas](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#electromagnetic-emergence-audit) was a comparison library that separated transport and organized-object laws from auxiliary gauge, wave and harmonic models; restoring it is part of admitting a physical task. No shared physics label makes two laws equivalent.
 
 ## Operator registry and grammar
 

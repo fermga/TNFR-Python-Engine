@@ -29,19 +29,17 @@ and [scope of the thirteen operators](https://github.com/fermga/TNFR-Python-Engi
 | Status | Scope |
 | --- | --- |
 | Established | Conditional theorems and finite engine studies cover coordination, memory, interaction and change of scale. [Worked results](#what-the-research-establishes) |
-| Foundations | Four pillars (operator causality, sufficient state versus observation, persistent organizational identity and justified model selection) have [reviewed resolutions](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/research_prerequisites.json) for a [prepared native organization](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision): two five-node rings joined by one supplied bridge, with evolving capacity, local recovery and transmitted response |
+| Foundations | Four pillars (operator causality, structure and observation, persistent organization and activity, and justified model and research selection) have [reviewed resolutions](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/research_prerequisites.json) for a [prepared native organization](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision): two five-node rings joined by one supplied bridge, with evolving capacity, local recovery and transmitted response |
 | Open | Which local decisions can sustain and repair a collective identity under one law, whether a fundamental law is uniquely selected, and how to identify an observable with measured physics |
 
 The four resolutions cover the continuous mechanisms of that prepared
-organization and predate the operator premise, so operator causality stays
-open for operator-driven claims.
+organization and predate the operator premise, so operator causality stays open for every operator-driven or collective claim.
 [Recorded scope](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#recorded-resolution-scope).
 A recorded review is an internal consistency check made before execution,
 usually by a separate agent. It is not external peer review.
 [What a recorded review establishes](https://github.com/fermga/TNFR-Python-Engine/blob/main/docs/guides/RESEARCH_EVIDENCE.md#recorded-review-scope)
 
-**Physical mapping remains blocked** until a separate final readiness review
-binds the four resolutions; the
+**Physical mapping remains blocked** until a separate final readiness review binds the four resolutions and the current program and covers the proposed task; the
 [acceptance criteria](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#foundational-pillars)
 govern any extension. The long-term
 [matter-emergence hypothesis](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis)
@@ -55,7 +53,7 @@ wait in Git history until that base is developed
 <a id="what-a-tnfr-network-contains"></a>
 ### From nodal state to an organized object
 
-An **NFR**, or fractal-resonant node, is a modeled unit at a chosen scale.
+An **NFR**, or fractal-resonant node, is a [modeled unit at a chosen scale](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md#nfr-definition).
 A collective NFR retains the constituent and boundary information needed for
 its declared dynamics; its constituents can remain distinct and internally
 active, and equal group averages need not imply equal future responses. The

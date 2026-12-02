@@ -33,8 +33,7 @@ averaging laws likewise remain explicit premises.
 Assume finite undirected support, connected positive symmetric EPI conductance,
 positive capacity, e>0 and w_topo=0, as in the retained channel configuration.
 The phase support is connected as well. Use exact-real means and trigonometry,
-no scalar clipping, no named operator/reset interventions and no external
-changes to support or fields. Required diagnostics refer to these same fields.
+no scalar clipping, no named operator/reset interventions, Gamma absent or zero and no external changes to support or fields. Required diagnostics refer to these same fields.
 
 The [coordination owner](../../src/tnfr/dynamics/coordination.py) has the ideal map
 
@@ -260,8 +259,7 @@ imported particle label therefore cannot fill the missing source law.
 This completes the bounded tangency calculation. Any proposed law for the
 missing channel rates/activation must be independently justified and checked
 against this identity. That requirement does not assign a new law-search
-task; the [execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-owns the current gate.
+task; the [research program](../RESEARCH_PROGRAM.md#research-current-question) owns the current question.
 No controller experiment, C6 restart, topology sweep or new public physics
 claim follows. The finite exact controls reuse existing algebra and are
 recorded in `artifacts/research/source_tangency_checks_2026_09_18.json` with
@@ -390,8 +388,7 @@ capacity while silently holding that source unchanged.
 **Disposition.** The capacity-to-phase gate is closed with an independence
 result and a derived reparameterization. A fundamental law for relative
 phase/capacity evolution remains missing. Geometry can constrain compatible
-motions before a speed is assigned; the execution plan owns that next bounded
-question. No oscillator sweep, telemetry controller or physical-particle
+motions before a speed is assigned; the [research program](../RESEARCH_PROGRAM.md#research-current-question) owns that next bounded question. No oscillator sweep, telemetry controller or physical-particle
 claim follows from this result. The finite controls and source provenance
 are retained in `artifacts/research/capacity_phase_checks_2026_09_18.json`
 and `artifacts/research/validate_capacity_phase_2026_09_18.py`.
@@ -444,7 +441,12 @@ along theta_i and
 
 `R_ij=1[j in N(i)] cos(theta_j-theta_i)/|S_i|>0`.
 
-Connected support then has the same rigidity. This does not automatically
+Connected support then has the same rigidity. These states are classified
+globally: with acute separations `g_i=0` is `sum_j sin(theta_j-theta_i)=0`, so
+they are exactly the circulation states of
+[Section 30](FORCED_PHASE_LOCKING.md#30-acute-phase-locks-are-circulation-states-with-integral-cycle-periods),
+at most one per winding sector up to rotation and only consensus on a tree.
+This does not automatically
 extend to nonzero g: the row resultant need not point along its center.
 The closed pi/2 gate permits zero projections and needs separate treatment.
 
@@ -520,8 +522,7 @@ these independent matrices, exact cube cancellation, disconnected support,
 permutation covariance and rejection of tampered cached references. The
 general rigidity and finite-family proofs are analytic, not inferred from
 the number of passing controls. This closes the planned geometric gate:
-regular rigid regions and flexible boundary families both exist. The sole
-execution plan owns the continuation; no controller or new evolution law
+regular rigid regions and flexible boundary families both exist. The [research program](../RESEARCH_PROGRAM.md#research-current-question) owns the continuation; no controller or new evolution law
 follows from this result. The subsequent
 [grammar audit](../DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#10-u3-exact-geometric-content-and-a-strict-gate-counterexample)
 settles the strict-U3 nonzero-source rank question: a connected double-star
@@ -617,8 +618,6 @@ infinite-time certificate.
 
 Controls: [clock scope](../../tests/physics/test_structural_clock_scope.py) and
 [existing structural-time implementation](../../tests/physics/test_structural_time.py).
-The complementary [oriented source/form work identity](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1312-oriented-sourceform-work-without-a-selected-clock)
-allows a proposed loop to be rejected before choosing its speed. The
-[single execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-uses these conditions within G3; no synchrony statistic is promoted to a
+The complementary retired [oriented source/form work identity](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1312-oriented-sourceform-work-without-a-selected-clock)
+allows a proposed loop to be rejected before choosing its speed. The retired [single execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate) used these conditions within its G3 gate; no synchrony statistic is promoted to a
 controller or a fundamental time law.

@@ -99,8 +99,7 @@ English. Verbatim quotations and raw data retain their original language.
 Use the [research program](theory/RESEARCH_PROGRAM.md#research-current-question)
 for the sole active question, scientific priorities and technical studies. The
 [theory index](theory/README.md) is its generated chapter catalog;
-[the documentation index](docs/README.md) routes usage material. The old plan,
-strategy and portfolio are retired compatibility routes.
+[the documentation index](docs/README.md) routes usage material. The old plan, strategy and portfolio pages are retired and have no route in the tree.
 
 Open `theory/RESEARCH_PROGRAM.md` for the research objective and current task.
 Follow its links or the generated theory catalog to open and edit each canonical

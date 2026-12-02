@@ -174,8 +174,7 @@ For the selected question:
 <!-- research-activity: foundations -->
 
 **Current question (unevaluated).** Can a ring with unit phase winding be a
-fixed support of leaf-requested Coupling: silent while intact, re-creating
-exactly a lost relation in one batch, and silent again afterwards?
+fixed support of leaf-requested Coupling: silent while intact, regaining in one batch the adjacency it lost and no other edge, and silent again afterwards?
 
 The acquired triangle now regains each of its three single-edge losses in
 one supplied batch. After the loss of A–C, one ordinary Coupling stage
@@ -188,8 +187,7 @@ of a relation and linking of every compatible non-neighbor coincide there.
 
 The operator rules give a discriminating case. For one batch on a ring, the
 [derived window](COUPLING_COMPOSITION.md#joint-coupling-ring-window)
-predicts that six or seven members re-create only the lost relation, that
-five members cannot re-create it, and that eight admit chords. The triangle
+predicts that six or seven members regain only the lost adjacency, that five members cannot regain it, and that eight admit chords. As in the triangle, this is the presence of the pair at return with a new weight and moved phases, not restoration of the former relation. The triangle
 stage closes the gap between its leaves, while a ring opens it. The
 derivation assumes that both endpoints request. Resolve that assumption
 first.
@@ -205,8 +203,7 @@ first.
    stage, and give the new entry its own wiring tests.
 3. Review and freeze one evaluation: a single loss in a prepared six-member
    ring, the five-member ring as the discriminating control, and a second
-   batch on the repaired ring, where no request is predicted. Record every
-   chord, weight and phase. Apply the
+   batch on the repaired ring, where no request is predicted. Record every chord, weight and phase, and the admission policies in force: the joint arbitration, the candidate count and mode, and the Sense Index that each consumer reads (stored before the batch, or rebuilt from the stage state under `UM_ABSENT_SI_POLICY`). Apply the
    [rules for an admitted experiment](../TESTING.md#run-the-repository-tests).
 
 An obstruction at step 1 shows that the degree-one trigger and the link
@@ -308,7 +305,7 @@ line. The four pillars are:
 | **P1. Operator causality** / `operator_causality` | What makes transformations occur, and which are primitive mechanisms, realized effective actions or supplied interventions? The [role and source audit](OPERATOR_MECHANISMS.md#operator-causal-role), [native selector evidence](NATIVE_OPERATOR_DYNAMICS.md#native-selector-clock-admission) and [pulse closure constraints](nodal/OPERATOR_PULSE_CLOSURE.md#operator-pulse-causal-closure) separate these claims. | Specify an independently defined complete causal law, actual state/history, occurrence or continuous realization, admission, reaction and balances for every mechanism consumed by the foundational model. Demonstrate its claimed capability or resolve the obstruction by an explicitly justified revision. Explain which registered actions are included, derived or outside scope; neither the registry nor its thirteen names establishes necessity or completeness. |
 | **P2. Structure and observation** / `state_observation` | What exists in the model, what represents it, and what can a selected observation predict? The [state/chart contract](FUNDAMENTAL_THEORY.md#24-physical-concepts-mathematical-types-and-implementation), [closure](TNFR_SCALE_GEOMETRY_AND_BRIDGE.md#1-pure-epi-coarse-graining) and [derived memory](DERIVED_EPI_MEMORY.md) retain independent state and hidden initialization. | Declare primitives, coordinates, observations, domains, boundary associations and units. Establish sufficient predictive state or an explicit memory description for the claimed response, including events and admitted continuation. A positive result needs a closure proof or a stated approximate prediction bound with domain and horizon. Equal-observation/different-response controls can refute a proposed reduction; absence of a counterexample is not proof of sufficiency. Do not define pressure from the observed rate, replace a rich state by an unsupported scalar, or equate EPI with every possible measurement. |
 | **P3. Persistent organization and activity** / `organizational_identity` | What makes an NFR the same organization while it changes? The [formation contract](EMERGENT_ONTOLOGY.md#generative-bound-organization) distinguishes identity, formation and retention; [pulse observations](NODAL_PARAMETER_FOUNDATIONS.md#34-derived-pulse-scales-and-observation-periods) distinguish capacity, frequency and clocks. | Define identity independently of a diagnostic maximum or desired waveform; establish retention and continued response under declared perturbations and a stated interval/domain. If formation is claimed or needed, establish initial absence and acquisition. Give activity, rhythm, timing and synchronization separate observations; exact periodicity is optional unless explicitly claimed. |
-| **P4. Justified model and research selection** / `research_selection` | What distinguishes the selected explanation from alternatives? [Constitutive counterfamilies](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/COMPOSITION_COMPATIBLE_CONSTITUTIVE_LAWS.md) and the [selection procedure](#research-selection) prevent treating a well-studied example as a uniquely derived law. | Compare retained alternatives under matched state, clock, observation and intervention. Justify the working premises independently of the desired response; retain exclusions and unresolved freedom. Select a discriminating prediction, equivalence or obstruction and review compatibility of P1-P3 in the same realization. Conclude why this foundation is sufficient for the proposed next claim; another success of one waveform or a bibliography alone does not close this pillar. |
+| **P4. Justified model and research selection** / `research_selection` | What distinguishes the selected explanation from alternatives? Retained countermodels ([pressure constitutive scope](nodal/PRESSURE_CONSTITUTIVE_SCOPE.md), [passive completions](nodal/RELATIONAL_EXCHANGE_ADMISSION.md#relational-passive-loss-completion)), the retired [constitutive counterfamilies](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/COMPOSITION_COMPATIBLE_CONSTITUTIVE_LAWS.md) and the [selection procedure](#research-selection) prevent treating a well-studied example as a uniquely derived law. | Compare retained alternatives under matched state, clock, observation and intervention. Justify the working premises independently of the desired response; retain exclusions and unresolved freedom. Select a discriminating prediction, equivalence or obstruction and review compatibility of P1-P3 in the same realization. Conclude why this foundation is sufficient for the proposed next claim; another success of one waveform or a bibliography alone does not close this pillar. |
 
 The purpose is an explicit, defensible foundation, not a claim that all
 possible TNFR laws have been classified. Conversely, a narrow illustrative
@@ -351,7 +348,7 @@ python scripts/check_research_prerequisites.py --require-physical-mapping
 
 It must fail while any requirement or final readiness review is missing.
 A resolved entry requires evidence at its maintained proof owner and an
-independent review with a declared author and different reviewer. The final
+independent review with a declared author and different reviewer. Such a review is an internal consistency control, [not external peer review](../docs/guides/RESEARCH_EVIDENCE.md#recorded-review-scope). The final
 readiness review must bind all four current resolutions and assess their
 joint scope, dependencies and intended physical task. It also binds the exact
 program bytes, so changing the active question or activity invalidates that

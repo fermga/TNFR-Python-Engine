@@ -189,7 +189,8 @@ def test_command_line_reports_refusal_with_a_failing_status(
 
 
 def test_the_gate_reads_the_version_the_package_declares():
-    import tomllib
+    # The independent reader is the standard TOML parser of Python 3.11+.
+    tomllib = pytest.importorskip("tomllib")
 
     declared = tomllib.loads((gate.REPO_ROOT / "pyproject.toml").read_text("utf-8"))
     assert gate.declared_version(gate.REPO_ROOT) == declared["project"]["version"]

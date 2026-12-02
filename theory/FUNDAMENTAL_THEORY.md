@@ -38,7 +38,10 @@ The tetrad is a selected diagnostic interface. Equal full readings can admit
 different responses to the same operator. Some state parameters can instead
 be recovered on a specified intervention domain. See the
 [addressed pressure control](THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity).
-Universal minimality remains open. Hypotheses and counterexamples
+Unrestricted four-field completeness is ruled out by the explicit witnesses of
+the [minimal-degrees owner](MINIMAL_STRUCTURAL_DEGREES.md#5-diagnostic-removal-studies);
+minimality stays open only for a specified state space, equivalence and
+measurement class. Hypotheses and counterexamples
 for diagnostics and grammar are centralized in
 [DIAGNOSTIC_AND_GRAMMAR_SCOPE.md](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md), which governs
 the interpretation of grammar calibration and field thresholds here.
@@ -118,7 +121,12 @@ The starting point is coherent form and its reorganization through a declared
 nodal law. A proposed formula or a Python type does not establish that its
 formalization is necessary.
 The [joint closure review](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#14-constitutive-closure-audit-from-the-nodal-law)
-uses the following distinctions before selecting any new dynamics.
+uses the following distinctions before selecting any new dynamics. Three
+tables read the same primitives for different purposes: this one gives their
+mathematical types, the [decision ledger](#foundational-state-admission)
+records what the foundation admits, and the
+[parameter ledger](NODAL_PARAMETER_FOUNDATIONS.md#2-parameter-and-dependency-ledger)
+lists their executable owners and established boundaries.
 
 | Quantity | Minimum mathematical meaning | What remains to be established |
 |----------|------------------------------|--------------------------------|
@@ -170,11 +178,13 @@ observation/reduction map and closed dynamics or explicit missing-state
 memory. The existing [quotient and memory derivations](DERIVED_EPI_MEMORY.md)
 provide that test; storage labels alone do not.
 
+<a id="projectability-criterion"></a>
 A faithful chart of a full structural state and a closed scalar observable
-are different claims. For an observation h and a specified full law z'=F(z),
-autonomous observable evolution requires `Dh(z)F(z)` to agree for all states
-with the same h(z). On a smooth domain where h is a submersion onto its image,
-this defines a smooth reduced vector field. Events additionally require
+are different claims. **Projectability criterion.** For an observation h and
+a specified full law z'=F(z), autonomous observable evolution requires
+`Dh(z)F(z)` to agree for all states with the same h(z), that is on every
+fibre of h. On a smooth domain where h is a submersion onto its image, this
+defines a smooth reduced vector field. Events additionally require
 `h(J(z))=J_bar(h(z))`; event guards and admission must also descend to the
 observation. Matching jump values alone does not fix when a jump occurs.
 An injective chart is sufficient to retain state but is not necessary for
@@ -193,12 +203,18 @@ inherit a fixed coordinate count from the fine runtime. The
 [foundation prerequisites](RESEARCH_PROGRAM.md#foundational-pillars) use
 these existing distinctions without changing signed-scalar admission.
 
-If a declared group action g satisfies `h composed with g = h`, full
-equivariance `F(gz)=Dg(z)F(z)` is sufficient but stronger than necessary:
-projection only requires `Dh(gz)*(F(gz)-Dg(z)F(z))=0`. A component along
-discarded directions can be invisible. With a declared positive clock change
-`d tau/dt=alpha(z)`, apply the criterion to `F/alpha`. Equal tangent directions
-without equal rates establish at most the same unparameterized orbits.
+If a declared group action g satisfies `h composed with g = h`, then
+`Dh(gz)Dg(z)=Dh(z)`, and the rate of h agrees along each orbit exactly when
+`Dh(gz)*(F(gz)-Dg(z)F(z))=0`. Full equivariance `F(gz)=Dg(z)F(z)` is
+sufficient for that and stronger than necessary: a component along discarded
+directions can be invisible. This settles the criterion only when the fibres
+of h are the orbits of the action. Where h identifies states on different
+orbits, agreement along orbits leaves the rest of each fibre unchecked. With
+`z=(u,v,w)`, translations of u, `h=v` and `F=(0,w,0)`, the law is equivariant
+and h is invariant, yet `v'=w` is not a function of v. With a declared
+positive clock change `d tau/dt=alpha(z)`, apply the criterion to `F/alpha`.
+Equal tangent directions without equal rates establish at most the same
+unparameterized orbits.
 
 ### 2.5 Dimensional consistency and structural activity
 
@@ -372,7 +388,7 @@ assertion of an earlier physical time.
 A larger NFR would be an organization of its internal constituents, not their
 replacement or disappearance. Changing the scale of description must preserve
 their influence through retained state or justified memory. The
-[conservative replica calculation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-replica-inheritance)
+retired [conservative replica calculation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-replica-inheritance)
 demonstrates why this matters: internal phase geometry changes collective
 response even when the observed mean form and phase are unchanged. A supplied
 partition still needs its own formation and identity evidence.
@@ -394,7 +410,8 @@ D\Pi(Z)F(Z)=G(\Pi(Z)).
 \]
 
 Thus two admitted fine states with the same `Y` must give the same observed
-derivative. A time-dependent observation additionally contributes
+derivative: the [projectability criterion](#projectability-criterion) with
+`h=Pi`. A time-dependent observation additionally contributes
 `partial_t Pi`; an admitted event map `J` requires the separate relation
 `Pi_after(J(Z))=J_bar(Pi_before(Z))`. Neither event occurrence nor a moving
 partition follows from the continuous identity. Memory-dependent models must
@@ -460,7 +477,7 @@ Calling a background a physical vacuum therefore requires an independently
 specified state class, its response and a measurement bridge. No present
 zero condition makes that identification. Likewise, a relational substrate
 is not automatically the historical light-carrying ether; the
-[physical comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#vacuum-and-substrate-scope)
+retired [physical comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#vacuum-and-substrate-scope)
 keeps those hypotheses distinct. The effective-link study can investigate
 which environmental information carries a relation without first asserting
 either physical identification.
@@ -468,20 +485,20 @@ either physical identification.
 <a id="derived-pulse-foundation"></a>
 
 **A pulse can be derived without becoming a new primitive.** The selected
-zero-loss sine law has an [exact finite-amplitude internal pulse](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_REPLICA_PULSE.md#sine-replica-internal-pulse)
+zero-loss sine law has a retired [exact finite-amplitude internal pulse](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_REPLICA_PULSE.md#sine-replica-internal-pulse)
 on a supplied doubled-C5 geometry. Reciprocal form/phase evolution sustains
 the prepared internal motion while the collective mean form and phase remain
 fixed. No external periodic drive or additional pulse coordinate is inserted.
 Its existence depends on the complete law, held capacities, support and
 initial state; it does not derive those premises or the substrate's origin.
-The [internal circulation representation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_REPLICA_PULSE.md#sine-pulse-internal-rotation)
+The retired [internal circulation representation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_REPLICA_PULSE.md#sine-pulse-internal-rotation)
 makes its constituent EPI a projection of a closed curve in retained
 form/relative-phase coordinates. This is not spatial rotation or a common
 primitive-phase turn: the relative phase librates, and the internal angle
 has its own derived nonuniform rate. Equal EPI snapshots can conceal
 opposite next form rates. The broader
-[active-family theorem](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_REPLICA_PULSE.md#sine-replica-joint-persistence)
-already preserves internal turns and collective identity beyond the exact
+retired [active-family theorem](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_REPLICA_PULSE.md#sine-replica-joint-persistence)
+preserves internal turns and collective identity beyond the exact
 periodic preparation, without establishing a common period or acquisition
 from outside its invariant family.
 
@@ -489,7 +506,7 @@ from outside its invariant family.
 pressure gives zero EPI rate. Nonzero `nu_i*p_i` at an initial state gives
 activity, but need not give oscillation: pure-EPI diffusion provides active
 relaxation. An auxiliary wave spectrum or a configured phase clock supplies
-a different claim. The [permanent-pulse boundary](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#permanent-pulse-admission)
+a different claim. The retired [permanent-pulse boundary](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#permanent-pulse-admission)
 proves approach to the equilibrium set for the finite connected, unforced
 sine law with positive loss and held nonnegative capacities. Equilibria also
 remain stationary in the reversible law. A universal primordial oscillation
@@ -500,7 +517,7 @@ in the full labeled state, while its exact unordered-pair description has
 half that period. Capacity is a factor in the derived timescale; geometry,
 amplitude and the other law coefficients also matter. A repeated observation
 does not itself define a monotone clock. Moreover, the
-[small-amplitude transverse result](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_REPLICA_PULSE.md#sine-replica-pulse-splitting)
+retired [small-amplitude transverse result](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_REPLICA_PULSE.md#sine-replica-pulse-splitting)
 proves orbital instability of sufficiently small nonzero members of this
 prepared pulse family, without storage loss. Maintaining a geometric identity
 and maintaining one precise waveform require different proofs; an unstable
@@ -509,7 +526,7 @@ waveform does not by itself imply loss of all organization. The
 owns the resulting capacity, clock and observation distinctions.
 
 **Resonant susceptibility is a separate derived property.** The
-[resonance foundation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md) proves a bounded
+retired [resonance foundation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md) proves a bounded
 positive-frequency work-port gain maximum near stable critical patterns of
 the complete sine law. It follows from the joint form/phase dynamics and
 positive stiffness/loss, including cases with no oscillatory free poles.
@@ -543,14 +560,14 @@ For **dynamical scale inheritance**, specify a fine law, a scale map and the
 family of states on which the inherited law has the same declared form after
 any stated unit changes. Repeated inheritance must compose consistently.
 A nested container, repeated graph or fitted dimension alone does not meet
-this condition. The [replica construction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-replica-inheritance)
+this condition. The retired [replica construction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-replica-inheritance)
 establishes it on a supplied synchronized submanifold. Outside that submanifold,
 the existing sufficient collective state retains internal form, phase and
 capacity information; those constituents have not disappeared. Autonomous
 selection and formation of such a hierarchy remain separate obligations.
 
 These structural requirements also leave constitutive freedom. The
-[replication counterfamily](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_MOBILITY.md#sine-replica-constitutive-nonselection)
+retired [replication counterfamily](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_MOBILITY.md#sine-replica-constitutive-nonselection)
 preserves the same storage, synchronized inheritance and equilibrium derivative
 while changing nonlinear response. This consolidates existing nonselection
 results: replication consistency and small-perturbation behavior do not uniquely
@@ -560,14 +577,14 @@ nonlinear response, pulse or recurrence still require their own proof.
 Finally, determine what **loss** means at the retained scale. In the declared
 positive-loss laws it is a negative total-storage rate. In a conservative fine
 model, a visible region may instead exchange storage with retained hidden
-nodes. The [finite-memory calculation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#finite-conservative-memory)
+nodes. The retired [finite-memory calculation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#finite-conservative-memory)
 retains that hidden state and possible return; it does not derive an exact
 memoryless damping term. Interpreting microscopic loss as unresolved internal
 exchange therefore needs a reduction and approximation bound, not relabeling.
 These distinctions locate the unfinished foundations without discarding valid
 conditional results or adding feedback merely to obtain a preferred pattern.
 
-The [joint reuse map](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/EMERGENT_ONTOLOGY.md#pulse-resonance-scale-connections)
+The retired [joint reuse map](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/EMERGENT_ONTOLOGY.md#pulse-resonance-scale-connections)
 connects these foundations to actual collective feedback, phase-offset closure
 and finite full-state retention. It keeps driven resonance, conservative pulse,
 scale inheritance and formation as separate obligations. In particular, the
@@ -619,7 +636,7 @@ physical state space is changed by recording this boundary.
 
 **Origin decision.** The cotangent candidate assigns dynamical meaning to
 form relative to the origin in its stipulated momentum/storage. Its
-[same-tetrad witness and positive chart control](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-tetrad-future-witness)
+retired [same-tetrad witness and positive chart control](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-tetrad-future-witness)
 separate changing that state from changing coordinates. A passive translation
 can preserve the entire law; resetting its formulas unchanged need not.
 Thus the audit supplies no evidence of a physically absolute EPI origin.
@@ -654,7 +671,7 @@ uses fresh configured pressure, and excludes inputs, events and clipping. With
 
 \[
 p=eG_Wx+F,\qquad
-F=a g_\phi(\theta,U)+bG_U\nu+cG_Uk,\qquad
+F=a g_\phi(\theta,U)+bG_U\nu+tG_Uk,\qquad
 \dot x=Np,\quad \dot\theta=\dot\nu=0.
 \]
 
@@ -663,6 +680,13 @@ defines the distinct neighborhoods and zero rows. Holding phase preserves its
 admitted chart. S0 is a constant-coefficient affine ODE, so it has a unique
 solution for every finite time, including at zero capacity. Its forcing may
 cause indefinite mean drift; this is not a boundedness or formation theorem.
+Under the narrower premises of positive capacities, `e>0` and symmetric
+conductance connected through its positive entries, the drift has a closed
+form: the [forced support balance](FORCED_SUPPORT_BALANCE.md#2-compatibility-mean-drift-and-the-unique-relative-profile)
+gives the constant rate of the mean weighted by `d_i/nu_i`, the compatibility
+condition `sum_i d_i F_i=0` under which that mean is conserved and a stationary
+form exists, and the unique relative profile in either case. Directed support,
+zero capacity and disconnected positive conductance stay outside that result.
 The exact-real domain is real form; configured runtime rails and finite
 represented arithmetic are separate execution restrictions.
 
@@ -917,8 +941,11 @@ do not prove conservation, quantization or physical dimensional compatibility:
 The four fields organize source aggregation, local phase mismatch, circular
 curvature, and correlation. Higher derivative operators can be formed by
 composition, but this does not prove that their outputs can be recovered from
-four lossy diagnostics. Universal minimality and complete reconstruction remain
-open under a specified state space and equivalence relation. π gives the exact
+four lossy diagnostics. Complete reconstruction from the four fields is ruled
+out on the admitted general state families by the
+[minimal-degrees witnesses](MINIMAL_STRUCTURAL_DEGREES.md#5-diagnostic-removal-studies).
+Reconstruction and minimality remain open only for each specified state space
+and equivalence relation. π gives the exact
 phase-wrap maximum; writing other values as π-fractions does not prove their
 physical necessity.
 
@@ -930,7 +957,7 @@ physical necessity.
 | Coherence length | $\xi_C$ | Configured length comparisons | Correlation fit or spectral reference using the stated positive-mode cutoff |
 
 The phase bounds are kinematic identities. The warning margins and potential
-thresholds are engine policies. Fitted correlation lengths need not
+thresholds are engine policies. Fitted coherence lengths need not
 equal the graph-spectral reference for every state.
 The exact curvature exception and its support/chart premises belong to
 [the low-degree phase result](nodal/PRESSURE_CONSTITUTIVE_SCOPE.md#41-exact-low-degree-reduction-and-its-nonlinear-boundary).
@@ -1015,7 +1042,7 @@ Model comparisons and research applications (each retains its own assumptions):
 | Overdamped drift | Specified restoring pressure and frequency | Structural velocity and pressure | First-order mobility law; frequency is not inverse mass | Requires the stated pressure law |
 | Instantaneous EPI stationarity | $\nu_f\Delta\mathrm{NFR}=0$ | Structural velocity | Either factor can annul the unforced rate. Full equilibrium also needs the other state laws. | Direct nodal identity |
 | Discrete-mode analogy | Bounded graph with specified boundary conditions | Graph spectrum | Standing graph modes; no quantum-state identification | Spectral calculations |
-| Spectral factorization | Specified Paley/residue graph construction | Graph-spectral and available field diagnostics | Partitioned periodicity detection under that construction | [Number-theory scope](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_NUMBER_THEORY.md) |
+| Spectral factorization | Specified Paley/residue graph construction | Graph-spectral and available field diagnostics | Partitioned periodicity detection under that construction | Retired: [Number-theory scope](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_NUMBER_THEORY.md) |
 
 ### 6.3 Tetrad Requirements per Domain
 
@@ -1062,7 +1089,7 @@ It is a different functional from the sum of squared tetrad fields and does
 not prove a variational identity for the full four-channel pressure.
 
 **Implementation:** [structural_diffusion.py](../src/tnfr/physics/structural_diffusion.py)
-and [variational.py](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/variational.py).
+and the retired [variational.py](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/variational.py).
 The connected homogeneous formulas require their stated assumptions; the
 spectral stability of nonstationary modes does not alone settle stationary
 sources, nonlinear operator gains, or general U2 compliance.
@@ -1152,7 +1179,7 @@ examples rather than inferring an object or a complete law from topology alone.
 |---------|---------------------------|
 | [01_hello_world.py](../examples/01_foundations/01_hello_world.py) | Prepared five-node winding object, conditional native-law recovery and a joint form/phase step with numerical defects |
 | [04_operator_sequences.py](../examples/01_foundations/04_operator_sequences.py) | Flat grammar admission versus an independent illustrative pressure proxy |
-| [07_phase_transitions.py](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/examples/01_foundations/07_phase_transitions.py) | Prepared state ensembles and descriptive finite-size diagnostics |
+| Retired: [07_phase_transitions.py](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/examples/01_foundations/07_phase_transitions.py) | Prepared state ensembles and descriptive finite-size diagnostics |
 | [10_simplified_sdk_showcase.py](../examples/01_foundations/10_simplified_sdk_showcase.py) | SDK topology builders, configured evolution and comparison read-outs |
 | [99_structural_diffusion.py](../examples/08_emergent_geometry/99_structural_diffusion.py) | Declared diffusion and auxiliary graph-model correspondences |
 | [179_phase_form_driven_response.py](../examples/08_emergent_geometry/179_phase_form_driven_response.py) | Prescribed phase contrast and derived EPI response; no autonomous maintenance claim |
@@ -1169,11 +1196,11 @@ examples rather than inferring an object or a complete law from topology alone.
 ## 12. References
 
 - [UNIFIED_GRAMMAR_RULES.md](UNIFIED_GRAMMAR_RULES.md) — U1–U6 admission rules, policies and scoped mathematical implications
-- [MINIMAL_STRUCTURAL_DEGREES.md](MINIMAL_STRUCTURAL_DEGREES.md) — Four diagnostic channels and open reconstruction/minimality questions
+- [MINIMAL_STRUCTURAL_DEGREES.md](MINIMAL_STRUCTURAL_DEGREES.md) — Four diagnostic channels, the witnesses against unrestricted completeness and the restricted reconstruction and minimality questions
 - [DIAGNOSTIC_AND_GRAMMAR_SCOPE.md](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md) — Exact hypotheses, numerical policies, and finite-graph witnesses
 - [Theory reading routes](README.md#choose-a-question) — Locate the state, evolution, diagnostic and implementation owner for a question
 - [STRUCTURAL_CONSERVATION_THEOREM.md](STRUCTURAL_CONSERVATION_THEOREM.md) — Balance diagnostics and restricted exact conservation results
-- [TNFR_VARIATIONAL_PRINCIPLE.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md) — Lagrangian formulation
+- [TNFR_VARIATIONAL_PRINCIPLE.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md) (retired) — Lagrangian formulation
 - [GLOSSARY.md](GLOSSARY.md) — Operational definitions
 - [TNFR.pdf](https://github.com/fermga/TNFR-Python-Engine/blob/6e1ffb8ffbadb667b11230c6af9f670d5f9d48b7/theory/TNFR.pdf) — Historical manuscript; current definitions and corrections are maintained here
 - [AGENTS.md](../AGENTS.md) — Primary repository reference

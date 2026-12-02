@@ -5,9 +5,7 @@ asking how one forms. It distinguishes implemented graph data, causal
 properties of a complete law and additional support-evolution premises.
 It does not install an edge law or identify a graph relation with a physical
 bond. The [parameter ledger](../NODAL_PARAMETER_FOUNDATIONS.md#2-parameter-and-dependency-ledger)
-owns the general variable definitions; the
-[research plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-owns the next task.
+owns the general variable definitions; the [research program](../RESEARCH_PROGRAM.md#research-current-question) owns the next task.
 
 ## 1. A relation state card
 
@@ -113,7 +111,7 @@ is a separate declared construction. These results provide identification
 conditions, not a derivation of a unique physical metric from nodal dynamics.
 
 Removing a clock factor from two response rates does not by itself remove
-hidden state. The [maintained-contact counterexample](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md#weighted-star-relational-observation-result)
+hidden state. The retired [maintained-contact counterexample](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md#weighted-star-relational-observation-result)
 preserves both observed forms and the weighted phase mean while changing
 their projected orbit direction. This is stronger than unequal speeds on
 one projected curve. A curve in observation space is not a spatial separation
@@ -122,78 +120,10 @@ declared interventions and readout/calibration premises; a conversion from
 identified coupling to physical distance would be another hypothesis.
 
 <a id="matched-finite-phase-probe"></a>
-### 1.2 Matched finite-phase probes under a held weighted-sine law
-
-Fix a finite simple connected undirected support with at least two nodes,
-nonnegative conductances `W`, positive held capacities `nu`, degree `d_i` and weighted strength
-`s_i=sum_j W_ij`. In the original structural clock, select the zero-loss,
-unit-exchange, unit-beta law used by the
-[retained contact](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md#weighted-star-canonical-contact-retention):
-
-\[
-\dot x_i=F_i(\theta)=\frac{\nu_i}{\pi d_i}
-  \sum_{j\sim i}\sin(\theta_j-\theta_i),\qquad
-\dot\theta=Kx,\qquad K=\operatorname{diag}(\nu_i/(\pi d_i))L_W.
-\]
-
-There are no inputs or events during the comparison interval. Retain continuous
-phase lifts and all fine coordinates. Compare two solutions of this same law
-whose initial phases coincide and whose initial form difference is `v`.
-Writing `q=theta_plus-theta_minus` and `delta=||v||_infinity` gives exactly
-`q(0)=0`, `q_dot(0)=Kv` and `q_ddot(0)=0`: the initial form velocities agree
-because `F` consumes only phase. This is a derived cancellation, not a linear
-approximation to the continuing nonlinear dynamics.
-
-Global supremum-norm Lipschitz constants are
-`A=2*max_i(nu_i)/pi` for `F` and
-`B=2*max_i(nu_i*s_i/d_i)/pi` for `K`. Upper bounds on these constants work as
-well. Their units are respectively form/(phase*time) and phase/(form*time),
-so `A*B*h^2` is dimensionless. The existing
-[same-law perturbation reader](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/relational_sine_support.py)
-rebuilds these bounds from primitive state. For `h>0` and `D=1-A*B*h^2>0`,
-its integral comparison gives a whole-window form difference
-`X<=delta/D`. At each `0<=t<=h`, successively integrating the two rows yields
-
-\[
-\|q(t)\|_\infty\le BtX,\qquad
-\|\Delta x(t)-v\|_\infty\le ABt^2X/2,\qquad
-\|q(h)-hKv\|_\infty\le
- \frac{\delta AB^2h^3}{6(1-ABh^2)}.
-\]
-
-Thus a matched finite phase difference has cubic temporal remainder and its
-rate estimate has quadratic bias. This conservative rational bound reuses the
-existing coefficients; it requires no new integrator or reduced dynamical
-state. If `D<=0`, this sufficient bound is unavailable, not a proof of failure.
-Initial phase/source mismatch, unequal capacities within a pair, changed law,
-clock uncertainty and readout/numerical error require their own terms.
-
-For the retained contact, a candidate canonical preparation uses two positive
-AL boosts `a0<a1` at each donor `j in {5,0}`, followed by the same SHA factor
-`0<f<1`. The four branches must separately pass the complete word and live
-preconditions, with actual unclipped form differences `Delta a` matched
-between donor pairs. Neither zero AL boost nor unit SHA factor supplies a
-canonical sham. Within each pair the post-SHA capacities coincide; they can
-differ between the two donor pairs. Receiver `4` is untouched, so each
-pair's initial difference is `g_j=-(13/(32*pi))*W_4j*Delta a` and
-`g_5/g_0=w_A/2`. This conditional algebra does not authenticate the operator
-preparations or select amplitudes, a horizon or an error budget.
-
-A local donor action can break the old five-block family. Retain the full
-fine state and each pair's own post-event law when bounding finite readings;
-re-admit identity/storage independently of grammar. For a common duration,
-let `q_j(h)=h*g_j+eta_j`, with `|eta_j|<=E_j` including all admitted errors in
-common units. If `h*|g_0|>E_0`, then, for `r=g_5/g_0`,
-
-\[
-\left|\frac{q_5(h)}{q_0(h)}-r\right|
-\le\frac{E_5+|r|E_0}{h|g_0|-E_0}.
-\]
-
-The shared duration cancels from the ideal ratio; it remains in its error
-bound. Common gain and clock factors cancel only under their declared
-association. These are conditional operational identities, not measured
-responses or a coupling-to-distance identification.
+The matched finite-phase probe bounds that followed here belong to the held
+weighted-sine comparison law and are retired with it:
+[section 1.2 at its recovery commit](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RELATION_FOUNDATIONS.md#matched-finite-phase-probe).
+A probe protocol on the native law needs its own bounds.
 
 ## 2. What currently changes support
 
@@ -571,8 +501,7 @@ already distinguishes static elimination from exact finite-capacity dynamics;
 no additional closure or evolution law follows from this monotonicity proof.
 
 The freedom in `Psi` and its mobility is the support-dependent version of
-the undetermined potential and mobility in the
-[variational owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#131-mixed-derivatives-require-reciprocal-coupling).
+the undetermined potential and mobility in the retired [variational chapter](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#131-mixed-derivatives-require-reciprocal-coupling).
 It exposes a concrete missing premise: whether a relation carries intrinsic
 storage or work beyond nodal mismatch, and how that quantity couples to nodal
 reorganization. Pure nodal evolution at fixed support cannot answer it.
@@ -918,9 +847,7 @@ The distinct autonomous countermodels in section 6 prove nonselection by the
 compared premises, not impossibility of autonomous continuous formation. The
 event-law comparison retains different support and occurrence hypotheses;
 placing both results in a table does not exclude every future completion.
-Primitive formation and independent selection of its law remain open. The
-[execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-owns the next bounded admission, not a theorem that these premises are exhaustive.
+Primitive formation and independent selection of its law remain open. The [research program](../RESEARCH_PROGRAM.md#research-current-question) owns the next bounded admission, not a theorem that these premises are exhaustive.
 
 ### A possible regime transition is an open interpretation
 

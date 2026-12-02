@@ -31,6 +31,7 @@ from numpy.typing import ArrayLike
 from .._exact_time import RealInput, exact_or_represented_real
 from ..dynamics._euler_kernel import euler_update
 from ..mathematics._exact_linear_algebra import exact_symmetric_semidefinite
+from ..mathematics.krylov import krylov_basis
 from ..mathematics.linear_observation import derive_linear_observation
 from ..types import TNFRGraph
 from ._cycle_algebra import Matrix, Vector, dot, ordered_vector
@@ -379,11 +380,15 @@ class EpiMemoryOmissionBound:
     """Uniform squared Hbar-error budget for omitting reversible EPI memory.
 
     The closure geometry is rebuilt from the supplied reference and EPI.
-    A positive hidden decay rate is checked on the hidden subspace, not
-    assumed from a cached verdict. Norms concern the current-model relative
-    error; for the unforced law its reference profile is zero. The explicit
-    macro forcing distinguishes the two comparison laws. Unavailable
-    bounds remain None.
+    A positive hidden decay rate is checked, not assumed from a cached
+    verdict. The bound needs it on the coupled hidden subspace only: the
+    smallest subspace invariant under T=QAQ that contains range(C), whose
+    dimension, slack and verdict are the ``coupled_*`` fields.
+    ``hidden_decay_certified`` reports the stronger statement on the whole
+    hidden subspace and is not required. Norms concern the current-model
+    relative error; for the unforced law its reference profile is zero. The
+    explicit macro forcing distinguishes the two comparison laws.
+    Unavailable bounds remain None.
     """
 
     closure: ForcedSupportClosure
@@ -412,6 +417,9 @@ class EpiMemoryOmissionBound:
     comparison_kind: str = "unforced"
     macro_forcing: Vector = ()
     forcing_correction: Vector = ()
+    coupled_hidden_dimension: int = 0
+    coupled_decay_slack: Matrix = ()
+    coupled_decay_certified: bool = False
 
 
 def bound_epi_memory_omission(
@@ -425,8 +433,11 @@ def bound_epi_memory_omission(
     """Bound discarded initialization and feedback without evaluating a flow.
 
     Require zero forcing and the existing connected reversible projection
-    domain. Check Q.T*(H*A-lambda*H)*Q >= 0 exactly for the positive supplied
-    lambda. Failure returns an unavailable bound without a gap search.
+    domain. Check V.T*(H*A-lambda*H)*V >= 0 exactly for the positive supplied
+    lambda, where the columns of V span the coupled hidden subspace
+    span{T^k C}; the whole-hidden check Q.T*(H*A-lambda*H)*Q >= 0 is reported
+    beside it. Failure on the coupled subspace returns an unavailable bound
+    without a gap search.
 
     With mu=trace(Hbar^-1*C.T*H*C), Z=||Qx0||_H^2 and
     E=||x0-mean_H(x0)||_H^2, use a=min(T,1/lambda) and
@@ -502,6 +513,20 @@ def _bound_epi_memory_omission(
         tuple(zip(*q, strict=True)), _exact_matrix_product(weighted, q)
     )
     gap_certified = exact_symmetric_semidefinite(slack)
+    # The kernel and the hidden source only see the smallest T-invariant
+    # subspace that contains range(C); the rate is needed there and no further.
+    coupled = krylov_basis(
+        _exact_matrix_product(q, _exact_matrix_product(a, q)),
+        zip(*closure.macro_to_hidden, strict=True),
+    )
+    coupled_slack: Matrix = ()
+    coupled_certified = True
+    if coupled:
+        coupled_slack = _exact_matrix_product(
+            coupled,
+            _exact_matrix_product(weighted, tuple(zip(*coupled, strict=True))),
+        )
+        coupled_certified = exact_symmetric_semidefinite(coupled_slack)
     mu = sum(
         (
             closure.coupling_gram[i][i] / mass
@@ -527,7 +552,7 @@ def _bound_epi_memory_omission(
     source_factor = min(time, 1 / decay)
     feedback_factor = min(time**2 / 2, time / decay)
     source_error = feedback_error = total_error = None
-    if gap_certified:
+    if coupled_certified:
         source_error = mu * source_factor**2 * hidden_square
         feedback_error = mu**2 * feedback_factor**2 * relative_square
         total_error = source_error + feedback_error
@@ -547,13 +572,16 @@ def _bound_epi_memory_omission(
         initial_source_error_squared_upper=source_error,
         feedback_error_squared_upper=feedback_error,
         error_squared_upper=total_error,
-        status="bounded" if gap_certified else "unavailable",
+        status="bounded" if coupled_certified else "unavailable",
         unavailable_reasons=(
-            () if gap_certified else ("hidden_decay_lower_not_certified",)
+            () if coupled_certified else ("hidden_decay_lower_not_certified",)
         ),
         comparison_kind="profile_anchored_affine" if profile_anchored else "unforced",
         macro_forcing=macro_forcing,
         forcing_correction=correction,
+        coupled_hidden_dimension=len(coupled),
+        coupled_decay_slack=coupled_slack,
+        coupled_decay_certified=coupled_certified,
     )
 
 

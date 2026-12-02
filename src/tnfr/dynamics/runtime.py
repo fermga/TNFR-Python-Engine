@@ -600,7 +600,7 @@ def _update_nodes(
     """Advance nodal state and return the duration supplied to its integrator."""
 
     # The left boundary makes the previous completed flow interval available
-    # to autonomous ZHIR selection. Any same-time EPI jump below restarts that
+    # to native ZHIR selection. Any same-time EPI jump below restarts that
     # node's history before integration.
     _record_mutation_flow_boundary(G)
     _update_node_sample(G, step=step_idx)
@@ -682,7 +682,9 @@ def _run_after_callbacks(G, *, step_idx: int) -> None:
     ]
     for dst, src in metric_pairs:
         values = h.get(src)
-        if values:
+        # An explicit unavailable sample is reported as an absent key, like an
+        # empty series; it is never passed on as a number.
+        if values and values[-1] is not None:
             ctx[dst] = values[-1]
     callback_manager.invoke_callbacks(G, CallbackEvent.AFTER_STEP.value, ctx)
 

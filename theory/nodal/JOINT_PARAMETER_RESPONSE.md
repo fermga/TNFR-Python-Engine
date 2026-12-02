@@ -265,7 +265,7 @@ d_U=(3,1,1,1),        d_U^T J=(0,2/37,2/37,-4/37).
 All edge gaps are below pi/2 and all resultants are nonzero. For `q=(0,0,0,1)`
 the weighted sum is `-4/37`, so no capacity velocity cancels this phase-source
 motion. This extends the same strict-star geometry used by the
-[reciprocal-closure audit](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#13-forced-potential-family-and-reciprocal-closure-constraints)
+retired [reciprocal-closure audit](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#13-forced-potential-family-and-reciprocal-closure-constraints)
 without assuming a variational law or adding a controller.
 
 There are also exact finite compatible families. In one fixed normalized
@@ -303,7 +303,7 @@ local phase observations. The
 and reciprocal variational requirements constrain a proposed completion;
 neither selects the missing velocities. The shared exact controls are in
 [test_joint_nodal_response.py](../../tests/physics/test_joint_nodal_response.py).
-The single execution plan records the open closure obligation.
+The closure obligation stays open; the [research program](../RESEARCH_PROGRAM.md#research-current-question) selects any continuation.
 
 ### 10.5 Geometry response is an input to closure, not its selection law
 
@@ -342,8 +342,7 @@ different from the exact rational transport budgets.
 The conservation, variational and scale-reduction owners provide no missing
 rate selection here. Their residuals, supplied Hamiltonians and projected
 fine-model rates depend on an already specified evolution. Using their
-outputs to invent that evolution would reverse the dependency. The single
-G3 plan records their ownership and keeps autonomous maintenance unresolved.
+outputs to invent that evolution would reverse the dependency. Autonomous maintenance stays unresolved; the [research program](../RESEARCH_PROGRAM.md#research-current-question) owns any continuation.
 
 Historical source-bound validation record:
 `artifacts/research/joint_geometry_admission_validation_2026_09_19.json`.
@@ -594,11 +593,10 @@ The existing higher-order escape example in
 and the phase-only double-star obstruction remain necessary boundaries.
 Even finite compatible families leave angular motion, uniform capacity,
 source evolution and support evolution unselected. They do not prove
-autonomous generation, attraction, stability or a physical particle. The
-single execution plan carries the next constitutive-closure gate.
+autonomous generation, attraction, stability or a physical particle. The [research program](../RESEARCH_PROGRAM.md#research-current-question) owns any constitutive-closure continuation.
 
-The [restoring-contribution test](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#135-necessary-restoring-contribution-on-the-compatible-p2-preparation)
-now separates this finite compatibility from a conditional joint energy
+The retired [restoring-contribution test](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#135-necessary-restoring-contribution-on-the-compatible-p2-preparation)
+separates this finite compatibility from a conditional joint energy
 minimum. It derives the missing capacity slope and curvature requirements
 without choosing their physical origin. A source-compatible P2 perturbation
 can leave all four tetrad read-outs unchanged while changing that potential;

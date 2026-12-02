@@ -409,8 +409,11 @@ def compute_d2epi_dt2(G: "TNFRGraph", node: "NodeId", *, store: bool = True) -> 
     >>> # Compute acceleration
     >>> d2epi = compute_d2epi_dt2(G, node)
     >>>
-    >>> # Check if bifurcation threshold exceeded
-    >>> tau = G.graph.get("OZ_BIFURCATION_THRESHOLD", 0.5)
+    >>> # Compare with the advisory Dissonance threshold in its declared order
+    >>> from tnfr.operators._thol_config import resolve_bifurcation_threshold
+    >>> tau = resolve_bifurcation_threshold(
+    ...     G.graph, "OZ_BIFURCATION_THRESHOLD", operator="Dissonance"
+    ... )
     >>> bifurcation_active = abs(d2epi) > tau
 
     See Also

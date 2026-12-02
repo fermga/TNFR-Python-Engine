@@ -351,6 +351,28 @@ def _resolve_coupling_flags(graph_data: Mapping[str, Any]) -> _CouplingFlags:
     )
 
 
+COUPLING_ABSENT_SI_POLICIES = ("observe", "zero")
+
+
+def resolve_coupling_absent_si_policy(graph_data: Mapping[str, Any]) -> str:
+    """Admit how the functional-link score reads an endpoint without stored Si.
+
+    ``"observe"`` rebuilds the index from the stage state through the shared
+    Si owner. ``"zero"`` is the earlier convention, under which an absent
+    index entered the score as zero and two such endpoints compared as equal.
+    A graph without the key reads the declared default.
+    """
+    from ..config.defaults_core import CORE_DEFAULTS
+
+    policy = graph_data.get("UM_ABSENT_SI_POLICY", CORE_DEFAULTS["UM_ABSENT_SI_POLICY"])
+    if type(policy) is not str or policy not in COUPLING_ABSENT_SI_POLICIES:
+        raise GlyphFactorValidationError(
+            "UM_ABSENT_SI_POLICY must be one of "
+            f"{COUPLING_ABSENT_SI_POLICIES}, got {policy!r}"
+        )
+    return policy
+
+
 def _resolve_dissonance_noise_mode(graph_data: Mapping[str, Any]) -> bool:
     """Admit the active OZ noise branch before preparation or execution."""
     enabled = _parse_runtime_flag(graph_data, "OZ_NOISE_MODE", False)
@@ -360,9 +382,17 @@ def _resolve_dissonance_noise_mode(graph_data: Mapping[str, Any]) -> bool:
 
 
 def _resolve_dissonance_noise_sigma(graph_data: Mapping[str, Any]) -> float:
-    """Materialize active noise strength, retaining the nonpositive no-op."""
+    """Materialize active noise strength, retaining the nonpositive no-op.
+
+    A graph without the key reads the declared default, the same value a graph
+    with injected defaults carries.
+    """
+    from ..config.defaults_core import CORE_DEFAULTS
+
     try:
-        return finite_represented_real(graph_data.get("OZ_SIGMA", 0.1), "OZ_SIGMA")[0]
+        return finite_represented_real(
+            graph_data.get("OZ_SIGMA", CORE_DEFAULTS["OZ_SIGMA"]), "OZ_SIGMA"
+        )[0]
     except (OverflowError, TypeError, ValueError) as exc:
         raise GlyphFactorValidationError(str(exc)) from exc
 

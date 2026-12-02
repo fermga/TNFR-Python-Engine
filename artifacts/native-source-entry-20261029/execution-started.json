@@ -1,0 +1,10 @@
+{
+  "source_freeze":{
+    "path":"artifacts/native-source-entry-20261029/evaluation-freeze.json",
+    "bytes":4802,
+    "sha256":"06b57b63238eb79f0ad08491ec69196166ed9c24e59c2ddff38aff6ff0b038bf"
+  },
+  "attempt":1,
+  "retries":0,
+  "timeout_seconds":60
+}

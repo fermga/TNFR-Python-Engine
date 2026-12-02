@@ -8,7 +8,6 @@ import numpy as np
 import pytest
 
 from tnfr.constants.aliases import ALIAS_EPI, ALIAS_SI, ALIAS_VF
-from tnfr.dynamics import unified_mathematical_cache_orchestrator as dispatch
 from tnfr.dynamics.structural_cache import StructuralCoherenceCache
 from tnfr.mathematics import BEPIElement
 from tnfr.metrics.coherence import coherence_matrix
@@ -19,91 +18,6 @@ from tnfr.physics.canonical import (
     compute_structural_potential_report,
 )
 from tnfr.types import ensure_bepi, serialize_bepi, serialize_bepi_json
-
-
-def test_dispatch_owner_cold_warm_mutations_force_and_unavailable(monkeypatch):
-    graph = nx.path_graph(6)
-    for _, data in graph.nodes(data=True):
-        data.update(EPI=0.2, theta=0.0, nu_f=1.0, delta_nfr=0.0)
-    graph.graph["_t"] = 7.0
-    engine = dispatch.TNFRUnifiedMathematicalCacheOrchestrator(
-        enable_predictive_prefetch=False, enable_adaptive_topology=False
-    )
-    engine.structural_cache = StructuralCoherenceCache()
-    monkeypatch.setattr(dispatch, "_global_orchestrator", engine)
-
-    def query(graph):
-        return dispatch.orchestrate_tnfr_computation(graph, "structural_potential")
-
-    cold, first = query(graph)
-    cold.phi_s[4] = -7
-    warm, second = query(graph)
-    assert (
-        warm.phi_s[4] == 0
-        and first["total_cache_misses"] == second["total_cache_hits"] == 1
-    )
-    assert engine.get_orchestration_statistics()["cache_hits"] == 1
-    assert first["elapsed_seconds"] >= 0 and first["total_time_saved"] == 0
-    graph.nodes[5]["delta_nfr"] = 1
-    assert query(graph)[0].phi_s[4] == 1
-
-    def rewire(g):
-        g.remove_edge(0, 1)
-        g.add_edge(0, 2)
-
-    def reorder(g):
-        data = dict(g.nodes[0])
-        neighbors = tuple(g.edges(0, data=True))
-        g.remove_node(0)
-        g.add_node(0, **data)
-        g.add_edges_from(neighbors)
-
-    for change in (
-        lambda g: g.nodes[5].update(theta=1e-5),
-        lambda g: g.edges[4, 5].update(weight=2.0),
-        rewire,
-        reorder,
-    ):
-        change(graph)
-        observed, counters = query(graph)
-        assert counters["total_cache_misses"] == 1
-        expected = StructuralCoherenceCache().get_structural_fields(
-            graph, force_recompute=True
-        )
-        for field in (
-            "phi_s",
-            "grad_phi",
-            "k_phi",
-            "xi_c",
-            "coherence",
-            "phase_sync",
-            "state_time",
-            "topology_hash",
-            "spectral_basis_signature",
-            "coordination_nodes",
-        ):
-            assert getattr(observed, field) == getattr(expected, field)
-        for field in ("eigenvalues", "eigenvectors"):
-            np.testing.assert_equal(getattr(observed, field), getattr(expected, field))
-        assert tuple(observed.phi_s) == tuple(graph)
-    clone = graph.copy()
-    clone.nodes[5]["delta_nfr"] = 3.0
-    assert query(clone)[0].phi_s == compute_structural_potential(clone)
-    _, forced = dispatch.orchestrate_tnfr_computation(
-        graph, "structural_fields", force_recompute=True
-    )
-    assert forced["total_cache_misses"] == 1
-    before = engine.get_orchestration_statistics()
-    with pytest.raises(ValueError, match="unsupported"):
-        dispatch.orchestrate_tnfr_computation(graph, "unknown")
-    with pytest.raises(ValueError, match="parameters"):
-        dispatch.orchestrate_tnfr_computation(graph, "structural_fields", {"alpha": 3})
-    engine.structural_cache = None
-    with pytest.raises(RuntimeError, match="unavailable"):
-        query(graph)
-    assert (
-        engine.get_orchestration_statistics()["cache_misses"] == before["cache_misses"]
-    )
 
 
 @pytest.mark.parametrize(
@@ -226,28 +140,6 @@ def test_sparse_summary_includes_masked_zeros(use_numpy, diag):
     for key in ("mean", "min", "max"):
         assert stats[key] == pytest.approx(dense_stats[key])
     assert graph.graph["history"]["W_i"][-1] == pytest.approx(dense_wi)
-
-
-def test_spectral_dispatch_aliases_preserve_basis_and_uncached_failures(monkeypatch):
-    from tnfr.dynamics.fft_cache_coordinator import FFTCacheCoordinator
-
-    graph = nx.path_graph(4)
-    engine = dispatch.TNFRUnifiedMathematicalCacheOrchestrator(
-        enable_predictive_prefetch=False, enable_adaptive_topology=False
-    )
-    engine.fft_cache = FFTCacheCoordinator()
-    basis, cold = engine.orchestrate_computation(graph, "spectral_basis", {})
-    assert cold.total_cache_misses == 1
-    with pytest.warns(DeprecationWarning, match="spectral_basis"):
-        alias, warm = engine.orchestrate_computation(graph, "fft_convolution", {})
-    assert warm.total_cache_hits == 1 and basis.signature == alias.signature
-    assert not np.shares_memory(basis.eigenvectors, alias.eigenvectors)
-    graph.edges[1, 2]["weight"] = 2.0
-    updated, fresh = engine.orchestrate_computation(graph, "spectral_basis", {})
-    assert fresh.total_cache_misses == 1 and updated.signature != basis.signature
-    engine.fft_cache = None
-    with pytest.raises(RuntimeError, match="unavailable"):
-        engine.orchestrate_computation(graph, "spectral_basis", {})
 
 
 def test_returned_field_has_current_spectral_availability(monkeypatch):

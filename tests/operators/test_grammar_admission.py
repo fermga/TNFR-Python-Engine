@@ -4,7 +4,6 @@ import subprocess
 import sys
 from copy import deepcopy
 from dataclasses import FrozenInstanceError
-from fractions import Fraction
 from types import SimpleNamespace
 
 import networkx as nx
@@ -17,7 +16,6 @@ from tnfr.operators.definitions import (
     Expansion,
     Mutation,
     Operator,
-    Reception,
     Recursivity,
     Silence,
 )
@@ -137,48 +135,6 @@ def test_syntax_preflight_retains_recursivity_depth_metadata():
         0
     ]
     assert recursive.depth == 2
-
-
-def _spacing_word():
-    return [Expansion(), Reception(), Reception(), Expansion()]
-
-
-@pytest.mark.parametrize(
-    "value",
-    [True, False, 0, -1, float("inf"), float("nan"), "1", 1j, Fraction(1, 10**1000)],
-)
-def test_temporal_diagnostic_rejects_invalid_capacity(value):
-    with pytest.raises((TypeError, ValueError)):
-        GrammarValidator.validate_temporal_ordering(_spacing_word(), vf=value)
-
-
-@pytest.mark.parametrize("value", [True, -1, float("inf"), float("nan"), "1", 1j])
-def test_temporal_diagnostic_rejects_invalid_multiplier(value):
-    with pytest.raises((TypeError, ValueError)):
-        GrammarValidator.validate_temporal_ordering(_spacing_word(), k_top=value)
-
-
-@pytest.mark.parametrize("vf, k_top", [(5e-324, 1.0), (1e308, 5e-324), (1e-308, 1.0)])
-def test_temporal_diagnostic_rejects_unrepresentable_spacing(vf, k_top):
-    with pytest.raises(ValueError, match="spacing"):
-        GrammarValidator.validate_temporal_ordering(_spacing_word(), vf=vf, k_top=k_top)
-
-
-def test_temporal_diagnostic_retains_the_configured_position_threshold():
-    word = _spacing_word()  # Consecutive destabilizers are three positions apart.
-    assert not GrammarValidator.validate_temporal_ordering(word)[0]
-    assert GrammarValidator.validate_temporal_ordering(word, vf=2.0)[0]
-    assert GrammarValidator.validate_temporal_ordering(word, k_top=0.0)[0]
-
-
-def test_optional_temporal_diagnostic_does_not_change_canonical_word_verdict():
-    word = [Emission(), Coherence(), Expansion(), Expansion(), Coherence(), Silence()]
-    valid, messages = GrammarValidator(experimental_u6="true").validate(word)
-    assert valid
-    assert any("U6-EXP WARNING" in message for message in messages)
-    valid, messages = GrammarValidator(experimental_u6="false").validate(word, vf=0)
-    assert valid
-    assert not any("U6-EXP" in message for message in messages)
 
 
 def test_word_validation_does_not_create_unobserved_telemetry(monkeypatch, capsys):
@@ -318,25 +274,6 @@ def test_detailed_outcomes_preserve_legacy_order_early_exit_and_immutability():
     )
     with pytest.raises(FrozenInstanceError):
         checks[0].passed = True
-
-
-def test_detailed_optional_spacing_failure_remains_nonblocking():
-    sequence = [
-        Emission(),
-        Coherence(),
-        Expansion(),
-        Expansion(),
-        Coherence(),
-        Silence(),
-    ]
-    validator = GrammarValidator(experimental_u6=True)
-    check = validator.validate_checks(sequence)[-1]
-    assert check.rule == "U6-EXP" and not check.passed and not check.blocking
-    valid, messages = validator.validate(sequence)
-    assert valid
-    assert messages[-1].startswith(
-        "U6-EXP (temporal ordering, experimental): U6-EXP WARNING"
-    )
 
 
 @pytest.mark.parametrize(

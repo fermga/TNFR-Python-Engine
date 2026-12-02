@@ -2,7 +2,7 @@
 
 Regular-domain continuation, winding passage, reflected basins and the full-state acute-sector barrier, including capacity/storage-scale covariance and regularity margins.
 
-Part of [Native relational exchange admission](RELATIONAL_EXCHANGE_ADMISSION.md). Section numbers are stable across the collection; hypotheses and model changes remain local to each result.
+Part of [Native relational exchange admission](RELATIONAL_EXCHANGE_ADMISSION.md). Section numbers are stable across the collection; hypotheses and model changes remain local to each result. The native law executes no structural operator or grammar; its [operator realization](../OPERATOR_MECHANISMS.md#continuous-operator-realization-audit) is a separate, open obligation.
 
 ## 17. Regular-domain admission before a formation experiment
 
@@ -262,14 +262,9 @@ unchanged. Section 18 supplies opt-in certified admission for positive
 resultants and the full regular domain. A prescribed geometric route does not choose the
 numerical trajectory or its outcome. No broader formation sweep, new state
 primitive or unsupported singular continuation is justified by this local
-existence result. The sole execution queue owns the next gate.
+existence result. The [research program](../RESEARCH_PROGRAM.md#research-current-question) owns the next question.
 
-The [exact cycle observer](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/phase_resultant_sectors.py)
-reuses the existing support geometry and rational scalar owner. It records
-ordinary/derived winding and both resultant boundary types from declared exact
-turns, leaving live radians and runtime admission separate. The
-[admission controls](../../tests/physics/test_relational_formation_admission.py)
-check those observations, the sharp C5 budget and the two-port phasor, tangent
+The retired [exact cycle observer](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/phase_resultant_sectors.py) recorded ordinary/derived winding and both resultant boundary types from declared exact turns, leaving live radians and runtime admission separate; no control of the derived winding remains in the tree. The [admission controls](../../tests/physics/test_relational_formation_admission.py) check the sharp C5 budget and the two-port phasor, tangent
 and native-pressure identities. They contain no time integration or formation
 parameter search. The symbolic proof above owns the conditional continuous
 conclusions.
@@ -976,7 +971,7 @@ The same owner also exposes `certify_relational_local_capture` and
 local theorem on this support, with `beta=nu=1`, to a declared target sector.
 They use all centered form/phase coordinates, exact affine-pi reference
 errors and outward cosine energy bounds. The conservative conditions are
-`norm_squared<9/800` and `excess_storage<1/100000` from section 17; exact
+`norm_squared<9/800` and `excess_storage<1/100000` from section 18; exact
 reflection is unnecessary. Their proof is independent of any observed
 trajectory. If applied to a numerical endpoint, the certificate concerns
 the ideal continuation restarted at that precise represented state. It does

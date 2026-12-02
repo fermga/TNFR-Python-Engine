@@ -92,7 +92,7 @@ def _check_thol_closure(tokens: list[str]) -> tuple[bool, str | None]:
     if SELF_ORGANIZATION in tokens and tokens[-1] not in SELF_ORGANIZATION_CLOSURES:
         return (
             False,
-            ("self_organization requires terminal closure " "(silence or contraction)"),
+            "self_organization requires terminal closure (silence)",
         )
     return True, None
 

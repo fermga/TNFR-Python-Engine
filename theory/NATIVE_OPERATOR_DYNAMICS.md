@@ -59,6 +59,7 @@ successor debts are zero and one. Different eligibility information therefore
 need not cause different realized actions. This distinguishes the new actual
 selector witness from an admission-only counterexample.
 
+<a id="native-lag-rule"></a>
 **Restricted sufficient policy memory.** Suppose every base proposal is Coherence,
 the proposed Emission, Reception (EN) and Coherence actions pass live admission,
 no execution fails, and
@@ -167,7 +168,7 @@ tracks the neighbor's pending action and the effect of an unresolved OZ.
 <a id="native-mutation-request-participation"></a>
 ### Native Mutation request and relational participation
 
-`apply_native_operator_batch(graph, history, decision_trace=None)` exposes the
+`apply_native_operator_batch(graph, history, *, decision_trace=None, epi_trace=None)` exposes the
 [existing native batch](../src/tnfr/dynamics/selectors.py) through
 `tnfr.dynamics`. It resolves the configured selector, advances its lag memory
 once and executes actual direct glyphs over the original ordered node set.
@@ -282,8 +283,7 @@ adds an explicit alternative to the unchanged level trigger. Missing
 `"consume_timestamped_interval"` admits at most one successful native ZHIR
 dispatch per retained own interval key. This is a constitutive model choice,
 not a correction proving that level triggering was wrong or a uniquely
-canonical occurrence law. Explicit direct/public/staged interventions retain
-their separate contracts and do not use this native ledger.
+canonical occurrence law. Explicit direct/public/staged interventions retain their separate contracts and do not use this native ledger, with one declared exception: the supplementary response of the [emission window](EMISSION_EPISODES.md#emission-native-source-competition) reads and commits the same interval through the shared occurrence owner.
 
 **Identity and state.** A key consists of the evidence source and two admitted
 represented timestamps, not EPI values, duration, container identity or call
@@ -301,8 +301,7 @@ guard requires key k not in L_i. After that dispatch returns, k is appended
 before later bookkeeping or another target can execute. Induction gives at
 most one returned native ZHIR for each k while that memory is retained under
 the declared policy. A completed prefix stays consumed if a later batch action
-fails. The final glyph controls this rule, including a grammar fallback to
-ZHIR; substitution to another glyph, rejection or a dispatch that raises does
+fails. The final glyph controls this rule, including a ZHIR returned by a replaced grammar hook (the shipped fallback order never yields Mutation); substitution to another glyph, rejection or a dispatch that raises does
 not consume. A newly blocked final ZHIR rejects without replaying grammar.
 Failed primitives can have partial effects, and external ledger changes lie
 outside this bound. The statement is not rollback or provenance authentication.
@@ -703,7 +702,8 @@ and descent of collective operators therefore remain separate research goals.
 
 The native path already generates real actions from supplied state and memory;
 its admissibility predicates do not uniquely select a competing action. For one
-original target, after once-incrementing waiting counts, the request is
+original target, after once-incrementing waiting counts, the request is the
+[lag rule](#native-lag-rule) with the configured selector as its base choice:
 
 ```text
 r_i = AL if a_i+1 > L,
@@ -1115,7 +1115,8 @@ hard-clipped Emission can return a uniform endpoint.
 The default `alpha+beta` is approximately `0.9417`, above `si_hi=0.5`.
 Consequently every base proposal is Coherence, including for nonuniform form.
 The selector prepares these inputs before any event; it does not recompute
-them between targets. The existing increment-before-comparison policy gives
+them between targets. The existing increment-before-comparison policy, the
+[lag rule](#native-lag-rule) at the default limits `L=5`, `E=3`, gives
 
 ```text
 g_i = AL if a_i >= 5, else EN if e_i >= 3, else IL.
@@ -1394,7 +1395,9 @@ Si_i = alpha*v_i/V + beta*(1-|d_i|/pi)
        + gamma*(1-|p_i|/P),
 ```
 
-where the normalized pressure is zero when `P=0`. The phasor mean belongs to
+where the normalized pressure is zero when `P=0`. Dropping that nonnegative
+term is the [node-wise bound](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#sense-index-capacity-bound)
+of the selector owner. The phasor mean belongs to
 the common lift interval, hence `|d_i|<=D`. Consequently
 
 ```text
@@ -1410,8 +1413,7 @@ separate; numerical use must retain defined resultants and branch margins.
 
 These three direct glyphs preserve phase and capacity. In particular the
 native IL glyph contracts stored pressure; it does not execute the public
-Coherence class's additional phase proposal. Coupling and Resonance are absent
-because their selection is excluded on this sector. U3 is not disabled: it is
+Coherence class's additional phase proposal. Resonance is absent because its selection is excluded on this sector, and Coupling because the default native path [never originates it](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#default-native-reachable-operators). U3 is not disabled: it is
 inapplicable to these realized marks. Leaving this sector requires checking
 the actually requested operator and its live grammar/preconditions afresh.
 
@@ -2017,8 +2019,7 @@ The finite runs retain phase-controller history, actual capacity writes and
 the missing-history REMESH abstention. The fine oracle verifies execution;
 it is not presented as a reduced engine or a complete checkpoint.
 
-The [constituent-memory study](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONSTITUENT_MEMORY.md) already
-establishes hidden-correlation feedback under its own organized sine law.
+The retired [constituent-memory study](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONSTITUENT_MEMORY.md) establishes hidden-correlation feedback under its own organized sine law.
 The result here resolves the separate native grammar/adaptation question:
 counter-dependent writes can make previously invisible form contrasts affect
 the next collective output. Coefficients, law and admission evidence do not
@@ -2055,7 +2056,7 @@ J_i = h*(B_i+[-R_i,R_i]).
 
 Both fine post-Coherence pressures belong to `J_i`. Their possible signs are
 not reconstructed from a mean. A positive capacity hull `[v_min,v_max]` and
-zero phase give `Si>=alpha*v_min/v_max+beta`; the stated sources satisfy the
+zero phase give `Si>=alpha*v_min/v_max+beta` by the same node-wise bound; the stated sources satisfy the
 default high cut with a strict margin. This admits Coherence (IL) everywhere
 before any lag override, independently of normalized pressure. Live grammar
 and scalar domains are still required. Without this Si certificate, the
@@ -2194,7 +2195,7 @@ identification.
 Resonance (RA) admits a bounded collective prediction under the actual native
 selector, with primitive circular phases retained independently of form.
 This extends the preceding joint enclosure beyond zero phase. It reuses the
-[collective RA geometry](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_RESONANCE.md) and the
+retired [collective RA geometry](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_RESONANCE.md) and the
 [native phase budget](../tests/physics/test_native_phase_diameter_budget.py),
 but admits the default pressure, sequential direct glyphs and subsequent
 native policies anew. The public atomic word and its normalized-sine
@@ -3356,7 +3357,9 @@ The common phase arc persists under these four events and the default
 coordinator, but this alone does not admit a later Resonance subset.
 
 **Actual lag policy.** For incoming Emission/Reception lags `a,e`, first set
-`A=a+1,E=e+1`. The native effective request and successor lags are
+`A=a+1,E=e+1`. Here `A,E` are the incremented lags, whereas the
+[lag rule](#native-lag-rule) writes `L,E` for the limits, here 5 and 3; the
+rows below are that rule in incremented form. The native effective request and successor lags are
 
 ```text
 A>5:           AL, (0,min(E,3)),

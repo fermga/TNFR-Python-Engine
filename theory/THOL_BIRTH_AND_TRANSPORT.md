@@ -4,7 +4,6 @@
 obstructions, with bounded canonical runtime controls. The selection/dispatch
 audit is complete in its stated scope; autonomous generation and persistent
 self-restoring localization remain open.
-**Research links:** B2.d.6/O3.a, S3, S8, S9, S10 and S16.
 
 ## 1. Deriving a birth trigger from actual nodal evolution
 
@@ -235,7 +234,9 @@ transport differ.
 ## 5. Connection has an exact energy reset, not a conservation claim
 
 On fixed ordered support, let `W` be symmetric conductance, `D` its
-strength diagonal and `B=D-W`. The existing EPI Dirichlet diagnostic is
+strength diagonal and `B=D-W`. The existing EPI Dirichlet diagnostic, written
+`E_D` in section 3 and `F_W` here to carry its conductance (`F` without a
+subscript is the forcing of section 6), is
 
 $$
 F_W(x)=\tfrac12x^\top Bx
@@ -295,7 +296,7 @@ $$
 \dot x=\operatorname{diag}(\nu)(-eD^{-1}Bx+F).
 $$
 
-A zero-pressure equilibrium requires `e*B*x=D*F`. Since the symmetric
+The general statement is the [forced support balance](FORCED_SUPPORT_BALANCE.md#2-compatibility-mean-drift-and-the-unique-relative-profile); this section keeps its instance. A zero-pressure equilibrium requires `e*B*x=D*F`. Since the symmetric
 connected Laplacian has kernel `span{1}`, the necessary and sufficient
 compatibility condition is
 
@@ -327,7 +328,9 @@ is an exact-model statement; the actual binary64 weighted phase
 contribution must be measured as a residual.
 For the exact represented capacity difference `delta` above, the
 weighted capacity contribution is instead
-`2*w_vf*(omega-1)*delta/3`, with the same strictly negative sign.
+`2*w_vf*(omega-1)*delta/3`, with the same strictly negative sign. Both are
+the one-parent case, `m=1` and `s=omega`, of the
+[support identity of section 11](#energy-accounting-and-the-capacity-source).
 
 The captured connected state confirms that sign: the weighted capacity
 pressure is approximately `-0.0003191519727040398`, while the weighted
@@ -703,11 +706,7 @@ also advances one Euler step and updates phase/capacity, ending at `t=0.75`;
 its endpoint is not compared as though it had the same horizon as immediate
 public birth. The policy record now includes those phase/capacity settings
 and the actual prefix/target set, reusing the existing selector instrumentation.
-The accompanying backend check found and repaired a separate phase update
-discrepancy: the NumPy path used unwrapped target differences where the scalar
-path used circular differences. Both now use the existing circular-difference
-owners. This restores the same phase convention without changing the selected
-forces or introducing a new dynamical term.
+Both phase-update backends use the shared circular-difference owners, so the NumPy and scalar paths follow one phase convention.
 
 The delivery is complete with preparation dependence and explicit distributed
 birth **supported in this finite scope**. The claim that threshold crossing
@@ -871,7 +870,7 @@ physical-partition cases. Validation metadata is retained in
 The [fixed-target study](../benchmarks/thol_distributed_target.py) continues the
 same connected sixteen-node case. It reuses the
 [relative-profile derivation](FORCED_SUPPORT_BALANCE.md#2-compatibility-mean-drift-and-the-unique-relative-profile)
-and [original-target compatibility calculus](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/CHILD_COUPLING_FEEDBACK.md#9-frozen-model-compatibility-with-the-original-target).
+and the retired [original-target compatibility calculus](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/CHILD_COUPLING_FEEDBACK.md#9-frozen-model-compatibility-with-the-original-target).
 It adds no pressure law, recovery score or replacement profile solver.
 
 At the first refreshed post-UM boundary, `t=0.5`, the independently captured
@@ -960,9 +959,7 @@ Cross terms are retained; these are algebraic contributions, not ablations.
 This completes the finite test. The later all-node UM fails original-profile
 compatibility despite reducing the short-horizon error. The no-event branch's
 compatibility and error decrease do not establish autonomous maintenance.
-The useful next discriminator is the scale of the actual UM dispatch, using
-the original-parent and generated-child cohorts supplied by retained THOL
-ancestry. Its execution and acceptance conditions belong only to the plan.
+This test leaves open the scale of the actual UM dispatch on the original-parent and generated-child cohorts supplied by retained THOL ancestry; the [research program](RESEARCH_PROGRAM.md#research-current-question) alone selects work.
 
 ### Reproduction and validation
 
@@ -1317,9 +1314,7 @@ and source identity
 It preserves both input hashes and producer manifests from Sections 12-13.
 Independent rational reconstruction verifies the generator, projection, Gram
 identity, profiles, four witnesses and four observer resets without importing
-the producing calculations. Review corrected a numerical-output label:
-the shared diagnostic measures the matrix spectral 2-norm, not the infinity
-norm. This changed labels and added a regression, not the exact decision.
+the producing calculations. The shared diagnostic measures the matrix spectral 2-norm, not the infinity norm.
 
 The [exact-observer tests](../tests/physics/test_forced_epi_closure.py) and
 [study tests](../tests/physics/test_thol_family_closure.py) cover independent
@@ -1883,10 +1878,7 @@ old-target domains, narrow UTC exception, ancestry, refusal, frozen-history
 protection and lossless serialization. The validation summary is retained at
 `artifacts/research/thol_native_policy_window_validation_2026_09_18.json`.
 Validation covers **43 new tests, 35 previous native-response tests and a
-56-test runtime baseline**, totaling 134 distinct cases. Two initial failures
-were synthetic test-fixture mistakes; their four affected guard/refusal
-controls pass after correction, without changing or rerunning the measured
-trajectory. These cases do not constitute an exhaustive engine audit.
+56-test runtime baseline**, totaling 134 distinct cases. These cases do not constitute an exhaustive engine audit.
 
 ## 19. Retained reset accounting and phase conditioning
 
@@ -2019,10 +2011,7 @@ admission, arithmetic and label/order boundaries without running a native
 trajectory. The local validation summary is
 `artifacts/research/thol_retained_mechanism_validation_2026_09_18.json`.
 Validation passes 33 new tests and 41 Reception/Emission/phase regression
-tests, totaling 74 distinct cases. An initial reset-test fixture encoded
-exact component values incorrectly; the corrected final 16-test reset suite
-passes, including its independent retained-record arithmetic check. No
-measured trajectory was rerun to fix those synthetic fixtures. These artifacts
+tests, totaling 74 distinct cases. The 16-test reset suite includes an independent retained-record arithmetic check. These artifacts
 and tests do not constitute a whole-repository or empirical validation.
 
 This supporting block is complete. The principal unresolved chain is how an

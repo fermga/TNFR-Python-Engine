@@ -30,14 +30,12 @@ The unifying structure (synergies)
 The 13 operators distribute across the **four nodal-equation state channels**
 (the structural triad EPI/νf/θ plus the pressure ΔNFR). This partition exposes:
 
-  * the **dual-lever** (examples 37/130): the νf channel = capacity lever,
+  * the **dual-lever** (example 37): the νf channel = capacity lever,
     the ΔNFR channel = pressure lever;
   * the **tetrad read-out relation** (example 39): at fixed topology Φ_s is a
     linear aggregation of ΔNFR, while θ determines |∇φ| and K_φ. ξ_C is a
     nonlinear, state- and topology-dependent correlation estimate and has no
-    one-to-one primary operator channel;
-  * the **number-theory grading** (example 147): the ΔNFR/pressure channel is the
-    count-Ω arm, the νf/capacity channel is the size-log arm.
+    one-to-one primary operator channel.
 
 Channel partition (primary channel per operator)
 ------------------------------------------------
@@ -46,7 +44,7 @@ Channel partition (primary channel per operator)
     νf       (frequency / mobility)       : Silence, Expansion, Contraction
     θ        (phase → |∇φ|, K_φ)          : Coupling, Mutation
     ΔNFR     (pressure → Φ_s)             : Coherence, Dissonance,
-                                            SelfOrganization, Transition
+                                            Self-organization, Transition
 
 Scale partition (U5 operational fractality)
 -------------------------------------------
@@ -68,17 +66,17 @@ nested forms, and bidirectional UM can modify neighboring state.
                runtime τ_g→∞ limit of ``apply_network_remesh``. REMESH is an EPI
                operator (it echoes the form across time/scale), distinguished
                from Emission/Reception/Resonance only by its NETWORK scale —
-               a U5 implementation, not the whole U5 requirement. This connects the contract layer to the
-               base/fiber optic (examples 126-131): NODE operators act on the
-               fiber, the NETWORK operator regenerates the base.
+               a U5 implementation, not the whole U5 requirement.
 
 Public naming
 -------------
 The lowercase English token is the canonical public executable identifier
 (``emission``, ``reception``, ``coherence``, …). ``english_name`` stores the
-title-case public display/class name (Emission, Reception, Coherence, …), while
+title-case public class name (Emission, Reception, SelfOrganization, …), while
 ``glyph`` stores the internal symbolic code (AL, EN, IL, …). Contract lookup
-accepts all three layers without conflating their roles.
+accepts all three layers without conflating their roles. ``display_name`` is
+the reader-facing name that documents and tables use; it differs from the
+class name only where that name joins two words (Self-organization).
 
 Self-consistency
 ----------------
@@ -195,7 +193,10 @@ _CHANNEL_TETRAD = {
     StateChannel.DELTA_NFR: "Φ_s — linear source aggregation at fixed topology",
 }
 
-# Dual-lever arm each channel corresponds to (synergy with examples 37/130).
+# Reader-facing names that differ from the public class name.
+_DISPLAY_NAMES = {"SelfOrganization": "Self-organization"}
+
+# Dual-lever arm each channel corresponds to (synergy with example 37).
 _CHANNEL_LEVER = {
     StateChannel.EPI: "form",
     StateChannel.NU_F: "capacity (νf lever)",
@@ -213,7 +214,8 @@ class OperatorContract:
     name : str
         Canonical lowercase public executable identifier (e.g. ``"emission"``).
     english_name : str
-        Title-case public display/class name (e.g. ``"Emission"``).
+        Title-case public class name (e.g. ``"Emission"``); ``display_name``
+        gives the reader-facing form.
     glyph : str
         Internal symbolic glyph code (e.g. ``"AL"``).
     purpose : str
@@ -229,7 +231,7 @@ class OperatorContract:
     postcondition : str
         The verifiable postcondition (the invariant form of the direct effect).
     context : ContractContext
-        Where the contract canonically manifests (example 115).
+        Where the contract canonically manifests.
     nodal_expression : str
         Current event effect with its scope; not a continuous-time theorem
         or a verbatim historical quotation. A prime means post-event state.
@@ -260,8 +262,18 @@ class OperatorContract:
 
     @property
     def lever(self) -> str:
-        """The dual-lever arm (examples 37/130) of the primary channel."""
+        """The dual-lever arm (example 37) of the primary channel."""
         return _CHANNEL_LEVER[self.primary_channel]
+
+    @property
+    def display_name(self) -> str:
+        """Reader-facing operator name for documents, tables and messages.
+
+        ``english_name`` is the public class name and stays the identifier
+        that certificates and lookups compare. The two differ only where the
+        class name joins two words.
+        """
+        return _DISPLAY_NAMES.get(self.english_name, self.english_name)
 
 
 @dataclass(frozen=True, slots=True)
@@ -301,7 +313,7 @@ OPERATOR_CONTRACTS: dict[str, OperatorContract] = {
         postcondition="EPI not decreased; νf, phase and ΔNFR unchanged",
         context=ContractContext.NETWORK,
         nodal_expression=(
-            "A'L: EPI' = clip(EPI + boost); νf, ΔNFR and phase unchanged; "
+            "AL: EPI' = clip(EPI + boost); νf, ΔNFR and phase unchanged; "
             "no positive continuous-rate assertion"
         ),
         pdf_reference="TNFR.pdf §2.2.1 (1) A'L — Emisión fundacional",
@@ -319,7 +331,7 @@ OPERATOR_CONTRACTS: dict[str, OperatorContract] = {
         ),
         context=ContractContext.NETWORK,
         nodal_expression=(
-            "E'N: EPI' = clip((1-mix)·EPI + mix·neighbor_mean); "
+            "EN: EPI' = clip((1-mix)·EPI + mix·neighbor_mean); "
             "stored ΔNFR and dEPI unchanged"
         ),
         pdf_reference="TNFR.pdf §2.2.1 (2) E'N — Recepción estructural",
@@ -335,7 +347,7 @@ OPERATOR_CONTRACTS: dict[str, OperatorContract] = {
         postcondition="EPI structural identity (sign/kind) preserved",
         context=ContractContext.IDENTITY,
         nodal_expression=(
-            "R'A: U3-compatible EPI blend preserving sign/kind; "
+            "RA: U3-compatible EPI blend preserving sign/kind; "
             "direct-path νf amplification and phase writes are conditional"
         ),
         pdf_reference="TNFR.pdf §2.2.1 R'A — Resonancia",
@@ -352,7 +364,7 @@ OPERATOR_CONTRACTS: dict[str, OperatorContract] = {
         postcondition="νf not increased; EPI, ΔNFR and phase unchanged during SHA",
         context=ContractContext.NETWORK,
         nodal_expression=(
-            "SH'A: νf'=α νf, EPI'=EPI; later unforced ∂EPI/∂t=0 " "requires νf·ΔNFR=0"
+            "SHA: νf'=α νf, EPI'=EPI; later unforced ∂EPI/∂t=0 " "requires νf·ΔNFR=0"
         ),
         pdf_reference="TNFR.pdf §2.2.1 SH'A — Silencio",
     ),
@@ -366,7 +378,7 @@ OPERATOR_CONTRACTS: dict[str, OperatorContract] = {
         scale=OperatorScale.NODE,
         postcondition="νf not decreased (capacity added)",
         context=ContractContext.NETWORK,
-        nodal_expression="VA'L: νf' ≥ νf; no state-dimension increase follows",
+        nodal_expression="VAL: νf' ≥ νf; no state-dimension increase follows",
         pdf_reference="TNFR.pdf §2.2.1 VA'L — Expansión",
     ),
     CONTRACTION: OperatorContract(
@@ -379,7 +391,7 @@ OPERATOR_CONTRACTS: dict[str, OperatorContract] = {
         scale=OperatorScale.NODE,
         postcondition="νf not increased (capacity removed)",
         context=ContractContext.NETWORK,
-        nodal_expression="NU'L: νf' ≤ νf; ΔNFR' = densification_factor·ΔNFR",
+        nodal_expression="NUL: νf' ≤ νf; ΔNFR' = densification_factor·ΔNFR",
         pdf_reference="TNFR.pdf §2.2.1 NU'L — Contracción",
     ),
     # ── θ channel (phase → |∇φ|, K_φ): Coupling, Mutation ───────────────────
@@ -393,7 +405,7 @@ OPERATOR_CONTRACTS: dict[str, OperatorContract] = {
         scale=OperatorScale.NODE,
         postcondition="EPI preserved; stored |ΔNFR| not increased at the event",
         context=ContractContext.NETWORK,
-        nodal_expression="U'M ⇒ φᵢ(t) → φⱼ(t) (phase synchronization)",
+        nodal_expression="UM ⇒ φᵢ(t) → φⱼ(t) (phase synchronization)",
         pdf_reference="TNFR.pdf §2.2.1 U'M — Acoplamiento",
     ),
     MUTATION: OperatorContract(
@@ -406,7 +418,7 @@ OPERATOR_CONTRACTS: dict[str, OperatorContract] = {
         scale=OperatorScale.NODE,
         postcondition="θ transformed (θ → θ')",
         context=ContractContext.PHASE,
-        nodal_expression="Z'HIR ⇒ θ → θ' when ΔEPI/Δt > ξ",
+        nodal_expression="ZHIR ⇒ θ → θ' when ΔEPI/Δt > ξ",
         pdf_reference="TNFR.pdf §2.2.1 Z'HIR — Mutación",
     ),
     # ── ΔNFR channel (pressure → Φ_s, count arm): IL, OZ, THOL, NAV ─────────
@@ -421,7 +433,7 @@ OPERATOR_CONTRACTS: dict[str, OperatorContract] = {
         postcondition="|ΔNFR| not increased and C(t) not decreased",
         context=ContractContext.NETWORK,
         nodal_expression=(
-            "I'L: ΔNFR' = factor·ΔNFR, 0 ≤ factor < 1; "
+            "IL: ΔNFR' = factor·ΔNFR, 0 ≤ factor < 1; "
             "no future-flow convergence assertion"
         ),
         pdf_reference="TNFR.pdf §2.2.1 (3) I'L — Coherencia estructural",
@@ -440,7 +452,7 @@ OPERATOR_CONTRACTS: dict[str, OperatorContract] = {
         ),
         context=ContractContext.NODE,
         nodal_expression=(
-            "O'Z: local |ΔNFR| not decreased in amplification mode; "
+            "OZ: local |ΔNFR| not decreased in amplification mode; "
             "no continuous acceleration or bifurcation assertion"
         ),
         pdf_reference="TNFR.pdf §2.2.1 O'Z — Disonancia",
@@ -459,7 +471,7 @@ OPERATOR_CONTRACTS: dict[str, OperatorContract] = {
         ),
         context=ContractContext.NETWORK,
         nodal_expression=(
-            "T'HOL: ΔNFR' = ΔNFR + κ·a_history; "
+            "THOL: ΔNFR' = ΔNFR + κ·a_history; "
             "child creation is a separate configured public-operator path"
         ),
         pdf_reference="TNFR.pdf §2.2.1 T'HOL — Autoorganización",
@@ -474,7 +486,7 @@ OPERATOR_CONTRACTS: dict[str, OperatorContract] = {
         scale=OperatorScale.NODE,
         postcondition="state changed (νf, θ, or ΔNFR)",
         context=ContractContext.STATE,
-        nodal_expression="NA'V ⇒ ΔNFR → νf-aligned (regime transition)",
+        nodal_expression="NAV ⇒ ΔNFR → νf-aligned (regime transition)",
         pdf_reference="TNFR.pdf §2.2.1 NA'V — Transición",
     ),
     # ── EPI channel at NETWORK scale (U5 fractality): Recursivity ──────────────
@@ -491,7 +503,7 @@ OPERATOR_CONTRACTS: dict[str, OperatorContract] = {
         "temporal/multi-scale history",
         context=ContractContext.ADVISORY,
         nodal_expression=(
-            "RE'MESH network map: EPI_raw = (1-α)²·EPI(t) "
+            "REMESH network map: EPI_raw = (1-α)²·EPI(t) "
             "+ α(1-α)·EPI(t-τ_l) + α·EPI(t-τ_g); EPI'=clip(EPI_raw)"
         ),
         pdf_reference="TNFR.pdf §2.2.1 RE'MESH — Recursividad",

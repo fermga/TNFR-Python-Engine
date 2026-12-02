@@ -2814,7 +2814,9 @@ def _extra_gating_ok(
     for hist_key, cfg_key, op in checks:
         if hist_key not in hist:
             continue
-        win = _stability_gate_samples(hist[hist_key], hist_key, w_estab)
+        win = _stability_gate_samples(
+            hist[hist_key], hist_key, w_estab, unavailable_empties=True
+        )
         if len(win) == w_estab:
             # Exact accumulation of admitted represented samples cannot overflow
             # or round a mean across the configured comparison boundary.
@@ -2833,12 +2835,27 @@ def _stability_gate_scalar(value: Any, label: str) -> float:
         raise TNFRValueError(str(exc)) from exc
 
 
-def _stability_gate_samples(value: Any, label: str, window: int) -> tuple[float, ...]:
-    """Read the selected tail of a present history; absence is caller-owned."""
+def _stability_gate_samples(
+    value: Any,
+    label: str,
+    window: int,
+    *,
+    unavailable_empties: bool = False,
+) -> tuple[float, ...]:
+    """Read the selected tail of a present history; absence is caller-owned.
+
+    ``None`` is the history's explicit unavailable sample. For an optional
+    history, ``unavailable_empties`` returns no window when the tail holds
+    one, so the criterion is skipped as for a short history: an unavailable
+    observation is neither a zero nor a passing value. Without the flag a
+    ``None`` rejects like any other inadmissible sample.
+    """
     samples = _materialize_indexed_history(value, label=f"history {label!r}")
+    tail = samples[-window:]
+    if unavailable_empties and any(sample is None for sample in tail):
+        return ()
     return tuple(
-        _stability_gate_scalar(sample, f"history {label!r} sample")
-        for sample in samples[-window:]
+        _stability_gate_scalar(sample, f"history {label!r} sample") for sample in tail
     )
 
 
@@ -2856,9 +2873,11 @@ def apply_remesh_if_globally_stable(
 
     The selected stability window is a positive integer, not an enable switch.
     Missing or short stability history abstains without creating observations.
-    Additional histories remain optional; present consumed samples and all
-    configured gate scalars must be finite, non-Boolean runtime reals. This
-    function selects a declared delayed map, not autonomous canonical occurrence.
+    Additional histories remain optional: one that is absent, shorter than the
+    window or holding an explicit unavailable sample (``None``) in the window
+    is not evaluated. Present consumed samples and all configured gate scalars
+    must be finite, non-Boolean runtime reals. This function selects a
+    declared delayed map, not autonomous canonical occurrence.
     """
 
     from ._argument_validation import nonnegative_integer, strict_bool

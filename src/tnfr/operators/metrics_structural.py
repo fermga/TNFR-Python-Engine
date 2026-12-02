@@ -171,12 +171,19 @@ def expansion_metrics(
     neighbors = list(G.neighbors(node))
     neighbor_count = len(neighbors)
 
-    # Thresholds (configurable)
+    # Thresholds (configurable). A graph without the keys reads the declared
+    # defaults, the same values a graph with injected defaults carries.
+    from ..config.defaults_core import CORE_DEFAULTS
+
     bifurcation_threshold = finite(
-        G.graph.get("VAL_BIFURCATION_THRESHOLD", 0.3), "VAL_BIFURCATION_THRESHOLD"
+        G.graph.get(
+            "VAL_BIFURCATION_THRESHOLD", CORE_DEFAULTS["VAL_BIFURCATION_THRESHOLD"]
+        ),
+        "VAL_BIFURCATION_THRESHOLD",
     )
     coherence_threshold = finite(
-        G.graph.get("VAL_MIN_COHERENCE", 0.5), "VAL_MIN_COHERENCE"
+        G.graph.get("VAL_MIN_COHERENCE", CORE_DEFAULTS["VAL_MIN_COHERENCE"]),
+        "VAL_MIN_COHERENCE",
     )
     fractal_ratio_min = finite(
         G.graph.get("VAL_FRACTAL_RATIO_MIN", 0.5), "VAL_FRACTAL_RATIO_MIN"
@@ -818,15 +825,15 @@ def mutation_metrics(
     phase_transformation_magnitude = min(theta_shift_magnitude / math.pi, 1.0)
 
     # === BIFURCATION ANALYSIS ===
-    tau = float(
-        node_data.get(
-            "_zhir_tau",
-            G.graph.get(
-                "BIFURCATION_THRESHOLD_TAU",
-                G.graph.get("ZHIR_BIFURCATION_THRESHOLD", 0.5),
-            ),
+    stored_tau = node_data.get("_zhir_tau")
+    if stored_tau is not None:
+        tau = float(stored_tau)
+    else:
+        from ._thol_config import resolve_bifurcation_threshold
+
+        tau = resolve_bifurcation_threshold(
+            G.graph, "ZHIR_BIFURCATION_THRESHOLD", operator="Mutation"
         )
-    )
     bifurcation_potential = bool(
         node_data.get("_zhir_bifurcation_potential", d2epi > tau)
     )

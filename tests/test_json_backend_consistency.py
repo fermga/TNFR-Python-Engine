@@ -100,10 +100,18 @@ def test_allow_nan_false_is_not_ignored(monkeypatch):
         io.json_dumps({"value": float("nan")}, allow_nan=False)
 
 
+@pytest.mark.parametrize("available", [False, True])
 @pytest.mark.parametrize("value", [float("nan"), float("inf"), 2**80, {1: "one"}])
-def test_real_optional_backend_matches_standard_data_semantics(monkeypatch, value):
-    optional = pytest.importorskip("orjson")
-    monkeypatch.setattr(io, "cached_import", lambda *args, **kwargs: optional)
+def test_data_semantics_do_not_depend_on_optional_backend(
+    monkeypatch, available, value
+):
+    # Nonfinite values, large integers and integer keys keep the standard
+    # encoding: an optional encoder would write null or reject them.
+    monkeypatch.setattr(
+        io,
+        "cached_import",
+        lambda *args, **kwargs: OptionalEncoder if available else None,
+    )
     assert io.json_dumps(value, ensure_ascii=False) == json.dumps(
         value,
         ensure_ascii=False,
@@ -111,10 +119,16 @@ def test_real_optional_backend_matches_standard_data_semantics(monkeypatch, valu
     )
 
 
+@pytest.mark.parametrize("available", [False, True])
 @pytest.mark.parametrize("to_bytes", [False, True])
-def test_default_converter_receives_same_unsupported_type(monkeypatch, to_bytes):
-    optional = pytest.importorskip("orjson")
-    monkeypatch.setattr(io, "cached_import", lambda *args, **kwargs: optional)
+def test_default_converter_receives_the_unsupported_type(
+    monkeypatch, available, to_bytes
+):
+    monkeypatch.setattr(
+        io,
+        "cached_import",
+        lambda *args, **kwargs: OptionalEncoder if available else None,
+    )
     result = io.json_dumps({"x": {1, 2}}, default=sorted, to_bytes=to_bytes)
     assert result == (b'{"x":[1,2]}' if to_bytes else '{"x":[1,2]}')
 

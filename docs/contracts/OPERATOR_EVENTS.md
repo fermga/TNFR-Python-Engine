@@ -23,10 +23,10 @@ to the operator actually chosen by grammar. A fallback records its own glyph.
 | UM | Couples phase-compatible neighbors and can use an explicitly admitted potential partner | Candidate admission controls creation of a new edge. Frozen stage proposals govern shared writes. |
 | RA | Transmits form over the compatible neighbors selected by U3 | Incompatible phases cannot supply the read set. |
 | SHA | Attenuates capacity under the declared factor | Public latency metadata follows the executed glyph. |
-| VAL | Expands form and follows the active scale contract | A finite gain can still produce an unrepresentable proposal. |
-| NUL | Contracts form with the corresponding densification rule | Explicit reciprocal factors must agree. |
-| THOL | Updates pressure from curvature evidence | An admitted parent can additionally produce a child in the public or staged workflow. Direct native pressure dispatch has its own scope. |
-| ZHIR | Mutates phase when the structural gate and context allow it | Retained OZ context and qualifying curvature are independently required by the configured gate. |
+| VAL | Scales capacity up under the active scale contract; the default edge-aware branch also scales and projects EPI | A finite gain can still produce an unrepresentable proposal. |
+| NUL | Scales capacity down and stored pressure by the reciprocal densification factor; the default edge-aware branch also contracts and projects EPI | Explicit reciprocal factors must agree. |
+| THOL | Updates pressure from the three-sample EPI acceleration | An admitted parent can additionally produce a child in the public or staged workflow. Direct native pressure dispatch has its own scope. |
+| ZHIR | Shifts phase when the growth gate and grammar context allow it | The gate requires active capacity and a signed two-sample EPI secant above its threshold. U4b separately requires prior Coherence and a recent Dissonance, Expansion or Mutation. |
 | NAV | Rebalances signed pressure against nonnegative capacity | Every executing route checks the first raw aliases before jitter or a NAV history entry. A failed native batch can still have selector bookkeeping. |
 | REMESH | The node-level operation records an advisory | Delayed network mixing has its own lag, support, clipping and transaction requirements. |
 
@@ -70,8 +70,7 @@ this clock from operator counts; it supplies no calibration to laboratory
 seconds. The schedule validates structure without executing an operator or
 writing EPI history.
 
-[`diagnose_continuous_relaxation_duration`](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/event_duration.py)
-maps one declared interval to the existing fixed symmetric pure-EPI diffusion
+[`diagnose_continuous_relaxation_duration`](../../src/tnfr/physics/event_duration.py) maps one declared interval to the existing fixed symmetric pure-EPI diffusion
 certificate. Its target decision uses the exact rate and rational
 transcendental enclosures; eigensolver and libm values remain estimates. This
 diagnostic does not alter U2 or U4 policy.
@@ -355,8 +354,7 @@ meaning; they do not redefine the nonnegative capacity domain. AL's
 an advisory. The exported legacy `validate_emission` retains its distinct
 `AL_MAX_EPI_FOR_EMISSION` ceiling; public/staged AL does not use that policy.
 
-The [collective NAV assessment](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_TRANSITION.md)
-uses the existing pointwise proposal and one supplied stage instant. Its
+The retired [collective NAV assessment](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_TRANSITION.md) used the pointwise proposal and one supplied stage instant. Its
 SHA successor retains the latent flag and preserved form; equal physical
 coordinates without that context can select different NAV outputs. The
 elapsed wall-clock latency is telemetry and does not advance structural
@@ -393,12 +391,10 @@ than a trajectory invariant.
 Strict EN preconditions admit stored signed scalar EPI, stored signed pressure
 and both configured Reception ceilings before numeric comparison. Boolean,
 nonfinite and unrepresentable values reject; valid negative ceilings retain
-their signed upper-bound meaning. The
-[weighted collective Reception contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_RECEPTION.md)
-uses this same stage and the complete live word. Its event work includes
+their signed upper-bound meaning. The retired [weighted collective Reception contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_RECEPTION.md) used this same stage and the complete live word. Its event work includes
 target-to-target cross terms. No passivity claim follows merely from convex
 mixing, and its unchanged fresh sine pressure is specific to that declared law.
-The [organized-source word contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-word-reuse)
+The retired [organized-source word contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-word-reuse)
 uses this same stage on a complete law with a diffusive form term and declared
 reciprocal phase row. Its initialized Reception → Coherence → Silence word
 has conditional ideal passivity and joint form/mean retention on an acute
@@ -407,11 +403,11 @@ phase lifts and discrete grammar/policy context. Neither convex mixing nor a
 stored endpoint alone supplies those premises. Each stage is independently
 atomic; a later rejection does not roll back completed stages of the word.
 
-The [represented handoff](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-coherence-handoff)
+The retired [represented handoff](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-coherence-handoff)
 and [Silence suffix](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-silence-handoff)
 retain separate execution evidence. Endpoint readers admit raw form, actual
 capacities and declared phase lifts; stored event pressure is captured before
-constitutive refresh. The [open word domain](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-robust-word)
+constitutive refresh. The retired [open word domain](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-robust-word)
 requires checked form/reset defects, policy/factor association and the
 pressure-only callback contract for represented transfer. These checks neither
 identify a rounded endpoint with an exact symmetry sector nor establish a
@@ -954,7 +950,6 @@ old physical samples. Neither mode rearms the rule. Combining either with
 failures restore the completed first window.
 [Recovery comparison](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#direct-reception-at-recovery)
 
-<a id="scale-stage-configuration"></a>
 ### A native waiting Emission on the last member of a pair
 
 `tnfr.operators.execute_native_waiting_emission(graph, *, method=None, n_jobs=1)`
@@ -978,6 +973,7 @@ offers a new visit and reads the current counters. The
 [paired controls](../../theory/EMISSION_EPISODES.md#native-waiting-emission)
 compare both boundaries with the ordinary point-action batch.
 
+<a id="scale-stage-configuration"></a>
 ### Scale-stage configuration and strict policies
 
 VAL/NUL direct and all-target stages reuse the
@@ -1002,34 +998,17 @@ not fall through to another alias. `VAL_CHECK_NETWORK_CAPACITY` is a Boolean;
 its active `VAL_MAX_NETWORK_SIZE` is a nonnegative, non-Boolean integer.
 NUL's density proxy is also checked for representable finite output. These
 are supplied admission policies, not universal safety, storage-reduction or
-identity theorems. The [complete action analysis](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_CAPACITY_ACTION.md)
-owns the separate refreshed-law and collective maintenance questions.
+identity theorems. The retired [complete action analysis](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_CAPACITY_ACTION.md) addressed the separate refreshed-law and collective maintenance questions.
 
 ### Retained primitive context reconstruction
 
-The research-only [recorded-state reader/writer](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/research/retained_graph_state.py)
-preserves its supported finite tagged containers, bounded history deques,
-node/neighbor order and persistent attributes. It rejects malformed duplicate
-keys, nonfinite binary64 records, unsupported classes and histories that would
-be truncated on reconstruction. Declared cache omissions remain explicit;
-the shared cache owners may rebuild them. This creates a fresh preparation
-from recorded inputs and is neither an authenticated execution history nor
-a general checkpoint API.
-
-Node identifiers are exact integers or nonempty strings. Boolean, floating,
-empty-string and custom-object identifiers reject before reconstruction;
-integer `2` and string `"2"` remain distinct. The same typed admission applies
-to node records, edges and neighbor order. This permits canonical THOL child
-identifiers and their retained hierarchy without relabeling old nodes. Earlier
-integer-only captures retain their representation and interpretation; archived
-producer bytes remain separate from a later compatible reader.
+The research-only retired [recorded-state reader/writer](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/research/retained_graph_state.py) rebuilt a fresh preparation from recorded inputs, with typed node identifiers, bounded histories and explicit cache omissions. It was neither an authenticated execution history nor a general checkpoint API, and no reader of the tree applies its admission rules.
 
 Subsequent words still use the shared sequence context, live grammar and
 physical preconditions. A reconstructed source's outstanding U2 debt is not
 erased. Canonical U6 consumes separately acquired before/after potential
 snapshots, not the sequence validator's return value. The
-[directional study](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_DIRECTIONAL_MAINTENANCE.md)
-illustrates these distinct obligations under one selected complete law.
+retired [directional study](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_DIRECTIONAL_MAINTENANCE.md) illustrated these distinct obligations under one selected complete law.
 
 ### One event and REMESH cycle
 
@@ -1531,9 +1510,7 @@ splits at `x=sqrt(D)=11*s`, where `s=2**-1074` and
 `A=3*u/2+u**2/2` and `C=9/4+9*u/4+u**2/2`, with `u=2**-53`, in
 `|r-y|<=A*x+C*s`; the resulting tail ratio is strictly below `eta*`. For
 `x<11*s`, it exactly enumerates 6,615 bounded integer triples, retains the
-3,890 with `0<D/s**2<121`, and finds the maximum at `(-3,-2,-3)`. The stored
-subnormal witness has ideal amplitude `-11*s/4`, runtime amplitude `-4*s`, and
-relative defect `135/124`.
+3,890 with `0<D/s**2<121`, and finds the maximum at `(-3,-2,-3)` and, among triples with equal local and global entries, at `(-2,-3,-3)`. The stored subnormal witness is the second when the two delays coincide, where both delayed states are one history row, and the first otherwise; either has ideal amplitude `-11*s/4`, runtime amplitude `-4*s`, and relative defect `135/124`.
 
 `certify_schedule_relative_defect_stability(q)` composes that `eta*` through
 the existing robust theorem. Its strict threshold is `q<124/259`; `q=4/9`

@@ -4,6 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from tnfr.config.operator_names import SELF_ORGANIZATION_CLOSURES, VALID_END_OPERATORS
 from tnfr.operators.grammar_core import GrammarValidator
 from tnfr.operators.grammar_patterns import parse_sequence, validate_sequence
 from tnfr.operators.grammar_types import SequenceSyntaxError
@@ -94,6 +95,17 @@ def test_additional_legacy_thol_policy_is_not_conflated_with_canonical_core():
     result = validate_sequence(word, compatibility_profile="legacy")
     assert not result.passed
     assert "self_organization requires terminal closure" in result.message
+    # The legacy preference narrows the shared closures; it adds none.
+    assert SELF_ORGANIZATION_CLOSURES == {"silence"}
+    assert SELF_ORGANIZATION_CLOSURES <= VALID_END_OPERATORS
+    body = ["emission", "coherence", "dissonance", "self_organization"]
+    assert validate_sequence(body + ["silence"], compatibility_profile="legacy").passed
+    for profile in ("core", "legacy"):
+        result = validate_sequence(
+            body + ["contraction"], compatibility_profile=profile
+        )
+        assert not result.passed
+        assert "U1b" in result.message
 
 
 @pytest.mark.parametrize(

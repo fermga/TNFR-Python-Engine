@@ -2,7 +2,6 @@
 
 **Status:** Scoped operator and nodal-integration identities; finite runtime
 observations distinguish pressure retention from refresh and hierarchy birth.
-**Research links:** B2.d.5/O3.a, S3, S8, S9, S10 and S16.
 
 ## 1. What the canonical THOL operation actually changes
 
@@ -230,7 +229,7 @@ At an observer `j ≠ i` with positive finite distance `d(j,i)`,
 ```
 
 The second line needs a known positive duration, held pressure and capacity,
-an unclipped unforced segment and a nonzero measured contrast. It uses the
+an unclipped unforced segment and a nonzero field difference; it is the [capacity identification](NODAL_PARAMETER_FOUNDATIONS.md#capacity-identification-by-pressure-intervention) of the parameter owner in this chapter's variables. It uses the
 endpoint forms and an independently computed field difference. The local
 gain or the pressure value can be withheld from the calculation. At the
 observer its potential changes immediately even when its own EPI trajectory
@@ -493,7 +492,7 @@ distinct from structural time 1/4. Eligibility chooses from the current state
 at a supplied occasion; its invocation and threshold remain declared policies.
 
 The parent already has an old peer. Actual UM, requested with this isolated
-child as potential partner, creates the new contact through its admitted U3
+child as potential partner, with no stored Sense Index and the earlier policy `UM_ABSENT_SI_POLICY="zero"` under which this control was recorded, creates the new contact through its admitted U3
 and affinity path while preserving the old edge. Phase zero is retained. Its
 configured capacity blend and pressure reduction remain real effects: with
 reduction 1/4, parent pressure becomes 9/16. Three actual IL actions of retention

@@ -545,7 +545,7 @@ def prepare_integration_params(
     time.
     """
     if dt is None:
-        dt = G.graph.get("DT", DEFAULTS.get("DT", 0.1))
+        dt = G.graph.get("DT", DEFAULTS["DT"])
     dt = _finite_output(dt, "dt")
     if not math.isfinite(dt) or dt < 0:
         raise NetworkConfigError(
@@ -573,9 +573,7 @@ def prepare_integration_params(
             reason="Integration method must be 'euler' or 'rk4'",
         )
 
-    dt_min = _finite_output(
-        G.graph.get("DT_MIN", DEFAULTS.get("DT_MIN", 0.0)), "DT_MIN"
-    )
+    dt_min = _finite_output(G.graph.get("DT_MIN", DEFAULTS["DT_MIN"]), "DT_MIN")
     if not math.isfinite(dt_min) or dt_min < 0:
         raise NetworkConfigError(
             parameter="DT_MIN",

@@ -8,6 +8,7 @@ It minimizes redundant data extraction and distance matrix computations.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import asdict
 from typing import Any
 
 from numpy.typing import NDArray
@@ -21,7 +22,7 @@ from .canonical import (
     _get_precision_dtype,
     _phase_readout_bundle,
     compute_structural_potential,
-    estimate_coherence_length,
+    estimate_coherence_length_with_provenance,
 )
 from .phase_curvature import _require_defined_curvature
 from .vectorized_ops import (
@@ -44,9 +45,14 @@ def compute_structural_telemetry(G: Any) -> dict[str, Any]:
             'grad_phi': dict[NodeId, float],   # Phase Gradient
             'curv_phi': dict[NodeId, float],   # Phase Curvature
             'xi_c': float,                     # Coherence Length
+            'xi_c_provenance': dict[str, Any], # its estimation method
             'j_phi': dict[NodeId, float],      # Phase Current
             'j_dnfr': dict[NodeId, float]      # ΔNFR Flux
         }
+
+    ``xi_c`` is a fitted length in path-length units or a dimensionless
+    spectral scale, or it is unavailable; ``xi_c_provenance["method"]`` says
+    which (``autocorrelation_fit``, ``spectral_gap`` or ``unavailable``).
 
     Node and neighbor iteration orders are part of the cache input, because
     finite reductions and the large-graph coherence sample consume them.
@@ -89,7 +95,7 @@ def _structural_telemetry_cached(
     neighbor_order: tuple[tuple[NodeId, ...], ...],
     pressure_values: tuple[float, ...],
     coherence_vectorized: bool,
-) -> dict[str, Mapping[NodeId, float | None] | float]:
+) -> dict[str, Mapping[Any, Any] | float]:
     """Cache the numerical paths and ordered inputs consumed by this read-out."""
     dtype = _get_precision_dtype()
     nodes = list(node_order)
@@ -101,6 +107,7 @@ def _structural_telemetry_cached(
             "grad_phi": {},
             "curv_phi": {},
             "xi_c": float("nan"),
+            "xi_c_provenance": {"method": "unavailable", "fit_available": False},
             "j_phi": {},
             "j_dnfr": {},
         }
@@ -124,7 +131,10 @@ def _structural_telemetry_cached(
     #    (:func:`estimate_coherence_length`) — the same one ``tetrad()`` uses,
     #    with its separately identified spectral-gap fallback. Directed or
     #    degenerate domains may legitimately have no available estimate.
-    xi_c = estimate_coherence_length(G)
+    #    The method travels with the value: a fit has path-length units and
+    #    the spectral fallback is dimensionless.
+    xi_c_provenance = asdict(estimate_coherence_length_with_provenance(G))
+    xi_c = xi_c_provenance.pop("value")
 
     # 6. Compute Extended Fluxes (O(E))
     # Phase Current
@@ -144,6 +154,7 @@ def _structural_telemetry_cached(
         "grad_phi": grad_phi,
         "curv_phi": curv_phi,
         "xi_c": xi_c,
+        "xi_c_provenance": xi_c_provenance,
         "j_phi": j_phi,
         "j_dnfr": j_dnfr,
     }

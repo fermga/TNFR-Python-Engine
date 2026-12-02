@@ -326,3 +326,69 @@ def test_module_exports_complete():
         "certify_transient_u2",
     }
     assert expected <= set(tu2.__all__)
+
+
+def _tree_adjacency(edges, weights=None):
+    size = 1 + max(max(edge) for edge in edges)
+    adjacency = np.zeros((size, size))
+    for index, (left, right) in enumerate(edges):
+        weight = 1.0 if weights is None else weights[index]
+        adjacency[left, right] = adjacency[right, left] = weight
+    return adjacency
+
+
+@pytest.mark.parametrize(
+    ("edges", "weights", "abscissa", "gain"),
+    [
+        (
+            [(0, 1), (0, 5), (1, 2), (1, 3), (1, 4), (5, 6), (5, 7)],
+            None,
+            -0.0032047,
+            1.00031,
+        ),
+        (
+            [(0, 1), (1, 3), (1, 4), (2, 3)],
+            [1.0, 0.01, 0.01, 100.0],
+            -0.1114372,
+            1.1888,
+        ),
+    ],
+    ids=["unit_tree", "weighted_tree"],
+)
+def test_euclidean_pressure_can_grow_on_symmetric_conductance(
+    edges, weights, abscissa, gain
+):
+    """The log-norm criterion is not about direction."""
+
+    adjacency = _tree_adjacency(edges, weights)
+    assert np.array_equal(adjacency, adjacency.T)
+
+    # Engine owners: a negative symmetric part and a peak gain above one.
+    assert tu2.symmetric_part_min_eig(adjacency) == pytest.approx(abscissa, abs=1e-6)
+    peak, _time = peak_transient_gain(adjacency, t_max=6.0, samples=600)
+    assert peak == pytest.approx(gain, abs=2e-4)
+    assert peak > 1.0
+
+    # Independent evolution of p' = -L p: the Euclidean norm of a reachable
+    # pressure rises, while the degree-weighted norm never does.
+    degree = adjacency.sum(axis=1)
+    laplacian = np.eye(len(degree)) - adjacency / degree[:, None]
+    values, vectors = np.linalg.eig(laplacian)
+    inverse = np.linalg.inv(vectors)
+
+    def evolve(pressure, time):
+        return (vectors @ (np.exp(-values * time) * (inverse @ pressure))).real
+
+    basis = nonconsensus_basis(adjacency)
+    restricted = basis.T @ laplacian @ basis
+    _, directions = np.linalg.eigh((-restricted - restricted.T) / 2.0)
+    pressure = basis @ directions[:, -1]
+    assert abs(degree @ pressure) < 1e-12 * degree.max() ** 2
+
+    times = np.linspace(0.0, 2.0, 81)
+    euclidean = [np.linalg.norm(evolve(pressure, time)) for time in times]
+    weighted = [float(degree @ evolve(pressure, time) ** 2) for time in times]
+    assert max(euclidean) > euclidean[0] * (1 + 1e-6)
+    assert all(
+        later <= earlier + 1e-12 for earlier, later in zip(weighted, weighted[1:])
+    )

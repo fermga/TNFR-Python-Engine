@@ -64,14 +64,23 @@ def list_sequences(name: str) -> dict[str, Any]: ...
 
 
 def list_sequences(name: str | None = None) -> list[dict[str, Any]] | dict[str, Any]:
-    """Read detached word definitions from the existing SDK sequence registry."""
-    from .fluent import NAMED_SEQUENCES
+    """Read detached word definitions from the one registry of named words.
+
+    Each entry carries the word, its scope and ``live_prerequisites``: the
+    evidence that the word needs from the state and that a freshly built
+    network cannot have. It is derived from the operators of the word and is
+    empty for most words; state-dependent admission is still checked live.
+    """
+    from ..operators.named_words import NAMED_WORDS as NAMED_SEQUENCES
+    from ..operators.named_words import live_prerequisites
 
     def entry(key: str) -> dict[str, Any]:
+        word = list(NAMED_SEQUENCES[key])
         return {
             "name": key,
-            "operators": list(NAMED_SEQUENCES[key]),
+            "operators": word,
             "scope": _SEQUENCE_SCOPE,
+            "live_prerequisites": list(live_prerequisites(word)),
         }
 
     if name is None:

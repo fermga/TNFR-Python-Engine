@@ -169,6 +169,23 @@ class TestOperatorNamingLayers:
             assert c.english_name != c.glyph
             assert contract_for(c.name) is c
 
+    def test_reader_facing_name_differs_only_by_the_joined_class_name(self) -> None:
+        differing = []
+        for c in iter_contracts():
+            assert c.display_name.replace("-", "").casefold() == (
+                c.english_name.casefold()
+            )
+            # The class name stays the identifier that lookups resolve.
+            assert contract_for(c.english_name) is c
+            if c.display_name != c.english_name:
+                differing.append((c.english_name, c.display_name))
+        assert differing == [("SelfOrganization", "Self-organization")]
+
+    def test_event_expressions_lead_with_the_plain_glyph_code(self) -> None:
+        for c in iter_contracts():
+            assert c.nodal_expression.startswith(c.glyph)
+            assert c.nodal_expression[len(c.glyph)] in ": "
+
     def test_contract_for_unknown_raises(self) -> None:
         with pytest.raises(KeyError):
             contract_for("not_an_operator")

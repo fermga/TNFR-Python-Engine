@@ -151,6 +151,8 @@ def test_global_bound_uses_an_exact_tail_and_exhaustive_finite_core() -> None:
         (-3, -2, -3),
         6615,
         3890,
+        Fraction(135, 124),
+        (-2, -3, -3),
     )
 
 
@@ -464,3 +466,60 @@ def test_a_fixed_integer_lattice_is_not_closed_without_quantization() -> None:
             (1.0, -1.0),
         )
     )
+
+
+def test_equal_delays_store_a_witness_that_one_history_row_can_supply() -> None:
+    """With ``tau_local == tau_global`` both delayed states are one row."""
+
+    smallest = math.ulp(0.0)
+    certificate = _certificate(tau_local=2, tau_global=2)
+    witness = certificate.sharpness_witness
+
+    assert certificate.uniform_relative_defect_bound_is_sharp_certified
+    assert witness.binary64_current_pair == (-2 * smallest, 2 * smallest)
+    assert witness.binary64_local_pair == (-3 * smallest, 3 * smallest)
+    assert witness.binary64_global_pair == witness.binary64_local_pair
+    assert witness.exact_relative_signed_defect_ratio == Fraction(135, 124)
+
+    # The runtime reads that witness from an admissible history of the class.
+    history = (
+        (-3 * smallest, 3 * smallest),
+        (0.0, -0.0),
+        (-2 * smallest, 2 * smallest),
+    )
+    step = _runtime_step(certificate, history)
+    assert step.exact_relative_signed_defect_ratio == Fraction(135, 124)
+
+    # Distinct delays keep the other maximizer, which needs two different rows.
+    distinct = _certificate(tau_local=2, tau_global=3).sharpness_witness
+    assert distinct.binary64_current_pair == (-3 * smallest, 3 * smallest)
+    assert distinct.binary64_local_pair == (-2 * smallest, 2 * smallest)
+    assert distinct.binary64_global_pair == (-3 * smallest, 3 * smallest)
+
+
+def test_equal_entry_triples_reach_the_bound_only_at_two_three_three() -> None:
+    """Independent binary64 enumeration of the equal-delay subnormal core."""
+
+    smallest = math.ulp(0.0)
+    unit = Fraction.from_float(smallest)
+    best = Fraction(0)
+    maximizers = []
+    for current in range(-10, 11):
+        for delayed in range(-7, 8):
+            denominator = current * current + 3 * delayed * delayed
+            if denominator == 0 or denominator >= 121:
+                continue
+            # The runtime order: (1-a)*((1-a)*x0 + a*xl) + a*xg at a = 1/2.
+            runtime = 0.5 * (0.5 * (current * smallest) + 0.5 * (delayed * smallest))
+            runtime += 0.5 * (delayed * smallest)
+            ideal = Fraction(current + 3 * delayed, 4) * unit
+            ratio = 4 * (Fraction.from_float(runtime) ** 2 - ideal**2)
+            ratio /= denominator * unit * unit
+            if ratio > best:
+                best, maximizers = ratio, [(current, delayed)]
+            elif ratio == best:
+                maximizers.append((current, delayed))
+
+    assert best == Fraction(135, 124)
+    assert maximizers == [(-2, -3), (2, 3)]
+    assert boundary_module._HALF_CLASS_EQUAL_DELAY_MAXIMIZER == (-2, -3, -3)

@@ -1178,6 +1178,10 @@ D_N <= D_0*product_(j=0..N-1)(1-kG_j) <= q^N*D_0,
 q=1-m < 1,  m=the represented default adaptive global-gain floor.
 ```
 
+On doubled C5 each factor sharpens to the exact oscillation coefficient
+`1-kG_j-kL_j/2` of the [renewal criterion](#native-mutation-renewal-admission);
+the consequences below keep the support-independent factor.
+
 The last bound assumes the default enabled adaptive policy. The hull step
 and the [coordinator diameter theorem](nodal/PRIMITIVE_PHASE_CLOSURE.md#native-phase-contrast-budget)
 prove the result by induction for any successful segment remaining in the
@@ -1260,8 +1264,7 @@ native executor by an origin-centered implementation.
 prepares two origin-free forecasts before six independent fine lifted
 controls: one complete call for each source at origins `-7/4,0,5/2`, with
 exact comparisons and no tolerance. Both sources have nonzero relative phase.
-The source, law, context, input, horizon and output protocol digest is
-`bad6429813ae9fdcd07b8cd904862429a26bbd2f518818e37585ff6b6540e1bb`.
+The source, law, context, input, horizon and output protocol digest, which its [owner control](../tests/physics/test_native_relative_phase_descent.py) computes from the `repr` of those records, is `bad6429813ae9fdcd07b8cd904862429a26bbd2f518818e37585ff6b6540e1bb` on CPython 3.13 with the declared defaults; the control checks the form of the digest, not this value.
 
 The joint five-action transcript retains its supplied request origin: fresh
 default selection on that source would instead give Coherence everywhere.
@@ -1318,7 +1321,8 @@ configured disruptor load but is not a U2/U4b destabilizer.
 Fresh default selection requests Mutation only if the high-Si branch has
 not already applied, `Si<=si_lo`, and `abs(p)/P<=dnfr_hi`. The divisor is one
 when the pressure peak is zero. With positive capacities, the necessary
-low-pressure-branch bound is
+low-pressure-branch bound, the [node-wise bound](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#sense-index-capacity-bound)
+with the pressure term kept at that branch's cut, is
 
 ```text
 Si >= alpha*(nu/vmax)+beta*(1-abs(phase_offset)/pi_rep)
@@ -1426,8 +1430,8 @@ first call also appends its own OZ, creating the missing recent destabilizer
 and debt one. This is a conditional forecast of the recorder's output from
 the same admitted flow, not measured native evidence inserted into a graph.
 An actual later execution must consume its actual records. The general
-[Mutation-history contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_MUTATION_ADMISSION.md#4-sufficient-temporal-and-execution-state)
-does not permit replacing those records by the predicted nodal product.
+retired [Mutation-history contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_MUTATION_ADMISSION.md#4-sufficient-temporal-and-execution-state)
+did not permit replacing those records by the predicted nodal product, and the live [Mutation gate](STRUCTURAL_OPERATORS.md#91-mutation-zhir), which needs an observed secant, says the same.
 
 All first endpoints stay inside the form rails. The held pressures remain
 outside the capacity-adaptation band, so qualification is false, counts
@@ -1905,11 +1909,10 @@ Its numerator is a concave quadratic in h, so endpoint and rational-vertex
 evaluation certifies the bound for the whole interval. A nonpositive
 pressure numerator already excludes the positive trigger.
 
-For the second row put `z=-h<s`. Using `t<=T` in the mean transport gives
-the sufficient upper bound
+For the second row put `z=-h<s`. Using `t<=T` in the mean transport gives the sufficient upper bound below, certified under `0.086`; the `0.089` of the table is the certified value of the looser envelope `t<=D+z` that the owner control also evaluates
 
 ```text
-u*f*p0 <= f*U(s)*[C0+d_p*((c+K)*T+S*s)]/den(U(s)) < 0.089.
+u*f*p0 <= f*U(s)*[C0+d_p*((c+K)*T+S*s)]/den(U(s)) < 0.086.
 ```
 
 For the third row `0<=h<s` and `p0_next<=0`; discard the latter nonpositive
@@ -3351,9 +3354,7 @@ use `a=1/4`, independently compare the prepared pressure and check the exact
 margin/ledger distinctions. They install no history, event or selection law.
 
 Current nodal channels alone also fail to determine Mutation admission when
-associated histories differ. The existing
-[context controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/operators/test_collective_grammar_context.py)
-hold the physical state fixed and distinguish fresh positive growth from a
+associated histories differ. The retired [context controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/operators/test_collective_grammar_context.py) held the physical state fixed and distinguished fresh positive growth from a
 flat record, or equal recent traces with different prior Coherence/debt.
 These are supplied-context counterexamples, not acquired histories. Together
 the controls identify distinct missing information: relational geometry and
@@ -3385,9 +3386,7 @@ alone chooses the next proof obligation.
 
 The joint native state retains unequal constituent forms and capacities but
 one primitive phase per pair. Its [five-action theorem](#native-relative-phase-descent)
-does not establish preservation of that chart by Mutation (ZHIR). The
-[general equal-shift criterion](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_MUTATION_ACTION.md#5-collective-descent-and-complete-word-context)
-has an existing event owner; the result here specializes it to the native
+does not establish preservation of that chart by Mutation (ZHIR). The retired [general equal-shift criterion](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_MUTATION_ACTION.md#5-collective-descent-and-complete-word-context) stated the general event criterion; the result here specializes it to the native
 mixed-pressure law, actual constituent admission and sequential execution.
 No source search, acquired-history claim or diameter-renewal condition is used.
 
@@ -3621,7 +3620,9 @@ recover S and eta. Preserve their common constituent/port association.
 
 **Admission and pair action.** Denote the actual factors by
 `rho=RA_epi_diff`, `b=RA_vf_amplification`, `c=RA_phase_coupling`, with
-`0<rho<=1`, `b>0`, `0<c<=1`. Let T be the shared represented amplification
+`0<rho<=1`, `b>0`, `0<c<=1`. The five-operator table at the head of the
+chapter writes `r` and `a` for the first two; in this section `a_i` is a
+phase contrast and `b` is this factor, not the capacity weight `w_vf`. Let T be the shared represented amplification
 trigger, and let clip denote the admitted operator boundary policy. Each
 target proposes
 

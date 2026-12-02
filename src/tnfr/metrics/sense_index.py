@@ -161,7 +161,10 @@ The normalized weights and the slopes of the unclipped score with respect
 to relative capacity, phase dispersion and relative pressure are available
 through `tnfr.trace.si_weights_field` after computing the index.
 
-For an isolated node the phase dispersion is zero. A zero network maximum
+For an isolated node the phase dispersion is zero. The same holds when the
+represented neighbor resultant is exactly zero: no mean direction exists and
+none is chosen, so the term does not depend on the phase origin. That value is
+a convention of the read-out, not evidence of alignment. A zero network maximum
 sets the corresponding normalized capacity or pressure term to zero.
 """
 
@@ -173,7 +176,8 @@ from functools import partial
 from time import perf_counter
 from typing import Any, Iterable, Iterator, Mapping, MutableMapping, cast
 
-from ..alias import set_attr
+from .._exact_time import finite_represented_real
+from ..alias import get_theta_attr, set_attr
 from ..constants.aliases import ALIAS_DNFR, ALIAS_SI, ALIAS_VF
 from ..errors import TNFRValueError
 from ..mathematics.unified_numerical import np
@@ -196,7 +200,7 @@ _SI_APPROX_BYTES_PER_NODE = 64
 _VALID_SENSITIVITY_KEYS = frozenset(
     {"dSi_dvf_norm", PHASE_DISPERSION_KEY, "dSi_ddnfr_norm"}
 )
-__all__ = ("get_Si_weights", "compute_Si_node", "compute_Si")
+__all__ = ("get_Si_weights", "compute_Si_node", "compute_Si", "observe_sense_index")
 
 
 def _normalise_si_sensitivity_mapping(
@@ -575,6 +579,62 @@ def compute_Si(
                 value if key == "path" else float(profile.get(key, 0.0)) + value
             )
     return result
+
+
+def observe_sense_index(G: GraphLike, nodes: Iterable[Any]) -> dict[Any, float]:
+    """Return the Sense Index of selected nodes from the current state.
+
+    Detached read of the quantity that :func:`compute_Si` stores. The
+    configured weights, the two graph maxima and each node's dispersion from
+    its neighbour phase mean are rebuilt from the stored capacity, pressure
+    and phase. Nothing is written: no node attribute, no graph cache and no
+    trigonometric cache, so a proposal that must leave its snapshot untouched
+    can call it. The pressure is the stored one and is not refreshed.
+
+    The values agree with ``compute_Si(G, inplace=False)`` up to the rounding
+    of its vectorised arithmetic.
+    """
+
+    selected = tuple(dict.fromkeys(nodes))
+    if not selected:
+        return {}
+    weights = merge_and_normalize_weights(G, "SI_WEIGHTS", ("alpha", "beta", "gamma"))
+    vfmax = dnfrmax = 0.0
+    for _node, data in G.nodes(data=True):
+        vfmax = max(vfmax, abs(_stored_metric_scalar(data, ALIAS_VF)))
+        dnfrmax = max(dnfrmax, abs(_stored_metric_scalar(data, ALIAS_DNFR)))
+
+    def phase(node: Any) -> float:
+        return get_theta_attr(
+            G.nodes[node],
+            0.0,
+            strict=True,
+            conv=lambda raw: finite_represented_real(raw, "phase")[0],
+        )
+
+    observed: dict[Any, float] = {}
+    for node in selected:
+        theta = phase(node)
+        neighbors = tuple(G.neighbors(node))
+        neighbor_phase = {neighbor: phase(neighbor) for neighbor in neighbors}
+        mean = neighbor_phase_mean_list(
+            neighbors,
+            {neighbor: math.cos(value) for neighbor, value in neighbor_phase.items()},
+            {neighbor: math.sin(value) for neighbor, value in neighbor_phase.items()},
+            fallback=theta,
+        )
+        observed[node] = compute_Si_node(
+            node,
+            G.nodes[node],
+            alpha=weights["alpha"],
+            beta=weights["beta"],
+            gamma=weights["gamma"],
+            vfmax=vfmax,
+            dnfrmax=dnfrmax,
+            phase_dispersion=abs(angle_diff(theta, mean)) / math.pi,
+            inplace=False,
+        )
+    return observed
 
 
 def _observe_si(

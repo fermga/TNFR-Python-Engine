@@ -8,6 +8,10 @@ owns the member/port interface and instantaneous scalar-reduction obstruction.
 The [research program](RESEARCH_PROGRAM.md#research-current-question) selects
 the next implementation question.
 
+Symbols are local to each section. In particular `u` is the binary64 spacing
+that its section declares, `2^-54` near 3/8 in some sections and `2^-53` in
+others, and a formula is read with the definitions of its own section.
+
 <a id="retained-synthesis-concentration"></a>
 ## Retained concentration through actual NUL and EN
 
@@ -363,7 +367,7 @@ lower bound, q above one loses any finite upper bound, and q equal to one
 retains every initial capacity without attraction. Independently,
 `p_k=p_0/f**k`. A nonzero pressure therefore leaves any fixed pressure bound;
 the exact plane p=0 is not robust against pressure perturbations. In particular,
-the neutral choice `f=1/(1+a)` preserves capacity while amplifying pressure.
+the neutral choice `f=1/(1+a)` preserves capacity while amplifying pressure. The engine defaults, `f=1-1/(4*pi)` and `a=1/(8*pi)`, give `q=f*(1+a)`, about `0.957`: they sit in the loss class, with the stored pressure multiplied by `1/f`, about `1.086`, in each round; the neutral factor for that `a` would be about `0.962`.
 The stored nodal product across the fragment is `(1+a)*c*p`, even though NUL
 alone preserves that product ideally. These are obstructions to the stated
 maintenance domain, not claims about execution after a guard has rejected.
@@ -597,7 +601,7 @@ neither admission may be borrowed from the opposite order. The two words fit
 the prefix envelope `1/8<=x<=3/4`, `1/8<=c<=3/2`, `abs(p)<=3/8`, with S's
 remaining premises. This envelope concerns these words, not arbitrary choices.
 
-Return to S requires `x+u>=1` for F or `x+2*u>=1` for R, and in either case
+Return to S requires `x+u>=1` for F or `x+2*u>=1` for R (the second holds on all of S, where `x>=1/4` and `u>=3/8`, so the form-return domain of R contains that of F), and in either case
 `27*c+16*M>=16`; the other endpoint bounds follow on S. Thus changing order
 changes the return domain without changing an operator law. For example,
 `x=3/8,c=1/2,u=3/8,M=1/2` yields forms `3/16` versus `9/32` and the common
@@ -3241,7 +3245,9 @@ the half-weighted sum of the two endpoints. Let T be the fifth duration
 in the [unshifted offer](#pooled-timing-offer) and u its binary64 spacing.
 The table gives all integer offsets k for which d = T + ku recovers the
 stored target, then filters by exact addition to the fourth closing clock.
-L and H denote the lower and higher pressure classes.
+L and H denote the lower and higher pressure classes. The first two columns
+are the cut-5 row of the [earlier plateau table](#third-readout-fifth-return),
+which writes X and Y for these classes.
 
 | Pair | Offsets recovering 5/16 | With original clock | With translated clock |
 | --- | --- | --- | --- |
@@ -3443,7 +3449,10 @@ after AL and RA is x + d(p₁ + p₂)/4. Even with an unrestricted real d,
 a single duration cannot return both diagonal pairs to 2x exactly.
 The smallest worst-case absolute error is x(H − L)/(H + L), attained at
 d = 4x/(L + H). The two diagonal errors are then equal and opposite and
-bound every intermediate pair. At these pressures the bound is
+bound every intermediate pair. This is the
+[mean-return time](#pooled-contraction-recovery) `T=mu/m'` with `mu=2x`, and
+the error is its member offset `mu*b'/(2*m')`: a diagonal pair moves as one
+of its members. At these pressures the bound is
 5/224879936466232864, about 2.22 × 10⁻¹⁷ EPI. This calculation explains
 how every stored pair can reach the same bin while its underlying
 unrounded errors differ. The [pressure intervention](EMISSION_EPISODES.md#fifth-return-pressure-robustness)
@@ -3829,7 +3838,9 @@ with each form equal to half the preceding mean form plus half its own
 returned pressure. Thus the two current forms are `mu-b/2` and
 `mu+b/2`, including at n=0. This relation need not hold before the
 addressed preparation. Write `q=3/4`, `a=2/5`, `G=q*(1+2/pi)`
-and `B=(1/2-G*a)/(G+q)`.
+and `B=(1/2-G*a)/(G+q)`; `G` is the coefficient that the
+[default-gain section](#reciprocal-default-gain-switching) and the
+[round boundary](#reciprocal-collective-state) call `A`.
 
 1. Test re-entry at the boundary: both forms in `[0.3,0.5)`, both
    pressures in `[0.3,0.5]`, and `b<=B`. Once this holds, the

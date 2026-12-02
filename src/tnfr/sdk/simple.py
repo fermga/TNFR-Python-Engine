@@ -216,7 +216,7 @@ try:
         compute_structural_potential,
         compute_tensor_invariants,
         compute_unified_telemetry,
-        estimate_coherence_length,
+        estimate_coherence_length_with_provenance,
     )
 
     _HAS_FIELDS = True
@@ -292,6 +292,12 @@ class TetradSnapshot:
         Phase current per node.
     j_dnfr : dict[Any, float]
         DNFR flux per node.
+    xi_c_provenance : dict[str, Any] or None
+        How ``xi_c`` was estimated. Its ``method`` is ``autocorrelation_fit``
+        (a fitted length in path-length units), ``spectral_gap`` (a
+        dimensionless spectral scale) or ``unavailable``; the two available
+        kinds are not interchangeable. ``None`` when the snapshot was built
+        without the estimator.
     """
 
     phi_s: dict[Any, float] = field(default_factory=dict)
@@ -300,6 +306,7 @@ class TetradSnapshot:
     xi_c: float = float("nan")
     j_phi: dict[Any, float] = field(default_factory=dict)
     j_dnfr: dict[Any, float] = field(default_factory=dict)
+    xi_c_provenance: dict[str, Any] | None = None
 
     def summary(self) -> str:
         """Summarize each available field on its own supplied node support."""
@@ -839,6 +846,11 @@ class Results:
                 "k_phi": field_values(self.tetrad.k_phi),
                 "xi_c": (
                     float(self.tetrad.xi_c) if np.isfinite(self.tetrad.xi_c) else None
+                ),
+                "xi_c_provenance": (
+                    None
+                    if self.tetrad.xi_c_provenance is None
+                    else dict(self.tetrad.xi_c_provenance)
                 ),
             }
         if self.conservation is not None:
@@ -1480,14 +1492,16 @@ class Network:
         Returns
         -------
         TetradSnapshot
-            Phi_s, |grad_phi|, K_phi per node; xi_C scalar; J_phi, J_DNFR per node.
+            Phi_s, |grad_phi|, K_phi per node; xi_C scalar with the method
+            that estimated it; J_phi, J_DNFR per node.
         """
         if not _HAS_FIELDS:
             return TetradSnapshot()
         phi_s = compute_structural_potential(self.G)
         grad_phi = compute_phase_gradient(self.G)
         k_phi = compute_phase_curvature(self.G)
-        xi_c = estimate_coherence_length(self.G)
+        xi_c_provenance = asdict(estimate_coherence_length_with_provenance(self.G))
+        xi_c = xi_c_provenance.pop("value")
         j_phi = compute_phase_current(self.G)
         j_dnfr = compute_dnfr_flux(self.G)
         return TetradSnapshot(
@@ -1497,6 +1511,7 @@ class Network:
             xi_c=xi_c,
             j_phi=j_phi,
             j_dnfr=j_dnfr,
+            xi_c_provenance=xi_c_provenance,
         )
 
     def tetrad_observation(self) -> StructuralObservation:
@@ -1505,14 +1520,15 @@ class Network:
 
         return observe_graph_tetrad(self.tetrad())
 
-    def fields(self) -> dict[str, dict[Hashable, float] | float]:
+    def fields(self) -> dict[str, Any]:
         """Compute all canonical + extended fields as flat per-node dicts.
 
         Returns
         -------
-        dict[str, dict]
+        dict[str, Any]
             Keys: 'phi_s', 'grad_phi', 'k_phi', 'j_phi', 'j_dnfr';
-            each maps node -> float.  Plus 'xi_c' -> float.
+            each maps node -> float.  Plus 'xi_c' -> float and
+            'xi_c_provenance' -> the method that estimated it.
         """
         snap = self.tetrad()
         return {
@@ -1520,6 +1536,7 @@ class Network:
             "grad_phi": snap.grad_phi,
             "k_phi": snap.k_phi,
             "xi_c": snap.xi_c,
+            "xi_c_provenance": snap.xi_c_provenance,
             "j_phi": snap.j_phi,
             "j_dnfr": snap.j_dnfr,
         }
@@ -1950,7 +1967,10 @@ class Network:
             if frequencies is not None and n
             else None
         )
-        phase_sync = (
+        # Kuramoto order of the stored phases, computed detached from the live
+        # caches. It is the quantity the history records as ``kuramoto_R``,
+        # not the dispersion index recorded as ``phase_sync``.
+        kuramoto_r = (
             float(abs(np.mean(np.exp(1j * np.asarray(thetas)))))
             if thetas is not None and n and np is not None
             else None
@@ -1992,7 +2012,7 @@ class Network:
             "triad": {
                 "epi_mean": epi_mean,
                 "vf_mean": vf_mean,
-                "phase_sync": phase_sync,
+                "kuramoto_R": kuramoto_r,
             },
             "n_nodes": n,
             "scope": (

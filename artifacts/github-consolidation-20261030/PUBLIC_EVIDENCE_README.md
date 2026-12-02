@@ -13,6 +13,17 @@ listed below are no longer in the checkout; they are recoverable from commit
 The four reviews consumed by `theory/research_prerequisites.json`, the native
 foundation evidence and the bibliographic notes remain.
 
+**Addition of 2026-12-02.** The evidence that
+`theory/nodal/NATIVE_ACQUIRED_RESPONSE.md` names joins the selection: the
+stages `native-acquired-response-20261029`,
+`native-response-feasibility-20261029` and `native-source-entry-20261029`,
+91 files totaling 9,365,895 bytes. They had stayed local while that chapter
+and the ontology cited them. `public-evidence-addendum-20261202.json`, beside
+this document, records their paths, SHA-256 values, sizes and purpose under
+the rules of this selection; it also lists the 23 files left out, which are
+repository-wide inventories, documentation-build logs and local renders or
+text extractions of a PDF. The record of 2026-10-30 is unchanged.
+
 The published material includes:
 
 - The four independent reviews currently consumed by

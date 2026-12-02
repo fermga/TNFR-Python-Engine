@@ -72,7 +72,11 @@ ENGLISH_OPERATOR_NAMES = CANONICAL_OPERATOR_NAMES
 VALID_START_OPERATORS = derive_start_operators_from_physics()
 INTERMEDIATE_OPERATORS = frozenset({DISSONANCE, COUPLING, RESONANCE})
 VALID_END_OPERATORS = derive_end_operators_from_physics()
-SELF_ORGANIZATION_CLOSURES = frozenset({SILENCE, CONTRACTION})
+# Terminal preference of the explicit ``legacy`` word profile for a word that
+# contains Self-organization. It is a subset of the U1b closures above, not a
+# second closure role: Contraction was listed here and could never be met,
+# because U1b refuses it as a terminal operator before this preference runs.
+SELF_ORGANIZATION_CLOSURES = frozenset({SILENCE}) & VALID_END_OPERATORS
 
 # R4 Bifurcation control: operators that enable structural transformations
 # CANONICAL destabilizer set = {OZ, ZHIR, VAL} (dissonance, mutation, expansion),
@@ -90,6 +94,11 @@ BIFURCATION_WINDOW = derive_bifurcation_window_from_physics()
 # giving 2 at the defaults. This selected debt limit is not a physical pressure
 # bound or a necessary/sufficient condition for convergence of the nodal integral.
 U2_DEBT_CAPACITY = derive_u2_debt_capacity_from_physics()
+# U4a recency policy. A bifurcation trigger needs a handler among this many
+# retained operations, or later in the same validated word. Six is the
+# incremental context that every execution has applied. It is a selected
+# policy: the scalar calibration behind BIFURCATION_WINDOW does not derive it.
+HANDLER_CONTEXT_WINDOW = 6
 
 # Every destabilizer in DESTABILIZERS = {OZ, ZHIR, VAL} shares the SINGLE
 # configured window BIFURCATION_WINDOW. The earlier graduated reach split is
@@ -135,6 +144,7 @@ __all__ = [
     "TRANSFORMERS",
     "BIFURCATION_WINDOW",
     "U2_DEBT_CAPACITY",
+    "HANDLER_CONTEXT_WINDOW",
     "canonical_operator_name",
     "operator_display_name",
     "validate_physics_derivation",

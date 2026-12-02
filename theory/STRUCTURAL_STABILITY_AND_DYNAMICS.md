@@ -524,7 +524,7 @@ separate analysis.
 
 ### 3.2 Operational threshold detection
 
-`detect_life_emergence` uses $A(t)>1$ as a selected operational event. It
+`detect_life_emergence` uses $A(t)>1$ as a selected operational event. $A$ is a form rate divided by a squared pressure, so it carries the inverse time unit of the declared clock: under a clock change $\tau=c\,t$ the cut transforms as $1/c$, like every rate threshold of the [parameter owner](NODAL_PARAMETER_FOUNDATIONS.md#3-joint-changes-of-form-and-time-units), and the event is not clock-invariant at a fixed cut. It
 linearly interpolates the first transition from $A\leq1$ to $A>1$, returns the
 first supplied time when the series already starts above one, and otherwise
 returns `None`. This classifier records a telemetry crossing; it does not prove
@@ -968,7 +968,7 @@ catalog = net.audit_operators()               # dict; 13 controlled probes
 
 - Structural-energy candidate and conservation diagnostics: [STRUCTURAL_CONSERVATION_THEOREM.md](STRUCTURAL_CONSERVATION_THEOREM.md) §8
 - Grammar U2 (stabilizer/debt policy): [UNIFIED_GRAMMAR_RULES.md](UNIFIED_GRAMMAR_RULES.md)
-- Hamiltonian/Lagrangian formulation: [TNFR_VARIATIONAL_PRINCIPLE.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md)
+- Hamiltonian/Lagrangian formulation: the retired [TNFR_VARIATIONAL_PRINCIPLE.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md)
 - Order parameter $\mathcal{S}$: [EXTENDED_FIELDS_AND_DERIVED_QUANTITIES.md](EXTENDED_FIELDS_AND_DERIVED_QUANTITIES.md) §3.2
-- Dissipative extensions: [DISSIPATIVE_AND_OPEN_SYSTEMS.md](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/DISSIPATIVE_AND_OPEN_SYSTEMS.md)
-- Gauge structure: [GAUGE_SYMMETRY_AND_UNIFICATION.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/GAUGE_SYMMETRY_AND_UNIFICATION.md)
+- Dissipative extensions: the retired [DISSIPATIVE_AND_OPEN_SYSTEMS.md](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/DISSIPATIVE_AND_OPEN_SYSTEMS.md)
+- Gauge structure: the retired [GAUGE_SYMMETRY_AND_UNIFICATION.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/GAUGE_SYMMETRY_AND_UNIFICATION.md)

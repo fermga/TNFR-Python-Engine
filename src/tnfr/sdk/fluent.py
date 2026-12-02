@@ -111,165 +111,9 @@ except ImportError:
 
 __all__ = ["TNFRNetwork", "NetworkConfig", "NetworkResults"]
 
-# Named complete words for high-level workflows.
-# Each word passes complete-word grammar validation. Live preconditions, including
-# U3 phase compatibility and ZHIR evidence, remain active; U6 remains telemetry.
-# No fixed C(t), Si, or health score is implied; measure the realized trajectory.
-NAMED_SEQUENCES = {
-    # Basic activation with a guarded expansion stage.
-    "basic_activation": [
-        "emission",  # AL: Initiate coherent structure
-        "reception",  # EN: Stabilize incoming energy
-        "coherence",  # IL: Primary stabilization (required)
-        "expansion",  # VAL: Controlled growth
-        "resonance",  # RA: Amplify coherent structure
-        "silence",  # SHA: Sustainable pause state
-    ],
-    # Stabilization with expansion and recursive closure.
-    "stabilization": [
-        "emission",  # AL: Initiate structure
-        "reception",  # EN: Gather information
-        "coherence",  # IL: Stabilize
-        "expansion",  # VAL: Controlled growth
-        "resonance",  # RA: Amplify through network
-        "recursivity",  # REMESH: Record the recursive advisory
-    ],
-    # Creative mutation - explicit word with a hard observed-rate gate.
-    # Automatic experiments route through apply_evidence_gated_mutation so a
-    # missing or stale observation becomes a reported exploration abstention.
-    "creative_mutation": [
-        "emission",  # AL: Initiate exploration
-        "coherence",  # IL: Establish stable base
-        "dissonance",  # OZ: Introduce creative tension
-        "mutation",  # ZHIR: Phase transformation (after OZ)
-        "coherence",  # IL: Stabilize new state
-        "resonance",  # RA: Amplify new patterns
-        "silence",  # SHA: Integration pause
-    ],
-    # Network synchronization with a Transition closure.
-    "network_sync": [
-        "emission",  # AL: Initiate network activity
-        "reception",  # EN: Gather network state
-        "coherence",  # IL: Stabilize local structure
-        "coupling",  # UM: Establish phase synchronization
-        "resonance",  # RA: Propagate through network
-        "transition",  # NAV: Close with a controlled regime shift
-    ],
-    # Exploration - corrected for physics compliance
-    # Pattern: stable exploration with controlled discovery
-    "exploration": [
-        "emission",  # AL: Begin exploration
-        "reception",  # EN: Sense environment
-        "coherence",  # IL: Stabilize base
-        "dissonance",  # OZ: Introduce exploration tension
-        "resonance",  # RA: Amplify discoveries
-        "transition",  # NAV: Navigate to new state
-    ],
-    # Recursive consolidation with guarded expansion.
-    "consolidation": [
-        "recursivity",  # REMESH: Record the recursive advisory
-        "reception",  # EN: Gather current state
-        "coherence",  # IL: Consolidate structure
-        "expansion",  # VAL: Controlled growth
-        "resonance",  # RA: Amplify consolidated state
-        "coherence",  # IL: Re-stabilize after expansion
-        "silence",  # SHA: Sustained stable state
-    ],
-    # === ADVANCED OPERATOR SEQUENCES ===
-    # Healing pattern - for network recovery and coherence restoration
-    "healing": [
-        "emission",  # AL: Restart from clean state
-        "reception",  # EN: Gather current network state
-        "coherence",  # IL: Primary stabilization
-        "coupling",  # UM: Restore connections
-        "resonance",  # RA: Harmonize network
-        "coherence",  # IL: Final stabilization
-        "silence",  # SHA: Sustained healing state
-    ],
-    # Amplification - for boosting network activity and propagation
-    "amplification": [
-        "emission",  # AL: Initiate high-energy state
-        "coupling",  # UM: Establish strong links
-        "resonance",  # RA: Primary amplification
-        "coherence",  # IL: Stabilize amplified state
-        "expansion",  # VAL: Controlled growth
-        "resonance",  # RA: Secondary amplification
-        "transition",  # NAV: Navigate to sustained state
-    ],
-    # Deep transformation - for major structural changes
-    "deep_transformation": [
-        "emission",  # AL: Fresh start
-        "coherence",  # IL: Stable foundation
-        "expansion",  # VAL: Increase complexity
-        "coherence",  # IL: Stabilize expansion
-        "dissonance",  # OZ: Transformation trigger
-        "mutation",  # ZHIR: Major phase change
-        "coherence",  # IL: Integrate transformation
-        "resonance",  # RA: Propagate new patterns
-        "silence",  # SHA: Consolidate changes
-    ],
-    # Network harmonization - for multi-node synchronization
-    "harmonization": [
-        "recursivity",  # REMESH: Record the recursive advisory
-        "reception",  # EN: Sense all nodes
-        "coherence",  # IL: Local stabilization
-        "coupling",  # UM: Phase synchronization
-        "resonance",  # RA: Network-wide harmonics
-        "coherence",  # IL: Lock in harmony
-        "transition",  # NAV: Maintain sync state
-    ],
-    # Progressive learning - for adaptive behavior development
-    "progressive_learning": [
-        "emission",  # AL: New learning episode
-        "reception",  # EN: Gather information
-        "coherence",  # IL: Initial understanding
-        "expansion",  # VAL: Broaden perspective
-        "coupling",  # UM: Connect concepts
-        "resonance",  # RA: Reinforce learning
-        "recursivity",  # REMESH: Record the recursive advisory
-    ],
-    # Recovery pattern - for system restoration after disruption
-    "recovery": [
-        "emission",  # AL: Restart core functions (U1a generator)
-        "reception",  # EN: Assess current state
-        "coherence",  # IL: Restore stability
-        "coupling",  # UM: Rebuild connections
-        "resonance",  # RA: Stabilize recovery
-        "transition",  # NAV: Return to normal operation
-    ],
-    # Innovation catalyst - for breakthrough discovery patterns
-    "innovation": [
-        "transition",  # NAV: Shift to exploration mode
-        "reception",  # EN: Gather diverse inputs
-        "coherence",  # IL: Stable processing base
-        "dissonance",  # OZ: Creative tension
-        "mutation",  # ZHIR: Breakthrough transformation
-        "coherence",  # IL: Stabilize new insights (required after ZHIR)
-        "resonance",  # RA: Amplify stabilized innovation
-        "recursivity",  # REMESH: Record the recursive advisory
-    ],
-    # Optimization cycle - for continuous improvement
-    "optimization": [
-        "recursivity",  # REMESH: Record the recursive advisory
-        "reception",  # EN: Gather performance data
-        "coherence",  # IL: Stabilize baseline
-        "expansion",  # VAL: Explore improvements
-        "contraction",  # NUL: Focus on best options
-        "coherence",  # IL: Optimize selection
-        "transition",  # NAV: Implement improvements
-    ],
-    # Fractal growth - for self-similar expansion across scales
-    "fractal_growth": [
-        "emission",  # AL: Seed pattern
-        "coherence",  # IL: Stabilize core
-        "expansion",  # VAL: First scale growth
-        "coherence",  # IL: Stabilize expansion (required after VAL)
-        "recursivity",  # REMESH: Record the recursive advisory
-        "coupling",  # UM: Connect scales
-        "resonance",  # RA: Harmonize across levels
-        "silence",  # SHA: Sustained fractal state
-    ],
-}
+# The one registry of named words lives in the operators layer; this name is
+# the same dict object, kept for the SDK readers that import it from here.
+from ..operators.named_words import NAMED_WORDS as NAMED_SEQUENCES  # noqa: E402
 
 
 def _mutation_observation_reports(graph: nx.Graph) -> list[dict[str, Any]]:
@@ -434,6 +278,11 @@ class NetworkResults:
     unified_fields_error : dict[str, str], optional
         Exception type and message when the optional unified suite failed.
         Core metric failures propagate instead of creating a partial result.
+    word_refusal : dict[str, Any], optional
+        Set by a comparison study when live admission refused the word of
+        this arm: the word, the refusing operator and its reason. The other
+        fields then describe the state at the refusal, where the stages
+        completed before it remain applied.
     """
 
     coherence: float
@@ -447,6 +296,7 @@ class NetworkResults:
     )
     mutation_workflows: list[dict[str, Any]] | None = None
     unified_fields_error: dict[str, str] | None = None
+    word_refusal: dict[str, Any] | None = None
 
     @property
     def unified_fields_available(self) -> bool:
@@ -516,6 +366,12 @@ class NetworkResults:
                 f"{abstained} abstained"
             )
 
+        if self.word_refusal:
+            mutation_summary += (
+                f"\n  • Word refused by {self.word_refusal.get('operator')}: "
+                f"{self.word_refusal.get('reason')}"
+            )
+
         return f"""
 TNFR Network Results:
   • Coherence C(t): {self.coherence:.3f}
@@ -547,6 +403,7 @@ TNFR Network Results:
             "mutation_workflows": deepcopy(self.mutation_workflows or []),
             "unified_fields_available": self.unified_fields_available,
             "unified_fields_error": deepcopy(self.unified_fields_error),
+            "word_refusal": deepcopy(self.word_refusal),
             "summary_stats": {
                 "node_count": len(self.sense_indices),
                 "avg_si": finite_mean(si_values, name="Si"),
@@ -1372,47 +1229,6 @@ class TNFRNetwork:
             }
 
         return sequences
-
-    def visualize(self, **kwargs: Any) -> TNFRNetwork:
-        """Visualize the network with TNFR metrics.
-
-        Creates a visual representation of the network showing node states
-        and connections. Requires matplotlib to be installed.
-
-        Parameters
-        ----------
-        **kwargs
-            Additional arguments passed to visualization function.
-
-        Returns
-        -------
-        TNFRNetwork
-            Self for method chaining.
-
-        Raises
-        ------
-        ImportError
-            If matplotlib is not installed.
-        ValueError
-            If no network has been created.
-
-        Notes
-        -----
-        This is a placeholder for future visualization functionality.
-        Current implementation will raise NotImplementedError.
-        """
-        if self._graph is None or self._graph.number_of_nodes() == 0:
-            raise ValueError("No network created. Use add_nodes() first.")
-
-        # Compute metrics if not done yet
-        if self._results is None:
-            self.measure()
-
-        # Visualization will be implemented in future PR
-        raise NotImplementedError(
-            "Visualization functionality will be added in a future update. "
-            "Use NetworkX's drawing functions directly on network._graph for now."
-        )
 
     def save(self, filepath: str | Path) -> TNFRNetwork:
         """Save current metadata and measurements through the shared JSON writer.

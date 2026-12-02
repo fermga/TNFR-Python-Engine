@@ -793,7 +793,7 @@ def get_unified_gpu_system(
 
     if _unified_gpu_system is None:
         _unified_gpu_system = TNFRUnifiedGPUSystem(config)
-        logger.info("Created global unified GPU system")
+        logger.debug("Created global unified GPU system")
 
     return _unified_gpu_system
 

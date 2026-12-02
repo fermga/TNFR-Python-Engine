@@ -109,8 +109,7 @@ tensor. Already on P2, for `delta=theta_1-theta_0` and
 `h=pi*sinc(delta)`, its Jacobiator on `(x_1,x_0,theta_0)` is
 `-(w/beta)^2*nu_0*nu_1*h'(delta)/h(delta)^3`, nonzero for
 `0<delta<pi/2` and positive capacities. Choosing a positive beta cannot repair
-that defect. The [Jacobi and cotangent owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1319-structural-closure-tests-exchange-jacobi-and-the-remaining-potential)
-retains alternative geometric premises; they cannot select a coefficient of
+that defect. The retired [Jacobi and cotangent chapter](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1319-structural-closure-tests-exchange-jacobi-and-the-remaining-potential) retained alternative geometric premises; they cannot select a coefficient of
 this unchanged tensor merely by being called variational. Selecting critical
 damping as an optimum likewise supplies an objective and constraints, rather
 than deriving a law from storage balance.
@@ -211,7 +210,10 @@ new runtime law.
 
 The consensus derivative does not require uniform initial form. Retain the
 same fixed connected unit support, strictly positive held capacities and
-unforced native law. Write `L` for the Laplacian denoted `B` above, and put
+unforced native law. Write `L` for the combinatorial Laplacian denoted `B`
+above, as the execution contract does; section 5 and the
+[exchange owner](RELATIONAL_EXCHANGE_ADMISSION.md) use `L=D^-1*B` for the
+random-walk one, which is why `Dg` reads `-L/pi` there and `-D^-1*L/pi` here. Put
 `K=ND^-1`, `a=w/pi`, `b=w/(beta*pi)`. At any state with all phases equal,
 the relative resultant is `z_i=d_i`. For a phase variation `v`,
 `Dz_i[v]=i*sum_j(v_j-v_i)` is purely imaginary. Therefore
@@ -317,9 +319,7 @@ exposes `evaluate_relational_consensus_tangent` for the actual initial
 phase-consensus Jacobian. That detached observation does not integrate the
 constant comparison or certify a nonlinear remainder. The
 [observation contract](../../docs/contracts/relational/RELATIONAL_EXECUTION.md#phase-consensus-tangent-observation)
-separates its admitted source from the evolving nonlinear field. The
-[resonance foundation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#resonance-tangent) supplies
-the compatible full-network spectral framework and its input/output limits.
+separates its admitted source from the evolving nonlinear field. The retired [resonance foundation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#resonance-tangent) supplied the compatible full-network spectral framework and its input/output limits.
 
 <a id="prepared-coefficient-identification"></a>
 
@@ -653,8 +653,7 @@ This closes the computational temporal-acquisition gate. It does not test
 which same-jet nonlinear completion is correct, nor provide a physical
 preparation or parameter-blind sample-error model. The local artifact audit
 is unavailable when these retained files are absent; it never substitutes a
-new producer run. Subsequent calibration and reserved discrimination remain
-separate obligations in the sole execution plan.
+new producer run. Subsequent calibration and reserved discrimination remain separate obligations.
 
 <a id="relational-pulse-scope"></a>
 
@@ -735,7 +734,7 @@ prevents attraction to one such orbit from an open neighborhood of other
 energy levels; amplitude, relative timing and an attracting synchronization
 law are not selected. This consolidates the exact P2 sector equivalence in
 [section 8](RELATIONAL_EXCHANGE_ADMISSION.md#8-comparing-the-premises-before-selecting-a-model) and the
-[existing reversible cotangent sector](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-phase-exchange),
+retired [reversible cotangent sector](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-phase-exchange),
 rather than introducing a new oscillator mechanism. The engine already
 admits `epi_weight=0`, with effective normalized `phase_weight=1`; that
 constitutive boundary is not inferred from a desire for sustained pulses.
@@ -872,13 +871,13 @@ owns invocation and immutable-record handling.
 **K3 relative-rate protocol v1 (2026-10-03).** This section specifies the
 conditional analytic prediction and uncertainty budget; the separate
 [bounded software response](#capacity-discriminator-sampled-response) tests
-that protocol. Compare exactly the two complete laws above: the native form row with phase row
+that protocol. Compare exactly the two complete laws of the [capacity-mediated alternative](RELATIONAL_EXCHANGE_ADMISSION.md#12-a-capacity-mediated-alternative-and-a-discriminating-intervention): the native form row with phase row
 `F_rel`, versus the same form row with `F_rel+Z`. Both hold the unit K3 support
 and capacities fixed, use the same `e>=0`, `w>0`, `beta>0` and structural clock,
 have no forcing or events, and evolve both form and phase in the regular chart.
 The capacity change defines **two matched initial preparations**, not two
 successive times on a freely evolving trajectory or an installed capacity law.
-Use the exact form/phase witness above, with capacities `(1,1,1)` and
+Use the exact form/phase witness of that section, with capacities `(1,1,1)` and
 `(1,1/2,1)`, respectively. No nodal readout is replaced by tetrad telemetry.
 
 The prepared geometry gives
@@ -1239,6 +1238,8 @@ Use the common-rotation-invariant contrast
 \chi=\theta_0-\frac{\theta_1+\theta_2}{2}.
 \]
 
+In this section `chi` is this phase contrast, not the coefficient combination
+`beta*(e/w)^2` that section 5 defines and section 9 reuses under that name.
 Use the common real lift fixed by the supplied preparation and retained by
 the admitted Euler segments. On this chart, the exact neighbor-midpoint identity gives
 `g_0=-chi/pi`. Thus the proposed phase observation directly determines the

@@ -14,7 +14,7 @@ alone assigns research work.
 <a id="connection-mechanisms-and-mediators"></a>
 ## 14. Connection mechanisms: mediation, reinforcement and primitive birth
 
-The [physical binding comparisons](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#physical-binding-and-interaction)
+The retired [physical binding comparisons](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#physical-binding-and-interaction)
 motivate a precise distinction. A channel of influence, a dynamically bound
 configuration and a primitive support event are different model claims.
 Existing interactions can organize a composite without creating a new
@@ -212,9 +212,7 @@ precursor interaction is an existing fine path, an explicitly supplied field
 or candidate relation, or a newly postulated support law. Relabeling a
 zero-weight edge or a globally read candidate as no prior interaction conceals
 that premise. A pre-material interpretation remains open until this state and
-law are justified and a prospective response is derived. The
-[sole queue](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate) admits that
-mechanism before extending the composite-identity experiment.
+law are justified and a prospective response is derived. The retired [execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate) admitted that mechanism before extending the composite-identity experiment.
 
 <a id="effective-link-admission"></a>
 ## 15. Sufficient conditions for a restoring effective link
@@ -357,7 +355,9 @@ rank-one form and strict coefficient. For two vertices with no interior, use
 `K` itself. The minimum phase contribution is
 `beta*k_ab*(v_b-v_a)^2/2`. This generalizes the
 [two-edge calculation](#mediated-restoring-geometry); it is static curvature,
-not a new pressure, conductance or instantaneous evolution law.
+not a new pressure, conductance or instantaneous evolution law. On an aligned
+unit path of length `ell` it is the series value `k_ab=1/ell`, and the
+two-edge `k_eff=1/2` is its case `ell=2`.
 
 Under the positive-capacity premises, the existing
 [local recovery theorem and sufficient basin](RELATIONAL_RECOVERY_AND_INTERACTION.md#relational-local-recovery)
@@ -539,9 +539,7 @@ under the full flow.
 
 The [effective-link controls](../../tests/physics/test_relational_effective_link.py)
 check these static identities and native response distinctions without treating
-finite arithmetic as the continuous capture proof. The
-[sole execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-owns subsequent work. Supplied fine support, model premises and preparation
+finite arithmetic as the continuous capture proof. The [research program](../RESEARCH_PROGRAM.md#research-current-question) owns subsequent work. Supplied fine support, model premises and preparation
 remain explicit; this result does not establish physical vacuum, autonomous
 substrate creation or a universal zero-pressure criterion.
 
@@ -623,8 +621,9 @@ interval. The common gap is consequently `s*2*pi/5`.
 The strict loss bound and positive capacities force `q=B_R*x_R=0` on the
 invariant zero-loss set. To preserve this condition, the unchanged form row
 requires `B_R*N_R*g_R=0`, so `N_R*g_R=a*1`. The identity
-`sum(H_i*g_i)=0` then gives `a*sum(H_i/nu_i)=0`, hence `a=0` and `g_R=0`.
-Rest makes that target invariant. Compactness and LaSalle's principle give
+`sum(H_i*g_i)=0` then gives `a*sum(H_i/nu_i)=0`, hence `a=0` and `g_R=0`:
+the [zero-loss lemma](RELATIONAL_DOMAIN_AND_CAPTURE.md#compactness-the-target-and-the-zero-loss-set)
+on the retained ring. Rest makes that target invariant. Compactness and LaSalle's principle give
 convergence. The [local law-class proof](RELATIONAL_DOMAIN_AND_CAPTURE.md#relational-sector-law-class)
 uses only connected support, positive capacities, a positive acute phase
 Hessian and the full-neighborhood strict loss bound for its Hurwitz step;

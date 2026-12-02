@@ -129,7 +129,7 @@ that break an imposed reflection. A negative cosine cut sum is a useful
 sufficient instability witness: the cut's indicator vector has that Hessian
 quadratic value and can be made orthogonal to the common phase by subtracting
 its mean. For two joined rings, opposite uniform rotations have stiffness
-`8*cos(a-A)` when the matching bridge gaps agree in cosine. A negative value
+`8*cos(a-A)` when the matching bridge gaps agree in cosine, with `a` and `A` the source and receiver port phases of [native formation](RELATIONAL_NATIVE_FORMATION.md), section 18. A negative value
 proves instability at an exact equilibrium; at a transient state it is only
 instantaneous phase curvature.
 
@@ -163,7 +163,9 @@ this ball. The quotient stays in a compact interior sublevel, its metric
 remains nonsingular, and the smooth law continues for all future time.
 The largest invariant set with zero loss has `Bx=0`. To retain that equality,
 `N*g` must be a common vector; `1^T H*g=0` and positive `H,N` force it to be
-zero. Sector uniqueness then gives precisely the reference phase shape.
+zero, by the argument of the
+[zero-loss lemma](RELATIONAL_DOMAIN_AND_CAPTURE.md#compactness-the-target-and-the-zero-loss-set).
+Sector uniqueness then gives precisely the reference phase shape.
 LaSalle's argument consequently gives convergence in this sufficient basin;
 the local Hurwitz result supplies exponential convergence near its limit.
 These statements do not give a graph-independent decay rate or an error
@@ -311,7 +313,7 @@ two ring circulations balance independently. Uniform form and these phases
 are therefore an equilibrium of the complete joined law.
 
 Only the geometry and balance accounting of the historical
-[contact study](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/COHERENT_PATTERN_CONTACT.md) are reused. Its supplied
+retired [contact study](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/COHERENT_PATTERN_CONTACT.md) are reused. Its supplied
 sine-law trajectories and maximum principle do not apply to this joint law.
 There is no support event during the experiment, imposed interaction force,
 phase driver, selector or retuned pressure. Joining is a supplied preparation.
@@ -492,8 +494,7 @@ A concrete obstruction prevents replacing each ring by only its mean and
 storage. Move the same impulse from node 1 to node 2. The donor mean,
 form norm, Dirichlet storage, phase geometry, capacities and port form are
 unchanged. Both receiver accelerations are now zero, because the donor port
-has zero initial velocity in both rows. Thus identical aggregate observations
-can have different transmitted responses. A reduced interaction description
+has zero initial velocity in both rows. Thus identical aggregate observations can have different transmitted responses, a fiber witness of the [projectability criterion](../FUNDAMENTAL_THEORY.md#projectability-criterion). A reduced interaction description
 must retain sufficient internal/port information or justify an appropriate
 memory term; this example does not prove that every reduction is impossible.
 The two donor mean derivatives already differ (`-e*epsilon/30` versus zero),

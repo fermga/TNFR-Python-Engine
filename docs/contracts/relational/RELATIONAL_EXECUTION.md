@@ -14,7 +14,7 @@ The [theory owner](../../../theory/nodal/RELATIONAL_EXCHANGE_ADMISSION.md#capaci
 states the joint-storage, independent-capacity and zero-phase-activity premises.
 No runtime flag implicitly substitutes this model for operator execution.
 
-The [resonance contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/docs/contracts/relational/SINE_RESPONSE_AND_MEMORY.md#sine-resonance) separately assesses the normalized-sine
+The retired [resonance contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/docs/contracts/relational/SINE_RESPONSE_AND_MEMORY.md#sine-resonance) separately assesses the normalized-sine
 comparison law. It does not interpret this native executor's spectrum or the
 configured RA operator as that law's frequency response.
 
@@ -58,13 +58,11 @@ reference report remains the exact-loss reference quantity.
 
 `storage_scale` is a required finite positive beta. Nonnegative EPI weight
 and positive phase weight use the native coefficient normalization once;
-`model.effective_weights` retains that normalized pair. Native staging and
-detached sine capture revalidate authoritative stored coefficients through the
+`model.effective_weights` retains that normalized pair. Native staging revalidates authoritative stored coefficients through the
 shared relational owner before field arithmetic or writes. Revalidation rejects
 Boolean, nonfinite and out-of-domain values without rescaling the mix again. Exact
 rational proof coefficients retain their values; native outputs also require
-binary64 representability. Field, storage/work, tangent and downstream native,
-reflected and detached sine calculations consume the normalized Python-rational
+binary64 representability. Field, storage/work, tangent and downstream native and reflected calculations consume the normalized Python-rational
 coefficients, including reconstructed NumPy
 integer payloads; the report retains the supplied model association without
 using its unnormalized payloads for those calculations.
@@ -76,8 +74,7 @@ Active/unknown Gamma and a simultaneous independent-pressure extension reject
 without invoking their callbacks; an overridden registry entry for `none`
 cannot hide forcing.
 
-The [phase-storage classification](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#native-phase-storage-classification)
-keeps the existing unit cosine-cost normalization. A mathematical choice
+The retired [phase-storage classification](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#native-phase-storage-classification) kept the unit cosine-cost normalization. A mathematical choice
 `U_phi=kappa*V_phi` with coefficient `beta_U` is represented by the single
 `storage_scale=beta_U*kappa`; the API does not add a redundant cost multiplier.
 Changing that product changes storage and phase rates while leaving the
@@ -236,8 +233,7 @@ this report and validates its field's node labels. It exports stored dataclass
 fields; the derived row-sum property can be recomputed from the stored Jacobian.
 No eigenmode classification, event selection, source, time step or live graph
 mutation is part of this observer. Its use in a
-[collective pulse study](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RELATIONAL_RETURN_PATH_GEOMETRY.md#shared-collective-pulse)
-keeps local modal evidence distinct from a maintained nonlinear oscillation.
+retired [collective pulse study](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RELATIONAL_RETURN_PATH_GEOMETRY.md#shared-collective-pulse) kept local modal evidence distinct from a maintained nonlinear oscillation.
 
 At an admitted uniform-form state, multiplying `generator` by the concatenated
 `field.form_rate + field.phase_rate` evaluates the ideal law's local second
@@ -484,7 +480,7 @@ validate acquisition or regenerate a producer; report-consuming scientific
 calculations retain their own primitive and evidence reconstruction contracts.
 It supplies no new CLI execution mode.
 [Usage](../../guides/relational/RELATIONAL_EXECUTION.md#observe-a-prepared-relational-pattern) belongs to the
-shared SDK guide; the [formed-object workflow](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/docs/guides/relational/SINE_PATTERNS.md#formed-object-sdk-workflow)
+shared SDK guide; the retired [formed-object workflow](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/docs/guides/relational/SINE_PATTERNS.md#formed-object-sdk-workflow)
 includes an exact zero-horizon export example.
 
 <a id="relational-attachment-observation"></a>

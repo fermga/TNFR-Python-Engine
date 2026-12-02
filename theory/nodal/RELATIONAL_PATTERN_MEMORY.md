@@ -14,12 +14,12 @@ or certificates.
 | --- | --- |
 | [Native mediated pattern dynamics](RELATIONAL_MEDIATOR_DYNAMICS.md) | One-, two- and three-port reduction, fast-limit premises, memory clocks and causal response. |
 | [Retained phase records and finite contact readout](RELATIONAL_PHASE_MEMORY.md) | Isolated recovery, phase records, contact/removal budgets and retained receiver means. |
-| [Eleven-node receiver formation bounds](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/archive/receiver/SINE_RECEIVER_FORMATION_BOUNDS.md) | Preparation-specific directional loss and formation obstructions. |
+| Retired: [Eleven-node receiver formation bounds](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/archive/receiver/SINE_RECEIVER_FORMATION_BOUNDS.md) | Preparation-specific directional loss and formation obstructions. |
 
 Exact elimination retains an independent hidden initial-state source; finite
 conservative memory does not become irreversible damping. Whole-support
 recovery and formation claims must retain the live environment. Related
-[sine formation results](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PATTERN_DYNAMICS.md#reading-map) and
+the retired [sine formation results](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PATTERN_DYNAMICS.md#reading-map) and
 [replica scale states](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-replica-inheritance) keep their
 own complete-law hypotheses.
 
@@ -183,7 +183,7 @@ interchangeable runtime mechanism:
 | [Derived EPI memory, sections 9.4 and 10.1](../DERIVED_EPI_MEMORY.md) | Separate visible/hidden quadratic storage and distinguish projected autonomy from lift invariance; the present joint metric and parity require their own derivation. |
 | [Derived form phase, section 21.1](DERIVED_FORM_PHASE.md#211-directed-form-rotation-and-exact-eliminated-state-memory) | Its exact negative kernel already excludes universal memory-kernel positivity; its directed diffusion adapter is not this joint law. |
 | [Cycle memory relaxation](../CYCLE_MEMORY_RELAXATION.md) | Configured delayed REMESH execution is distinct from eliminating current hidden coordinates; no finite delay is derived here. |
-| [Coupling winding persistence, section 51](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/COUPLING_WINDING_PERSISTENCE.md) | Carried C6 return-state correlations prevent loss of discrete constraints; they supply neither this continuous kernel nor a new active C6 campaign. |
+| Retired: [Coupling winding persistence, section 51](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/COUPLING_WINDING_PERSISTENCE.md) | Carried C6 return-state correlations prevent loss of discrete constraints; they supply neither this continuous kernel nor a new active C6 campaign. |
 
 ## 4. Symmetry supplies a finite-horizon approximation theorem
 
@@ -475,7 +475,7 @@ evaluates the preceding polynomials analytically and advances their triangular
 system through the shared Euler arithmetic. The
 [response runner](../../benchmarks/relational_memory_response.py) uses the full
 production `step_relational_exchange`, without adding a second nonlinear
-solver. The [prediction](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/relational_memory_response/result.prediction.json)
+solver. The retired [prediction](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/relational_memory_response/result.prediction.json)
 and [package-source archive](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/relational_memory_response/result.sources.zip)
 were frozen before the [reserved response](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/relational_memory_response/result.json).
 All TNFR Python sources and the three producer/helper files are archived with
@@ -531,8 +531,7 @@ The finite prediction therefore supplies a useful consequence of the existing
 law: generated internal differences improve prediction of the visible pattern,
 without a fitted memory kernel. It does not supply a smaller autonomous state,
 a runtime speedup, a new primitive field or physical identification. The
-bounded approximation gate is complete; the sole execution plan owns subsequent
-research rather than extending this into an accuracy or derivative campaign.
+bounded approximation gate is complete; the [research program](../RESEARCH_PROGRAM.md#research-current-question) owns subsequent research rather than extending this into an accuracy or derivative campaign.
 
 ## 8. Result and stopping boundary
 
@@ -574,7 +573,9 @@ composition nor an identification with physical constituents.
 
 ## Section link directory
 
-These aliases route existing citations to their substantive owner.
+These aliases route existing citations to the place where each section
+lives. An alias pinned to a commit leads to a retired chapter at its
+recovery commit; that chapter is not an owner of current statements.
 
 - <a id="pattern-memory-and-mediated-collective-geometry"></a>[Pattern memory and mediated collective geometry](#pattern-memory-and-mediated-collective-geometry)
 

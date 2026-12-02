@@ -43,7 +43,10 @@ B_0=-\tfrac12D_0,\qquad
 C_0=\begin{pmatrix}e/3&w/(\pi r)\\-w/(\beta\pi r)&0\end{pmatrix}.
 \]
 
-The Jacobian of the admitted full field has hidden row
+`D_0` and `B_0` are the diagonal and neighbor blocks of the
+[consensus tangent](RELATIONAL_RESPONSE_IDENTIFICATION.md#native-consensus-full-state-tangent)
+at a degree-two node: the mediator row has that form because both its
+neighbors share its phase. The Jacobian of the admitted full field has hidden row
 `z_m_dot=mu*D_0*z_m+mu*B_0*(z_0+z_5)`. Each visible port receives
 `nu*C_0*z_m`; its other instantaneous terms remain in the full visible block
 `A`. Here `z_0,z_5` denote the two form/phase port pairs within `y`, not
@@ -244,8 +247,7 @@ storage even when its visible trajectory effect becomes small. Its initial
 layer loss is retained by the full law; the reduction does not claim uniform
 storage or instantaneous-rate convergence at time zero.
 
-**Uniform attraction for the default coefficients.** The following explicit
-bound uses `e=w=1/2`, `beta=1`; it is not a uniform claim over all coefficients.
+**Uniform attraction for the reference coefficients.** The following explicit bound uses the default `e=w=1/2` and the supplied `beta=1`; it is not a uniform claim over all coefficients.
 For `|delta|<=1/2`, `|v|<=1/4`, write `f_delta(z)=A_0*z+R_delta(z)` with
 
 \[
@@ -710,7 +712,7 @@ or reduced executor.
 
 Return here to the native two-port model at the start of section 9, with
 `c=cos(2*pi/5)` and its original port quantity `r=1+2*c`.
-This `r` is distinct from the resultant ratio `rho=R/k` above.
+This `r` is distinct from the tube radius `rho` and from the three-port ratio `R/3` above.
 For that two-port single-intermediary model,
 the hidden eigenvalues solve
 `s^2+mu*e*s+mu^2*w^2/(beta*pi^2)=0`. They have negative real parts for the
@@ -789,12 +791,12 @@ unit edges, held capacities, explicit donor amplitude and binary64 arithmetic
 are retained in the tests. No stochastic preparation, new event selector or
 change to the nodal executor is involved. The mechanism is conditional mediated
 interaction with local recovery; primitive support origin and a finite capture
-prediction remain separate obligations in the sole execution plan.
+prediction remain separate obligations.
 
 <a id="mediator-orientation-scope"></a>
 ### Orientation sensitivity: winding sign is invisible at a single symmetric port
 
-The [magnetic binding comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#magnetic-binding-comparison)
+The retired [magnetic binding comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#magnetic-binding-comparison)
 asks whether a pattern's orientation changes its interaction. The present
 one-port-per-ring geometry has an exact limitation. Reflect the donor ring by
 `R=(1 4)(2 3)`, fixing port 0, mediator 10 and the entire receiving ring.
@@ -829,7 +831,7 @@ a justified geometric observation can remove the independent reflection
 symmetry. Their state, support and observation must be declared before such a
 claim is tested; new contacts also require fresh phase-domain admission.
 They are not an automatic extension of the single-port result. This comparison
-does not replace the finite mediator-capacity prediction in the sole queue.
+does not replace the finite mediator-capacity prediction that [section 10](#10-a-finite-causal-response-test-of-the-effective-connection) evaluates.
 
 <a id="finite-mediated-response"></a>
 ## 10. A finite causal-response test of the effective connection
@@ -847,7 +849,10 @@ and the exact initial acceleration imply
 
 With positive coefficients and nonzero epsilon, this difference is nonzero
 for every sufficiently small positive time. The first derivative vanishes
-at zero; a finite waiting interval does not follow. A threshold-based time
+at zero; a finite waiting interval does not follow. This is the
+[unique-path transfer](RELATIONAL_EFFECTIVE_CONNECTIONS.md#a-unique-shortest-path-gives-a-full-pair-causal-response)
+at length two: donor and receiver are joined only through the mediator, so
+the leading block is `(t^2/2)*P_50`. A threshold-based time
 of detection would be an observation policy, not an autonomous support event.
 The unperturbed equilibrium itself generates no signal. At zero mediator
 capacity, equal mediator initial states stay equal and the receiving dynamics
@@ -968,7 +973,7 @@ it would not promote the tolerance to a proved nonlinear or solver error bound.
 The [mediator instrument](../../benchmarks/relational_mediation_response.py)
 uses the shared coordinate-memory decomposition and Euler arithmetic for the
 prediction, and `step_relational_exchange` for the full nonlinear response.
-The [prediction](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/relational_mediation_response/result.prediction.json)
+The retired [prediction](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/relational_mediation_response/result.prediction.json)
 and [source archive](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/relational_mediation_response/result.sources.zip)
 were frozen before the [reserved response](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/relational_mediation_response/result.json).
 All declared gates passed on both grids without changing the preparation,
@@ -1004,7 +1009,7 @@ Execution used Python 3.13.6, NumPy 2.5.3, NetworkX 3.6.1, Windows AMD64,
 binary64 states, ascending node order, sorted unit edges and no randomness.
 The archive retains all 606 TNFR Python source files plus this producer;
 dependency versions are recorded separately. The
-[record tests](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/tests/physics/test_relational_mediation_response.py)
+retired [record tests](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/tests/physics/test_relational_mediation_response.py)
 check frozen evidence without rerunning its trajectories.
 
 This closes the bounded F4 question: a derived intermediary memory predicts

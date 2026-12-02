@@ -9,6 +9,7 @@ import pytest
 from tnfr.constants.aliases import ALIAS_DNFR, ALIAS_EPI, ALIAS_THETA, ALIAS_VF
 from tnfr.dynamics.bifurcation import compute_bifurcation_score, get_bifurcation_paths
 from tnfr.operators.definitions import SelfOrganization
+from tnfr.operators.metrics_basic import dissonance_metrics
 from tnfr.operators.nodal_equation import compute_d2epi_dt2
 from tnfr.operators.preconditions import OperatorPreconditionError
 from tnfr.types import Glyph
@@ -65,6 +66,56 @@ def test_contraction_suggestion_requires_readiness_and_form_strictly_below_half(
     assert get_bifurcation_paths(graph, 0) == [Glyph.ZHIR, Glyph.NUL, Glyph.IL]
     node[ALIAS_EPI[0]] = 0.5
     assert get_bifurcation_paths(graph, 0) == [Glyph.ZHIR, Glyph.IL]
+
+
+def test_supplied_readiness_is_used_without_reading_or_writing_the_stored_flag():
+    graph = _prepared_graph()
+    before = deepcopy(dict(graph.nodes(data=True)))
+    assert Glyph.IL in get_bifurcation_paths(graph, 1, ready=True)
+    assert dict(graph.nodes(data=True)) == before
+
+    graph.nodes[1]["_bifurcation_ready"] = True
+    before = deepcopy(dict(graph.nodes(data=True)))
+    assert get_bifurcation_paths(graph, 1, ready=False) == []
+    assert Glyph.IL in get_bifurcation_paths(graph, 1)
+    assert dict(graph.nodes(data=True)) == before
+    with pytest.raises(TypeError, match="ready"):
+        get_bifurcation_paths(graph, 1, ready=1)
+
+
+def test_dissonance_metrics_apply_the_one_readiness_rule_and_write_no_flag():
+    # The three samples give the acceleration 0.6 - 2*0.1 + 0 = 0.4.
+    graph = _prepared_graph()
+    metrics = dissonance_metrics(graph, 1, 0.2, 0.0)
+    assert metrics["d2epi"] == pytest.approx(0.4)
+    assert metrics["bifurcation_ready"] is False  # 0.4 does not exceed 0.5
+    assert metrics["viable_paths"] == []
+
+    graph.graph["OZ_BIFURCATION_THRESHOLD"] = 0.3
+    metrics = dissonance_metrics(graph, 1, 0.2, 0.0)
+    assert metrics["bifurcation_ready"] is True
+    assert "IL" in metrics["viable_paths"]
+    assert all("_bifurcation_ready" not in data for _, data in graph.nodes(data=True))
+
+
+def test_a_high_score_without_acceleration_opens_no_suggestion():
+    # The weighted score passes one half on pressure, capacity and form alone.
+    graph = nx.path_graph(3)
+    for node in graph:
+        graph.nodes[node].update(
+            {
+                ALIAS_EPI[0]: 0.9,
+                ALIAS_VF[0]: 2.0,
+                ALIAS_DNFR[0]: 1.0,
+                ALIAS_THETA[0]: 0.0,
+            }
+        )
+    metrics = dissonance_metrics(graph, 1, 1.0, 0.0)
+    assert metrics["bifurcation_score"] > 0.5 and metrics["bifurcation_active"]
+    assert metrics["d2epi"] == 0.0
+    assert metrics["bifurcation_ready"] is False
+    assert metrics["viable_paths"] == []
+    assert "_bifurcation_ready" not in graph.nodes[1]
 
 
 def test_score_can_exceed_half_without_any_acceleration():

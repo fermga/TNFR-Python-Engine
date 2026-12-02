@@ -28,11 +28,17 @@ structural frequency preserve convergence?
 Let `W` be a fixed symmetric nonnegative conductance matrix on a finite connected
 graph with at least two nodes. Write `d_i = sum_j W_ij`, `D = diag(d_i)`,
 `B = D-W`, and assume `d_i > 0` and `nu_i > 0` for every node. With
-`x = EPI`, the canonical EPI pressure gives
+`x = EPI`, the EPI channel alone with unit coefficient (`e=1`) gives
 
 ```text
 x' = -diag(nu) L_rw x = -diag(nu_i/d_i) Bx.
 ```
+
+Under another channel mixture the same statements hold in the time `e*t`:
+every rate below is multiplied by the effective EPI coefficient `e` (default
+`pi/(pi+1)^2`) and every step limit divided by it, while the other channels add
+the held source of the [forced support balance](FORCED_SUPPORT_BALANCE.md#1-the-reference-comes-from-the-existing-nodal-channels).
+The spectrum and step diagnostics of this chapter take the unit coefficient.
 
 Here `W` is read from the repository edge attribute `weight`, with unit
 conductance when `weight` is absent. The independent `length` attribute belongs
@@ -223,7 +229,10 @@ The fixed-graph theorem above does not cover:
   switching family, or time-dependent `nu_i` without the positive finite bounds
   treated below; nesting or REMESH;
 - zero-capacity nodes or disconnected effective conductance;
-- directed non-normal transport;
+- directed non-normal transport: its ideal analogue in the measure
+  `pi_i/nu_i` is stated in the
+  [directed chapter](TNFR_DIRECTED_NONNORMAL_DYNAMICS.md#6-structural-time-and-heterogeneous-capacity),
+  without a represented-coefficient certificate;
 - explicit finite-step stability;
 - convergence of every grammar-compliant operator word.
 
@@ -886,6 +895,20 @@ also requires declared fixed U3 neighbour sets and a forward-invariant common
 sign/kind domain. The certificate checks the observed neighbour sets, maps,
 identity admissions and pre/post diffusion metrics at every requested stage.
 
+The ideal all-target Reception map is one explicit-Euler step of this
+chapter's flow. Every row is `e_i^T + m(p_i^T-e_i^T)`, so the stage matrix is
+`I - m L_rw` on the unit-conductance support: the
+[modal window](#explicit-euler-modal-window) applies with `dt*nu_i = m` at
+every node, and each nonstationary mode is multiplied by `1 - m lambda_k`. The
+handler reads an unweighted mean, so on a weighted support the stage is a step
+of the unit-conductance flow and not of the weighted one that defines the
+certificate metric. Since `lambda_max <= 2`, with equality exactly on a
+bipartite support, every `0 < m < 1` contracts all nonstationary modes, while
+`m=1` on a bipartite support multiplies the alternating mode by `-1`: the
+disagreement gain is one and no asymptotic certificate is issued.
+[A control](../tests/physics/test_network_stage_stability.py) holds the
+identity on a weighted path, the four-cycle and the five-cycle.
+
 The represented fixed map is promoted only when its rational row sums preserve
 the consensus subspace exactly. Its repeated disagreement bound is
 `Gamma_Q^k`; weighted-mean drift and RA metric drift remain separate outputs.
@@ -926,7 +949,7 @@ is failure-atomic. Their committed primary channels are target-order invariant
 before the opaque pressure-refresh callback. IL contracts signed pressure
 magnitude and locks phase through one direct/stage kernel; its canonical
 structural `C(t)` fields remain distinct from auxiliary pressure-dispersion
-telemetry. OZ reduces snapshot-bound local and propagated pressure and advances
+telemetry. OZ sums snapshot-bound local and propagated pressure contributions and advances
 per-node RNG progress independently of target order. ZHIR binds phase and
 structural-acceleration telemetry to
 snapshot-bound temporal evidence and U4 context; AL/SHA share one timestamp

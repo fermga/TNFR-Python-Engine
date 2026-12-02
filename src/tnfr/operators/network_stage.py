@@ -119,6 +119,7 @@ from ._resonance_identity import (
 from .factor_contracts import (
     _resolve_coupling_flags,
     _resolve_dissonance_noise_mode,
+    _resolve_dissonance_noise_sigma,
     _resolve_transition_flags,
     resolve_runtime_operator_factors,
 )
@@ -4965,10 +4966,7 @@ def _propose_pointwise(
         from ._scale_operator_kernel import propose_scale_operator
 
         edge_aware = strict_bool(
-            snapshot.graph.get(
-                "EDGE_AWARE_ENABLED",
-                DEFAULTS.get("EDGE_AWARE_ENABLED", True),
-            ),
+            snapshot.graph.get("EDGE_AWARE_ENABLED", DEFAULTS["EDGE_AWARE_ENABLED"]),
             operator=glyph.value,
             label="EDGE_AWARE_ENABLED",
         )
@@ -4997,8 +4995,7 @@ def _propose_pointwise(
             epi_min=snapshot.graph.get("EPI_MIN", DEFAULTS.get("EPI_MIN", -1.0)),
             epi_max=snapshot.graph.get("EPI_MAX", DEFAULTS.get("EPI_MAX", 1.0)),
             epsilon=snapshot.graph.get(
-                "EDGE_AWARE_EPSILON",
-                DEFAULTS.get("EDGE_AWARE_EPSILON", 1e-12),
+                "EDGE_AWARE_EPSILON", DEFAULTS["EDGE_AWARE_EPSILON"]
             ),
             clip_mode=snapshot.graph.get("CLIP_MODE", "hard"),
             clip_soft_k=snapshot.graph.get("CLIP_SOFT_K", DEFAULTS["CLIP_SOFT_K"]),
@@ -6274,11 +6271,8 @@ def execute_dissonance_stage(
         configured_seed: int | None = None
         resolved_seed: int | None = None
         if _resolve_dissonance_noise_mode(snapshot.graph):
-            sigma = _finite_scalar(
-                snapshot.graph.get("OZ_SIGMA", 0.1),
-                operator=operator.name,
-                label="noise sigma",
-            )
+            # The shared resolver owns the declared default and the admission.
+            sigma = _resolve_dissonance_noise_sigma(snapshot.graph)
             if sigma > 0.0:
                 configured_seed = validate_graph_seed(snapshot)
                 resolved_seed = resolve_graph_seed(snapshot)

@@ -122,7 +122,7 @@ therefore gives
 ```text
 M_i'=(1-rho)*M_i+rho*S_i,       d_i'=(1-rho)*d_i,
 V_i'=f*V_i,                    e_i'=f*e_i,
-mu_i'=(1-c)*mu_i+c*eta_i,       a_i'=0.
+mu_i'=(1-c)*mu_i+c*eta_i,       theta_(i,-)'=theta_(i,+)'=mu_i'.
 ```
 
 These three mean rows and the unchanged kind are exactly one registered
@@ -372,8 +372,7 @@ of the admitted completion while these premises hold.
 
 Fresh Si has nonnegative normalized components. Uniform positive capacity
 makes its capacity term the full default normalized weight `alpha`, where
-`alpha>si_hi` (approximately `0.7585>0.5`). Consequently every unforced base
-decision is Coherence (IL), even if fine and coarse pressure maxima and Si
+`alpha>si_hi` (approximately `0.7585>0.5`). Consequently, by the [node-wise bound](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#sense-index-capacity-bound) of the selector owner, every unforced base decision is Coherence (IL), even if fine and coarse pressure maxima and Si
 values differ. This uses the default selector, which does not apply the
 parametric selector's soft repetition policy.
 
@@ -638,7 +637,8 @@ retention do not supply that conservation law.
 The actual Emission counter increments before comparison with five and
 resets only on an accepted AL. With an admitted nonnegative initial lag
 `a_i`, its first AL is on one-based call `max(1,6-a_i)`, then every sixth
-call. Reception never resets this counter, and AL has priority when both
+call: the [waiting recurrence](nodal/OPERATOR_PULSE_CLOSURE.md#equal-emission-waits)
+`q -> (q+1) mod (L+1)` at the limit `L=5`. Reception never resets this counter, and AL has priority when both
 lags exceed their limits. Hence each block receives an AL in every six
 consecutive successful calls. No assumption about a periodic phase
 controller or an externally supplied word is needed.

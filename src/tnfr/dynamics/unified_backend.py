@@ -13,7 +13,7 @@ import time
 from collections import OrderedDict
 from collections.abc import Mapping, Sequence
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from enum import Enum
 from numbers import Integral
 from typing import TYPE_CHECKING, Any
@@ -70,7 +70,7 @@ try:
         compute_phase_curvature,
         compute_phase_gradient,
         compute_structural_potential,
-        estimate_coherence_length,
+        estimate_coherence_length_with_provenance,
     )
 
     HAS_PHYSICS = True
@@ -513,11 +513,15 @@ class TNFRUnifiedBackend:
         if cached_fields is not None:
             return deepcopy(cached_fields)
 
+        # The length travels with its estimation method: a fit has
+        # path-length units and the spectral fallback is dimensionless.
+        length_provenance = asdict(estimate_coherence_length_with_provenance(graph))
         results = {
             "phi_s": compute_structural_potential(graph),
             "phase_gradient": compute_phase_gradient(graph),
             "phase_curvature": compute_phase_curvature(graph),
-            "coherence_length": estimate_coherence_length(graph),
+            "coherence_length": length_provenance.pop("value"),
+            "coherence_length_provenance": length_provenance,
             "backend": "tnfr-field-readers",
             "detached": True,
         }

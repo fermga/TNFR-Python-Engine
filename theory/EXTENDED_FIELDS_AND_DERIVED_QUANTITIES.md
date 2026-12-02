@@ -33,7 +33,7 @@ trigonometric and angular rounding.
 The implementation counts parallel neighbors once and self-loops once,
 uses successors on directed graphs, and includes zero-conductance edges.
 Isolates use an explicit zero convention. For reciprocal support, the
-[pair-cost and state-dependent metric identity](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#136-exact-state-dependent-metric-for-canonical-phase-pressure)
+retired [pair-cost and state-dependent metric identity](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#136-exact-state-dependent-metric-for-canonical-phase-pressure)
 relates this statistic to canonical phase pressure. A phase evolution law
 remains a separate premise; none is selected by this read-out.
 
@@ -117,10 +117,10 @@ $\Psi$ unifies two complementary aspects of the geometric sector:
 Both are instantaneous read-outs of primitive phase. Neither supplies a phase
 velocity or a confinement law. The harmonic coordinate interpretation and
 its graph-realizability obstructions are owned by the
-[variational note](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#3-harmonic-model-and-the-unresolved-nodal-correspondence).
+retired [variational note](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#3-harmonic-model-and-the-unresolved-nodal-correspondence).
 
 The pair can be embedded in the auxiliary rotation/gauge comparison described in
-[GAUGE_SYMMETRY_AND_UNIFICATION.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/GAUGE_SYMMETRY_AND_UNIFICATION.md); forming a
+the retired [GAUGE_SYMMETRY_AND_UNIFICATION.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/GAUGE_SYMMETRY_AND_UNIFICATION.md); forming a
 complex number alone does not derive a gauge law.
 
 **Implementation**: `src/tnfr/physics/unified.py` — `compute_complex_geometric_field()`.
@@ -267,8 +267,8 @@ the classifier returns `"unstable"` regardless of the other gates.
 |-------------------|-------|--------|
 | Mean $\vert \nabla\phi\vert $ gate | $\pi/16 \approx 0.196$ | Selected early-warning threshold; the exact kinematic bound is $\pi$ |
 | Maximum $\vert K_\phi\vert $ gate | $0.9\pi \approx 2.827$ | Selected margin within the exact wrapped bound $\pi$ |
-| Probe $\Phi_s$ drift gate | $\pi/2$ | Selected U6 policy, applied only when the probe runs |
-| Fitted $\xi_C$ category | relative to $\sqrt{\vert V\vert }$ | Heuristic: localized below $0.3\sqrt{\vert V\vert }$, extended above $1.2\sqrt{\vert V\vert }$ |
+| Probe $\Phi_s$ drift gate | $\pi/2$ | The numeric limit of the U6 drift policy, applied here to the maximum nodewise drift and only when the probe runs; U6 itself monitors the mean absolute drift |
+| Fitted $\xi_C$ category | relative to the largest reachable path distance $D$ | Heuristic for a fitted length only: localized below $0.3D$, extended above $1.2D$; the spectral fallback is not comparable |
 | Legacy Au-like curvature gate | $0.95\pi \approx 2.985$ | Compatibility policy |
 
 These outputs are a response signature for a specified graph and intervention.
@@ -403,7 +403,7 @@ emergent = net.emergent_fields()        # chirality, symmetry_breaking, coherenc
 ## Cross-References
 
 - Core tetrad: [FUNDAMENTAL_THEORY.md](FUNDAMENTAL_THEORY.md) §2
-- Gauge symmetry of $\Psi$: [GAUGE_SYMMETRY_AND_UNIFICATION.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/GAUGE_SYMMETRY_AND_UNIFICATION.md)
+- Gauge symmetry of $\Psi$: the retired [GAUGE_SYMMETRY_AND_UNIFICATION.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/GAUGE_SYMMETRY_AND_UNIFICATION.md)
 - Conservation laws: [STRUCTURAL_CONSERVATION_THEOREM.md](STRUCTURAL_CONSERVATION_THEOREM.md)
-- Variational principle: [TNFR_VARIATIONAL_PRINCIPLE.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md)
+- Variational principle: the retired [TNFR_VARIATIONAL_PRINCIPLE.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md)
 - Lyapunov stability: [STRUCTURAL_STABILITY_AND_DYNAMICS.md](STRUCTURAL_STABILITY_AND_DYNAMICS.md)

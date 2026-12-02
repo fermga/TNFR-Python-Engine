@@ -49,7 +49,7 @@ try:
         compute_phase_curvature,
         compute_phase_gradient,
         compute_structural_potential,
-        estimate_coherence_length,
+        estimate_coherence_length_with_provenance,
     )
 
     HAS_PHYSICS = True
@@ -65,6 +65,9 @@ class StructuralCacheEntry:
     grad_phi: dict[Any, float] = field(default_factory=dict)
     k_phi: dict[Any, float] = field(default_factory=dict)
     xi_c: float = 0.0
+    #: How ``xi_c`` was estimated: a fit has path-length units, the spectral
+    #: fallback is dimensionless.
+    xi_c_method: str = "unavailable"
     coherence: float = 0.0
     phase_sync: float = 0.0
     state_time: float | None = None
@@ -222,7 +225,8 @@ class StructuralCoherenceCache:
         phi_s = compute_structural_potential(G, alpha=2.0)
         grad_phi = compute_phase_gradient(G)
         k_phi = compute_phase_curvature(G)
-        xi_c = estimate_coherence_length(G)
+        xi_estimate = estimate_coherence_length_with_provenance(G)
+        xi_c = xi_estimate.value
 
         self._validate_field_map(phi_s, label="structural potential")
         self._validate_field_map(grad_phi, label="phase gradient")
@@ -242,6 +246,7 @@ class StructuralCoherenceCache:
             grad_phi=grad_phi,
             k_phi=k_phi,
             xi_c=xi_c_value,
+            xi_c_method=xi_estimate.method,
             coherence=coherence,
             phase_sync=phase_sync,
             state_time=self._read_state_time(G),
@@ -284,6 +289,7 @@ class StructuralCoherenceCache:
             grad_phi=dict(entry.grad_phi),
             k_phi=dict(entry.k_phi),
             xi_c=entry.xi_c,
+            xi_c_method=entry.xi_c_method,
             coherence=entry.coherence,
             phase_sync=entry.phase_sync,
             state_time=entry.state_time,

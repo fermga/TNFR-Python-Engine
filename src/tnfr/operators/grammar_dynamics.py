@@ -34,7 +34,11 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Sequence
 
-from ..config.operator_names import BIFURCATION_WINDOW, U2_DEBT_CAPACITY
+from ..config.operator_names import (
+    BIFURCATION_WINDOW,
+    HANDLER_CONTEXT_WINDOW,
+    U2_DEBT_CAPACITY,
+)
 from ..types import Glyph
 from .grammar_debt import (
     PRIOR_COHERENCE_KEY,
@@ -91,8 +95,10 @@ _CLOSURE_CODES = frozenset(_NAME_TO_CODE[n] for n in CLOSURES if n in _NAME_TO_C
 # Canonical fallback for incremental grammar; live execution admits IL separately.
 _FALLBACK_CODE = "IL"
 
-# How many recent glyphs to consider for incremental grammar context
-_DEFAULT_WINDOW = 6
+# How many recent glyphs the incremental checks read. U4a looks for its
+# handler in exactly this context, so the word validator applies the same
+# number and a validated word cannot stop at U4a half way.
+_DEFAULT_WINDOW = HANDLER_CONTEXT_WINDOW
 
 # ── data structures ───────────────────────────────────────────────────────
 

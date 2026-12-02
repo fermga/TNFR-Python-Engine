@@ -7,6 +7,7 @@ from fractions import Fraction
 import networkx as nx
 import pytest
 
+from tnfr.config.defaults_core import CORE_DEFAULTS
 from tnfr.constants.aliases import ALIAS_D2EPI, ALIAS_EPI
 from tnfr.operators.expansion import Expansion
 from tnfr.operators.metrics import expansion_metrics
@@ -158,7 +159,8 @@ def test_exact_nonzero_baselines_and_finite_output_admission():
 
 
 def test_boundary_policy_comparisons_are_explicit():
-    graph = _graph(acceleration=0.3)
+    # The boundary is the declared default, which a graph without the key reads.
+    graph = _graph(acceleration=CORE_DEFAULTS["VAL_BIFURCATION_THRESHOLD"])
     graph.graph["VAL_FRACTAL_RATIO_MIN"] = 1
     metrics = expansion_metrics(graph, 0, 1, 1)
     assert metrics["bifurcation_risk"] is False  # Strict acceleration threshold.

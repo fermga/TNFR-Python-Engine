@@ -4,8 +4,10 @@
 Run without arguments to print the current number and the next one. Run with
 ``--next``, or with that number, to rewrite the owners that the documentation
 gate cross-checks. The tool edits text only: it creates no commit, tag or
-release, and it does not write the release-specific prose of the citation
-abstract or of the archive description.
+release; ``scripts/release.py`` runs it as the first step of a release. The
+citation abstract and the archive description describe the project, so they
+change with its scope, not with each release: what a release contains belongs
+in its release notes.
 """
 
 from __future__ import annotations
@@ -18,10 +20,6 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MIRROR = ".github/agents/my-agent.md"
-PROSE_OWNERS = (
-    "CITATION.cff (abstract)",
-    ".zenodo.json (description)",
-)
 
 _NUMBER = re.compile(r"(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2,3}")
 _DAY = r"\d{4}-\d{2}-\d{2}"
@@ -182,7 +180,6 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{verb} {old} to {target}, dated {day.isoformat()}:")
     for relative in changed:
         print(f"  {relative}")
-    print("Write by hand what this release contains: " + "; ".join(PROSE_OWNERS) + ".")
     print("Then run: python scripts/check_documentation.py")
     return 0
 

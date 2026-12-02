@@ -234,8 +234,7 @@ and supplied counterexamples retain distinct evidence scopes.
 The joint-law analysis establishes the following conditional representation:
 canonical phase pressure has an exact state-dependent positive diagonal
 metric on its regular reciprocal-support domain. Its alignment cost and
-connection to current/curvature are derived once in
-[variational sections 13.6-13.7](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#136-exact-state-dependent-metric-for-canonical-phase-pressure).
+connection to current/curvature were derived in the retired [variational sections 13.6-13.7](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#136-exact-state-dependent-metric-for-canonical-phase-pressure).
 This supplies a geometric representation, not the missing phase clock or
 reciprocal EPI response. A separately supplied phase-only relaxation has a
 finite cost budget and cannot maintain the prism's internal amplitude under
@@ -505,7 +504,7 @@ also identify which apparent phase changes depend on the observer's frame.
 The missing equation is still the evolution or justified constitutive origin
 of `zeta` and any other primitive channels. Defining it retrospectively from
 the required circular motion would prescribe the answer. The source's clock,
-formation, perturbation response and autonomous selection remain G3 gates.
+formation, perturbation response and autonomous selection remain open obligations.
 
 Controls reuse the shared fine generator, phase support and regional budgets:
 [frame covariance](../../tests/physics/test_internal_phase_frame_scope.py) and
@@ -644,4 +643,4 @@ The controls have distinct responsibilities:
 | [Frame controls](../../tests/physics/test_internal_phase_frame_scope.py) | Passive basis covariance versus active changes of form; physical tangent in moving frames |
 | [Response theorem controls](../../tests/physics/test_phase_form_response_theorem.py) | Same-input solution and decay of full EPI preparation differences |
 | [Example 179](../../examples/08_emergent_geometry/179_phase_form_driven_response.py) | Finite numerical reproduction with explicit source, quadrature and represented-pressure residuals |
-| [Single G3 gate](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate) | Still-missing origin of the primitive source, clock and autonomous response |
+| [Research program](../RESEARCH_PROGRAM.md#research-current-question) | Still-missing origin of the primitive source, clock and autonomous response |

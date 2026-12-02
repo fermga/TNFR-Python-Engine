@@ -11,8 +11,7 @@ state, identity and complete laws, then traces claim dependencies and works
 through progressively richer examples. Return here for the maintained concept
 classification and to the linked technical owner for its definition or proof.
 
-**Canonical** means a maintained definition or execution contract, with its
-stated scope. It does not mean uniquely derived or physically established.
+**Canonical** has two scoped uses. Said of a file, registry or contract, it means the single maintained owner, with its stated scope. Said of a structural or dynamical claim, it means grounded in the operators and their grammar by execution or a proved realization, under the [constitutive premise](FUNDAMENTAL_THEORY.md#operator-grammar-constitutive-premise): a maintained law such as the native relational flow is not canonical in that second sense until that bridge exists. The suffix `_CANONICAL` on a constant names a configured default. None of these uses means uniquely derived or physically established.
 **Fundamental** refers to a primitive or an identity of a declared model;
 its premises remain revisable. **Emergence** needs a dynamical result, not
 only a computed quantity, configured event, nested graph or assigned label.
@@ -58,7 +57,7 @@ IDs and update the definition/proof owner before changing its summary.
 | [Structural potential (Phi_s)](#potential) | diagnostic | not-claimed | maintained |
 | [Phase gradient magnitude](#phase-gradient) | diagnostic | not-claimed | maintained |
 | [Circular phase curvature (K_phi)](#phase-curvature) | diagnostic | not-claimed | maintained |
-| [Coherence range (xi_C)](#coherence-length) | diagnostic | not-claimed | maintained |
+| [Coherence length (xi_C)](#coherence-length) | diagnostic | not-claimed | maintained |
 | [Structural currents and balance diagnostic](#balance-diagnostic) | diagnostic | not-claimed | maintained |
 | [Named structural operators](#operators) | constitutive | not-claimed | maintained |
 | [Grammar and automatic selection](#grammar) | policy | not-claimed | maintained |
@@ -167,7 +166,7 @@ IDs and update the definition/proof owner before changing its summary.
 - **Domain:** A node or specified region; collective representations retain constituents unless a justified reduction removes information.
 - **Premises:** Specify membership, identity, boundary interactions and the state and history needed for the proposed collective response. Distinguish preparing the organization from its acquisition under the model.
 - **Dependencies:** epi, capacity, phase, support
-- **Owner:** [Substrate and scale](FUNDAMENTAL_THEORY.md#29-assumed-substrate-and-emergence-between-scales).
+- **Owner:** [NFR definition](EMERGENT_ONTOLOGY.md#nfr-definition); [substrate and scale](FUNDAMENTAL_THEORY.md#29-assumed-substrate-and-emergence-between-scales).
 - **Evidence:** [Formation and identity obligations](EMERGENT_ONTOLOGY.md#11-nfr-formation-definition-birth-and-collective-dynamics).
 - **Implementation:** [SDK observation](../src/tnfr/sdk/simple.py).
 - **Tests:** [Observation scope](../tests/sdk/test_nfr_observation_scope.py).
@@ -251,7 +250,7 @@ IDs and update the definition/proof owner before changing its summary.
 - **Basis:** derived
 - **Emergence:** not-claimed
 - **Definition:** For S = E_D + beta*V, with E_D = sum_edges (x_i-x_j)^2/2 and V = sum_edges [1-cos(theta_j-theta_i)], the ideal balances are Sdot=-sum D_i and E_D_dot=-sum D_i+sum J_i. Count unordered edges once.
-- **Domain:** The selected native or baseline smooth-sine law on held unit support. With q=L*x, both have D_i=e*nu_i*q_i^2/d_i; native exchange is J_i=w*nu_i*q_i*g_i, while sine exchange is J_i=(w/pi)*(nu_i/d_i)*q_i*S_i.
+- **Domain:** The native law on held unit support. With q=B*x and B=D-A, D_i=e*nu_i*q_i^2/d_i and the exchange is J_i=w*nu_i*q_i*g_i. The retired smooth-sine comparison had its own exchange term.
 - **Premises:** Use one complete unforced continuous law with held support; boundary inputs and support-event jumps require their separate balance terms.
 - **Dependencies:** relational-law, nodal-equation, phase, capacity, support
 - **Owner:** [Joint balances](nodal/RELATIONAL_EXCHANGE_ADMISSION.md#3-complete-source-storage-and-mean-balances).
@@ -285,7 +284,7 @@ IDs and update the definition/proof owner before changing its summary.
 - **Basis:** derived
 - **Emergence:** conditional
 - **Definition:** Recovery restores a declared identity near it; formation reaches that identity from a preparation lacking it. Retention is an additional time-domain claim.
-- **Domain:** Each native recovery/capture or sine formation theorem retains its own support, loss, capacity and initial/target domains.
+- **Domain:** Each native recovery or capture theorem retains its own support, loss, capacity and initial/target domains.
 - **Premises:** Match the complete law, environment, clock and uncertainty throughout entry and any retained interval.
 - **Dependencies:** relational-law, nodal-equation, phase, capacity, support, storage-work, winding, nfr
 - **Owner:** [Native recovery](nodal/RELATIONAL_RECOVERY_AND_INTERACTION.md#relational-local-recovery).
@@ -502,7 +501,7 @@ IDs and update the definition/proof owner before changing its summary.
 
 <a id="coherence-length"></a>
 
-### Coherence range (xi_C)
+### Coherence length (xi_C)
 
 - **Status:** maintained
 - **Basis:** diagnostic
@@ -511,8 +510,8 @@ IDs and update the definition/proof owner before changing its summary.
 - **Domain:** A negative fitted log slope and a representable positive length give path-distance units. The tagged spectral fallback is dimensionless. Both methods can be unavailable.
 - **Premises:** Pressure-derived products and fallback rules specify the observation.
 - **Dependencies:** pressure, support
-- **Owner:** [Shared fit definition](NODAL_PARAMETER_FOUNDATIONS.md#52-one-coherence-fit-definition-across-implementations).
-- **Evidence:** [Correlation scope](MINIMAL_STRUCTURAL_DEGREES.md#44-correlation-length); [finite profile identities and observation limits](COHERENCE_OBSERVATION_FOUNDATIONS.md).
+- **Owner:** [Coherence length contract](../docs/STRUCTURAL_FIELDS_TETRAD.md#coherence-length).
+- **Evidence:** [Shared fit across implementations](NODAL_PARAMETER_FOUNDATIONS.md#52-one-coherence-fit-definition-across-implementations); [fit scope](MINIMAL_STRUCTURAL_DEGREES.md#44-correlation-length); [finite profile identities and observation limits](COHERENCE_OBSERVATION_FOUNDATIONS.md).
 - **Implementation:** [Estimator](../src/tnfr/physics/fields.py).
 - **Tests:** [Estimator provenance](../tests/sdk/test_nfr_observation_scope.py), [profile contract](../tests/physics/test_coherence_profile.py), [observation witnesses](../tests/physics/test_coherence_observation_scope.py).
 - **Limits:** Fit acceptance tests the slope sign and sampling policy. Assess the exponential shape separately using the profile and residuals. Static products alone cannot establish correlated fluctuations or predict evolution.
