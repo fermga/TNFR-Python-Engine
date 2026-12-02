@@ -2,14 +2,14 @@ cff-version: 1.2.0
 title: "TNFR-Python-Engine: Resonant Fractal Nature Theory Implementation"
 message: "If you use this software, please cite it as below."
 type: software
-version: "0.0.4"
-date-released: "2026-11-06"
+version: "0.0.5"
+date-released: "2026-12-02"
 authors:
   - given-names: "F. F."
     family-names: "Martinez Gamo"
     orcid: "https://orcid.org/0009-0007-6116-0613"
 repository-code: "https://github.com/fermga/TNFR-Python-Engine"
-url: "https://github.com/fermga/TNFR-Python-Engine/releases/tag/v0.0.4"
+url: "https://github.com/fermga/TNFR-Python-Engine/releases/tag/v0.0.5"
 # Project concept DOI (all versions); the URL above identifies this release.
 doi: "10.5281/zenodo.17602860"
 license: "MIT"

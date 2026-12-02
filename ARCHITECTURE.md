@@ -1,6 +1,6 @@
 # TNFR Python Engine Architecture
 
-**Python Engine 0.0.4**
+**Python Engine 0.0.5**
 
 This reference maps implementation responsibilities and execution boundaries.
 Start with the object's [state and execution boundary](#objects-state-and-execution),

@@ -1,6 +1,6 @@
 [project]
 name = "tnfr"
-version = "0.0.4"
+version = "0.0.5"
 description = "Python research engine for TNFR (Resonant Fractal Nature Theory): identity, dynamics and interactions of organized mathematical objects under declared nodal laws, with structural operators and their grammar as the mechanisms of change."
 readme = "README.md"
 requires-python = ">=3.10"
