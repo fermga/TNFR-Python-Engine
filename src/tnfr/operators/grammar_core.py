@@ -26,6 +26,7 @@ from .._exact_time import finite_represented_real
 from ..config.operator_names import (
     BIFURCATION_WINDOW,
     CANONICAL_OPERATOR_NAMES,
+    HANDLER_CONTEXT_WINDOW,
     U2_DEBT_CAPACITY,
 )
 from ..config.parsing import parse_bool
@@ -85,8 +86,8 @@ class GrammarValidator:
 
     The policies are motivated and constrained by:
     - Nodal equation: ∂EPI/∂t = νf · ΔNFR(t)
-    - Canonical invariants (AGENTS.md §3)
-    - Formal contracts (AGENTS.md §4)
+    - Canonical invariants (AGENTS.md §8)
+    - Operator and grammar contracts (AGENTS.md §3)
 
     Calibrated word policies do not replace live operator gates or trajectory
     theorems. Their derivation limits are documented in the grammar scope note.
@@ -326,10 +327,14 @@ class GrammarValidator:
     ) -> tuple[bool, str]:
         """Validate U4a: Bifurcation triggers need handlers.
 
-        This word policy requires a declared handler (THOL or IL) whenever
-        a trigger-role operator occurs. A name neither establishes an observed
-        threshold crossing nor proves a bifurcation or successful stabilization.
-        Temporal evidence and live operator admission remain separate.
+        Each trigger-role operator needs a declared handler (THOL or IL)
+        among the ``HANDLER_CONTEXT_WINDOW`` operations before it or anywhere
+        after it in the word. This is the rule the incremental check applies
+        to a node that starts the word without retained history, so a word
+        admitted here cannot be stopped by U4a while it executes. A name
+        neither establishes an observed threshold crossing nor proves a
+        bifurcation or successful stabilization. Temporal evidence and live
+        operator admission remain separate.
 
         Parameters
         ----------
@@ -341,35 +346,46 @@ class GrammarValidator:
         tuple[bool, str]
             (is_valid, message)
         """
-        # Check if sequence contains bifurcation triggers
-        trigger_ops = [
-            _operator_name(op)
-            for op in sequence
-            if _operator_name(op) in (BIFURCATION_TRIGGERS)
+        names = [_operator_name(op) for op in sequence]
+        triggers = [
+            index for index, name in enumerate(names) if name in BIFURCATION_TRIGGERS
         ]
 
-        if not trigger_ops:
+        if not triggers:
             # No triggers = U4a not applicable
             return True, "U4a: not applicable (no bifurcation triggers)"
 
-        # Check for handlers
-        handler_ops = [
-            _operator_name(op)
-            for op in sequence
-            if _operator_name(op) in (BIFURCATION_HANDLERS)
+        handlers = [
+            index for index, name in enumerate(names) if name in BIFURCATION_HANDLERS
+        ]
+        last_handler = handlers[-1] if handlers else -1
+        uncovered = [
+            index
+            for index in triggers
+            if last_handler < index
+            and not any(
+                index - HANDLER_CONTEXT_WINDOW <= handler < index
+                for handler in handlers
+            )
         ]
 
-        if not handler_ops:
+        if uncovered:
+            listed = ", ".join(
+                f"{names[index]} at position {index}" for index in uncovered
+            )
             return (
                 False,
                 (
-                    "U4a violated: bifurcation triggers "
-                    f"{trigger_ops} present without handler. "
+                    f"U4a violated: bifurcation trigger {listed} has no handler "
+                    f"among the previous {HANDLER_CONTEXT_WINDOW} operations or "
+                    "later in the word. "
                     "No temporal threshold or trajectory outcome was evaluated. "
                     f"Add: {sorted(BIFURCATION_HANDLERS)}"
                 ),
             )
 
+        trigger_ops = [names[index] for index in triggers]
+        handler_ops = [names[index] for index in handlers]
         return (
             True,
             (

@@ -361,7 +361,9 @@ their separately stated assumptions.
 For a complete smooth law `z'=F(z)` and observation `y=O(z)`, the initial
 observed rate is `D O(z) F(z)`. A necessary condition for an autonomous
 first-order law in `y` is that this rate agree on every admitted fiber
-`O(z)=y`. Existence, uniqueness and domain/event behavior are additional
+`O(z)=y`, the
+[projectability criterion](FUNDAMENTAL_THEORY.md#projectability-criterion).
+Existence, uniqueness and domain/event behavior are additional
 requirements. The
 [same-law coherence tangent](COHERENCE_OBSERVATION_FOUNDATIONS.md#51-same-full-tetrad-and-law-different-length-derivative)
 violates that fiber condition even after retaining the expanded static

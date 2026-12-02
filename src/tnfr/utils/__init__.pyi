@@ -103,9 +103,6 @@ from .numeric import (
     similarity_abs,
     within_range,
 )
-from .topology import compute_fiedler_value as compute_fiedler_value
-from .topology import compute_k_top_spectral as compute_k_top_spectral
-from .topology import compute_laplacian_spectrum as compute_laplacian_spectrum
 
 __all__ = (
     "IMPORT_LOG",
@@ -206,9 +203,6 @@ __all__ = (
     "CallbackManager",
     "callback_manager",
     "CallbackSpec",
-    "compute_k_top_spectral",
-    "compute_laplacian_spectrum",
-    "compute_fiedler_value",
 )
 
 def get_lock(name: str, /) -> Lock: ...

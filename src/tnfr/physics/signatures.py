@@ -115,7 +115,11 @@ def compute_element_signature(
         - signature_class: stable/marginal/unstable, or unavailable when the
           complete diagnostic classification cannot be assessed
         - signature_scope: finite probe response or unperturbed snapshot
-        - potential_drift_assessed: whether the declared probe tested U6 drift
+        - potential_drift_assessed: whether the declared probe tested the
+          maximum nodewise drift against the numeric limit of U6
+        - potential_drift_ok: that comparison, or None when no probe ran. U6
+          itself monitors the mean absolute drift, reported here as
+          phi_s_mean_abs_drift
 
     Notes
     -----
@@ -223,8 +227,10 @@ def compute_element_signature(
         "extended",
     }
 
-    # A failed U6 probe is a hard failure of this finite response. The other
-    # labels remain heuristic summaries of the declared snapshot/probe only.
+    # A failed drift probe is a hard failure of this finite response. It gates
+    # the maximum nodewise drift at the numeric limit of U6, which is stricter
+    # than U6's own mean statistic. The other labels remain heuristic
+    # summaries of the declared snapshot/probe only.
     if potential_drift_ok is False:
         signature_class = "unstable"
     elif not signature_available:

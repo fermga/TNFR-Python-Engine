@@ -689,13 +689,8 @@ def render_contract_table() -> str:
         "| --- | --- | --- | --- | --- | --- | --- |",
     ]
     for c in contracts:
-        name = (
-            "Self-organization"
-            if c.english_name == "SelfOrganization"
-            else c.english_name
-        )
         values = (
-            name,
+            c.display_name,
             c.name,
             c.glyph,
             c.primary_channel.value,

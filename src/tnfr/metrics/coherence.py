@@ -1729,13 +1729,27 @@ def _si_chunk_stats(
     return total, count, hi_count, lo_count
 
 
+def _record_si_unavailable(hist: MutableMapping[str, list[Any]]) -> None:
+    """Append the explicit unavailable sample to the three Si series."""
+
+    for key in ("Si_mean", "Si_hi_frac", "Si_lo_frac"):
+        hist[key].append(None)
+
+
 def _aggregate_si(
     G: TNFRGraph,
-    hist: MutableMapping[str, list[float]],
+    hist: MutableMapping[str, list[Any]],
     *,
     n_jobs: int | None = None,
 ) -> None:
-    """Aggregate Si statistics across nodes."""
+    """Aggregate the stored Si of the nodes that carry one.
+
+    The three series receive one sample together, so they stay aligned with
+    the step. Without any stored Si, including an empty graph, that sample is
+    ``None``: an absent observation is not a zero mean, and a zero low
+    fraction would read as a passing value. Readers keep that availability;
+    the delayed-mixing gate does not evaluate a window that holds one.
+    """
 
     thresholds = resolve_selector_thresholds(G)
     si_hi, si_lo = thresholds["si_hi"], thresholds["si_lo"]
@@ -1743,9 +1757,7 @@ def _aggregate_si(
 
         node_ids = list(G.nodes)
         if not node_ids:
-            hist["Si_mean"].append(0.0)
-            hist["Si_hi_frac"].append(0.0)
-            hist["Si_lo_frac"].append(0.0)
+            _record_si_unavailable(hist)
             return
 
         sis = []
@@ -1772,9 +1784,7 @@ def _aggregate_si(
                 hist["Si_hi_frac"].append(float(hi_frac))
                 hist["Si_lo_frac"].append(float(lo_frac))
             else:
-                hist["Si_mean"].append(0.0)
-                hist["Si_hi_frac"].append(0.0)
-                hist["Si_lo_frac"].append(0.0)
+                _record_si_unavailable(hist)
             return
 
         if n_jobs is not None and n_jobs > 1:
@@ -1804,9 +1814,7 @@ def _aggregate_si(
             hist["Si_hi_frac"].append(hi_count / count)
             hist["Si_lo_frac"].append(lo_count / count)
         else:
-            hist["Si_mean"].append(0.0)
-            hist["Si_hi_frac"].append(0.0)
-            hist["Si_lo_frac"].append(0.0)
+            _record_si_unavailable(hist)
     except (KeyError, AttributeError, TypeError) as exc:
         logger.debug("Si aggregation failed: %s", exc)
 

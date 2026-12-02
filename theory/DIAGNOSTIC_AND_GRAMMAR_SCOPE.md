@@ -320,6 +320,9 @@ and acceleration normalizers and score weights; engine-owned snapshots are
 released even after failure. This prevents past maxima from silently changing
 a later decision, but does not recompute the underlying pressure or Si. Missing
 Si retains the explicit baseline 0.5; missing pressure/acceleration retains zero.
+That baseline is a controller default, not an observation: the recorded Si
+statistics of a step in which no node carries a stored Si are an explicit
+unavailable sample, never a zero mean or a zero low fraction.
 Finite Si is clipped to [0,1]. These defaults, thresholds, hysteresis, repetition
 and lag rules remain controller choices, not deductions from the nodal equation.
 The [decision controls](../tests/test_selector_decision_admission.py) test this

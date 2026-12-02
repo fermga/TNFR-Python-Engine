@@ -548,7 +548,11 @@ def dissonance_metrics(
     d2epi = compute_d2epi_dt2(G, node)
 
     # 2. Quantitative bifurcation score (not just boolean)
-    bifurcation_threshold = float(G.graph.get("OZ_BIFURCATION_THRESHOLD", 0.5))
+    from ._thol_config import resolve_bifurcation_threshold
+
+    bifurcation_threshold = resolve_bifurcation_threshold(
+        G.graph, "OZ_BIFURCATION_THRESHOLD", operator="Dissonance"
+    )
     bifurcation_score = compute_bifurcation_score(
         d2epi=d2epi,
         dnfr=dnfr_after,

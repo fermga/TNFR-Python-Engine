@@ -222,6 +222,11 @@ class CoreDefaults:
     NODAL_EQUATION_CLIP_AWARE: bool = True
     NODAL_EQUATION_TOLERANCE: float = 1e-9
     ZHIR_THRESHOLD_XI: float = ZHIR_THRESHOLD_XI_CANONICAL
+    # Advisory acceleration thresholds of Mutation and Dissonance. The shared
+    # override BIFURCATION_THRESHOLD_TAU, when set, replaces each of them and
+    # THOL_BIFURCATION_THRESHOLD below. Selected telemetry policies.
+    ZHIR_BIFURCATION_THRESHOLD: float = 0.5
+    OZ_BIFURCATION_THRESHOLD: float = 0.5
     # THOL (Self-organization) vibrational metabolism parameters
     THOL_METABOLIC_ENABLED: bool = True
     THOL_METABOLIC_GRADIENT_WEIGHT: float = COUPLING_MODERATE  # 1/(2π) ≈ 0.159

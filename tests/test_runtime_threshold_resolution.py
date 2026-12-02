@@ -13,6 +13,7 @@ from tnfr.dynamics.adaptation import adapt_vf_after_structural_stability
 from tnfr.dynamics.coordination import coordinate_global_local_phase
 from tnfr.dynamics.selectors import _default_selector_logic
 from tnfr.metrics.coherence import _aggregate_si
+from tnfr.operators.remesh import _extra_gating_ok
 from tnfr.selector import _selector_thresholds
 
 
@@ -106,6 +107,53 @@ def test_invalid_selector_policy_rejects_consistently_before_writes(value, consu
 
     assert dict(graph.nodes(data=True)) == before_nodes
     assert history == _history()
+
+
+@pytest.mark.parametrize("missing", ["every node", "empty graph"])
+def test_absent_sense_index_is_not_recorded_as_a_zero_sample(missing):
+    graph = _pair()
+    if missing == "empty graph":
+        graph.remove_nodes_from(list(graph))
+    else:
+        for node in graph:
+            del graph.nodes[node]["Si"]
+    history = _history()
+
+    _aggregate_si(graph, history)
+
+    # No mean of nothing, and no low fraction that would read as passing.
+    assert history == {key: [None] for key in _history()}
+
+
+@pytest.mark.parametrize("sample,evaluated", [(0.0, True), (None, False)])
+def test_delayed_mixing_gate_does_not_evaluate_an_unavailable_window(sample, evaluated):
+    # A measured zero high fraction fails the gate; an unavailable sample
+    # leaves the criterion unevaluated, like a history shorter than the window.
+    cfg = {
+        "REMESH_MIN_PHASE_SYNC": 0.0,
+        "REMESH_MAX_GLYPH_DISR": 1.0,
+        "REMESH_MIN_SIGMA_MAG": 0.0,
+        "REMESH_MIN_KURAMOTO_R": 0.0,
+        "REMESH_MIN_SI_HI_FRAC": 0.5,
+    }
+    history = {"Si_hi_frac": [0.0, sample, 0.0]}
+
+    assert _extra_gating_ok(history, cfg, 3) is not evaluated
+    assert _extra_gating_ok({"Si_hi_frac": [1.0, 1.0, 1.0]}, cfg, 3) is True
+    assert _extra_gating_ok({"Si_hi_frac": [1.0, sample]}, cfg, 3) is True
+    with pytest.raises(ValueError):
+        _extra_gating_ok({"Si_hi_frac": [1.0, float("nan"), 1.0]}, cfg, 3)
+
+
+def test_sense_index_statistics_use_only_the_nodes_that_carry_one():
+    graph = _pair()
+    del graph.nodes[1]["Si"]
+    history = _history()
+
+    _aggregate_si(graph, history)
+
+    assert history["Si_mean"] == [0.6]
+    assert len(history["Si_hi_frac"]) == len(history["Si_lo_frac"]) == 1
 
 
 def test_resolved_selector_policy_is_detached_and_observes_in_place_overrides():

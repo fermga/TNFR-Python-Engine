@@ -58,7 +58,9 @@ owns the complete result and implementation inventory.
 | Apply or realize an event | Target marks, discrete context, temporal evidence, consumed state and continuation law in the [operator occurrence contract](OPERATOR_MECHANISMS.md#nfr-operator-realization-and-occurrence) | A supplied instantaneous map, continuous actuation and autonomous occurrence have different state, work and clock obligations. |
 
 For a proposed collective state, first test whether states with the same
-observation have the same observed derivative. If not, retain the missing
+observation have the same observed derivative, the
+[projectability criterion](FUNDAMENTAL_THEORY.md#projectability-criterion).
+If not, retain the missing
 association, derive memory under an admitted elimination, or state the closure
 obstruction. If they do, check finite evolution, domain boundaries and events
 before asserting exact closure. The tetrad remains a diagnostic observation;
@@ -729,6 +731,19 @@ nonzero represented resultant has a reported numerical direction; the former
 the evidence marks curvature unavailable and numeric curvature/full-field
 adapters raise `UndefinedPhaseCurvatureError`. The gradient remains available;
 an isolated node has the explicit empty-neighborhood zero convention.
+
+On the regular branch the curvature is the phase reading of the pressure with
+the opposite sign, `K_phi,i=-pi*g_phi,i`: both wrap the angle between a node's
+phase and the direction of its neighbor resultant
+([section 2.1](#21-the-implemented-pressure-is-a-specified-relational-map)).
+The curvature is therefore not independent of the default pressure. With
+uniform form and capacity the default coefficients give `p=-K_phi/(pi+1)`,
+and at a fixed kernel `Phi_s=B_G*p` inherits that linear dependence. This is
+an identity between two read-outs of one state, not a law: the pressure and
+the curvature are computed by separate kernels, which differ at an exactly
+zero resultant (zero phase pressure against unavailable curvature). A
+[control](../tests/test_phase_pressure_curvature_identity.py) holds them
+equal where both are defined.
 
 Exact summation of materialized components is not exact transcendental
 evaluation or a conditioning guarantee. For example, represented phases

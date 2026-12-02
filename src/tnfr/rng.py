@@ -18,7 +18,7 @@ from .utils import ScopedCounterCache, _SeedHashCache, build_cache_manager, get_
 MASK64 = 0xFFFFFFFFFFFFFFFF
 
 _RNG_LOCK = get_lock("rng")
-_DEFAULT_CACHE_MAXSIZE = int(DEFAULTS.get("JITTER_CACHE_SIZE", 128))
+_DEFAULT_CACHE_MAXSIZE = int(DEFAULTS["JITTER_CACHE_SIZE"])
 _CACHE_MAXSIZE = _DEFAULT_CACHE_MAXSIZE
 _CACHE_LOCKED = False
 

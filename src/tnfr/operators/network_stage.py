@@ -119,6 +119,7 @@ from ._resonance_identity import (
 from .factor_contracts import (
     _resolve_coupling_flags,
     _resolve_dissonance_noise_mode,
+    _resolve_dissonance_noise_sigma,
     _resolve_transition_flags,
     resolve_runtime_operator_factors,
 )
@@ -6274,11 +6275,8 @@ def execute_dissonance_stage(
         configured_seed: int | None = None
         resolved_seed: int | None = None
         if _resolve_dissonance_noise_mode(snapshot.graph):
-            sigma = _finite_scalar(
-                snapshot.graph.get("OZ_SIGMA", 0.1),
-                operator=operator.name,
-                label="noise sigma",
-            )
+            # The shared resolver owns the declared default and the admission.
+            sigma = _resolve_dissonance_noise_sigma(snapshot.graph)
             if sigma > 0.0:
                 configured_seed = validate_graph_seed(snapshot)
                 resolved_seed = resolve_graph_seed(snapshot)

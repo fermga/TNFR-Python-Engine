@@ -144,11 +144,6 @@ from .numeric import (
     similarity_abs,
     within_range,
 )
-from .topology import (
-    compute_fiedler_value,
-    compute_k_top_spectral,
-    compute_laplacian_spectrum,
-)
 
 __all__ = (
     "IMPORT_LOG",
@@ -249,10 +244,6 @@ __all__ = (
     "CallbackManager",
     "callback_manager",
     "CallbackSpec",
-    # Topology / spectral analysis (experimental, U6 research)
-    "compute_k_top_spectral",
-    "compute_laplacian_spectrum",
-    "compute_fiedler_value",
 )
 
 #: Mapping of dynamically proxied names to the runtime types they expose.

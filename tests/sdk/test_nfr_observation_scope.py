@@ -170,13 +170,33 @@ def test_unrepresentable_stored_channel_cannot_be_reported_as_zero(channel):
     nx.set_node_attributes(network.G, Fraction(1, 10**400), channel)
     report = network.nfr()
     if channel == "phase":
-        assert report["triad"]["phase_sync"] is None
+        assert report["triad"]["kuramoto_R"] is None
     elif channel == "nu_f":
         assert report["triad"]["vf_mean"] is None
         assert report["dynamic_telemetry_available"] is False
     else:
         assert report["dynamic_telemetry_available"] is False
         assert report["depi_dt_status"] == "recorded_rate_unavailable"
+
+
+def test_triad_reports_the_kuramoto_order_under_its_own_name():
+    # Phases 0 and pi/2: the order is cos(pi/4), while the dispersion index
+    # that the history records as phase_sync is 1/(1 + (pi/4)^2). One name
+    # cannot carry both quantities.
+    network = _pair()
+    network.G.nodes[1]["phase"] = math.pi / 2
+    report = network.nfr()
+
+    assert report["triad"]["kuramoto_R"] == pytest.approx(math.cos(math.pi / 4))
+    assert "phase_sync" not in report["triad"]
+
+    from tnfr.gamma import kuramoto_R_psi
+    from tnfr.observers import phase_sync
+
+    detached = deepcopy(network.G)
+    assert kuramoto_R_psi(detached)[0] == pytest.approx(report["triad"]["kuramoto_R"])
+    assert phase_sync(detached) == pytest.approx(1 / (1 + (math.pi / 4) ** 2))
+    assert phase_sync(detached) != pytest.approx(report["triad"]["kuramoto_R"])
 
 
 def test_finite_signed_form_mean_does_not_overflow_its_unscaled_sum():
@@ -206,7 +226,7 @@ def test_textual_stored_channels_are_not_reconstructed_as_real_observations(chan
     nx.set_node_attributes(network.G, "1.0", channel)
     report = network.nfr()
     if channel == "phase":
-        assert report["triad"]["phase_sync"] is None
+        assert report["triad"]["kuramoto_R"] is None
     elif channel == "nu_f":
         assert report["triad"]["vf_mean"] is None
     else:

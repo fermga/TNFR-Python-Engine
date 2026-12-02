@@ -29,7 +29,7 @@ and [scope of the thirteen operators](https://github.com/fermga/TNFR-Python-Engi
 | Status | Scope |
 | --- | --- |
 | Established | Conditional theorems and finite engine studies cover coordination, memory, interaction and change of scale. [Worked results](#what-the-research-establishes) |
-| Foundations | Four pillars (operator causality, sufficient state versus observation, persistent organizational identity and justified model selection) have [reviewed resolutions](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/research_prerequisites.json) for a [prepared native organization](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision): two five-node rings joined by one supplied bridge, with evolving capacity, local recovery and transmitted response |
+| Foundations | Four pillars (operator causality, structure and observation, persistent organization, and justified model and research selection) have [reviewed resolutions](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/research_prerequisites.json) for a [prepared native organization](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision): two five-node rings joined by one supplied bridge, with evolving capacity, local recovery and transmitted response |
 | Open | Which local decisions can sustain and repair a collective identity under one law, whether a fundamental law is uniquely selected, and how to identify an observable with measured physics |
 
 The four resolutions cover the continuous mechanisms of that prepared

@@ -1950,7 +1950,10 @@ class Network:
             if frequencies is not None and n
             else None
         )
-        phase_sync = (
+        # Kuramoto order of the stored phases, computed detached from the live
+        # caches. It is the quantity the history records as ``kuramoto_R``,
+        # not the dispersion index recorded as ``phase_sync``.
+        kuramoto_r = (
             float(abs(np.mean(np.exp(1j * np.asarray(thetas)))))
             if thetas is not None and n and np is not None
             else None
@@ -1992,7 +1995,7 @@ class Network:
             "triad": {
                 "epi_mean": epi_mean,
                 "vf_mean": vf_mean,
-                "phase_sync": phase_sync,
+                "kuramoto_R": kuramoto_r,
             },
             "n_nodes": n,
             "scope": (

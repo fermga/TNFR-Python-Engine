@@ -261,8 +261,9 @@ GRAMMAR_RULES: tuple[GrammarRule, ...] = (
         rule_id="U4a",
         name="Bifurcation Dynamics — triggers need handlers",
         physics="Operators assigned the U4a trigger role require a registered "
-        "handler. The label-level rule does not itself establish a measured "
-        "crossing of ∂²EPI/∂t² > τ or its absorption.",
+        "handler in their recent context or later in the validated word. The "
+        "label-level rule does not itself establish a measured crossing of "
+        "∂²EPI/∂t² > τ or its absorption.",
         operator_sets=("BIFURCATION_TRIGGERS", "BIFURCATION_HANDLERS"),
         invariant=4,
         pdf_reference="Bifurcación y mutación — OZ → [ZHIR / NUL]",
@@ -525,11 +526,15 @@ GRAMMAR_BASES = MappingProxyType(
             ),
             GrammarBasis(
                 GrammarBasisKind.POLICY,
-                "Registered triggers require handler coverage, not a claimed measured threshold crossing.",
-                ("word or incremental execution context",),
+                "A registered trigger requires a handler among the retained recent operations or later in the validated word, not a claimed measured threshold crossing.",
+                (
+                    "word or incremental execution context",
+                    "the word validator and the incremental check apply the same context window",
+                ),
                 (
                     ("triggers", "BIFURCATION_TRIGGERS"),
                     ("handlers", "BIFURCATION_HANDLERS"),
+                    ("handler_context_window", "HANDLER_CONTEXT_WINDOW"),
                 ),
                 "tnfr.config.physics_derivation.derive_bifurcation_handlers_from_physics",
             ),
@@ -752,7 +757,7 @@ FORMAL_SYNTAX_SCHEMA: dict[str, tuple[str, ...]] = {
 
 
 class ChomskyClass(str, Enum):
-    """Chomsky-hierarchy class of a glyphic structure (examples 139-144)."""
+    """Chomsky-hierarchy class of a glyphic structure."""
 
     REGULAR = "regular"  # concatenation / union / Kleene star
     CONTEXT_FREE = "context_free"  # nesting (Dyck), THOL[...]
@@ -762,7 +767,7 @@ class StructuralType(str, Enum):
     """The five canonical glyphic structure types (TNFR.pdf "Tabla comparativa").
 
     This is the canonical structural typology — a sequence's shape, determinable
-    from the operator stream alone (examples 143-144). It is distinct from the
+    from the operator stream alone. It is distinct from the
     application *domain* of a sequence (therapeutic, educational, …), which is a
     separate axis tracked by the ``domain`` metadata field.
     """
@@ -861,7 +866,7 @@ class GlyphicFunction:
     These are structural FRAGMENTS (named, reusable words to COMPOSE), not
     standalone grammar-valid sequences. A fragment becomes a valid word by
     adding the grammar glue: a U1a generator prefix and a U1b closure suffix
-    (plus the U4b context a transformer needs). See example 143.
+    (plus the U4b context a transformer needs).
     """
 
     name: str

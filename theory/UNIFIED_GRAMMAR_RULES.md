@@ -348,11 +348,24 @@ relative-motion mechanism.
 
 ### U4a: Triggers need handlers
 
-Sequences containing Dissonance or Mutation require a handler from
-{Coherence, Self-organization}. The policy pairs operations that can induce
-reorganization with a contracted stabilization mechanism. A trigger token does
-not prove a numerical threshold was crossed; its execution and telemetry
-determine that outcome.
+Each Dissonance or Mutation requires a handler from
+{Coherence, Self-organization} in its context: among the six operations the
+node retains before the trigger, or later in the same validated word. The
+policy pairs operations that can induce reorganization with a contracted
+stabilization mechanism. A trigger token does not prove a numerical threshold
+was crossed; its execution and telemetry determine that outcome.
+
+The word validator and the incremental check apply this one rule. Checked on
+a word alone, it is the incremental rule for a node that starts the word
+without retained history, so an admitted word is not stopped by U4a while it
+executes; retained history can only add handlers to the context. A handler
+that lies further back than the context does not count: it acted on an
+earlier state of the node. The context length,
+`HANDLER_CONTEXT_WINDOW = 6`, is the incremental context of the engine. It is
+a selected recency policy and not a value of the scalar calibration below,
+which gives the three-operation window of U4b and U5. A promised later
+handler is a property of the word: if execution stops before reaching it, the
+trigger has already executed without it.
 
 ### U4b: Transformers need context
 

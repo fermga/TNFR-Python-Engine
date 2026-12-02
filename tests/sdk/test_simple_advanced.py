@@ -819,7 +819,7 @@ class TestFractalResonantNode:
         assert d["dynamic_telemetry_available"] is True
         assert d["depi_dt_source"] in {"recorded", "nodal_equation"}
         assert d["triad_available"] is True
-        assert set(d["triad"]) == {"epi_mean", "vf_mean", "phase_sync"}
+        assert set(d["triad"]) == {"epi_mean", "vf_mean", "kuramoto_R"}
 
     def test_network_nfr_uniform_is_one_nfr(self):
         """The evolved fixture reaches the measured equilibrium tolerance."""

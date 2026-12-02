@@ -801,7 +801,10 @@ two-region convention, `H_10=c+i*s` and `H_01=c-i*s`.
 
 This necessity concerns homogeneous linear laws on the full stated domain.
 For a general nonlinear law, projectability means equality of the projected
-rates on every fiber; full equivariance is sufficient, not necessary. For
+rates on every fiber, the
+[projectability criterion](../FUNDAMENTAL_THEORY.md#projectability-criterion).
+Each Gram fiber here is one rotation orbit, so full equivariance is
+sufficient, not necessary. For
 example `z_dot=i*omega(mu,z)*z`, with any real `omega`, has `H_dot=0` even
 when `omega` is not rotation invariant. Restricted preparations and promised
 outputs can also admit a weaker closure. No all-model criterion is inferred.

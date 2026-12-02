@@ -192,16 +192,6 @@ ZHIR_THRESHOLD_XI_CANONICAL = 0.1
 GLYPH_SELECTOR_MARGIN_CANONICAL = KL_MIN_CANONICAL  # = 1/(8π) (selected score margin)
 
 # ============================================================================
-# TOPOLOGY AND SPECTRAL CONSTANTS (Phase 3 Canonicalization)
-# ============================================================================
-
-# Topological factor bounds for k_top = 1/λ₁ (Fiedler-inverse relaxation scale).
-# k_top itself is spectral (emergent); these are operational clamp rails.
-K_TOP_MIN_CANONICAL = 1.0 / (8.0 * PI)  # 1/(8π) ≈ 0.040 (fast-relaxation floor)
-K_TOP_MAX_CANONICAL = 1.0  # unit ceiling (star-graph normalization reference)
-K_TOP_FALLBACK_CANONICAL = K_TOP_MAX_CANONICAL  # = 1.0 (disconnected graph → max-relaxation ceiling, consistent with the clamp)
-
-# ============================================================================
 # PHASE 4: STRUCTURAL OPERATORS CONSTANTS (Canonical Operator Replacements)
 # ============================================================================
 

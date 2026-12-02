@@ -546,8 +546,10 @@ full-source default for U6 decisions, with its numerical scope retained.
 
 ## 5. Validation and safety thresholds
 
-Current values are centralized in
-[constants/canonical.py](../src/tnfr/constants/canonical.py).
+The potential, gradient and curvature values are declared in
+[constants/canonical.py](../src/tnfr/constants/canonical.py). The length
+comparisons take their ratios as call arguments of the telemetry and signature
+readers, each with its documented default.
 
 | Quantity | Value | Interpretation |
 |----------|-------|----------------|

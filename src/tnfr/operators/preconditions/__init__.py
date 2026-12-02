@@ -208,8 +208,10 @@ def validate_dissonance(G: "TNFRGraph", node: "NodeId") -> None:
     4. No overload pattern (sobrecarga disonante)
     5. Network connectivity (warning)
 
-    Also detects bifurcation readiness when ∂²EPI/∂t² > τ, enabling
-    alternative structural paths (ZHIR, NUL, IL, THOL).
+    Also records an advisory readiness flag when |∂²EPI/∂t²| > τ, the same
+    magnitude comparison that Mutation and Self-organization apply to their
+    thresholds. The flag suggests alternative paths (ZHIR, NUL, IL, THOL); it
+    admits none of them.
 
     Parameters
     ----------
@@ -228,8 +230,10 @@ def validate_dissonance(G: "TNFRGraph", node: "NodeId") -> None:
     For backward compatibility, this function maintains the same signature
     as the legacy validate_dissonance but now provides enhanced validation.
 
-    When bifurcation threshold is exceeded, sets node['_bifurcation_ready'] = True
-    and logs the event for telemetry.
+    When the acceleration magnitude exceeds the threshold, sets
+    node['_bifurcation_ready'] = True and logs the event for telemetry;
+    otherwise it clears the flag. The threshold resolves in the shared order of
+    ``resolve_bifurcation_threshold`` with the key ``OZ_BIFURCATION_THRESHOLD``.
 
     See Also
     --------
@@ -258,8 +262,12 @@ def validate_dissonance(G: "TNFRGraph", node: "NodeId") -> None:
     thol_instance = SelfOrganization()
     d2_epi = thol_instance._compute_epi_acceleration(G, node)
 
-    # Get bifurcation threshold
-    tau = float(G.graph.get("BIFURCATION_THRESHOLD_TAU", 0.5))
+    # Get bifurcation threshold: the same order as the Dissonance metrics.
+    from .._thol_config import resolve_bifurcation_threshold
+
+    tau = resolve_bifurcation_threshold(
+        G.graph, "OZ_BIFURCATION_THRESHOLD", operator="Dissonance"
+    )
 
     # Store d²EPI for telemetry (using existing ALIAS_D2EPI)
     from ...alias import set_attr
@@ -267,14 +275,15 @@ def validate_dissonance(G: "TNFRGraph", node: "NodeId") -> None:
 
     set_attr(G.nodes[node], ALIAS_D2EPI, d2_epi)
 
-    # Check if bifurcation threshold exceeded
-    if d2_epi > tau:
+    # The magnitude is compared, as in Mutation, Self-organization and the
+    # cascade diagnostic: a strong deceleration crosses the threshold too.
+    if abs(d2_epi) > tau:
         # Mark node as bifurcation-ready
         G.nodes[node]["_bifurcation_ready"] = True
         logger.info(
             f"Node {node}: bifurcation threshold exceeded "
-            f"(∂²EPI/∂t²={d2_epi:.3f} > τ={tau}). "
-            f"Alternative structural paths enabled."
+            f"(|∂²EPI/∂t²|={abs(d2_epi):.3f} > τ={tau}). "
+            f"Alternative structural paths suggested."
         )
     else:
         # Clear flag if previously set

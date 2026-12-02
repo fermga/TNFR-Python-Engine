@@ -267,8 +267,8 @@ the classifier returns `"unstable"` regardless of the other gates.
 |-------------------|-------|--------|
 | Mean $\vert \nabla\phi\vert $ gate | $\pi/16 \approx 0.196$ | Selected early-warning threshold; the exact kinematic bound is $\pi$ |
 | Maximum $\vert K_\phi\vert $ gate | $0.9\pi \approx 2.827$ | Selected margin within the exact wrapped bound $\pi$ |
-| Probe $\Phi_s$ drift gate | $\pi/2$ | Selected U6 policy, applied only when the probe runs |
-| Fitted $\xi_C$ category | relative to $\sqrt{\vert V\vert }$ | Heuristic: localized below $0.3\sqrt{\vert V\vert }$, extended above $1.2\sqrt{\vert V\vert }$ |
+| Probe $\Phi_s$ drift gate | $\pi/2$ | The numeric limit of the U6 drift policy, applied here to the maximum nodewise drift and only when the probe runs; U6 itself monitors the mean absolute drift |
+| Fitted $\xi_C$ category | relative to the largest reachable path distance $D$ | Heuristic for a fitted length only: localized below $0.3D$, extended above $1.2D$; the spectral fallback is not comparable |
 | Legacy Au-like curvature gate | $0.95\pi \approx 2.985$ | Compatibility policy |
 
 These outputs are a response signature for a specified graph and intervention.

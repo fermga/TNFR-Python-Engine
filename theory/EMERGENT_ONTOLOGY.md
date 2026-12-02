@@ -270,7 +270,8 @@ satisfies this constitutive requirement.
 At an effective scale, write `y=R(z)` for the retained description of a
 pattern in the fine joint state `z`. On a smooth fixed-support interval,
 its rate must be inherited as `y_dot=DR(z)*F(z)`. A closed law in `y` alone
-requires the existing closure conditions; otherwise retain boundary state,
+requires the [projectability criterion](FUNDAMENTAL_THEORY.md#projectability-criterion)
+and its event conditions; otherwise retain boundary state,
 hidden coordinates or justified memory. Effective interaction must represent
 the same fine interaction, without counting it again as an independent force
 exerted by a second copy of the pattern. The

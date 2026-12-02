@@ -38,7 +38,10 @@ The tetrad is a selected diagnostic interface. Equal full readings can admit
 different responses to the same operator. Some state parameters can instead
 be recovered on a specified intervention domain. See the
 [addressed pressure control](THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity).
-Universal minimality remains open. Hypotheses and counterexamples
+Unrestricted four-field completeness is ruled out by the explicit witnesses of
+the [minimal-degrees owner](MINIMAL_STRUCTURAL_DEGREES.md#5-diagnostic-removal-studies);
+minimality stays open only for a specified state space, equivalence and
+measurement class. Hypotheses and counterexamples
 for diagnostics and grammar are centralized in
 [DIAGNOSTIC_AND_GRAMMAR_SCOPE.md](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md), which governs
 the interpretation of grammar calibration and field thresholds here.
@@ -170,11 +173,13 @@ observation/reduction map and closed dynamics or explicit missing-state
 memory. The existing [quotient and memory derivations](DERIVED_EPI_MEMORY.md)
 provide that test; storage labels alone do not.
 
+<a id="projectability-criterion"></a>
 A faithful chart of a full structural state and a closed scalar observable
-are different claims. For an observation h and a specified full law z'=F(z),
-autonomous observable evolution requires `Dh(z)F(z)` to agree for all states
-with the same h(z). On a smooth domain where h is a submersion onto its image,
-this defines a smooth reduced vector field. Events additionally require
+are different claims. **Projectability criterion.** For an observation h and
+a specified full law z'=F(z), autonomous observable evolution requires
+`Dh(z)F(z)` to agree for all states with the same h(z), that is on every
+fibre of h. On a smooth domain where h is a submersion onto its image, this
+defines a smooth reduced vector field. Events additionally require
 `h(J(z))=J_bar(h(z))`; event guards and admission must also descend to the
 observation. Matching jump values alone does not fix when a jump occurs.
 An injective chart is sufficient to retain state but is not necessary for
@@ -193,12 +198,18 @@ inherit a fixed coordinate count from the fine runtime. The
 [foundation prerequisites](RESEARCH_PROGRAM.md#foundational-pillars) use
 these existing distinctions without changing signed-scalar admission.
 
-If a declared group action g satisfies `h composed with g = h`, full
-equivariance `F(gz)=Dg(z)F(z)` is sufficient but stronger than necessary:
-projection only requires `Dh(gz)*(F(gz)-Dg(z)F(z))=0`. A component along
-discarded directions can be invisible. With a declared positive clock change
-`d tau/dt=alpha(z)`, apply the criterion to `F/alpha`. Equal tangent directions
-without equal rates establish at most the same unparameterized orbits.
+If a declared group action g satisfies `h composed with g = h`, then
+`Dh(gz)Dg(z)=Dh(z)`, and the rate of h agrees along each orbit exactly when
+`Dh(gz)*(F(gz)-Dg(z)F(z))=0`. Full equivariance `F(gz)=Dg(z)F(z)` is
+sufficient for that and stronger than necessary: a component along discarded
+directions can be invisible. This settles the criterion only when the fibres
+of h are the orbits of the action. Where h identifies states on different
+orbits, agreement along orbits leaves the rest of each fibre unchecked. With
+`z=(u,v,w)`, translations of u, `h=v` and `F=(0,w,0)`, the law is equivariant
+and h is invariant, yet `v'=w` is not a function of v. With a declared
+positive clock change `d tau/dt=alpha(z)`, apply the criterion to `F/alpha`.
+Equal tangent directions without equal rates establish at most the same
+unparameterized orbits.
 
 ### 2.5 Dimensional consistency and structural activity
 
@@ -394,7 +405,8 @@ D\Pi(Z)F(Z)=G(\Pi(Z)).
 \]
 
 Thus two admitted fine states with the same `Y` must give the same observed
-derivative. A time-dependent observation additionally contributes
+derivative: the [projectability criterion](#projectability-criterion) with
+`h=Pi`. A time-dependent observation additionally contributes
 `partial_t Pi`; an admitted event map `J` requires the separate relation
 `Pi_after(J(Z))=J_bar(Pi_before(Z))`. Neither event occurrence nor a moving
 partition follows from the continuous identity. Memory-dependent models must
@@ -917,8 +929,11 @@ do not prove conservation, quantization or physical dimensional compatibility:
 The four fields organize source aggregation, local phase mismatch, circular
 curvature, and correlation. Higher derivative operators can be formed by
 composition, but this does not prove that their outputs can be recovered from
-four lossy diagnostics. Universal minimality and complete reconstruction remain
-open under a specified state space and equivalence relation. π gives the exact
+four lossy diagnostics. Complete reconstruction from the four fields is ruled
+out on the admitted general state families by the
+[minimal-degrees witnesses](MINIMAL_STRUCTURAL_DEGREES.md#5-diagnostic-removal-studies).
+Reconstruction and minimality remain open only for each specified state space
+and equivalence relation. π gives the exact
 phase-wrap maximum; writing other values as π-fractions does not prove their
 physical necessity.
 
@@ -1169,7 +1184,7 @@ examples rather than inferring an object or a complete law from topology alone.
 ## 12. References
 
 - [UNIFIED_GRAMMAR_RULES.md](UNIFIED_GRAMMAR_RULES.md) — U1–U6 admission rules, policies and scoped mathematical implications
-- [MINIMAL_STRUCTURAL_DEGREES.md](MINIMAL_STRUCTURAL_DEGREES.md) — Four diagnostic channels and open reconstruction/minimality questions
+- [MINIMAL_STRUCTURAL_DEGREES.md](MINIMAL_STRUCTURAL_DEGREES.md) — Four diagnostic channels, the witnesses against unrestricted completeness and the restricted reconstruction and minimality questions
 - [DIAGNOSTIC_AND_GRAMMAR_SCOPE.md](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md) — Exact hypotheses, numerical policies, and finite-graph witnesses
 - [Theory reading routes](README.md#choose-a-question) — Locate the state, evolution, diagnostic and implementation owner for a question
 - [STRUCTURAL_CONSERVATION_THEOREM.md](STRUCTURAL_CONSERVATION_THEOREM.md) — Balance diagnostics and restricted exact conservation results

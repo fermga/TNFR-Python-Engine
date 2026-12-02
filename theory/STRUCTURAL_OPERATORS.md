@@ -656,7 +656,7 @@ nonlinear.
   binary64 diagnostic range are rejected explicitly before commit. The
   function reads the EPI history but does not append or shift it.
 
-**Grammar**: Generator (U1a), Closure (U1b).
+**Grammar**: Generator (U1a), Closure (U1b); Recursive generator (U5).
 
 **Contract**:
 - Pre: Declared depth $\geq 1$, configured minimum support and applicable U5
@@ -1037,10 +1037,13 @@ universal compatibility, continuing organization or physical identification.
 ## 6. Stabilizers
 
 Stabilizers are assigned negative-feedback roles intended to reduce U2 debt.
-Grammar rule U2 requires that every destabilizer ({OZ, ZHIR, VAL}) be
-compensated by a stabilizer ({IL, THOL}); this finite-word condition does not by
-itself prove that $\int \nu_f\Delta\mathrm{NFR}\,dt$ is bounded for every runtime
-realization.
+Grammar rule U2 requires a word that contains a destabilizer ({OZ, ZHIR, VAL})
+to contain a stabilizer ({IL, THOL}) and bounds the uncompensated debt of every
+executed prefix by two; it does not require each destabilizer to be compensated,
+so an admitted word can end with open debt. This
+[finite-word policy](UNIFIED_GRAMMAR_RULES.md#3-u2-stabilization-and-boundedness-policy)
+does not by itself prove that $\int \nu_f\Delta\mathrm{NFR}\,dt$ is bounded for
+every runtime realization.
 
 ### 6.1 Coherence (IL)
 
@@ -1268,7 +1271,7 @@ neighbour EPI coordinates unchanged. Propagation of form belongs to Resonance
 | Fractal scale | $\approx 0.3$ | Operational fractal nesting (free parameter) |
 | U5 hierarchy coefficient $\alpha$ | explicit per assessment | No graph-independent default |
 | Sub-$\nu_f$ damping | $0.95$ | Child inherits 95% of parent frequency |
-| Bifurcation threshold $\tau$ | configurable (default $0.1$) | From graph configuration |
+| Bifurcation threshold $\tau$ | configurable (default $0.1$) | [Configured threshold](#configured-thresholds) |
 | Pressure-reorganization gain $a$ | $1/(4\pi)\approx0.0796$ | Default `THOL_accel`; operational gain |
 
 `THOL_MIN_COLLECTIVE_COHERENCE` is a deprecated, inert compatibility
@@ -1331,8 +1334,8 @@ continuation alternatives.
 ## 7. Destabilizers
 
 Destabilizers increase pressure or capacity stress under their contracts.
-Grammar rule U2 requires compensation by a stabilizer as a syntactic safety
-policy. Integral convergence additionally needs a declared pressure law,
+Grammar rule U2 requires a stabilizer in the word and bounded prefix debt as a
+syntactic safety policy. Integral convergence additionally needs a declared pressure law,
 operator gains, timing, and state-space bounds.
 
 ### 7.1 Dissonance (OZ)
@@ -1363,8 +1366,9 @@ postcondition is not a theorem for the noise branch.
 paths; a supported false string selects the deterministic branch. Unknown
 Boolean strings reject before branch effects (§15.2).
 
-**Bifurcation read-out**: The implementation compares an acceleration scalar
-with the configured threshold $\tau$. Its compatibility reader returns zero
+**Bifurcation read-out**: The implementation compares the magnitude of an
+acceleration scalar with the [configured threshold](#configured-thresholds)
+$\tau$. Its compatibility reader returns zero
 when temporal evidence is unavailable; use the typed
 [`observe_structural_acceleration`](../src/tnfr/operators/nodal_equation.py)
 observation to distinguish that case from a measured finite-difference zero.
@@ -2369,8 +2373,9 @@ relabeling equivariance remain outside that result.
 **Bifurcation monitoring**: `compute_d2epi_dt2` estimates structural
 acceleration from three EPI-history samples. Timestamped histories use adjacent
 secant slopes over their physical intervals; legacy histories use the unit-step
-second difference. The result can flag bifurcation potential when it exceeds
-$\tau$. This acceleration diagnostic is distinct from both the instantaneous
+second difference. The result can flag bifurcation potential when its
+magnitude exceeds the [configured threshold](#configured-thresholds) $\tau$.
+This acceleration diagnostic is distinct from both the instantaneous
 nodal prediction and the two-sample observed ZHIR gate.
 
 `ZHIR_BIFURCATION_MODE="detection"` is the only supported mode. The legacy
@@ -2388,7 +2393,7 @@ or sub-EPI creation belongs to THOL and must be expressed through that operator.
 | Branch-selection threshold | `ZHIR_BIFURCATION_VF_THRESHOLD = 0.5` | Selects whether the bifurcation router proposes ZHIR; it is not a ZHIR operator precondition |
 | Default phase shift | $1/4$ rad | Calibrated magnitude; $\Delta\text{NFR}$ supplies direction only |
 
-**Grammar**: Transformer (U4b); Bifurcation Trigger (U4a).
+**Grammar**: Destabilizer (U2); Transformer (U4b); Bifurcation Trigger (U4a).
 
 **Contract**:
 - Pre: active finite $\nu_f>0$ (and `ZHIR_MIN_VF`, only when explicitly
@@ -2401,7 +2406,7 @@ or sub-EPI creation belongs to THOL and must be expressed through that operator.
   normal grammar route or the strict precondition route enforces the two U4b
   context requirements.
 - Post: phase $\theta$ shifted; the semantic label `epi_kind` preserved;
-  bifurcation potential flagged if $\partial^2\text{EPI}/\partial t^2>\tau$.
+  bifurcation potential flagged if $|\partial^2\text{EPI}/\partial t^2|>\tau$.
   After successful dispatch, `source_glyph` records `ZHIR` as provenance. That
   provenance field does not define or overwrite `epi_kind`; retaining a label
   alone does not establish organizational identity.
@@ -2832,8 +2837,8 @@ Read the effective factors from the actual invocation and use the
 
 ### 12.3 Grammar U2 stability boundary
 
-U2 requires destabilizers to be compensated by stabilizers, but it does not
-prove for every compliant sequence that
+U2 requires a stabilizer in any word with a destabilizer and bounds the debt
+of every prefix, but it does not prove for every compliant sequence that
 
 $$
 \sum_{\text{ops}} \Delta E_{\text{op}} \leq 0
@@ -2939,7 +2944,9 @@ order:
 1. Admit the execution window, graph seed, replayable history and hard
    invariants. U3 cannot be disabled by turning off optional preconditions.
 2. Validate shared arguments, consumed form, requested telemetry sinks and
-   monitor interface, then the enabled operator-specific preconditions.
+   monitor interface, then the operator-specific strict preconditions. These
+   run when the graph sets `VALIDATE_OPERATOR_PRECONDITIONS` and the call
+   does not pass `validate_preconditions=False`; an absent flag disables them.
 3. Select the grammar-admitted action before subclass writes. If fallback is
    selected, invoke that operator's own public workflow, metadata and metrics.
    Strict rejection supplies no replacement. Admit active factors before
@@ -2968,6 +2975,31 @@ direct glyph, public-class and atomic-stage paths:
 
 These different input contracts are intentional. Branch selection is supplied
 configuration, not an emergent operator choice or a relaxation of live grammar.
+
+<a id="configured-thresholds"></a>
+**Configured thresholds.** A declared default is the only number a declared
+key falls back to, so a graph without injected defaults reads the same policy
+as a graph that carries them. The acceleration thresholds of Dissonance,
+Mutation and Self-organization resolve in one order, owned by
+[`_thol_config.py`](../src/tnfr/operators/_thol_config.py): the explicit
+`tau` of the call, the shared override `BIFURCATION_THRESHOLD_TAU`, the
+operator key and then its declared default.
+
+| Operator | Key | Declared default |
+| --- | --- | --- |
+| Dissonance | `OZ_BIFURCATION_THRESHOLD` | `0.5` |
+| Mutation | `ZHIR_BIFURCATION_THRESHOLD` | `0.5` |
+| Self-organization | `THOL_BIFURCATION_THRESHOLD` | `0.1` |
+
+`None` means no explicit or shared override. A source that is reached must be
+a finite nonnegative non-Boolean number; an invalid one rejects instead of
+falling through. Every reader of one operator's threshold resolves the same
+value on the same graph. The flags compare it with the magnitude of the
+three-sample acceleration, and the weighted Dissonance and Mutation scores
+normalize that magnitude by it; Mutation metrics report the value its
+committed stage resolved. These are selected policies, not thresholds derived
+from the nodal equation. See the
+[resolution controls](../tests/operators/test_declared_default_resolution.py).
 
 ### 15.3 Executable Demonstrations
 

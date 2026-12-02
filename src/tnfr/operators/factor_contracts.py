@@ -360,9 +360,17 @@ def _resolve_dissonance_noise_mode(graph_data: Mapping[str, Any]) -> bool:
 
 
 def _resolve_dissonance_noise_sigma(graph_data: Mapping[str, Any]) -> float:
-    """Materialize active noise strength, retaining the nonpositive no-op."""
+    """Materialize active noise strength, retaining the nonpositive no-op.
+
+    A graph without the key reads the declared default, the same value a graph
+    with injected defaults carries.
+    """
+    from ..config.defaults_core import CORE_DEFAULTS
+
     try:
-        return finite_represented_real(graph_data.get("OZ_SIGMA", 0.1), "OZ_SIGMA")[0]
+        return finite_represented_real(
+            graph_data.get("OZ_SIGMA", CORE_DEFAULTS["OZ_SIGMA"]), "OZ_SIGMA"
+        )[0]
     except (OverflowError, TypeError, ValueError) as exc:
         raise GlyphFactorValidationError(str(exc)) from exc
 

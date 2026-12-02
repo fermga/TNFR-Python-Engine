@@ -23,10 +23,10 @@ to the operator actually chosen by grammar. A fallback records its own glyph.
 | UM | Couples phase-compatible neighbors and can use an explicitly admitted potential partner | Candidate admission controls creation of a new edge. Frozen stage proposals govern shared writes. |
 | RA | Transmits form over the compatible neighbors selected by U3 | Incompatible phases cannot supply the read set. |
 | SHA | Attenuates capacity under the declared factor | Public latency metadata follows the executed glyph. |
-| VAL | Expands form and follows the active scale contract | A finite gain can still produce an unrepresentable proposal. |
-| NUL | Contracts form with the corresponding densification rule | Explicit reciprocal factors must agree. |
-| THOL | Updates pressure from curvature evidence | An admitted parent can additionally produce a child in the public or staged workflow. Direct native pressure dispatch has its own scope. |
-| ZHIR | Mutates phase when the structural gate and context allow it | Retained OZ context and qualifying curvature are independently required by the configured gate. |
+| VAL | Scales capacity up under the active scale contract; the default edge-aware branch also scales and projects EPI | A finite gain can still produce an unrepresentable proposal. |
+| NUL | Scales capacity down and stored pressure by the reciprocal densification factor; the default edge-aware branch also contracts and projects EPI | Explicit reciprocal factors must agree. |
+| THOL | Updates pressure from the three-sample EPI acceleration | An admitted parent can additionally produce a child in the public or staged workflow. Direct native pressure dispatch has its own scope. |
+| ZHIR | Shifts phase when the growth gate and grammar context allow it | The gate requires active capacity and a signed two-sample EPI secant above its threshold. U4b separately requires prior Coherence and a recent Dissonance, Expansion or Mutation. |
 | NAV | Rebalances signed pressure against nonnegative capacity | Every executing route checks the first raw aliases before jitter or a NAV history entry. A failed native batch can still have selector bookkeeping. |
 | REMESH | The node-level operation records an advisory | Delayed network mixing has its own lag, support, clipping and transaction requirements. |
 
@@ -954,7 +954,6 @@ old physical samples. Neither mode rearms the rule. Combining either with
 failures restore the completed first window.
 [Recovery comparison](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#direct-reception-at-recovery)
 
-<a id="scale-stage-configuration"></a>
 ### A native waiting Emission on the last member of a pair
 
 `tnfr.operators.execute_native_waiting_emission(graph, *, method=None, n_jobs=1)`
@@ -978,6 +977,7 @@ offers a new visit and reads the current counters. The
 [paired controls](../../theory/EMISSION_EPISODES.md#native-waiting-emission)
 compare both boundaries with the ordinary point-action batch.
 
+<a id="scale-stage-configuration"></a>
 ### Scale-stage configuration and strict policies
 
 VAL/NUL direct and all-target stages reuse the
