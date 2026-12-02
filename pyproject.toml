@@ -66,19 +66,16 @@ primary_author_orcid = "0009-0007-6116-0613"
 compute-jax = ["jax>=0.4,<1.0"]
 compute-torch = ["torch>=2.1,<3.0"]
 
-# Serialization formats
-serialization = ["pyyaml>=6.0,<7.0", "orjson>=3,<4"]
+# Structured-file formats. JSON uses the standard library only.
+serialization = ["pyyaml>=6.0,<7.0"]
 
-# Visualization
+# Optional plots of the example scripts, and symbolic nodal calculus
 viz-basic = ["matplotlib>=3.7,<4.0", "sympy>=1.12,<2.0"]
 
-# Legacy compatibility aliases (for backward compatibility with existing workflows)
-# Note: numpy is now a core dependency, so this extra installs nothing additional
-numpy = []  # Empty - numpy is now in core dependencies
+# Shorter names of the extras above
 jax = ["jax>=0.4,<1.0"]
 torch = ["torch>=2.1,<3.0"]
 yaml = ["pyyaml>=6.0,<7.0"]
-orjson = ["orjson>=3,<4"]
 viz = ["matplotlib>=3.7,<4.0"]
 docs = [
   "mkdocs>=1.6,<2",

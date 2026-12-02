@@ -1373,47 +1373,6 @@ class TNFRNetwork:
 
         return sequences
 
-    def visualize(self, **kwargs: Any) -> TNFRNetwork:
-        """Visualize the network with TNFR metrics.
-
-        Creates a visual representation of the network showing node states
-        and connections. Requires matplotlib to be installed.
-
-        Parameters
-        ----------
-        **kwargs
-            Additional arguments passed to visualization function.
-
-        Returns
-        -------
-        TNFRNetwork
-            Self for method chaining.
-
-        Raises
-        ------
-        ImportError
-            If matplotlib is not installed.
-        ValueError
-            If no network has been created.
-
-        Notes
-        -----
-        This is a placeholder for future visualization functionality.
-        Current implementation will raise NotImplementedError.
-        """
-        if self._graph is None or self._graph.number_of_nodes() == 0:
-            raise ValueError("No network created. Use add_nodes() first.")
-
-        # Compute metrics if not done yet
-        if self._results is None:
-            self.measure()
-
-        # Visualization will be implemented in future PR
-        raise NotImplementedError(
-            "Visualization functionality will be added in a future update. "
-            "Use NetworkX's drawing functions directly on network._graph for now."
-        )
-
     def save(self, filepath: str | Path) -> TNFRNetwork:
         """Save current metadata and measurements through the shared JSON writer.
 

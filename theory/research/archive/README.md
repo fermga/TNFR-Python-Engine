@@ -91,8 +91,10 @@ the emergent integration engine (`dynamics/emergent_integration_engine.py` and
 `engines/integration/`) and the unified cache orchestrator
 (`dynamics/unified_mathematical_cache_orchestrator.py`), all under `src/tnfr/`,
 with their tests and the sixteen operational constants that only they read.
-They are recoverable from commit `b045dd8b475cb571a79c13cc6bd19b8c376fe359`,
-the last one that holds them:
+Thirty-two further constants that no path read left `constants/canonical.py`
+and `constants/operational.py`, together with the placeholder
+`TNFRNetwork.visualize`, which always raised. All of it is recoverable from
+commit `b045dd8b475cb571a79c13cc6bd19b8c376fe359`, the last one that holds it:
 
 ```sh
 git show b045dd8b475c:<path> > <file>

@@ -14,12 +14,13 @@ environment. Install the editable project and the dependency groups used by
 the main CI test job:
 
 ```sh
-python -m pip install -e ".[test,numpy,yaml,orjson]"
+python -m pip install -e ".[test,yaml]"
 python -m pytest
 ```
 
-`test` is the compatibility alias for `test-all`; NumPy is already a core
-dependency. There are no `dev` or `all` extras. Smaller extras such as
+`test` is the compatibility alias for `test-all`; `yaml` adds PyYAML for the
+structured-file readers. NumPy is a core dependency and JSON uses the standard
+library, so there are no `numpy` or `orjson` extras, nor `dev` or `all` ones. Smaller extras such as
 `test-unit` install only their declared tools and may not support collection
 of the whole repository.
 Aggregate extras reference the smaller groups so their dependency bounds have
