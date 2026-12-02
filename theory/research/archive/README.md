@@ -82,6 +82,22 @@ compatibility pages remain under `theory/` only because the frozen
 [foundational account](../../nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md) links those
 retired chapters.
 
+<a id="engine-facades-2026-12-01"></a>
+Later the same day the engine lost seven facades that no engine path, script,
+example or maintained document consumed: the sequence and distributed FFT
+facades (`dynamics/advanced_fft_arithmetic.py`, `dynamics/distributed_fft.py`,
+`dynamics/fft_backend.py` and `engines/computation/unified_fft_engine.py`),
+the emergent integration engine (`dynamics/emergent_integration_engine.py` and
+`engines/integration/`) and the unified cache orchestrator
+(`dynamics/unified_mathematical_cache_orchestrator.py`), all under `src/tnfr/`,
+with their tests and the sixteen operational constants that only they read.
+They are recoverable from commit `b045dd8b475cb571a79c13cc6bd19b8c376fe359`,
+the last one that holds them:
+
+```sh
+git show b045dd8b475c:<path> > <file>
+```
+
 <a id="remesh-historical-claims"></a>
 ### REMESH claim ledger
 

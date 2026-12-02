@@ -615,7 +615,7 @@ def get_unified_telemetry_system(
 
     if _unified_telemetry_system is None:
         _unified_telemetry_system = TNFRUnifiedTelemetrySystem(config)
-        logger.info("Created global unified telemetry system")
+        logger.debug("Created global unified telemetry system")
 
     return _unified_telemetry_system
 

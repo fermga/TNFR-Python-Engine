@@ -154,7 +154,9 @@ class TNFRUnifiedValidationSystem:
         self._compiled_security_patterns: list[re.Pattern[str]] = []
         self._security_patterns()
 
-        logger.info(f"Initialized unified validation system with config: {self.config}")
+        logger.debug(
+            f"Initialized unified validation system with config: {self.config}"
+        )
 
     def _cache_key(self, *parts: Any) -> tuple[Any, ...] | None:
         """Cache only exact immutable builtins, with their types and policy."""
@@ -715,7 +717,7 @@ def get_unified_validation_system(
 
     if _unified_validation_system is None:
         _unified_validation_system = TNFRUnifiedValidationSystem(config)
-        logger.info("Created global unified validation system")
+        logger.debug("Created global unified validation system")
 
     return _unified_validation_system
 

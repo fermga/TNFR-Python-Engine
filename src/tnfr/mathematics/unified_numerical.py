@@ -230,7 +230,7 @@ class TNFRNumericalUtilities:
         else:
             self._rng = random.Random(self.seed)
 
-        logger.info(f"Initialized TNFR numerical utilities with seed {self.seed}")
+        logger.debug(f"Initialized TNFR numerical utilities with seed {self.seed}")
 
     @overload
     def normalize_phase(self, phase: float) -> float: ...
@@ -601,7 +601,7 @@ def get_unified_numerical_utils(seed: int | None = None) -> TNFRNumericalUtiliti
 
     if _unified_numerical_utils is None:
         _unified_numerical_utils = TNFRNumericalUtilities(seed)
-        logger.info("Created global unified numerical utilities")
+        logger.debug("Created global unified numerical utilities")
 
     return _unified_numerical_utils
 

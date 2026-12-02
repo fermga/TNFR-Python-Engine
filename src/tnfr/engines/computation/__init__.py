@@ -1,34 +1,21 @@
 """TNFR Computation Engines
 
-Computation adapters for ordered-sequence FFTs and graph dynamics.
+Computation adapters for backend selection and graph dynamics.
 Backend availability and actual acceleration are reported by each operation;
 importing this namespace does not establish a speedup or a dynamical theorem.
 
 Main Classes:
 - TNFRUnifiedGPUSystem: Backend selection and CPU/GPU provenance
-- TNFRUnifiedFFTEngine: Consolidated FFT processing with intelligent backend selection
 - FFTDynamicsEngine: Compatibility export of the shared graph-dynamics owner
 
 Usage:
 ```python
-from tnfr.engines.computation import get_unified_gpu_system, get_unified_fft_engine
+from tnfr.engines.computation import get_unified_gpu_system
 gpu_system = get_unified_gpu_system()
-fft_engine = get_unified_fft_engine()
-result = fft_engine.compute_fft(data)
 ```
 """
 
 try:
-    from .unified_fft_engine import (
-        TNFRUnifiedFFTEngine,
-        UnifiedFFTConfig,
-        UnifiedFFTResult,
-        clear_unified_fft_cache,
-        compute_unified_fft,
-        compute_unified_spectral_convolution,
-        get_unified_fft_engine,
-        get_unified_fft_stats,
-    )
     from .unified_gpu_system import (
         GPUOperationResult,
         TNFRUnifiedGPUSystem,
@@ -41,15 +28,6 @@ try:
     )
 
     __all__ = [
-        # Unified FFT Engine
-        "TNFRUnifiedFFTEngine",
-        "UnifiedFFTConfig",
-        "UnifiedFFTResult",
-        "get_unified_fft_engine",
-        "compute_unified_fft",
-        "compute_unified_spectral_convolution",
-        "clear_unified_fft_cache",
-        "get_unified_fft_stats",
         # Unified GPU System (consolidates all GPU functionality)
         "TNFRUnifiedGPUSystem",
         "UnifiedGPUConfig",

@@ -345,8 +345,8 @@ boundaries.
 - `tnfr.core.exceptions` holds the exception hierarchy shared with the
   computational backends.
 - `tnfr.sdk` provides the supported Simple and fluent user interfaces.
-- `tnfr.engines` groups optimization, discovery, integration, and computation
-  services that build on the canonical core.
+- `tnfr.engines` groups self-optimization advisories, pattern discovery and
+  computation services that build on the canonical core.
 
 ### Research modules
 

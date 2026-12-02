@@ -1,56 +1,28 @@
-"""
-TNFR Engines Hub - Centralized Mathematical & Optimization Tools
+"""Engine hub: self-optimization advisories, pattern discovery and computation.
 
-This module centralizes all TNFR engines for easier discovery and maintenance.
-Each engine implements specific mathematical capabilities based on TNFR physics.
+The hub exposes ``TNFRSelfOptimizingEngine``, ``TNFREmergentPatternEngine``
+and ``FFTDynamicsEngine``, the compatibility export of the shared
+graph-dynamics owner, each resolved on first access. They are diagnostics and
+policies: an advisory or a detected pattern is not an executed operator, a
+derived law or a measured improvement. ``tnfr.engines.manifest`` owns the
+graph transport of the manifest-driven workflow and
+``tnfr.engines.computation`` the backend selection.
 
-Engines Available
------------------
-1. **Self-Optimization**: Automatic network optimization using TNFR operators
-2. **Pattern Discovery**: Mathematical pattern detection and emergence analysis
-3. **Computation**: High-performance computing backends (GPU, FFT, etc.)
-4. **Integration**: Emergent integration and multi-scale analysis
-
-Usage
------
-```python
-# Direct engine imports
-from tnfr.engines.self_optimization import TNFRSelfOptimizingEngine
-from tnfr.engines.pattern_discovery import TNFREmergentPatternEngine
-from tnfr.engines.computation import FFTDynamicsEngine
-from tnfr.engines.integration import TNFREmergentIntegrationEngine
-
-# Or via SDK (recommended)
-from tnfr.sdk import TNFR
-net = TNFR.create(50).auto_optimize()  # Uses self-optimization engine
-```
-
-Architecture
-------------
-Each engine follows TNFR principles:
-- Based on nodal equation: ∂EPI/∂t = νf · ΔNFR(t)
-- Respects unified grammar (U1-U6)
-- Maintains canonical invariants
-- Provides measurable improvements
-
-Documentation
--------------
-- Main theory: AGENTS.md (Single Source of Truth)
-- Grammar rules: UNIFIED_GRAMMAR_RULES.md
-- Individual engine docs in each subdirectory
+    from tnfr.engines.self_optimization import TNFRSelfOptimizingEngine
+    from tnfr.engines.pattern_discovery import TNFREmergentPatternEngine
+    from tnfr.engines.computation import FFTDynamicsEngine
 """
 
 from importlib import import_module
 from typing import Any
 
-# The engines import one another through this hub. Resolving the four exports
+# The engines import one another through this hub. Resolving the three exports
 # on first access keeps a half-initialized engine from silently dropping out
 # of the hub, which an eager import here did depending on the import order.
 _EXPORT_MODULES = {
     "TNFRSelfOptimizingEngine": ".self_optimization.engine",
     "TNFREmergentPatternEngine": ".pattern_discovery.mathematical_patterns",
     "FFTDynamicsEngine": ".computation.fft_engine",
-    "TNFREmergentIntegrationEngine": ".integration.emergent_integration",
 }
 
 __all__ = list(_EXPORT_MODULES)

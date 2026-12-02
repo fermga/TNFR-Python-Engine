@@ -93,10 +93,8 @@ except ImportError:
 
 _SHARED_FFT_ENGINE: Any | None = None
 
-# Opportunity labels, equal to the values of ``IntegrationOpportunity`` in
-# ``dynamics/emergent_integration_engine.py``. They are written out because
-# importing that engine here closed an import cycle through the self-optimizing
-# engine, and whichever module loaded first silently lost the other.
+# Opportunity labels attached to a detected pattern for readers of the
+# discovery record. They are plain strings: no engine consumes them.
 _INTEGRATION_HINT_MAPPING: dict[str, str] = {
     "eigenmode_resonance": "spectral_sharing",
     "spectral_cascade": "spectral_sharing",
