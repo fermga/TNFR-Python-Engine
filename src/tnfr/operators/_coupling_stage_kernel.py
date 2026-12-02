@@ -40,7 +40,7 @@ from ._coupling_potential import (
 )
 from ._epi_domain import require_real_scalar_epi
 from ._phase_gate import U3PhaseGateError, resolve_u3_phase_neighbors
-from .factor_contracts import _resolve_coupling_flags
+from .factor_contracts import _resolve_coupling_flags, resolve_coupling_absent_si_policy
 
 _EPI_SIMILARITY_EPSILON = 1e-9
 
@@ -261,6 +261,33 @@ def _candidate_count(value: Any) -> int:
     return resolved
 
 
+def _link_sense_indices(
+    snapshot: Any, nodes: Sequence[Any], labels: Sequence[str]
+) -> tuple[float, ...]:
+    """Read the Sense Index that the functional-link score compares.
+
+    A stored index is the retained observation and is used as stored. An
+    endpoint that stores none follows ``UM_ABSENT_SI_POLICY``: by default the
+    shared Si owner rebuilds it from this same stage state, without writing;
+    the ``"zero"`` policy keeps the earlier convention.
+    """
+
+    stored = [_raw_alias(snapshot, node, ALIAS_SI, None) for node in nodes]
+    absent = [node for node, value in zip(nodes, stored, strict=True) if value is None]
+    rebuilt: Mapping[Any, float] = {}
+    if absent:
+        if resolve_coupling_absent_si_policy(snapshot.graph) == "observe":
+            from ..metrics.sense_index import observe_sense_index
+
+            rebuilt = observe_sense_index(snapshot, absent)
+        else:
+            rebuilt = dict.fromkeys(absent, 0.0)
+    return tuple(
+        _nonnegative_real(rebuilt[node] if value is None else value, label)
+        for node, value, label in zip(nodes, stored, labels, strict=True)
+    )
+
+
 def _candidate_ids(snapshot: Any) -> tuple[Any, ...]:
     configured = snapshot.graph.get("_node_sample")
     if configured is None:
@@ -470,9 +497,6 @@ def propose_coupling_target(
             limit = _candidate_count(snapshot.graph.get("UM_CANDIDATE_COUNT", 0))
             mode = str(snapshot.graph.get("UM_CANDIDATE_MODE", "sample")).lower()
         epi_source = _scalar_epi(snapshot, node, "target EPI")
-        si_source = _nonnegative_real(
-            _raw_alias(snapshot, node, ALIAS_SI), "target sense index"
-        )
         if potential_partner is None:
             assert resolved_seed is not None and node_offset is not None
             candidates = _selected_candidate_ids(
@@ -487,7 +511,12 @@ def propose_coupling_target(
             )
         else:
             candidates = (potential_partner,)
-        for candidate in candidates:
+        si_source, *si_targets = _link_sense_indices(
+            snapshot,
+            (node, *candidates),
+            ("target sense index", *("candidate sense index",) * len(candidates)),
+        )
+        for candidate, si_target in zip(candidates, si_targets, strict=True):
             link_candidates.append(
                 CouplingLinkCandidate(
                     source=node,
@@ -495,10 +524,7 @@ def propose_coupling_target(
                     epi_source=epi_source,
                     epi_target=_scalar_epi(snapshot, candidate, "candidate EPI"),
                     si_source=si_source,
-                    si_target=_nonnegative_real(
-                        _raw_alias(snapshot, candidate, ALIAS_SI),
-                        "candidate sense index",
-                    ),
+                    si_target=si_target,
                 )
             )
 

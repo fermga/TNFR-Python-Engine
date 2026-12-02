@@ -868,13 +868,13 @@ owns invocation and immutable-record handling.
 **K3 relative-rate protocol v1 (2026-10-03).** This section specifies the
 conditional analytic prediction and uncertainty budget; the separate
 [bounded software response](#capacity-discriminator-sampled-response) tests
-that protocol. Compare exactly the two complete laws above: the native form row with phase row
+that protocol. Compare exactly the two complete laws of the [capacity-mediated alternative](RELATIONAL_EXCHANGE_ADMISSION.md#12-a-capacity-mediated-alternative-and-a-discriminating-intervention): the native form row with phase row
 `F_rel`, versus the same form row with `F_rel+Z`. Both hold the unit K3 support
 and capacities fixed, use the same `e>=0`, `w>0`, `beta>0` and structural clock,
 have no forcing or events, and evolve both form and phase in the regular chart.
 The capacity change defines **two matched initial preparations**, not two
 successive times on a freely evolving trajectory or an installed capacity law.
-Use the exact form/phase witness above, with capacities `(1,1,1)` and
+Use the exact form/phase witness of that section, with capacities `(1,1,1)` and
 `(1,1/2,1)`, respectively. No nodal readout is replaced by tetrad telemetry.
 
 The prepared geometry gives

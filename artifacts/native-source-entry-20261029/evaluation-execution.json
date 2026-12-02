@@ -1,0 +1,18 @@
+{
+  "passed":true,
+  "exit_code":0,
+  "timed_out":false,
+  "wall_seconds":1.6055983999976888,
+  "timeout_seconds":60,
+  "retries":0,
+  "log":{
+    "path":"artifacts/native-source-entry-20261029/exact-audit.log",
+    "bytes":100,
+    "sha256":"c10c814c8667eab71024f3e0ca047bbc8319f4fd34b365f271c34a4e63f4796f"
+  },
+  "result":{
+    "path":"artifacts/native-source-entry-20261029/endpoint-audit.json",
+    "bytes":32702,
+    "sha256":"f32035fff1fd79abaf8cda174329934925e6cd38579038fee5cea5f691d0f82d"
+  }
+}

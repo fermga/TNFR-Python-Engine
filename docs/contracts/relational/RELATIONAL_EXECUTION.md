@@ -58,13 +58,11 @@ reference report remains the exact-loss reference quantity.
 
 `storage_scale` is a required finite positive beta. Nonnegative EPI weight
 and positive phase weight use the native coefficient normalization once;
-`model.effective_weights` retains that normalized pair. Native staging and
-detached sine capture revalidate authoritative stored coefficients through the
+`model.effective_weights` retains that normalized pair. Native staging revalidates authoritative stored coefficients through the
 shared relational owner before field arithmetic or writes. Revalidation rejects
 Boolean, nonfinite and out-of-domain values without rescaling the mix again. Exact
 rational proof coefficients retain their values; native outputs also require
-binary64 representability. Field, storage/work, tangent and downstream native,
-reflected and detached sine calculations consume the normalized Python-rational
+binary64 representability. Field, storage/work, tangent and downstream native and reflected calculations consume the normalized Python-rational
 coefficients, including reconstructed NumPy
 integer payloads; the report retains the supplied model association without
 using its unnormalized payloads for those calculations.

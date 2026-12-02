@@ -84,7 +84,13 @@ batch. The exported `node_preparations` records the count, seed and stream for
 each batch. Mixed preparation seeds yield a null aggregate seed.
 The latter study's existing `initial_coupling` and `final_coupling` parameters
 vary the probability of an edge with unit default weight. Each arm records its
-`edge_probability`. The legacy `auto_stabilization` setting is accepted for
+`edge_probability`. Both comparison studies return every arm: when live
+admission refuses the word on an arm, for example Coupling or Resonance at a
+node with no neighbor inside the U3 phase limit, that arm carries
+`word_refusal` (the word, the refusing operator and its reason) and its
+measurements describe the state at the refusal, where earlier completed stages
+remain applied. With random phases over the whole circle this is the usual
+outcome on a sparse support. The legacy `auto_stabilization` setting is accepted for
 compatibility. Operator words and their grammar determine stabilization.
 Adaptive selection requires a finite target coherence in [0, 1] and a populated
 graph.
@@ -103,7 +109,7 @@ completed stages remain applied, and a post-word diagnostic failure does not
 roll back that word; recording adds no transaction beyond the stage contract.
 
 Construction and cloning of a fluent `TNFRNetwork` build an owned canonical
-`NetworkConfig` from its five declared fields, re-admitting flags, seed and
+`NetworkConfig` from its six declared fields, re-admitting flags, both seeds and
 initialization ranges. Ranges become owned numeric endpoint tuples.
 Subclass copy hooks and undeclared extra fields do not define the engine's
 recipe. Later changes to the external declaration cannot alter that recipe

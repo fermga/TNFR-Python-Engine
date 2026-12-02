@@ -1,0 +1,18 @@
+{
+  "passed":true,
+  "exit_code":0,
+  "timed_out":false,
+  "wall_seconds":1.5857671000048867,
+  "timeout_seconds":60,
+  "retries":0,
+  "log":{
+    "path":"artifacts/native-response-feasibility-20261029/exact-audit.log",
+    "bytes":86,
+    "sha256":"84041305f6997a3dbf3b83f6c4c36df54d751e26345bb979e0669bfcc9f05b60"
+  },
+  "result":{
+    "path":"artifacts/native-response-feasibility-20261029/exact-bounds.json",
+    "bytes":3582,
+    "sha256":"1cbc00dc2820d65e77db2146ea68bed2c1424cb8417ca13783224e8fd77aefe3"
+  }
+}

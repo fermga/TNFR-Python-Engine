@@ -524,7 +524,7 @@ tolerance `eta<1`. Write `q=1-eta`. The pairwise condition
 `q <= r <= 1/q`. With active amplification `h>0` in RA and constant
 receiver capacity the new ratio is `(1+h)*r`. It can enter this interval
 only from below. Entry requires `r<q` and
-`q <= (1+h)*r <= 1/q`. Equal starting and ending thresholds thus play
+`q <= (1+h)*r <= 1/q`, the closed interval of the [compatibility policy](STRUCTURAL_OPERATORS.md#reception-compatibility-policy). Equal starting and ending thresholds thus play
 different roles: a source starting at the lower threshold already belongs
 to the interval, while one reaching it for the first time enters.
 

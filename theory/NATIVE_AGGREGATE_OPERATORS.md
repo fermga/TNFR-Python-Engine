@@ -122,7 +122,7 @@ therefore gives
 ```text
 M_i'=(1-rho)*M_i+rho*S_i,       d_i'=(1-rho)*d_i,
 V_i'=f*V_i,                    e_i'=f*e_i,
-mu_i'=(1-c)*mu_i+c*eta_i,       a_i'=0.
+mu_i'=(1-c)*mu_i+c*eta_i,       theta_(i,-)'=theta_(i,+)'=mu_i'.
 ```
 
 These three mean rows and the unchanged kind are exactly one registered
@@ -372,8 +372,7 @@ of the admitted completion while these premises hold.
 
 Fresh Si has nonnegative normalized components. Uniform positive capacity
 makes its capacity term the full default normalized weight `alpha`, where
-`alpha>si_hi` (approximately `0.7585>0.5`). Consequently every unforced base
-decision is Coherence (IL), even if fine and coarse pressure maxima and Si
+`alpha>si_hi` (approximately `0.7585>0.5`). Consequently, by the [node-wise bound](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#sense-index-capacity-bound) of the selector owner, every unforced base decision is Coherence (IL), even if fine and coarse pressure maxima and Si
 values differ. This uses the default selector, which does not apply the
 parametric selector's soft repetition policy.
 

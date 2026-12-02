@@ -37,6 +37,7 @@ class NetworkResults:
     unified_fields: Optional[Dict[str, Any]]
     mutation_workflows: Optional[List[Dict[str, Any]]]
     unified_fields_error: Optional[Dict[str, str]]
+    word_refusal: Optional[Dict[str, Any]]
 
     def __init__(
         self,
@@ -49,6 +50,7 @@ class NetworkResults:
         unified_fields: Optional[Dict[str, Any]] = None,
         mutation_workflows: Optional[List[Dict[str, Any]]] = None,
         unified_fields_error: Optional[Dict[str, str]] = None,
+        word_refusal: Optional[Dict[str, Any]] = None,
     ) -> None: ...
     @property
     def unified_fields_available(self) -> bool: ...

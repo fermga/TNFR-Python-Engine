@@ -326,8 +326,10 @@ acquires its own IL. Ordinary UM at C uses its existing A neighbor and the
 supplied candidate list `(U,R)` with candidate count zero, creating C-U and
 C-R through the current affinity law. It neither uses the disjoint-component
 request outside its domain nor pretends new candidates were existing consensus
-participants. At zero phase/Si and these positive forms, affinity is at least
-3/4, above the supplied 1/2 threshold. No other candidate is exposed to UM;
+participants. No Sense Index is stored in this preparation; it was recorded
+under the earlier policy `UM_ABSENT_SI_POLICY="zero"`, in which an unmeasured
+index entered the score as zero. At zero phase and these positive forms,
+affinity is then at least 3/4, above the supplied 1/2 threshold. No other candidate is exposed to UM;
 W retains sole neighbor R. These choices are declared access and occurrence,
 not an autonomous policy.
 

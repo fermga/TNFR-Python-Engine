@@ -745,8 +745,7 @@ rigorous intervals around `E_0=8.736526060070739`, equal ideal
 represented form-storage equality, loss equality and phase-rate negation;
 their floating work residual is not substituted for the ideal identities.
 
-Thus `(E,E_dot)` already fails as an autonomous state description: two
-identical summary states have different derivatives of `E_dot`. Before
+Thus `(E,E_dot)` already fails as an autonomous state description: two identical summary states have different derivatives of `E_dot`. It is a fiber witness of the [projectability criterion](../FUNDAMENTAL_THEORY.md#projectability-criterion). Before
 evolution this did not decide the **limiting basin**. The frozen criterion
 was that different admitted terminal sectors would also exclude a basin
 selector based only on those initial summaries, even with identical phase

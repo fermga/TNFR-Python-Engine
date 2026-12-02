@@ -492,7 +492,7 @@ distinct from structural time 1/4. Eligibility chooses from the current state
 at a supplied occasion; its invocation and threshold remain declared policies.
 
 The parent already has an old peer. Actual UM, requested with this isolated
-child as potential partner, creates the new contact through its admitted U3
+child as potential partner, with no stored Sense Index and the earlier policy `UM_ABSENT_SI_POLICY="zero"` under which this control was recorded, creates the new contact through its admitted U3
 and affinity path while preserving the old edge. Phase zero is retained. Its
 configured capacity blend and pressure reduction remain real effects: with
 reduction 1/4, parent pressure becomes 9/16. Three actual IL actions of retention

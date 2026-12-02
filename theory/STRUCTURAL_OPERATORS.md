@@ -1757,13 +1757,14 @@ $$
 circular limit, $\pi/2$ by default. When functional links are enabled,
 `UM_COMPAT_THRESHOLD` separately gates the proposed link's configured
 form/Si/phase score; its default is $\pi/(\pi+1)\approx0.7585$.
-That score threshold is not a phase angle or an autonomous attachment law.
+That score threshold is not a phase angle or an autonomous attachment law. The score is `0.5*phase affinity + 0.25*form similarity + 0.25*(1-abs(Si_source-Si_target))`. A stored Sense Index is the retained observation and is used as stored. An endpoint that stores none follows `UM_ABSENT_SI_POLICY`. By default (`"observe"`) the shared Si owner rebuilds it from the stage state and writes nothing; that rebuild reads the largest capacity and pressure of the graph and the phases of the endpoint's neighbors. `"zero"` is the earlier convention, under which an unmeasured endpoint entered the score as zero and two of them compared as equal. A study records which observation its links read.
 
 **Key constants**:
 
 | Constant | Value | Derivation |
 |----------|-------|------------|
 | Functional-link score threshold | $\pi/(\pi+1) \approx 0.7585$ | Configured `UM_COMPAT_THRESHOLD`; only the enabled link branch consumes it |
+| Absent Sense Index in the link score | `"observe"` | Configured `UM_ABSENT_SI_POLICY`: rebuilt from the stage state by the Si owner; `"zero"` keeps the earlier convention |
 | Phase push | $1/(\pi + 1) \approx 0.241$ | Configured circular-alignment gain; shared numeric value with EN mixing |
 | $\Delta\text{NFR}$ reduction | $1/(2\pi)\approx0.1592$ | Default phase-alignment pressure-relief gain |
 

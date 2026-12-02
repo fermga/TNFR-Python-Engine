@@ -84,8 +84,9 @@ has an exact qualitative meaning:
 
 A negative spectral abscissa gives asymptotic decay and cannot exclude the
 second case. A fixed weighted counterexample in the test suite disproves the
-older conjecture that every random-walk digraph contracts in unweighted
-Euclidean pressure energy.
+older conjecture that every random-walk digraph contracts in unweighted Euclidean pressure energy.
+
+The criterion does not use direction. The second case already occurs on symmetric conductance, where the [diffusion theorem](TNFR_DIFFUSION_STABILITY_THEOREM.md) holds in its own metric. On the unit tree with edges `0-1`, `0-5`, `1-2`, `1-3`, `1-4`, `5-6`, `5-7`, $\mu_2=+0.0032$ and the Euclidean gain on the pressure space peaks at `1.0003`; on the weighted tree `0-1` (1), `1-3` (0.01), `1-4` (0.01), `2-3` (100) they are `+0.111` and `1.19`. Euclidean $|\Delta\mathrm{NFR}|$ can therefore grow for a while on an undirected graph. The stationary-weighted norm $\sum_i\pi_i p_i^2$ cannot, because $p$ follows the same semigroup that contracts in $L^2(\pi)$; for symmetric conductance it is the degree-weighted norm $\sum_i d_i p_i^2$. [A control](../tests/physics/test_transient_u2.py) holds both trees.
 
 `nonnormal_prediction.py` applies this theorem to a predeclared deterministic
 family. Its peak gains, rank correlations, and calibration/holdout accuracies
@@ -175,7 +176,8 @@ capacity ratios, and they do not cover changing node sets.
 | $p=-Lx$ implies $dp/ds=-Lp$ | Exact for the fixed unit-capacity generator; in original time, $dp/dt=-\nu_f Lp$ |
 | Sign of $\mu_2(-L_{\mathrm{sub}})$ classifies possible Euclidean pressure gain | Exact finite-dimensional theorem |
 | Spectral abscissa alone classifies transient pressure gain | False; counterexamples retained |
-| Every random-walk digraph contracts in restricted Euclidean pressure energy | False; weighted counterexample retained |
+| Every random-walk graph, directed or not, contracts in restricted Euclidean pressure energy | False; a weighted directed counterexample and two undirected trees are retained |
+| Stationary-weighted pressure norm $\sum_i\pi_i p_i^2$ is nonincreasing | Exact; the Jensen contraction applied to $p$ |
 | Scalar $\nu_f(t)$ is a clock change | Exact on a fixed graph |
 | General heterogeneous $\nu_f(t)$ is one scalar clock | False when generators do not commute |
 | Fixed-symmetric Dirichlet energy decreases under nonnegative heterogeneous capacity | Exact instantaneous identity |

@@ -1260,8 +1260,7 @@ native executor by an origin-centered implementation.
 prepares two origin-free forecasts before six independent fine lifted
 controls: one complete call for each source at origins `-7/4,0,5/2`, with
 exact comparisons and no tolerance. Both sources have nonzero relative phase.
-The source, law, context, input, horizon and output protocol digest is
-`bad6429813ae9fdcd07b8cd904862429a26bbd2f518818e37585ff6b6540e1bb`.
+The source, law, context, input, horizon and output protocol digest, which its [owner control](../tests/physics/test_native_relative_phase_descent.py) computes from the `repr` of those records, is `bad6429813ae9fdcd07b8cd904862429a26bbd2f518818e37585ff6b6540e1bb` on CPython 3.13 with the declared defaults; the control checks the form of the digest, not this value.
 
 The joint five-action transcript retains its supplied request origin: fresh
 default selection on that source would instead give Coherence everywhere.
@@ -1427,7 +1426,7 @@ and debt one. This is a conditional forecast of the recorder's output from
 the same admitted flow, not measured native evidence inserted into a graph.
 An actual later execution must consume its actual records. The general
 retired [Mutation-history contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_MUTATION_ADMISSION.md#4-sufficient-temporal-and-execution-state)
-does not permit replacing those records by the predicted nodal product.
+did not permit replacing those records by the predicted nodal product, and the live [Mutation gate](STRUCTURAL_OPERATORS.md#91-mutation-zhir), which needs an observed secant, says the same.
 
 All first endpoints stay inside the form rails. The held pressures remain
 outside the capacity-adaptation band, so qualification is false, counts
@@ -1905,11 +1904,10 @@ Its numerator is a concave quadratic in h, so endpoint and rational-vertex
 evaluation certifies the bound for the whole interval. A nonpositive
 pressure numerator already excludes the positive trigger.
 
-For the second row put `z=-h<s`. Using `t<=T` in the mean transport gives
-the sufficient upper bound
+For the second row put `z=-h<s`. Using `t<=T` in the mean transport gives the sufficient upper bound below, certified under `0.086`; the `0.089` of the table is the certified value of the looser envelope `t<=D+z` that the owner control also evaluates
 
 ```text
-u*f*p0 <= f*U(s)*[C0+d_p*((c+K)*T+S*s)]/den(U(s)) < 0.089.
+u*f*p0 <= f*U(s)*[C0+d_p*((c+K)*T+S*s)]/den(U(s)) < 0.086.
 ```
 
 For the third row `0<=h<s` and `p0_next<=0`; discard the latter nonpositive

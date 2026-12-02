@@ -302,7 +302,7 @@ support. Its consumers are separate: the
 [capacity gate](../src/tnfr/dynamics/adaptation.py),
 [glyph candidate selectors](../src/tnfr/dynamics/selectors.py), and the enabled
 functional-link branch of [Coupling](../src/tnfr/operators/_coupling_stage_kernel.py).
-That branch includes Si similarity in a configured link compatibility score, `0.5*phase affinity + 0.25*form similarity + 0.25*(1-abs(Si_source-Si_target))`, admitted at or above `UM_COMPAT_THRESHOLD`; U3 and final admission remain separate. An endpoint without a stored Si enters that score as `0`, a third convention beside the selector baseline and the unavailability of the capacity gate: two endpoints without a stored Si count as equal in that term, so a study whose links depend on it measures Si first. No Si-dependent phase evolution is
+That branch includes Si similarity in a configured link compatibility score, `0.5*phase affinity + 0.25*form similarity + 0.25*(1-abs(Si_source-Si_target))`, admitted at or above `UM_COMPAT_THRESHOLD`; U3 and final admission remain separate. A stored Si is used as stored. An endpoint without one has it rebuilt from the same stage state by the shared Si owner, without writing (`UM_ABSENT_SI_POLICY="observe"`, the default), so an unmeasured index is observed where the link is decided and the result does not depend on whether the caller measured first. The policy `"zero"` keeps the earlier convention, under which a missing index entered as zero and two unmeasured endpoints compared as equal. The selector keeps its declared baseline for a missing index and the capacity gate its unavailability: those are controller policies with their own owners. No Si-dependent phase evolution is
 inferred from the mere existence of Si sensitivities.
 
 `step(..., use_Si=False)` skips the refresh. Enabled consumers still use
@@ -366,6 +366,18 @@ Both current Si backends use the actual positive maximum, including positive
 subnormal capacities; their denominator-one fallback concerns only an exactly
 zero maximum. This theorem excludes that all-zero inactive class.
 
+<a id="sense-index-capacity-bound"></a>
+**Node-wise form.** The capacity need not be uniform. Write `u_i=nu_i/max_j(nu_j)` for a positive maximum capacity. The pressure term of the index is nonnegative, so for every node of any graph and any nonnegative normalized weights
+
+\[
+\mathrm{Si}_i\ \ge\ \alpha u_i+\beta(1-\mathrm{disp}_i)\ \ge\ \alpha u_i .
+\]
+
+The default base choice of node `i` is therefore IL whenever `alpha*u_i+beta*(1-disp_i)>=si_hi`. With the default weights and cuts that holds for every phase and pressure once `u_i>=(pi+1)/(2*pi)`, about `0.659`, and already at `u_i>=0.418` for a node aligned with its neighbor mean. Conversely, a base choice other than IL needs `u_i<(pi+1)/(2*pi)`, and the low band of Dissonance or Mutation, `Si<=si_lo=1/4`, needs `u_i<=(pi+1)/(4*pi)`, about `0.330`. The node of largest capacity always has base choice IL, so no positive-capacity state gives a batch whose base choices are all Resonance, Transition, Dissonance or Mutation. The uniform statement above is the case `u_i=1`. A check on 2,216 nodes of random graphs found no exception and attains the bound where the relative pressure is one.
+
+<a id="default-native-reachable-operators"></a>
+**Operators the default native path can originate.** The base choice of the builtin default kernel is Coherence, Dissonance, Mutation, Transition or Resonance; the parametric kernel adds Self-organization. The lag overrides add Emission and Reception, Mutation abstention adds Coherence, and the shipped grammar fallback can substitute Coherence, Self-organization, Reception, Silence, Resonance, Transition or Emission. Coupling, Expansion, Contraction and Recursivity therefore never originate from the default native path, on any sector: a study that needs one of them supplies it.
+
 The complete decision path must still be distinguished from its base choice.
 The [native selector](../src/tnfr/dynamics/selectors.py) can force AL or EN
 through its configured lag counters. The shared
@@ -373,9 +385,7 @@ through its configured lag counters. The shared
 `IL,THOL,EN,SHA,RA,NAV,AL`, never ZHIR. Thus this ordinary default path cannot
 introduce ZHIR while the stated diagnostic condition holds. When IL itself
 is admitted and neither lag forces a replacement, the applied glyph is IL.
-The parametric selector, custom callables, stale or skipped Si refresh,
-heterogeneous capacities and changed diagnostic weights/cuts have different
-scope. No conclusion about all future steps follows if those conditions change.
+The parametric selector, custom callables, stale or skipped Si refresh and changed diagnostic weights/cuts have different scope; heterogeneous capacities follow the node-wise form above. No conclusion about all future steps follows if those conditions change.
 
 A valid signed growth secant and U4b context can therefore make Mutation
 **eligible without making it selected**. A manually requested Mutation or a

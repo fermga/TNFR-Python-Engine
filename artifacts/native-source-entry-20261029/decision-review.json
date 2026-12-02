@@ -1,0 +1,120 @@
+{
+  "schema":"tnfr.native-source-entry-decision-review.v1",
+  "verdict":"PASS",
+  "independent":true,
+  "author":"/root",
+  "reviewer":"/root/admission_foundation",
+  "reviewed_files":[
+    {
+      "path":"artifacts/native-source-entry-20261029/program-introduction.md",
+      "bytes":1628,
+      "sha256":"460b6fc27ea841ca70876fd9798dfbca5180f33852d6f7189f6ecf4d37e60bdf"
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/program-decision.md",
+      "bytes":6232,
+      "sha256":"69d8e600b90254230b24e0f5950a4640b29a346bea053e8e789f0273e1112ee1"
+    }
+  ],
+  "source_dependencies":[
+    {
+      "path":"artifacts/native-source-entry-20261029/chapter-draft.md",
+      "bytes":25195,
+      "sha256":"9d3b46e8c9c3446481e8018d61a64cc0063db453dc4192a54b9c6faa205a485b"
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/source-entry-section.md",
+      "bytes":5396,
+      "sha256":"e32a3a474fe41a81cb6a39cc37006a633426e9d4d04b1f9f445d2c33833c36c9"
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/protocol.md",
+      "bytes":5381,
+      "sha256":"aa34b7ea910ef314c8a39a7d1ffa4c84fc9e10da91de3089d054c9c5a6084785"
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/method-inventory.md",
+      "bytes":8093,
+      "sha256":"fddcc481f8661042911ff19cdb96b61f56ba640a467fcb76e6a886cd0232b757"
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/endpoint-audit.json",
+      "bytes":32702,
+      "sha256":"f32035fff1fd79abaf8cda174329934925e6cd38579038fee5cea5f691d0f82d"
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/evaluation-execution.json",
+      "bytes":505,
+      "sha256":"ccf16a1137e67be62c1d20400ff7fc116bf94e30d70ae16009823fa01c2ce31c"
+    },
+    {
+      "path":"theory/RESEARCH_PROGRAM.md",
+      "bytes":85457,
+      "sha256":"f0422bdb6032fa6b44514aad74412bb898f35e117e8dc7c76493ab36e20f78a5"
+    },
+    {
+      "path":"theory/EMERGENT_ONTOLOGY.md",
+      "bytes":69253,
+      "sha256":"d114b0870724b607fb8c9ae2f8c5ce47682092caafcebf409a17004fb6802f3a"
+    },
+    {
+      "path":"theory/research_prerequisites.json",
+      "bytes":4785,
+      "sha256":"1287ed4e81e3da990cdb111703ec0a59e59d927b1db4f3cd825afb12765d7ad5"
+    },
+    {
+      "path":"theory/nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md",
+      "bytes":189476,
+      "sha256":"73f872bab36468fbe37be62aa1d944587f36a1790f3ec2b45ba0f1d08fdfba66"
+    },
+    {
+      "path":"theory/nodal/SINE_FORMED_CLASS_CONTACT.md",
+      "bytes":27157,
+      "sha256":"10a69e049efb07b685e7d64b3f9aeeec8790a27db54fae561fd64da41c69d194"
+    },
+    {
+      "path":"theory/nodal/ORGANIZED_COMPOSITE_RELAXATION.md",
+      "bytes":157125,
+      "sha256":"873f9cc94d73876681482ce7b51bbe197bcb78b7c9463cf1af73d245bba98e42"
+    },
+    {
+      "path":"theory/nodal/RELATIONAL_FORMATION_CONTROLS.md",
+      "bytes":61914,
+      "sha256":"4a2aadc10efb2b1a72689a2fc88b3d40c3df471d1f223efc1606c8885eac1e9f"
+    },
+    {
+      "path":"artifacts/native-dynamic-acquisition-20261028/reference-review.json",
+      "bytes":6492,
+      "sha256":"7ddb570fd8635229e438e5c2a6d07c1caac59818c6ea9d7ea568f3347fd05344"
+    },
+    {
+      "path":"artifacts/native-selection-witness-20261028/post-evaluation-review.json",
+      "bytes":10278,
+      "sha256":"dd9a0be6abecb325edca2f22e80536e3352221f8b108078efc3f8cb9fa8f9a83"
+    }
+  ],
+  "review_role":"Independent documentary and global-priority review of the two actual programme drafts. The separate guard owns proof/admission review of the source-entry chapter and its exact audit. This receipt performs no new scientific calculation.",
+  "prior_contribution_disclosure":"I performed the earlier read-only source audit of the DA/W endpoint records and advised on the missing tail/domain, the distinction between retained enclosures and open source families, and the nontransferable C9 versus I_D scopes. I recommended a conceptual eligibility decision before a composite-formation evaluation. I did not author or edit either programme draft or the source-entry chapter. Inspection of the endpoint-audit result in this review read its recorded verdicts only; it did not recalculate their predicates.",
+  "assessments":{
+    "native_decision_is_admission_not_refutation":"The programme retains the valid qualitative acquired-state and local AR15 results. It correctly identifies the absent matched domain, decay metric, norm conversion and uniform tail estimate as a certificate dependency for one proposed method under the fixed work policy. It does not call this a failed evaluated tail, proven excessive cost, irreducible interval-width floor or impossibility of later entry. The q audit concerns the saved checkpoints only, and no new trajectory or producer replay is represented as executed.",
+    "source_and_scope_preservation":"The drafts retain DA at32 with uniform capacity and dynamic W at123/4 with its whole interval/capacity dependencies. Reduced reference entry and an open full-state source-family result remain distinct. Source entry is preserved as unresolved and may be reopened with a distinct justified method; the priority switch does not invalidate convergence, recovery or the local response certificate.",
+    "global_selection":"The preceding active programme expressly required reassessing the composite alternative if no useful native source-entry justification was available without repeated adjustments. The new queue follows that bounded stopping rule. It selects a different generative capability, not a claim that composition is computationally easier. The inherited C9 dwell10^13, stringent source/readout premises and independent clock remain explicit; no transfer of the native horizon2^20 is claimed.",
+    "exact_next_model":"The sole next question is an eligibility decision on the retained donor-class-two/receiver-class-one branch of SINE_FORMED_CLASS_CONTACT. Its actual model has two C9 cycles,18nodes, unit held capacities, unit internal edges, e=1023/1024,w=1/1024,beta1, tau=e*t and one supplied local4-to4 bridge, with live degree normalization. The actual formed source families, phase-origin offset, uninterrupted dwell, event work and postevent conserved quantities are retained. It is explicitly not native AR1.",
+    "not_renaming_existing_organization":"The contact owner already establishes a joined acute chart, retained constituent windings, eventual alignment and a class-dependent response. The drafts do not advertise those predicates as newly acquired collective identity. They demand a substantively justified joint predictive capability, sufficient observation/state including memory when needed, and initial absence with a margin. A threshold chosen after a trajectory, an arbitrarily tightened collar or bridge insertion alone cannot manufacture formation.",
+    "cross_support_observation_and_control":"The first obligation requires a declared observation on precontact, postcontact and matched disconnected controls. This prevents missing support-dependent records or unavailable observations from serving as evidence of initial absence. A candidate must be grounded in actual constituent/boundary state and phase lifts; failure to justify one can close eligibility as unsupported instead of forcing a successful identity label.",
+    "I_D_nontransfer":"The existing I_D owner concerns two eighteen-slot constituents,36nodes, inherited unequal weights, fixed divisor9, full18-slot matching and its own complete law62 and source histories. It already maintains a conditional actual-state identity and explicitly separates membership from acquisition. The programme reuses this conceptual discipline while prohibiting transfer of its predicate, coefficients or verdicts to the18node contact.",
+    "bounded_first_obligation":"One F1-F4 conceptual/source-based eligibility declaration precedes any acquisition/retention/response evaluation. It may yield one justified candidate and prospective discriminator or a precise obstruction. There is no permission for a new trajectory, source, event, constitutive law or numerical campaign without separate prospective review, freeze and finite resources. This is one active queue, with catalogue/pulse/clock proposals deferred.",
+    "physical_boundary_and_consistency":"Activity remains foundations. The four original approvals retain their prepared one-bridge scope and the registry has physical readiness null. Neither the historical intuition, local AR certificate, source audit nor proposed identity eligibility opens physical mapping, particle assignments or autonomous event/pulse claims. No documentary contradiction requiring a change was found in the reviewed drafts."
+  },
+  "blocking_issues":[],
+  "application_conditions":[
+    "Apply exactly the reviewed two programme regions.",
+    "Retain the separate guard approval of the actual source-entry chapter and audit; this decision review does not substitute for mathematical/admission review.",
+    "Complete normal post-application documentation and prerequisite integrity checks, with physical readiness remaining absent."
+  ],
+  "new_scientific_evaluations_in_this_review":0,
+  "new_trajectories_in_this_review":0,
+  "new_external_sources_in_this_review":0,
+  "maintained_edits_by_reviewer":0,
+  "physical_readiness_granted":false
+}

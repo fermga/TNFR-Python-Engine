@@ -255,7 +255,8 @@ MUTATION_EVIDENCE = (
     "Mutation needs observed EPI growth at its step: active capacity and a "
     "two-sample EPI history that ends at the live state with a signed secant "
     "strictly above ZHIR_THRESHOLD_XI. A freshly built network has no such "
-    "history, so the word stops at Mutation until that evidence exists."
+    "history, so the word is refused in preflight, before any operator runs, "
+    "until that evidence exists."
 )
 
 

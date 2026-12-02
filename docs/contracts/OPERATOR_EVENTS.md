@@ -1002,29 +1002,13 @@ identity theorems. The retired [complete action analysis](https://github.com/fer
 
 ### Retained primitive context reconstruction
 
-The research-only retired [recorded-state reader/writer](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/research/retained_graph_state.py)
-preserves its supported finite tagged containers, bounded history deques,
-node/neighbor order and persistent attributes. It rejects malformed duplicate
-keys, nonfinite binary64 records, unsupported classes and histories that would
-be truncated on reconstruction. Declared cache omissions remain explicit;
-the shared cache owners may rebuild them. This creates a fresh preparation
-from recorded inputs and is neither an authenticated execution history nor
-a general checkpoint API.
-
-Node identifiers are exact integers or nonempty strings. Boolean, floating,
-empty-string and custom-object identifiers reject before reconstruction;
-integer `2` and string `"2"` remain distinct. The same typed admission applies
-to node records, edges and neighbor order. This permits canonical THOL child
-identifiers and their retained hierarchy without relabeling old nodes. Earlier
-integer-only captures retain their representation and interpretation; archived
-producer bytes remain separate from a later compatible reader.
+The research-only retired [recorded-state reader/writer](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/research/retained_graph_state.py) rebuilt a fresh preparation from recorded inputs, with typed node identifiers, bounded histories and explicit cache omissions. It was neither an authenticated execution history nor a general checkpoint API, and no reader of the tree applies its admission rules.
 
 Subsequent words still use the shared sequence context, live grammar and
 physical preconditions. A reconstructed source's outstanding U2 debt is not
 erased. Canonical U6 consumes separately acquired before/after potential
 snapshots, not the sequence validator's return value. The
-retired [directional study](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_DIRECTIONAL_MAINTENANCE.md)
-illustrates these distinct obligations under one selected complete law.
+retired [directional study](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_DIRECTIONAL_MAINTENANCE.md) illustrated these distinct obligations under one selected complete law.
 
 ### One event and REMESH cycle
 

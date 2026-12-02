@@ -274,7 +274,7 @@ capacity law or demonstrates generation of the supporting state.
 If capacity is spatially uniform during each EPI segment, its own pressure
 gradient is zero. Let each segment have duration `h` and capacity
 `nu_k=nu0*q^k`, as in repeated uniform canonical Silence attenuation with
-`0<q<1`. The total capacity exposure is finite:
+`0<q<1`. Counting the flow of each segment before its attenuation, the total capacity exposure is finite (the event-before-flow ordering of [cycle support dynamics](CYCLE_SUPPORT_DYNAMICS.md) gives `h*nu0*q/(1-q)` instead):
 
 $$
 \Theta_\infty=h\sum_{k\geq0}\nu_0q^k=\frac{h\nu_0}{1-q}.
@@ -313,7 +313,7 @@ can drift as well. On a three-node path with edge weights `1,3`, strengths
 `d_E=(1,4,3)` and capacity `(1,2,4)`,
 `d_E^T*L_0*nu=3`; consequently the derivative of
 `sum_i (d_Ei/nu_i)*x_i` is `-3*f`. No stationary unclipped two-channel state
-exists for that fixed forcing when `f>0`. These controls prevent a false
+exists for that fixed forcing when `f>0`. This is the case `b!=0` of the [forced support balance](FORCED_SUPPORT_BALANCE.md#2-compatibility-mean-drift-and-the-unique-relative-profile), which also gives the constant drift of the weighted mean and the unique relative profile that every solution approaches; section 2 above is its case `b=0`. These controls prevent a false
 extension of the cycle theorem.
 
 ## 7. Executable evidence and the next structural extension

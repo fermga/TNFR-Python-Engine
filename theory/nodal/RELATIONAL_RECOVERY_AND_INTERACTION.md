@@ -129,7 +129,7 @@ that break an imposed reflection. A negative cosine cut sum is a useful
 sufficient instability witness: the cut's indicator vector has that Hessian
 quadratic value and can be made orthogonal to the common phase by subtracting
 its mean. For two joined rings, opposite uniform rotations have stiffness
-`8*cos(a-A)` when the matching bridge gaps agree in cosine. A negative value
+`8*cos(a-A)` when the matching bridge gaps agree in cosine, with `a` and `A` the source and receiver port phases of [native formation](RELATIONAL_NATIVE_FORMATION.md), section 18. A negative value
 proves instability at an exact equilibrium; at a transient state it is only
 instantaneous phase curvature.
 
@@ -492,8 +492,7 @@ A concrete obstruction prevents replacing each ring by only its mean and
 storage. Move the same impulse from node 1 to node 2. The donor mean,
 form norm, Dirichlet storage, phase geometry, capacities and port form are
 unchanged. Both receiver accelerations are now zero, because the donor port
-has zero initial velocity in both rows. Thus identical aggregate observations
-can have different transmitted responses. A reduced interaction description
+has zero initial velocity in both rows. Thus identical aggregate observations can have different transmitted responses, a fiber witness of the [projectability criterion](../FUNDAMENTAL_THEORY.md#projectability-criterion). A reduced interaction description
 must retain sufficient internal/port information or justify an appropriate
 memory term; this example does not prove that every reduction is impossible.
 The two donor mean derivatives already differ (`-e*epsilon/30` versus zero),

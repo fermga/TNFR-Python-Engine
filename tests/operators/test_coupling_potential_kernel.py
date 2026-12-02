@@ -19,7 +19,9 @@ FACTORS = {"UM_theta_push": 0.25, "UM_vf_sync": 0.5, "UM_dnfr_reduction": 0.5}
 
 
 def _pair(graph_type=nx.Graph):
-    graph = graph_type(UM_FUNCTIONAL_LINKS=True)
+    # No node stores a Sense Index here. These controls keep the earlier
+    # convention for that case; the default policy has its own controls.
+    graph = graph_type(UM_FUNCTIONAL_LINKS=True, UM_ABSENT_SI_POLICY="zero")
     graph.add_node(0, EPI=0.6, nu_f=1.0, theta=0.0, delta_nfr=0.2)
     graph.add_node(1, EPI=0.6, nu_f=2.0, theta=0.4, delta_nfr=-0.3)
     return graph

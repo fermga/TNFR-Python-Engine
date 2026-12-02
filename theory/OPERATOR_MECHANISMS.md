@@ -626,7 +626,7 @@ magnitude surrogate. These are integration corrections, not new physics.
 
 Let `z'=f(z)` be one declared complete fine law, `y=R(z)` a proposed NFR
 description, and `T` a supplied event map. An autonomous continuous law in `y`
-requires `DR(z) f(z)` to agree on every admitted state with the same `R(z)`.
+requires `DR(z) f(z)` to agree on every admitted state with the same `R(z)`; this is the [projectability criterion](FUNDAMENTAL_THEORY.md#projectability-criterion) with `h=R` and `F=f`.
 An event on that same description additionally exists precisely when
 
 `R(z1)=R(z2) => R(T(z1))=R(T(z2))`.

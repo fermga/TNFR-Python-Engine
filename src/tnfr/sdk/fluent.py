@@ -278,6 +278,11 @@ class NetworkResults:
     unified_fields_error : dict[str, str], optional
         Exception type and message when the optional unified suite failed.
         Core metric failures propagate instead of creating a partial result.
+    word_refusal : dict[str, Any], optional
+        Set by a comparison study when live admission refused the word of
+        this arm: the word, the refusing operator and its reason. The other
+        fields then describe the state at the refusal, where the stages
+        completed before it remain applied.
     """
 
     coherence: float
@@ -291,6 +296,7 @@ class NetworkResults:
     )
     mutation_workflows: list[dict[str, Any]] | None = None
     unified_fields_error: dict[str, str] | None = None
+    word_refusal: dict[str, Any] | None = None
 
     @property
     def unified_fields_available(self) -> bool:
@@ -360,6 +366,12 @@ class NetworkResults:
                 f"{abstained} abstained"
             )
 
+        if self.word_refusal:
+            mutation_summary += (
+                f"\n  • Word refused by {self.word_refusal.get('operator')}: "
+                f"{self.word_refusal.get('reason')}"
+            )
+
         return f"""
 TNFR Network Results:
   • Coherence C(t): {self.coherence:.3f}
@@ -391,6 +403,7 @@ TNFR Network Results:
             "mutation_workflows": deepcopy(self.mutation_workflows or []),
             "unified_fields_available": self.unified_fields_available,
             "unified_fields_error": deepcopy(self.unified_fields_error),
+            "word_refusal": deepcopy(self.word_refusal),
             "summary_stats": {
                 "node_count": len(self.sense_indices),
                 "avg_si": finite_mean(si_values, name="Si"),

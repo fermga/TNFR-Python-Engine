@@ -363,7 +363,7 @@ lower bound, q above one loses any finite upper bound, and q equal to one
 retains every initial capacity without attraction. Independently,
 `p_k=p_0/f**k`. A nonzero pressure therefore leaves any fixed pressure bound;
 the exact plane p=0 is not robust against pressure perturbations. In particular,
-the neutral choice `f=1/(1+a)` preserves capacity while amplifying pressure.
+the neutral choice `f=1/(1+a)` preserves capacity while amplifying pressure. The engine defaults, `f=1-1/(4*pi)` and `a=1/(8*pi)`, give `q=f*(1+a)`, about `0.957`: they sit in the loss class, with the stored pressure multiplied by `1/f`, about `1.086`, in each round; the neutral factor for that `a` would be about `0.962`.
 The stored nodal product across the fragment is `(1+a)*c*p`, even though NUL
 alone preserves that product ideally. These are obstructions to the stated
 maintenance domain, not claims about execution after a guard has rejected.
@@ -597,7 +597,7 @@ neither admission may be borrowed from the opposite order. The two words fit
 the prefix envelope `1/8<=x<=3/4`, `1/8<=c<=3/2`, `abs(p)<=3/8`, with S's
 remaining premises. This envelope concerns these words, not arbitrary choices.
 
-Return to S requires `x+u>=1` for F or `x+2*u>=1` for R, and in either case
+Return to S requires `x+u>=1` for F or `x+2*u>=1` for R (the second holds on all of S, where `x>=1/4` and `u>=3/8`, so the form-return domain of R contains that of F), and in either case
 `27*c+16*M>=16`; the other endpoint bounds follow on S. Thus changing order
 changes the return domain without changing an operator law. For example,
 `x=3/8,c=1/2,u=3/8,M=1/2` yields forms `3/16` versus `9/32` and the common

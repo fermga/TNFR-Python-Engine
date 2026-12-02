@@ -2,7 +2,7 @@
 
 Regular-domain continuation, winding passage, reflected basins and the full-state acute-sector barrier, including capacity/storage-scale covariance and regularity margins.
 
-Part of [Native relational exchange admission](RELATIONAL_EXCHANGE_ADMISSION.md). Section numbers are stable across the collection; hypotheses and model changes remain local to each result.
+Part of [Native relational exchange admission](RELATIONAL_EXCHANGE_ADMISSION.md). Section numbers are stable across the collection; hypotheses and model changes remain local to each result. The native law executes no structural operator or grammar; its [operator realization](../OPERATOR_MECHANISMS.md#continuous-operator-realization-audit) is a separate, open obligation.
 
 ## 17. Regular-domain admission before a formation experiment
 

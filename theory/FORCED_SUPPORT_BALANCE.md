@@ -144,8 +144,7 @@ E(u)=\tfrac12u^\top Bu,
 \dot E=-e(Bu)^\top\operatorname{diag}(\nu_i/d_i)(Bu)\leq0.
 $$
 
-The positive nonuniform spectrum implies `u(t)->0` in the exact held
-model. Thus the relative profile attracts every initial field after
+The positive nonuniform spectrum implies `u(t)->0` in the exact held model. Explicitly, `u'=-A*u` is the ideal law of the [diffusion theorem](TNFR_DIFFUSION_STABILITY_THEOREM.md) in the time `e*t`, so `V(u(t))<=exp(-2*e*lambda_**t)*V(u(0))` with `V=u^T*H*u/2` and `lambda_*` the first positive generalized eigenvalue of `B*v=lambda*H*v`. Thus the relative profile attracts every initial field after
 matching its initial weighted mean. When `b!=0`, the complete EPI field
 continues to drift and does not converge to a stationary state.
 

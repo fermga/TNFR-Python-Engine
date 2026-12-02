@@ -29,6 +29,7 @@ Compare different network topologies:
 
 from __future__ import annotations
 
+from dataclasses import replace
 from secrets import randbits
 
 from ..constants.operational import NODAL_OPT_COUPLING_CANONICAL
@@ -50,6 +51,32 @@ from ._topology import nonnegative_integer, probability
 from .fluent import NetworkConfig, NetworkResults, TNFRNetwork
 
 __all__ = ["TNFRExperimentBuilder"]
+
+
+def _measure_arm(network: TNFRNetwork, sequence: str, repeat: int) -> NetworkResults:
+    """Apply the word of one comparison arm and measure it.
+
+    Live admission can refuse a word on a prepared arm: Coupling or Resonance,
+    for example, at a node with no neighbour inside the U3 phase limit. That
+    refusal is an outcome of the comparison, not a failure of the study, so
+    the arm reports it in ``word_refusal`` and the other arms still run. Its
+    measurements describe the state at the refusal: the stages completed
+    before it remain applied. Any other error propagates.
+    """
+    from ..operators.preconditions import OperatorPreconditionError
+
+    refusal: dict[str, object] | None = None
+    try:
+        network.apply_sequence(sequence, repeat=repeat)
+    except OperatorPreconditionError as error:
+        refusal = {
+            "sequence": sequence,
+            "repeat": repeat,
+            "operator": error.operator,
+            "reason": error.reason,
+        }
+    results = network.measure()
+    return results if refusal is None else replace(results, word_refusal=refusal)
 
 
 class TNFRExperimentBuilder:
@@ -288,9 +315,7 @@ class TNFRExperimentBuilder:
 
             network.add_nodes(node_count)
             network.connect_nodes(SDK_COUPLING_STRENGTH_WEAK, topology)
-            network.apply_sequence("basic_activation", repeat=steps)
-
-            results[topology] = network.measure()
+            results[topology] = _measure_arm(network, "basic_activation", steps)
 
         return results
 
@@ -357,9 +382,9 @@ class TNFRExperimentBuilder:
             network.add_nodes(nodes)
             network.connect_nodes(edge_probability, "random")
             network.graph.graph["edge_probability"] = edge_probability
-            network.apply_sequence("network_sync", repeat=steps_per_level)
-
-            results[edge_probability] = network.measure()
+            results[edge_probability] = _measure_arm(
+                network, "network_sync", steps_per_level
+            )
 
         return results
 

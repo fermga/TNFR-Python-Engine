@@ -745,7 +745,7 @@ reflection and no forcing or events. It requires the explicit regular model.
 The source and receiver remain independent; no live graph is inspected,
 projected onto symmetry or advanced. The
 [derivation](../../../theory/nodal/RELATIONAL_NATIVE_FORMATION.md#regular-seeded-continuous-response)
-owns reconstruction, the complete law and the ideal initial-value interpretation.
+owns reconstruction, the complete law and the ideal initial-value interpretation. `horizon` and `time_step` are exact positive values with at most 256 declared proof steps, a numerical work policy; `order` is an integer from 1 to 16 with default 6.
 
 The private reflected-flow owner evaluates all six independent nodal
 resultants, including the central rows, with shared interval/jet principal

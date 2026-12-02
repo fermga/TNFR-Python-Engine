@@ -1,0 +1,18 @@
+{
+  "passed":true,
+  "exit_code":0,
+  "timed_out":false,
+  "wall_seconds":1.7990776000006008,
+  "timeout_seconds":60,
+  "retries":0,
+  "log":{
+    "path":"artifacts/native-acquired-response-20261029/exact-evaluation.log",
+    "bytes":559,
+    "sha256":"d9b5b6e2ceea063d8508591ccc9dbfe98126767cd1769996e0bae46ae413f0de"
+  },
+  "exact_result":{
+    "path":"artifacts/native-acquired-response-20261029/exact-jet.json",
+    "bytes":1636,
+    "sha256":"712b6c8bc2802ebe38ca15c74f3e5542a7892d8c51543ad11f4dcdc342af94e5"
+  }
+}

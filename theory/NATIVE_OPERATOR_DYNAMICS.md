@@ -1408,8 +1408,7 @@ separate; numerical use must retain defined resultants and branch margins.
 
 These three direct glyphs preserve phase and capacity. In particular the
 native IL glyph contracts stored pressure; it does not execute the public
-Coherence class's additional phase proposal. Coupling and Resonance are absent
-because their selection is excluded on this sector. U3 is not disabled: it is
+Coherence class's additional phase proposal. Resonance is absent because its selection is excluded on this sector, and Coupling because the default native path [never originates it](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#default-native-reachable-operators). U3 is not disabled: it is
 inapplicable to these realized marks. Leaving this sector requires checking
 the actually requested operator and its live grammar/preconditions afresh.
 

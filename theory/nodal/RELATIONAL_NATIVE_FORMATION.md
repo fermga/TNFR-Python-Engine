@@ -815,8 +815,7 @@ storage therefore gives the sharp bound
 Equality is attained by zero forms, `a=A=m` and `b=B=m/2`. Thus the copied-ring
 phase profile already used in the restricted transit study also bounds the
 full unequal eight-coordinate state. No equality of the evolving rings or
-closed scalar equation for `m` is inferred. Form and mismatch coordinates
-remain necessary to determine its evolution.
+closed scalar equation for `m` is inferred. Form and mismatch coordinates remain necessary to determine its evolution, as the [projectability criterion](../FUNDAMENTAL_THEORY.md#projectability-criterion) requires.
 
 ### Regularity protects the lift; storage protects a separating surface
 

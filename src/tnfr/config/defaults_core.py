@@ -139,6 +139,10 @@ class CoreDefaults:
     )
     UM_CANDIDATE_MODE: str = "sample"
     UM_CANDIDATE_COUNT: int = 0
+    # Functional-link score of Coupling when an endpoint stores no Sense Index:
+    # "observe" rebuilds it from the stage state through the shared Si owner;
+    # "zero" is the earlier convention, kept for controls recorded under it.
+    UM_ABSENT_SI_POLICY: str = "observe"
     GLYPH_HYSTERESIS_WINDOW: int = 7
     AL_MAX_LAG: int = 5
     EN_MAX_LAG: int = 3

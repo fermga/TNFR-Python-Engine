@@ -1,0 +1,921 @@
+{
+  "schema":"tnfr.selective-public-evidence.v1",
+  "addendum_to":{
+    "path":"artifacts/github-consolidation-20261030/public-evidence-paths-final.json",
+    "bytes":223358,
+    "sha256":"11ba0bad14016fea252bb04c70758ee5bc53178f803032f436bcf53d1611bba7"
+  },
+  "selection_only_no_git_mutation_or_scientific_execution":true,
+  "consumer":"theory/nodal/NATIVE_ACQUIRED_RESPONSE.md",
+  "paths":[
+    "artifacts/native-acquired-response-20261029/application-before-generation.json",
+    "artifacts/native-acquired-response-20261029/applied-decision.json",
+    "artifacts/native-acquired-response-20261029/before-edit.zip",
+    "artifacts/native-acquired-response-20261029/chapter-draft.md",
+    "artifacts/native-acquired-response-20261029/check_rendered.py",
+    "artifacts/native-acquired-response-20261029/decision-review.json",
+    "artifacts/native-acquired-response-20261029/evaluate_jet.py",
+    "artifacts/native-acquired-response-20261029/evaluation-execution.json",
+    "artifacts/native-acquired-response-20261029/evaluation-freeze.json",
+    "artifacts/native-acquired-response-20261029/evaluation-source.zip",
+    "artifacts/native-acquired-response-20261029/exact-evaluation.log",
+    "artifacts/native-acquired-response-20261029/exact-jet.json",
+    "artifacts/native-acquired-response-20261029/execution-started.json",
+    "artifacts/native-acquired-response-20261029/final-maintained-source.zip",
+    "artifacts/native-acquired-response-20261029/finalize.py",
+    "artifacts/native-acquired-response-20261029/hand-analysis.md",
+    "artifacts/native-acquired-response-20261029/prepare.py",
+    "artifacts/native-acquired-response-20261029/program-decision.md",
+    "artifacts/native-acquired-response-20261029/program-introduction.md",
+    "artifacts/native-acquired-response-20261029/proof-review.json",
+    "artifacts/native-acquired-response-20261029/protocol-review.json",
+    "artifacts/native-acquired-response-20261029/protocol.md",
+    "artifacts/native-acquired-response-20261029/run_evaluation.py",
+    "artifacts/native-acquired-response-20261029/write-proof-review.py",
+    "artifacts/native-acquired-response-20261029/write-protocol-review.py",
+    "artifacts/native-response-feasibility-20261029/applied-decision.json",
+    "artifacts/native-response-feasibility-20261029/apply_decision.py",
+    "artifacts/native-response-feasibility-20261029/assemble_drafts.py",
+    "artifacts/native-response-feasibility-20261029/before-edit.zip",
+    "artifacts/native-response-feasibility-20261029/chapter-draft.md",
+    "artifacts/native-response-feasibility-20261029/check_rendered.py",
+    "artifacts/native-response-feasibility-20261029/decision-review.json",
+    "artifacts/native-response-feasibility-20261029/evaluate_bounds.py",
+    "artifacts/native-response-feasibility-20261029/evaluation-execution.json",
+    "artifacts/native-response-feasibility-20261029/evaluation-freeze.json",
+    "artifacts/native-response-feasibility-20261029/evaluation-source.zip",
+    "artifacts/native-response-feasibility-20261029/exact-audit.log",
+    "artifacts/native-response-feasibility-20261029/exact-bounds.json",
+    "artifacts/native-response-feasibility-20261029/execution-started.json",
+    "artifacts/native-response-feasibility-20261029/final-maintained-source.zip",
+    "artifacts/native-response-feasibility-20261029/finalize.py",
+    "artifacts/native-response-feasibility-20261029/freeze_evaluation.py",
+    "artifacts/native-response-feasibility-20261029/hand-analysis.md",
+    "artifacts/native-response-feasibility-20261029/historical-provenance.json",
+    "artifacts/native-response-feasibility-20261029/historical-review.md",
+    "artifacts/native-response-feasibility-20261029/historical-source-notes.md",
+    "artifacts/native-response-feasibility-20261029/ontology-historical-suggestion.md",
+    "artifacts/native-response-feasibility-20261029/ontology-insertion.md",
+    "artifacts/native-response-feasibility-20261029/prepare.py",
+    "artifacts/native-response-feasibility-20261029/prerequisite-ordinary.log",
+    "artifacts/native-response-feasibility-20261029/prerequisite-physical.log",
+    "artifacts/native-response-feasibility-20261029/program-decision.md",
+    "artifacts/native-response-feasibility-20261029/program-introduction.md",
+    "artifacts/native-response-feasibility-20261029/proof-review.json",
+    "artifacts/native-response-feasibility-20261029/protocol-review.json",
+    "artifacts/native-response-feasibility-20261029/protocol.md",
+    "artifacts/native-response-feasibility-20261029/quantitative-section.md",
+    "artifacts/native-response-feasibility-20261029/record-historical-reading.py",
+    "artifacts/native-response-feasibility-20261029/run_evaluation.py",
+    "artifacts/native-response-feasibility-20261029/source-review.json",
+    "artifacts/native-response-feasibility-20261029/validate.py",
+    "artifacts/native-response-feasibility-20261029/write-proof-review.py",
+    "artifacts/native-response-feasibility-20261029/write-protocol-review.py",
+    "artifacts/native-response-feasibility-20261029/write-source-review.py",
+    "artifacts/native-source-entry-20261029/applied-decision.json",
+    "artifacts/native-source-entry-20261029/apply_decision.py",
+    "artifacts/native-source-entry-20261029/audit_endpoints.py",
+    "artifacts/native-source-entry-20261029/before-edit.zip",
+    "artifacts/native-source-entry-20261029/chapter-draft.md",
+    "artifacts/native-source-entry-20261029/check_rendered.py",
+    "artifacts/native-source-entry-20261029/decision-review.json",
+    "artifacts/native-source-entry-20261029/endpoint-audit.json",
+    "artifacts/native-source-entry-20261029/evaluation-execution.json",
+    "artifacts/native-source-entry-20261029/evaluation-freeze.json",
+    "artifacts/native-source-entry-20261029/evaluation-source.zip",
+    "artifacts/native-source-entry-20261029/exact-audit.log",
+    "artifacts/native-source-entry-20261029/execution-started.json",
+    "artifacts/native-source-entry-20261029/final-maintained-source.zip",
+    "artifacts/native-source-entry-20261029/finalize.py",
+    "artifacts/native-source-entry-20261029/freeze_evaluation.py",
+    "artifacts/native-source-entry-20261029/method-inventory.md",
+    "artifacts/native-source-entry-20261029/prepare.py",
+    "artifacts/native-source-entry-20261029/program-decision.md",
+    "artifacts/native-source-entry-20261029/proof-review.json",
+    "artifacts/native-source-entry-20261029/protocol-review.json",
+    "artifacts/native-source-entry-20261029/protocol.md",
+    "artifacts/native-source-entry-20261029/run_evaluation.py",
+    "artifacts/native-source-entry-20261029/source-entry-section.md",
+    "artifacts/native-source-entry-20261029/validate.py",
+    "artifacts/native-source-entry-20261029/write-proof-review.py",
+    "artifacts/native-source-entry-20261029/write-protocol-review.py"
+  ],
+  "files":[
+    {
+      "path":"artifacts/native-acquired-response-20261029/application-before-generation.json",
+      "bytes":1503,
+      "sha256":"af59bf1751b5328e4eeb2476b23dd2ecee048fc42992af406e2a01d8c6041759",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/applied-decision.json",
+      "bytes":2246,
+      "sha256":"557624c7f6677d9697a10006f6f543364e625ff09fad7dd48734d747c89c18e4",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/before-edit.zip",
+      "bytes":55782,
+      "sha256":"96af35aa30c0e9254a346296f89c23a5bba73abc903ea32dcf5d4b323c0a38d0",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/chapter-draft.md",
+      "bytes":11858,
+      "sha256":"77c2640b604d7788a16985f80bc16580454b86cb7448ce279008bc6b5509fa62",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/check_rendered.py",
+      "bytes":3317,
+      "sha256":"d7b9bfdb4c092c96398f34c94ae500334e91c5b94e5e71e6f96789b1fefdcc9c",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/decision-review.json",
+      "bytes":4229,
+      "sha256":"3fc298bd177c81ff1761862093e4bc9008a10d48c63b168c3ab8fe28ef8ffe8e",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/evaluate_jet.py",
+      "bytes":3171,
+      "sha256":"4737e5aafc2e5d68148090237fe691eac3f8f508a57e8029ec84022a3da0bec5",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/evaluation-execution.json",
+      "bytes":520,
+      "sha256":"75e68589f2ceff5c6290896f1abbdda280aa9b65d4a7e7bff03a34027ce2cbc7",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/evaluation-freeze.json",
+      "bytes":3261,
+      "sha256":"cf7331a95119161926b7c6aa210f5c672baafe74b85f80a2eec03b1dc521cedb",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/evaluation-source.zip",
+      "bytes":199721,
+      "sha256":"ee17ff46c5e954e233c353671bfe89f8374c29f9a8bcb609c3ba12f39421b460",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/exact-evaluation.log",
+      "bytes":559,
+      "sha256":"d9b5b6e2ceea063d8508591ccc9dbfe98126767cd1769996e0bae46ae413f0de",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/exact-jet.json",
+      "bytes":1636,
+      "sha256":"712b6c8bc2802ebe38ca15c74f3e5542a7892d8c51543ad11f4dcdc342af94e5",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/execution-started.json",
+      "bytes":418,
+      "sha256":"3840f88b6ce338ba9ae48c96accab183fd404825e7d69cdada6fd1015a1b24a1",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/final-maintained-source.zip",
+      "bytes":61075,
+      "sha256":"3f5ccbd3d3aad8f898a1fbf38597db5a02501943887e94aa7c2a583d4dd4a2b5",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/finalize.py",
+      "bytes":11398,
+      "sha256":"449aac4c8159cc01ba7d21bc245a6466248b88df330376b179013e74fac2d3a2",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/hand-analysis.md",
+      "bytes":9770,
+      "sha256":"75f633cbb1a19611af90c1c73f573943b59436cd4affcfebdf6337795c1cf6e8",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/prepare.py",
+      "bytes":4002,
+      "sha256":"14d8ad7dc9bec42d93955b8a942eabf77e31783b18a54818c59221fd69fb0d16",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/program-decision.md",
+      "bytes":6034,
+      "sha256":"49b17e5ca18716dcc40ee0499ef12bcae294c29ebb93b8699b5384f0d7458d73",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/program-introduction.md",
+      "bytes":1537,
+      "sha256":"452eaafe2a90944408639b60e8a9e7622efd4d21807a22fd68337e85cb83c028",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/proof-review.json",
+      "bytes":11070,
+      "sha256":"48f9ddf24b7b79052ffb17dc43463d506b96fe1e5ec6a58e316c5be4fdeacbcc",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/protocol-review.json",
+      "bytes":6528,
+      "sha256":"a683cde7d65c9dbf0118813971359faaaadb22a0901e89e64dfe490d8792f5af",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/protocol.md",
+      "bytes":8265,
+      "sha256":"cb95fbfae77772994043bf1d54f64fcefbe2909accb740f6cb5f685cf88bcd92",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/run_evaluation.py",
+      "bytes":2274,
+      "sha256":"1c7f379e9165ebe30c79a0a261c915959ba2a211794cb5c4a0574a903efa94a6",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/write-proof-review.py",
+      "bytes":12606,
+      "sha256":"292fca4b9ca08f7555a3144d3c5a2ad30fe5bc525d4ba8f4758dca0dde9e54fd",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/write-protocol-review.py",
+      "bytes":8431,
+      "sha256":"d9f199feaabde4188c9c0080db866c6e41d2e6613ea49b075fb35d247daa15ff",
+      "stage":"native-acquired-response-20261029",
+      "purpose":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/applied-decision.json",
+      "bytes":1781,
+      "sha256":"b50cc5851fde34a2f6057764d40c5d23b1fa450e0380c832d5e4000859139e4b",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/apply_decision.py",
+      "bytes":2571,
+      "sha256":"cd58e06bb272da67c8520e3a601196234bd32a7f41160ff616b82a3d45b5e560",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/assemble_drafts.py",
+      "bytes":2338,
+      "sha256":"795b2da1d35e76ea09f522b1b3dcbbac70802aa33fb3c6c3f1ff4ab2214fabc1",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/before-edit.zip",
+      "bytes":53813,
+      "sha256":"49edf73825e1cdbfab3a456953365a151e4fa0dcb57a493182bcb2c0c9d32d01",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/chapter-draft.md",
+      "bytes":19798,
+      "sha256":"021715fb04fe93668585231bdf650aaa46caffa25eabbfda522a2305763ad594",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/check_rendered.py",
+      "bytes":3401,
+      "sha256":"500b0c0cb53bdadd486d44198e8aee3db48f429d92d76aba9c2638763849f0d0",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/decision-review.json",
+      "bytes":9753,
+      "sha256":"2ea4844b7f5952b805be8eaa927733f98169e32e4f4be0581d6cc2d20780f385",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/evaluate_bounds.py",
+      "bytes":3972,
+      "sha256":"5bdc54073b8f71e03d10f5f875b9705299ae46777f44fdd65b02691de395e105",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/evaluation-execution.json",
+      "bytes":517,
+      "sha256":"3ec673f86a70cc0639a800bf1acd3de610dd8a0c24856064b2d6a0cb35a6d730",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/evaluation-freeze.json",
+      "bytes":2712,
+      "sha256":"41914d7333061ac030231078039ccebda495862ff92ac6f5a905a7d3d154c1f1",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/evaluation-source.zip",
+      "bytes":175700,
+      "sha256":"f929eae60f84697dd242635b28d7d2b7fc6fe1899b9ab2e6ae14c106ce2f5a8c",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/exact-audit.log",
+      "bytes":86,
+      "sha256":"84041305f6997a3dbf3b83f6c4c36df54d751e26345bb979e0669bfcc9f05b60",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/exact-bounds.json",
+      "bytes":3582,
+      "sha256":"1cbc00dc2820d65e77db2146ea68bed2c1424cb8417ca13783224e8fd77aefe3",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/execution-started.json",
+      "bytes":264,
+      "sha256":"3ac108cffb02432e357650c91cb05343f32010b549d27b108216003fd931e9df",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/final-maintained-source.zip",
+      "bytes":57964,
+      "sha256":"bd892be24ae3c17822f0af432d465d441833b6727480b96f0ea8af517bae962d",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/finalize.py",
+      "bytes":11553,
+      "sha256":"63c0b5682fa0c144f14d8f78375c014fe1b63f1e51edbd0099074f30cdbc0f21",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/freeze_evaluation.py",
+      "bytes":2093,
+      "sha256":"7cc6c88ad0155eacade36a17ee85246704cac294564e71449cc2fe119d9c7b04",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/hand-analysis.md",
+      "bytes":11580,
+      "sha256":"b2a82c7edd6cc29eaeef29b9acfd9d07766ef4216acd46e88e94c8b45a1e4bd0",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/historical-provenance.json",
+      "bytes":2075,
+      "sha256":"2624abd41b7b9eca8d43b2ca4290a4ced115f92f41d1dc2903ee12ac3cc9dfb9",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/historical-review.md",
+      "bytes":2040,
+      "sha256":"f1001a5d212242a3776a763c3df8f69e24f6529b14cd3d53ebf2a3896f138804",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/historical-source-notes.md",
+      "bytes":6814,
+      "sha256":"12ed26f1fc2c06480368306111ffc74da9233e608abe18c3bac4f96a88ad25ec",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/ontology-historical-suggestion.md",
+      "bytes":1283,
+      "sha256":"cbce568a0269ae96ca142688fd62333a6931c6862b5247ecfa3bec1d760a08a4",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/ontology-insertion.md",
+      "bytes":1719,
+      "sha256":"edfc1510763e1553503b66f0313805ca9b26f769641861a3941d66a630257b3f",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/prepare.py",
+      "bytes":3138,
+      "sha256":"cd59bda8614d31746c2a183b15fd208f73f312708083ca0c9bce61d76d55e696",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/prerequisite-ordinary.log",
+      "bytes":77,
+      "sha256":"119accc3a927b5a786fa6418ff085bbe7aa3b1a3743838eb66d7225ef27c45b1",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/prerequisite-physical.log",
+      "bytes":94,
+      "sha256":"67778c6009a6e2b1509fef2456fd33aa1ee865becf774603a3fc4692af1c4556",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/program-decision.md",
+      "bytes":6890,
+      "sha256":"3dbbe49a1fc913bbf41391bac1e9ffc946541de8f5280284eca54792f39a34d8",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/program-introduction.md",
+      "bytes":1628,
+      "sha256":"b3a68f7ccba9cd4dd2bd16e698532dafe2403825319db6182c8a1030da509b48",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/proof-review.json",
+      "bytes":12071,
+      "sha256":"1d2655ea96fd89eb44346db759192a0d272c37f5ec4b1b5432799ee5aa3cb74d",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/protocol-review.json",
+      "bytes":8003,
+      "sha256":"2d3a115bd4dfee69e1b4db5988aebcb7fbc794ce39f4f3155569a850e8bfaf30",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/protocol.md",
+      "bytes":5496,
+      "sha256":"350e6eaa56eb78aaa5376b28534ac3d46a870b57bcdda5f887043d51e016d24d",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/quantitative-section.md",
+      "bytes":7840,
+      "sha256":"bbfd7b6b1e5f3bf926eb3a01c027389c37eb3d0ff3e2dfc93b2ff2b6ab84d4df",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/record-historical-reading.py",
+      "bytes":2824,
+      "sha256":"1203cb409a3e65d08a0b0ae0b3e8ac3efd5095e4d805748e515528bb5f17badc",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/run_evaluation.py",
+      "bytes":1852,
+      "sha256":"37300f7c038fb42afa5043f0b14b31b94815954cce830720f9a1e07a301af7f4",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/source-review.json",
+      "bytes":2901,
+      "sha256":"564aadcce784038e6ff81c7780d8aa0a0f48c23dd732bfbd64f6d841867369a1",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/validate.py",
+      "bytes":2609,
+      "sha256":"3698a2eb1d4542ed1805cd1ad81110846a0c9da49488cea6cc7546f4cf9d6151",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/write-proof-review.py",
+      "bytes":14405,
+      "sha256":"7e0ceb0bdccd944942d85dd4b7f336f7b847a60882905486acef148284a9cbb7",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/write-protocol-review.py",
+      "bytes":9953,
+      "sha256":"33974ef5a9da87330661a7288a961dac6003443e54e0ef855c0695da3f9af3b2",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/write-source-review.py",
+      "bytes":2015,
+      "sha256":"c2afb9e0169c0101f5324d01b00ca06b2c2c14b970a8867200c45594a50e2e16",
+      "stage":"native-response-feasibility-20261029",
+      "purpose":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/applied-decision.json",
+      "bytes":1379,
+      "sha256":"087901d94ede89ff4652003bb396462d2cb427381dce67544680f89f0fdf0615",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/apply_decision.py",
+      "bytes":2257,
+      "sha256":"2de2a1502d27d7b6c87b1a04ad97cd919c7c51f9905205225a46936fe6330cad",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/audit_endpoints.py",
+      "bytes":4395,
+      "sha256":"52ca2df8c698b3add0c40ce370fa939536fff24440686400ddf2eaf4b85119e6",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/before-edit.zip",
+      "bytes":34064,
+      "sha256":"4c748bbec824dd8bc7174dc784fe07c6e6a7d0793db1f8d3e2bbc410361eb56b",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/chapter-draft.md",
+      "bytes":25195,
+      "sha256":"9d3b46e8c9c3446481e8018d61a64cc0063db453dc4192a54b9c6faa205a485b",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/check_rendered.py",
+      "bytes":3430,
+      "sha256":"69eed9b4a85378575ccca208079d99a43407a44ef2b4e89d0e4682c6f9d798c9",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/decision-review.json",
+      "bytes":9263,
+      "sha256":"8fb19eff8b5fee47330ff31534d61d0b0ef0a828c6edb35b785cd6fc2307e706",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/endpoint-audit.json",
+      "bytes":32702,
+      "sha256":"f32035fff1fd79abaf8cda174329934925e6cd38579038fee5cea5f691d0f82d",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/evaluation-execution.json",
+      "bytes":505,
+      "sha256":"ccf16a1137e67be62c1d20400ff7fc116bf94e30d70ae16009823fa01c2ce31c",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/evaluation-freeze.json",
+      "bytes":4802,
+      "sha256":"06b57b63238eb79f0ad08491ec69196166ed9c24e59c2ddff38aff6ff0b038bf",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/evaluation-source.zip",
+      "bytes":8236632,
+      "sha256":"84cf246d89a0a16e1f032b386af560b114f48b9f87aaf0c299ad1d278d685cb9",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/exact-audit.log",
+      "bytes":100,
+      "sha256":"c10c814c8667eab71024f3e0ca047bbc8319f4fd34b365f271c34a4e63f4796f",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/execution-started.json",
+      "bytes":256,
+      "sha256":"7ff753c48579bddb5a714376c8f716208c4ac3a2ade7d270b103cdaee0389b37",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/final-maintained-source.zip",
+      "bytes":35849,
+      "sha256":"2ca6d4bf0bb35f3ebd180d04749e406bcd8deec194df8472a03eb6a9133cbbee",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/finalize.py",
+      "bytes":10848,
+      "sha256":"4c86de28427b135408ab8d851bcd3d3d304c2f0543b47204ee95abdceb313625",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/freeze_evaluation.py",
+      "bytes":2803,
+      "sha256":"d9f93bb43eeee7f14715e4bf0273b35883f56617e4841f13f753cdb38e5d7286",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/method-inventory.md",
+      "bytes":8093,
+      "sha256":"fddcc481f8661042911ff19cdb96b61f56ba640a467fcb76e6a886cd0232b757",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/prepare.py",
+      "bytes":3267,
+      "sha256":"6d7808138a2a05f36a91b65b52e9e24df1796a985a2d4b61e66cdbc0a027f44b",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/program-decision.md",
+      "bytes":6232,
+      "sha256":"69d8e600b90254230b24e0f5950a4640b29a346bea053e8e789f0273e1112ee1",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/proof-review.json",
+      "bytes":9527,
+      "sha256":"50a1e59426f75139270b969df6ef10dcef243f6f46b4d9dd5aa25e2ec1e65c7b",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/protocol-review.json",
+      "bytes":7707,
+      "sha256":"aa99e57f8ae63a35e2c0ed97437140b048ea1996c8d768200b9c5ab44bc4898a",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/protocol.md",
+      "bytes":5381,
+      "sha256":"aa34b7ea910ef314c8a39a7d1ffa4c84fc9e10da91de3089d054c9c5a6084785",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/run_evaluation.py",
+      "bytes":1832,
+      "sha256":"388627e11d8257a930ec556f4bce2d380c079ec422adb24e901f18d9fd958dc0",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/source-entry-section.md",
+      "bytes":5396,
+      "sha256":"e32a3a474fe41a81cb6a39cc37006a633426e9d4d04b1f9f445d2c33833c36c9",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/validate.py",
+      "bytes":2578,
+      "sha256":"5be5d1dd3407a89f4bb4d9e9697f4ffc0f618c1b85b5a2c9d9ebc259daef6555",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/write-proof-review.py",
+      "bytes":11504,
+      "sha256":"f101787da8df429809fd17e2a627c3fa0591d6e9dee5a5cde03555adaa344a8d",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/write-protocol-review.py",
+      "bytes":9482,
+      "sha256":"80d1addad2bd31984f597e9613d8163f02c561d857b7f19c82607df1a2fdfe84",
+      "stage":"native-source-entry-20261029",
+      "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+    }
+  ],
+  "total_files":91,
+  "total_bytes":9365895,
+  "largest_file":{
+    "path":"artifacts/native-source-entry-20261029/evaluation-source.zip",
+    "bytes":8236632,
+    "sha256":"84cf246d89a0a16e1f032b386af560b114f48b9f87aaf0c299ad1d278d685cb9",
+    "stage":"native-source-entry-20261029",
+    "purpose":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+  },
+  "stage_purposes":{
+    "native-acquired-response-20261029":"Prospective declaration, source archives, independent protocol and proof reviews, one-run exact jet evaluator and execution record of the acquired response.",
+    "native-response-feasibility-20261029":"Prospectively reviewed exact rational audit of the finite response and retention certificate, with its hand analysis, reviews and reading notes.",
+    "native-source-entry-20261029":"Declaration, frozen sources, supervised exact endpoint audit and independent reviews of the source-entry admission; the continuation stayed unadmitted."
+  },
+  "archive_inspection":[
+    {
+      "path":"artifacts/native-acquired-response-20261029/before-edit.zip",
+      "members":4,
+      "private_books_or_cache_members":[],
+      "repository_image_members":[],
+      "environment_metadata_members":[]
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/evaluation-source.zip",
+      "members":14,
+      "private_books_or_cache_members":[],
+      "repository_image_members":[],
+      "environment_metadata_members":[]
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/final-maintained-source.zip",
+      "members":5,
+      "private_books_or_cache_members":[],
+      "repository_image_members":[],
+      "environment_metadata_members":[]
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/before-edit.zip",
+      "members":3,
+      "private_books_or_cache_members":[],
+      "repository_image_members":[],
+      "environment_metadata_members":[]
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/evaluation-source.zip",
+      "members":13,
+      "private_books_or_cache_members":[],
+      "repository_image_members":[],
+      "environment_metadata_members":[]
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/final-maintained-source.zip",
+      "members":3,
+      "private_books_or_cache_members":[],
+      "repository_image_members":[],
+      "environment_metadata_members":[]
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/before-edit.zip",
+      "members":2,
+      "private_books_or_cache_members":[],
+      "repository_image_members":[],
+      "environment_metadata_members":[]
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/evaluation-source.zip",
+      "members":24,
+      "private_books_or_cache_members":[],
+      "repository_image_members":[],
+      "environment_metadata_members":[]
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/final-maintained-source.zip",
+      "members":2,
+      "private_books_or_cache_members":[],
+      "repository_image_members":[],
+      "environment_metadata_members":[]
+    }
+  ],
+  "excluded_receipt_dependencies":[
+    {
+      "path":"artifacts/native-acquired-response-20261029/baseline.json",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/documentation-validation.json",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/final-state.json",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/generated-navigation.json",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/generated-navigation.log",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/mkdocs-strict.log",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/prerequisite-validation.json",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-acquired-response-20261029/source-manifest.json",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/baseline.json",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/documentation-validation.json",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/final-state.json",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/historical-selected-pages.txt",
+      "reason":"local PDF render or text extraction"
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/manuscript-page-219.png",
+      "reason":"local PDF render or text extraction"
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/manuscript-page-221.png",
+      "reason":"local PDF render or text extraction"
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/mkdocs-strict.log",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/prerequisite-validation.json",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-response-feasibility-20261029/source-manifest.json",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/baseline.json",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/documentation-validation.json",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/final-state.json",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/mkdocs-strict.log",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/prerequisite-validation.json",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    },
+    {
+      "path":"artifacts/native-source-entry-20261029/source-manifest.json",
+      "reason":"local repository-wide preservation or documentation-build bookkeeping"
+    }
+  ],
+  "limitations":[
+    "An addition to the selection of 2026-10-30, under its rules; that record is unchanged.",
+    "Historical receipts bind original raw bytes. Changed maintained owners must be checked against matching frozen archive members, not silently normalized live files.",
+    "Receipts of these stages may name the omitted inventories and extractions, or records of other local stages; those are not published here.",
+    "Frozen programs and consumed protocols are evidence, not authorization to rerun them."
+  ]
+}

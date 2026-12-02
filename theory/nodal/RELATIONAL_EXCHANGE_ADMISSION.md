@@ -27,9 +27,7 @@ hidden initialization. Formation-to-maintenance handoffs must preserve those
 premises and the full environmental state. Continuous theorems, admitted
 finite steps and validated trajectory enclosures provide different evidence.
 
-Section numbers remain stable. The
-[research program](../RESEARCH_PROGRAM.md#research-current-question)
-alone assigns research work.
+Section numbers remain stable. The [research program](../RESEARCH_PROGRAM.md#research-current-question) alone assigns research work. The law of this collection is a maintained conditional model: it executes no structural operator or grammar, and its [operator realization](../OPERATOR_MECHANISMS.md#continuous-operator-realization-audit) is a separate, open obligation.
 
 ## 1. State, inherited geometry and the independent premise
 

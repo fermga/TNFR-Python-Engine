@@ -174,8 +174,7 @@ For the selected question:
 <!-- research-activity: foundations -->
 
 **Current question (unevaluated).** Can a ring with unit phase winding be a
-fixed support of leaf-requested Coupling: silent while intact, re-creating
-exactly a lost relation in one batch, and silent again afterwards?
+fixed support of leaf-requested Coupling: silent while intact, regaining in one batch the adjacency it lost and no other edge, and silent again afterwards?
 
 The acquired triangle now regains each of its three single-edge losses in
 one supplied batch. After the loss of A–C, one ordinary Coupling stage
@@ -188,8 +187,7 @@ of a relation and linking of every compatible non-neighbor coincide there.
 
 The operator rules give a discriminating case. For one batch on a ring, the
 [derived window](COUPLING_COMPOSITION.md#joint-coupling-ring-window)
-predicts that six or seven members re-create only the lost relation, that
-five members cannot re-create it, and that eight admit chords. The triangle
+predicts that six or seven members regain only the lost adjacency, that five members cannot regain it, and that eight admit chords. As in the triangle, this is the presence of the pair at return with a new weight and moved phases, not restoration of the former relation. The triangle
 stage closes the gap between its leaves, while a ring opens it. The
 derivation assumes that both endpoints request. Resolve that assumption
 first.
@@ -205,8 +203,7 @@ first.
    stage, and give the new entry its own wiring tests.
 3. Review and freeze one evaluation: a single loss in a prepared six-member
    ring, the five-member ring as the discriminating control, and a second
-   batch on the repaired ring, where no request is predicted. Record every
-   chord, weight and phase. Apply the
+   batch on the repaired ring, where no request is predicted. Record every chord, weight and phase, and the admission policies in force: the joint arbitration, the candidate count and mode, and the Sense Index that each consumer reads (stored before the batch, or rebuilt from the stage state under `UM_ABSENT_SI_POLICY`). Apply the
    [rules for an admitted experiment](../TESTING.md#run-the-repository-tests).
 
 An obstruction at step 1 shows that the degree-one trigger and the link
@@ -351,7 +348,7 @@ python scripts/check_research_prerequisites.py --require-physical-mapping
 
 It must fail while any requirement or final readiness review is missing.
 A resolved entry requires evidence at its maintained proof owner and an
-independent review with a declared author and different reviewer. The final
+independent review with a declared author and different reviewer. Such a review is an internal consistency control, [not external peer review](../docs/guides/RESEARCH_EVIDENCE.md#recorded-review-scope). The final
 readiness review must bind all four current resolutions and assess their
 joint scope, dependencies and intended physical task. It also binds the exact
 program bytes, so changing the active question or activity invalidates that

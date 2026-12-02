@@ -137,6 +137,9 @@ def _source(*, refined):
         THOL_METABOLIC_ENABLED=False,
         THOL_PROPAGATION_ENABLED=False,
         UM_FUNCTIONAL_LINKS=True,
+        # The preparation never measures a Sense Index before its contacts.
+        # It was recorded under the earlier convention for that case.
+        UM_ABSENT_SI_POLICY="zero",
         UM_BIDIRECTIONAL=True,
         UM_SYNC_VF=True,
         UM_STABILIZE_DNFR=True,

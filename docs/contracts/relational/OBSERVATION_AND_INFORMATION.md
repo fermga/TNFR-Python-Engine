@@ -4,6 +4,8 @@ Regional and source-relative observations, exact linear information and finite-s
 
 Part of [Relational dynamics contract index](../RELATIONAL_DYNAMICS.md). Section links remain stable; hypotheses and model changes remain local to each result.
 
+`Network.regional_form` and `Network.source_relative_form` are detached readers of stored state. Their usage is in the [observation guide](../../guides/relational/OBSERVATION_AND_INFORMATION.md); their admission and their exact-versus-estimated fields follow the [form observation contract](../../../theory/nodal/DERIVED_FORM_PHASE.md#collective-interaction-closure-and-relational-state). The sections below state the linear-information and finite-sample contracts.
+
 ### Exact linear observations of a supplied generator
 
 `tnfr.mathematics.linear_observation.derive_linear_observation(J, O, *,
