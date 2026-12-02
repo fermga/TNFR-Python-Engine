@@ -1,6 +1,8 @@
-"""Named operator recipes used by the fluent SDK.
+"""Descriptive metadata of the recipes that the fluent SDK serves by name.
 
-This registry owns the recipes; pattern detectors classify supplied words.
+The words themselves live in :mod:`tnfr.operators.named_words`, the one
+registry of named words; each record here reads its glyphs from that table and
+adds a pattern label, a description, use cases, a domain tag and references.
 Names and domain tags are compatibility labels, not evidence of therapeutic,
 cognitive or physical effects. Grammar admission and live preconditions are
 separate from the outcome of an executed recipe. No recipe guarantees a
@@ -13,6 +15,14 @@ from dataclasses import dataclass
 
 from ..types import Glyph
 from .grammar import StructuralPattern
+from .grammar_types import FUNCTION_TO_GLYPH
+from .named_words import NAMED_WORDS
+
+
+def _word(name: str) -> list[Glyph]:
+    """Glyphs of a named word, read from the one registry."""
+
+    return [FUNCTION_TO_GLYPH[token] for token in NAMED_WORDS[name]]
 
 
 @dataclass(frozen=True)
@@ -26,10 +36,10 @@ class CanonicalSequence:
     references: list[str]
 
 
-# Ordered recipes; consumers read this registry rather than copying the words.
+# Metadata records; consumers read words through the registry of named words.
 BIFURCATED_BASE = CanonicalSequence(
     name="bifurcated_base",
-    glyphs=[Glyph.AL, Glyph.EN, Glyph.IL, Glyph.OZ, Glyph.ZHIR, Glyph.IL, Glyph.SHA],
+    glyphs=_word("bifurcated_base"),
     pattern_type=StructuralPattern.BIFURCATED,
     description="Dissonance and Mutation recipe with Coherence and Silence",
     use_cases=["operator-history studies", "mutation admission"],
@@ -39,7 +49,7 @@ BIFURCATED_BASE = CanonicalSequence(
 
 BIFURCATED_COLLAPSE = CanonicalSequence(
     name="bifurcated_collapse",
-    glyphs=[Glyph.AL, Glyph.OZ, Glyph.NUL, Glyph.IL, Glyph.SHA],
+    glyphs=_word("bifurcated_collapse"),
     pattern_type=StructuralPattern.BIFURCATED,
     description="Dissonance followed by Contraction, Coherence and Silence",
     use_cases=["contraction comparison", "operator-history studies"],
@@ -49,15 +59,7 @@ BIFURCATED_COLLAPSE = CanonicalSequence(
 
 THERAPEUTIC_PROTOCOL = CanonicalSequence(
     name="therapeutic_protocol",
-    glyphs=[
-        Glyph.AL,
-        Glyph.EN,
-        Glyph.IL,
-        Glyph.OZ,
-        Glyph.THOL,
-        Glyph.IL,
-        Glyph.SHA,
-    ],
+    glyphs=_word("therapeutic_protocol"),
     pattern_type=StructuralPattern.THERAPEUTIC,
     description="Emission, Reception and Self-organization recipe with "
     "Coherence and Silence; the name does not establish a therapeutic effect.",
@@ -68,7 +70,7 @@ THERAPEUTIC_PROTOCOL = CanonicalSequence(
 
 THEORY_SYSTEM = CanonicalSequence(
     name="theory_system",
-    glyphs=[Glyph.AL, Glyph.NAV, Glyph.UM, Glyph.RA, Glyph.IL, Glyph.SHA],
+    glyphs=_word("theory_system"),
     pattern_type=StructuralPattern.HIERARCHICAL,
     description="Transition, Coupling and Resonance recipe with Coherence and Silence",
     use_cases=["coupling and resonance studies"],
@@ -78,16 +80,7 @@ THEORY_SYSTEM = CanonicalSequence(
 
 FULL_DEPLOYMENT = CanonicalSequence(
     name="full_deployment",
-    glyphs=[
-        Glyph.AL,
-        Glyph.UM,
-        Glyph.RA,
-        Glyph.IL,
-        Glyph.OZ,
-        Glyph.ZHIR,
-        Glyph.IL,
-        Glyph.SHA,
-    ],
+    glyphs=_word("full_deployment"),
     pattern_type=StructuralPattern.COMPLEX,
     description="Coupling, Resonance and Mutation recipe with the U4b "
     "Coherence and recent-destabilizer context.",
@@ -98,7 +91,7 @@ FULL_DEPLOYMENT = CanonicalSequence(
 
 MOD_STABILIZER = CanonicalSequence(
     name="mod_stabilizer",
-    glyphs=[Glyph.AL, Glyph.IL, Glyph.SHA],
+    glyphs=_word("mod_stabilizer"),
     pattern_type=StructuralPattern.STABILIZE,
     description="Emission, Coherence and Silence recipe (AL→IL→SHA)",
     use_cases=["module", "macro"],
@@ -108,7 +101,7 @@ MOD_STABILIZER = CanonicalSequence(
 
 CONTAINED_CRISIS = CanonicalSequence(
     name="contained_crisis",
-    glyphs=[Glyph.AL, Glyph.EN, Glyph.IL, Glyph.OZ, Glyph.SHA],
+    glyphs=_word("contained_crisis"),
     pattern_type=StructuralPattern.THERAPEUTIC,
     description="Reception and Dissonance recipe ending in Silence",
     use_cases=["pressure and capacity response studies"],
@@ -118,7 +111,7 @@ CONTAINED_CRISIS = CanonicalSequence(
 
 MINIMAL_COMPRESSION = CanonicalSequence(
     name="minimal_compression",
-    glyphs=[Glyph.AL, Glyph.EN, Glyph.IL, Glyph.NUL, Glyph.SHA],
+    glyphs=_word("minimal_compression"),
     pattern_type=StructuralPattern.STABILIZE,
     description="Minimal compression followed by coherence and silence",
     use_cases=["contraction and capacity response studies"],
@@ -128,7 +121,7 @@ MINIMAL_COMPRESSION = CanonicalSequence(
 
 PHASE_LOCK = CanonicalSequence(
     name="phase_lock",
-    glyphs=[Glyph.AL, Glyph.EN, Glyph.IL, Glyph.OZ, Glyph.ZHIR, Glyph.SHA],
+    glyphs=_word("phase_lock"),
     pattern_type=StructuralPattern.STABILIZE,
     description="Dissonance and Mutation recipe; phase locking is not guaranteed",
     use_cases=["mutation response studies"],
@@ -138,7 +131,7 @@ PHASE_LOCK = CanonicalSequence(
 
 RESONANCE_PEAK_HOLD = CanonicalSequence(
     name="resonance_peak_hold",
-    glyphs=[Glyph.AL, Glyph.EN, Glyph.IL, Glyph.RA, Glyph.SHA],
+    glyphs=_word("resonance_peak_hold"),
     pattern_type=StructuralPattern.STABILIZE,
     description="Resonance followed by Silence; this recipe does not detect a peak",
     use_cases=["resonance and capacity response studies"],

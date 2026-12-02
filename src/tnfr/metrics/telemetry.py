@@ -39,7 +39,7 @@ try:  # Physics field computations (canonical tetrad + extended suite)
         compute_phase_gradient,
         compute_structural_potential,
         compute_unified_telemetry,
-        estimate_coherence_length,
+        estimate_coherence_length_with_provenance,
         recommend_field_optimization_strategy,
     )
 
@@ -49,7 +49,7 @@ except Exception:  # pragma: no cover - graceful degradation
     compute_structural_potential = None  # type: ignore
     compute_phase_gradient = None  # type: ignore
     compute_phase_curvature = None  # type: ignore
-    estimate_coherence_length = None  # type: ignore
+    estimate_coherence_length_with_provenance = None  # type: ignore
     compute_unified_telemetry = None  # type: ignore
     analyze_optimization_potential = None  # type: ignore
     recommend_field_optimization_strategy = None  # type: ignore
@@ -314,7 +314,6 @@ class TelemetryEmitter:
                 ("phi_s", compute_structural_potential),
                 ("phase_grad", compute_phase_gradient),
                 ("phase_curv", compute_phase_curvature),
-                ("xi_c", estimate_coherence_length),
             ):
                 if compute is not None:
                     try:
@@ -323,6 +322,17 @@ class TelemetryEmitter:
                         if not self.safe:
                             raise
                         _unavailable(field, error)
+            # The length travels with its estimation method: a fit has
+            # path-length units and the spectral fallback is dimensionless.
+            if estimate_coherence_length_with_provenance is not None:
+                try:
+                    provenance = asdict(estimate_coherence_length_with_provenance(G))
+                    metrics["xi_c"] = provenance.pop("value")
+                    metrics["xi_c_provenance"] = provenance
+                except Exception as error:
+                    if not self.safe:
+                        raise
+                    _unavailable("xi_c", error)
 
         if self.safe:
             try:

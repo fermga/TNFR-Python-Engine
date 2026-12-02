@@ -517,7 +517,7 @@ def compute_network_dissonance_field(
 def detect_bifurcation_cascade(
     G: TNFRGraph,
     source_node: NodeId,
-    threshold: float = EMERGENT_FREQ_BALANCE_CANONICAL,
+    threshold: float | None = None,
 ) -> list[NodeId]:
     """Report acceleration crossings with recorded OZ input from one source.
 
@@ -532,8 +532,10 @@ def detect_bifurcation_cascade(
         Network containing nodes
     source_node : NodeId
         Node where OZ was applied
-    threshold : float
-        Finite nonnegative acceleration threshold in the selected history basis.
+    threshold : float, optional
+        Finite nonnegative acceleration threshold in the selected history
+        basis. Without it the graph's Dissonance threshold applies, resolved
+        in the shared order of ``resolve_bifurcation_threshold``.
 
     Returns
     -------
@@ -548,10 +550,12 @@ def detect_bifurcation_cascade(
     All observations are validated before telemetry is written. This function
     does not establish grammar admission or an executable THOL birth proposal.
 
-    The historical ``_bifurcation_cascade`` and ``_bifurcation_ready`` keys are
-    retained for compatibility. ``triggered_by`` is a legacy source label, not
-    a causal claim; ``causal_attribution`` is explicitly false. Stored markers
-    are snapshots, not continuously refreshed admission evidence.
+    The historical ``_bifurcation_cascade`` record is retained for
+    compatibility. ``triggered_by`` is a legacy source label, not a causal
+    claim; ``causal_attribution`` is explicitly false. Stored markers are
+    snapshots, not continuously refreshed admission evidence. This diagnostic
+    does not write the ``_bifurcation_ready`` flag of its neighbours: that flag
+    belongs to the Dissonance precondition of the node it describes.
 
     Examples
     --------
@@ -577,7 +581,14 @@ def detect_bifurcation_cascade(
     """
     from ..operators.nodal_equation import observe_structural_acceleration
 
-    threshold = _finite_nonnegative(threshold, "Cascade acceleration threshold")
+    if threshold is None:
+        from ..operators._thol_config import resolve_bifurcation_threshold
+
+        threshold = resolve_bifurcation_threshold(
+            G.graph, "OZ_BIFURCATION_THRESHOLD", operator="Dissonance"
+        )
+    else:
+        threshold = _finite_nonnegative(threshold, "Cascade acceleration threshold")
     observations = []
 
     # Get neighbors affected by propagation
@@ -620,6 +631,5 @@ def detect_bifurcation_cascade(
                 "d2epi": d2epi_neighbor,
                 "threshold": threshold,
             }
-            G.nodes[neighbor]["_bifurcation_ready"] = True
 
     return cascade_nodes

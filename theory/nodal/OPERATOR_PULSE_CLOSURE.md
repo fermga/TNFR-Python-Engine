@@ -22,7 +22,7 @@ also shows that changing outer runtime calls changes the event schedule,
 even when the continuous elapsed time and internal substeps agree.
 Those results are retained; they are not new evidence in this study.
 
-The [continuous pulse results](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/GLOBAL_PULSE_HYPOTHESIS.md#global-pulse-hypothesis)
+The retired [continuous pulse results](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/GLOBAL_PULSE_HYPOTHESIS.md#global-pulse-hypothesis)
 concern a complete conservative sine law with declared pressure and held
 capacities. They remain valid under those premises. They do not by themselves
 derive that law, or the occurrence of its pulses, from the general operator
@@ -2449,7 +2449,7 @@ the returns, without a fresh read, section 24 predicts IL at A in both cases.
 
 | Other possible source | What it reads or supplies at this cut |
 | --- | --- |
-| [Dissonance grammar fragment](../../src/tnfr/operators/grammar_canon.py) | OZ has two named continuations, ZHIR and NUL. The [SDK recipes](../../src/tnfr/operators/canonical_patterns.py) fix their words in advance. Incremental grammar checks an incoming request. NUL is outside the U4b transformer set and requires no prior OZ. The U4a handlers are IL and THOL. |
+| [Dissonance grammar fragment](../../src/tnfr/operators/grammar_canon.py) | OZ has two named continuations, ZHIR and NUL. The [named words](../../src/tnfr/operators/named_words.py) fix their words in advance. Incremental grammar checks an incoming request. NUL is outside the U4b transformer set and requires no prior OZ. The U4a handlers are IL and THOL. |
 | [Bifurcation suggestions](../../src/tnfr/dynamics/bifurcation.py) | An absent or false readiness flag yields an empty list. With the flag true at either node, its capacity exceeds 0.5, its form is below 0.5 and its degree is one. The defaults yield the same ordered list (ZHIR, NUL, IL) there. [OZ metrics](../../src/tnfr/operators/metrics_basic.py) report this list. Selection of a branch and an AL request for the peer would require additional decisions. |
 | [Homeostasis controller](../../src/tnfr/dynamics/homeostasis.py) | A call for one member samples its signed form, capacity and pressure. At A, form 0.40625 is in the default band [0.4,0.8] and capacity 4 exceeds 1.2, selecting Silence (SHA). At C, form 0.38262 is below 0.4, selecting AL. The sampled pressure also selects IL in the NAV history if execution reaches the pressure check. Each node and call time are supplied. |
 

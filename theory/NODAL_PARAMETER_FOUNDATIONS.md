@@ -28,12 +28,12 @@ mathematical references can still be located. No proof is duplicated here.
 | Causal source admission, regional frames, directed exchange and the prescribed-input response. | [Phase-to-form source matching and exchange](nodal/PHASE_FORM_EXCHANGE.md) | 15–16 |
 | Symmetry obstructions, phase-law/cutoff premises, reciprocal response, source work and actual event occurrence. | [Primitive phase closure and source selection](nodal/PRIMITIVE_PHASE_CLOSURE.md) | 17–20; [premise review](nodal/PRIMITIVE_PHASE_CLOSURE.md#phase-premise-review) |
 | Directed diffusion, sufficient amplitude/phase observations, wave-coordinate scope and regular continuation. | [Derived form phase and inherited closure](nodal/DERIVED_FORM_PHASE.md) | 21 |
-| A declared phase/form closure, finite predictions, inherited exchange scale and integration boundaries. | [Conditional cotangent exchange](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-phase-exchange) | 13.21-13.26; added premise, held capacity; [integration audit](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-integration-audit), unequal blocks and same-tetrad future witness |
+| A declared phase/form closure, finite predictions, inherited exchange scale and integration boundaries. | Retired: [Conditional cotangent exchange](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-phase-exchange) | 13.21-13.26; added premise, held capacity; the retired [integration audit](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-integration-audit), unequal blocks and same-tetrad future witness |
 | A relational storage premise compatible with native pressure, its local exchange law and an independent spectral discriminator. | [Relational exchange admission](nodal/RELATIONAL_EXCHANGE_ADMISSION.md) | Conditional alternative; full mean/source balance, origin/scale admission and the arbitrary-storage P2 momentum obstruction |
-| When do reciprocal dynamics permit oscillation, recurrence or a frequency-selective response? | [Resonance foundations](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md) | Complete sine law; positive-loss obstruction, conservative pulse and almost-everywhere recurrence have different hypotheses |
-| Which internal coordinates, periods and stability properties survive grouping? | [Nonlinear replica state](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-replica-unordered-state), [joint persistence](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_REPLICA_PULSE.md#sine-replica-joint-persistence), [capacity asymmetry](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-replica-capacity-asymmetry) | Exact finite-symmetry quotient with capacity-state correlations; geometric trapping survives unequal positive held capacities, while internal circulation needs its symmetry premises |
-| Can phase identify constituent pairs without a supplied partition? | [Phase-only pairing](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_GROUPING.md#sine-phase-pairing) | Strict mutual nearest partners inside the protected tube; independent support and complete-law admission, with no claim of formation |
-| Which equilibria does the complete law permit without choosing a target winding? | [Fully acute critical geometries](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_GROUPING.md#sine-replica-acute-critical) | Exhaustive doubled-C5 classification with arbitrary positive held capacities: uniform form and consensus or uniform phase winding of either sign; represented-state admission is separate |
+| When do reciprocal dynamics permit oscillation, recurrence or a frequency-selective response? | Retired: [Resonance foundations](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md) | Complete sine law; positive-loss obstruction, conservative pulse and almost-everywhere recurrence have different hypotheses |
+| Which internal coordinates, periods and stability properties survive grouping? | Retired: [Nonlinear replica state](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-replica-unordered-state), [joint persistence](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_REPLICA_PULSE.md#sine-replica-joint-persistence), [capacity asymmetry](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-replica-capacity-asymmetry) | Exact finite-symmetry quotient with capacity-state correlations; geometric trapping survives unequal positive held capacities, while internal circulation needs its symmetry premises |
+| Can phase identify constituent pairs without a supplied partition? | Retired: [Phase-only pairing](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_GROUPING.md#sine-phase-pairing) | Strict mutual nearest partners inside the protected tube; independent support and complete-law admission, with no claim of formation |
+| Which equilibria does the complete law permit without choosing a target winding? | Retired: [Fully acute critical geometries](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_GROUPING.md#sine-replica-acute-critical) | Exhaustive doubled-C5 classification with arbitrary positive held capacities: uniform form and consensus or uniform phase winding of either sign; represented-state admission is separate |
 
 <a id="derived-information-ledger"></a>
 ## Derived information and what it adds
@@ -48,13 +48,13 @@ owns the complete result and implementation inventory.
 
 | Information obligation | Useful retained quantities and owner | Admission boundary |
 | --- | --- | --- |
-| Evaluate a declared current and its change | Relative phase moments and phase/rate associations in the [constitutive information owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CONSTITUTIVE_INFORMATION.md#phase-motion-information) | Which moments suffice depends on the supplied current. A current readout or finite moment derivative need not close future evolution. |
-| Recover an unordered internal state | Pair phase product, form square and their association in the [global pair state](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-global-pair-state) | Derived constrained coordinates can retain all continuous degrees of freedom, including cancellation. Their existence does not add a harmonic to the pressure law. |
-| Compose registered boundaries | Oriented harmonic coefficients and contact-cycle constraints in [interface inheritance](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORIENTED_INTERFACE_PROFILE_INHERITANCE.md) and [network compatibility](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_NETWORK_COMPATIBILITY.md) | Valid pairwise charts need not coexist globally. Failure of a smaller chart need not invalidate the exact law with its retained boundary data. |
-| Inherit collective dynamics | Capacity-scaled weighted contacts, internal associations and retained boundary state in the [partition owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_PHASE_DYNAMICS.md#sine-weighted-phase-offset-partition) and [source port](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md) | Family closure, transverse stability, source capture and operator descent are separate obligations. Neither means nor a conserved total generally replaces omitted correlations. |
-| Eliminate hidden coordinates | Memory kernels, hidden initialization and forcing in [derived EPI memory](DERIVED_EPI_MEMORY.md) and [causal bridge memory](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#sine-bridge-causal-memory) | A zero-initialized or static substitute is a different model. Linear observability or a low-frequency response matrix does not prove exact nonlinear closure or identify a physical mass. |
-| Prove identity and accessibility | A declared predicate, sector margins, complete storage and regional work in [regional retention](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_REGIONAL_RETENTION.md) and [assembly work](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_ASSEMBLY_WORK.md) | Maintenance, source capture and event passivity differ. A storage floor does not select assembly; prior continuous loss supplies no event reserve without its own reservoir law. |
-| Predict from partial observations | A sufficient source class, complete record/error associations and future target in [observation-to-future prediction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_OBSERVED_PREDICTION.md) | Necessary compatibility is not record authentication or proof of acquisition. A controlled predictor need not reconstruct every hidden coordinate. |
+| Evaluate a declared current and its change | Relative phase moments and phase/rate associations in the retired [constitutive information chapter](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CONSTITUTIVE_INFORMATION.md#phase-motion-information) | Which moments suffice depends on the supplied current. A current readout or finite moment derivative need not close future evolution. |
+| Recover an unordered internal state | Pair phase product, form square and their association in the retired [global pair state](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-global-pair-state) | Derived constrained coordinates can retain all continuous degrees of freedom, including cancellation. Their existence does not add a harmonic to the pressure law. |
+| Compose registered boundaries | Oriented harmonic coefficients and contact-cycle constraints in the retired [interface inheritance](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORIENTED_INTERFACE_PROFILE_INHERITANCE.md) and [network compatibility](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_NETWORK_COMPATIBILITY.md) | Valid pairwise charts need not coexist globally. Failure of a smaller chart need not invalidate the exact law with its retained boundary data. |
+| Inherit collective dynamics | Capacity-scaled weighted contacts, internal associations and retained boundary state in the retired [partition chapter](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_PHASE_DYNAMICS.md#sine-weighted-phase-offset-partition) and [source port](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md) | Family closure, transverse stability, source capture and operator descent are separate obligations. Neither means nor a conserved total generally replaces omitted correlations. |
+| Eliminate hidden coordinates | Memory kernels, hidden initialization and forcing in [derived EPI memory](DERIVED_EPI_MEMORY.md) and the retired [causal bridge memory](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#sine-bridge-causal-memory) | A zero-initialized or static substitute is a different model. Linear observability or a low-frequency response matrix does not prove exact nonlinear closure or identify a physical mass. |
+| Prove identity and accessibility | A declared predicate, sector margins, complete storage and regional work in the retired [regional retention](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_REGIONAL_RETENTION.md) and [assembly work](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_ASSEMBLY_WORK.md) | Maintenance, source capture and event passivity differ. A storage floor does not select assembly; prior continuous loss supplies no event reserve without its own reservoir law. |
+| Predict from partial observations | A sufficient source class, complete record/error associations and future target in the retired [observation-to-future prediction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_OBSERVED_PREDICTION.md) | Necessary compatibility is not record authentication or proof of acquisition. A controlled predictor need not reconstruct every hidden coordinate. |
 | Apply or realize an event | Target marks, discrete context, temporal evidence, consumed state and continuation law in the [operator occurrence contract](OPERATOR_MECHANISMS.md#nfr-operator-realization-and-occurrence) | A supplied instantaneous map, continuous actuation and autonomous occurrence have different state, work and clock obligations. |
 
 For a proposed collective state, first test whether states with the same
@@ -122,7 +122,7 @@ unified:
 | --- | --- | --- |
 | `EPS_DNFR_STABLE=1e-3` | Absolute stored-pressure admission for capacity adaptation; equality is admitted | [Adaptation](../src/tnfr/dynamics/adaptation.py), with the value in `RemeshDefaults`. Its caller must refresh pressure when fresh admission is claimed. This is not the exact equilibrium equation `p=0`. |
 | `VF_ADAPT_MU=0.1`, `VF_ADAPT_TAU=5` | Snapshot-average fraction and consecutive qualifying invocation count | [Core defaults](../src/tnfr/config/defaults_core.py). Five calls are not a physical duration without a declared call cadence; successful writes do not reset the count. |
-| `SELECTOR_THRESHOLDS` | Cuts for Si, network-normalized absolute pressure and acceleration | The [shared resolver](../src/tnfr/config/selector_thresholds.py) serves selection, adaptation and Si aggregation. `GLYPH_THRESHOLDS` is a different policy, not another source of Si defaults. |
+| `SELECTOR_THRESHOLDS` | Cuts for Si, network-normalized absolute pressure and acceleration | The [shared resolver](../src/tnfr/config/selector_thresholds.py) serves selection, adaptation and Si aggregation. No other graph key supplies these cuts. |
 | `PHASE_ADAPT` | Global/local phase controller settings | Partial mappings inherit the same core defaults as full mappings; they must not activate an obsolete private fallback table. |
 | `DELTA_PHI_MAX`, `UM_MAX_PHASE_DIFF` | Selected U3 ceiling, with an optional tighter UM limit | The [phase gate resolver](../src/tnfr/operators/_phase_gate.py) owns execution and diagnostic interpretation. The pi/2 admission ceiling is distinct from the pi wrap bound. |
 | Potential, gradient and curvature warnings | Selected pi/4, pi/16 and 0.9*pi comparisons | [Field constants](../src/tnfr/constants/canonical.py); U6's pi/2 reference-relative potential drift is a separate observable. Equal units or related formulas do not make the policies interchangeable. |
@@ -214,7 +214,7 @@ Neither helper establishes graph-wide relaxation or event occurrence.
 | Tetrad | Potential, phase gradient, phase curvature, coherence length; [fields](../src/tnfr/physics/fields.py) | Selected complementary diagnostics, not a proved closed state or a four-dimensional complete basis. The task determines which observations are required; section 5 states their different units and availability domains. |
 | Coherence `C`, Sense Index `Si` | Shared diagnostic conventions; [metrics common](../src/tnfr/metrics/common.py), [sense index](../src/tnfr/metrics/sense_index.py) | Normalized read-outs are not new dynamical laws. Their use as feedback is a separately configured controller, including where an old runtime already does so. |
 | `dEPI`, acceleration | Stored rate or declared event secant, then rate difference per time | A stored pre-projection rate may differ from the realized clipped increment. An event secant is not automatically the continuous derivative; acceleration inherits both timestamps and rate provenance. |
-| Currents, energies, charges | Graph contractions and auxiliary models; [conservation](../src/tnfr/physics/conservation.py), [variational principle](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md) | Positivity of a sum of squares does not prove decay. A charge label does not prove conservation or quantization. Units and a symmetry/action must be supplied for a physical Noether claim. |
+| Currents, energies, charges | Graph contractions and auxiliary models; [conservation](../src/tnfr/physics/conservation.py), the retired [variational principle](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md) | Positivity of a sum of squares does not prove decay. A charge label does not prove conservation or quantization. Units and a symmetry/action must be supplied for a physical Noether claim. |
 | Memory and scale | Hidden-coordinate elimination; [EPI memory](../src/tnfr/physics/epi_memory.py); declared jumps in [REMESH](../src/tnfr/operators/_delayed_remesh_kernel.py) | Exact projected memory is model-dependent. REMESH mixing factors and integer history delays are selected maps, not the automatically derived kernel. Nesting alone is not self-similarity or an autonomous macro-NFR. |
 | Operators and grammar | Named transformation contracts, phase gates, word admission and runtime evidence; [contracts](../src/tnfr/operators/operator_contracts.py), [grammar bases](../src/tnfr/operators/grammar_canon.py) | Channel/sign contracts do not uniquely derive magnitudes, order or occurrence. U1-U6 combine definitions, conditions and policies. Completeness of the 13 transformations remains open. |
 | Numerical and statistical controls | Clipping, tolerances, discretization, regression bins, sampling and random seeds | They define an experiment or implementation. Reproducibility is not physical necessity; small residuals need an error scale and cannot replace a proof. |
@@ -255,7 +255,7 @@ The [inherited metric](nodal/INHERITED_FORM_DYNAMICS.md#132-inherited-metric-res
 already distinguishes coordinate mobility from primitive capacity. Reusing
 these results prevents another investigation based on an unproved identification.
 
-The separate [matrix-response comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_EFFECTIVE_LAW.md)
+The separate retired [matrix-response comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_EFFECTIVE_LAW.md)
 keeps scalar capacities fixed while specifying a coupled pressure map and
 its own storage. Its static matrix is neither a derived capacity law nor a
 memory kernel. Changing to charge-like coordinates transforms both evolution
@@ -267,7 +267,7 @@ and [joint-realizability result](nodal/DERIVED_FORM_PHASE.md#joint-realizability
 It is a conditional mathematical realization: its fine scalar form evolves,
 capacity/support are held, pressure is evaluated prospectively, primitive
 phase is unused, and the regional phase/correlations are derived. The
-[reciprocal sine realization](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#reciprocal-exchange)
+retired [reciprocal sine realization](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#reciprocal-exchange)
 instead retains primitive phase and its feedback into form; its pulse results
 cannot be transferred to the phase-unused realization. Neither set of
 choices selects a fundamental physical substrate. Resolving a variable's
@@ -333,9 +333,7 @@ the evolution of its phase, capacity or support. For fixed reciprocal
 positive transport strength and held `F`, the EPI-sector potential
 `V=e*x^T(D-W)*x/2-x^T*D*F` gives
 `xdot=-diag(nu/d)*grad_x(V)`. This conditional representation does not
-derive a joint potential or autonomous source law; the
-[variational closure audit](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#13-forced-potential-family-and-reciprocal-closure-constraints)
-owns those additional obligations.
+derive a joint potential or autonomous source law; the retired [variational closure audit](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#13-forced-potential-family-and-reciprocal-closure-constraints) listed those additional obligations.
 
 The engine assumes a support and initial nodal state on which these differences
 can be read. An isolated row has no neighbor-pressure contribution; an empty
@@ -661,8 +659,8 @@ velocity is not identifiable from pressure differentiation alone. A relative
 phase quotient may be declared; an absolute lifted phase clock needs a
 reference and temporal evidence. Conversely, a genuine difference of joint
 orbit direction cannot be hidden in a common clock, as the
-[exact exchange-family discriminator](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-integration-audit)
-shows. The [same-tetrad future witness](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-tetrad-future-witness)
+retired [exact exchange-family discriminator](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-integration-audit)
+shows. The retired [same-tetrad future witness](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-tetrad-future-witness)
 then separates clock/law ambiguity from lost state under one fixed law.
 The [complete native-call quotient](NATIVE_COLLECTIVE_CALCULUS.md#native-relative-phase-descent)
 separately proves ideal common-origin removal with fresh selection, live
@@ -674,8 +672,8 @@ that whole-call result.
 
 A pulse is a property of a complete trajectory, not a fourth primitive
 coordinate added to the form/capacity/phase triad. The
-[finite-amplitude doubled-C5 pulse](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_REPLICA_PULSE.md#sine-replica-internal-pulse)
-is derived from the existing reciprocal sine rows with held common positive
+retired [finite-amplitude doubled-C5 pulse](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_REPLICA_PULSE.md#sine-replica-internal-pulse)
+was derived from the reciprocal sine rows with held common positive
 capacity, fixed support and zero loss. Its frequency depends on geometry,
 amplitude, capacity and the declared exchange/storage coefficients. Capacity
 scales time in that family, but neither `theta_dot=nu` nor `frequency=nu`
@@ -690,12 +688,12 @@ clock change transforms all rows and periods; neither a periodic read-out
 nor synchronization alone gives a globally monotone time coordinate.
 
 Existence and robustness are separate properties. The
-[full transverse calculation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_REPLICA_PULSE.md#sine-replica-pulse-splitting)
+retired [full transverse calculation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_REPLICA_PULSE.md#sine-replica-pulse-splitting)
 retains internal and collective feedback and proves instability of the
 prepared waveform for sufficiently small nonzero amplitude, without a
 numerical amplitude radius. Changing common capacity or time units cannot
 remove that dimensionless instability at fixed normalized amplitude. The
-[positive-loss obstruction and reversible alternatives](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#permanent-pulse-admission)
+retired [positive-loss obstruction and reversible alternatives](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#permanent-pulse-admission)
 also preclude treating permanent oscillation as a consequence of positive
 capacity alone. Zero loss remains a declared law premise, not a measured or
 uniquely derived microscopic property.
@@ -740,10 +738,29 @@ The curvature is therefore not independent of the default pressure. With
 uniform form and capacity the default coefficients give `p=-K_phi/(pi+1)`,
 and at a fixed kernel `Phi_s=B_G*p` inherits that linear dependence. This is
 an identity between two read-outs of one state, not a law: the pressure and
-the curvature are computed by separate kernels, which differ at an exactly
-zero resultant (zero phase pressure against unavailable curvature). A
+the curvature are computed by separate kernels. A
 [control](../tests/test_phase_pressure_curvature_identity.py) holds them
 equal where both are defined.
+
+At an exactly zero represented resultant no reader chooses a direction. The
+phase pressure is zero, the curvature is unavailable, and the shared
+[neighbor mean](../src/tnfr/metrics/trig.py) returns the node's own phase, so
+the Sense Index dispersion is zero and Coherence proposes no phase change; the
+result does not depend on the phase origin. Resonance keeps its own stricter
+guard for antipodal pairs. The same control covers these readers.
+
+Near cancellation the direction exists and is set by rounding, so a common
+rotation of every phase can change it. The size of that effect follows from
+the range of the reading: `g_phi` lies in `[-1,1]`, so the phase part of the
+default pressure can move by up to twice its coefficient, about `1.5`, and the
+curvature by up to `2*pi`. For neighbor phases `(0,0,pi,pi)` a common rotation
+moves the default pressure of the center between `0.065` and `0.307`. No
+tolerance suppresses a small resultant, because that would be a second law.
+The conditioning is observable instead: each row of `observe_phase_curvature`
+carries its exact resultant, whose `mean_length` is the local order
+`|S_i|/k_i`; a perturbation of size `eps` in the components turns the direction
+by about `eps/mean_length`. A study that depends on the phase channel in such
+a neighborhood should report that read-out with its result.
 
 Exact summation of materialized components is not exact transcendental
 evaluation or a conditioning guarantee. For example, represented phases
@@ -903,7 +920,7 @@ unit conversion nor a physical quantum state. The existing variational and
 conservation owners already separate trajectory residuals, auxiliary flows
 and restricted dissipation; reuse those distinctions for every new claim.
 
-The [joint sine storage](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#reciprocal-exchange)
+The retired [joint sine storage](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#reciprocal-exchange)
 is different from an auxiliary Hamiltonian: its balance follows from the
 complete form/phase rows themselves. Zero loss conserves that storage while
 permitting internal exchange; positive loss has its stated dissipation term.
@@ -921,7 +938,7 @@ continuous closure and minimal realizations. Event closure additionally
 requires the existing event-intertwining check.
 
 Keeping internal state can instead give an exact nonlinear collective law.
-In the [unordered replica description](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-replica-unordered-state),
+In the retired [unordered replica description](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-replica-unordered-state),
 `R=cos(delta)`, `U=u^2` and `Q=u*sin(delta)` retain internal phase dispersion,
 form contrast and their correlation. R enters the inherited phase-to-form
 coupling through the derived product `R_i*R_j`; its dynamical role follows

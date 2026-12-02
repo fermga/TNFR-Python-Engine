@@ -123,12 +123,6 @@ VAL_MIN_COHERENCE = math.sin(
     PI / 3
 )  # sin(π/3) = √3/2 ≈ 0.8660 (60° harmonic coherence)
 
-# Deprecated compatibility alias. THOL no longer reads this value and it does
-# not certify canonical C(t) or the U5 parent/child target. New code should use
-# FRAGMENTATION_THRESHOLD for the coherence-band cut and
-# assess_u5_parent_child_coherence(..., alpha=...) for an explicit hierarchy.
-THOL_MIN_COLLECTIVE_COHERENCE = FRAGMENTATION_THRESHOLD
-
 # Coupling and mixing thresholds (operational)
 # Coupling forms when the composite compatibility (phase 50% + EPI 25% + Si 25%)
 # exceeds the HIGH-COHERENCE level π/(π+1), the complement of the fragmentation

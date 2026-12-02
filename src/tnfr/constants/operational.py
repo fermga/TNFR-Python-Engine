@@ -198,8 +198,3 @@ OPERATORS_THERAPEUTIC_HIGH_CANONICAL = 0.49  # operational tuning (not TNFR phys
 OPERATORS_EDUCATIONAL_HIGH_CANONICAL = 0.3  # operational tuning (not TNFR physics)
 OPERATORS_CREATIVE_BASE_CANONICAL = 0.6  # operational tuning (not TNFR physics)
 OPERATORS_ORGANIZATIONAL_CANONICAL = 0.37  # operational tuning (not TNFR physics)
-
-# ============================================================================
-# BUSINESS HEALTH (config/defaults_core.py, sdk health read-outs)
-# ============================================================================
-MIN_BUSINESS_COHERENCE_CANONICAL = 0.75  # operational tuning (not TNFR physics)

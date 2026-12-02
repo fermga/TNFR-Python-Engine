@@ -128,7 +128,7 @@ zero hidden preparation, or any independent hidden family containing that
 subset. The witness time can be earlier than `T`. Zero damping/horizon gives
 zero, which does not certify equality or an accurate approximation.
 
-The [proof and exact bound](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#effective-loss-covariance-bound)
+The retired [proof and exact bound](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#effective-loss-covariance-bound)
 use rational arithmetic without an exponential evaluation. Exclusion requires
 the bound to exceed the independently declared tolerance strictly. This
 detached reader authenticates the supplied matrix identities, not a TNFR
@@ -145,7 +145,7 @@ Its `method="orthogonal_initial_response"` retains the exact row-sum bound
 `generator_norm_upper_bound=N`. With `M=gamma+omega`, it evaluates
 `gamma*s-(N^2+M^2)*s^2/2` at `s=min(T,gamma/(N^2+M^2))`. This follows from
 the skew initial observed derivative and contractive Taylor remainders;
-see the [geometry-independent obstruction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#structural-channel-distinction).
+see the retired [geometry-independent obstruction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#structural-channel-distinction).
 The original reader keeps `method="quadrature_covariance"` and its stronger
 symmetry-specific bound, with no required generator norm. Both methods
 retain their full-response, zero-hidden-subset and conditional scopes.
@@ -335,7 +335,7 @@ budget, both exact rational estimates, and `value_bounds`, `rate_bounds`
 and `acceleration_bounds`. It reuses one set of stencil arithmetic for
 both legacy adapters. The shared SDK exporter supports both new reports
 through `relational_report_to_dict` and the existing atomic JSON writer.
-See the [joint error proof](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_ENVIRONMENTAL_MEMORY.md#sine-finite-sample-admission)
+See the retired [joint error proof](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_ENVIRONMENTAL_MEMORY.md#sine-finite-sample-admission)
 for the unequal-error coefficients and error/spacing tradeoff.
 
 Angular values must describe one supplied continuous real lift. No

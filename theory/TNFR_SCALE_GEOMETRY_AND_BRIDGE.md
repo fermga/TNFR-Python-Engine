@@ -17,7 +17,7 @@ Section numbers remain stable. The
 alone assigns research work.
 
 Formation, observation and maintenance are distinct. Protection of a
-[two-sided invariant family](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#conservative-formation-boundary)
+retired [two-sided invariant family](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#conservative-formation-boundary)
 does not prove entry into it. The separate
 [validated native-law transit](nodal/RELATIONAL_FORMATION_CONTROLS.md#relational-validated-transit)
 retains its own dissipative law, preparation and capture proof.
@@ -49,8 +49,7 @@ An effective description need not have the same coordinate count or bare-graph
 formula at every scale. Nor does increasing size alone select a unique next
 law: different organizations at the same size can respond differently.
 
-The existing [registered-pattern calculation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_PATTERN_CONSTITUTIVE_INHERITANCE.md#organized-constitutive-inheritance)
-supplies conditional support. On its specified invariant family, interface
+The retired [registered-pattern calculation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_PATTERN_CONSTITUTIVE_INHERITANCE.md#organized-constitutive-inheritance) supplied conditional support. On its specified invariant family, interface
 geometry induces a parameter map, together with explicit form, clock and
 storage transformations. The current's harmonic coefficients change by
 different factors. The special sine member remains sine under that map;
@@ -525,10 +524,7 @@ neighbors retain the multiplicities supplied by the existing quotient
 observer. The exact signed `phase_step_defect` records the difference
 between represented endpoints, not a circular distance or an authenticated
 runtime certificate. This observer does not integrate EPI or write the
-graph. The [joint phase tests](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_joint_phase_evolution.py)
-separately pass the simultaneous pressure/capacity inputs to the actual
-shared `DefaultIntegrator`, compare fine and reduced one-step endpoints,
-and refresh pressure after the EPI and phase proposals. These finite
+graph. The retired [joint phase tests](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_joint_phase_evolution.py) separately passed the simultaneous pressure/capacity inputs to the shared `DefaultIntegrator`, compared fine and reduced one-step endpoints, and refreshed pressure after the EPI and phase proposals. These finite
 one-step and lift controls do not establish repeated runtime closure.
 Binary64 trigonometry, neighbor summation, phase wrapping and Euler updates
 have separate represented defects; the exact equations above are not
@@ -736,8 +732,7 @@ the existing phase/pressure/integrator owners. The one-radian restriction
 and finite evaluator limit are implementation scope, not an inferred
 structural constant or the full theorem's boundary.
 
-The [transverse controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_k3_transverse.py) exercise
-the existing averaged-sine phase proposal, refreshed canonical pressure
+The retired [transverse controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_k3_transverse.py) exercised the averaged-sine phase proposal, refreshed canonical pressure
 and shared nodal integrator, keeping the reduced comparison fixed from its
 initial projected state. The rational envelope concerns ideal arithmetic;
 comparison with represented finite endpoints must retain its numerical
@@ -765,10 +760,15 @@ wrap occurs in these finite traces. Final macro omission errors are:
 
 The final hidden phase is approximately `0.0110270752` and hidden form
 `-0.00620438720`; form changes sign under the phase forcing and is not claimed
-to decrease monotonically in magnitude. Tests compare every finite endpoint
-with explicit `1e-12` headroom and separately record signed phase-staging,
+to decrease monotonically in magnitude. Those retired tests compared every finite endpoint with explicit `1e-12` headroom and separately recorded signed phase-staging,
 pressure-sum, field-summation and Euler defects. These observations validate
 the prepared finite control, not an unmeasured runtime error enclosure.
+A live control, the [K3 transverse envelope](../tests/physics/test_k3_transverse_envelope.py),
+rebuilds this prepared state from the inputs above. An independent ideal-Euler
+simulation reproduces both omission errors and the two final hidden values;
+the rational envelope contains that trajectory at every step and ends at the
+two printed bounds; the joint phase proposal and the tangent predictor are
+exercised on the same state. The barbell table below keeps no live control.
 
 ### A prospective regional window on the unit barbell
 
@@ -960,8 +960,7 @@ comparison tolerance, not a proof of future runtime accuracy.
 
 The [phase-response owner](../src/tnfr/physics/phase_response.py) supplies the
 fixed linear predictor and envelopes; the
-[reserved barbell controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_barbell_joint_response.py)
-exercise the existing shared phase proposal, canonical pressure refresh and
+retired [reserved barbell controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_barbell_joint_response.py) exercised the shared phase proposal, canonical pressure refresh and
 nodal integrator. No second nonlinear solver is introduced. The finite control
 must retain source and execution defects, chart/clipping checks, weighted mean
 and bridge-profile observations. Its acceptance or failure concerns this
@@ -1664,8 +1663,7 @@ graph-field image, as well as its stated balance laws. Nonzero cross tensors
 alone are insufficient. Fixed mutual-singleton P2 already excludes nonzero
 continuous harmonic evolution of the same geometric read-outs; its fixed-phase
 pure-EPI potential/flux sector instead has a closed dissipative law with rate
-`nu_0+nu_1`. The exact proof is in
-[the variational note, section 3.7](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#37-p2-read-out-realizability-obstruction-and-derived-flow).
+`nu_0+nu_1`. It is the rate `lambda_*` of the [diffusion theorem](TNFR_DIFFUSION_STABILITY_THEOREM.md) on `K_2`, with `Bv=lambda*Hv` at `v=(nu_0,-nu_1)`; the retired [variational note, section 3.7](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#37-p2-read-out-realizability-obstruction-and-derived-flow) held the original proof.
 Broader TNFR-derived realizability and coupling remain open under S12.
 
 ## 4. Inverse identifiability

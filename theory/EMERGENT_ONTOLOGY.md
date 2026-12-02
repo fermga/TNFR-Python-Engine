@@ -71,8 +71,7 @@ one dynamical classification of matter.
 Known experimental behavior constrains the intended explanation. Separate
 the measured response and its preparation from the present theory's account
 of it; an alternative ontology must recover those responses in their tested
-regime. Use the [collective-property atlas](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#collective-properties-and-fundamental-phenomena)
-to identify missing structural mechanisms. A common law must explain the
+regime. The retired [collective-property atlas](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#collective-properties-and-fundamental-phenomena) listed the structural mechanisms that such a correspondence still lacks. A common law must explain the
 claimed properties together, rather than assign an independent mechanism or
 fit to each desired number. A phase cycle or two stable outcomes alone does
 not establish the rotation and measurement behavior associated with spin.
@@ -85,7 +84,7 @@ open interpretive hypothesis. A mathematical theorem supplies evidence about
 its declared objects and premises; identifying those objects with nature
 additionally requires physical observations and their bridge.
 
-The [arithmetic constructions](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_NUMBER_THEORY.md) and
+The retired [arithmetic constructions](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_NUMBER_THEORY.md) and
 [scale and geometry results](TNFR_SCALE_GEOMETRY_AND_BRIDGE.md)
 provide mathematical tools and conditional examples. Distinguish a supplied
 number label, residue graph, polygon, coefficient or phase encoding from a
@@ -143,7 +142,7 @@ these proposals to the engine's current claims. The
 [acquired native response](nodal/NATIVE_ACQUIRED_RESPONSE.md#native-acquired-response)
 now supplies a conditional instance of response with retained identity,
 including a local finite contract; quantitative source entry remains separate.
-The [composite-identity account](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/nodal/ORGANIZED_COMPOSITE_RELAXATION.md#mixed-pair-identity)
+The retired [composite-identity account](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/nodal/ORGANIZED_COMPOSITE_RELAXATION.md#mixed-pair-identity)
 distinguishes maintained joint organization from initially absent acquisition.
 Nesting and scale labels still require sufficient collective state, including
 [derived memory](DERIVED_EPI_MEMORY.md) when needed for prediction.
@@ -163,7 +162,7 @@ The unifying target includes electromagnetic, weak, strong and gravitational
 phenomena, together with quantum matter, spectra and transformations. Seek
 compatible effective regimes of one justified complete dynamics, with common
 observation and scale-matching contracts. The
-[shared physical prerequisites](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#fundamental-phenomena-synergies)
+retired [shared physical prerequisites](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#fundamental-phenomena-synergies)
 connect experimental discriminators to this hypothesis. These targets remain
 open; binding, decay or directed circulation alone identifies none of them.
 
@@ -172,8 +171,7 @@ question is whether interactions and organization can yield a field/source
 sector with justified flux constraints, propagation, work and matter
 coupling. Classical Maxwell behavior, quantum electromagnetic excitations
 and identification with physical light/charge retain distinct obligations.
-The [electromagnetic audit](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#electromagnetic-emergence-audit)
-owns the current evidence, manuscript clues and missing mechanisms. Its
+The retired [electromagnetic audit](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#electromagnetic-emergence-audit) held the evidence, manuscript clues and missing mechanisms of that comparison. Its
 double-slit comparison additionally requires a derived or explicitly supplied
 propagation/detection probability law; primitive phase and visual interference
 alone do not establish quantum statistics. These targets orient the sole
@@ -186,7 +184,7 @@ those premises imply and what they leave undetermined. The intended outcome
 is a justified account of the paradigm's capabilities and limits. No external
 identity is assigned to a pattern from its shape, label or suggestive response.
 
-The [organized-source construction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md) supplies
+The retired [organized-source construction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md) supplies
 one conditional object on which continuous recovery and a grammatical word
 can be studied with explicit state, work and numerical obligations. The
 [theory catalog](README.md#choose-a-question) routes other models and their
@@ -277,7 +275,7 @@ the same fine interaction, without counting it again as an independent force
 exerted by a second copy of the pattern. The
 [collective interaction owner](nodal/DERIVED_FORM_PHASE.md#collective-interaction-closure-and-relational-state)
 already shows why relations between patterns can carry necessary state.
-The [reduced formed-class ports](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_REDUCED_CLASS_PORTS.md#sine-reduced-class-ports)
+The retired [reduced formed-class ports](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_REDUCED_CLASS_PORTS.md#sine-reduced-class-ports)
 give a controlled approximation example: a smaller component state transfers
 to a different receiver with explicit finite error for discarded modes and
 initial uncertainty. This supplies neither an exact nonlinear quotient nor
@@ -337,16 +335,17 @@ An admissible transport claim declares the following before its response:
   by a numerical tie-break and then called autonomous direction selection.
   Admit finite transport, persistent motion and collision as separate claims.
 
-The [localized identity owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/LOCALIZED_IDENTITY_TRANSPORT.md) provides
+The retired [localized identity chapter](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/LOCALIZED_IDENTITY_TRANSPORT.md) provided
 a conditional prepared-transport example. The
-[common-pattern formation contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/LOCALIZED_ORGANIZATION_GEOMETRY.md#common-pattern-formation-contract)
+retired [common-pattern formation contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/LOCALIZED_ORGANIZATION_GEOMETRY.md#common-pattern-formation-contract)
 separates its retained carrier identity from the acquisition of a new common
 organization. Case-specific results, controls and evaluated responses belong
 to those owners rather than a cumulative inventory in this ontology.
 
 ### 1.1 NFR formation: definition, birth and collective dynamics
 
-The [NFR definition](GLOSSARY.md#fractal-resonant-node-nfr) is scale-relative.
+<a id="nfr-definition"></a>
+**Definition.** An NFR is a modeled unit at a stated scale. A collective NFR has constituent NFRs and a criterion for recognizing the same organization as those constituents change. The definition is scale-relative; the [glossary card](GLOSSARY.md#fractal-resonant-node-nfr) classifies it. A continuous or collective description of an NFR counts as canonical dynamics only under the [operator/grammar constitutive premise](FUNDAMENTAL_THEORY.md#operator-grammar-constitutive-premise): it must show how it realizes, reduces or approximates the operators and their grammar.
 A node represents a micro-NFR; a coherent region is a candidate macro-NFR.
 Three distinct questions must be tested:
 
@@ -409,12 +408,12 @@ The following linked studies make those distinctions precise on their own laws.
 
 | Technical result | Scope retained for the formation question |
 | --- | --- |
-| [Weighted-contact admission](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md#weighted-star-formation-admission) | Actual word and separately prepared comparison families; canonical execution does not itself establish source-to-identity entry. |
-| [Permanent registration boundary](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md#weighted-star-permanent-registration-result) | The closed full-state target with one common circular origin is initially absent throughout admitted neighborhoods. Finite-volume preservation excludes robust permanent capture there; almost-everywhere return does not prove recurrence of a specified nominal point or exclude finite-lived formation. |
-| [Finite registration](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_FINITE_IDENTITY.md#weighted-star-finite-registration-result) and [retained episode](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_FINITE_IDENTITY.md#weighted-star-finite-episode-result) | Separate component invariants exclude the target for the disconnected control and its source boxes. Joined storage and lifted means permit a target and a configuration path, not an integral curve; the tangent construction has its own storage. The frozen sine/tangent central-source episode excludes entry on `[0,8]`, not all time or the surrounding preparation families. |
-| [Quadratic obstruction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_FINITE_IDENTITY.md#weighted-star-quadratic-reachability-result) | The central tangent source cannot register at any time. Its conserved quadratic does not transfer to the sine law, which has no nonzero homogeneous quadratic first integral on an open mean-fixed domain. Losing that obstruction does not establish nonlinear entry. |
-| [Quartic continuation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_FINITE_IDENTITY.md#weighted-star-quartic-transfer-result) | Formal leading-drift removal increases drift at the actual source and is not uniformly small on its storage domain. This limits the approximation, not every possible formation mechanism. |
-| [Word-to-flow comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md#weighted-star-constitutive-handoff-result) | The same admitted AL/UM/SHA preparation supports distinct periodic continued fields, each maintaining the marked constituents under its own law. This proves compatibility, not common-identity entry or unique constitutive selection. |
+| Retired: [Weighted-contact admission](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md#weighted-star-formation-admission) | Actual word and separately prepared comparison families; canonical execution does not itself establish source-to-identity entry. |
+| Retired: [Permanent registration boundary](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md#weighted-star-permanent-registration-result) | The closed full-state target with one common circular origin is initially absent throughout admitted neighborhoods. Finite-volume preservation excludes robust permanent capture there; almost-everywhere return does not prove recurrence of a specified nominal point or exclude finite-lived formation. |
+| Retired: [Finite registration](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_FINITE_IDENTITY.md#weighted-star-finite-registration-result) and [retained episode](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_FINITE_IDENTITY.md#weighted-star-finite-episode-result) | Separate component invariants exclude the target for the disconnected control and its source boxes. Joined storage and lifted means permit a target and a configuration path, not an integral curve; the tangent construction has its own storage. The frozen sine/tangent central-source episode excludes entry on `[0,8]`, not all time or the surrounding preparation families. |
+| Retired: [Quadratic obstruction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_FINITE_IDENTITY.md#weighted-star-quadratic-reachability-result) | The central tangent source cannot register at any time. Its conserved quadratic does not transfer to the sine law, which has no nonzero homogeneous quadratic first integral on an open mean-fixed domain. Losing that obstruction does not establish nonlinear entry. |
+| Retired: [Quartic continuation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_FINITE_IDENTITY.md#weighted-star-quartic-transfer-result) | Formal leading-drift removal increases drift at the actual source and is not uniformly small on its storage domain. This limits the approximation, not every possible formation mechanism. |
+| Retired: [Word-to-flow comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_WEIGHTED_STAR_CANONICAL_CONTACT.md#weighted-star-constitutive-handoff-result) | The same admitted AL/UM/SHA preparation supports distinct periodic continued fields, each maintaining the marked constituents under its own law. This proves compatibility, not common-identity entry or unique constitutive selection. |
 
 The [law-admission distinction](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#canonical-execution-and-law-selection)
 separates those conditional results from a uniquely derived complete dynamics.
@@ -427,7 +426,7 @@ identity, source-to-entry evidence, its declared lifetime and continued response
 with sufficient state and boundary information. Common registration alone
 supplies neither those temporal facts nor a graph-birth event.
 
-The [smooth-sine dynamics owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PATTERN_DYNAMICS.md) includes
+The retired [smooth-sine dynamics chapter](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PATTERN_DYNAMICS.md) included
 positive acquisition with bounded full-state uncertainty and complementary
 budget/symmetry exclusions. These coexist with the native law's prepared
 formation and its differently scoped counterexamples. None selects an initial
@@ -435,7 +434,7 @@ substrate, preparation or a universal organizing law.
 
 A regional calculation must retain its environmental boundary influence.
 Recomputing pressure only on an induced subgraph changes the model. The
-[regional balance](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/nodal/FORCED_REGIONAL_RESPONSE.md#7-a-region-and-its-environment-on-the-same-nodal-support)
+retired [regional balance](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/nodal/FORCED_REGIONAL_RESPONSE.md#7-a-region-and-its-environment-on-the-same-nodal-support)
 separates internal dissipation, environmental exchange, source channels and
 stored-pressure defects on the full graph. Its validity does not select the
 region or predict its indefinite maintenance.
@@ -454,7 +453,7 @@ equation or a conserved quantity.
 | Relational interaction | Explicit support, boundary exchange and response to neighboring state | Pressure law, reciprocity and any state-dependent metric |
 | Circular phase | A circle-valued coordinate, chart boundaries and transformation rules | Its clock and relation to form; phase reflection is not automatically a redundancy |
 | Nested effective nodes | A state map with exact closure, derived memory or controlled error | Autonomous region selection and whether the same law survives reduction |
-| Resonant internal exchange and response | Explicit reciprocal dynamics, storage balance and a declared input/output susceptibility; [conditional sine-law foundation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md) | Selection of the complete law, autonomous formation and robustness beyond the proved families |
+| Resonant internal exchange and response | Explicit reciprocal dynamics, storage balance and a declared input/output susceptibility; the retired [conditional sine-law foundation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md) | Selection of the complete law, autonomous formation and robustness beyond the proved families |
 
 The existing [scale bridge](TNFR_SCALE_GEOMETRY_AND_BRIDGE.md#1-pure-epi-coarse-graining)
 already supplies one useful positive example. On its reversible pure-EPI
@@ -467,14 +466,14 @@ requires the intertwining condition; nesting alone cannot remove hidden modes.
 This is a reused result, not a separate capacity-law campaign.
 
 A second, explicitly conditional route is the
-[cotangent phase/form comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-phase-exchange).
+retired [cotangent phase/form comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-phase-exchange).
 It asks whether reversible internal exchange can use the already derived
 phase metric. Choosing a conjugate-momentum interpretation then forces a
 geometric pressure correction and a reciprocal phase row. This supplies a
 testable complete comparison, not a deduction that every NFR must be Hamiltonian
 or that scalar EPI must be a conjugate momentum. The engine's pressure is
 revised in that comparison, and held capacity is not claimed to emerge.
-The [integration audit](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-integration-audit)
+The retired [integration audit](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-integration-audit)
 shows that those premises still allow different exchange scales. It also
 derives an effective scale from the multiplicity of exactly synchronized
 replicated blocks. This is a concrete connection to nested descriptions,
@@ -482,8 +481,7 @@ with supplied fine dynamics and grouping; it neither selects the microscopic
 law nor shows that those groups form autonomously. NFR properties can impose
 checkable composition requirements without presupposing the desired pattern.
 
-The complete sine law supplies a distinct result: its existing skew exchange
-and dissipation derive a [full-network response theorem](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#collocated-resonance)
+The retired complete sine law supplied a distinct result: its skew exchange and dissipation derived a [full-network response theorem](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/RESONANCE_FOUNDATIONS.md#collocated-resonance)
 near stable critical patterns. Every active collocated structural-work port
 has a positive finite-frequency gain maximum. This is an actual consequence
 of those nodal rows, including when free poles are real; it does not assign
@@ -539,7 +537,7 @@ obligations therefore govern a claim of collective grammatical action:
    including every reachable prefix and any claimed costs or monitors.
 4. **Selection and interpretation.** A supplied admissible action still
    requires a rule for autonomous occurrence if that is claimed; see the
-   [organized-source timing corollary](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-occurrence-nonselection).
+   retired [organized-source timing corollary](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-occurrence-nonselection).
    An empirical interpretation additionally needs independent preparation and
    observation.
 
@@ -573,26 +571,26 @@ regained the regime while retaining the extra event in its own count.
 The caller still supplied the subsequent Resonance occasions. The
 [pure-EPI quotient](TNFR_SCALE_GEOMETRY_AND_BRIDGE.md#1-pure-epi-coarse-graining)
 can inherit exact form dynamics without supplying circular phase or operator
-history. The [unordered pair state](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-global-pair-state)
+history. The retired [unordered pair state](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_STATE.md#sine-global-pair-state)
 retains internal correlations even at phase cancellation; removing labels does
 not necessarily reduce the continuous dimension. Both are conditional
 representations, with their own support, capacity and observation premises.
 
 Prepared and acquired organizations also differ. The
-[acquired C9 and outer-winding construction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_OUTER_WINDING.md)
+retired [acquired C9 and outer-winding construction](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_OUTER_WINDING.md)
 connects an admitted source to an initially absent identity. The
-[localized transport result](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/LOCALIZED_IDENTITY_TRANSPORT.md) instead
+retired [localized transport result](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/LOCALIZED_IDENTITY_TRANSPORT.md) instead
 retains a prepared identity for a finite interval. An interaction response,
 loss of an old identity tube or failure of an invariant-family chart does not
 by itself establish dissolution or formation of a new NFR. Those claims need
 an actual identity predicate and its source-to-outcome proof.
 
-The [pair word](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_WORD.md),
+The retired [pair word](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_WORD.md),
 [Resonance word](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_RESONANCE.md) and
 [weighted Coupling continuation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_COUPLING.md) provide different
 conditional operator bridges. Their coefficients, history, work budgets and
 continuation laws cannot be transferred between models. The
-[organized-source word domain](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-word-reuse)
+retired [organized-source word domain](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-word-reuse)
 admits ideal Reception → Coherence → Silence compositions on an acute domain,
 with joint mean/form control and a separate configured capacity limit.
 Represented stages need their own evidence. None of these supplied words
@@ -611,9 +609,8 @@ states can carry different persistent grammar debt or earlier stabilization
 history and therefore admit different next tokens. Bounded recent traces
 need not retain that distinction. Conversely, a continuous quotient can be
 exact while a member-targeted event fails to descend. The
-[context controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/operators/test_collective_grammar_context.py)
-exercise those separate obligations with the existing grammar and pair
-readers; no new causal law is inferred from those software policies.
+retired [context controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/operators/test_collective_grammar_context.py)
+exercised those separate obligations with the grammar and pair readers; no new causal law is inferred from those software policies.
 
 A collective execution description must consequently include the state and
 context actually consumed by the requested action: constituent/port marks,
@@ -664,24 +661,24 @@ different constructions must remain distinct when admitting an operator:
 
 | Retained information | Existing result and use | Integration boundary |
 | --- | --- | --- |
-| Eliminated constituent or environmental state | [Derived EPI memory](DERIVED_EPI_MEMORY.md) and [nonlinear constituent memory](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONSTITUENT_MEMORY.md) retain hidden initialization and causal influence in the visible law | A history buffer or operator token does not reproduce that kernel without a realization argument. Equal current means, storage and loss can still conceal different future response |
+| Eliminated constituent or environmental state | [Derived EPI memory](DERIVED_EPI_MEMORY.md) and the retired [nonlinear constituent memory](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONSTITUENT_MEMORY.md) retain hidden initialization and causal influence in the visible law | A history buffer or operator token does not reproduce that kernel without a realization argument. Equal current means, storage and loss can still conceal different future response |
 | Supplied delayed EPI history | [Exact P5 composition](DERIVED_EPI_MEMORY.md#95-exact-composition-with-a-declared-temporal-echo) proves finite composition with a declared uniform REMESH map | This is a supplied operation on an augmented state. Its sampling, coefficients, clipping and hidden initialization remain premises; recording the REMESH advisory does not execute delayed mixing |
 | Admission and lifecycle evidence | [Ordered-action descent](OPERATOR_MECHANISMS.md#collective-grammar-descent) retains measured secants, grammar context, ports and consumed event metadata | History must remain associated with its constituent. A copied counter, independent history multiset or reconstructed nodal product cannot replace that evidence |
-| Knowledge of prepared hidden state | [Memory initialization](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_MEMORY_INITIALIZATION.md) reuses the original source geometry to constrain unresolved moments | Preparation knowledge can reduce a forecast enclosure without a new measurement. It neither invents executed history nor turns an outer uncertainty box into the actual prepared image |
+| Knowledge of prepared hidden state | [Memory initialization](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_MEMORY_INITIALIZATION.md) (retired) reuses the original source geometry to constrain unresolved moments | Preparation knowledge can reduce a forecast enclosure without a new measurement. It neither invents executed history nor turns an outer uncertainty box into the actual prepared image |
 
 These are conditional ways to retain predictive information, not four new
 primitive substances. The selected claim determines which state and evidence
 are needed. If exact reduction fails, the
-[acquired-parent actuation comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_PARENT_COLLECTIVE_ACTUATION.md)
+retired [acquired-parent actuation comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_PARENT_COLLECTIVE_ACTUATION.md)
 provides a separate method: carry fine uncertainty under the same supplied
 input and bound the error of a collective reference. It does not identify
 that input with a registered operator or transfer its positive-loss C9
 coefficients to the conservative pair.
 
-The [primary AL/SHA retention criterion](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_INTERACTION.md#sine-pair-reset-retention)
-illustrates compatible reuse within one model: existing reset work and the
+The retired [primary AL/SHA retention criterion](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_INTERACTION.md#sine-pair-reset-retention)
+illustrated compatible reuse within one model: its reset work and the
 capacity-independent identity barrier give a sufficient continuation condition.
-The [complete word theorem](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_WORD.md) separately supplies
+The retired [complete word theorem](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_WORD.md) separately supplies
 grammar/lifecycle descent on its explicit domain. The implementation's
 `StructuralIdentity` is a declared tolerance-based signature check, not this
 all-time geometric theorem or a complete NFR definition. Its
@@ -712,18 +709,16 @@ Graph spectra, phase winding and field symmetries can reveal constraints or
 suggest effective coordinates. A spectrum of a supplied graph does not derive
 that graph; a symmetry of an auxiliary field space does not prove that engine
 trajectories preserve it. The
-[gauge reference](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/GAUGE_SYMMETRY_AND_UNIFICATION.md) and
+retired [gauge reference](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/GAUGE_SYMMETRY_AND_UNIFICATION.md) and
 [variational reference](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md) retain the useful algebra
 and its bridge obligations. The
-[regime comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md) separates diffusion from
+retired [regime comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md) separates diffusion from
 added inertial models. These tools may test a proposed nodal law; they do not
 provide missing laws by analogy.
 
 Arithmetic constructions have the same input discipline. Spectral properties
 of encoded divisibility are properties of that construction, not autonomous
-generation of its encoded arithmetic carrier. The
-[arithmetic owner](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_NUMBER_THEORY.md) and
-[spectral research scope](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_RIEMANN_RESEARCH_NOTES.md) retain those distinctions.
+generation of its encoded arithmetic carrier. The retired [arithmetic chapter](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_NUMBER_THEORY.md) and [spectral research scope](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_RIEMANN_RESEARCH_NOTES.md) retained those distinctions.
 
 ## 3. Admission before expansion
 

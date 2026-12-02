@@ -167,7 +167,7 @@ tracks the neighbor's pending action and the effect of an unresolved OZ.
 <a id="native-mutation-request-participation"></a>
 ### Native Mutation request and relational participation
 
-`apply_native_operator_batch(graph, history, decision_trace=None)` exposes the
+`apply_native_operator_batch(graph, history, *, decision_trace=None, epi_trace=None)` exposes the
 [existing native batch](../src/tnfr/dynamics/selectors.py) through
 `tnfr.dynamics`. It resolves the configured selector, advances its lag memory
 once and executes actual direct glyphs over the original ordered node set.
@@ -282,8 +282,7 @@ adds an explicit alternative to the unchanged level trigger. Missing
 `"consume_timestamped_interval"` admits at most one successful native ZHIR
 dispatch per retained own interval key. This is a constitutive model choice,
 not a correction proving that level triggering was wrong or a uniquely
-canonical occurrence law. Explicit direct/public/staged interventions retain
-their separate contracts and do not use this native ledger.
+canonical occurrence law. Explicit direct/public/staged interventions retain their separate contracts and do not use this native ledger, with one declared exception: the supplementary response of the [emission window](EMISSION_EPISODES.md#emission-native-source-competition) reads and commits the same interval through the shared occurrence owner.
 
 **Identity and state.** A key consists of the evidence source and two admitted
 represented timestamps, not EPI values, duration, container identity or call
@@ -301,8 +300,7 @@ guard requires key k not in L_i. After that dispatch returns, k is appended
 before later bookkeeping or another target can execute. Induction gives at
 most one returned native ZHIR for each k while that memory is retained under
 the declared policy. A completed prefix stays consumed if a later batch action
-fails. The final glyph controls this rule, including a grammar fallback to
-ZHIR; substitution to another glyph, rejection or a dispatch that raises does
+fails. The final glyph controls this rule, including a ZHIR returned by a replaced grammar hook (the shipped fallback order never yields Mutation); substitution to another glyph, rejection or a dispatch that raises does
 not consume. A newly blocked final ZHIR rejects without replaying grammar.
 Failed primitives can have partial effects, and external ledger changes lie
 outside this bound. The statement is not rollback or provenance authentication.
@@ -2017,8 +2015,7 @@ The finite runs retain phase-controller history, actual capacity writes and
 the missing-history REMESH abstention. The fine oracle verifies execution;
 it is not presented as a reduced engine or a complete checkpoint.
 
-The [constituent-memory study](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONSTITUENT_MEMORY.md) already
-establishes hidden-correlation feedback under its own organized sine law.
+The retired [constituent-memory study](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONSTITUENT_MEMORY.md) establishes hidden-correlation feedback under its own organized sine law.
 The result here resolves the separate native grammar/adaptation question:
 counter-dependent writes can make previously invisible form contrasts affect
 the next collective output. Coefficients, law and admission evidence do not
@@ -2194,7 +2191,7 @@ identification.
 Resonance (RA) admits a bounded collective prediction under the actual native
 selector, with primitive circular phases retained independently of form.
 This extends the preceding joint enclosure beyond zero phase. It reuses the
-[collective RA geometry](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_RESONANCE.md) and the
+retired [collective RA geometry](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_RESONANCE.md) and the
 [native phase budget](../tests/physics/test_native_phase_diameter_budget.py),
 but admits the default pressure, sequential direct glyphs and subsequent
 native policies anew. The public atomic word and its normalized-sine

@@ -600,7 +600,7 @@ def _update_nodes(
     """Advance nodal state and return the duration supplied to its integrator."""
 
     # The left boundary makes the previous completed flow interval available
-    # to autonomous ZHIR selection. Any same-time EPI jump below restarts that
+    # to native ZHIR selection. Any same-time EPI jump below restarts that
     # node's history before integration.
     _record_mutation_flow_boundary(G)
     _update_node_sample(G, step=step_idx)

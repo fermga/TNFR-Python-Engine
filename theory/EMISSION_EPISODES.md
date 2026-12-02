@@ -21,8 +21,7 @@ explicit episode model rather than an implicit reinterpretation of either path.
 The [episode executor](../src/tnfr/operators/emission_episode.py) accepts
 supplied targets and duration. The [native window](../src/tnfr/operators/native_emission_window.py)
 can consume its growth at a decision boundary. A distinct [waiting-driven
-entry](#native-waiting-emission) derives the last member's duration on an
-ordered pair. The [Dissonance form-floor crossing](nodal/OPERATOR_PULSE_CLOSURE.md#emission-dissonance-floor-crossing)
+entry](#native-waiting-emission) computes the last member's duration on an ordered pair by gain matching, under an opt-in rule. The [Dissonance form-floor crossing](nodal/OPERATOR_PULSE_CLOSURE.md#emission-dissonance-floor-crossing)
 uses the source's held form row to locate its first decision opportunity.
 The [two-emitter comparison](nodal/OPERATOR_PULSE_CLOSURE.md#competing-emission-floor-crossing)
 lets both rows determine which emitter receives that opportunity. The
@@ -277,8 +276,7 @@ thresholds and weights, with neither a waiting-time override nor a pressure
 refresh. Choose the existing `emission_interior` observation. Each member's
 rate is constant during this held episode, so its normalized interior
 acceleration is zero. With these inputs the base candidate is RA only when
-`1/4 < S_i < 1/2` and `D_i < 0.133`. Equality at the pressure cut goes
-to Transition (NAV) in this middle interval. The latest own event is the
+`1/4 < S_i < 1/2` and `D_i < 0.133`. Equality at the pressure cut goes to Transition (NAV) in this middle interval of the parametric kernel; the builtin default kernel compares strictly and sends equality to Resonance (RA). The latest own event is the
 completed AL, which is ineligible for hysteresis reuse. Neither the score
 override nor the configured soft filters can turn another candidate into RA.
 Grammar and live admission are still checked when the action is applied.
@@ -531,7 +529,7 @@ different roles: a source starting at the lower threshold already belongs
 to the interval, while one reaching it for the first time enters.
 
 Use one unit edge, aligned phases, zero phase tolerance, `eta=11/16`,
-`h=1` and RA and EN form mixing fractions both 1/2. Both members start
+`h=1` and RA and EN form mixing fractions both 1/2. Transition (NAV) runs with `NAV_RANDOM=False` and `NAV_jitter=0`, and the Mutation threshold is `xi=1`, as the shared test boundary sets them; with the default jitter the Transition values below hold only up to `1/(8*pi)`. Both members start
 held AL with EPI 3/16, positive pressures `(1/128,1/16)` left by real IL
 and `c_B=4`. Run the same unit-duration held AL, actual Sense Index
 measurement before AL and episode-interior selector in every preparation.

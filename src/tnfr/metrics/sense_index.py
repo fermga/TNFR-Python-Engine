@@ -161,7 +161,10 @@ The normalized weights and the slopes of the unclipped score with respect
 to relative capacity, phase dispersion and relative pressure are available
 through `tnfr.trace.si_weights_field` after computing the index.
 
-For an isolated node the phase dispersion is zero. A zero network maximum
+For an isolated node the phase dispersion is zero. The same holds when the
+represented neighbor resultant is exactly zero: no mean direction exists and
+none is chosen, so the term does not depend on the phase origin. That value is
+a convention of the read-out, not evidence of alignment. A zero network maximum
 sets the corresponding normalized capacity or pressure term to zero.
 """
 

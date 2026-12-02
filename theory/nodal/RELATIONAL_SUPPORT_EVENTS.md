@@ -171,8 +171,7 @@ does not justify another F4 transmission campaign. It exposes a missing
 premise instead: which admissible support intervention occurs, if any.
 The [support-event analysis](#support-event-premise-admission) separates
 inherited accounting from an additional passivity premise and an occurrence
-law. The [single queue](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-owns subsequent work; this report supplies no selector.
+law. The [research program](../RESEARCH_PROGRAM.md#research-current-question) owns subsequent work; this report supplies no selector.
 
 <a id="support-event-premise-admission"></a>
 ## 9. Support-event budgets and the missing occurrence law
@@ -205,7 +204,7 @@ The relevant owners already separate action from occurrence:
 | [Relational flow](../../src/tnfr/dynamics/relational.py) | Joint storage and fixed-support loss, with represented arithmetic defects kept separate from the exact-real identity |
 | [Attachment observation](../../src/tnfr/physics/relational_observations.py) | Fresh component/joined fields for a supplied bridge; no event is executed or selected |
 | [Support transport](../../src/tnfr/physics/support_transport.py) | Exact same-node, same-form added/removed-edge Dirichlet reset; this accounts for form storage, not the full phase contribution |
-| [Pattern contact](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/COHERENT_PATTERN_CONTACT.md#model-and-prospective-control) | A supplied attachment/removal schedule under a different sine phase law; neither that schedule nor that law follows from relational exchange |
+| Retired: [Pattern contact](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/COHERENT_PATTERN_CONTACT.md#model-and-prospective-control) | A supplied attachment/removal schedule under a different sine phase law; neither that schedule nor that law follows from relational exchange |
 | [THOL birth and transport](../THOL_BIRTH_AND_TRANSPORT.md) | Configured birth, coupling and dispatch contracts; a child construction or weighted coupling action is not this state-preserving unit-edge event |
 
 The existing [selector symmetry owner](../../src/tnfr/physics/selector_symmetry.py)
@@ -401,9 +400,7 @@ premises; a test of finite arithmetic is not their proof.
 **Disposition:** the inherited storage identity, the additional passive-event
 restriction and the unselected occurrence decision are now distinct.
 Nontrivial support dynamics requires an explicitly admitted continuation
-of this state/event card; the
-[execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-owns that choice. These results introduce no selector, reservoir or runtime
+of this state/event card; the [research program](../RESEARCH_PROGRAM.md#research-current-question) owns that choice. These results introduce no selector, reservoir or runtime
 support mutation.
 
 <a id="identity-preserving-bridge-relocation"></a>
@@ -605,9 +602,7 @@ certify either single-bridge graph.
 **Disposition:** a supplied passive relocation can retain both prepared
 identities and enter an explicit continuous recovery domain on an open set.
 It reorganizes existing support; it does not create the substrate or select
-whether, when or which relocation occurs. The
-[execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-owns the constitutive decision that remains; no autonomous event law is
+whether, when or which relocation occurs. The [research program](../RESEARCH_PROGRAM.md#research-current-question) owns the constitutive decision that remains; no autonomous event law is
 introduced here.
 
 <a id="support-law-choice-and-clock"></a>
@@ -841,8 +836,7 @@ The implementation audit reuses existing owners:
 | EN, Reception | Incoming-form blending on its declared execution path | Which incoming data are available and when the operator runs |
 | AL, Emission | Form change on an existing node | Source/amplitude and invocation; it does not create the substrate |
 
-EN's actual form input is the unweighted mean of existing incoming neighbors
-(predecessors on a directed graph), not a U3-filtered or phase-ranked mix.
+Without a source request, EN's form input is the unweighted mean of existing incoming neighbors (predecessors on a directed graph), not a U3-filtered or phase-ranked mix; an explicit source tuple or the opt-in compatibility policy selects a subset of them ([Reception sources](../STRUCTURAL_OPERATORS.md#reception-causal-sources)).
 Its source-ranking telemetry does not select or weight that mean. AL and EN
 write no phase or support on these basic paths. Operator-class callbacks and
 complete words retain their separate execution contracts.
@@ -850,11 +844,9 @@ complete words retain their separate execution contracts.
 The [UM kernel](../../src/tnfr/operators/_coupling_stage_kernel.py) searches
 all graph nodes or the supplied `_node_sample` for nonneighbors. That inventory
 is a potential-contact relation, not a relation created by the search itself.
-UM first needs an existing compatible neighbor at its target; it can join
-nontrivial components or attach an isolate, but does not bootstrap two
-isolates. RA uses the [shared neighbor stage](../../src/tnfr/operators/network_stage.py).
-The existing [child/coupling feedback](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/CHILD_COUPLING_FEEDBACK.md) and
-[THOL transport](../THOL_BIRTH_AND_TRANSPORT.md) already retain supplied
+Ordinary sampled-candidate UM first needs an existing compatible neighbor at its target; it can join nontrivial components or attach an isolate, but does not bootstrap two isolates. The explicit [potential pair](../STRUCTURAL_OPERATORS.md#coupling-potential-pair) admits one supplied isolated partner, which stays supplied access. RA uses the [shared neighbor stage](../../src/tnfr/operators/network_stage.py).
+The retired [child/coupling feedback](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/CHILD_COUPLING_FEEDBACK.md) and
+[THOL transport](../THOL_BIRTH_AND_TRANSPORT.md) retain supplied
 targets and schedules; they are useful mechanisms, not forgotten autonomous
 selection theorems.
 
@@ -985,7 +977,7 @@ q^+=q+B d,\qquad
 \Delta S=q^T d+\tfrac12 d^T B d.
 \]
 
-For one unclipped EN target `i` with mix `0<=rho<=1`, its existing neighbor
+For one unclipped all-input EN target `i` with mix `0<=rho<=1`, its existing neighbor
 mean gives `d_i=-rho*q_i/degree_i` and all other entries zero. Consequently
 
 \[
@@ -996,7 +988,7 @@ This redistributes existing contrast; uniform form remains uniform. A
 targeted AL increment `a` from uniform form instead costs
 `degree_i*a^2/2` on nonisolated support. Such an increment can provide a phase
 response, but its supplied action and budget must remain explicit. The
-identities do not transfer unchanged to simultaneous multi-target EN,
+identities do not transfer unchanged to an explicit or compatibility-selected source subset (on a star with forms `(0,1,-1)`, mix `1/2` and the positive leaf as only source, the storage rises from `1` to `5/4`), simultaneous multi-target EN,
 clipping, a capacity/phase reset or arbitrary operator words.
 
 For a supplied candidate pair `i,j` in independently admitted components,
@@ -1081,7 +1073,7 @@ admission, and an actual nodal action can make a positive-cost connection
 compatible with total nonincrease. They are not yet one autonomous trajectory:
 their preparations, candidate access and execution contracts differ.
 
-The [recovered-organization work theorem](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_ASSEMBLY_WORK.md) gives
+The retired [recovered-organization work theorem](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_ASSEMBLY_WORK.md) gives
 a distinct obstruction under the weighted sine comparison: three nearly
 relaxed C9 children cannot fund the two prescribed contact supports through
 any simultaneous reset retaining their acute winding-one endpoints. The
@@ -1100,9 +1092,7 @@ for a complete action: candidate access and common reference, state reset,
 occurrence and clock, and the post-action evolution domain. Emission or
 Reception may supply the form contrast used by the phase mechanism, but their
 input and work must then be included in the same account. A named operator
-does not by itself justify its source or timing. The
-[sole plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate) defers that
-primitive-event question while prioritizing collective geometry below; no
+does not by itself justify its source or timing. The retired [execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate) deferred that primitive-event question while prioritizing collective geometry below; no
 functional-link policy is relabeled as emergent.
 
 <a id="precontact-rhythm-and-locking"></a>
@@ -1293,7 +1283,5 @@ controls. Primitive support birth remains unresolved and has its own
 [connection-mechanism admission](RELATIONAL_EFFECTIVE_CONNECTIONS.md#connection-mechanisms-and-mediators);
 collective organization on finer support does not settle that question.
 A threshold, dwell time or phase-slip count can define a configured observation,
-but is not derived merely by naming synchronization. The
-[sole queue](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate)
-owns the next quantitative admission without reopening completed modal,
+but is not derived merely by naming synchronization. The [research program](../RESEARCH_PROGRAM.md#research-current-question) owns the next quantitative admission without reopening completed modal,
 transmission or memory calculations.

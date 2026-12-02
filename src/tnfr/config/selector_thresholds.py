@@ -1,8 +1,8 @@
 """Shared resolution of the configured selector and Sense Index policy.
 
 These cutoffs are operational choices, not thresholds derived from the nodal
-equation. Partial mappings overlay the selector defaults. ``GLYPH_THRESHOLDS``
-belongs to a separate policy and is not an alias for this configuration.
+equation. Partial mappings overlay the selector defaults. No other graph key
+is an alias for this configuration.
 """
 
 from __future__ import annotations

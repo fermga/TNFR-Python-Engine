@@ -219,7 +219,6 @@ lost in that conversion.
 | [`mathematics/krylov.py`](src/tnfr/mathematics/krylov.py) | Exact rational rank, Krylov reachability and Hankel moment calculations under their declared input/output premises. |
 | [`mathematics/_phase_resultant_chamber.py`](src/tnfr/mathematics/_phase_resultant_chamber.py) | Rational trigonometric/resultant bounds, principal-argument charts and supplied-rate kinematics. Reused geometry does not transfer a law. |
 | [`mathematics/_validated_taylor.py`](src/tnfr/mathematics/_validated_taylor.py) | Strict Picard tubes and Taylor remainders; comparison propagation retains its 1–24-coordinate policy, while direct source-box propagation has its separate 1–64-coordinate policy. Each flow adapter retains its layout and other admission budgets. |
-| [`mathematics/_validated_metric.py`](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/mathematics/_validated_metric.py) | Reuses Picard/Taylor machinery while retaining an SPD-metric radius between steps. The caller proves its whole-tube logarithmic bound; local truncation/rounding errors enter the same norm. Coordinate projections do not replace the retained uncertainty. |
 | [`sdk/relational_reports.py`](src/tnfr/sdk/relational_reports.py) | Shared exact JSON projection and supported report delegation, using the atomic SDK writer; not a checkpoint or provenance authenticator. |
 
 Native regional reports consume `dynamics/relational.py`, preserving its nodal
@@ -383,12 +382,7 @@ and alters a subsequent action. The matched THOL and OZ controls follow a
 public operator call with a field reading and a held nodal step.
 [Pressure interventions and measured responses](theory/THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity)
 
-The [physical-emergence atlas](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#electromagnetic-emergence-audit)
-separates actual transport and organized-object laws from auxiliary gauge,
-wave and harmonic models. Legacy particle-named profile constructors and
-interaction-named convenience words do not establish physical species or
-forces. Their supplied state, operator execution and diagnostic readouts
-retain their own owners; no shared physics label makes their laws equivalent.
+The retired [physical-emergence atlas](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#electromagnetic-emergence-audit) was a comparison library that separated transport and organized-object laws from auxiliary gauge, wave and harmonic models; restoring it is part of admitting a physical task. No shared physics label makes two laws equivalent.
 
 ## Operator registry and grammar
 

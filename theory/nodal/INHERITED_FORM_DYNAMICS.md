@@ -30,7 +30,7 @@ claim or every possible TNFR completion.
 | Capacity feedback/localization: [capacity_feedback.py](../../src/tnfr/physics/capacity_feedback.py), [capacity_localization.py](../../src/tnfr/physics/capacity_localization.py) | Exact consequences of configured Coupling/Euler maps and held capacity contrasts. | The origin of their gain, event timing or prepared contrast. |
 | Phase and adaptation: [phase_evolution.py](../../src/tnfr/dynamics/phase_evolution.py), [adaptation.py](../../src/tnfr/dynamics/adaptation.py) | Shared implementations and explicit admission/parameter contracts. | The identification of capacity with angular speed, or a fundamental law selected by pressure/Si thresholds. |
 | Auxiliary geometry (retired): [symplectic_substrate.py](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/symplectic_substrate.py), [variational scope](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md) | A specified harmonic model and explicit graph-field realizability tests. | A bridge from its ambient flow or snapshot bilinear contractions to the missing nodal laws. Existing P2 obstructions remain applicable. |
-| Gauge, coherence geometry and transitions: [gauge.py](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/gauge.py), [coherence_geometry.py](../../src/tnfr/physics/coherence_geometry.py), [phase_transition.py](../../src/tnfr/physics/phase_transition.py) | Conditional geometric identities, level sets and transition diagnostics. | A new restoring force merely from their geometric or criticality labels. |
+| Gauge, coherence geometry and transitions: the retired [gauge.py](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/gauge.py), [coherence_geometry.py](../../src/tnfr/physics/coherence_geometry.py), [phase_transition.py](../../src/tnfr/physics/phase_transition.py) | Conditional geometric identities, level sets and transition diagnostics. | A new restoring force merely from their geometric or criticality labels. |
 | Birth and changing support: [birth/transport](../THOL_BIRTH_AND_TRANSPORT.md), [remesh.py](../../src/tnfr/operators/remesh.py) | Executable canonical transformations, finite causal birth/transport and state-dependent reconstruction policies. | A uniquely derived occurrence/selection law for those transformations. |
 | Rich EPI and ontology: [epi.py](../../src/tnfr/mathematics/epi.py), [EMERGENT_ONTOLOGY.md](../EMERGENT_ONTOLOGY.md) | Richer representations, spectral observations and scoped comparisons. | Autonomous closure from storage dimensionality or identification of those observations with physical particles. |
 
@@ -356,7 +356,7 @@ the full fine tetrad also
 needs any discarded means and primitive phase data on which its fields
 depend. Internal polar coordinates alone are not a complete canonical triad
 or diagnostic replacement. Section 13 completes that finite identification
-gate; the single execution plan owns the remaining maintenance question.
+gate; the [research program](../RESEARCH_PROGRAM.md#research-current-question) owns the remaining maintenance question.
 
 ## 13. Faithful macro state and tetrad inheritance on the retained prism
 
@@ -735,4 +735,4 @@ Portable controls reuse the shared fixture and existing physics owners:
 [geometry and exposure](../../tests/physics/test_internal_mode_geometry_support.py),
 [source and capacity budgets](../../tests/physics/test_internal_mode_source_support.py).
 No production evolution rule, feedback controller, energy implementation or
-certificate API is added. The single execution plan owns the next gate.
+certificate API is added. The [research program](../RESEARCH_PROGRAM.md#research-current-question) owns the next question.

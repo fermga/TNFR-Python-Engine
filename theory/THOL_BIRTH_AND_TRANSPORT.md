@@ -4,7 +4,6 @@
 obstructions, with bounded canonical runtime controls. The selection/dispatch
 audit is complete in its stated scope; autonomous generation and persistent
 self-restoring localization remain open.
-**Research links:** B2.d.6/O3.a, S3, S8, S9, S10 and S16.
 
 ## 1. Deriving a birth trigger from actual nodal evolution
 
@@ -871,7 +870,7 @@ physical-partition cases. Validation metadata is retained in
 The [fixed-target study](../benchmarks/thol_distributed_target.py) continues the
 same connected sixteen-node case. It reuses the
 [relative-profile derivation](FORCED_SUPPORT_BALANCE.md#2-compatibility-mean-drift-and-the-unique-relative-profile)
-and [original-target compatibility calculus](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/CHILD_COUPLING_FEEDBACK.md#9-frozen-model-compatibility-with-the-original-target).
+and the retired [original-target compatibility calculus](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/CHILD_COUPLING_FEEDBACK.md#9-frozen-model-compatibility-with-the-original-target).
 It adds no pressure law, recovery score or replacement profile solver.
 
 At the first refreshed post-UM boundary, `t=0.5`, the independently captured

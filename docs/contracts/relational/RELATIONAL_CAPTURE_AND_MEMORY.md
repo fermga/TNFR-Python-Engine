@@ -346,7 +346,7 @@ controls; no new event or autonomous selection API is required.
 The [guide](../../guides/relational/RELATIONAL_CAPTURE_AND_MEMORY.md#check-a-uniform-receivers-formation-budget),
 [capture controls](../../../tests/test_relational_capture.py),
 [independent proof/domain controls](../../../tests/physics/test_relational_seeded_formation.py)
-and [SDK export controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/sdk/test_relational_reports.py) distinguish
+and the retired [SDK export controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/sdk/test_relational_reports.py) distinguish
 this conditional exclusion from successful capture and physical evidence.
 
 <a id="relational-cycle-memory"></a>
@@ -767,7 +767,7 @@ The first unresolved tube is retained without automatic step refinement.
 `to_dict()` reuses exact SDK dataclass projection, preserving rational bounds;
 it does not authenticate publicly constructed certificates.
 
-The [frozen producer](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/benchmarks/relational_seeded_response.py) separates
+The retired [frozen producer](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/benchmarks/relational_seeded_response.py) separates
 preparation from response, retains source archives and never overwrites a
 record. A separately identified numerical correction retains its prior-record
 hash and cannot be described as an independent blind replication. This proof

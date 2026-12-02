@@ -29,9 +29,7 @@ from ..constants.canonical import (
     EN_MIX_FACTOR,
     EPI_MAX_CANONICAL,
     EPI_MIN_CANONICAL,
-    FRAGMENTATION_THRESHOLD,
     GLYPH_SELECTOR_MARGIN_CANONICAL,
-    GRAD_PHI_CANONICAL_THRESHOLD,
     HIGH_COHERENCE_THRESHOLD,
     INV_PI,
     K_PHI_CANONICAL_THRESHOLD,
@@ -55,7 +53,6 @@ from ..constants.canonical import (
     VF_MIN_CANONICAL,
     ZHIR_THRESHOLD_XI_CANONICAL,
 )
-from ..constants.operational import MIN_BUSINESS_COHERENCE_CANONICAL
 from .physics_derivation import derive_bifurcation_window_from_physics
 
 # U6 structural-potential drift policy.
@@ -94,6 +91,10 @@ class CoreDefaults:
     THETA_WRAP: bool = True
     CLIP_MODE: str = "hard"
     CLIP_SOFT_K: float = PI  # selected soft-clipping steepness in this scalar chart
+    # Branch control of Expansion and Contraction: the enabled branch also
+    # scales EPI within the configured bounds; the disabled one leaves it.
+    EDGE_AWARE_ENABLED: bool = True
+    EDGE_AWARE_EPSILON: float = 1e-12  # numerical floor of that EPI boundary step
     DNFR_WEIGHTS: dict[str, float] = field(
         default_factory=lambda: {
             # Configured hierarchy, normalized in real arithmetic: phase ≻ EPI ≻ νf.
@@ -174,13 +175,6 @@ class CoreDefaults:
             "REMESH_alpha": 0.5,  # unit midpoint (REMESH echo mix)
         }
     )
-    GLYPH_THRESHOLDS: dict[str, float] = field(
-        default_factory=lambda: {
-            "hi": 0.5,  # unit midpoint (coherence hysteresis upper)
-            "lo": 0.25,  # unit quarter (coherence hysteresis lower)
-            "dnfr": 1e-3,
-        }  # Selected hysteresis cuts; not derived physical thresholds.
-    )
     NAV_RANDOM: bool = True
     NAV_STRICT: bool = False
     RANDOM_SEED: int | None = 0
@@ -245,9 +239,6 @@ class CoreDefaults:
     THOL_MIN_DEGREE: int = 1  # Minimum network connectivity
     THOL_MIN_HISTORY_LENGTH: int = 3  # Minimum EPI history for acceleration computation
     THOL_ALLOW_ISOLATED: bool = False  # Require network context by default
-    # Deprecated, inert compatibility alias for the fragmentation-risk cut.
-    # THOL does not consume it; U5 requires an explicit hierarchy and alpha.
-    THOL_MIN_COLLECTIVE_COHERENCE: float = FRAGMENTATION_THRESHOLD
 
     # VAL (Expansion) precondition thresholds
     VAL_MAX_VF: float = 10.0  # Maximum structural frequency threshold
@@ -320,18 +311,10 @@ K_PHI_ASYMPTOTIC_ALPHA = 2.76  # selected fit-comparison hint, not a universal e
 K_PHI_CURVATURE_THRESHOLD = (
     K_PHI_CANONICAL_THRESHOLD  # 0.9×π ≈ 2.8274 (90% of theoretical maximum)
 )
-PHASE_GRADIENT_THRESHOLD = GRAD_PHI_CANONICAL_THRESHOLD  # heuristic early-warning ≈ 0.196 (π/16; audit 2026: not derived; |∇φ| bound is π)
-
-# Business Domain Thresholds (operational constants, not derived)
-MIN_BUSINESS_COHERENCE = MIN_BUSINESS_COHERENCE_CANONICAL  # = 0.75 (operational)
-MIN_BUSINESS_SENSE_INDEX = round(
-    0.700034, 3
-)  # ≈ 0.700 (selected domain target; no empirical calibration is established here)
 
 # Statistical Analysis Constants
 STATISTICAL_SIGNIFICANCE_THRESHOLD = 0.5  # selected R² fit cut, not a significance test
 EXPONENT_TOLERANCE = 0.1  # Tolerance for critical exponent classification
-ISING_2D_TOLERANCE = 0.15  # Larger tolerance for 2D Ising (nu ≈ 1.0)
 
 # External reference values for auxiliary comparisons, not derived TNFR exponents.
 MEAN_FIELD_EXPONENT = 0.5  # Mean-field critical exponent

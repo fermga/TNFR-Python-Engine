@@ -91,8 +91,8 @@ check this analytic result and the low-degree reduction against actual
 materialized pressure, with explicit floating-point tolerance.
 
 This is a constitutive boundary, not a demonstrated conservation bug.
-The [regular phase metric](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#136-exact-state-dependent-metric-for-canonical-phase-pressure)
-already relates this phase reading to a cosine energy with a
+The retired [regular phase metric](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#136-exact-state-dependent-metric-for-canonical-phase-pressure)
+relates this phase reading to a cosine energy with a
 state-dependent diagonal metric; that metric generally differs from the
 transport degree metric. Neither identity supplies phase motion or a
 conserved EPI total. Replacing the phasor law by a conservative edge flux
@@ -213,9 +213,7 @@ These controls do not obey a strict U3 edge domain and are not evidence against
 the regular-domain theorem. A model may restrict its domain, retain a lift or
 extra state, define an event rule, or select a different response; each is an
 additional obligation. The pressure reader's numerical fallback supplies none
-of those dynamical justifications. The existing regular phase metric and its
-[current/curvature identity](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#136-exact-state-dependent-metric-for-canonical-phase-pressure)
-remain the owner of local geometry:
+of those dynamical justifications. The regular phase metric of [relational geometry](RELATIONAL_EXCHANGE_ADMISSION.md#1-state-inherited-geometry-and-the-independent-premise) owns the local geometry; the retired [current/curvature identity](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#136-exact-state-dependent-metric-for-canonical-phase-pressure) related it to current and curvature:
 
 \[
 J_{\phi,i}=\frac{|S_i|}{k_i}\sin(\pi g_{\phi,i}).
@@ -257,8 +255,8 @@ current changes; no coupling coefficient is fitted and no alternative dynamics
 is installed. These are model-discrimination controls, not laboratory evidence
 selecting either response. Reflection symmetry or agreement to first order
 likewise does not select a unique smooth periodic response function.
-The [complete exchange comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CONSTITUTIVE_INFORMATION.md#global-closure-pressure-comparison)
-now derives the associated phase row, global continuation and work balance.
+The retired [complete exchange comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CONSTITUTIVE_INFORMATION.md#global-closure-pressure-comparison)
+derives the associated phase row, global continuation and work balance.
 It also shows why a bounded phase-only repair cannot preserve global
 passivity with native Arg pressure and cosine storage. Normalized pairwise
 superposition selects the sine response within an explicit comparison class;

@@ -22,14 +22,12 @@ else:
     NodeId = Any
     TNFRGraph = Any
 
-from .._exact_time import finite_represented_real
 from ..config.operator_names import (
     BIFURCATION_WINDOW,
     CANONICAL_OPERATOR_NAMES,
     HANDLER_CONTEXT_WINDOW,
     U2_DEBT_CAPACITY,
 )
-from ..config.parsing import parse_bool
 from ..constants.canonical import (
     GRAD_PHI_CANONICAL_THRESHOLD,
     K_PHI_CANONICAL_THRESHOLD,
@@ -69,12 +67,7 @@ class GrammarCheckResult:
 
     def legacy_message(self) -> str:
         """Preserve the existing human-readable validation message."""
-        label = (
-            "U6-EXP (temporal ordering, experimental)"
-            if self.rule == "U6-EXP"
-            else self.rule
-        )
-        return f"{label}: {self.message}"
+        return f"{self.rule}: {self.message}"
 
 
 class GrammarValidator:
@@ -91,28 +84,7 @@ class GrammarValidator:
 
     Calibrated word policies do not replace live operator gates or trajectory
     theorems. Their derivation limits are documented in the grammar scope note.
-
-    Parameters
-    ----------
-    experimental_u6 : bool, optional
-        Enable experimental temporal-ordering validation (default: False).
-        This check is labelled **U6-EXP** internally to distinguish it from
-        canonical U6 = Φ_s Structural Potential Confinement (grammar_u6.py).
-        When enabled, sequences are checked for temporal spacing violations
-        after destabilizers. Violations append diagnostic messages but do not
-        fail validation (all_valid is NOT updated by this rule).
     """
-
-    def __init__(self, experimental_u6: bool = False):
-        """Initialize validator with optional experimental features.
-
-        Parameters
-        ----------
-        experimental_u6 : bool, optional
-            Enable U6-EXP temporal ordering checks (default: False).
-            Does NOT correspond to canonical U6 (Φ_s confinement).
-        """
-        self.experimental_u6 = parse_bool(experimental_u6)
 
     @staticmethod
     def validate_initiation(
@@ -653,119 +625,10 @@ class GrammarValidator:
             "stabilizers; parent/child coherence was not measured",
         )
 
-    @staticmethod
-    def validate_temporal_ordering(
-        sequence: Sequence[object],
-        vf: float = 1.0,
-        k_top: float = 1.0,
-    ) -> tuple[bool, str]:
-        """Evaluate the optional U6-EXP operator-spacing heuristic.
-
-        For consecutive Dissonance, Mutation or Expansion positions, this
-        supplied policy flags gaps at or below ``max(2, int((k_top/vf)*3))``.
-        The message uses a factor of 1.5 after Mutation; that factor does not
-        change the admission threshold. Operator positions supply the spacing
-        coordinate: this method consumes no elapsed times, pressure evolution,
-        graph spectrum or measured recovery.
-
-        U6-EXP is distinct from canonical U6, whose structural-potential
-        observations belong to ``grammar_u6.py``. A spacing result proves no
-        relaxation time, bifurcation, boundedness or fragmentation.
-
-        Parameters
-        ----------
-        sequence : list[Operator]
-            Ordered operators to inspect.
-        vf : float, optional
-            Finite positive represented capacity scale (default: 1.0).
-        k_top : float, optional
-            Finite nonnegative represented multiplier (default: 1.0);
-            no topology is read. Zero retains the minimum two-position scale.
-
-        Returns
-        -------
-        tuple[bool, str]
-            Whether the spacing policy passed, and its diagnostic message.
-            ``GrammarValidator.validate`` appends the message only when
-            ``experimental_u6=True``; it does not change the word verdict.
-
-        Notes
-        -----
-        The numerical constants are policy choices. See
-        ``theory/DIAGNOSTIC_AND_GRAMMAR_SCOPE.md`` for the separate assumptions
-        needed to establish trajectory decay under a declared dynamics law.
-        """
-        vf, _ = finite_represented_real(vf, "vf")
-        k_top, _ = finite_represented_real(k_top, "k_top")
-        if vf <= 0.0:
-            raise ValueError("vf must be strictly positive for temporal spacing")
-        if k_top < 0.0:
-            raise ValueError("k_top must be nonnegative for temporal spacing")
-
-        def spacing_scale(factor: float) -> float:
-            value, _ = finite_represented_real(
-                (k_top / vf) * factor * 3.0, "configured temporal spacing"
-            )
-            if k_top != 0.0 and value == 0.0:
-                raise ValueError("configured temporal spacing underflows to zero")
-            return value
-
-        # Check for destabilizers that trigger relaxation requirement
-        destabilizer_positions = []
-        for i, op in enumerate(sequence):
-            op_name = _operator_name(op)
-            if op_name in DESTABILIZERS:
-                destabilizer_positions.append((i, op_name))
-
-        if len(destabilizer_positions) < 2:
-            return True, "U6-EXP: not applicable (fewer than 2 destabilizers)"
-
-        # Supplied spacing scale in operator positions; no clock is measured.
-        tau_relax = spacing_scale(1.0)  # Retained multiplier 3.0 ≈ ln(20).
-
-        # Retained integer spacing policy.
-        min_spacing = max(2, int(tau_relax))  # At least 2 operators
-
-        # Check spacing between consecutive destabilizers
-        violations = []
-        for j in range(1, len(destabilizer_positions)):
-            prev_idx, prev_op = destabilizer_positions[j - 1]
-            curr_idx, curr_op = destabilizer_positions[j]
-            spacing = curr_idx - prev_idx
-
-            if spacing <= min_spacing:
-                # The pair-specific scale is diagnostic, not the threshold.
-                k_op_prev = 1.5 if prev_op == "mutation" else 1.0
-                tau_est = spacing_scale(k_op_prev)
-
-                violations.append(
-                    f"{curr_op} at position {curr_idx} follows {prev_op} "
-                    f"at position {prev_idx} (spacing={spacing} operators). "
-                    f"Configured pair scale={tau_est:.2f} operator positions "
-                    f"(integer estimate={int(tau_est)}); "
-                    f"required spacing is greater than {min_spacing}. "
-                    "No trajectory recovery or instability was evaluated"
-                )
-
-        if violations:
-            return (
-                False,
-                f"U6-EXP WARNING (experimental): {'; '.join(violations)}. "
-                "See theory/DIAGNOSTIC_AND_GRAMMAR_SCOPE.md",
-            )
-
-        return (
-            True,
-            f"U6-EXP surrogate satisfied: destabilizers spaced by the "
-            f"configured estimate (min {min_spacing} operators)",
-        )
-
     def validate(
         self,
         sequence: Sequence[object],
         epi_initial: float = 0.0,
-        vf: float = 1.0,
-        k_top: float = 1.0,
         stop_on_first_error: bool = False,
     ) -> tuple[bool, list[str]]:
         """Validate the sequence-level grammar policies available here.
@@ -776,8 +639,6 @@ class GrammarValidator:
         - U3: presence awareness; phase values are checked by operator preconditions
         - U4: Bifurcation dynamics
         - U5: Declared Recursivity depth and nearby scale stabilizers
-        - U6-EXP: Temporal ordering (experimental; DISTINCT from canonical U6 = Φ_s
-          confinement in grammar_u6.py — enabled only when experimental_u6=True)
 
         Canonical U6 is absent because this method receives no before/after
         structural-potential snapshots. A ``True`` result therefore means that
@@ -790,10 +651,6 @@ class GrammarValidator:
             Sequence to validate
         epi_initial : float, optional
             Initial EPI value (default: 0.0)
-        vf : float, optional
-            Capacity scale for the optional operator-spacing policy (default: 1.0).
-        k_top : float, optional
-            Multiplier for the optional operator-spacing policy (default: 1.0).
         stop_on_first_error : bool, optional
             If True, return immediately on first constraint violation
             (early exit optimization). If False, collect all violations.
@@ -815,8 +672,6 @@ class GrammarValidator:
         checks = self.validate_checks(
             sequence,
             epi_initial,
-            vf=vf,
-            k_top=k_top,
             stop_on_first_error=stop_on_first_error,
         )
         return (
@@ -828,16 +683,13 @@ class GrammarValidator:
         self,
         sequence: Sequence[object],
         epi_initial: float = 0.0,
-        vf: float = 1.0,
-        k_top: float = 1.0,
         stop_on_first_error: bool = False,
     ) -> tuple[GrammarCheckResult, ...]:
         """Return immutable outcomes without inferring validity from prose.
 
         This is the shared execution behind ``validate`` and structured error
         readers. Original operator instances retain their declared metadata.
-        Syntax rejection precedes all word checks; optional U6-EXP remains
-        advisory and has no live-state or trajectory evidence.
+        Syntax rejection precedes all word checks.
         """
         for index, operator in enumerate(sequence):
             name = _operator_name(operator)
@@ -867,12 +719,6 @@ class GrammarValidator:
             checks.append(GrammarCheckResult(rule, passed, message))
             if stop_on_first_error and not passed:
                 return tuple(checks)
-
-        if self.experimental_u6:
-            passed, message = self.validate_temporal_ordering(
-                sequence, vf=vf, k_top=k_top
-            )
-            checks.append(GrammarCheckResult("U6-EXP", passed, message, blocking=False))
         return tuple(checks)
 
     # --- U6 Telemetry Warning Aggregator (non-blocking) ---

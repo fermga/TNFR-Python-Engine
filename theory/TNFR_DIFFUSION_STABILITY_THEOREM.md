@@ -28,11 +28,17 @@ structural frequency preserve convergence?
 Let `W` be a fixed symmetric nonnegative conductance matrix on a finite connected
 graph with at least two nodes. Write `d_i = sum_j W_ij`, `D = diag(d_i)`,
 `B = D-W`, and assume `d_i > 0` and `nu_i > 0` for every node. With
-`x = EPI`, the canonical EPI pressure gives
+`x = EPI`, the EPI channel alone with unit coefficient (`e=1`) gives
 
 ```text
 x' = -diag(nu) L_rw x = -diag(nu_i/d_i) Bx.
 ```
+
+Under another channel mixture the same statements hold in the time `e*t`:
+every rate below is multiplied by the effective EPI coefficient `e` (default
+`pi/(pi+1)^2`) and every step limit divided by it, while the other channels add
+the held source of the [forced support balance](FORCED_SUPPORT_BALANCE.md#1-the-reference-comes-from-the-existing-nodal-channels).
+The spectrum and step diagnostics of this chapter take the unit coefficient.
 
 Here `W` is read from the repository edge attribute `weight`, with unit
 conductance when `weight` is absent. The independent `length` attribute belongs
@@ -926,7 +932,7 @@ is failure-atomic. Their committed primary channels are target-order invariant
 before the opaque pressure-refresh callback. IL contracts signed pressure
 magnitude and locks phase through one direct/stage kernel; its canonical
 structural `C(t)` fields remain distinct from auxiliary pressure-dispersion
-telemetry. OZ reduces snapshot-bound local and propagated pressure and advances
+telemetry. OZ sums snapshot-bound local and propagated pressure contributions and advances
 per-node RNG progress independently of target order. ZHIR binds phase and
 structural-acceleration telemetry to
 snapshot-bound temporal evidence and U4 context; AL/SHA share one timestamp

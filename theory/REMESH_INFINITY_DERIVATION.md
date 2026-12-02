@@ -62,7 +62,7 @@ possible.
 
 For a further conditional **exact REMESH/schedule policy class**, assume every
 possibly varying schedule preserves spatial consensus and has one common
-fixed-metric disagreement gain bound $q$. The post-schedule history energy has
+fixed-metric disagreement gain bound $0\le q\le1$. The post-schedule history energy has
 prefix gain at most one and block gain at most $q$ over the sufficient horizon
 $L=\texttt{active\_max\_delay}+1$. Thus $q<1$ gives uniform normalized margin
 $1-q$ and repeated geometric decay of spatial disagreement. This theorem does
@@ -95,8 +95,7 @@ $(a,-a)$. IEEE round-to-nearest-even and symmetric hard clipping preserve
 numeric antisymmetry. An analytic binary64 error bound for
 $\sqrt D\geq11\,2^{-1074}$ plus exact enumeration of 6,615 integer-core
 triples, 3,890 admissible, below that boundary proves the sharp uniform bound
-$\eta^*=135/124$. The maximizer is
-$(c,l,g)=(-3,-2,-3)2^{-1074}$. Hence strict robust composition requires
+$\eta^*=135/124$. A maximizer is $(c,l,g)=(-3,-2,-3)2^{-1074}$; $(-2,-3,-3)2^{-1074}$ is another, with equal local and global entries, so the bound is sharp also when the two delays coincide. Hence strict robust composition requires
 $q<124/259$; $q=4/9$ gives $q_{\mathrm{eff}}=259/279$ and margin $20/279$,
 while equality at $q=124/259$ gives only nonincrease. This forward-invariance
 claim concerns the REMESH map alone and excludes general metric-centered rows,
@@ -1082,9 +1081,7 @@ $$
 \max\frac{4(r^2-y^2)}{D}=\frac{135}{124}
 $$
 
-at $(c,l,g)=(-3,-2,-3)s$. Here $y=-11s/4$ and $r=-4s$; the centered Jensen
-energy and defect are respectively $31s^2/4$ and $135s^2/16$. Since $B\geq4s$,
-the witness and its runtime output belong to every declared class. The tail
+at $(c,l,g)=(-3,-2,-3)s$ and at $(-2,-3,-3)s$, and at their negatives. In both, $y=-11s/4$ and $r=-4s$; the centered Jensen energy and defect are respectively $31s^2/4$ and $135s^2/16$. With equal delays the local and global entries are one history row, so only the second belongs to that class. Since $B\geq4s$, the second witness and its runtime output belong to every declared class, and the first to every class with distinct delays. The tail
 and finite core therefore prove that the optimal uniform constant is
 $\eta^*=135/124$.
 
@@ -1566,8 +1563,7 @@ that these operators exhaust all admissible TNFR transformations would require:
 4. an irreducibility or equivalence criterion for proposed new maps.
 
 Registry size, reload idempotence, metadata alignment, and reuse of `P_d` do
-not supply those ingredients. This is the open S10 boundary in
-[the theory catalog](README.md#historical-aliases-and-maintenance).
+not supply those ingredients. This is the open catalog-completeness boundary (historical S10).
 
 ---
 
@@ -1650,7 +1646,7 @@ below describes the applicable results directly.
 | --- | --- | --- |
 | Finite cyclic fixed-delay filter (§§4–8) | Computable Cesàro projection onto the common fixed modes | Fixed finite history, unitary cyclic shift, positive weights and no clipping; not the runtime delay limit |
 | Finite companion recurrence (§2.4) | Nonincreasing stationary-weighted disagreement; temporal mixing for $0<\alpha<1$ | Fixed support, delays, uniform coefficient and metric, no clipping; $\alpha=1$ can be periodic |
-| Exact schedule family (§2.11) | Prefix gain at most one and geometric spatial decay for $q<1$ | Every schedule must share the declared fixed-metric gain bound; includes $\alpha=1$ |
+| Exact schedule family (§2.11) | Prefix gain at most one and geometric spatial decay for $q<1$ | Every schedule must share the declared fixed-metric gain bound $0\le q\le1$; includes $\alpha=1$ |
 | Signed-defect extension (§2.12) | Effective factor `q_eff=q*(1+eta)` and finite causal verification | The uniform defect bound is an independent premise; verified blocks do not establish future invariance |
 | Represented REMESH classes (§2.13) | Pairwise defect reduction, a normal-valued obstruction, hard-clipped $\alpha=1$ class with $\eta=0$, and antisymmetric $P_2$ class at $\alpha=1/2$ with sharp $\eta=135/124$ | REMESH-only forward invariance; the latter class requires $q<124/259$ for strict robust composition |
 | Binary64 $P_2$ half-Reception composition (§§2.14–2.17) | Global numeric gain $q=0$, restricted $\alpha=1$ active-history extinction after $\tau_g+1$ cycles, and causal event/sequence certificates | Captured grammar-admitted stages, same-cycle REMESH and the active suffix; the policy revalidates each finite invocation before commit |

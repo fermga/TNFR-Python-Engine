@@ -349,6 +349,15 @@ tnfr operators emission
 These commands expose existing catalogs rather than a second grammar. They
 accept `--output` for JSON export. Python accesses the same named words with
 `list_sequences()` or `list_sequences("basic_activation")` from `tnfr.sdk`.
+Named words have one registry,
+[named_words.py](../src/tnfr/operators/named_words.py): the study words and the
+words of the fluent recipes are the same table, and a name is a label, not a
+claim about an effect. Each entry also lists `live_prerequisites`, the evidence
+a word needs from the state and that a freshly built network cannot have. It
+is derived from the operators of the word: a word that contains Mutation needs
+observed EPI growth at that step, so a study on a new network refuses it before
+any operator runs. State-dependent admission, such as U3 phase compatibility,
+is checked live and is not listed.
 The [operator contracts](API_CONTRACTS.md) own operator metadata, while
 [grammar scope](../theory/DIAGNOSTIC_AND_GRAMMAR_SCOPE.md) distinguishes admission
 policies from mathematical stability results.

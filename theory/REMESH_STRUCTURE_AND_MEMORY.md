@@ -8,7 +8,7 @@ clarifies local versus collective memory, and owns the finite post-birth
 participation contract. It does not declare a completed canonical REMESH law.
 The [operator owner](STRUCTURAL_OPERATORS.md#43-recursivity-remesh),
 [fixed-delay derivation](REMESH_INFINITY_DERIVATION.md) and
-[collective sine specialization](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_RECURSIVITY.md) retain
+the retired [collective sine specialization](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_RECURSIVITY.md) retain
 their existing maps and mathematical hypotheses. The
 [program](RESEARCH_PROGRAM.md#research-current-question) alone selects work.
 

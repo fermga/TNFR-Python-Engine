@@ -420,7 +420,7 @@ nonunique continuation, arbitrary input histories or infinite event cascades.
 Clipping and branch boundaries need their own strata; this is not a dimension
 claim about discrete binary64 states.
 
-The [THOL birth instance](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_HIERARCHY.md#thol-birth-reachable-image)
+The retired [THOL birth instance](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_HIERARCHY.md#thol-birth-reachable-image)
 gives a three-parameter inherited child image, its actual associated histories
 and fresh child grammar context. Its controls also show when neighbor state
 must remain an argument. Continued coupling and organization are separate
@@ -577,7 +577,7 @@ $$
 - Post: Configured capacity, phase and pressure proposals; applicable latency
   metadata is cleared. No general future-coherence bound follows.
 
-The [collective Transition contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_TRANSITION.md)
+The retired [collective Transition contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_TRANSITION.md)
 applies this path to the marked contact after EN/IL/SHA. The latent flag
 selects a different phase/capacity reset from an otherwise identical physical
 state without that flag. Immediate sine-pressure refresh removes raw jitter
@@ -667,7 +667,7 @@ nonlinear.
 - Post: The node-level call records an advisory. Explicit network mixing has
   the stated conditional bounds, not a universal nested-identity guarantee.
 
-The [collective sine specialization](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_RECURSIVITY.md)
+The retired [collective sine specialization](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_RECURSIVITY.md)
 retains associated histories, actual form-reset work and both continued rows.
 The [structure and memory owner](REMESH_STRUCTURE_AND_MEMORY.md) separates the
 historical cross-scale role from current temporal lags and local/collective
@@ -767,7 +767,7 @@ configuration uses the selected $1/(\pi+1)$ policy value).
 - **Runtime/transport separation**: Reception's unweighted neighbour mean can
   differ from the conductance-weighted mean defining pure-EPI diffusion.
 - **Weighted collective action**: The
-  [marked-contact contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_RECEPTION.md) retains the
+  retired [marked-contact contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_RECEPTION.md) retains the
   actual neighbor multiplicities and complete EN/IL/SHA context. Convex EN
   mixing need not reduce weighted form storage, including on that contact's
   twin stratum. In the selected sine law, fresh pressure is unchanged while
@@ -1096,7 +1096,7 @@ $$\Delta V=R\bigl[\cos a-\cos((1-\lambda)a)\bigr]\leq0.$$
 
 This single-target argument does not certify simultaneous phase changes,
 subsequent flow or represented transcendental rounding. The
-[maintained-contact IL foundation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_PRESSURE_HANDOFF.md)
+retired [maintained-contact IL foundation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_PRESSURE_HANDOFF.md)
 separately accounts for the edge shared by its two simultaneous targets and
 proves conditional nonincrease and geometric retention on that model's tube.
 It does not substitute for actual word admission or a represented endpoint
@@ -1120,7 +1120,7 @@ The default optional strict runtime policy implements admission as signed
 This is stronger than finite signed-form admission. In particular, a negative
 scalar remains valid form even when this policy rejects it; rejection does
 not establish absence of structure. The
-[reflected organized-source pair](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-coherence-domain)
+retired [reflected organized-source pair](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_PORT.md#organized-source-coherence-domain)
 has a domain-preserving ideal IL phase map but cannot admit both opposite
 forms under that default gate. Mathematical map compatibility, configured
 readiness and grammar admission remain distinct.
@@ -1274,9 +1274,8 @@ neighbour EPI coordinates unchanged. Propagation of form belongs to Resonance
 | Bifurcation threshold $\tau$ | configurable (default $0.1$) | [Configured threshold](#configured-thresholds) |
 | Pressure-reorganization gain $a$ | $1/(4\pi)\approx0.0796$ | Default `THOL_accel`; operational gain |
 
-`THOL_MIN_COLLECTIVE_COHERENCE` is a deprecated, inert compatibility
-alias for the general fragmentation-risk cut. It is not read by THOL and does
-not supply the explicit U5 coefficient.
+Self-organization has no collective-coherence threshold: no configured key
+supplies the explicit U5 coefficient.
 
 **Properties**:
 - **Nested creation**: Creates child coordinates with hierarchy metadata
@@ -1311,7 +1310,7 @@ budget, disconnected zero modes and finite implementation evidence.
 The [actual AL continuation](THOL_PRESSURE_FEEDBACK.md#thol-emission-history-continuation)
 uses history produced by IL/OZ/AL to test signed THOL feedback and the next
 admitted AL action. Its observation window and no-child domain remain explicit.
-The [collective hierarchy contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_HIERARCHY.md)
+The retired [collective hierarchy contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_HIERARCHY.md)
 specializes these obligations to the selected sine law, including the
 isolated child's unsupported connected-law domain and separately supplied
 continuation alternatives.
@@ -1374,7 +1373,13 @@ when temporal evidence is unavailable; use the typed
 observation to distinguish that case from a measured finite-difference zero.
 A flag records the scalar comparison, not a bifurcation theorem for an
 underlying continuous law. U4a separately requires handler context for the
-trigger token.
+trigger token. That comparison is the one readiness rule. Its stored form,
+the advisory `_bifurcation_ready` flag, is written only by the strict
+Dissonance precondition. The Dissonance metrics evaluate the same rule on the
+current history and report it as `bifurcation_ready` without writing node
+state, and the cascade diagnostic uses the same threshold by default and
+writes no readiness flag. The weighted bifurcation score is a separate
+diagnostic: a score above one half opens no path suggestion.
 
 **Key constants**:
 
@@ -1433,7 +1438,7 @@ RA on both targets.
 Changing stored pressure alone leaves $E_D+\beta V$ unchanged. Recomputing
 pressure from unchanged constitutive inputs can erase the event's pressure
 write; persistent forcing or pressure memory must be supplied explicitly.
-The [collective handoff foundation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_PRESSURE_HANDOFF.md)
+The retired [collective handoff foundation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_PRESSURE_HANDOFF.md)
 formalizes this continuous-state equivalence while retaining the changed
 execution context. Reciprocal default IL/OZ pressure gains do not make the
 complete actions inverses.
@@ -1593,7 +1598,7 @@ Implementation: [shared VAL/NUL kernel](../src/tnfr/operators/_scale_operator_ke
 The [scale configuration contract](../docs/contracts/OPERATOR_EVENTS.md#scale-stage-configuration)
 requires Boolean flags, admitted active clipping and finite strict policy
 thresholds. Configured soft steepness reaches both direct and atomic proposals.
-The [complete contact action](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_CAPACITY_ACTION.md) derives
+The retired [complete contact action](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_CAPACITY_ACTION.md) derives
 the refreshed rows, event work, changed means and common-clock boundary;
 a local scale also needs the retained form origin for collective descent.
 
@@ -1992,7 +1997,7 @@ Link existence and stored conductance are separate. UM assigns its calculated
 compatibility score to a newly created edge; this path does not continuously
 evolve that weight or rewrite existing-edge weights. A present zero-weight
 edge can still enter support-based phase neighborhoods. The
-[collective Coupling result](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_COUPLING.md) distinguishes a valid
+retired [collective Coupling result](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PAIR_COUPLING.md) distinguishes a valid
 AL/UM/SHA word from admission to a subsequent unit-conductance sine law:
 generic outputs leave that law's domain, while a synchronized selected pair
 admits a unit internal edge with rederived degree-five dynamics. A separately
@@ -2000,7 +2005,7 @@ admitted conservative conductance/support completion accepts the generated
 weights and retains identity on the declared source. Its complete law and
 held-weight premise are explicit; UM is not changed to fit the old restriction.
 
-The [complete retained-rim contact audit](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONTACT_MAINTENANCE.md#organized-contact-coupling-realization)
+The retired [complete retained-rim contact audit](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONTACT_MAINTENANCE.md#organized-contact-coupling-realization)
 gives a complementary obstruction: retaining nine strict-acute winding-one
 C5 rims forces at least nine of 45 requested spokes beyond the exact U3
 limit. This applies at the common final phases. Concrete represented proposals
@@ -2008,7 +2013,7 @@ require their own numerical association; the detached controls certify those
 calls without asserting a universal trigonometric error bound. A supplied
 attachment theorem therefore need not be realizable by this registered action.
 
-The [marked-port admission](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONTACT_MAINTENANCE.md#organized-contact-marked-coupling-port)
+The retired [marked-port admission](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONTACT_MAINTENANCE.md#organized-contact-marked-coupling-port)
 instead retains one visible candidate on that acquired source. Its complete
 observation history supplies a sharper form bound. With explicitly equal
 stored sense indices and admitted runtime context, the exact map proposes
@@ -2019,7 +2024,7 @@ represented proposals. These are conditional admission results, not an
 occurrence law or admission to a subsequent continuous flow.
 
 An explicitly supplied weighted continuation then gives a
-[finite matched-port exchange](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONTACT_MAINTENANCE.md#organized-contact-marked-port-response).
+retired [finite matched-port exchange](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONTACT_MAINTENANCE.md#organized-contact-marked-port-response).
 Comparing the same phase reset with and without the actual new edge separates
 the connection's donor-mean response from the reset itself. The declared
 whole-window bounds retain the old cycles and resolve the sign after four
@@ -2027,27 +2032,27 @@ reading errors. Both reset and attachment inject storage; their work stays
 separate from subsequent continuous loss. This successor-law result does
 not turn the operator into an autonomous occurrence or maintenance mechanism.
 
-The [general finite bridge interface](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONTACT_MAINTENANCE.md#sine-finite-bridge-interface)
+The retired [general finite bridge interface](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONTACT_MAINTENANCE.md#sine-finite-bridge-interface)
 extends the response calculation across finite internal supports under that
 same held unit-capacity law. Raw port intervals, global form and weighted-degree
 bounds, donor count, horizon and four reading-error radii supply a sufficient
 signed contrast; associated old-chart margins supply a separate retention
-decision. The [shared preparation reader](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/_sine_preparation.py)
+decision. The retired [shared preparation reader](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/_sine_preparation.py)
 rebuilds the bounds without authenticating a source, graph or operator event.
-The [positive-capacity extension](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONTACT_MAINTENANCE.md#sine-capacity-bridge-interface)
+The retired [positive-capacity extension](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONTACT_MAINTENANCE.md#sine-capacity-bridge-interface)
 admits a separately declared shared-capacity successor law, including endpoints
 that may follow SHA, NUL or VAL. Its arithmetic contrast retains internal motion
 in both matched branches; the inverse-capacity observation has its own mass
 normalization and reading errors. This predicts a conditional continuation
 after an independently admitted endpoint. It does not select a capacity law,
 execute those actions or carry unit-capacity mean cancellation over unchanged.
-The [matched-state refinement](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONTACT_MAINTENANCE.md#sine-matched-bridge-interface)
+The retired [matched-state refinement](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_CONTACT_MAINTENANCE.md#sine-matched-bridge-interface)
 retains common initialization to bound the interaction itself. Its exact
 deterministic response enclosure vanishes with bridge conductance in this
 weighted-both-rows law; each reading keeps its own observation-error floor.
 This continuity does not transfer to native bare-neighbor phase support,
 select a Coupling occurrence or establish a new joint identity.
-For [two simultaneous contacts](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/nodal/SINE_CONTACT_COMPOSITION.md#sine-contact-composition),
+For the retired [two simultaneous contacts](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/nodal/SINE_CONTACT_COMPOSITION.md#sine-contact-composition),
 a full-state mixed sensitivity bounds the error of adding their separate
 responses by a conductance-product allowance. Exact linear controls show
 that shared and separate endpoints can give different joint responses despite
@@ -2056,13 +2061,13 @@ ports. This is a conditional prediction contract;
 the contacts' admission, occurrence and resulting joint identity remain
 separate obligations. A nonzero composition error does not identify a nonlinear
 constitutive law, because changing contacts also changes a linear generator.
-The [support-associated refinement](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/nodal/SINE_CONTACT_COMPOSITION.md#sine-contact-influence)
+The retired [support-associated refinement](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/nodal/SINE_CONTACT_COMPOSITION.md#sine-contact-influence)
 retains actual conductances, positive capacities, marked endpoints and the
 observed constituent. Separate invariant contact blocks have exactly zero
 composition error; a connecting path enters the finite allowance with its
 actual weights. A positive allowance alone establishes neither a nonzero
 response nor an autonomous law for the constituent.
-The [retained-boundary predictor](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/nodal/SINE_CONTACT_COMPOSITION.md#sine-retained-boundary-prediction)
+The retired [retained-boundary predictor](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/nodal/SINE_CONTACT_COMPOSITION.md#sine-retained-boundary-prediction)
 evolves a proper subset of the form and phase coordinates while bounding
 omitted initialization, hidden drift and later boundary feedback. The same
 constituent observation must lie inside the retained region. This is an
@@ -2070,14 +2075,14 @@ approximate continuous prediction with a stated error, not an admission
 state for Coupling or another registered action. Event occurrence, consumed
 history and successor-law obligations still require their own retained data.
 
-For [two separately maintained organizations](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_ORGANIZATION_CONTACT.md),
+For the retired [two separately maintained organizations](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_ORGANIZATION_CONTACT.md),
 the same unrestricted candidate policy creates a multi-edge contact, including
 neighbors of the aligned receiver pair. The actual weighted boundary must stay
 associated with its constituent state. Initial geometric retention and later
 departure from the receiver's original identity tube follow from the declared
 continuous law; the event does not by itself certify a new joint organization.
 
-The [three-candidate proximity comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PROXIMITY_CONTACT.md)
+The retired [three-candidate proximity comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PROXIMITY_CONTACT.md)
 keeps that source and word, changing only the existing candidate-count policy.
 It creates four cross edges and the internal edge; a separate full-source
 energy proof retains a common identity including relative constituent origins.
@@ -2086,7 +2091,7 @@ three-member group do not change the selected set. Neither policy defines a
 universal coordination number or an autonomous cause of contact. The proof
 retains actual boundary weights rather than imposing pair symmetry.
 
-Its [relative-registration extension](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PROXIMITY_CONTACT.md#sine-registration-protocol)
+Its retired [relative-registration extension](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PROXIMITY_CONTACT.md#sine-registration-protocol)
 admits independent bounded form and phase origins while retaining the same
 full internal source and actual word. A's old-neighbor reset is unchanged;
 the shifted receiver changes cross scores, attachment work and conserved
@@ -2094,7 +2099,7 @@ mean values. Recompute those quantities from the actual endpoint. The
 explicit maintenance domain does not select contact or require exact
 initial origin matching.
 
-The [finite exchange theorem](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PROXIMITY_CONTACT.md#sine-contact-finite-exchange)
+The retired [finite exchange theorem](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PROXIMITY_CONTACT.md#sine-contact-finite-exchange)
 then compares matched opposite phase preparations under their own actual
 weighted laws. Exact cut-current balances and a full-law remainder establish
 a signed form contrast throughout a finite window; a separately admitted
@@ -2356,7 +2361,7 @@ Native occurrence additionally depends on selection. The
 [heterogeneous-capacity admission study](nodal/FORCED_WINDING_AND_WRITERS.md#35-heterogeneous-capacity-opens-a-conditional-mutation-admission-gate)
 separates fresh diagnostic compatibility, declared histories, an executed
 default prefix and the direction of the resulting phase action.
-The [selected sine-law compatibility contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_MUTATION_ADMISSION.md)
+The retired [selected sine-law compatibility contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_MUTATION_ADMISSION.md)
 separates general continuous-rate possibility from a particular contact's
 history, grammar and whole-interval restrictions. Its existence theorem does
 not supply the temporal evidence or occurrence law for an executed event.
@@ -2791,13 +2796,19 @@ around the Explore body; Mutation still requires its live growth evidence.
 
 ### 11.2 Complete-word examples
 
-Read executable recipes through `list_sequences()` or the fluent SDK's
-`list_canonical_sequences()` rather than copying a second name/word table.
-The [recipe registry](../src/tnfr/operators/canonical_patterns.py) owns named
-canonical patterns; the [study API](../src/tnfr/sdk/study.py) exposes the
-registered study recipes. Names such as `phase_lock`, `resonance_peak_hold`
-and `therapeutic_protocol` are labels, not proofs of locking, peak detection,
-maintenance or a medical effect. Each execution retains the selected word,
+Read named words through `list_sequences()` rather than copying a name/word
+table. They have one registry,
+[named_words.py](../src/tnfr/operators/named_words.py), which the
+[study API](../src/tnfr/sdk/study.py), the CLI and both SDKs read; together its
+words reach the thirteen operators. The fluent SDK's
+`list_canonical_sequences()` returns the
+[recipe metadata](../src/tnfr/operators/canonical_patterns.py) of ten of those
+words, without a word table of its own. Names such as `phase_lock`,
+`resonance_peak_hold` and `therapeutic_protocol` are labels, not proofs of
+locking, peak detection, maintenance or a medical effect. An entry lists the
+live prerequisites that follow from its operators: a word that contains
+Mutation needs observed growth evidence and is refused on a freshly built
+network before any operator runs. Each execution retains the selected word,
 actual glyph trace and live admission outcome.
 
 ### 11.3 Validation boundary
@@ -2929,7 +2940,7 @@ proofs must use the same admitted branch and state representation.
 | Word roles, validation, live selection and observation | [Grammar implementation map](UNIFIED_GRAMMAR_RULES.md#8-composition-and-implementation) |
 | Stage, schedule and delayed-history execution/evidence | [Operator-event contract](../docs/contracts/OPERATOR_EVENTS.md) |
 | Integrity and diagnostic energy policies | [integrity.py](../src/tnfr/physics/integrity.py), [lyapunov.py](../src/tnfr/physics/lyapunov.py) |
-| Declared recipes and shared CLI/SDK studies | [canonical_patterns.py](../src/tnfr/operators/canonical_patterns.py), [study.py](../src/tnfr/sdk/study.py) |
+| Named words, their recipe metadata and shared CLI/SDK studies | [named_words.py](../src/tnfr/operators/named_words.py), [canonical_patterns.py](../src/tnfr/operators/canonical_patterns.py), [study.py](../src/tnfr/sdk/study.py) |
 
 Individual operator sections link their map kernels. The event contract links
 the specialized execution and certificate owners; this document does not
@@ -2977,9 +2988,11 @@ These different input contracts are intentional. Branch selection is supplied
 configuration, not an emergent operator choice or a relaxation of live grammar.
 
 <a id="configured-thresholds"></a>
-**Configured thresholds.** A declared default is the only number a declared
+**Configured thresholds.** A declared default is the only value a declared
 key falls back to, so a graph without injected defaults reads the same policy
-as a graph that carries them. The acceleration thresholds of Dissonance,
+as a graph that carries them. A key that the defaults do not declare, such as
+an execution flag or a strict-precondition threshold, is a local policy with
+one inline default, the same at every read. The acceleration thresholds of Dissonance,
 Mutation and Self-organization resolve in one order, owned by
 [`_thol_config.py`](../src/tnfr/operators/_thol_config.py): the explicit
 `tau` of the call, the shared override `BIFURCATION_THRESHOLD_TAU`, the
@@ -3197,7 +3210,7 @@ The original section links remain available below.
 - Grammar rules U1–U6: [UNIFIED_GRAMMAR_RULES.md](UNIFIED_GRAMMAR_RULES.md)
 - Energy diagnostics and scoped stability results: [STRUCTURAL_STABILITY_AND_DYNAMICS.md](STRUCTURAL_STABILITY_AND_DYNAMICS.md) §1
 - Conservation laws: [STRUCTURAL_CONSERVATION_THEOREM.md](STRUCTURAL_CONSERVATION_THEOREM.md)
-- Variational formulation: [TNFR_VARIATIONAL_PRINCIPLE.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md)
+- Variational formulation: the retired [TNFR_VARIATIONAL_PRINCIPLE.md](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md)
 - Structural field tetrad: [FUNDAMENTAL_THEORY.md](FUNDAMENTAL_THEORY.md) §3
 - Canonical constants: `src/tnfr/constants/canonical.py`
 - Operator-tetrad synergy experiment: `examples/02_physics_regimes/37_operator_tetrad_synergy.py`

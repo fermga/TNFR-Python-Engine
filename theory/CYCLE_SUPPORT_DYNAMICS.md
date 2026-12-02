@@ -3,7 +3,6 @@
 **Status:** Exact finite reset/flow budgets, a default-factor retention
 obstruction and finite canonical runtime checks. Autonomous, self-restoring
 localized structures remain unproved.
-**Research links:** B2.d.3/O3.a, S3, S8, S9 and S16.
 
 ## 1. All three active pressure channels share a cycle coordinate
 
@@ -18,9 +17,8 @@ $$
 where `p` is periodic. Require every oriented lifted gap to have absolute
 value strictly below both the effective U3 gate and `pi/2`. Each neighbor
 phasor sum then has a nonzero resultant on its unambiguous midpoint arc.
-The canonical phase-pressure channel is exactly `g_phi=-L*a`; this is the midpoint
-identity of [Coupling winding persistence](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/COUPLING_WINDING_PERSISTENCE.md),
-not an independently imposed phase differential equation.
+<a id="cycle-phase-midpoint-identity"></a>
+The canonical phase-pressure channel is exactly `g_phi=-L*a`. With gaps `g_+=phi_(i+1)-phi_i` and `g_-=phi_i-phi_(i-1)`, the neighbor sum is `2*cos((g_+ + g_-)/2)*exp(i*(phi_(i+1)+phi_(i-1))/2)`, and the cosine is positive under the gap bound. The resultant argument is therefore the midpoint, and `wrap(arg S_i-phi_i)/pi=(phi_(i+1)+phi_(i-1)-2*phi_i)/(2*pi)=-(L*a)_i`, the uniform twist cancelling. This follows from the reference pressure and is not an independently imposed phase differential equation; the retired [Coupling winding persistence](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/COUPLING_WINDING_PERSISTENCE.md) first recorded it.
 
 The regular unit cycle has zero topology gradient. Its EPI, capacity and
 phase walks coincide, so with effective normalized channel coefficients

@@ -1426,7 +1426,7 @@ first call also appends its own OZ, creating the missing recent destabilizer
 and debt one. This is a conditional forecast of the recorder's output from
 the same admitted flow, not measured native evidence inserted into a graph.
 An actual later execution must consume its actual records. The general
-[Mutation-history contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_MUTATION_ADMISSION.md#4-sufficient-temporal-and-execution-state)
+retired [Mutation-history contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_MUTATION_ADMISSION.md#4-sufficient-temporal-and-execution-state)
 does not permit replacing those records by the predicted nodal product.
 
 All first endpoints stay inside the form rails. The held pressures remain
@@ -3351,9 +3351,7 @@ use `a=1/4`, independently compare the prepared pressure and check the exact
 margin/ledger distinctions. They install no history, event or selection law.
 
 Current nodal channels alone also fail to determine Mutation admission when
-associated histories differ. The existing
-[context controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/operators/test_collective_grammar_context.py)
-hold the physical state fixed and distinguish fresh positive growth from a
+associated histories differ. The retired [context controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/operators/test_collective_grammar_context.py) held the physical state fixed and distinguished fresh positive growth from a
 flat record, or equal recent traces with different prior Coherence/debt.
 These are supplied-context counterexamples, not acquired histories. Together
 the controls identify distinct missing information: relational geometry and
@@ -3385,9 +3383,7 @@ alone chooses the next proof obligation.
 
 The joint native state retains unequal constituent forms and capacities but
 one primitive phase per pair. Its [five-action theorem](#native-relative-phase-descent)
-does not establish preservation of that chart by Mutation (ZHIR). The
-[general equal-shift criterion](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_MUTATION_ACTION.md#5-collective-descent-and-complete-word-context)
-has an existing event owner; the result here specializes it to the native
+does not establish preservation of that chart by Mutation (ZHIR). The retired [general equal-shift criterion](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_MUTATION_ACTION.md#5-collective-descent-and-complete-word-context) stated the general event criterion; the result here specializes it to the native
 mixed-pressure law, actual constituent admission and sequential execution.
 No source search, acquired-history claim or diameter-renewal condition is used.
 

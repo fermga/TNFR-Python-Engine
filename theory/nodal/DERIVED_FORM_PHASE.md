@@ -649,7 +649,7 @@ This excludes that exact closed physical identification for every `a,b>0`;
 it does not exclude directed transport, nonreciprocal devices or other models
 with additional state. A finite resemblance of two traces is also weaker
 than generator equivalence. The
-[measurement contract](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/PHASE_AMPLITUDE_MEASUREMENT_PROTOCOL.md)
+retired [measurement contract](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/PHASE_AMPLITUDE_MEASUREMENT_PROTOCOL.md)
 retains the required independent bridge and the unresolved source admission.
 
 #### Regional appearance and decay under one unchanged law
@@ -924,8 +924,7 @@ This supplies a conditional interacting effective state and locates the
 information that its separate parts omit. The existing passive dissipation
 boundary still applies: it neither produces sustained contrast nor establishes
 autonomous formation, material constituents, physical spin or universal TNFR
-closure. The active continuation belongs only to the
-[execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md#current-g3-gate).
+closure. Any continuation belongs to the [research program](../RESEARCH_PROGRAM.md#research-current-question).
 
 <a id="held-affine-source-closure"></a>
 #### Held affine sources and the S0-to-D consistency verdict
@@ -1208,7 +1207,7 @@ owns exact field names, source admission and usage.
 
 **Frozen production protocol.** The maintained entry point is
 [`source_relative_form_response.py`](../../benchmarks/source_relative_form_response.py),
-with [contract controls](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/tests/physics/test_source_relative_form_response.py).
+with the retired [contract controls](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/tests/physics/test_source_relative_form_response.py).
 
 | Item | Fixed declaration before evaluation |
 | --- | --- |
@@ -1267,16 +1266,16 @@ The zero-source ablation has exact equal intensity trajectories, although
 represented execution may differ within its separately retained error budget.
 
 **Frozen evaluation and result.** The
-[prediction record](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/source_relative_form_response/result.prediction.json)
+retired [prediction record](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/source_relative_form_response/result.prediction.json)
 was written before the first production evaluation. Its SHA-256 is
 `1a08e804f2ce17b0457eac26f4196e5cb2fd26e1b4374b96ee730938ec1fc022`.
-The [result record](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/source_relative_form_response/result.json)
+The retired [result record](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/source_relative_form_response/result.json)
 retains exact rational observations, configuration, runtime versions and
 fingerprints of the producer and relevant engine owners; its SHA-256 is
 `d1a37558f4e5386470b291b648eff0cfa4b2b9a9559a267ef46de76d6be7b94a`.
 Subsequent tests are regression reproductions of that evaluated protocol,
 not new reserved observations.
-The [original producer bytes](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/source_relative_form_response/producer.v1.py.txt)
+The retired [original producer bytes](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/source_relative_form_response/producer.v1.py.txt)
 preserve the source fingerprint of this first result. The maintained producer
 now enforces scientific admission even under optimized Python and rejects
 replacement of an existing response record. Its later source fingerprint
@@ -1577,9 +1576,9 @@ and reverses `g`. Nor does it contradict the phase metric in variational
 section 13.6: differentiating a state-dependent mobility contributes another
 term to `Dg` away from equilibrium. Cycle imbalance is neither oriented
 source work nor an autonomous oscillation. The
-[complete metric differential](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#136-exact-state-dependent-metric-for-canonical-phase-pressure)
-now accounts for every weighted antisymmetric entry. The
-[joint source/work classification](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1318-source-sensitivity-joint-work-and-the-passive-transfer-limit)
+retired [complete metric differential](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#136-exact-state-dependent-metric-for-canonical-phase-pressure)
+accounts for every weighted antisymmetric entry. The
+retired [joint source/work classification](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1318-source-sensitivity-joint-work-and-the-passive-transfer-limit)
 separately retains the phase velocity and mean: identical response geometry
 can give opposite source work. The matrix-asymmetry branch is closed in
 scope; the missing maintenance law cannot be replaced by this diagnostic.
@@ -1630,14 +1629,14 @@ even though `mu_dot=0` there. This is different from the rejected harmonic
 motion of the extracted tetrad fields. Controls:
 [centered wave lift and mean](../../tests/physics/test_centered_phase_wave_lift.py).
 
-The stronger [constitutive-condition classification](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1319-structural-closure-tests-exchange-jacobi-and-the-remaining-potential)
+The stronger retired [constitutive-condition classification](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1319-structural-closure-tests-exchange-jacobi-and-the-remaining-potential)
 distinguishes power balance, a Poisson tensor and a chosen Hamiltonian.
 In this selected centered symplectic chart, `ydot=v` restricts the
 Hamiltonian to `3||v||^2/2+U(y)` but leaves `U` undetermined. This is
 stronger than arbitrary-acceleration realizability and weaker than a
 derived wave law. The exact tests retain the original form and distinguish
 the alternatives by its existing transverse mode, not a new trajectory.
-The subsequent [locality/transport classification](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1320-locality-and-exact-diffusion-compatibility)
+The subsequent retired [locality/transport classification](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1320-locality-and-exact-diffusion-compatibility)
 separates one-hop acceleration from one-hop primitive-phase dependence.
 On the retained phase, a common-phase gauge cannot make the selected
 `-kappa*L*y` lift primitive-local. Exact diffusion embedding also differs

@@ -107,8 +107,10 @@ names the structural-potential monitor: `src/tnfr/operators/metrics_u6.py`
 (a relaxation snapshot that observed no trajectory, an accumulation factor and
 a bifurcation index), `src/tnfr/utils/topology.py` (a normalized-Laplacian
 spectrum, its Fiedler value and the empirical factor `k_top`), their test and
-three `K_TOP` constants. They are recoverable from the same commit
-`b045dd8b475cb571a79c13cc6bd19b8c376fe359`.
+three `K_TOP` constants. The opt-in spacing diagnostic of the word validator
+(`GrammarValidator.validate_temporal_ordering` and its flag `experimental_u6`,
+in `src/tnfr/operators/grammar_core.py`) went with them. They are recoverable
+from the same commit `b045dd8b475cb571a79c13cc6bd19b8c376fe359`.
 
 <a id="remesh-historical-claims"></a>
 ### REMESH claim ledger

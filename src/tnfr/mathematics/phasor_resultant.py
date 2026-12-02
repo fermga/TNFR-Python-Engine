@@ -45,6 +45,21 @@ class RepresentedPhasorResultant:
     scaled_rounding_defect: tuple[Fraction, Fraction] | None
     angle: float | None
 
+    @property
+    def mean_length(self) -> float:
+        """Length of the mean component vector: the conditioning of ``angle``.
+
+        For unit phasors this is the local order ``|S|/k`` in ``[0, 1]``. A
+        perturbation of size ``eps`` in the components can turn the direction
+        by about ``eps / mean_length``, so a value at the rounding scale marks
+        a direction that rounding selects and that a common rotation of every
+        phase can change. It is zero at an exact joint zero. This is a
+        read-out of the represented components, not an error bound.
+        """
+        if self.joint_zero or self.scale is None or self.scaled_binary64 is None:
+            return 0.0
+        return float(self.scale / self.count) * math.hypot(*self.scaled_binary64)
+
 
 def _materialized_pair(value: Any, index: int) -> tuple[float, float]:
     if isinstance(value, (str, bytes, bytearray, Mapping, Set)):

@@ -294,7 +294,7 @@ relief. A and C already share phase, so their phases should stay fixed.
 In all arms A should reach capacity `v=17/32+(1-17/32)/(4*pi)` and
 pressure `p=(1-1/(2*pi))/2`, with all forms unchanged. The
 [shared coupling kernel](../src/tnfr/operators/_coupling_stage_kernel.py)
-uses the stored pre-UM Si when scoring a candidate. Here A and B have
+uses the stored pre-UM Si when scoring a candidate (an absent one would enter as `0`; this protocol measures it first). Here A and B have
 Si approximately 0.25031647 and 0.98473721 in both main arms, phase
 affinity 11/12 and different form similarities. The compatibility scores
 should fall on opposite sides of the unchanged 0.75854699 threshold.

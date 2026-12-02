@@ -238,9 +238,8 @@ Physical mapping requires the separate readiness review in §1.
 
 When a question closes, keep the result and its scope in the responsible
 chapter. Update the program with the next question justified by the global
-objective, its evidence dependencies and what would decide it. Generated
-plan, strategy and portfolio pages route readers to that handoff. Apply
-F1-F4 to the admitted question:
+objective, its evidence dependencies and what would decide it. Apply F1-F4 to the
+admitted question:
 
 1. Define identity, sufficient constituent/boundary state, domains, units,
    observations and discarded information.

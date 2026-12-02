@@ -524,7 +524,11 @@ def dissonance_metrics(
     shortest-arc phase displacement, stored-history acceleration, a bifurcation
     score and candidate paths, neighbor pressure counts, and a heuristic IL count.
     Candidate paths are advisory, not admission to execute those operators or a
-    proof of recovery. Direct metrics are collected after local OZ and before its
+    proof of recovery. ``bifurcation_ready`` applies the one readiness rule, the
+    acceleration magnitude above the resolved Dissonance threshold, to the
+    current history and opens those suggestions; ``bifurcation_active`` is the
+    separate weighted score above 0.5. This collector does not write the stored
+    readiness flag. Direct metrics are collected after local OZ and before its
     subsequent propagation; staged metrics use the stage's committed observation
     boundary. Propagation metadata is not a substitute for a preceding topology
     measurement.
@@ -571,12 +575,13 @@ def dissonance_metrics(
         abs(asymmetry_delta) > 0.1 if asymmetry_delta is not None else None
     )
 
-    # 4. Analyze viable post-OZ paths
-    # set bifurcation_ready flag if score exceeds threshold
-    if bifurcation_score > 0.5:
-        G.nodes[node]["_bifurcation_ready"] = True
-
-    viable_paths = get_bifurcation_paths(G, node)
+    # 4. Suggest post-OZ paths from the one readiness rule: the acceleration
+    # magnitude against the resolved threshold. The collector evaluates it on
+    # the current history and writes no node state; the stored flag belongs
+    # to the Dissonance precondition. The weighted score is a separate
+    # diagnostic and does not open suggestions.
+    bifurcation_ready = abs(d2epi) > bifurcation_threshold
+    viable_paths = get_bifurcation_paths(G, node, ready=bifurcation_ready)
 
     # 5. Network impact (neighbors affected by dissonance)
     neighbors = list(G.neighbors(node))
@@ -645,6 +650,7 @@ def dissonance_metrics(
         # Bifurcation analysis
         "bifurcation_score": bifurcation_score,
         "bifurcation_active": bifurcation_score > 0.5,
+        "bifurcation_ready": bifurcation_ready,
         "viable_paths": [str(g.value) for g in viable_paths],
         "viable_path_count": len(viable_paths),
         "mutation_readiness": any(g.value == "ZHIR" for g in viable_paths),

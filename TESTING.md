@@ -362,8 +362,7 @@ a module fixture for numerical and scope checks. The shared
 a sentinel protocol and synthetic report, without rerunning a scientific producer.
 
 Reusable independent oracles belong in test support modules rather than in
-another collected test suite. The [pair oracle helper](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/_sine_pair_oracles.py)
-shares fine support, exact jets and high-precision reductions without importing
+another collected test suite. The retired [pair oracle helper](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/_sine_pair_oracles.py) was one: it shared fine support, exact jets and high-precision reductions without importing
 production certificates or pytest fixtures. Each consuming suite retains its
 own complete-law assumptions, preparation budgets and module-scoped reports.
 When optimizing a shared certificate kernel, compare complete exact projections

@@ -295,7 +295,7 @@ formation from a uniform preparation, or physical identification.
 
 ### Frozen finite production continuation
 
-The [post-event controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_cycle_postevent_relaxation.py)
+The retired [post-event controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_cycle_postevent_relaxation.py)
 reuse the same default UM event through the
 [shared preparation](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/joint_phase_helpers.py). Before continuing,
 the evaluator fixes envelopes at `t=0,8,16,32` from the actual captured
@@ -577,7 +577,7 @@ checkable requirement for a proposed escape mechanism, not that mechanism.
 
 ### Exact chart observation, finite execution and the remaining obligation
 
-[`phase_chart.py`](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/phase_chart.py) observes whether the
+[`phase_chart.py`](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/src/tnfr/physics/phase_chart.py) (retired) observed whether the
 captured phase set admits a common open semicircle. It interprets represented
 radians as exact real inputs, retains mathematical pi through the shared
 rational enclosures, and uses the equivalent criterion that the largest
@@ -592,7 +592,7 @@ Its connected 2-to-32-node, at-most-50-edge implementation budget is narrower
 than the chart theorem. The actual arithmetic owners are
 [`_coupling_stage_kernel.py`](../../src/tnfr/operators/_coupling_stage_kernel.py)
 and [`phase_evolution.py`](../../src/tnfr/dynamics/phase_evolution.py); the
-[formation controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_phase_chart_formation.py) exercise
+retired [formation controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_phase_chart_formation.py) exercise
 their finite behavior separately from the exact composition argument.
 Phasor evaluation, shortest-arc subtraction, displacement averaging, modulo
 writes and Euler rounding must not be silently identified with exact convex
@@ -814,8 +814,7 @@ proposal. This guard preserves the existing range contract where it applies;
 it is neither a phase evolution law nor a guarantee of exact re-expression
 at other branches.
 
-The detached common-chart observer currently accepts canonical represented
-inputs in `[0,math.tau)`. A centered or raw native endpoint outside that
+The retired common-chart observer accepted canonical represented inputs in `[0,math.tau)`. A centered or raw native endpoint outside that
 input domain is not admitted merely because a periodic interpretation exists.
 Finite controls that use this observer must state their actual input range;
 they may not normalize the live graph just to manufacture an admissible
@@ -855,7 +854,7 @@ supply and maintain phase contrast remains a separate formation question.
 
 ### Finite ordinary-step control
 
-[Native step controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_native_step_formation.py) execute
+[Native step controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_native_step_formation.py) (retired) execute
 two independently initialized unit-conductance C5 graphs with seed 17, actual
 injected defaults, common capacity `0.3`, phases
 `(0.10,0.13,0.11,0.17,0.14)` and EPI
@@ -1051,7 +1050,7 @@ a complete native P4 step.
 
 ### A finite native prefix produces its own Mutation evidence
 
-The [heterogeneous Mutation controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_heterogeneous_mutation_admission.py)
+The retired [heterogeneous Mutation controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_heterogeneous_mutation_admission.py)
 retain one prospective six-node case: a complete graph on nodes `(0,1,2,3,4)`
 with pendant node 9 joined only to node 1. All conductances are one. Inject
 defaults, seed 17, initial runtime time zero, empty glyph histories and no
@@ -1256,7 +1255,7 @@ or finite endpoint budget when assessing maintenance.
 ### What the retained third step shows
 
 The enhanced
-[native admission controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_heterogeneous_mutation_admission.py)
+retired [native admission controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_heterogeneous_mutation_admission.py)
 retain the actual target event, integrator and coordinator boundaries from
 section 35. The third heterogeneous batch applies
 `(ZHIR,OZ,IL,IL,IL,IL)` in node order `(0,1,2,3,4,9)`. Thus the pressure
@@ -1322,8 +1321,7 @@ the energy increase nor the operator label establishes sustained renewal
 of a coherent identity. The unresolved modeling distinction concerns how
 pressure refresh and the interval law contribute to retained source work;
 changing that law would be a declared model change, not an explanation
-retroactively applied to this trace. The sole task queue remains the
-[execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md).
+retroactively applied to this trace. The sole task queue is the [research program](../RESEARCH_PROGRAM.md#research-current-question).
 
 ## 37. Separate the frozen hard-rail reference from its represented endpoint
 
@@ -1467,10 +1465,7 @@ is resolved, at the endpoint level, into a substantial nonpositive hard-rail
 reference correction and a small remaining difference from that reference.
 This does not turn the constructed y or z into observations of internal
 runtime clipping. It also does not establish binary64 partition invariance.
-The [reference controls](../../tests/physics/test_support_transport_clipped_flow.py)
-and enhanced [retained native controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_heterogeneous_mutation_admission.py)
-exercise the same shared observer; the existing
-[runtime partition boundary](../../tests/physics/test_runtime_flow_refinement.py)
+The [reference controls](../../tests/physics/test_support_transport_clipped_flow.py) exercise the shared observer, as the retired [retained native controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_heterogeneous_mutation_admission.py) did; the [runtime partition boundary](../../tests/physics/test_runtime_flow_refinement.py)
 retains the distinction between exact composition and represented execution.
 
 ### Consequence for the maintenance claim
@@ -1671,7 +1666,7 @@ admission established above, rather than a seal on arbitrary executions.
 
 [Recovery-bound controls](../../tests/physics/test_capacity_recovery.py)
 exercise the exact algebra and its supported domain;
-[native writer controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_native_capacity_envelope.py)
+the retired [native writer controls](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/tests/physics/test_native_capacity_envelope.py)
 check the declared selector and primitive paths. The
 [adaptation regressions](../../tests/test_structural_stability_adaptation.py)
 retain the adjacent-value boundary independently of the conditional
@@ -1692,8 +1687,7 @@ operators: explicitly chosen capacity-expanding operators, changed
 selection laws, new nodes or other capacity writers lie outside its
 premises. It does not identify capacity with every possible scalar-form,
 phase-sector or support identity, prove physical emergence, or prescribe
-a replacement feedback law. The investigation's task queue remains owned
-by the [execution plan](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/research/FIVE_STAGE_EXECUTION_PLAN.md).
+a replacement feedback law. The investigation's task queue is owned by the [research program](../RESEARCH_PROGRAM.md#research-current-question).
 
 ## 39. The same stationary reduced identity constrains capacity differences
 

@@ -20,7 +20,7 @@ its execution contract; these premises do not select a unique physical law.
 <a id="reuse-without-changing-the-complete-law"></a>
 
 Shared form/phase variables do not make native and
-[smooth-sine results](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PATTERN_DYNAMICS.md#reading-map) interchangeable.
+the retired [smooth-sine results](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_PATTERN_DYNAMICS.md#reading-map) interchangeable.
 A closure theorem, storage identity or contact response consumes its complete
 law and retained state; it neither selects pressure nor removes independent
 hidden initialization. Formation-to-maintenance handoffs must preserve those
@@ -40,9 +40,7 @@ real form `x`, primitive circular phase `theta`, and a regular phase chart:
 every neighbor resultant is nonzero and its displacement from the node phase
 lies in `(-pi,pi)`. There are no inputs, events, clipping or capacity changes.
 
-The existing [phase metric](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#136-exact-state-dependent-metric-for-canonical-phase-pressure)
-and [Dirichlet balance](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#35-exact-restricted-dirichlet-balance)
-supply, without a new primitive,
+The phase metric and the Dirichlet balance are stated here; the retired [variational chapter](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#136-exact-state-dependent-metric-for-canonical-phase-pressure) first derived them ([Dirichlet balance](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#35-exact-restricted-dirichlet-balance)). They supply, without a new primitive,
 
 \[
 g_i=\frac{\operatorname{wrap}(\arg\sum_{j\sim i}e^{i\theta_j}-\theta_i)}\pi,
@@ -57,7 +55,7 @@ E_D=\tfrac12x^TBx,\qquad q=\nabla E_D=Bx.
 \]
 
 Within the explicitly edge-additive storage class,
-[native-pressure alignment](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#native-phase-storage-classification)
+the retired [native-pressure alignment](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#native-phase-storage-classification)
 selects the phase cost above up to a positive factor. Continuity selects the
 metric's values at zero phase pressure. We use unit cost normalization, so
 the free positive factor is absorbed into `beta`. This restricted result
@@ -173,7 +171,7 @@ If all capacities are positive, the fixed diffusion weights
 The native Arg source need not make this last numerator zero. Relational
 storage and origin covariance therefore do not imply conserved form mean.
 At zero capacities use the complete raw mean formula, not `rho`.
-The existing [passive-transfer budget](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1318-source-sensitivity-joint-work-and-the-passive-transfer-limit)
+The retired [passive-transfer budget](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1318-source-sensitivity-joint-work-and-the-passive-transfer-limit)
 explains why a nonincreasing finite storage cannot establish indefinite
 nonzero dissipative form contrast. This candidate supplies exchange from
 prepared phase structure, not an inexhaustible maintenance mechanism.
@@ -209,7 +207,7 @@ convention capacity has inverse-clock units, `w` has form units and `beta`
 has squared-form units. The usual numerical coefficients can be
 dimensionless in a chosen normalized form chart. Changing form units while
 retaining every raw configured coefficient would change the model.
-This covariance does not determine the invariant ratio `w^2/beta`.
+This covariance does not determine the ratio `w^2/beta`, which is invariant only in this first representation; the representation-independent combination is [`chi=beta*(e/w)^2`](../NODAL_PARAMETER_FOUNDATIONS.md#dimensionless-relaxation-invariant).
 Equivalently one can hold numerical capacity fixed and absorb the clock
 conversion into `e_new=e/b`, `w_new=a*w/b`; this is a representation choice,
 not a change to only one term of the nodal product.
@@ -272,7 +270,7 @@ source then forces, on connected fibers,
 Thus this premise cannot retain native pressure and supply nontrivial
 relative-phase exchange by choosing a different relative-form storage.
 The isolated zero-mean sector is not an open full-state remedy. The
-[cotangent P2 results](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-p2-nonzero-momentum)
+retired [cotangent P2 results](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-p2-nonzero-momentum)
 remain valid because their corrected form row differs from native pressure.
 Other momentum maps, non-Hamiltonian interconnections and constrained
 models are not excluded.
@@ -1064,8 +1062,8 @@ in capacity and preserves common form shifts, common phase rotations,
 relabeling and simultaneous `(x,theta)->(-x,-theta)` reversal. It also
 vanishes at a node with zero capacity.
 
-The older [passive-transfer comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1318-source-sensitivity-joint-work-and-the-passive-transfer-limit)
-already used an additional multiple of `g`. That result employs centered
+The retired [passive-transfer comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1318-source-sensitivity-joint-work-and-the-passive-transfer-limit)
+used an additional multiple of `g`. That result employs centered
 Euclidean form storage and unit capacity on a supplied prism. Its cancellation
 method is reused here; its storage, rates and numerical bounds are not
 transferred to this Dirichlet-storage family.
@@ -1436,18 +1434,14 @@ passive models, and the supplied `eta` has not become a selected mechanism.
 
 The [shared exact exchange controls](../../tests/physics/test_relational_exchange_admission.py)
 check the bound, scaling, equilibrium conditions and finite-amplitude witness.
-This closes the declared necessity check. The next formation/interaction
-question is whether the full-state two-C5/two-bridge protected-sector capture
-argument extends to this admitted comparison. That is a separate gate: the
-local-ball proof above neither establishes its larger sector barrier and
-capture obligations nor repeats the original formation computation.
+This closes the declared necessity check. The local-ball proof above does not establish the larger sector barrier; the [law-class theorem](RELATIONAL_DOMAIN_AND_CAPTURE.md#relational-sector-law-class) proves two-C5/two-bridge sector capture for every law with that loss inequality and names this comparison as a member (`c=1-eta/2`).
 
 ## 12. A capacity-mediated alternative and a discriminating intervention
 
 <a id="capacity-mediated-exchange-counterexample"></a>
 
 The missing capacity premise is consequential. Reuse the earlier
-[power-null construction's method](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1319-structural-closure-tests-exchange-jacobi-and-the-remaining-potential),
+retired [power-null construction's method](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1319-structural-closure-tests-exchange-jacobi-and-the-remaining-potential),
 but retain this owner's Dirichlet storage and exact native form row. Write
 `a=grad(V_phi)`, `ell=D^-1 Bx` and define the symmetric pair mobility
 

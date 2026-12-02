@@ -46,6 +46,23 @@ def test_actual_input_and_crossing_are_reported_without_causal_promotion():
         assert graph.nodes[node][ALIAS_D2EPI[0]] == 2.0
 
 
+def test_default_threshold_is_the_dissonance_threshold_and_no_flag_is_written():
+    # Both neighbours have the acceleration 2.0 and a record from node 0.
+    graph = _graph()
+    propagate_dissonance(graph, 0, 0.2)
+
+    graph.graph["OZ_BIFURCATION_THRESHOLD"] = 3.0
+    assert detect_bifurcation_cascade(graph, 0) == []
+    graph.graph["OZ_BIFURCATION_THRESHOLD"] = 1.0
+    assert detect_bifurcation_cascade(graph, 0) == [1, 2]
+    assert graph.nodes[1]["_bifurcation_cascade"]["threshold"] == 1.0
+    graph.graph["BIFURCATION_THRESHOLD_TAU"] = 3.0  # the shared override wins
+    assert detect_bifurcation_cascade(graph, 0) == []
+    assert detect_bifurcation_cascade(graph, 0, threshold=0.5) == [1, 2]
+    # The readiness flag belongs to the Dissonance precondition of each node.
+    assert all("_bifurcation_ready" not in data for _, data in graph.nodes(data=True))
+
+
 def test_short_authoritative_history_does_not_use_old_cache_or_legacy_history():
     graph = _graph()
     propagate_dissonance(graph, 0, 0.2)

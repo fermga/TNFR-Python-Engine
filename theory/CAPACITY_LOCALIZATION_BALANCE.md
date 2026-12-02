@@ -4,7 +4,6 @@
 form/capacity classification, flow/event admission criteria, and finite
 canonical checks. Independent selection of the capacity law and general
 localization remain open.
-**Research links:** B2.d.2/O3.a, S3, S8, S9 and S16.
 
 ## 1. The canonical channels and the restricted preparation
 
@@ -12,8 +11,7 @@ Consider a fixed simple unit-conductance cycle. Let `L=I-W/2` be its normalized
 Laplacian, `B=2L` its conductance Laplacian, `x` its real scalar EPI field and
 `nu_i>0` its structural capacities. Keep a regular phase twist whose absolute
 adjacent gap is strictly below both the effective U3 gate and `pi/2`, so the
-neighbor phasor resultant points along the local phase. Its phase pressure is zero,
-as shown in [Coupling winding persistence](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/COUPLING_WINDING_PERSISTENCE.md).
+neighbor phasor resultant points along the local phase. Its phase pressure is zero by the [midpoint identity](CYCLE_SUPPORT_DYNAMICS.md#cycle-phase-midpoint-identity): on a regular twist the neighbor midpoint is the node's own phase.
 The cycle's uniform degree makes topology pressure zero as well.
 
 The remaining canonical gradients are the neighbor mean differences already

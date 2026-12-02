@@ -244,8 +244,7 @@ storage even when its visible trajectory effect becomes small. Its initial
 layer loss is retained by the full law; the reduction does not claim uniform
 storage or instantaneous-rate convergence at time zero.
 
-**Uniform attraction for the default coefficients.** The following explicit
-bound uses `e=w=1/2`, `beta=1`; it is not a uniform claim over all coefficients.
+**Uniform attraction for the reference coefficients.** The following explicit bound uses the default `e=w=1/2` and the supplied `beta=1`; it is not a uniform claim over all coefficients.
 For `|delta|<=1/2`, `|v|<=1/4`, write `f_delta(z)=A_0*z+R_delta(z)` with
 
 \[
@@ -710,7 +709,7 @@ or reduced executor.
 
 Return here to the native two-port model at the start of section 9, with
 `c=cos(2*pi/5)` and its original port quantity `r=1+2*c`.
-This `r` is distinct from the resultant ratio `rho=R/k` above.
+This `r` is distinct from the tube radius `rho` and from the three-port ratio `R/3` above.
 For that two-port single-intermediary model,
 the hidden eigenvalues solve
 `s^2+mu*e*s+mu^2*w^2/(beta*pi^2)=0`. They have negative real parts for the
@@ -789,12 +788,12 @@ unit edges, held capacities, explicit donor amplitude and binary64 arithmetic
 are retained in the tests. No stochastic preparation, new event selector or
 change to the nodal executor is involved. The mechanism is conditional mediated
 interaction with local recovery; primitive support origin and a finite capture
-prediction remain separate obligations in the sole execution plan.
+prediction remain separate obligations.
 
 <a id="mediator-orientation-scope"></a>
 ### Orientation sensitivity: winding sign is invisible at a single symmetric port
 
-The [magnetic binding comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#magnetic-binding-comparison)
+The retired [magnetic binding comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#magnetic-binding-comparison)
 asks whether a pattern's orientation changes its interaction. The present
 one-port-per-ring geometry has an exact limitation. Reflect the donor ring by
 `R=(1 4)(2 3)`, fixing port 0, mediator 10 and the entire receiving ring.
@@ -829,7 +828,7 @@ a justified geometric observation can remove the independent reflection
 symmetry. Their state, support and observation must be declared before such a
 claim is tested; new contacts also require fresh phase-domain admission.
 They are not an automatic extension of the single-port result. This comparison
-does not replace the finite mediator-capacity prediction in the sole queue.
+does not replace the finite mediator-capacity prediction that [section 10](#10-a-finite-causal-response-test-of-the-effective-connection) evaluates.
 
 <a id="finite-mediated-response"></a>
 ## 10. A finite causal-response test of the effective connection
@@ -968,7 +967,7 @@ it would not promote the tolerance to a proved nonlinear or solver error bound.
 The [mediator instrument](../../benchmarks/relational_mediation_response.py)
 uses the shared coordinate-memory decomposition and Euler arithmetic for the
 prediction, and `step_relational_exchange` for the full nonlinear response.
-The [prediction](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/relational_mediation_response/result.prediction.json)
+The retired [prediction](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/relational_mediation_response/result.prediction.json)
 and [source archive](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/relational_mediation_response/result.sources.zip)
 were frozen before the [reserved response](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/docs/assets/relational_mediation_response/result.json).
 All declared gates passed on both grids without changing the preparation,
@@ -1004,7 +1003,7 @@ Execution used Python 3.13.6, NumPy 2.5.3, NetworkX 3.6.1, Windows AMD64,
 binary64 states, ascending node order, sorted unit edges and no randomness.
 The archive retains all 606 TNFR Python source files plus this producer;
 dependency versions are recorded separately. The
-[record tests](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/tests/physics/test_relational_mediation_response.py)
+retired [record tests](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/tests/physics/test_relational_mediation_response.py)
 check frozen evidence without rerunning its trajectories.
 
 This closes the bounded F4 question: a derived intermediary memory predicts

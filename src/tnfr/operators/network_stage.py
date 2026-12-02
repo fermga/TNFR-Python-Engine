@@ -4966,10 +4966,7 @@ def _propose_pointwise(
         from ._scale_operator_kernel import propose_scale_operator
 
         edge_aware = strict_bool(
-            snapshot.graph.get(
-                "EDGE_AWARE_ENABLED",
-                DEFAULTS.get("EDGE_AWARE_ENABLED", True),
-            ),
+            snapshot.graph.get("EDGE_AWARE_ENABLED", DEFAULTS["EDGE_AWARE_ENABLED"]),
             operator=glyph.value,
             label="EDGE_AWARE_ENABLED",
         )
@@ -4998,8 +4995,7 @@ def _propose_pointwise(
             epi_min=snapshot.graph.get("EPI_MIN", DEFAULTS.get("EPI_MIN", -1.0)),
             epi_max=snapshot.graph.get("EPI_MAX", DEFAULTS.get("EPI_MAX", 1.0)),
             epsilon=snapshot.graph.get(
-                "EDGE_AWARE_EPSILON",
-                DEFAULTS.get("EDGE_AWARE_EPSILON", 1e-12),
+                "EDGE_AWARE_EPSILON", DEFAULTS["EDGE_AWARE_EPSILON"]
             ),
             clip_mode=snapshot.graph.get("CLIP_MODE", "hard"),
             clip_soft_k=snapshot.graph.get("CLIP_SOFT_K", DEFAULTS["CLIP_SOFT_K"]),

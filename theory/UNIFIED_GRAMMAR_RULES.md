@@ -112,7 +112,7 @@ proved invariants, executable contracts or observed physical effects.
 
 ### What the retained dynamical result does establish
 
-The [relative probe](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/RELATIVE_COUPLING_PROBE.md) executes
+The retired [relative probe](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/RELATIVE_COUPLING_PROBE.md) executes
 `AL → SHA` under explicitly declared `core` admission. It fails the literal
 required-development slot on page 135 and blanket stabilizer rule on page 137;
 the explicitly selected `legacy` adjacency policy also rejects that pair. Its original
@@ -170,9 +170,9 @@ branches or emergent parent formation. The [API migration](../docs/API_CONTRACTS
 records the removal of implicit closure and target leakage.
 
 Stabilizer reconciliation also has reusable mathematics: the
-[single-parent IL admission](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_SUCCESSOR_NONSTATIONARY.md#successor-single-parent-il-admission)
+retired [single-parent IL admission](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_SUCCESSOR_NONSTATIONARY.md#successor-single-parent-il-admission)
 and [pressure-refresh equivalence](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_PRESSURE_HANDOFF.md#collective-pressure-refresh-equivalence)
-already distinguish a pressure-only direct IL map from the public/staged map,
+distinguish a pressure-only direct IL map from the public/staged map,
 which can reset phase and change storage. Inserting a staged IL is not justified
 as a neutral textual repair. Re-admit its actual resultant, phase branch,
 history, work and continuation before comparing structural effects.

@@ -1,7 +1,8 @@
-"""A declared default is the only number an operator parameter falls back to.
+"""A declared default is the only value an operator parameter falls back to.
 
 A graph without injected defaults therefore reads the same policies as a graph
-that carries them. The acceleration thresholds of Dissonance, Mutation and
+that carries them. A key that is not declared has one inline default, the same
+at every read. The acceleration thresholds of Dissonance, Mutation and
 Self-organization resolve in one order, and every reader of one operator's
 threshold resolves the same value on the same graph. These are selected
 policies; none of the numbers is derived from the nodal equation.
@@ -11,7 +12,9 @@ from __future__ import annotations
 
 import ast
 import math
-from collections.abc import Mapping
+import re
+from collections import defaultdict
+from collections.abc import Iterator, Mapping
 from pathlib import Path
 
 import networkx as nx
@@ -38,45 +41,76 @@ THRESHOLDS = (
 )
 
 
-def _signed_literal(node: ast.expr) -> float | None:
-    """Value of a numeric literal with an optional sign, otherwise ``None``."""
+_MISSING = object()
+_CONFIGURATION_KEY = re.compile(r"^[A-Z][A-Z0-9_]{2,}$")
+
+
+def _literal(node: ast.expr) -> object:
+    """A number with an optional sign, a Boolean or a string, else ``_MISSING``."""
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
-        value = _signed_literal(node.operand)
-        if value is None:
-            return None
+        value = _literal(node.operand)
+        if type(value) is not float:
+            return _MISSING
         return -value if isinstance(node.op, ast.USub) else value
-    if isinstance(node, ast.Constant) and type(node.value) in (int, float):
-        return float(node.value)
-    return None
+    if isinstance(node, ast.Constant):
+        if type(node.value) in (int, float):
+            return float(node.value)
+        if type(node.value) in (bool, str):
+            return node.value
+    return _MISSING
 
 
-def competing_fallbacks(
-    source: str, declared: Mapping[str, object]
-) -> list[tuple[int, str, float]]:
-    """Reads ``mapping.get("KEY", number)`` whose number is not KEY's default."""
-    found = []
+def _keyed_reads(source: str) -> Iterator[tuple[int, str, ast.expr]]:
+    """Every ``mapping.get("KEY", fallback)`` with a literal string key."""
     for node in ast.walk(ast.parse(source)):
-        if not (
+        if (
             isinstance(node, ast.Call)
             and isinstance(node.func, ast.Attribute)
             and node.func.attr == "get"
             and len(node.args) == 2
+            and isinstance(node.args[0], ast.Constant)
+            and isinstance(node.args[0].value, str)
         ):
+            yield node.lineno, node.args[0].value, node.args[1]
+
+
+def competing_fallbacks(
+    source: str, declared: Mapping[str, object]
+) -> list[tuple[int, str, object]]:
+    """Reads ``mapping.get("KEY", literal)`` whose literal is not KEY's default.
+
+    Numbers, Booleans and strings are compared with a declared default of the
+    same kind; a Boolean never stands in for a number or the reverse.
+    """
+    found = []
+    for line, key, fallback in _keyed_reads(source):
+        default = declared.get(key, _MISSING)
+        if type(default) in (int, float):
+            default = float(default)
+        elif type(default) not in (bool, str):
             continue
-        key, fallback = node.args
-        if not (isinstance(key, ast.Constant) and isinstance(key.value, str)):
+        value = _literal(fallback)
+        if value is _MISSING:
             continue
-        default = declared.get(key.value)
-        if type(default) not in (int, float):
-            continue
-        value = _signed_literal(fallback)
-        if value is not None and value != default:
-            found.append((node.lineno, key.value, value))
+        if type(value) is not type(default) or value != default:
+            found.append((line, key, value))
     return found
 
 
-def test_the_scan_separates_a_competing_number_from_the_declared_one():
-    declared = {"WIDTH": 0.25, "LIMIT": 3, "FLAG": True, "NAME": "x"}
+def undeclared_fallbacks(
+    sources: Mapping[str, str], declared: Mapping[str, object]
+) -> dict[str, dict[str, list[str]]]:
+    """Fallback expressions of each undeclared upper-case key, with places."""
+    forms: dict[str, dict[str, list[str]]] = defaultdict(lambda: defaultdict(list))
+    for name, source in sources.items():
+        for line, key, fallback in _keyed_reads(source):
+            if _CONFIGURATION_KEY.match(key) and key not in declared:
+                forms[key][ast.unparse(fallback)].append(f"{name}:{line}")
+    return forms
+
+
+def test_the_scan_separates_a_competing_value_from_the_declared_one():
+    declared = {"WIDTH": 0.25, "LIMIT": 3, "FLAG": True, "MODE": "hard", "MAP": {}}
     source = "\n".join(
         (
             'a = graph.get("WIDTH", 0.1)',
@@ -84,29 +118,63 @@ def test_the_scan_separates_a_competing_number_from_the_declared_one():
             'c = graph.get("WIDTH", DEFAULTS["WIDTH"])',
             'd = graph.get("LIMIT", -3)',
             'e = graph.get("LIMIT", 3.0)',
-            'f = graph.get("FLAG", 0)',
-            'g = graph.get("NAME", 2)',
-            'h = graph.get("UNDECLARED", 7)',
-            'i = graph.get("WIDTH")',
+            'f = graph.get("FLAG", False)',
+            'g = graph.get("FLAG", True)',
+            'h = graph.get("FLAG", 1)',
+            'i = graph.get("MODE", "soft")',
+            'j = graph.get("MODE", "hard")',
+            'k = graph.get("MAP", 2)',
+            'l = graph.get("UNDECLARED", 7)',
+            'm = graph.get("WIDTH")',
         )
     )
     assert competing_fallbacks(source, declared) == [
         (1, "WIDTH", 0.1),
         (4, "LIMIT", -3.0),
+        (6, "FLAG", False),
+        (8, "FLAG", 1.0),
+        (9, "MODE", "soft"),
     ]
 
 
-def test_no_engine_read_falls_back_to_a_number_other_than_its_declared_default():
+def test_the_scan_groups_the_fallbacks_of_an_undeclared_key():
+    sources = {
+        "a.py": 'x = graph.get("LOCAL_POLICY", 0.1)\ny = cfg.get("DECLARED", 1)',
+        "b.py": 'x = graph.get("LOCAL_POLICY", 0.2)\ny = graph.get("OTHER_KEY", LIMIT)',
+        "c.py": 'x = graph.get("OTHER_KEY", LIMIT)\ny = graph.get("lower", 1)',
+    }
+    forms = undeclared_fallbacks(sources, {"DECLARED": 1})
+    assert {key: sorted(found) for key, found in forms.items()} == {
+        "LOCAL_POLICY": ["0.1", "0.2"],
+        "OTHER_KEY": ["LIMIT"],
+    }
+    assert forms["LOCAL_POLICY"]["0.2"] == ["b.py:1"]
+
+
+def _engine_sources() -> dict[str, str]:
     root = Path(tnfr.__file__).resolve().parent
-    found = [
-        f"{path.relative_to(root).as_posix()}:{line} reads {key} with {value!r}, "
-        f"declared {DEFAULTS[key]!r}"
+    return {
+        path.relative_to(root).as_posix(): path.read_text(encoding="utf-8")
         for path in sorted(root.rglob("*.py"))
-        for line, key, value in competing_fallbacks(
-            path.read_text(encoding="utf-8"), DEFAULTS
-        )
+    }
+
+
+def test_no_engine_read_falls_back_to_a_value_other_than_its_declared_default():
+    found = [
+        f"{name}:{line} reads {key} with {value!r}, declared {DEFAULTS[key]!r}"
+        for name, source in _engine_sources().items()
+        for line, key, value in competing_fallbacks(source, DEFAULTS)
     ]
     assert found == []
+
+
+def test_an_undeclared_key_has_one_inline_default_at_every_read():
+    forms = undeclared_fallbacks(_engine_sources(), DEFAULTS)
+    assert forms  # the engine does read keys that the defaults do not declare
+    several = {
+        key: dict(found) for key, found in sorted(forms.items()) if len(found) > 1
+    }
+    assert several == {}
 
 
 def test_dissonance_noise_width_without_the_key_is_the_declared_one():
