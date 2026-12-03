@@ -35,6 +35,7 @@ from ..dynamics.feedback import StructuralFeedbackLoop
 from ..errors import TNFRValueError
 from ..types import Glyph, TNFRGraph
 from ._argument_validation import finite_real, strict_bool
+from ._capacity_rails import capacity_within_rails, resolve_capacity_rails
 from ._epi_domain import require_real_scalar_epi
 
 __all__ = [
@@ -296,7 +297,9 @@ def propose_silence_stage(
 
     factor = get_factor(dict(factors), "SHA_vf_factor", SHA_VF_FACTOR)
     vf_before, vf_after = silence_capacity_proposal(
-        _raw_alias(graph, node, ALIAS_VF, 0.0), factor
+        _raw_alias(graph, node, ALIAS_VF, 0.0),
+        factor,
+        rails=resolve_capacity_rails(graph.graph),
     )
     preserved_epi = require_real_scalar_epi(
         _raw_alias(graph, node, ALIAS_EPI, 0.0),
@@ -337,12 +340,17 @@ def emission_epi_proposal(
     return before, after
 
 
-def silence_capacity_proposal(value: Any, factor: float) -> tuple[float, float]:
+def silence_capacity_proposal(
+    value: Any, factor: float, *, rails: tuple[float, float] | None = None
+) -> tuple[float, float]:
     """Admit capacity and reject loss of a positive attenuated value to zero.
 
     The factor is already admitted in ``[0, 1)``. An intentional zero factor
     or source capacity remains valid; a positive product rounded to zero does
     not represent that declared attenuation.
+
+    ``rails`` is the admitted capacity interval of the configured clock.
+    From a capacity inside it the attenuated proposal stops at its floor.
     """
     try:
         before = finite_represented_real(value, "SHA nu_f state")[0]
@@ -364,7 +372,7 @@ def silence_capacity_proposal(value: Any, factor: float) -> tuple[float, float]:
                 "nu_f_after": after,
             },
         )
-    return before, after
+    return before, capacity_within_rails(before, after, rails)
 
 
 def commit_emission_lifecycle(

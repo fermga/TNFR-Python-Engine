@@ -708,3 +708,56 @@ def test_late_stage_callback_failure_restores_resolved_seed_and_links() -> None:
         )
 
     assert _rollback_state(graph) == before
+
+
+def _named_path(*, other_objects: bool) -> tuple[nx.Graph, tuple[str, ...]]:
+    """Four named nodes on a path; edges name the nodes or equal strings."""
+    names = tuple("n" + str(index) for index in range(4))
+    graph = nx.Graph()
+    for index, node in enumerate(names):
+        graph.add_node(
+            node,
+            **{
+                ALIAS_EPI[0]: 0.5 + 0.01 * index,
+                ALIAS_VF[0]: 1.0,
+                ALIAS_THETA[0]: 0.1 * index,
+                ALIAS_DNFR[0]: 0.1,
+                ALIAS_SI[0]: 0.8,
+                "glyph_history": ["AL"],
+            },
+        )
+    for index in range(3):
+        left, right = names[index], names[index + 1]
+        if other_objects:
+            left, right = "n" + str(index), "n" + str(index + 1)
+            assert left is not names[index] and right is not names[index + 1]
+        graph.add_edge(left, right)
+    graph.graph.update(UM_FUNCTIONAL_LINKS=True, RANDOM_SEED=5)
+    return graph, names
+
+
+@pytest.mark.parametrize("edges_by_other_objects", [False, True])
+@pytest.mark.parametrize("targets_by_other_objects", [False, True])
+def test_stage_matches_node_keys_as_the_graph_does(
+    edges_by_other_objects: bool, targets_by_other_objects: bool
+) -> None:
+    """Equal names held by other objects name the same nodes in every stage.
+
+    A stage stores its targets as adjacency keys when it adds an edge, and the
+    detached copy of a later stage has to find those keys again.
+    """
+    reference, names = _named_path(other_objects=False)
+    graph, own = _named_path(other_objects=edges_by_other_objects)
+    for position in (0, 1):
+        target = "n" + str(position) if targets_by_other_objects else own[position]
+        execute_coupling_stage(reference, Coupling(), (names[position],))
+        execute_coupling_stage(graph, Coupling(), (target,))
+
+    assert reference.number_of_edges() == 6
+    assert _node_state(graph) == _node_state(reference)
+    assert {node: list(graph[node]) for node in graph} == {
+        node: list(reference[node]) for node in reference
+    }
+    assert {frozenset(edge[:2]): edge[2] for edge in graph.edges(data="weight")} == {
+        frozenset(edge[:2]): edge[2] for edge in reference.edges(data="weight")
+    }

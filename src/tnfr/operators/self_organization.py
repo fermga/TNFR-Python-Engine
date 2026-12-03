@@ -28,6 +28,7 @@ from ._argument_validation import (
     validate_common_execution_arguments,
 )
 from ._birth_materialization import materialize_isolated_member
+from ._capacity_rails import capacity_within_rails, resolve_capacity_rails
 from ._thol_config import resolve_thol_bifurcation_threshold
 from ._thol_constants import THOL_CHILD_VF_DAMPING, THOL_SUB_EPI_SCALING
 from ._thol_pressure import propose_thol_pressure
@@ -639,8 +640,12 @@ class SelfOrganization(Operator):
             hierarchy_children = sub_nodes
 
         timestamp = next_operator_step(data)
-        child_vf = _checked_product(
-            parent_vf, THOL_CHILD_VF_DAMPING, "sub-node nu_f proposal"
+        child_vf = capacity_within_rails(
+            parent_vf,
+            _checked_product(
+                parent_vf, THOL_CHILD_VF_DAMPING, "sub-node nu_f proposal"
+            ),
+            resolve_capacity_rails(G.graph),
         )
         child_theta = finite_real(
             parent_theta % math.tau,

@@ -10,6 +10,10 @@ For ``NUL_scale = f`` in ``(0, 1)``, the kernel applies
 stored-pressure product is unchanged.  This does not preserve a form rate
 after constitutive pressure refresh.  The reported residual records the
 corresponding binary64 coefficient identity.
+
+From a capacity inside the admitted capacity rails the proposal stops at a
+rail.  ``NUL`` then divides the pressure by the capacity ratio it applied,
+so the stored-pressure product keeps its identity.
 """
 
 from __future__ import annotations
@@ -23,6 +27,7 @@ from ..dynamics.structural_clip import resolve_clip_policy, structural_clip
 from ..errors import TNFRValueError
 from ..types import Glyph
 from ._argument_validation import strict_bool
+from ._capacity_rails import capacity_within_rails
 from ._epi_domain import require_real_scalar_epi
 from .factor_contracts import GlyphFactorValidationError, validate_glyph_factor
 
@@ -159,12 +164,16 @@ def propose_scale_operator(
     epsilon: Any = 1e-12,
     clip_mode: Any = "hard",
     clip_soft_k: Any = CORE_DEFAULTS["CLIP_SOFT_K"],
+    capacity_rails: tuple[float, float] | None = None,
 ) -> ScaleOperatorProposal:
     """Build the complete target-local VAL or NUL proposal without writes.
 
     ``epi_before`` and boundary configuration are intentionally ignored when
     edge awareness is disabled.  This preserves the established runtime branch
     in which scale operators alter only capacity (and NUL pressure).
+
+    ``capacity_rails`` is the admitted capacity interval of the configured
+    clock.  From a capacity inside it the proposal stops at a rail.
     """
 
     if glyph not in (Glyph.VAL, Glyph.NUL):
@@ -196,6 +205,16 @@ def propose_scale_operator(
         raise TNFRValueError(
             f"{glyph.value} must preserve nonnegative structural frequency"
         )
+    unlimited_vf_after = vf_after
+    vf_after = capacity_within_rails(resolved_vf_before, vf_after, capacity_rails)
+    # The capacity ratio that the rails admitted; the requested one otherwise.
+    applied_factor = (
+        resolved_factor
+        if vf_after == unlimited_vf_after
+        else _finite_scalar(
+            vf_after / resolved_vf_before, f"{glyph.value} applied capacity ratio"
+        )
+    )
 
     resolved_dnfr_before: float | None = None
     dnfr_after: float | None = None
@@ -216,6 +235,11 @@ def propose_scale_operator(
                     "NUL_densification_factor is derived, not independent: "
                     f"expected {densification_factor!r}, got {configured!r}"
                 )
+        if applied_factor != resolved_factor:
+            densification_factor = _finite_scalar(
+                1.0 / applied_factor,
+                "NUL inverse densification coefficient at a capacity rail",
+            )
         resolved_dnfr_before = _finite_scalar(
             dnfr_before, "DeltaNFR before Contraction"
         )
@@ -223,7 +247,7 @@ def propose_scale_operator(
             resolved_dnfr_before * densification_factor,
             "NUL DeltaNFR proposal",
         )
-        inverse_residual = resolved_factor * densification_factor - 1.0
+        inverse_residual = applied_factor * densification_factor - 1.0
 
     resolved_epi_before: float | None = None
     raw_epi_after: float | None = None
