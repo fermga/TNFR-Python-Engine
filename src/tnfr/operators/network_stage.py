@@ -86,6 +86,7 @@ from ..utils._structural_signature import (
 )
 from ..utils.cache import NodeCache
 from ._argument_validation import require_list_sink, strict_bool
+from ._capacity_rails import resolve_capacity_rails
 from ._dissonance_stage_kernel import DissonanceContribution
 from ._epi_domain import require_real_scalar_epi
 from ._neighbor_epi_kernel import (
@@ -1359,6 +1360,10 @@ def _networkx_runtime_layout(graph: Any) -> _NetworkXRuntimeLayout:
     predecessor_edge_keys: list[tuple[Any, Any, MutableMapping[Any, Any]]] = []
     edges: list[Any] = []
     seen_undirected: set[tuple[int, int]] = set()
+    # NetworkX compares keys by equality, so an adjacency key can be another
+    # object that equals its node key. Every edge names the graph's own node
+    # objects, which lists an undirected relation once.
+    own = {node: node for node in nodes}
     for node, neighbors in adjacency_inner:
         for neighbor, edge_storage in _runtime_mapping_items(neighbors):
             if multigraph:
@@ -1367,6 +1372,7 @@ def _networkx_runtime_layout(graph: Any) -> _NetworkXRuntimeLayout:
                     label="edge-key storage",
                 )
                 adjacency_edge_keys.append((node, neighbor, edge_key_mapping))
+            neighbor = own.get(neighbor, neighbor)
             edge_token = (min(id(node), id(neighbor)), max(id(node), id(neighbor)))
             if not directed and edge_token in seen_undirected:
                 continue
@@ -4526,14 +4532,18 @@ def _restore_detached_neighbor_order(
     """Make the detached graph retain every live adjacency iteration order."""
 
     def reorder(target: MutableMapping[Any, Any], source: Any) -> None:
-        target_by_identity = {
-            id(key): (key, value) for key, value in _runtime_mapping_items(target)
-        }
-        ordered = tuple(
-            target_by_identity[id(key)]
-            for key, _value in _runtime_mapping_items(source)
-        )
-        if len(ordered) != len(target_by_identity):
+        # Keys are matched as the graph matches them: a live adjacency key
+        # can be another object that equals the node key of the copy.
+        entries = {key: (key, value) for key, value in _runtime_mapping_items(target)}
+        try:
+            ordered = tuple(
+                entries[key] for key, _value in _runtime_mapping_items(source)
+            )
+        except KeyError:
+            raise RuntimeError(
+                "detached stage adjacency does not match live graph"
+            ) from None
+        if len(ordered) != len(entries):
             raise RuntimeError("detached stage adjacency does not match live graph")
         target.clear()
         target.update(ordered)
@@ -4880,6 +4890,7 @@ def _propose_resonance(
         _raw_alias(snapshot, node, ALIAS_VF, 0.0),
         vf_boost,
         active=amplification_active,
+        rails=resolve_capacity_rails(snapshot.graph),
     )
 
     return NeighborStageProposal(
@@ -4999,6 +5010,7 @@ def _propose_pointwise(
             ),
             clip_mode=snapshot.graph.get("CLIP_MODE", "hard"),
             clip_soft_k=snapshot.graph.get("CLIP_SOFT_K", DEFAULTS["CLIP_SOFT_K"]),
+            capacity_rails=resolve_capacity_rails(snapshot.graph),
         )
     elif glyph is Glyph.ZHIR:
         from ._mutation_stage_kernel import propose_mutation_network_stage

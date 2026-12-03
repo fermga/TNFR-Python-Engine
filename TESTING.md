@@ -495,22 +495,19 @@ review; CI's formatting gate checks all tracked files selected by those hooks.
 For Markdown-only changes, use the relevant reference check. For site or
 documentation-infrastructure changes, also run integrity and build checks:
 
-The research prerequisite checker runs at the start of documentation integrity,
-including CI. It admits ongoing foundation work with open requirements, but
-rejects a physical-mapping activity until all four evidence-backed resolutions
-and the final readiness review are valid. Run its independent contract checks
-when changing that enforcement:
+The foundation record checker runs at the start of documentation integrity,
+including CI. It validates the four pillar entries, their evidence hashes and
+review associations and the program's declared activity. It gates no task:
+open pillars and a physical-mapping activity pass. Run its independent
+contract checks when changing it:
 
 ```sh
 python scripts/check_research_prerequisites.py
 python -m pytest tests/scripts/test_research_prerequisites.py -q
 ```
 
-Before starting or extending a physical mapping study, run
-`python scripts/check_research_prerequisites.py --require-physical-mapping`.
-While the foundations are unresolved its nonzero exit is the required
-prohibition, not a defect to bypass. The
-[research program](theory/RESEARCH_PROGRAM.md#physical-mapping-prerequisite)
+The
+[research program](theory/RESEARCH_PROGRAM.md#foundation-record)
 owns the substantive closure and review criteria. Machine checks validate
 declared associations, hashes and review completeness; they do not establish
 the scientific truth of a submitted proof.

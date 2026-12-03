@@ -200,7 +200,7 @@ Primitive, derived and retained-memory roles are relative to the declared
 model and scale. A collective description must earn its sufficiency for the
 claimed response, including boundary and event information, rather than
 inherit a fixed coordinate count from the fine runtime. The
-[foundation prerequisites](RESEARCH_PROGRAM.md#foundational-pillars) use
+[foundational pillars](RESEARCH_PROGRAM.md#foundational-pillars) use
 these existing distinctions without changing signed-scalar admission.
 
 If a declared group action g satisfies `h composed with g = h`, then

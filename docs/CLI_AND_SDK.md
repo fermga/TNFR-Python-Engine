@@ -470,8 +470,8 @@ JSON data without reconstructing a live execution.
 To use an exported study as evidence, specify its hypothesis, inputs,
 observation and numerical budget under the
 [scientific admission criteria](../theory/RESEARCH_PROGRAM.md#research-admission).
-Comparison with physical observations also requires the
-[physical mapping prerequisite](../theory/RESEARCH_PROGRAM.md#physical-mapping-prerequisite).
+Comparison with physical observations also follows the
+[physical comparison stages](../theory/RESEARCH_PROGRAM.md#physical-mapping-prerequisite).
 The [archived passive-transport protocol](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/research/PASSIVE_TRANSPORT_PROTOCOL.md)
 records its own calibration and reserved evaluation.
 

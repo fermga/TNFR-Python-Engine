@@ -854,7 +854,7 @@ def check_build_inputs() -> None:
 
 
 def check_research_prerequisites() -> None:
-    """Keep the declared research activity within its reviewed prerequisites."""
+    """Verify the foundation record and the program's declared activity."""
     from scripts.check_research_prerequisites import validate_prerequisites
 
     validate_prerequisites(REPO_ROOT)
@@ -868,7 +868,7 @@ def main() -> int:
         help="Refresh operator contracts, grammar roles, book catalog, theory/docs navigation and the concept-card index",
     )
     args = parser.parse_args()
-    # Deny premature physical work before generated writes or example execution.
+    # Verify the foundation record before generated writes or example execution.
     check_research_prerequisites()
     print("OK check_research_prerequisites")
     if args.write_generated:

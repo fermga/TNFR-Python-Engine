@@ -62,8 +62,11 @@ Require the following common domain at each completed-pair boundary:
 - All primitive values and configuration consumed by the selected path pass
   their actual admission. In particular `V_i>|e_i|`, and the fine and coarse
   amplified capacity proposals have finite representable arithmetic. A
-  finite continuation needs sufficient headroom at every occurrence; direct
-  RA does not itself impose the runtime's later `VF_MAX` clamp.
+  finite continuation needs sufficient headroom at every occurrence: from
+  inside the configured
+  [capacity rails](../docs/contracts/OPERATOR_EVENTS.md#capacity-rails-at-the-write-boundary)
+  RA stops at the ceiling `VF_MAX`, and its amplified proposal then lacks
+  the configured ratio.
 - Fine and coarse graphs share the admitted factors
   `rho=RA_epi_diff`, `b=RA_vf_amplification`, `c=RA_phase_coupling`, with
   `0<rho<=1`, `b>0`, `0<c<=1`, and the same admitted U3 phase limit `L`.

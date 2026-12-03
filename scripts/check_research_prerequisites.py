@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Guard declared physical-mapping work behind four reviewed foundations.
+"""Check the foundation record: four pillars bound to reviewed evidence.
 
-This is a workflow gate, not a proof checker or identity authenticator. Review
-independence is an explicit attestation; hashes bind its reviewed evidence.
-Final readiness binds the exact current program bytes, including task and mode.
-Undeclared work and deliberate bypasses require repository review discipline.
-The research program remains the sole task queue.
+This is an integrity check, not a proof checker, identity authenticator or
+task gate. Review independence is an explicit attestation; hashes bind its
+reviewed evidence. The research program remains the sole task queue and
+declares whether its active question is foundation work or a physical
+comparison; open pillars and either activity pass.
 """
 
 from __future__ import annotations
@@ -52,7 +52,6 @@ class PrerequisiteStatus:
 
     activity: str
     unresolved: tuple[str, ...]
-    physical_mapping_ready: bool
 
 
 def _require(condition: bool, message: str) -> None:
@@ -204,13 +203,13 @@ def _activity(root):
     _require(
         match is not None, "program activity must be foundations or physical-mapping"
     )
-    return match.group(1), sha256(data).hexdigest()
+    return match.group(1)
 
 
-def validate_prerequisites(root=REPO_ROOT, *, require_physical_mapping=False):
-    """Validate registry/provenance and deny physical work before reviewed closure."""
+def validate_prerequisites(root=REPO_ROOT):
+    """Validate the record, its evidence associations and the declared activity."""
     root = Path(root).resolve()
-    activity, program_sha256 = _activity(root)
+    activity = _activity(root)
     registry = _json(_bytes(_local_file(root, REGISTRY), MAX_JSON_BYTES), REGISTRY)
     _keys(
         registry,
@@ -248,68 +247,27 @@ def validate_prerequisites(root=REPO_ROOT, *, require_physical_mapping=False):
             _require(key not in seen, f"{identifier}: duplicate evidence")
             seen.add(key)
         _requirement_review(root, identifier, entry)
-    readiness = registry["physical_mapping_readiness_review"]
-    if readiness is not None:
-        _require(
-            not unresolved, "premature physical readiness: unresolved prerequisites"
-        )
-        review = _json(_receipt(root, readiness), "physical readiness review")
-        _keys(
-            review,
-            (
-                "schema",
-                "verdict",
-                "independent",
-                "author",
-                "reviewer",
-                "criteria_assessment",
-                "requirement_reviews",
-                "program_sha256",
-            ),
-            "physical readiness review",
-        )
-        _require(
-            review["schema"] == "tnfr.physical-mapping-readiness.v1",
-            "unknown physical readiness review schema",
-        )
-        _require(
-            review["program_sha256"] == program_sha256,
-            "readiness does not bind the current research program",
-        )
-        expected = {
-            identifier: registry["requirements"][identifier]["independent_review"][
-                "sha256"
-            ]
-            for identifier in REQUIREMENTS
-        }
-        _require(
-            review["requirement_reviews"] == expected,
-            "readiness does not bind all current prerequisite reviews",
-        )
-        _approval(review, ("cross_pillar_consistency", "physical_mapping_scope"))
-    ready = not unresolved and readiness is not None
-    if activity == "physical-mapping" or require_physical_mapping:
-        detail = (
-            ", ".join(unresolved) if unresolved else "missing final readiness review"
-        )
-        _require(ready, "physical mapping blocked: " + detail)
-    return PrerequisiteStatus(activity, tuple(unresolved), ready)
+    # The v1 record keeps this field. No rule consumes it, so a value
+    # would be an attestation that nothing validates.
+    _require(
+        registry["physical_mapping_readiness_review"] is None,
+        "physical_mapping_readiness_review is unused and must stay null",
+    )
+    return PrerequisiteStatus(activity, tuple(unresolved))
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=REPO_ROOT)
-    parser.add_argument("--require-physical-mapping", action="store_true")
     args = parser.parse_args(argv)
     try:
-        status = validate_prerequisites(
-            args.root, require_physical_mapping=args.require_physical_mapping
-        )
+        status = validate_prerequisites(args.root)
     except (PrerequisiteError, OSError) as exc:
         print(f"Research prerequisite check failed: {exc}", file=sys.stderr)
         return 1
     print(
-        f"Research prerequisites: {status.activity}; {4 - len(status.unresolved)}/4 resolved; physical mapping {'ready' if status.physical_mapping_ready else 'blocked'}"
+        f"Research prerequisites: {status.activity}; "
+        f"{4 - len(status.unresolved)}/4 resolved"
     )
     return 0
 

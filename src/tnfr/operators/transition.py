@@ -30,6 +30,7 @@ from ._argument_validation import (
     strict_bool,
     validate_common_execution_arguments,
 )
+from ._capacity_rails import capacity_within_rails, resolve_capacity_rails
 from .definitions_base import Operator
 from .factor_contracts import (
     _resolve_transition_flags,
@@ -45,19 +46,26 @@ _VF_RESONANT_THRESHOLD = 0.8
 _EPI_DRIFT_TOLERANCE = 0.01
 
 
-def _propose_transition_capacity(capacity: float, multiplier: float) -> float:
+def _propose_transition_capacity(
+    capacity: float,
+    multiplier: float,
+    rails: tuple[float, float] | None = None,
+) -> float:
     """Materialize an admitted product without erasing positive capacity.
 
     Both operands are already finite nonnegative binary64 values. Retaining
     their exact product until shared scalar admission distinguishes underflow
     from a deliberate zero source or multiplier; the result remains binary64.
+    From a capacity inside the admitted ``rails`` the proposal stops at a
+    rail.
     """
-    return finite_real(
+    proposed = finite_real(
         Fraction.from_float(capacity) * Fraction.from_float(multiplier),
         operator="Transition",
         label="nu_f proposal",
         lower=0.0,
     )
+    return capacity_within_rails(capacity, proposed, rails)
 
 
 @dataclass(frozen=True, slots=True)
@@ -442,7 +450,9 @@ class Transition(Operator):
         )
 
         vf_multiplier = {"latent": 1.2, "resonant": 0.95}.get(regime, vf_factor)
-        vf_after = _propose_transition_capacity(vf, vf_multiplier)
+        vf_after = _propose_transition_capacity(
+            vf, vf_multiplier, resolve_capacity_rails(G.graph)
+        )
         theta_normalized = finite_real(
             theta % math.tau,
             operator=self.name,
@@ -804,7 +814,9 @@ class Transition(Operator):
             label="phase_shift",
         )
         vf_multiplier = {"latent": 1.2, "resonant": 0.95}.get(regime, vf_factor)
-        vf_after = _propose_transition_capacity(vf, vf_multiplier)
+        vf_after = _propose_transition_capacity(
+            vf, vf_multiplier, resolve_capacity_rails(G.graph)
+        )
         theta_normalized = theta % math.tau
         theta_after = finite_real(
             (theta_normalized + phase_shift) % math.tau,

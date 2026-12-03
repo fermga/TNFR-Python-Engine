@@ -143,7 +143,9 @@ state, and capturable namespace, slot and closure state owned by configured
 callbacks. A Python callback can also store mutable data in its `__doc__` or
 `__module__` binding. Rollback restores that data in place. A binding to a
 Python module preserves the module reference and leaves its external namespace
-under its owner's control. Snapshot preflight rejects mutable node, edge and
+under its owner's control. A stage matches node and adjacency keys as
+NetworkX does, by equality: an edge added through another object that
+equals a node key names that node. Snapshot preflight rejects mutable node, edge and
 attribute keys whose equality or hash is not object-identity based, custom `__deepcopy__`
 hooks, and unmodelled opaque interpreter/C state. Common immutable atoms,
 including supported date/time, `Fraction`, `Decimal`, regular-expression and
@@ -999,6 +1001,35 @@ its active `VAL_MAX_NETWORK_SIZE` is a nonnegative, non-Boolean integer.
 NUL's density proxy is also checked for representable finite output. These
 are supplied admission policies, not universal safety, storage-reduction or
 identity theorems. The retired [complete action analysis](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_CAPACITY_ACTION.md) addressed the separate refreshed-law and collective maintenance questions.
+
+### Capacity rails at the write boundary
+
+`VF_MIN` and `VF_MAX` are a policy of the configured clock. The nodal
+equation bounds capacity from below alone, and scaling every capacity by one
+factor is a change of clock, so neither rail is a derived constant
+([foundations](../../theory/NODAL_PARAMETER_FOUNDATIONS.md)). One
+[owner](../../src/tnfr/operators/_capacity_rails.py) applies that policy
+where an operator writes capacity. From a capacity inside the rails,
+Resonance, Expansion, Contraction, Silence, Transition and the birth of a
+Self-organization child propose a capacity inside the rails: a proposal
+beyond a rail is the rail. The direct glyph, the public operator and the
+atomic stage share each proposal, so they agree. The clamp of the general
+runtime after a step then changes nothing that an operator wrote, and the
+capacity invariant reports nothing.
+
+The applied capacity ratio can therefore be smaller than the configured
+factor. Contraction divides the stored pressure by the ratio it applied,
+which keeps its stored-pressure product. Expansion scales form by its own
+edge-aware policy, whatever the capacity rail did.
+
+A capacity outside the rails is outside the admitted interval. An operator
+then keeps its arithmetic, the runtime clamp projects the value and the
+capacity invariant reports it. A present invalid rail rejects the
+operation. An infinite `VF_MAX` declares that there is no ceiling. The
+registered ceiling is a number in the configured time unit: a model on
+another clock declares its own rails. The
+[tests](../../tests/operators/test_capacity_rails.py) hold these statements
+on both paths.
 
 ### Retained primitive context reconstruction
 

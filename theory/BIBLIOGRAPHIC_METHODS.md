@@ -23,6 +23,118 @@ the current model's sustained relative form while bounding transient error.
 <a id="bibliographic-next-method-decision"></a>
 ## Current method coverage and further literature
 
+<a id="bibliographic-ring-loss-response"></a>
+### How should a ring's answer to the loss of one relation be stated?
+
+The [current question](RESEARCH_PROGRAM.md#research-current-question) asks
+whether one loss changes the executed choice of its two endpoints on a ring
+with unit winding, so that the request rule needs no degree-one condition.
+Its [base-choice algebra](COUPLING_COMPOSITION.md#ring-selector-band) is
+derived. Step 1 must turn that algebra into a statement about what
+executes. The readings below supply the form of that statement and its
+proof obligations. They supply no result about TNFR.
+
+**What the local books cover.** Five passages were read for this question:
+22 complete pages across four books, with six rendered checks.
+
+| Local source and passage | What it lets us check |
+| --- | --- |
+| Goebel, Sanfelice and Teel, §3.1, definitions 3.4–3.6, printed pp. 43–46 (PDF 58–61) | State the target as a closed set of states and separate two properties of it. Stability bounds every solution's distance to the set by a function of its initial distance, so a solution that starts in the set stays in it. Pre-attractivity brings solutions within any tolerance of the set after a uniform time, without requiring them to be complete. "Pre" fits a supplied, finite sequence of batches: nothing is claimed about batches that nobody supplies. Definition 3.6 is global over initial states, which the ring law cannot meet, and is used only for this separation. The local version with a basin of attraction is in chapter 7, which was not read for this question. The definition also asks for a closed set and the band is half-open: a target stated this way uses a closed part of the band, because at its upper edge a loss is not answered. |
+| Goebel, Sanfelice and Teel, §8.1, example 8.1, printed pp. 169–170 (PDF 184–185) | Weak invariance asks one solution to remain in a set, and strong invariance asks every solution. Regaining any single lost relation is the strong statement over the choice of relation. One evaluated loss is one solution. Definitions 6.19 and 6.25, which the passage cites, were not read for this question. |
+| Aubin, Bayen and Saint-Pierre, §10.9, propositions 10.9.1–10.9.2 and lemma 10.9.4, printed pp. 427–429 (PDF 450–452) | "For which preparations does it hold?" is an inverse map from parameters to kernels, and the construction holds the parameter constant along the evolution. Relative capacity and relative pressure fail that premise: an answered loss multiplies the endpoints' capacity by 1.0366 and raises their relative pressure. The band is therefore a set of initial states. Only the thresholds, weights and factors are parameters. Lemma 10.9.4 also orders the answers: an invariance kernel can only shrink when the admitted evolutions grow. The band for any single loss therefore lies inside the band for one declared loss, and a second loss can only narrow it. |
+| Ehrig, Ehrig, Prange and Taentzer, §3.3, definition 3.15, fact 3.18 and theorems 3.20 and 3.24, printed pp. 47–53 (PDF 53–59) | Two steps are parallel independent when neither deletes what the other's match uses. They can then be applied in either order, or together, with the same result. At the level of base choices every pair of steps of a batch in the band has that form: Coherence writes only its member's stored pressure, which Resonance does not read, and the two Resonances read and write disjoint neighborhoods. Below the band a neighbor's Resonance reads what the endpoint's Resonance writes. The theorems are stated for typed graphs and their proofs are deferred to chapter 5. Attribute writes need the attributed version of §9.3. Neither was read for this question. The TNFR statement stays with the [guarded-action analysis](STRUCTURAL_OPERATORS.md#operator-contextual-rewriting). |
+| Cross and Greenside, §11.2, printed pp. 414–419 (PDF 430–435) | An excitable system rests at a state that is stable to small perturbations and answers a finite one with a large excursion before it returns. The three positions of the band read the same way: below it members act whether or not anything is lost, as in the oscillatory case, inside it the ring rests and answers, and above it the ring does not answer. In the bistable case the excursion ends at a different rest state, as the repaired ring does with its moved phases and raised capacity. The source is a fast–slow reaction–diffusion flow. No time-scale parameter or recovery variable is imported. |
+
+Two earlier readings apply unchanged. Aubin et al., definitions 2.10.2 and
+2.11.2, separate what one evolution achieves from what every evolution must
+achieve ([earlier locators](#bibliographic-omission-and-occurrence)).
+Golubitsky and Stewart, definitions 1.7–1.8, give the symmetry check
+([relabeling](#bibliographic-origin-joint-resonance)). The ring with one
+relation removed keeps one reflection, which exchanges the two endpoints. If
+every consumed rule respects it, phase reflection included, the two
+endpoints must act alike. That has to be verified for each rule before it is
+used.
+
+A third earlier source was read again. Zaatiti et al., definitions 5–7 and
+theorem 2, printed pp. 129–130 (PDF 6–7), call a fault diagnosable when no
+two executions give the same observation, however long one waits, while
+exactly one of them contains the fault. A ring that has lost a relation and
+a path prepared with the same stored state are one graph with one state, so
+every member reads the same index and the same degree in both. Neither
+trigger therefore identifies a loss: each answers an observation. "Detects
+the loss" holds only inside a declared family of preparations and events in
+which a loss is the only event that produces that observation. A moved
+neighbor phase lowers the same alignment term without a loss, and a
+refreshed pressure maximum moves the index of every member.
+
+**What they do not cover.** The question has a form that distributed
+computing studies as recovery from a fault: a set of legitimate states, a
+class of faults, and separate obligations of closure and convergence. No
+local source treats it. A search of the 22 local files for the vocabulary of
+self-stabilization, fault containment, fault tolerance and legitimate states
+found three incidental mentions of fault tolerance. Newman, §15.1 and the
+opening of §15.2, printed pp. 569–572 (PDF 582–585), treats resilience as
+percolation: which nodes stay connected after nodes or edges are removed.
+Nothing there regains a removed relation. Four open primary papers were read
+for the missing form.
+
+| Open primary source and passage read | What it changes in step 1 |
+| --- | --- |
+| Dijkstra, [*Self-stabilizing systems in spite of distributed control*](https://www.cs.utexas.edu/~EWD/transcriptions/EWD04xx/EWD426.html), Commun. ACM 17(11), 643–644, 1974. The definition, the central daemon and the remark on identical machines, in the author's transcription EWD 426. | A system is self-stabilizing when it reaches a legitimate state in finitely many moves from any initial state, whichever enabled move a central daemon selects next. In his legitimate states a privilege is always present, so a legitimate state is not a state of rest. He reports that not all machines could be identical: each of his ring solutions has a distinguished machine. The ring law is not self-stabilizing in that sense. At the level of base choices the algebra already names states that it does not leave, such as a population of equal capacities with one ring relation lost, where no member answers. The claim is the weaker one of recovery from a declared class of losses, starting in a declared set. The visit order of a batch is a daemon, and order independence in the band is a statement for every choice it can make. |
+| Gouda, [*Multiphase stabilization*](https://courses.csail.mit.edu/6.895/fall02/papers/Gouda/ieee.pdf), IEEE Trans. Softw. Eng. 28(2), 201–208, 2002. Sections 1–5, printed pp. 201–205. | A fixed point is a state in which no action is enabled. Closure of a predicate and convergence from one predicate to another are defined separately, and a recovery can pass through intermediate predicates, each closed under the actions of its phase. The silent ring is not a fixed point: Coherence executes at every member in every batch and contracts the stored pressure. "Silent" must therefore be a closed predicate on choices, support and phases, not the absence of action. Its closure has to hold for every batch that an evaluation supplies, lag-forced operators included. The answer also has phases, after the loss, after the two Resonances and after the stage, and each needs its own predicate. The recovery procedure of section 3 is invoked periodically, whether or not a fault has occurred, and works by withholding the actions of later phases. It is transparent in a fault-free state. The supplied batch followed by the stage is a schedule of that kind, and silence on the intact ring is its transparency. The schedule is supplied in both cases. |
+| Dolev and Herman, [*Superstabilizing protocols for dynamic distributed systems*](https://doi.org/10.4086/cjtcs.1997.004), Chicago J. Theor. Comput. Sci. 1997, article 4. Abstract, sections 1–1.1, paragraphs 2-8 to 2-10 and section 3, printed pp. 1–3 and 7–9. | From a legitimate state followed by one topology change of a declared class, a passage predicate must hold at every state until legitimacy returns. Definition 1 also requires the protocol to be self-stabilizing, which the ring law is not, so only this second clause can be claimed. Two measures rank the answer: the superstabilization time in rounds, and the adjustment measure, the largest number of processors whose legitimacy-relevant state differs between the state after the change and the legitimate state reached. Their processors are told of the change: an interrupt statement runs at the processors incident on it. On a ring the degree-one condition plays that role. The rule without it has to detect the loss from state. Step 3 can state its gates as a passage predicate: no chord, every existing relation inside the phase limit, and Resonance at no member other than the two endpoints. It can report both measures. The algebra predicts one batch with one stage. That stage moves the phases of four members, the two endpoints and their remaining neighbors, and the answer writes the form, capacity and stored pressure of the two endpoints. Paragraph 3-2 handles several changes only when each is completely accommodated before the next, which asks every answer to end in a legitimate state. The [second-loss algebra](COUPLING_COMPOSITION.md#ring-repeated-loss) says that at six members it does not: the repaired ring is silent and does not regain that relation a second time. |
+| Ghosh and Gupta, [*An exercise in fault-containment: self-stabilizing leader election*](https://doi.org/10.1016/0020-0190%2896%2900121-4), Inf. Process. Lett. 59, 281–288, 1996. Sections 1–3, printed pp. 281–285. | Fault containment adds an efficiency requirement to stabilization: during recovery from a single fault only a few processes execute recovery actions. On their oriented ring only the faulty node and its two neighbors change state, in constant time. Their fault corrupts the state of one process and leaves the links intact, so the transfer to a lost relation is by analogy. They note that the interrupt of Dolev and Herman is unavailable when nothing signals the fault, and they use none: the fault enables a guard at the process where it occurs. That is the detection on which the rule without the degree-one condition relies, with the index drop as the enabled guard. Their first design contains a single fault but deadlocks when every process has an enabled guard: nothing moves although the state is not stable. At the level of base choices a ring above the band with one relation lost is a state of that kind, since no member answers and the relation stays absent. The arms below and above the band test the two ways of leaving the legitimate set. |
+
+**Reading limits.** The four open papers were read in copies hosted by an
+author, a course site or a journal archive. The 1974 paper was read through
+an automated fetch of the author's transcription, which returned the
+passages named above as quotations. No copy of it is kept and its journal
+pages were not checked. The other three were read as text extracted from the
+fetched files, which have 8, 42 and 8 PDF pages and SHA-256
+`412d0e352a2e44a43857f53f9f830a5e0cfbec4e3ff8550e49314a0458e96d23` (2002),
+`0613a3bdf5ab532c7120937813d98c953145e9bdcb05613ecbb720c6c6b53d43` (1997) and
+`01ae02fb241e6222a7a28e810865f72eea6fbd2cd79f0621c0e7609a3eb7bfba` (1996).
+The 1996 paper is a scanned copy whose extraction garbles its guards and
+figures, so only its prose was used. Sections 4–7 and the appendices of
+Dolev and Herman and sections 6–8 of Gouda were not read. The correctness
+proof of Ghosh and Gupta, section 4, was not checked. Three
+sources that a search proposed were not obtained and are not consumed: Arora
+and Gouda, *Closure and convergence* (1993), whose proposed copy held the
+2002 paper above; Ghosh, Gupta, Herman and Pemmaraju, *Fault-containing
+self-stabilizing distributed protocols* (2007), whose proposed copy held the
+1996 paper above; and Dolev, Gouda and Schneider, *Memory requirements for
+silent stabilization* (1999), which is behind a paywall.
+
+The local hybrid-systems and graph-transformation files match their
+[recorded hashes](#bibliographic-hybrid-guarded-lifecycle). The viability
+and pattern-formation files have SHA-256
+`8232dafd6a83b1bf3023640c0fe11d35ced215bf471838e4753859fb456e19cb` and
+`1ea446017003928c8b9e07e5ba4cc714fb0e8a645f9b340fce47e276dbb165a2`. The
+network and diagnosability files, 793 and 20 PDF pages, have
+`47ca3a1cefe43888ed5f93e2b0e49cb71ec2b915c8be040fb5c774f2d742413e` and
+`1c1f0785fff7ce1e902744f1a21dcdc104348d56e7b08d7bb4ddcc07f33bbc18`. Their
+two passages were read as extracted text only. Rendered checks used hybrid
+PDF page 60, viability PDF pages 451–452,
+graph-transformation PDF pages 53 and 56 and pattern-formation PDF page 434.
+Extracts, rendered pages and the three fetched files remain private under
+`bibliografia/.reading-ring-loss-20261202/`.
+
+**Source decision.** The local sources cover the set-valued statement, its
+quantifiers, the order of the steps, the distinction between a parameter and
+a prepared state, and what a trigger can identify. Recovery from a topology
+change was not covered, and the four open papers cover it for step 1. No
+further book is needed now. Two additions become useful under named
+conditions. A text with the daemon taxonomy and the standard proof
+techniques, such as Dolev's
+*Self-Stabilization* (2000) or Altisen, Devismes, Dubois and Petit (2019),
+would be needed if an evaluation had to cover arbitrary initial states or
+unfair visit orders. The literature on winding states of ring oscillator
+networks, their basins and their behavior under line removal, such as Wiley,
+Strogatz and Girvan (2006) and Coletta, Delabays, Adagideli and Jacquod
+(2016), and the review of adaptive dynamical networks by Berner, Gross,
+Kuehn, Kurths and Yanchuk (2023), concern continuous comparison laws and
+wait with them. None of these was read.
+
 <a id="unequal-receipt-memory"></a>
 ### What can each member carry from the first unequal OZ through a silent vote?
 
@@ -1601,7 +1713,7 @@ These are method choices for the program, not separately activated studies.
 
 No verified implementation error or obsolete shared kernel was found in this
 review. The warranted optimization is method routing and sharper transfer
-conditions, not speculative code replacement. The physical-readiness record
+conditions, not speculative code replacement. The foundation record
 and all source-specific mathematical verdicts retain their existing scope.
 
 <a id="bibliographic-emergence-opportunities"></a>
@@ -2434,3 +2546,137 @@ input, nonlinear phase/form, hybrid switching or autonomous maintenance
 theorem. Those are potential consumers of the method only after their
 additional state, clock, source and error premises are established.
 It changes no selection of the research program.
+
+## The historical founding document and the floor rule set
+
+The owner pointed on 2026-12-03 to the historical `TNFR.pdf` as the source
+of the original idea of the paradigm. The reading used the local text
+extraction of an earlier session and covered the passages below. It is a
+reading of a historical text: its statements orient questions and replace
+no operator contract and no proof.
+
+### Reading scope
+
+| Passage | Pages | What it states, as read |
+| --- | --- | --- |
+| Resonance as founding law | 23-24 | A node persists by resonance, a frequency and a phase shared with other nodes. A pure resonance is the most stable coupling. |
+| Frequency, phase and form | 26-27 | The frequency is the rhythm of reorganization. The phase is the relation in time that a node keeps with others and decides whether they can couple. The form is the coherent configuration. A change of phase leaves form and frequency. |
+| Life cycle and thresholds of a node | 43-45, 62-63 | Activation, stabilization, propagation, mutation and collapse. A minimum threshold of existence, and thresholds of stability, mutation and collapse on the variation of coherence. |
+| Nodal equation | 57-66 | The rate of change of the form is the structural frequency times the reorganization gradient, the change of the coherence of the node relative to its environment. |
+| The thirteen glyphs | 78-125 | A function, activation conditions and a formal expression for each. Resonance: the phase of the field tends to that of the node. Coupling: a small phase difference and similar forms. Transition: activation when the variation of coherence falls below a threshold. Expansion: derived nodes in phase with their origin. Contraction: several forms condensed into one pulse. |
+| Mathematical formalization | 208-212 | The structural frequency as coherent events per unit time. The reorganization gradient as the change of the internal structure of the node per unit time. Activation above a threshold of coherence. |
+| Units | 228-229 | The phase of a node as the stage of the glyph cycle in which it stands, and the phase difference of two nodes as the difference of their stages. |
+
+About a tenth of the document was read. Its figures, its applications and
+its chapters on symbol, mind and devices were not.
+
+### What the reading changes
+
+Three statements of the document meet results of the
+[floor rule set](FLOOR_EMISSION_ORGANIZATION.md). Its structural frequency, events per unit time, is
+the emission rate of a unit, which is proportional to its capacity. Its
+phase, the stage of a node in its own cycle, is the
+[angle of the form](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-phase). Its thresholds read the
+reorganization of a node and not the level of its form, and that reading
+of the floor is examined as a [variant](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-pressure-floor): with it equal related
+units emit together, where the floor on form holds them apart.
+
+Several registered operators do other things than the functions that the
+document gives their glyphs: Expansion and Contraction dilate form and
+capacity, Self-organization writes pressure and nests a node, Mutation
+translates phase. The document states those functions without a law, so
+the difference selects nothing by itself. It marks where a result of the
+set can be compared with the original intent.
+
+## Relaxation oscillators and the floor on pressure
+
+The owner recalled on 2026-12-03 that the local bibliography can orient the
+line beyond the founding document. For the [floor on pressure](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-pressure-floor) the
+reading was of Pikovsky, Rosenblum and Kurths, *Synchronization*, extracted
+locally from the pages below.
+
+### Reading scope
+
+| Passage | Pages (PDF) | What it gives |
+| --- | --- | --- |
+| Section 3.3, relaxation oscillators under forcing | 71-75 (93-97) | Three ways to act on an integrate-and-fire oscillator: resetting pulses, a variation of its threshold and a variation of its natural frequency. A pulse can only shorten the period, locking sets in within a few cycles, and among pulse-coupled relaxation oscillators the fastest one dominates. |
+| Section 8.3, two relaxation oscillators | 232-235 (254-257) | The firing map of two oscillators that pull each other at their firings, and the return map as its double iteration. A firing that carries the other over its threshold makes both fire together. With a rise that is concave down the smooth part of the return map expands, so firing together is the only attractor. Unequal oscillators lock with one coinciding firing in each period. |
+| Section 12.3.3, populations | 290-291 (312-313) | For a globally coupled population of such oscillators the starts that never synchronize have measure zero. |
+
+### What the reading changes
+
+The floor on pressure is a variation of the threshold of a unit by the
+forms of its relations. The firing map of section 8.3 is the method of
+[Proposition 24](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-pressure-floor): the window in which an emission opens the other
+unit is its plateau, and the slope of the map at the alternating state
+decides whether that state attracts. The set differs from the model of the
+book in two ways that the proposition keeps. Its relations also act between
+events, through the flow, and a joint emission leaves the two forms unequal
+by a difference that the flow then contracts. The statement on populations
+is for global coupling. On the supports of the set a common emission is an
+observation. The lockings of unequal units at ratios of whole numbers,
+with one coinciding emission in each period, are those that section 8.3
+describes for unequal oscillators, and the rule that the fastest unit
+dominates is the tolerance of Proposition 26.
+
+## State-dependent supports and the creation of relations
+
+For the [relations that Coupling creates under the floor on pressure](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-pressure-floor)
+the reading was of Ashwin, Bick and Poignard,
+[State-dependent effective interactions](https://arxiv.org/abs/1904.00626),
+in the preprint held locally.
+
+### Reading scope
+
+| Passage | Pages | What it gives |
+| --- | --- | --- |
+| Introduction | 1-3 | A coupling function that vanishes on an interval of phase differences makes the interactions depend on the state. The structural graph says which interactions are possible, and units can decouple and recouple along a trajectory. |
+| Definition 4 and Lemma 1 | 8-9 | The effective coupling graph at a state: the pairs of the structural graph whose phase difference lies outside the dead zones. It is a subgraph of the structural graph and it follows the symmetries of the state. |
+| Section 4, Definition 8 and Propositions 7 and 8 | 16-17 | A graph is stably realised when an attracting open set of states has it as its effective graph, so that it stops changing along the trajectories that start there. A graph with a spanning tree directed away from a root can be stably realised at a common rhythm. |
+
+Sections 3 and 5, on the graphs that a coupling function can realise and
+on networks of two and three oscillators, were not read beyond their
+statements.
+
+### What the reading changes
+
+The medium of the assembly is a structural graph and the gate of U3 a live
+zone of a quarter turn on each side. The source asks of an effective graph
+on which states it stops changing. That is the question of the
+[third statement of Proposition 28](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-pressure-floor): among equal units
+the created support stops changing when its components emit as one and
+the pairs of the medium between them stand outside the gate, an open
+condition on their offsets. The set differs from the source in three
+ways. A created relation stays when its two units leave the gate, so the
+support is not the effective graph of the present state. The registered
+admission relates only units of two components, so the support is a
+forest. And the source takes equal frequencies, while in the set unequal
+rates are what carries two pieces into the gate. Every relation of the
+set acts both ways, so each created tree holds the directed spanning tree
+that the source asks of a graph realised at a common rhythm. That a tree
+of the set reaches one emission is observed and not derived from the
+source.
+
+## Events at one instant in the cycle
+
+For the [cycle of Emission, Coherence and Dissonance](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-cycle)
+the reading was of Goebel, Sanfelice and Teel, *Hybrid Dynamical Systems*,
+definitions 2.4 and 2.5 with the remarks that follow them, printed
+pp. 28-29 (PDF 43-44), read again for this question.
+
+| Passage | What it gives |
+| --- | --- |
+| Definition 2.4 | A hybrid arc is a function of a time and of a count of jumps, so several jumps can share one time. |
+| Definition 2.5 and its remarks | An arc is eventually discrete when it ends with at least two points at one time. A complete arc of that kind is Zeno: it jumps without end at one instant. |
+
+### What the reading changes
+
+A Dissonance that opens a related unit gives a further event at the same
+time. The research law and its model record it as a separate event with
+the same clock, which is the count of jumps of the source. The source
+names the outcome to rule out, a run that jumps without end at one
+instant. [Proposition 29](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-cycle) bounds
+the Dissonances of a unit by its Coherences plus two. Each further event
+of an instant carries an Emission and its Coherence, so that bound does
+not close the question. The runs had two events at one instant at most,
+and no bound is proved.

@@ -44,6 +44,7 @@ from ..rng import validate_graph_seed
 from ..types import EPIValue, Glyph, NodeId, TNFRGraph
 from ..utils import angle_diff, get_nodenx
 from . import definitions as _definitions
+from ._capacity_rails import resolve_capacity_rails
 from ._epi_domain import require_real_scalar_epi, validate_affine_epi_graph_input
 from ._mutation_stage_kernel import _finite_scalar as _mutation_scalar
 from ._mutation_stage_kernel import propose_mutation_stage
@@ -1407,7 +1408,10 @@ def _op_RA(node: NodeProtocol, gf: GlyphFactors) -> None:  # RA — Resonance
         neigh and abs(epi_bar) > RA_RUNTIME_AMPLIFICATION_TRIGGER
     )
     vf_before, proposed_vf = resonance_capacity_proposal(
-        raw_vf, vf_boost, active=amplification_active
+        raw_vf,
+        vf_boost,
+        active=amplification_active,
+        rails=resolve_capacity_rails(node.graph),
     )
 
     # Track network C(t) before RA if enabled (optional telemetry).  This starts
@@ -1500,7 +1504,10 @@ def _op_SHA(node: NodeProtocol, gf: GlyphFactors) -> None:  # SHA — Silence
     from .al_sha_stage_proposals import silence_capacity_proposal
 
     _, proposal = silence_capacity_proposal(
-        _raw_runtime_value(node, ALIAS_VF, "vf"), factor
+        _raw_runtime_value(node, ALIAS_VF, "vf"),
+        factor,
+        # A graphless protocol object takes the declared default rails.
+        rails=resolve_capacity_rails(getattr(node, "graph", {})),
     )
     node.vf = proposal
 
@@ -1647,6 +1654,7 @@ def _make_scale_op(glyph: Glyph) -> GlyphOperation:
             ),
             clip_mode=node.graph.get("CLIP_MODE", "hard"),
             clip_soft_k=node.graph.get("CLIP_SOFT_K", DEFAULTS["CLIP_SOFT_K"]),
+            capacity_rails=resolve_capacity_rails(node.graph),
         )
 
         from ._argument_validation import require_list_sink
