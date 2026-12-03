@@ -119,10 +119,13 @@ prerequisite for every foundation question. Independent empirical testing
 remains necessary for a physical explanation, including one whose microscopic
 coordinates are accessible only through collective responses.
 
-The [four foundation prerequisites](RESEARCH_PROGRAM.md#foundational-pillars)
-block new physical mapping studies until their evidence and review are
-complete. The physical target or a suggestive historical passage cannot
-override that prerequisite. The admissible work in the meantime concerns
+The [four foundational pillars](RESEARCH_PROGRAM.md#foundational-pillars)
+state what a foundation must resolve; their recorded resolutions cover one
+prepared organization. A
+[physical comparison](RESEARCH_PROGRAM.md#physical-mapping-prerequisite)
+starts through the program's selection and states the premises it consumes
+beyond that scope. The physical target or a suggestive historical passage
+establishes none of them. Foundation work concerns
 structure, causal dynamics, observation, identity and model discrimination.
 
 In that work, identity, activity and periodicity have separate observations.

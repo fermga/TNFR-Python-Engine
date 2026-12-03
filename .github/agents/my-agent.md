@@ -17,30 +17,29 @@ fundamental law remains open.
 
 The [matter-emergence hypothesis] asks whether persistent organizations under
 one justified complete dynamics can account for observed physical properties.
-It orients the work and is not under evaluation. The tree keeps what concerns
-the structure and dynamics of the paradigm directly; physical correspondences,
-comparison laws, arithmetic and applications are retired until that base is
-developed and return through the program's selection. Never promote a
+It orients the work; a selected physical comparison evaluates only the claim
+it froze. The tree keeps what concerns
+the structure and dynamics of the paradigm directly; retired physical
+correspondences, comparison laws, arithmetic and applications return through
+the program's selection. Never promote a
 diagnostic label, supplied circuit law or illustrative particle profile into a
 derived physical identification.
 
-**Mandatory foundation prerequisite.** A fundamental-physics mapping, analogy
-campaign, particle identification or experimental fit may start or extend only
-when the four [foundation prerequisites] are resolved with scoped evidence and
-review and a separate independent final readiness review binds all four current
-resolutions and the current program and covers the proposed task. A `resolved`
-pillar admits only its reviewed mathematical scope, not universal foundations
-or a later acquisition, interaction or physical claim; valid resolutions without
-the final review still block mapping. Before such work, read
-`theory/research_prerequisites.json` and run
-`python scripts/check_research_prerequisites.py --require-physical-mapping`.
-A nonzero result prohibits the work: continue the active foundation question.
-Never bypass it by calling a mapping an illustration, assigning a physical
-label or editing readiness metadata without its evidence. Historical physical
-studies are context; their existence does not activate them. Mathematical work
-in `src/tnfr/physics/` remains allowed; a package name is not a physical
-identification. The program owns the sole active task; the JSON record owns
-readiness evidence, not another queue.
+**Physical comparison.** A fundamental-physics mapping, analogy campaign,
+particle identification or experimental fit is admitted research: it starts
+when the [research program] selects it and follows P1-P5 in §5 with an
+independent model and measurement bridge. The four [foundational pillars] keep
+reviewed resolutions for one prepared organization. A `resolved` pillar admits
+only its reviewed mathematical scope, not universal foundations or a later
+acquisition, interaction or physical claim, so a comparison states the premises
+it consumes beyond that scope. `theory/research_prerequisites.json` records the
+pillar evidence and `python scripts/check_research_prerequisites.py` verifies
+its integrity; neither gates a task. A comparison is not a result until its
+frozen protocol is evaluated: never present a mapping as established by
+assigning a physical label or calling it an illustration. Historical physical
+studies are context; their existence does not activate them. A package name
+such as `src/tnfr/physics/` is not a physical identification. The program owns
+the sole active task; the JSON record owns pillar evidence, not another queue.
 
 Justify canonical structure and dynamics against definitions, hypotheses,
 derivations and counterexamples; neither a manuscript nor a runtime registry
@@ -179,7 +178,10 @@ and `alias.py` attribute access. Invalid authoritative values cannot fall
 through to another alias. Reject nonfinite inputs, Boolean physical scalars or
 clocks, and nonzero values lost during materialization; finite inputs still
 require representable output arithmetic. Reuse shared Boolean parsing and
-parameter resolution instead of competing defaults.
+parameter resolution instead of competing defaults. `operators/_capacity_rails.py`
+owns the configured capacity rails where operators write capacity: from
+inside `[VF_MIN, VF_MAX]` a proposal beyond a rail is the rail, and neither
+rail is a derived constant.
 
 Pressure support differs by channel: EPI uses conductance weights; phase,
 capacity and degree contrast use unique outgoing neighbors, including
@@ -234,7 +236,6 @@ Read the linked result and its limits, check the required evidence is
 available and complete any listed documentation prerequisite. Run
 `python scripts/check_research_prerequisites.py` with the verified isolated
 interpreter. This checks the foundation record and its evidence associations.
-Physical mapping requires the separate readiness review in §1.
 
 When a question closes, keep the result and its scope in the responsible
 chapter. Update the program with the next question justified by the global
@@ -464,7 +465,7 @@ Detailed admission and verification belong to the linked contracts.
 [structural field guide]: https://github.com/fermga/TNFR-Python-Engine/blob/main/docs/STRUCTURAL_FIELDS_TETRAD.md
 [research program]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#research-current-question
 [published evidence selection]: https://github.com/fermga/TNFR-Python-Engine/blob/main/artifacts/github-consolidation-20261030/PUBLIC_EVIDENCE_README.md
-[foundation prerequisites]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#foundational-pillars
+[foundational pillars]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#foundational-pillars
 [theory-to-execution map]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/THEORY_TO_EXECUTION.md
 [Glossary]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/GLOSSARY.md
 [Architecture]: https://github.com/fermga/TNFR-Python-Engine/blob/main/ARCHITECTURE.md

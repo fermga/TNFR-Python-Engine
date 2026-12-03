@@ -14,7 +14,7 @@ to run it. Use the chapters below for definitions, derivations and scope.
 | --- | --- |
 | What are the state, complete laws and levels of evidence? | [Conceptual core](CONCEPTUAL_CORE.md), with the [glossary](GLOSSARY.md) for definitions and dependencies |
 | What makes a collection an organized object? | [Emergence and ontology](EMERGENT_ONTOLOGY.md): formation, identity, maintenance and collective prediction |
-| What would justify a physical interpretation? | The [four foundation prerequisites](RESEARCH_PROGRAM.md#foundational-pillars) come first. Physical correspondences are retired until the paradigm is developed; the [earlier atlas](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md) is kept in history |
+| What would justify a physical interpretation? | A [physical comparison](RESEARCH_PROGRAM.md#physical-mapping-prerequisite) that the program selects, with its own model, measurement bridge and frozen protocol. The [four foundational pillars](RESEARCH_PROGRAM.md#foundational-pillars) record what the foundation has resolved; the [earlier atlas](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md) is kept in history |
 | What do the thirteen operators and their grammar allow? | [Operator expressivity](OPERATOR_EXPRESSIVITY.md) and [grammar](UNIFIED_GRAMMAR_RULES.md) |
 | What does the tetrad observe, and what can an operator reveal? | [Observing and probing](CONCEPTUAL_CORE.md#observing-probing-and-organizing), with an [engine example using pressure and EPI](THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity) |
 | Where are a result's implementation, contract and checks? | [Theory-to-execution map](THEORY_TO_EXECUTION.md) and [technical documentation](../docs/README.md) |
@@ -80,6 +80,7 @@ ownership. The catalog and compatibility routes below are generated.
 | --- | --- |
 | [Native operator dynamics](NATIVE_OPERATOR_DYNAMICS.md) | Maintained technical chapter |
 | [Finite-duration Emission proposal and native source competition](EMISSION_EPISODES.md) | Maintained technical chapter |
+| [Emission at a local floor: rhythm, relations and reception](FLOOR_EMISSION_ORGANIZATION.md) | Maintained technical chapter |
 | [Native collective calculus](NATIVE_COLLECTIVE_CALCULUS.md) | Maintained technical chapter |
 | [Aggregate operators and native transitions](NATIVE_AGGREGATE_OPERATORS.md) | Maintained technical chapter |
 | [THOL pressure feedback](THOL_PRESSURE_FEEDBACK.md) | Maintained technical chapter |
@@ -141,6 +142,7 @@ ownership. The catalog and compatibility routes below are generated.
 | Chapter | Source |
 | --- | --- |
 | [Theory-to-execution map](THEORY_TO_EXECUTION.md) | Maintained technical chapter |
+| [Emergence ledger of the floor rule set](EMERGENCE_LEDGER.md) | Maintained technical chapter |
 | [Bibliographic methods for TNFR foundations](BIBLIOGRAPHIC_METHODS.md) | Maintained technical chapter |
 
 ## Published guide routes

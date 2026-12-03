@@ -1718,20 +1718,32 @@ for the result XML.
 
 The triangle cannot separate recovery of a lost relation from linking every
 compatible non-neighbor. The operator rules themselves indicate a support
-that can. The following is algebra on the recorded rules of Resonance (RA)
-and Coupling (UM) for one batch. The derivation used no engine call, and the
-same arithmetic reproduces the recorded phase steps of the triangle exactly.
-A later review reproduced the table with the proposal kernel on idealized
-rings of five to nine members, without committing a stage. A later
-evaluation treats both as prior information.
+with several non-neighbors, on which the phase limit admits only the lost
+partner. The law still links every compatible non-neighbor: on six or seven
+members the supplied phase arrangement leaves one. This section is algebra
+on the recorded rules of the default selector, Coherence (IL), Resonance
+(RA) and Coupling (UM). The derivations used no engine call, and the same
+arithmetic reproduces the recorded phase steps of the triangle exactly. The
+proposal kernel has also been read on idealized rings of five to nine
+members, without committing a stage, and reproduced the window table. No
+retained control records that reading. The
+[index and base-choice controls](../tests/operators/test_ring_loss_selector_band.py)
+read the Sense Index and the selector's base choice on idealized rings of
+five to eight members, with a three-member counter-case, and the stored
+index of the retained four-support record. They execute no operator. An
+[arithmetic model](../tests/operators/_ring_loss_executed_model.py) of the
+executed path imports no engine code, replays the retained joint repair
+record and holds the predictions of [the executed band](#ring-executed-band).
+The [evaluation](#ring-loss-evaluation) treated all of this as prior
+information and then executed the law on the declared rings.
 
 **Premises.** A ring of `n ≥ 5` members has unit phase winding, so
 neighboring phases differ by `δ = 2π/n`. One relation is removed. Both of
 its endpoints execute Resonance and request Coupling, and the other phases
 stay at their ring values during the batch. The factors are the defaults.
 Resonance moves a member toward the circular mean of its compatible
-neighbors by `κ = 1/(4π)`, `p = UM_theta_push = 1/(π+1)`, the phase limit
-is `π/2` and the link threshold is `π/(π+1)`.
+neighbors by `κ = 1/(4π)`. Coupling pushes by `p = UM_theta_push = 1/(π+1)`.
+The phase limit is `π/2` and the link threshold is `π/(π+1)`.
 
 **One batch.** Each endpoint has one remaining neighbor. Its Resonance
 moves it toward that neighbor by `κδ`. In the joint stage it moves a
@@ -1751,22 +1763,742 @@ values only lower it.
 | Members | `g_n` (rad) | Predicted outcome of one batch |
 | --- | ---: | --- |
 | 5 | 1.7359 | Beyond the phase limit. No link, whatever the forms and Sense Index. |
-| 6 | 1.4466 | Only the lost relation, at score 0.7698 for equal endpoints. The margin allows a combined form dissimilarity and Sense Index difference of 0.045. |
+| 6 | 1.4466 | Only the lost relation, at score 0.7698 for equal endpoints. The margin allows a combined form dissimilarity and Sense Index difference of 0.0448. |
 | 7 | 1.2399 | Only the lost relation, at score 0.8027. The margin allows 0.176. |
 | 8 | 1.0849 | The lost relation at 0.8273. A second neighbor now passes the phase limit at 1.4210 rad and scores 0.7738 for equal values, so chords can appear. |
 
-For `n ≤ 7` every second neighbor ends beyond the phase limit, so no chord is admitted. Under the assumed requests, six and seven members are therefore predicted to regain the removed adjacency and no other edge. As in the triangle, the endpoint is the presence of that pair at return: its weight is the score of the table, not the weight that the removed edge had, and both endpoints and their remaining neighbors have moved. It is not restoration of the former relation, and no identity criterion for the ring is assessed. The five-member ring used in the
+For `n ≤ 7` every second neighbor is beyond the phase limit at the stage
+snapshot, where the candidates are taken, and at return, so no chord is
+admitted. Under the assumed requests, six and seven members are therefore
+predicted to regain the removed adjacency and no other edge. With five
+members the pair is still a candidate at the snapshot, 1.4566 rad apart,
+and exceeds the limit at return: the stage executes and writes phases,
+capacities and pressures, and only the edge is omitted. As in the triangle,
+the endpoint is the presence of that pair at return: its weight is the
+score of the table, not the weight that the removed edge had, and both
+endpoints and their remaining neighbors have moved. It is not restoration
+of the former relation, and no identity criterion for the ring is assessed.
+The five-member ring used in the
 [native foundation account](nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision)
 is predicted not to regain a lost relation under this operator law. That
 account concerns a different law, state and perturbation, and the two
 statements are not comparable without a derived connection.
 
-**What the derivation leaves open.** It takes every non-neighbor of a requesting endpoint as a candidate of its search and compares equal Sense Index at the two endpoints; an evaluation declares the candidate count and mode under which the first holds, and which observation of the index the link score reads: a stored index measured before the batch, or the one that the default `UM_ABSENT_SI_POLICY` rebuilds from the stage state when none is stored. The native selector reads the stored index and its declared baseline. It also assumes the requests. A leaf
-requests only when its own Resonance executes and changes its form. That
-needs a form contrast with its remaining neighbor, while the link score
-needs nearly equal form and Sense Index at the two endpoints, and the
-native selector must choose Resonance at both. Whether one prepared ring
-meets these conditions together is not derived here. An intact ring has no
-leaf and receives no request. An open chain has a leaf at each end while
-intact, so its ends can request on every batch and it is not a candidate
-fixed support of this law.
+<a id="ring-path-closure"></a>
+### An earlier closure of a path with ring phases
+
+Closing such a path by Coupling is not new. A
+[single default Coupling stage](nodal/FORCED_PHASE_LOCKING.md#prospective-default-coupling-event-and-policy-control)
+on one end of a five-node path with phase steps `2π/5` added exactly the
+edge to the other end and left a cycle of winding one. Lowering the
+candidate's Sense Index, or disabling functional links, suppressed that
+edge. The event had one supplied target and no Resonance, so its closing gap
+was `δ(1 + q) = 1.4083` rad. Under the present law each endpoint's Resonance
+first moves it toward its remaining neighbor and both endpoints then push,
+which gives the 1.7359 rad of the table. The arithmetic is the same and the
+outcomes are opposite: that path closed, and five members under this law do
+not. The controls of that earlier event are retired with their sources, and
+this section uses only its arithmetic.
+
+In both cases the phase arrangement is supplied. In the exact model the
+proposals and merges of Coupling keep a common phase semicircle, so
+[they generate no winding from one](nodal/FORCED_WINDING_AND_WRITERS.md#33-a-common-phase-semicircle-obstructs-winding-generation-by-the-existing-maps),
+and a path with ring phases lies outside that class from the start. That
+owner does not cover the phase step of Resonance, which this law also
+executes.
+
+<a id="ring-loss-sense-index"></a>
+### The loss is local in the Sense Index
+
+The window assumes that both endpoints request. The retained law reads that
+from a graph label: it monitors only members of degree one. The loss is also
+visible in state that the native selector reads.
+
+The [Sense Index](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#sense-index-definition-information-loss-and-consumers)
+of a member is `α·u + β·(1 − disp) + γ·(1 − ρ)`, clipped to the unit
+interval. Here `u` is its capacity divided by the largest capacity in the
+population, `ρ` is the magnitude of its stored pressure divided by the
+largest one, and `disp` is the wrapped distance from its phase to the
+circular mean of its neighbors, divided by `π`. The default weights are
+`α = π/(π+1)`, `β = π/(π+1)²` and `γ = 1/(π+1)²`. Besides the two population
+maxima, the index of a member reads only its own stored capacity, pressure
+and phase and the phases of its own neighbors. With stored capacity and
+pressure held, removing one relation can therefore change the index only at
+its two endpoints, on any support.
+
+The retained four-support record shows this on the triangle. Its result XML
+stores the index of each member at the start of every arm, and the
+[index and base-choice controls](../tests/operators/test_ring_loss_selector_band.py)
+read it. In each cut arm the member that keeps both relations holds exactly
+its intact value, and the six endpoint values change by between −0.0076 and
++0.0074.
+
+On a ring with unit winding the change has one sign and one size. For
+`n ≥ 5` the two neighbors of a member sit at `±δ` and their circular mean is
+its own phase, so `disp = 0`. An endpoint of the removed relation keeps one
+neighbor at `δ`, so `disp = δ/π = 2/n`. Its index falls by
+
+`β·2/n`: 0.0733, 0.0611, 0.0523 and 0.0458 for five to eight members.
+
+The same controls check this drop, and its absence at every other member,
+on idealized rings. The statement needs `n ≥ 5`. In a three-member ring with
+unit winding the index rises, which the controls also check. With four
+members the neighbor resultant vanishes and its direction is rounding noise;
+no control covers that case. The statement also needs the stored pressure to
+be held. A pressure refresh after the loss could move the population
+maximum, and with it the index of every member.
+
+<a id="ring-selector-band"></a>
+### A band in which the selector answers the loss
+
+The law refreshes the stored index of every member from the stored
+capacities, pressures and phases at the start of its batch. The
+[default selector](../src/tnfr/dynamics/selectors.py) then fixes the base
+choice of every member from that stored index before the first dispatch. It
+chooses Coherence when the index is at or above `si_hi = 0.5`. Strictly
+between `si_lo = 0.25` and `si_hi` it chooses Resonance when `ρ` is at most
+`dnfr_hi = 0.133`, and Transition (NAV) above that. At or below `si_lo` it
+chooses Mutation (ZHIR), or Dissonance (OZ) when `ρ` exceeds `dnfr_hi`.
+
+Write `S = α·u + β + γ·(1 − ρ)` for the index of a ring member while the ring
+is intact. After one loss its two endpoints hold `S − β·2/n`. Consider
+members that share `u` and a `ρ` of at most `dnfr_hi`, in a population whose
+holders of the capacity maximum and of the pressure maximum choose
+Coherence. The first always does. When `S` exceeds `si_lo + β·2/n`, these
+members fall in one of three positions.
+
+| Position of `S` | Intact ring | After one loss | What detects the loss |
+| --- | --- | --- | --- |
+| Below the band: `si_lo + β·2/n < S < si_hi` | Resonance at every such member | Resonance at every such member | Only the degree-one condition. Without it these members request while the ring is intact, whenever their Resonance changes their form. |
+| Inside the band: `si_hi ≤ S < si_hi + β·2/n` | Coherence at every such member | Resonance at the two endpoints, Coherence at the others | The selector. The degree-one condition is not consumed. |
+| Above the band: `S ≥ si_hi + β·2/n` | Coherence at every such member | Coherence at every such member | Nothing. No member executes Resonance, no request arises under either rule and the relation stays absent. |
+
+At or below `si_lo + β·2/n` a loss takes its endpoints to the low branch of
+the selector, and at or below `si_lo` every such member is there. That range
+is not considered further.
+
+In relative capacity the band is `u_0 ≤ u < u_0 + 2/(n(π+1))`, with
+`u_0 = (si_hi − β − γ(1 − ρ))/α`. At `ρ = 0.1` this is `0.3486 ≤ u < 0.4451`
+for five members, `0.3486 ≤ u < 0.4290` for six and `0.3486 ≤ u < 0.4175`
+for seven. Printed bounds are rounded inward throughout this section. The
+controls cited above read these positions as base choices on idealized
+rings. The band is a property of the configured thresholds and weights, and
+it derives neither.
+
+**What the band asks of the population.** Two limits follow from the
+[node-wise bound](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#sense-index-capacity-bound)
+of the selector owner. The member that holds the largest capacity has base
+choice Coherence whatever its neighborhood, and a population of equal
+capacities chooses Coherence everywhere. A ring of equal capacities, with no
+larger capacity elsewhere in the population, is therefore above the band and
+cannot answer a loss. For six members at `ρ = 0.1` the band asks for a
+largest capacity between 2.34 and 2.86 times that of the members, and
+Resonance at the endpoints asks for a largest stored pressure at least 7.52
+times theirs. Both maxima are read over the whole graph, so their holder
+need not belong to the ring. This is the
+[graph-global control dependency](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md#sense-index-definition-information-loss-and-consumers)
+of the index. A node with no relation to the ring can move its members into
+or out of the band, and the selector is
+[not an autonomous realization](NATIVE_OPERATOR_DYNAMICS.md#native-selector-environment-inputs)
+on the ring's own state.
+
+A holder outside the ring is also a non-neighbor of every member, hence a
+link candidate of a requesting endpoint whenever its phase is inside the
+limit. Alone, with both maxima, it has index `α + β = 0.942`. For six
+members at `ρ = 0.1` in the band with silence afterwards, derived below,
+that is between 0.42 and 0.48 above the index that the score reads at an
+endpoint. For equal forms the score admits such a difference up to a final
+gap of 0.77 to 0.85 rad. An outside holder must therefore end more than
+0.85 rad from both endpoints, or differ in form, or be excluded from the
+candidates. Otherwise the stage adds a second edge. The holders of the two
+maxima belong to the prepared population, whether or not they are ring
+members.
+
+The acquired triangle is not a ring of this kind. A and C behave like
+members below the band: in the same record they executed Resonance and
+changed form in every arm, the intact one included, with stored indices
+between 0.29 and 0.38. Without the degree-one condition both would have
+requested on the intact triangle.
+
+**What the band supplies to the window.** Native Coherence writes only the
+stored pressure of its own member. When every member other than the two
+endpoints executes Coherence, the other phases and forms keep their values
+during the batch, which is the phase premise of the window. The two endpoint
+Resonances read disjoint neighborhoods for `n ≥ 5`, and every base choice is
+fixed before the first dispatch. The nodal state and the support at batch
+return then do not depend on the order of the nodes. Below the band the
+neighbors also execute Resonance, and the order enters. The requests still
+need the form contrast below, and what executes passes the conditions of
+[the executed path](#ring-executed-band).
+
+**Forms.** The request and the link ask opposite things of the forms. A
+member requests only if its own Resonance changes its represented form, so
+each endpoint needs a remaining neighbor with a different form. The link
+score is `½(1 − gap/π) + ¼(1 − d) + ¼(1 − |ΔSi|)`. Here `gap` is the final
+separation of the pair, `d` is the form difference
+`|x_a − x_b|/(|x_a| + |x_b|)` of the two endpoints after their Resonance,
+and `ΔSi` is the difference of their indices. A margin `m` of the
+equal-value score over the threshold therefore allows `d + |ΔSi| ≤ 4m`, which
+is the allowance of the table. In the band the two endpoints hold the same
+index when they share `u` and `ρ`, which leaves the whole allowance to `d`:
+0.0448 for six members and 0.176 for seven. In real arithmetic a ring whose
+forms are all equal sets no request, although its two endpoints execute
+Resonance. [Rounding can set one](#ring-executed-band).
+
+**The holder's own relations.** For six or seven members, a relation
+incident to the member that holds the largest capacity is not regained. That
+member's base choice stays Coherence, so only the other endpoint requests.
+The single-target stage ends `δ[1 + κ + q(1 − κ)]` apart, 1.2469 rad for six
+members. That allows 0.172, while the two indices differ by more than 0.35.
+For seven members the figures are 1.0688 rad, 0.285 and 0.36. If the
+capacity maximum is a ring member, two of the `n` relations are in this
+class.
+
+**Silence afterwards.** Silence in the next batch asks every member to be at
+or above `si_hi` again. The stage leaves the gap `g_n` at the re-created
+pair, `δ(1 − κ)(1 − p)` at each endpoint's other relation,
+`δ[1 + q(1 − κ)]` at the next relation on each side and `δ` elsewhere. These
+sum to one turn. Each endpoint's capacity is multiplied by `1 + 1/(8π)` by
+its Resonance, when the form of its neighbor exceeds `1e-9` in magnitude, and
+blended back toward that neighbor's by `1/(4π)` in the stage: a net factor
+1.0366 between equal capacities. Its stored pressure is multiplied by
+`1 − (1 − gap/π)/(2π)` at its final gap to that neighbor, 0.878 for six
+members and 0.873 for seven, while Coherence multiplies every other one by
+`π/(π+1)`. With these writes the lowest index of the next batch belongs to
+the endpoints' other neighbors, and the lower edge of the band rises to
+`u = 0.3652` for six members and `0.3628` for seven at `ρ = 0.1`.
+
+For six members with `0.3652 ≤ u < 0.4290` at `ρ = 0.1` the algebra
+therefore predicts four base choices and one stage in sequence: Coherence
+at every member of the intact ring, Resonance at the two endpoints after one
+loss, the single re-created pair, and Coherence at every member afterwards.
+The prediction holds for a relation between two members of the band, with
+the form conditions above and with no outside candidate inside the phase
+limit.
+
+<a id="ring-winding-reading"></a>
+### Reading the winding sector across the loss
+
+The [declared-cycle winding reader](../src/tnfr/physics/winding_certificates.py)
+gives the support and the phase arrangement an observation that does not
+pass through the link score. On the intact ring it reports winding one with
+a U3 margin of `π/2 − δ`. While the relation is absent the declared cycle
+does not exist and the reading is undefined, which is not a winding of zero.
+At return the gaps listed above sum to one turn and stay below `π`, so the
+reading is winding one again, with a U3 margin of `π/2 − g_n`: 0.1242 rad for
+six members and 0.3308 for seven. A chord would create further cycles, and
+each needs its own declared reading.
+
+This is an endpoint comparison across a support change. The loss removes the
+cycle and the stage creates one, and
+[the new period comes from the actual endpoint gap](nodal/FORCED_PHASE_LOCKING.md#the-new-period-comes-from-the-actual-endpoint-gap).
+A sampled winding sector classifies a candidate phase arrangement. It is
+[not a sufficient identity test](EMERGENT_ONTOLOGY.md#localized-identity-and-transport-on-a-supplied-support),
+and no identity criterion for the ring is assessed here.
+
+<a id="ring-repeated-loss"></a>
+### A second loss of the same relation
+
+One repair leaves the ring changed, and the same algebra bounds what a
+second loss of that relation can do. Suppose both endpoints request again
+with the other phases held. Write `G_k` for the separation of the pair after
+the `k`-th stage and `s_k` for the gap between an endpoint and its remaining
+neighbor. Then
+
+`G_k = G_{k−1} + [2κ + p(1 − κ)]·s_{k−1}` and `s_k = (1 − κ)(1 − p)·s_{k−1}`,
+
+from `G_0 = s_0 = δ`, so that `G_1` is the `g_n` of the table.
+
+| Members | `G_1` (rad) | `G_2` (rad) | `G_3` (rad) |
+| --- | --- | --- | --- |
+| 6 | 1.4466, regained | 1.7254, beyond the limit | |
+| 7 | 1.2399, regained | 1.4790, regained at score 0.7646 for equal endpoints | 1.6458, beyond the limit |
+
+The requests are not assured either. Each answered loss multiplies the
+endpoints' capacity by the net factor 1.0366 and leaves them closer in phase
+to their remaining neighbor, `s_1` in place of `δ`, so a second loss lowers
+their index by less. Their relative pressure has also risen, from the
+prepared `ρ` to `1.157ρ` for six members and `1.150ρ` for seven. In terms of
+the prepared `u`, at a prepared `ρ = 0.1`, the selector answers a second loss
+only below `u = 0.3915` for six members and `0.3837` for seven. Resonance,
+and not Transition, also needs a prepared `ρ` of at most 0.114. Three
+predictions follow at `ρ = 0.1`.
+
+- Six members with `0.3652 ≤ u < 0.4290` do not regain the relation a
+  second time. Below 0.3915 the stage executes and the pair ends 1.7254 rad
+  apart. Above it no member requests.
+- Seven members with `0.3628 ≤ u < 0.3837` regain it a second time, with a
+  U3 margin of 0.0918 rad and a form allowance of 0.024. Coherence at every
+  member afterwards also needs `u ≥ 0.3728`. Below that the endpoints' other
+  neighbors choose Resonance in the next batch.
+- Seven members with `0.3837 < u < 0.4175` stay silent with the relation
+  absent.
+
+Two margins are thin. At six members the pair is inside the candidate gate
+of the second stage by 0.0078 rad before it fails at return. At seven members
+the second neighbor misses that gate by 0.003 rad, and its score for equal
+values would pass the threshold. An evaluation counts both against its
+declared numerical allowance.
+
+These predictions assume that the selector decides the batch of the second
+loss. With the default lag limits that needs a declared batch position, as
+the next subsection states. A second loss elsewhere meets a ring that is no
+longer uniform and is not derived here. Neither is the continuation after a
+stage that leaves the pair absent.
+
+<a id="ring-executed-band"></a>
+### The band at the level of what executes
+
+The band above is a statement about base choices. This subsection follows
+the law from a base choice to what executes, and states the preparations for
+which the four steps are predicted to execute. It was written before any
+batch, operator or stage ran under this law on a ring with unit winding. The
+reading is retained as an
+[arithmetic model](../tests/operators/_ring_loss_executed_model.py) that
+imports no engine code. Its
+[controls](../tests/operators/test_ring_loss_executed_model.py) compare its
+literals with the configured defaults and replay the retained
+[joint repair record](#acquired-triangle-joint-repair). In the four arms of
+the triangle every visit, request, phase, capacity, pressure, form, stored
+index, score and weight agrees within `2e-14`. The same controls hold every
+number of this subsection.
+
+**From a base choice to an executed operator.** A batch refreshes the stored
+index and adds one to both lag counters of every node. It forces Emission
+(AL) where the first counter exceeds its limit, and otherwise Reception (EN)
+where the second does. It then fixes the base choice of every other node and
+visits the nodes in graph order: strict grammar first, direct dispatch
+second. Under the strict policy that the law requires, grammar admits the
+choice or raises. It never substitutes. The Mutation gate acts only on a
+requested Mutation (ZHIR). In a batch that the selector decides, the
+executed operator at every node is therefore its base choice, or the batch
+stops with its prefix applied.
+
+Four things can stop Coherence or Resonance on this path. A zero form with
+an empty history fails the initiation rule. A destabilizer debt above two
+fails the convergence rule for Resonance and Coupling. No other grammar rule
+names an earlier operator for these three, so a member's history enters
+only through that debt. Resonance needs a neighbor within `π/2`. Resonance
+also keeps the identity of its member: it stops when the blend would reverse
+the sign of the form, and when a neighbor with a larger form would replace
+the member's kind label. The native dispatch applies no other precondition
+of Coherence or Resonance.
+
+**The stage.** The law refreshes the stored index again and calls one stage
+on the requesters. Each requester needs a neighbor within the limit, a form
+of magnitude at least 0.05, a capacity of at least 0.01 and the admission of
+Coupling by the grammar. If one requester fails, the completed batch stays
+without any Coupling. The link candidates of a requester are all the nodes
+of the graph that are not its neighbors and lie within the limit at the
+snapshot, isolated nodes included. That is the default candidate count. A
+stored node sample would restrict it. The score reads the index refreshed
+before the stage. New edges enter the support in the order of the nodes.
+Coherence, Resonance, Coupling, the index and the selector
+read no edge weight, so the weight of the re-created edge does not enter a
+later batch or stage of the family below. Dissonance (OZ) reads it when it
+propagates pressure, and no member of the family chooses Dissonance.
+
+**The declared family.** Members share one capacity and one stored
+pressure. `u` and `ρ` are those two values relative to the population
+maxima.
+
+| Coordinate | Condition | What it secures |
+| --- | --- | --- |
+| Policy | Strict grammar that raises, preconditions enabled, the default selector, thresholds, weights, factors and lag limits, functional links with the default candidate count and no stored node sample, hard clipping of the form | The path read above |
+| Members | Six or seven, phases `2πk/n`, no kind label or one shared label, debt at most two | Unit winding, the identity gate of Resonance and the grammar |
+| Relative capacity | `u_0 + c/(n(π+1)) ≤ u < u_0 + 2/(n(π+1))`, with `c = 1 − (1 − κ)(1 − 3p/2) = 0.4129` | Coherence while intact, Resonance at the two endpoints, Coherence at every member afterwards |
+| Relative pressure | `ρ` below `dnfr_hi` | Resonance and not Transition (NAV) at the endpoints |
+| Forms | One sign. Each endpoint differs from its remaining neighbor. After their Resonance the two endpoints have magnitude at least 0.05 and a relative difference `d` within the allowance, 0.0448 for six members and 0.176 for seven | The two requests, the Coupling floor and the link |
+| Lag counters | Zero before the first batch | Three batches that the selector decides |
+| Holders of the maxima | One node outside the ring holds both. Its form has the opposite sign, or is zero with a nonempty history | Coherence at the holder in every batch, and no link to it at any phase |
+
+At `ρ = 0.1` the capacity band is `0.3652 ≤ u < 0.4290` for six members and
+`0.3628 ≤ u < 0.4175` for seven. It is the upper 79% of the base-choice
+band, of width `0.3832/n` at every pressure. Its lower edge is the Coherence
+cut of an endpoint's other neighbor in the batch after the stage. Below it
+that neighbor answers a loss that is already repaired.
+
+Inside the family the model predicts four steps.
+
+1. Intact batch. Coherence at every node. Every stored pressure contracts
+   by the same factor, so `u`, `ρ` and every index keep their values.
+2. Batch after the loss. Resonance at the two endpoints and Coherence at
+   every other node. Each endpoint changes form and requests.
+3. Stage. Both requesters are admitted. The only candidate of each inside
+   the ring is the other endpoint, 1.2139 rad away at the snapshot for six
+   members and 1.0405 for seven. The pair ends `g_n` apart and links at
+   `1 − g_n/(2π) − d/4`. The two endpoints hold the same index at that
+   moment, because both executed Resonance from equal values.
+4. Following batch. Coherence at every node.
+
+While the answer is in progress no other edge is added, every existing
+relation stays inside the limit and no member other than the two endpoints
+executes Resonance. The largest gap is `g_n`, at the re-created pair. If the
+form conditions hold at every relation, the four steps follow the loss of
+any one relation. Forms that alternate by a relative ±0.02 on six members
+meet them: `d = 0.0136` and the link passes by 0.0078.
+
+**Writes of one answer.** The two endpoints change form, kind label,
+capacity, pressure and phase. An endpoint without a label acquires the label
+of Resonance, and its form is stored from then on in the engine's serialized
+representation, which the shared scalar reader returns as the same signed
+value. Their other neighbors change phase. Every other node only has
+its pressure contracted by its own Coherence. The repaired ring is not a
+member of the family: its phases are no longer uniform and two capacities
+have grown. [A second loss](#ring-repeated-loss) meets that ring.
+
+**Order of the visits.** In the band, the nodal state and the support after
+the batch and the stage do not depend on the order of the nodes. Coherence
+reads and writes only the pressure of its own member. Each endpoint's
+Resonance reads its one remaining neighbor, which executes Coherence. The
+model gives one state for the 5040 orders of the seven nodes. Below the band
+neighbors execute Resonance on each other's writes, and the same orders give
+several states.
+
+**Where the maxima sit.** Three layouts differ.
+
+- *One node outside the ring holds both.* Its index is `α + β = 0.942`. It
+  executes Coherence in every batch and its pressure contracts at the
+  members' rate. It is a link candidate of a requester whenever its phase is
+  inside the limit at the snapshot. With a form of the members' sign it
+  links within about 0.8 rad of an endpoint. With a form of the opposite
+  sign, or a zero form, the form term of its score vanishes and the index
+  term is at most 0.144. Its score then stays below 0.644 at every phase,
+  against a threshold of 0.7585. The holder is not kept out of the
+  candidates. Its form keeps it out of the links.
+- *One member holds both, or only the capacity maximum.* That member chooses
+  Coherence in every state, because its index is at least `α`. Each of its
+  own two relations is answered by one request and is not regained: for six
+  members the pair ends 1.2469 rad apart with an allowance of 0.172, and the
+  two indices differ by 0.39. The other `n − 2` relations are regained in
+  the same capacity band.
+- *One member holds only the pressure maximum.* Its index,
+  `α·u + β·(1 − disp)`, has no pressure term. It chooses Coherence only for
+  `u ≥ 0.4177`, which is above the whole seven-member band at `ρ = 0.1` and
+  leaves the top 0.011 of the six-member band. Below that cut it executes
+  Transition on the intact ring. Above it, the loss of one of its relations,
+  or a stage that moves its phase, takes it to Transition. Transition writes
+  that member's stored pressure toward its capacity with a jitter, which
+  moves the pressure maximum and with it every index. This layout is outside
+  the family and is not derived further.
+
+**One request.** If only one endpoint's Resonance changes its form, that
+endpoint alone requests. The pair then ends `δ[1 + 2κ + q(1 − κ)]` apart,
+1.3302 rad for six members and 1.1402 for seven, and links with an allowance
+of 0.119 and 0.240. The requests and the final gap tell this case from the
+joint one.
+
+Equal forms do not withhold a request reliably. In real arithmetic the
+blend of two equal forms is that form. In binary64 it can differ in the last
+place, and that difference is a changed form: it sets the request for 0.3333
+and not for 0.3, and for about 15% of sampled values. A preparation declares
+a nonzero contrast, and equal forms are not a control of the request rule.
+
+**Five and eight members.** Five members end 1.7359 rad apart after two
+requests and 1.5963 after one. Both exceed the phase limit of 1.5708,
+whatever the capacities, pressures and forms. The stage executes and omits
+the edge: this is the obstruction for five. A uniform ring of eight regains
+the pair and, with alternating forms, also links each endpoint to a second
+neighbor at a score of 0.764.
+
+**Lag window.** With the default limits and zero counters the selector
+decides three batches: intact, loss and return. In the fourth, Reception is
+forced at every node. It writes forms and kind labels, so it leaves every
+index and later base choice unchanged, and it changes the form contrast that
+the request and the link read. A member without a label receives one from a
+forced Reception. A later Resonance at a member that an earlier Resonance
+labeled can then stop at the identity gate. One shared label avoids this.
+Silence is therefore a property of the batches that the selector decides. A
+preparation that consumes a batch, a longer horizon or a second loss in the
+same run needs declared limits or reset counters, with the forced operators
+in its derivation.
+
+<a id="ring-admission"></a>
+### Admission of a declared ring
+
+[`run_ring_loss_response`](../src/tnfr/research/resonance_coupling.py) opens
+the same batch, request and stage on a declared ring. Its admission reads
+the support only. The caller names the members in ring order and the nodes
+outside the ring. The graph must list exactly those nodes in that order,
+which fixes the order of the visits. Every edge joins two consecutive
+members, at most one of those relations is absent and an outside node has no
+relation. A ring has at least five members, so the five-member control and
+an eight-member ring are admitted like the family.
+
+Supplied relations carry unit weight. At most one relation may carry another
+weight, from the link threshold up to one. This is how a repaired ring
+enters a further batch: the weight of a re-created relation is an outcome of
+the stage, and neither that pair nor its weight is sent to the response as a
+target.
+
+The request rule is a declared choice. With the retained rule the nodes of
+degree one are monitored. Without the degree-one condition every member is
+monitored, whatever its degree. A node outside the ring never requests. The
+arbitration of several requests is the one of the triangle entry, which is
+unchanged. The response monitors the graph's own node objects, so the
+names that a caller passes need only be equal to them.
+
+Admission does not read the nodal state. The band, the forms, the labels and
+the holders of the maxima belong to the preparation that an evaluation
+declares. The
+[wiring controls](../tests/operators/test_ring_loss_response_support.py)
+replace the batch, the index refresh and the stage by stubs. They fix the
+admitted supports, the monitored nodes under each rule and the route of the
+requests to one stage, and they execute no operator on a ring. The retained
+triangle evaluators are consumed and are not run again. An evaluation that
+uses this entry reproduces their recorded outcomes as controls before it
+opens a reserved reading, as the
+[continuation workflow](../docs/guides/RESEARCH_EVIDENCE.md#continue-from-retained-records)
+requires.
+
+<a id="ring-loss-evaluation"></a>
+### Evaluation on prepared rings
+
+One evaluation read what executes on the family. This subsection and the
+[research program](RESEARCH_PROGRAM.md#research-current-question) declared
+it before any batch, operator or stage ran under this law on a ring with
+unit winding. The protocol was frozen after an independent review and the
+owner's approval, and the frozen evaluator ran once. The declaration
+follows as it was frozen, and then the result.
+
+**Law and preparation.** Every call is `run_ring_loss_response` with the
+rule without the degree-one condition, so every member is monitored. The
+policy is the one of the [declared family](#ring-executed-band), with zero
+lag counters, empty histories and one shared kind label. Members
+`m0 … m(n−1)` hold phases `2πk/n`, one capacity `u` and stored pressure 0.1.
+Forms alternate by a relative ±0.02 around 0.3 on six members and vary by
+±0.012 around 0.3 on five and seven. The maxima of capacity and pressure,
+both one, sit at one isolated node of phase zero and form −0.3 listed after
+the members, or at member `m0`. Every sequence starts from a newly built
+graph, which is compared with the declaration before its first call. No
+state, counter or cache passes from one sequence to another.
+
+| Arm | Preparation | Sequence | Prediction |
+| --- | --- | --- | --- |
+| `above` | 6 members, `u = 0.45`, maxima outside | Intact batch, loss of `m0–m5`, one batch | Coherence at every node in both batches. The relation stays absent |
+| `below` | 6 members, `u = 0.33`, maxima outside, single-request arbitration | Intact batch | Resonance and a request at all six members. The arbitration abstains and no stage runs |
+| `five` | 5 members, `u = 0.39`, maxima outside | Intact batch, loss of `m0–m4`, one batch | Both endpoints request and the stage executes. The pair ends 1.7359 rad apart and no edge is added |
+| `edge_high_out` | 6 members, `u = 0.4296`, maxima outside | Intact batch, loss of `m0–m5`, two batches | Coherence at every node in the three batches. The relation stays absent |
+| `edge_high_in` | 6 members, `u = 0.4284`, maxima outside | The same | The four steps: the pair is re-created at 0.766359 and every node executes Coherence afterwards |
+| `edge_low_out` | 6 members, `u = 0.3646`, maxima outside | The same | The pair is re-created. In the following batch `m1` and `m4` execute Resonance and request, and that stage adds no edge |
+| `edge_low_in` | 6 members, `u = 0.3657`, maxima outside | The same | The four steps |
+| `outside` | 6 members, `u = 0.397`, maxima outside | For each of the six relations: intact batch, loss, two batches | Resonance and a request at exactly the two endpoints, one stage that adds that pair at 0.766359 and no other edge, then Coherence at every node |
+| `inside` | 6 members, `u = 0.397`, maxima at `m0`, no node outside | The same six sequences | The four relations away from `m0` as in `outside`. Each relation of `m0` is answered by its other endpoint alone. That stage executes, scores the pair at 0.700 and adds no edge |
+| `second_six` | 6 members, `u = 0.38`, maxima outside, lag limits 8 | Intact batch, loss of `m0–m5`, two batches, the same loss, two batches | The relation is regained at 0.766359. The second stage executes, the pair ends 1.7254 rad apart and no edge is added |
+| `second_seven_low` | 7 members, `u = 0.378`, maxima outside, lag limits 8 | The same with `m0–m6` | Regained at 0.801911 and again at 0.763763 |
+| `second_seven_high` | 7 members, `u = 0.4`, maxima outside, lag limits 8 | The same | Regained at 0.801911. No member answers the second loss |
+
+The arms run in this order, so that an instrument failure leaves the later
+ones unopened. `above` and `five` are the controls of the family and `below`
+reads the region under the band. The four edge arms bracket the
+[band](#ring-executed-band) of six members, `0.365148 ≤ u < 0.429015`, within
+0.00062 on each side of each edge, for the loss of one relation. `outside` is
+the reserved arm and `inside` reads
+[the second layout of the maxima](#ring-executed-band). The last three arms
+read [a second loss](#ring-repeated-loss) with declared lag limits, so that
+the selector decides all five batches.
+
+**Controls on the triangle.** Before a ring is prepared, each of the four
+arms of the [joint repair record](#acquired-triangle-joint-repair) is rebuilt
+at its recorded entry, with every recorded coordinate reproduced exactly, and
+run through the triangle entry of the current law. Its status, visits,
+requests, link scores, nodal state, lag counters, support and stored index
+must equal the retained arm: discrete content exactly and floats within the
+tolerance. Operator-step, prior-coherence, inbox, clock and edge-version
+bookkeeping are recorded and not compared. The evaluator also records which
+archived sources of that record the working tree has changed. A control that
+differs stops the evaluation with every ring unprepared. These controls run
+for the first time inside the attempt: no retained arm is rebuilt and
+executed before it.
+
+**Record.** Each fresh preparation records its nodal state, lag counters,
+clock, support and winding reading, and the policies in force: the lag
+limits, the grammar mode, the preconditions, the clipping of the form, the
+selector cuts, the index weights, the operator factors, the candidate count
+and node sample, the link threshold, the policy for a member that stores no
+index and the seed. Each call records the request rule and the arbitration
+it was given, the index that the selector read and, for every node, its base
+choice, its request, the lag counters and limits that the batch consumed and
+the executed operator. It records the requests and the status. For a stage
+it records the targets, the index and the phases that the stage read, the
+candidates, every score and the new edges, or the reason of a rejection. At
+return it records the nodal state, the lag counters, the clock, the neighbor
+order, the edges and the [winding reading](#ring-winding-reading) of the
+declared cycle, which is also read before the call.
+
+**Decision rule.** The [frozen rule](../tests/operators/_ring_loss_rule.py)
+compares each call with the prediction of the arithmetic model through six
+named gates: index, visits, requests, stage, state and winding. Discrete
+content must be equal. Floats must agree within `2e-13`, phases on the
+circle. An arm is *as predicted* when every sequence started from the
+declared preparation, made every planned call and every gate agrees. It
+*deviates* when a named gate differs, when a declared gate of the law stops
+a call, or when a sequence has to end early: at a second loss whose relation
+is absent, or before a call on a support that the law does not admit, such
+as a ring with a chord or with a link to the outside node. The rule derives
+that from the support that the last recorded call left. An arm is
+*undetermined* when it has no record, when a preparation differs from the
+declaration, or when it records any other failure.
+
+The declared gates are a grammar rejection, a precondition rejection, the
+phase gate before a Resonance or Coupling dispatch, the identity gate of
+Resonance, the two phase gates of the Coupling stage and the law's
+postcondition on the stage. A declared gate ends its sequence, and the next
+sequence opens from a fresh preparation. A call that differs from its
+prediction does not end its sequence otherwise: the later calls are recorded
+as measured, on the state that the law left. A failed control, a differing
+preparation or any other failure stops the evaluation with the remaining
+arms unopened, and the question stays undetermined.
+
+Every predicted decision clears its cut by far more than the tolerance. The
+edge arms sit 0.0004 from an index cut by design. Elsewhere the smallest
+distances are 0.0025 in the index (`second_six`, last batch), 0.017 in
+relative pressure (`second_six`, second answer), and 0.0052 in a link score
+and 0.0034 rad at the candidate gate (`second_seven_low`, second stage). The
+third batch of a sequence under the default limits runs with the Reception
+counter equal to its limit, and forcing needs the counter to exceed it.
+
+**Prior information.** The base choices and the proposal kernel were read on
+idealized rings without executing an operator, and the arithmetic model
+replays the retained triangle record. The instrument was rehearsed under
+this law on rings of five, seven and eight members without phase winding,
+which are outside the family: batches of Coherence around a loss, a batch
+that the grammar stops, one stage behind a stubbed batch, one batch with
+Resonance at two members of low capacity followed by a joint stage, and, on
+a ring folded along one arc, calls on a support that a stage repaired and a
+second loss of a re-created relation. It also executed the triangle entry on
+a triangle state of its own, to compare a rebuilt graph with the live one
+that recorded it. No retained arm was rebuilt and executed.
+
+Two corrections came from that rehearsal. In the model, new relations enter
+the support in the order of the nodes, which matters only when one stage
+adds two edges at a node, and no declared arm predicts that. In the law, a
+stage stores its targets as adjacency keys and the following two-phase stage
+reads those keys by identity, so equal names held by other objects raised
+`KeyError` in a second stage. The law now hands the stage the graph's own
+node objects. The same identity reading applies to any graph whose edges
+were added through other objects than its node keys, which is a defect of
+the stage and is not corrected here.
+
+Other laws have executed on rings with unit winding:
+[operator words on one node](../tests/physics/test_phase_winding_certificates.py)
+and an all-target Coupling benchmark without functional links. Neither runs
+this law, its batch or its request rule. The declared preparations were
+built and read, and nothing has executed on them.
+
+**Budget and scope.** Four triangle responses and at most 68 calls of the
+law on 22 fresh preparations, with no search over capacities, forms, phases,
+orders or seeds and no retry. Agreement shows that the executed path is
+consistent with the derivation at these states: the four steps at one
+interior capacity for each of the six relations, and both edges of the band
+within 0.0012 of relative capacity for one relation. It adds no support for
+the supplied batch, request rule, arbitration or selector over alternatives,
+and it derives no threshold or weight. A deviation is read at its named
+gate. Other pressures and form profiles, the edges of the seven-member band,
+the intact floor, the eight-member chord prediction, a member that holds
+only the pressure maximum, a second loss at another relation, a ring under
+the degree-one rule and any batch that the lag counters force are not
+evaluated.
+
+**Result.** The single admitted attempt completed without a technical
+failure. The working source differed in 541 engine and test files from the
+one archived with the joint repair record, 92 changed and 449 retired. The
+four triangle controls still reproduced that record bit for bit, bookkeeping
+included. The frozen rule classifies every arm, and the evaluation, as **as
+predicted**: 68 calls on 22 fresh preparations agree with the arithmetic
+model in every gate. The largest difference is `1.4e-15`, against a
+tolerance of `2e-13`. No declared gate stopped a call and no sequence ended
+early.
+
+At the reserved state the loss of each of the six relations was followed by
+Resonance and a request at exactly its two endpoints, by one joint stage
+that re-created that pair at 0.766359 and no other edge, and by Coherence at
+every node in the next batch. The winding reading was one before the loss,
+undefined while the relation was absent and one again at return, with a U3
+margin of 0.1242 rad. At that state the request rule consumed no degree-one
+condition.
+
+Both edges of the band lie where the derivation puts them, for the loss of
+`m0–m5`. At `u = 0.4284` the endpoints read an index of 0.49953 and
+answered. At 0.4296 they read 0.50044 and stayed silent. At `u = 0.3657` the
+other neighbors of the endpoints read 0.50042 after the repair and stayed
+silent. At 0.3646 they read 0.49958 and answered. That late answer adds no
+edge, and it leaves the re-created pair 1.8598 rad apart, beyond the phase
+limit: the winding reading stays one with a U3 margin of −0.289 rad. The
+relation is then present and no longer phase compatible. Below its lower
+edge the band therefore fails by more than a lost silence.
+
+The sampled limits were as predicted, each at its one state. Above the band
+no member answered a loss. Below it all six members requested on the intact
+ring and the single-request arbitration abstained. Five members executed
+the stage and ended 1.7359 rad apart, without an edge. Neither relation of
+the member that holds the maxima was regained, at a score of 0.700. A second
+loss of the same relation gave an executed stage without an edge on six
+members, a second recovery at 0.763763 on seven members at `u = 0.378`, and
+no answer on seven members at `u = 0.4`.
+
+This is an executed organization on a support that is not complete, in
+which a loss changes the executed choice of its own endpoints and the
+supplied rule and stage act on that change, at the declared states. The
+supplied premises listed above are unchanged: the batch, its visit order
+and clock, the loss, the selector with its graph-wide normalization, the
+rule that a form-changing Resonance requests Coupling, the arbitration and
+the prepared capacity and pressure hierarchy. The result does not show that
+the organization recovers an identity.
+
+The evaluator is consumed. Local evidence is under
+`artifacts/ring-loss-response-20261202/`. The protocol has SHA-256
+`656c07cd862eb01bc0f273fac9f27f49cfd95a89a88e6e76185aa1839ff0c196`, the
+source archive
+`410be6064d7d323ce407543099dfac95c9dd52a9a65985554b8477bbfaf0af3d` and the
+result XML
+`42cfce3cebc3c94345b57ac54c294694d80e8d24bc30147b304af3cea9626581`. The
+[reader](../tests/operators/test_ring_loss_response_evidence.py) pins the
+three digests, verifies each archived member, requires the working rule and
+model to equal their archived bytes and applies the rule to the raw record.
+The recorded review is an internal consistency review by a separate agent.
+Its first pass required four changes before admission. Its second pass
+derived all 68 calls independently and left two inexact statements of the
+frozen text on record: the declaration said that every edge arm lies within
+0.0006 of its edge, and one lies 0.00062 from it; and the protocol counts
+one joint stage in the rehearsal on a triangle state of its own, where two
+ran.
+
+The stage defect that the rehearsal exposed was corrected after the
+attempt. The runtime layout names each neighbor by the graph's own node
+object, and the detached copy of a stage matches adjacency keys as the
+graph compares them. A
+[control](../tests/operators/test_coupling_jacobi_stage.py) runs two
+consecutive stages with targets and edges named by other objects.
+
+<a id="ring-derivation-open"></a>
+### What stays open
+
+The band is a reading of source and arithmetic, and the
+[evaluation](#ring-loss-evaluation) observed it at twelve states.
+
+- **Evaluation.** One interior capacity for every relation, both edges of
+  the six-member band for one relation and one state for each sampled
+  limit are evaluated. Other pressures and form profiles, the edges of the
+  seven-member band, the intact floor, the eight-member chords and a ring
+  under the degree-one rule are not.
+- **Factors.** The window and the band use the default factors. The
+  triangle preparation did not: it set the Coherence factor to 0.5 and the
+  Emission (AL) lag limit to 2. A ring preparation states its own.
+- **Paths left out.** A member that holds only the pressure maximum, a
+  second loss at another relation, the batches after a stage that leaves the
+  pair absent and a batch that the lag counters force all leave the three
+  modeled operators.
+- **Form of the statement.** The family is the declared set of prepared
+  states and the class of losses is one relation between two of its members.
+  What holds while the answer is in progress, and for how many batches
+  silence is closed, are stated above. Neither trigger identifies a loss. A
+  path prepared with the same stored state gives every member the same index
+  and degree, so "detects" is relative to the declared family of
+  preparations and events. The
+  [bibliographic method](BIBLIOGRAPHIC_METHODS.md#bibliographic-ring-loss-response)
+  gives these definitions, their sources and their reading limits.
+
+An intact ring has no leaf and receives no request under the degree-one
+rule. An open chain has a leaf at each end while intact, so its ends can
+request on every batch and it is not a candidate fixed support of that rule.

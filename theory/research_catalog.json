@@ -117,6 +117,11 @@
       "group": "Operator dynamics and collective occurrences"
     },
     {
+      "path": "theory/FLOOR_EMISSION_ORGANIZATION.md",
+      "title": "Emission at a local floor: rhythm, relations and reception",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
       "path": "theory/NATIVE_COLLECTIVE_CALCULUS.md",
       "title": "Native collective calculus",
       "group": "Operator dynamics and collective occurrences"
@@ -294,6 +299,11 @@
     {
       "path": "theory/THEORY_TO_EXECUTION.md",
       "title": "Theory-to-execution map",
+      "group": "Research navigation"
+    },
+    {
+      "path": "theory/EMERGENCE_LEDGER.md",
+      "title": "Emergence ledger of the floor rule set",
       "group": "Research navigation"
     },
     {

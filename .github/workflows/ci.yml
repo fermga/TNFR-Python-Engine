@@ -121,7 +121,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install .[test,yaml]
 
-      - name: Verify foundation prerequisites before physical mapping
+      - name: Verify the foundation record
         if: matrix.python-version == '3.11'
         run: python scripts/check_research_prerequisites.py
 

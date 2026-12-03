@@ -6,6 +6,7 @@ from dataclasses import dataclass, replace
 from typing import Any
 
 from tnfr._exact_time import bounded_represented_real
+from tnfr.constants.canonical import UM_COMPAT_THRESHOLD
 from tnfr.dynamics.native_operator_observation import NativeOperatorDecision
 from tnfr.metrics.sense_index import compute_Si
 from tnfr.operators.coupling import (
@@ -114,11 +115,91 @@ def run_acquired_triangle_response(
     )
 
 
-def _run_leaf_response(
-    graph: Any, *, response_enabled: bool, joint_requests: bool = False
+def run_ring_loss_response(
+    graph: Any,
+    *,
+    members: tuple[Any, ...],
+    outside: tuple[Any, ...] = (),
+    degree_one_rule: bool = True,
+    joint_requests: bool = False,
 ) -> ResonanceCouplingResult:
-    """Execute the same batch, request arbitration and optional UM on admitted support."""
-    leaves = tuple(n for n in graph if graph.degree(n) == 1)
+    """Apply the response to a declared ring with at most one relation removed.
+
+    Admission reads the support only. The graph lists ``members`` in ring
+    order and then the ``outside`` nodes, which fixes the visit order. Every
+    edge joins two consecutive members, at most one of those relations is
+    absent and an outside node has no relation. A ring has at least five
+    members. Supplied relations carry unit weight. At most one relation may
+    carry another weight, from the canonical link threshold up to one: a
+    relation that an earlier response of this law re-created. Neither a lost
+    pair nor a weight is sent to the response as a repair target.
+
+    ``degree_one_rule=True`` keeps the retained request rule: the nodes of
+    degree one are monitored. ``False`` monitors every member, whatever its
+    degree. An outside node never requests. ``joint_requests`` is the
+    arbitration of :func:`run_acquired_triangle_response`.
+
+    The monitored nodes are the graph's own node objects, whatever equal
+    objects the caller names. A stage stores its targets as adjacency keys,
+    and the stage that follows reads those keys by identity.
+
+    The nodal state, the holders of the population maxima, the intervention
+    and the clock belong to the caller's preparation and are not admitted.
+    """
+    for name, flag in (
+        ("degree_one_rule", degree_one_rule),
+        ("joint_requests", joint_requests),
+    ):
+        if type(flag) is not bool:
+            raise TypeError(f"{name} must be bool")
+    if type(members) is not tuple or type(outside) is not tuple:
+        raise TypeError("members and outside must be tuples")
+    declared = (*members, *outside)
+    size = len(members)
+    if size < 5 or len(set(declared)) != len(declared):
+        raise ValueError("Expected at least five distinct members and outside nodes")
+    if graph.is_directed() or graph.is_multigraph() or tuple(graph) != declared:
+        raise ValueError("Expected the declared members followed by the outside nodes")
+    ring = {frozenset((members[k], members[(k + 1) % size])) for k in range(size)}
+    edges = tuple(graph.edges(data=True))
+    if not size - 1 <= len(edges) <= size or any(
+        u == v or frozenset((u, v)) not in ring for u, v, _ in edges
+    ):
+        raise ValueError("Expected the declared ring with at most one relation removed")
+    recreated = 0
+    for _, _, data in edges:
+        weight = data.get("weight", 1)
+        bounded_represented_real(
+            weight, "ring edge weight", minimum=UM_COMPAT_THRESHOLD, maximum=1
+        )
+        recreated += weight != 1
+    if recreated > 1:
+        raise ValueError("At most one ring relation can carry a re-created weight")
+    return _run_leaf_response(
+        graph,
+        response_enabled=True,
+        joint_requests=joint_requests,
+        monitored=None if degree_one_rule else tuple(graph)[:size],
+    )
+
+
+def _run_leaf_response(
+    graph: Any,
+    *,
+    response_enabled: bool,
+    joint_requests: bool = False,
+    monitored: tuple[Any, ...] | None = None,
+) -> ResonanceCouplingResult:
+    """Execute the same batch, request arbitration and optional UM on admitted support.
+
+    ``monitored`` names the nodes that can request. Without it the retained
+    rule applies: the nodes of degree one.
+    """
+    leaves = (
+        tuple(n for n in graph if graph.degree(n) == 1)
+        if monitored is None
+        else monitored
+    )
     changes = dict.fromkeys(leaves, False) if response_enabled else None
     trace: list[NativeOperatorDecision] = []
     batch = _execute_batch_arrival_decision(

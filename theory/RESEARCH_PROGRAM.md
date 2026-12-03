@@ -18,9 +18,9 @@ current code nor a useful emergent pattern settles that obligation.
 
 The [matter-emergence hypothesis](EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis)
 asks whether one complete dynamics can account for the formation, identity
-and interaction of matter. It orients the work and is not under evaluation:
-physical comparison waits for the structure and dynamics of the paradigm and
-for the [joint readiness review](#physical-mapping-prerequisite).
+and interaction of matter. It orients the work. A
+[physical comparison](#physical-mapping-prerequisite) starts when this program
+selects it and evaluates only the claim it froze.
 
 Resume at the [active foundation question](#research-current-question).
 The [milestones in collective organization](#milestones-in-collective-organization) give the supporting evidence.
@@ -90,7 +90,8 @@ a domain, one retained event or numerical response, and an executable policy.
 | --- | --- |
 | Structural transformation | All thirteen operators have executable contracts and admitted stages. Their [expressivity](OPERATOR_EXPRESSIVITY.md) is established for particular actions and continuations. Autonomous occurrence and generation of a collective remain open. |
 | Native formation and recovery | Under the native relational law, capture, prepared acquisition, recovery, composition and memory have proofs and obstructions on their declared domains. Source, identity, loss and uncertainty belong to each model; preparation is not generally autonomous. [Formation controls](nodal/RELATIONAL_FORMATION_CONTROLS.md), [recovery and interaction](nodal/RELATIONAL_RECOVERY_AND_INTERACTION.md) |
-| Collective operator results | A paired domain on which two constituent Resonance (RA) actions equal one aggregate action, with a counterexample outside it; timed joint Emission (AL) and recovery on a pair; one-batch Coupling (UM) repair of an acquired triangle. [Milestones](#milestones-in-collective-organization) |
+| Collective operator results | A paired domain on which two constituent Resonance (RA) actions equal one aggregate action, with a counterexample outside it; timed joint Emission (AL) and recovery on a pair; one-batch Coupling (UM) repair of an acquired triangle, and of a prepared ring under a request rule without the degree-one label. [Milestones](#milestones-in-collective-organization) |
+| Local occurrence | Emission (AL) at a local floor on the default form row gives a unit a rhythm at a rate proportional to its capacity. Two equal units alternate, and small complete graphs and rings settle into equally spaced firing and rotation. The research law runs the registered operator without a selector. No map changes a relation, and the set does not reproduce the earlier operator results. A conductance law that reads the two forms of a relation creates and removes relations, and keeps the common rhythm only when capacity follows total conductance. Reception (EN) of the emitted form brings related forms closer and, above a derived mix, leaves a unit with enough emitting neighbors only receiving. An optional event lets a receiver inside the quarter turn of U3 take the emitted form: it holds close units together, gives groups on complete supports and removes the common rhythm on sparse ones. Among unequal units Reception keeps the common rhythm of sparse supports up to a spread of rates of five percent, and the holding event with Reception that of a complete support up to ten. An exchange of capacity at each emission, executed with Expansion (VAL), Coherence (IL) and Silence (SHA), gave every support tried a common rhythm up to a spread of fifty percent. A held group is a unit of the same law, exactly when balanced and within a derived bound otherwise. The angle of a form is the phase of the set, with a derived row, and through it the phase push of Coupling (UM) holds close units together. The set is promoted [by stages](#floor-rule-promotion). [Set and small graphs](FLOOR_EMISSION_ORGANIZATION.md#threshold-rule-decision), [conductance law](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-conductance-law), [Reception](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-reception), [holding](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-holding), [unequal rates](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-unequal-rates), [exchange of capacity](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-capacity-exchange), [remaining operators](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-remaining-operators), [history of form](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-history-of-form), [assembly](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-assembly), [tetrad](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-tetrad), [levels](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-levels), [phase](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-phase), [floor on pressure](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-pressure-floor) |
 | Predictive information | Two networks with equal full tetrads and initial EPI rates can respond differently to an addressed operator. On a held, unforced, unclipped interval, a calibrated pressure change identifies capacity. [Observation and intervention](CONCEPTUAL_CORE.md#observing-probing-and-organizing) |
 | Foundation record | Four reviewed resolutions bind one prepared, event-free two-ring model under a continuous law. They consume no operator, selector or grammar. [Recorded scope](#recorded-resolution-scope) |
 | Certified computation | Shared primitive admission, outward arithmetic, proof readers and retained protocols support reproducible conditional results. A passing implementation test is not a physical measurement. |
@@ -100,7 +101,9 @@ Hierarchy is an open capability. Self-organization (THOL) has executable
 [pressure feedback](THOL_PRESSURE_FEEDBACK.md) contracts with scoped results.
 The earlier hierarchy evidence, a child that acquired its own history and
 completed a birth word, was obtained on the retired comparison source and is
-not a premise here. Generation of an autonomous hierarchy remains open.
+not a premise here. Generation of an autonomous hierarchy remains open. In
+the floor rule set a held group is a unit of the same law, and the
+registered nested node is not that unit ([levels](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-levels)).
 
 ## The thirteen actions as capabilities, not a prescribed itinerary
 
@@ -173,45 +176,86 @@ For the selected question:
 
 <!-- research-activity: foundations -->
 
-**Current question (unevaluated).** Can a ring with unit phase winding be a
-fixed support of leaf-requested Coupling: silent while intact, regaining in one batch the adjacency it lost and no other edge, and silent again afterwards?
+**Current question.** Which regularities of the
+[set](FLOOR_EMISSION_ORGANIZATION.md#threshold-rule-decision) under the
+floor on pressure hold over sink ratio, coupling, size and spread of
+rates?
 
-The acquired triangle now regains each of its three single-edge losses in
-one supplied batch. After the loss of A–C, one ordinary Coupling stage
-served both requesting leaves and wrote the predicted phases, capacities,
-pressures and the single A–C edge.
-[Result and scope](COUPLING_COMPOSITION.md#acquired-triangle-joint-repair).
-Three nodes cannot show more. The missing pair is each leaf's only
-non-neighbor and the law receives no identity of the lost edge, so recovery
-of a relation and linking of every compatible non-neighbor coincide there.
+The owner declared the target class on 2026-12-03: self-organizing systems
+of coupled units at intermediate scale. The owner chose the floor rule and
+delegated the choices of this line the same day. Under that delegation the
+set takes the capacity of a unit as its intrinsic rate times its total
+conductance, and the line has its own chapter. The owner also named the
+fundamentals of the paradigm, the operators, the tetrad, the nodal
+equation and the grammar, and decided that their integration and that of
+memory come before any comparison with data. The owner asked the same day
+that what the paradigm holds and the set lacks, the phase first, be
+developed until it emerges from the set, and pointed to the historical
+founding document and to the local bibliography as guides. The owner
+then took the floor on pressure as the direction of the line. The target
+orients the work
+and restores no application. The
+[matter-emergence hypothesis](EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis)
+stays unevaluated.
 
-The operator rules give a discriminating case. For one batch on a ring, the
-[derived window](COUPLING_COMPOSITION.md#joint-coupling-ring-window)
-predicts that six or seven members regain only the lost adjacency, that five members cannot regain it, and that eight admit chords. As in the triangle, this is the presence of the pair at return with a new weight and moved phases, not restoration of the former relation. The triangle
-stage closes the gap between its leaves, while a ring opens it. The
-derivation assumes that both endpoints request. Resolve that assumption
-first.
+<a id="floor-rule-promotion"></a>
+**Promotion by stages.** The owner decided on 2026-12-03 that this set
+becomes the reference dynamics of the repository only after a sequence of
+checks, and that nothing is retired before them. The
+[emergence ledger](EMERGENCE_LEDGER.md) owns their criteria, their status
+and the open points, and it selects nothing. Robustness and execution in
+the engine are done for equal units and short runs, and the tolerance of
+unequal rates is stated. Every operator has an executed account: seven execute in
+the research laws, three are realized or reduced, and Mutation,
+Recursivity and Self-organization are left outside with their reasons.
+The comparison with data waits for the account of the fundamentals.
 
-1. Derive the request conditions. A leaf requests when its own Resonance
-   executes and changes its form. State which form, capacity, pressure and
-   Sense Index profile makes the native selector choose Resonance at both
-   endpoints while their form and Sense Index stay within the link margin,
-   which is 0.045 for six members. Prove an obstruction if no profile
-   exists.
-2. If a profile exists, extend the admission of the research law from the
-   named triangle to a declared ring. Keep the request rule and the joint
-   stage, and give the new entry its own wiring tests.
-3. Review and freeze one evaluation: a single loss in a prepared six-member
-   ring, the five-member ring as the discriminating control, and a second
-   batch on the repaired ring, where no request is predicted. Record every chord, weight and phase, and the admission policies in force: the joint arbitration, the candidate count and mode, and the Sense Index that each consumer reads (stored before the batch, or rebuilt from the stage state under `UM_ABSENT_SI_POLICY`). Apply the
-   [rules for an admitted experiment](../TESTING.md#run-the-repository-tests).
+**Why this question.** Under the [floor on pressure](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-pressure-floor)
+emitting together attracts, unequal rates differentiate an organization
+into domains locked at ratios of whole numbers, and the events of the
+earlier sections change their part. The exchange of capacity stops by
+itself, the holding event is a wider tolerance at a weak coupling, and the
+conductance law keeps between two units the relation that their difference
+asks. A relation that Coupling creates brings its two units to one
+emission with no other event: equal units end in pieces that stand apart,
+and unequal rates complete one tree. A write of pressure is a move of
+form. The research law executes the
+[cycle](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-cycle) of Emission,
+Coherence and Dissonance under live grammar: U4a admits a Dissonance only
+on a unit that has emitted and U2 two more than its Coherences.
 
-An obstruction at step 1 shows that the degree-one trigger and the link
-score cannot sustain a ring, and redirects the work to that supplied
-trigger. Agreement at step 3 gives the first operator-path organization
-with a non-complete support that one law keeps. A disagreement names the
-failed premise. The batch, its visit order and the fixed structural clock
-stay supplied throughout, and none of this assesses a physical identity.
+One thing is missing before the new floor carries the line. Every result
+rests on one sink ratio, one or two couplings, a few supports and one
+start or one draw of the rates each, where the
+[ledger](EMERGENCE_LEDGER.md) asks a sweep. Two results already depend on
+the coupling. A created tree emits as one only when its conductance
+carries the spread of its rates. And the cycle ends in one emission on
+every support tried at a coupling of 0.3, while at 0.1 it keeps a star
+from a common rhythm and leaves a tree in groups. Under the
+[selection rule](#research-selection): the answer decides stage 1 of the
+ledger for the new floor and whether the cycle has a place in the set.
+The work is mathematical and needs no evaluation, source freeze or
+reserved response.
+
+1. **The grid.** Declare it before any run: sink ratios, couplings, sizes
+   and supports, spreads of rates, starts and draws, and the regularities
+   under test. These are one emission of equal units, the tolerance of a
+   pair, the domains at ratios of whole numbers and the tree that Coupling
+   creates.
+2. **The sweep.** Run it on the exact models and state which regularities
+   hold, each with its counterexample where it fails.
+3. **The cycle.** Run the cycle on the same grid and say where it helps
+   and where it harms.
+
+Whether a history of form needs a treatment of its own is decided when
+this question closes. The
+[admission of a comparison with data](#physical-mapping-prerequisite)
+comes after the account of the fundamentals and declares the
+`physical-mapping` activity when it is selected.
+
+Ordinary tests check every executable claim of these steps. The engine
+gains research laws only: no operator, selector policy or grammar rule
+changes.
 
 ### Milestones in collective organization
 
@@ -262,6 +306,73 @@ stay supplied throughout, and none of this assesses a physical identity.
    [One joint stage](COUPLING_COMPOSITION.md#acquired-triangle-joint-repair)
    then served both requests and re-created the third adjacency with the
    predicted writes.
+5. **Loss response on a ring.** On prepared rings of six members with unit
+   phase winding, the loss of any one relation changed the executed choice
+   of its two endpoints only, and one joint stage re-created that pair
+   alone, under a request rule without the degree-one label. Both edges
+   of the derived capacity band, the phase obstruction for five members
+   and the limits of a second loss were observed where derived.
+   [Evaluation and scope](COUPLING_COMPOSITION.md#ring-loss-evaluation).
+
+6. **The floor rule set under a floor on form.** With the default form row
+   and Emission (AL) when a form falls to its floor, a unit fires at a rate
+   proportional to its capacity, two equal units alternate, and small
+   graphs settle into equally spaced firing or rotation. A conductance law
+   grows and removes relations. Above a derived mix of Reception (EN) a
+   unit only receives. An event inside the quarter turn of U3 holds close
+   units together, and an exchange of capacity gives unequal units one
+   rhythm. Coupling (UM) creates relations at emissions, which build trees.
+   The phase gradient of the tetrad carries the bound of U3. Mutation and
+   Recursivity stay outside with their reasons.
+   [Set](FLOOR_EMISSION_ORGANIZATION.md#threshold-rule-decision),
+   [conductance law](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-conductance-law),
+   [Reception](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-reception),
+   [roles](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-roles),
+   [sweep](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-robustness),
+   [holding](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-holding),
+   [unequal rates](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-unequal-rates),
+   [exchange](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-capacity-exchange),
+   [operators](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-remaining-operators),
+   [history of form](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-history-of-form),
+   [assembly](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-assembly) and
+   [tetrad](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-tetrad).
+
+7. **Groups as units and the nested node.** A group with equal forms has
+   the form row of one unit: its inverse rates, its sink conductances and
+   its outside conductances add. Held with unequal outside relations it
+   stays within a derived distance of its mean. The registered
+   Self-organization stage nests an isolated child below one unit, which
+   is not that unit of a next level and stays outside.
+   [Levels](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-levels).
+
+8. **The phase of the set.** The angle of the form of a unit is a
+   coordinate with a row of its own, which follows from the form row: the
+   capacity is its free rate and each relation gives a derived coupling.
+   The research law carries it as the stored phase. A move of phase is a
+   dilation of form about the sink, so the phase push of Coupling holds a
+   close pair together below a derived coupling, and Transition and
+   Mutation are shifts of rhythm.
+   [Phase](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-phase).
+
+9. **A floor on the pressure.** Read from the founding document and taken
+   by the owner as the direction: a unit emits when its outflow, and not
+   its form, falls to the level of a unit alone. Emitting together then
+   attracts, and between the two floors the alternation of a pair stops
+   attracting once the floor reads a derived share of its relations, 0.04
+   at a weak coupling and a sink ratio of one half. A slower unit follows a
+   faster one up to a derived slowdown, and beyond it unequal units form
+   domains locked at ratios of whole numbers. The exchange of capacity
+   stops by itself, and the conductance law keeps the relation that the
+   difference of two units asks. A relation that Coupling creates brings
+   its two units to one emission: equal units end in pieces that stand
+   apart, and unequal rates complete one tree. A write of pressure is a
+   move of form:
+   Coherence and Dissonance are inverse moves, and a Coherence after an
+   Emission is a change of the sink ratio. Their cycle runs under live
+   grammar, where U4a and U2 decide each Dissonance. It widens the
+   tolerance of a pair, and at a weak coupling it keeps a star and a tree
+   from one emission.
+   [Floor on pressure](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-pressure-floor).
 
 **Open foundation.** A composite NFR needs one law under which different
 initial states reach a declared identity, recover or retain it after a
@@ -284,9 +395,9 @@ and [scheduled return](EMISSION_EPISODES.md#retained-il-pressure-crossing).
 
 The four foundation reviews apply to a separate preparation of two
 five-node rings joined by a supplied bridge. Extending that result to a
-physical measurement requires the independent readiness review described
-below. [Reviewed scope](nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision)
-and [physical research prerequisite](#physical-mapping-prerequisite).
+physical measurement is a new claim with its own premises and admission.
+[Reviewed scope](nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision)
+and [physical comparison](#physical-mapping-prerequisite).
 
 <a id="foundational-pillars"></a>
 ### Four mandatory pillars and their closure criteria
@@ -300,7 +411,7 @@ foundation still lacks a viable account. Primitive versus derived status is
 an obligation within the first two pillars, not a fifth competing research
 line. The four pillars are:
 
-| Pillar / readiness ID | Question and evidence already available | Required resolution before physical mapping |
+| Pillar / record ID | Question and evidence already available | Required resolution |
 | --- | --- | --- |
 | **P1. Operator causality** / `operator_causality` | What makes transformations occur, and which are primitive mechanisms, realized effective actions or supplied interventions? The [role and source audit](OPERATOR_MECHANISMS.md#operator-causal-role), [native selector evidence](NATIVE_OPERATOR_DYNAMICS.md#native-selector-clock-admission) and [pulse closure constraints](nodal/OPERATOR_PULSE_CLOSURE.md#operator-pulse-causal-closure) separate these claims. | Specify an independently defined complete causal law, actual state/history, occurrence or continuous realization, admission, reaction and balances for every mechanism consumed by the foundational model. Demonstrate its claimed capability or resolve the obstruction by an explicitly justified revision. Explain which registered actions are included, derived or outside scope; neither the registry nor its thirteen names establishes necessity or completeness. |
 | **P2. Structure and observation** / `state_observation` | What exists in the model, what represents it, and what can a selected observation predict? The [state/chart contract](FUNDAMENTAL_THEORY.md#24-physical-concepts-mathematical-types-and-implementation), [closure](TNFR_SCALE_GEOMETRY_AND_BRIDGE.md#1-pure-epi-coarse-graining) and [derived memory](DERIVED_EPI_MEMORY.md) retain independent state and hidden initialization. | Declare primitives, coordinates, observations, domains, boundary associations and units. Establish sufficient predictive state or an explicit memory description for the claimed response, including events and admitted continuation. A positive result needs a closure proof or a stated approximate prediction bound with domain and horizon. Equal-observation/different-response controls can refute a proposed reduction; absence of a counterexample is not proof of sufficiency. Do not define pressure from the observed rate, replace a rich state by an unsupported scalar, or equate EPI with every possible measurement. |
@@ -311,7 +422,7 @@ The purpose is an explicit, defensible foundation, not a claim that all
 possible TNFR laws have been classified. Conversely, a narrow illustrative
 closure cannot be used to waive an unresolved premise consumed by a later
 physical claim. Remaining freedom must be explicit and immaterial to that
-claim, or the physical prerequisite stays open.
+claim, or that claim carries it as an open premise.
 
 <a id="recorded-resolution-scope"></a>
 **Scope of the recorded resolutions.** The four records bind one prepared,
@@ -320,45 +431,33 @@ continuous law. Its `operator_causality` entry covers the continuous
 mechanisms that model consumes. It consumes no registered operator invocation,
 selector or grammar. The [constitutive premise](FUNDAMENTAL_THEORY.md#operator-grammar-constitutive-premise)
 was adopted after those reviews, so operator causality stays open for every
-operator-driven or collective claim. A final readiness review assesses its
-proposed task against that premise and cannot inherit the recorded entry.
+operator-driven or collective claim. A later task is assessed against that
+premise and cannot inherit the recorded entry.
 
-<a id="physical-mapping-prerequisite"></a>
-### Repository prerequisite for physical research
+<a id="foundation-record"></a>
+### Foundation record
 
-Starting or extending a fundamental-physics analogy, particle identification,
-field/force mapping or experimental fit is prohibited while a pillar is open
-or its evidence/review is invalid. A historical physical chapter, an old plan,
-a successful animation or an agent's conversational approval does not bypass
-this rule. Existing material can be read to understand targets and missing
-premises. Mathematical foundation work remains permitted even when its
-implementation lives in `src/tnfr/physics/`.
-
-The [readiness record](research_prerequisites.json) contains only pillar
+The [foundation record](research_prerequisites.json) contains only pillar
 status, evidence associations and review references. This program remains the
-sole task queue. The active activity marker above must stay `foundations`
-until a physical task is actually admitted. The
-[prerequisite checker](../scripts/check_research_prerequisites.py) validates
-records, local evidence hashes and review associations; documentation integrity
-runs it in CI. Before a physical study, also run:
+sole task queue. The activity marker above declares whether the active
+question is foundation work or a physical comparison. The
+[record checker](../scripts/check_research_prerequisites.py) validates the
+record, local evidence hashes, review associations and that marker;
+documentation integrity runs it in CI. It verifies integrity and gates no
+task: open pillars and either activity pass.
 
-```sh
-python scripts/check_research_prerequisites.py --require-physical-mapping
-```
-
-It must fail while any requirement or final readiness review is missing.
 A resolved entry requires evidence at its maintained proof owner and an
-independent review with a declared author and different reviewer. Such a review is an internal consistency control, [not external peer review](../docs/guides/RESEARCH_EVIDENCE.md#recorded-review-scope). The final
-readiness review must bind all four current resolutions and assess their
-joint scope, dependencies and intended physical task. It also binds the exact
-program bytes, so changing the active question or activity invalidates that
-readiness review. Changed evidence invalidates the associated closure until
-reviewed again. A new evaluation
-must still meet F1-F4 and the independent physical preparation/observation
-requirements; passing the prerequisite is necessary, not empirical validation.
+independent review with a declared author and different reviewer. Such a review is an internal consistency control, [not external peer review](../docs/guides/RESEARCH_EVIDENCE.md#recorded-review-scope).
+Changed evidence invalidates the associated closure until reviewed again.
 The checker verifies the integrity of declared evidence and review, not their
 scientific truth or the identity of a reviewer. Agents must perform the review
-rather than manufacture approval metadata.
+rather than manufacture approval metadata. The record's
+`physical_mapping_readiness_review` field is unused: no rule consumes it and
+the checker requires it to stay null.
+The bound
+[evidence chapter](nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision)
+stays byte-identical to its review, so its remarks on the checker describe
+the checker of that review, not this one.
 
 <a id="sole-active-question-implement-and-integrate-canonical-structural-operators"></a>
 ### Canonical operator integration and its current evidence
@@ -420,7 +519,6 @@ auxiliary law, use the following specification.
    balances and identity before transferring acquisition/recovery theorems.
 6. Review this bridge before nonuniform source acquisition or larger objects.
    Earlier scoped pillar resolutions do not cover this later extension.
-   Physical mapping remains blocked.
 
 A new scientific evaluation requires its own prospective admission, source
 freeze and budget. Historical producers with exhausted budgets remain closed.
@@ -467,10 +565,16 @@ and immutable protocols. An allowance cannot be borrowed from a different
 source or observation. Unavailable within budget is not a negative physical
 result; a failed sufficient certificate is not a nonexistence proof.
 
+<a id="physical-mapping-prerequisite"></a>
 ## Physical comparison: a separate admission
 
-These downstream stages are inactive until the [four foundation prerequisites](#physical-mapping-prerequisite)
-and the task-specific readiness review pass. Their historical P1-P5 labels
+A fundamental-physics mapping, analogy campaign, particle identification or
+experimental fit starts when this program selects it as the active question
+and declares the `physical-mapping` activity. It follows F1-F4 and the stages
+below, and states which premises it consumes beyond the
+[recorded resolutions](#recorded-resolution-scope). A comparison supports only
+the claim, preparation and observation it froze; it is not empirical
+validation of the paradigm. The P1-P5 labels
 refer to physical evaluation stages, not to the four foundational pillars.
 In result names such as the two-P2 seed, P2 denotes the two-node path graph.
 
@@ -609,6 +713,9 @@ below is generated navigation.
 <a id="chapter-theory-emission-episodes-md"></a>
 - [Finite-duration Emission proposal and native source competition](EMISSION_EPISODES.md)
 
+<a id="chapter-theory-floor-emission-organization-md"></a>
+- [Emission at a local floor: rhythm, relations and reception](FLOOR_EMISSION_ORGANIZATION.md)
+
 <a id="chapter-theory-native-collective-calculus-md"></a>
 - [Native collective calculus](NATIVE_COLLECTIVE_CALCULUS.md)
 
@@ -726,6 +833,9 @@ below is generated navigation.
 
 <a id="chapter-theory-theory-to-execution-md"></a>
 - [Theory-to-execution map](THEORY_TO_EXECUTION.md)
+
+<a id="chapter-theory-emergence-ledger-md"></a>
+- [Emergence ledger of the floor rule set](EMERGENCE_LEDGER.md)
 
 <a id="chapter-theory-bibliographic-methods-md"></a>
 - [Bibliographic methods for TNFR foundations](BIBLIOGRAPHIC_METHODS.md)

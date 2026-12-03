@@ -40,7 +40,7 @@ owns these mathematical obligations.
 | Concern | Source of truth |
 | --- | --- |
 | Contributor and agent instructions; six invariant identifiers | [AGENTS.md](AGENTS.md) |
-| Foundation prerequisites before physical mapping | [Research program](theory/RESEARCH_PROGRAM.md#foundational-pillars) owns criteria/activity; [readiness record](theory/research_prerequisites.json) owns evidence associations; [checker](scripts/check_research_prerequisites.py) enforces their integrity and admission in documentation CI. This is a workflow prerequisite, not a physical theorem or runtime law. |
+| Foundation record | [Research program](theory/RESEARCH_PROGRAM.md#foundational-pillars) owns criteria/activity; [foundation record](theory/research_prerequisites.json) owns evidence associations; [checker](scripts/check_research_prerequisites.py) verifies their integrity in documentation CI. This is an evidence record, not a physical theorem, runtime law or task gate. |
 | Mathematical definitions, derivations and scientific scope | [Theory catalog](theory/README.md) |
 | Operator channel, scale and postcondition | [`operator_contracts.py`](src/tnfr/operators/operator_contracts.py) |
 | Operator-role derivation | [`physics_derivation.py`](src/tnfr/config/physics_derivation.py) |
@@ -50,6 +50,7 @@ owns these mathematical obligations.
 | Sense Index measurement and selector thresholds | [`sense_index.py`](src/tnfr/metrics/sense_index.py) computes node readings; [`selector_thresholds.py`](src/tnfr/config/selector_thresholds.py) resolves the configured decision thresholds |
 | U3 admission limits and phase-neighbor selection | [`_phase_gate.py`](src/tnfr/operators/_phase_gate.py) |
 | Resonance capacity proposal and identity predicates | [`_resonance_identity.py`](src/tnfr/operators/_resonance_identity.py) |
+| Configured capacity rails where operators write capacity | [`_capacity_rails.py`](src/tnfr/operators/_capacity_rails.py); [contract](docs/contracts/OPERATOR_EVENTS.md#capacity-rails-at-the-write-boundary) |
 | Nodal pressure computation | [`dnfr.py`](src/tnfr/dynamics/dnfr.py) |
 | Numerical nodal rate and integration | [`dynamics/canonical.py`](src/tnfr/dynamics/canonical.py) evaluates the represented product. [`integrators.py`](src/tnfr/dynamics/integrators.py) advances the selected law. |
 | Runtime invocation ordinals | [`_runtime_steps.py`](src/tnfr/_runtime_steps.py); separate from physical time, operator counts and retained metric samples |

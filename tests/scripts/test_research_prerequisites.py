@@ -1,4 +1,4 @@
-"""Physical work requires all four evidence-bound prerequisite closures."""
+"""The foundation record binds four pillar closures to reviewed evidence."""
 
 import json
 import subprocess
@@ -84,33 +84,6 @@ def _resolve(root, registry, identifier):
     }
 
 
-def _ready(root, registry):
-    for identifier in gate.REQUIREMENTS:
-        _resolve(root, registry, identifier)
-    review = {
-        "schema": "tnfr.physical-mapping-readiness.v1",
-        "verdict": "approved",
-        "independent": True,
-        "author": "fixture author",
-        "reviewer": "independent readiness reviewer",
-        "program_sha256": sha256((root / gate.PROGRAM).read_bytes()).hexdigest(),
-        "criteria_assessment": {
-            "cross_pillar_consistency": "All four closures use compatible premises and evidence.",
-            "physical_mapping_scope": "The permitted scope and limits were independently reviewed.",
-        },
-        "requirement_reviews": {
-            identifier: registry["requirements"][identifier]["independent_review"][
-                "sha256"
-            ]
-            for identifier in gate.REQUIREMENTS
-        },
-    }
-    registry["physical_mapping_readiness_review"] = _write_json(
-        root, "reviews/readiness.json", review
-    )
-    _save(root, registry)
-
-
 def _review(root, entry):
     return json.loads((root / entry["independent_review"]["path"]).read_bytes())
 
@@ -129,20 +102,14 @@ def test_open_foundations_and_historical_physics_reading_remain_allowed(workspac
     status = gate.validate_prerequisites(root)
     assert status.activity == "foundations"
     assert status.unresolved == gate.REQUIREMENTS
-    assert status.physical_mapping_ready is False
 
 
-@pytest.mark.parametrize("physical_request", ("marker", "flag"))
-def test_each_explicit_physical_request_is_blocked_while_open(
-    workspace, physical_request
-):
+def test_physical_mapping_activity_is_admitted_with_open_pillars(workspace):
     root, _ = workspace
-    if physical_request == "marker":
-        _program(root, "physical-mapping")
-    with pytest.raises(gate.PrerequisiteError, match="physical mapping blocked"):
-        gate.validate_prerequisites(
-            root, require_physical_mapping=physical_request == "flag"
-        )
+    _program(root, "physical-mapping")
+    status = gate.validate_prerequisites(root)
+    assert status.activity == "physical-mapping"
+    assert status.unresolved == gate.REQUIREMENTS
 
 
 @pytest.mark.parametrize(
@@ -308,120 +275,56 @@ def test_approval_requires_scoped_independent_and_explicit_criteria(
         gate.validate_prerequisites(root)
 
 
-def test_one_reviewed_closure_allows_foundational_work_but_not_physical_work(workspace):
+def test_one_reviewed_closure_leaves_the_other_pillars_open(workspace):
     root, registry = workspace
     _resolve(root, registry, "operator_causality")
     _save(root, registry)
     assert gate.validate_prerequisites(root).unresolved == gate.REQUIREMENTS[1:]
-    with pytest.raises(gate.PrerequisiteError, match="physical mapping blocked"):
-        gate.validate_prerequisites(root, require_physical_mapping=True)
 
 
-def test_premature_readiness_is_invalid_even_in_foundations_mode(workspace):
+def test_unused_readiness_field_must_stay_null(workspace):
     root, registry = workspace
-    registry["physical_mapping_readiness_review"] = {
-        "path": "reviews/premature.json",
-        "sha256": "0" * 64,
-    }
+    for identifier in gate.REQUIREMENTS:
+        _resolve(root, registry, identifier)
+    registry["physical_mapping_readiness_review"] = _write_json(
+        root, "reviews/readiness.json", {"verdict": "approved"}
+    )
     _save(root, registry)
-    with pytest.raises(gate.PrerequisiteError, match="premature physical readiness"):
+    with pytest.raises(gate.PrerequisiteError, match="must stay null"):
         gate.validate_prerequisites(root)
 
 
-def test_four_closed_pillars_still_need_a_final_readiness_review(workspace):
+@pytest.mark.parametrize("activity", ("foundations", "physical-mapping"))
+def test_four_closed_pillars_pass_either_activity_and_the_check_is_read_only(
+    workspace, activity
+):
+    root, registry = workspace
+    _program(root, activity)
+    for identifier in gate.REQUIREMENTS:
+        _resolve(root, registry, identifier)
+    _save(root, registry)
+    before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+    status = gate.validate_prerequisites(root)
+    assert status.activity == activity and status.unresolved == ()
+    assert {p: p.read_bytes() for p in root.rglob("*") if p.is_file()} == before
+
+
+def test_a_changed_program_keeps_the_pillar_closures(workspace):
     root, registry = workspace
     for identifier in gate.REQUIREMENTS:
         _resolve(root, registry, identifier)
     _save(root, registry)
-    assert gate.validate_prerequisites(root).unresolved == ()
-    with pytest.raises(gate.PrerequisiteError, match="missing final readiness review"):
-        gate.validate_prerequisites(root, require_physical_mapping=True)
-
-
-def test_complete_review_chain_allows_physical_mode_and_is_read_only(workspace):
-    root, registry = workspace
-    _program(root, "physical-mapping")
-    _ready(root, registry)
-    before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
-    status = gate.validate_prerequisites(root, require_physical_mapping=True)
-    assert status.physical_mapping_ready and status.unresolved == ()
-    assert {p: p.read_bytes() for p in root.rglob("*") if p.is_file()} == before
-
-
-@pytest.mark.parametrize("change", ("question", "mode", "navigation"))
-def test_changed_program_requires_a_new_readiness_review(workspace, change):
-    root, registry = workspace
-    _ready(root, registry)
-    assert gate.validate_prerequisites(root, require_physical_mapping=True)
     path = root / gate.PROGRAM
-    if change == "mode":
-        _program(root, "physical-mapping")
-    else:
-        extra = "\nA different active physical question.\n"
-        if change == "navigation":
-            extra = "\n<!-- BEGIN RESEARCH CHAPTER ROUTES -->\nChanged routes.\n"
-        path.write_bytes(path.read_bytes() + extra.encode("utf-8"))
-    with pytest.raises(
-        gate.PrerequisiteError,
-        match="readiness does not bind the current research program",
-    ):
-        gate.validate_prerequisites(root, require_physical_mapping=True)
+    path.write_bytes(path.read_bytes() + b"\nA different active question.\n")
+    assert gate.validate_prerequisites(root).unresolved == ()
 
 
-def test_readiness_must_bind_replacement_pillar_reviews(workspace):
-    root, registry = workspace
-    _ready(root, registry)
-    entry = registry["requirements"]["state_observation"]
-    review = _review(root, entry)
-    review["criteria_assessment"][
-        "closure"
-    ] += " Additional reviewed domain restriction."
-    _replace_review(root, entry, review)
-    _save(root, registry)
-    with pytest.raises(gate.PrerequisiteError, match="readiness does not bind"):
-        gate.validate_prerequisites(root)
-
-
-@pytest.mark.parametrize(
-    "bad_readiness",
-    (
-        "stale-hash",
-        "false-attestation",
-        "missing-pillar",
-        "missing-criteria",
-        "missing-program",
-    ),
-)
-def test_final_readiness_itself_is_checked(workspace, bad_readiness):
-    root, registry = workspace
-    _ready(root, registry)
-    receipt = registry["physical_mapping_readiness_review"]
-    path = root / receipt["path"]
-    if bad_readiness == "stale-hash":
-        path.write_bytes(path.read_bytes() + b"\n")
-    else:
-        review = json.loads(path.read_bytes())
-        if bad_readiness == "false-attestation":
-            review["independent"] = False
-        elif bad_readiness == "missing-pillar":
-            review["requirement_reviews"].pop("research_selection")
-        elif bad_readiness == "missing-program":
-            review.pop("program_sha256")
-        else:
-            review["criteria_assessment"].pop("cross_pillar_consistency")
-        registry["physical_mapping_readiness_review"] = _write_json(
-            root, receipt["path"], review
-        )
-    _save(root, registry)
-    with pytest.raises(gate.PrerequisiteError):
-        gate.validate_prerequisites(root, require_physical_mapping=True)
-
-
-def test_documentation_gate_blocks_before_generation_or_examples(
+def test_documentation_gate_checks_the_record_before_generation_or_examples(
     workspace, monkeypatch
 ):
-    root, _ = workspace
-    _program(root, "physical-mapping")
+    root, registry = workspace
+    registry["requirements"]["operator_causality"]["status"] = "resolved"
+    _save(root, registry)
     monkeypatch.setattr(documentation, "REPO_ROOT", root)
     monkeypatch.setattr(sys, "argv", ["check_documentation.py", "--write-generated"])
     reached = []
@@ -431,20 +334,25 @@ def test_documentation_gate_blocks_before_generation_or_examples(
     monkeypatch.setattr(
         documentation, "check_documented_examples", lambda: reached.append("examples")
     )
-    with pytest.raises(gate.PrerequisiteError, match="physical mapping blocked"):
+    with pytest.raises(gate.PrerequisiteError, match="resolved without evidence"):
         documentation.main()
     assert reached == []
 
 
 def test_cli_is_fail_closed_even_under_optimization(workspace):
-    root, _ = workspace
+    root, registry = workspace
     command = [sys.executable, "-O", str(Path(gate.__file__)), "--root", str(root)]
     ordinary = subprocess.run(command, capture_output=True, text=True, timeout=30)
     assert ordinary.returncode == 0 and "0/4 resolved" in ordinary.stdout
-    blocked = subprocess.run(
+    assert "physical mapping" not in ordinary.stdout
+    removed = subprocess.run(
         command + ["--require-physical-mapping"],
         capture_output=True,
         text=True,
         timeout=30,
     )
-    assert blocked.returncode == 1 and "physical mapping blocked" in blocked.stderr
+    assert removed.returncode == 2 and "unrecognized arguments" in removed.stderr
+    registry["requirements"]["operator_causality"]["status"] = "resolved"
+    _save(root, registry)
+    broken = subprocess.run(command, capture_output=True, text=True, timeout=30)
+    assert broken.returncode == 1 and "resolved without evidence" in broken.stderr

@@ -30,6 +30,7 @@ and [scope of the thirteen operators](https://github.com/fermga/TNFR-Python-Engi
 | --- | --- |
 | Established | Conditional theorems and finite engine studies cover coordination, memory, interaction and change of scale. [Worked results](#what-the-research-establishes) |
 | Foundations | Four pillars (operator causality, structure and observation, persistent organization and activity, and justified model and research selection) have [reviewed resolutions](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/research_prerequisites.json) for a [prepared native organization](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision): two five-node rings joined by one supplied bridge, with evolving capacity, local recovery and transmitted response |
+| Under study | A candidate set with local rules, executed by a research law: Emission (AL) when a unit reaches its floor and Reception (EN) of the emitted form. With the floor read on the form, units get a rhythm, alternate or rotate on regular supports and split into emitters and receivers. With the floor read on the pressure of a unit, the direction now followed, related units emit together and unequal rates form domains. It becomes the reference dynamics only after a sequence of checks. [Chapter](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/FLOOR_EMISSION_ORGANIZATION.md) and [stages](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#floor-rule-promotion) |
 | Open | Which local decisions can sustain and repair a collective identity under one law, whether a fundamental law is uniquely selected, and how to identify an observable with measured physics |
 
 The four resolutions cover the continuous mechanisms of that prepared
@@ -39,7 +40,7 @@ A recorded review is an internal consistency check made before execution,
 usually by a separate agent. It is not external peer review.
 [What a recorded review establishes](https://github.com/fermga/TNFR-Python-Engine/blob/main/docs/guides/RESEARCH_EVIDENCE.md#recorded-review-scope)
 
-**Physical mapping remains blocked** until a separate final readiness review binds the four resolutions and the current program and covers the proposed task; the
+A physical comparison starts when the [research program](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#physical-mapping-prerequisite) selects it, under its own admission stages; none is active. For the four resolutions, the
 [acceptance criteria](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#foundational-pillars)
 govern any extension. The long-term
 [matter-emergence hypothesis](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis)
@@ -323,7 +324,7 @@ explains focused extraction and editing.
 | Find a definition, proof or model | [Research reading route](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#reading-the-research-as-one-program) and [chapter index](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/README.md) |
 | Locate its implementation and tests | [Theory-to-execution map](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/THEORY_TO_EXECUTION.md) |
 | Distinguish premises, results, diagnostics and hypotheses | [Glossary](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/GLOSSARY.md) |
-| Assess possible physical emergence | [Hypothesis and scope](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis) and the [prerequisite gate](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#physical-mapping-prerequisite) |
+| Assess possible physical emergence | [Hypothesis and scope](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis) and the [admission of a physical comparison](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#physical-mapping-prerequisite) |
 | Understand priorities and select a question | [Selection criteria](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#research-selection) |
 | Resume the active task | [Current task and documentation prerequisites](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#research-current-question) |
 
@@ -403,10 +404,8 @@ documents, not generated `build/docs-source/` or `site/` files.
 uses `python scripts/clean_repository.py --report` to show what occupies a
 checkout and `--caches` to remove regenerable caches.
 
-The prerequisite check permits only the foundation work admitted by the
-program. A physical study additionally requires
-`--require-physical-mapping` to pass; it currently fails, as required, because
-the final readiness review is absent. Published archives and consumed
+The prerequisite check verifies the foundation record and its evidence
+associations; it gates no task. Published archives and consumed
 protocols are evidence, not instructions to rerun their producers.
 
 ## Citation and license

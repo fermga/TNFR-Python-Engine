@@ -36,6 +36,7 @@ Choose the continuation that answers your question:
 | Capability | Entry point | Evidence and scope |
 | --- | --- | --- |
 | Evolve a prepared organization and account for regional exchange | [Example 180](08_emergent_geometry/180_relational_exchange.py) | Four joint native-law steps, unequal and zero capacities, storage increments and Euler defects; detached two-ring snapshots compare capture hypotheses |
+| Give units a rhythm with one local rule | [Floor emission](01_foundations/floor_emission_rhythm.py) | Three joined units, each on a held sink, executed by the registered Emission and, on request, Reception. A research law of a [candidate set](../theory/FLOOR_EMISSION_ORGANIZATION.md), not a canonical dynamics; the support, sink, floor and boost are supplied. |
 | Apply a supplied operator word | [Reproducible study](01_foundations/reproducible_study.py) and [CLI/SDK guide](../docs/CLI_AND_SDK.md) | A retained study declaration and finite execution report; grammar, target state and event admission are separate from continuous recovery |
 
 The first route extends the native introductory object. The other routes

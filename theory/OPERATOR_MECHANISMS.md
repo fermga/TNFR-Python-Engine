@@ -895,3 +895,291 @@ capacity. Represented controls show why a simple eleven-node graph, centered
 form or bounded history without persistent debt is insufficient. The output
 has its own domain; neither repetition nor subsequent sector maintenance
 follows. This does not alter the earlier frozen joint-radius departure.
+<a id="target-class-requirements"></a>
+## Requirements for the declared target class
+
+This section answers step 1 of the
+[current question](RESEARCH_PROGRAM.md#research-current-question). It states
+requirements. It does not claim that the present formalization meets any of
+them: that is the classification of step 2.
+
+### Target class
+
+A system of the class has four properties.
+
+- **Units.** A finite set of units, each with an internal state and a law of
+  its own when isolated. A unit can relax, or keep a rhythm of its own.
+- **Relations.** Units influence each other through pairwise relations. The
+  set of relations can change in time.
+- **Collective behavior.** The whole shows behavior that no unit is told to
+  produce: a common rhythm, a spatial pattern, a group that persists and
+  repairs itself.
+- **Intermediate scale.** Tens to thousands of units, each observable in
+  principle. No continuum limit, thermodynamic limit or quantum description
+  is assumed.
+
+Laboratory systems of this kind include metronomes on a common movable base,
+arrays of chemical or electrochemical oscillators and coupled electronic
+oscillators. They orient the requirements. None is selected for a
+[comparison](RESEARCH_PROGRAM.md#physical-mapping-prerequisite).
+
+### Requirements
+
+| ID | Requirement | Established model to match |
+| --- | --- | --- |
+| R1 | **Local reading or declared medium.** The evolution of a unit and every decision about it read its own state and the state of the units it is related to. A quantity shared by all units is a medium with its own state, law and support, such as the movable base under a set of metronomes. | Any model below: each reads neighbors, or a mean field written as an explicit term. |
+| R2 | **Onset and loss of a common rhythm.** For units with different natural rhythms the model predicts the coupling below which no common rhythm exists, the fraction that locks above it, and the loss of the rhythm when coupling falls or the spread of rhythms grows. The natural rhythm of a unit is derived by the model or declared as a parameter. | Coupled phase oscillators, `d theta_i/dt = omega_i + sum_j a_ij sin(theta_j - theta_i)`. With all-to-all coupling `a_ij = K/N`, `N` to infinity and a symmetric unimodal density `g` of natural frequencies, locking starts at `K_c = 2 / (pi g(0))`. The event-driven alternative is the pulse-coupled unit: a state rises to a threshold, resets and advances the others by a fixed amount. Identical units with a concave rise and all-to-all pulses reach a common firing time from almost every initial state. |
+| R3 | **Formation and persistence with an identity criterion.** The model says when a group of units is one organization and the same one over time, without using a diagnostic maximum. It predicts the formation of the group from a state without it and its persistence under declared perturbations. | Diffusion-driven instability of two interacting fields: a uniform state that is stable without transport loses stability on a band of nonzero wavenumbers when the two fields are transported at sufficiently different rates. On a network the graph Laplacian replaces the continuum one. The [formation contract](EMERGENT_ONTOLOGY.md#generative-bound-organization) keeps the identity obligations. |
+| R4 | **Predictable recovery and degradation.** After the loss of a unit or relation, or a perturbation of declared size, the model predicts whether the organization returns, to which state and how fast, and the size beyond which it does not. | Diffusion on a connected undirected network, `dx/dt = -c L x`: deviations from the mean decay at least as `exp(-c lambda_2 t)`, with `lambda_2` the second smallest eigenvalue of the Laplacian `L`. |
+| R5 | **Relations created and removed by a law.** The network changes by a stated law that reads the local state of the units involved. The law gives the conditions for a new relation, for the loss of one and for the change of its strength. | Adaptive networks: a strength law `dk_ij/dt = G(state_i, state_j, k_ij)` joined to the unit law. |
+| R6 | **Sufficient observation.** A declared set of observations predicts the response to an input that was not used to build it, with a stated error bound and horizon. Two states with equal observations and different responses refute the set. | The state of each model above is sufficient for its own law. A reduced description needs its own closure proof or error bound. |
+| R7 | **Economy of primitives.** Each nodal coordinate, operator, grammar rule and selector policy is needed by one of R1 to R6, is derived from the others, or lies outside the target. A primitive is needed when a stated capability is lost without it. | Each model above has few primitives: a state per unit, a coupling function and a network. |
+
+The reference models are standard results of the theory of coupled
+oscillators, reaction-diffusion systems and adaptive networks. No book in the
+local `bibliografia/` folder was read for them. Their locators enter the
+[bibliographic record](BIBLIOGRAPHIC_METHODS.md) before a constant or a
+threshold from them is relied on.
+
+Matching a model means a reduction: a stated restriction of the paradigm
+under which its law becomes the reference law, with the map between the two
+states. A similar plot is not a reduction.
+
+### What a proof decides and what data decides
+
+| Decided on the model, by proof, reduction or counterexample | Decided only by data |
+| --- | --- |
+| The dependence set of each law and decision (R1). | Which measured quantity corresponds to EPI, capacity and phase. No proof supplies this bridge. |
+| Whether a threshold, an instability or a recovery rate exists in the model, and its value as a function of the model parameters (R2 to R4). | Whether the threshold, pattern or recovery rate of a measured system agrees with that value after an independent calibration. |
+| Whether the law of relations is well posed and what it does to a given state (R5). | Whether a measured system creates and loses relations as that law says. |
+| Whether an observation set closes for the model's own responses (R6), and the classification of each primitive (R7). | Whether the paradigm predicts a measured response better than the reference model with the same information. |
+
+The right column belongs to a
+[physical comparison](RESEARCH_PROGRAM.md#physical-mapping-prerequisite) with
+its own frozen protocol.
+
+<a id="default-law-readings"></a>
+### Two readings of the present default law
+
+Both readings are controls for the classification. The
+[tests](../tests/test_default_law_locality_and_spectrum.py) check them.
+
+**The default pressure makes the form row relax.** Hold phase, capacity and
+support fixed. The default pressure is then affine in the form, and the form
+row is
+
+$$\frac{dx}{dt} = -w\,N\,D^{-1}(D-A)\,x + c .$$
+
+Here `x` is the vector of EPI, `N` the diagonal matrix of capacities, `A` the
+symmetric matrix of conductances, `D` its diagonal of row sums, `w` the
+configured form weight and `c` a constant vector that collects the held
+phase, capacity and degree terms. For positive capacities and degrees write
+`P = N D^{-1}` and `L = D - A`. The generator `-w P L` has the spectrum of
+the symmetric matrix `-w P^{1/2} L P^{1/2}`, so every eigenvalue is real and
+nonpositive. No linear mode oscillates or travels. On a ring of `n` units
+with uniform capacity `nu` and uniform conductance, the mode of wavenumber
+`k` keeps its shape and decays at the rate `nu w (1 - cos(2 pi k / n))`.
+
+The reading covers the held, linear regime of the default form row. It does
+not cover form, phase and capacity evolving together, an added source term
+or the opt-in extended nodal path, whose phase rate comes from a transport
+current. Whether the coupled default law has a diffusion-driven instability
+is a question for the classification. The default phase coordination has no
+natural-frequency term. Each step moves a phase toward its neighbor mean and
+toward a graph-wide target. A rhythm of the kind R2 needs therefore comes
+from an operator event or a supplied law, not from this step.
+
+**Three default readers use graph-wide quantities.**
+
+- The Sense Index divides capacity and pressure by their maxima over the
+  whole graph. With two disconnected paths, a change of one capacity in the
+  far path lowers the index of every near node by more than half while the
+  near pressure is unchanged.
+- The default selector divides pressure and acceleration by graph-wide
+  maxima. A retained
+  [counterexample](NATIVE_OPERATOR_DYNAMICS.md#native-selector-environment-inputs)
+  changes an admitted local event through a capacity in a disconnected
+  component.
+- The default phase coordination reads a graph-wide target and adapts its
+  gains from graph-wide order. A phase in the far path changes the near
+  phases. With the global gain at zero and a supplied local gain it does
+  not.
+
+Under R1 each of these quantities becomes a declared medium with its own
+state and law, or is replaced by a local reading. The default pressure is
+already local: it reads the node and its neighbors.
+<a id="primitive-classification"></a>
+## Classification of the primitives against the requirements
+
+This section answers step 2 of the
+[current question](RESEARCH_PROGRAM.md#research-current-question). Its scope
+is the primitive action of each operator on the scalar runtime, applied with
+the default factors. Public classes and atomic stages add preconditions,
+grammar and secondary effects that the last paragraph lists. The
+[tests](../tests/operators/test_primitive_action_decomposition.py) check the
+compositions of Emission, Reception, Coherence, Dissonance, Coupling,
+Resonance, Silence, Expansion and Contraction, and that Self-organization,
+Transition and Recursivity write at most stored pressure. The other details
+of those rows and the Mutation row are read from the code; the
+[Mutation gate tests](../tests/operators/test_mutation_threshold_gate.py)
+cover its admission.
+
+### Elementary maps
+
+Write `x` for EPI, `nu` for capacity, `theta` for phase and `p` for stored
+pressure. Eight maps suffice to write the thirteen primitive actions.
+
+| ID | Map | Fixed by |
+| --- | --- | --- |
+| E1 | Form translation, `x_i <- x_i + a` | Nothing |
+| E2 | Form dilation, `x_i <- s x_i` | Zero form |
+| E3 | Form averaging over a neighbor set `S`, `x_i <- x_i + m (mean_S x - x_i)` | Uniform form |
+| E4 | Capacity dilation, `nu_i <- s nu_i` | Zero capacity |
+| E5 | Phase averaging, `theta_k <- theta_k + m wrap(mu_S - theta_k)` for each participant `k` | Equal phases |
+| E6 | Phase translation, `theta_i <- theta_i + d` | Nothing |
+| E7 | Stored pressure write, `p_i <- alpha p_i + beta` | Depends on `alpha`, `beta` |
+| E8 | Creation of a relation | Not applicable |
+
+### The thirteen primitive actions
+
+| Operator | Composition with the default factors | Reads |
+| --- | --- | --- |
+| Emission (AL) | E1 with `a = 1/(4 pi)` | Nothing |
+| Reception (EN) | E3 over all neighbors with `m = 1/(pi + 1)` | Neighbor forms |
+| Coherence (IL) | E7 with the retention factor `alpha < 1` and `beta = 0` | Own stored pressure |
+| Dissonance (OZ) | E7 with the amplification factor `alpha > 1`; `beta = 0.1` replaces the product at near-zero pressure, and a noise mode adds a sample | Own stored pressure |
+| Coupling (UM) | E5 on the target and its U3-compatible neighbors toward their consensus with `m = 1/(pi + 1)`; E7 on the target with `alpha` in `(0, 1)` set by phase alignment; E8 when functional links are enabled | Neighbor phases; for E8, candidate nodes beyond the neighbors and the Sense Index |
+| Resonance (RA) | E3 over U3-compatible neighbors with `m = 1/(2 pi)`; E4 with `s = 1 + 1/(8 pi)`; E5 on the target with `m = 1/(4 pi)` | Neighbor forms and phases |
+| Silence (SHA) | E4 with `s = 1 - 1/(4 pi)` | Nothing |
+| Expansion (VAL) | E2 and E4 with `s = 1 + 1/(4 pi)` | Nothing |
+| Contraction (NUL) | E2 and E4 with `s = 1 - 1/(4 pi)`; E7 with `alpha = 1/s`, which keeps the product `nu p` | Nothing |
+| Self-organization (THOL) | E7 with an offset computed from the node's own form history | Own form history |
+| Mutation (ZHIR) | E6 with a configured shift | Own form history for its gate; stored pressure for the direction |
+| Transition (NAV) | E7 that mixes stored pressure toward plus or minus the capacity and adds a jitter | Own capacity |
+| Recursivity (REMESH) | No write: the primitive is an advisory | Nothing |
+
+Six operators act through E7 alone or in part. Four dilate capacity with
+E4. Reception and Resonance share E3, and Coupling and Resonance share E5.
+No primitive removes a relation.
+
+### Reductions and their limits
+
+**Stored pressure writes.** The default pressure is a function of form,
+capacity, phase and support. It does not read the stored value.
+
+- A write that is followed by a refresh leaves form, capacity, phase and
+  support as they were, and the refreshed pressure is the same.
+- A write that is held for one explicit Euler step of length `h` changes the
+  form by `nu_i h (alpha - 1) p_i + nu_i h beta`. The form row consumes only
+  the product `nu p`. The scale `alpha` therefore acts as E4 with `s = alpha`
+  for that single step, and the offset `beta` acts as E1 with
+  `a = nu_i h beta`.
+
+For the form row, E7 is derived from E4 and E1. The default runtime step
+refreshes the pressure, lets the selector apply operators, integrates the
+form and then coordinates phase, so each write is consumed by one step.
+E7 keeps a second role that this reduction does not remove. Between a
+write and the next refresh the stored value can be read by the Sense Index,
+by the selector, by the pressure gate of Resonance and by the direction of
+Mutation. Words and stages that run without a refresh use it this way.
+Stored pressure is there a register that one operator writes and a later
+decision reads.
+
+**Form averaging.** With equal phases and equal capacities the default
+pressure holds only its form term. Reception then equals one explicit Euler
+step of the default form row at its node, with `h nu w = m`. E3 and the
+continuous form row share one generator. Their rates differ: Reception moves
+form at zero capacity, where the continuous row is frozen. Reception is not
+a time step of the row. It is the same relaxation with a rate that does not
+depend on capacity.
+
+**Phase averaging.** E5 has the form of the local term of the default phase
+coordination, which moves each phase toward its neighbor mean by a gain.
+Coupling applies it to the compatible participants at once, Resonance to the
+target alone.
+
+**Capacity dilation.** Resonance, Silence, Expansion and Contraction dilate
+capacity with one family of factors. Silence and Contraction use the same
+default factor. The default factors of Expansion and Contraction multiply to
+`1 - 1/(16 pi^2)`, so neither undoes the other.
+
+**Independence.** E1 and E2 read only the node and E3 reads its neighbors.
+E2 and E3 fix the form that is zero everywhere and E1 does not. E1 and E3
+commute with a common form offset and E2 does not, while the default
+pressure reads only form differences. E5 reads neighbors and fixes equal
+phases; E6 does neither. E4 and E8 write coordinates that no other map
+writes. So no map among E1 to E6 and E8 is a composition of the others.
+
+### Coordinates
+
+| Coordinate | Classification |
+| --- | --- |
+| Form | Required. It is the quantity that R3 and R4 transport and relax. |
+| Capacity | Required as the local rate of the form row (R4). It is not a rhythm: no default law advances a phase at this rate. |
+| Phase | Required by R2 and by the U3 condition that R5 can use. The default laws relax it and give it no rate. |
+| Support | Required by R5. |
+| Stored pressure | Derived as a rate, since it is a function of the other coordinates. Primitive as a register while decisions read it. |
+| Sense Index | Derived from capacity, pressure and phase dispersion. Its graph-wide maxima break R1. |
+| Histories | Memory read by the gates of Mutation and Self-organization and by the grammar. Required by an occurrence law that reads the past. |
+
+### What each requirement finds
+
+| Requirement | Present | Missing |
+| --- | --- | --- |
+| R1 | The default pressure, E3 and E5 read the node and its neighbors. | The Sense Index, the selector, the phase target and its adaptive gains read the whole graph. The candidates of E8 lie beyond the neighbors. |
+| R2 | Phase, E5 and the U3 condition. | A rhythm. The default phase law has no rate and E6 is a jump. Two routes exist: a phase rate law, as in coupled phase oscillators, or a local rule that fires an operator when a relaxing form crosses a threshold, as in pulse-coupled units. The present selector is the only occurrence law and it is not local. |
+| R3 | Sources of form (E1, E2) and relaxation (E3 and the form row). | A formation mechanism. In the held linear regime every continuous mode relaxes, and the sources occur when supplied. |
+| R4 | Relaxation of form and phase with rates given by the support. | A statement outside the held linear regime, and the size of perturbation beyond which the organization does not return. |
+| R5 | E8 under the U3 condition. | A map that removes or weakens a relation. In the ring evaluation the loss was supplied. |
+| R6 | Not classified here. It is the observation question of the [second pillar](RESEARCH_PROGRAM.md#foundational-pillars). | |
+| R7 | The tables above. | Three duplications: E3 as event and as flow, E5 as event and as coordination, and six writers of one register. |
+
+### Grammar rules and the selector
+
+An admission rule only removes sequences. Without it the maps can still
+produce every behavior they produced with it. A requirement needs a rule in
+two cases: when it asks for a guarantee that the rule gives, or when the
+rule is part of the law that decides which operator occurs.
+
+| Primitive | Reads | Classification |
+| --- | --- | --- |
+| U1, initiation and closure | Own history | Unassigned. No requirement among R1 to R6 asks for a first or a last operator. |
+| U2, stabilization policy | Own history | Candidate guarantee for R4. Its owner states that it is a debt policy and no boundedness theorem. |
+| U3, phase compatibility | The phases of a pair | Needed by R5 as the local condition for a relation and for mixing across it. |
+| U4, triggers and transformers | Own history | Unassigned. R3 could use a trigger with a handler, and no result shows it. |
+| U5, multi-scale coherence | Nested structure | Outside the target, whose units have one level. |
+| U6, potential telemetry | A field over the graph | Monitoring, as its owner titles it. No requirement asks for it. |
+| Selector with its policies | Sense Index, pressure and acceleration over graph-wide maxima, then the grammar | Needed. R2, R3 and R5 each need a law that says which unit acts and when, and this is the only one. As normalized it breaks R1. |
+
+### The milestones as tests
+
+The decomposition is exact. A set made of E1 to E6 and E8, the stored
+pressure register, the gates and the selector, with the same factors,
+reproduces each of the five
+[milestones](RESEARCH_PROGRAM.md#milestones-in-collective-organization),
+because it applies the same maps in the same order. The removals fail as
+follows.
+
+- Without the register role of stored pressure, the first and third
+  milestones are not reproduced as summarized: a Coherence reading enables
+  an Emission, and a Dissonance delivers a pressure that a receiver reads.
+- Without the selector, the third and fifth are not reproduced: both report
+  an executed choice.
+- Without E8 and the U3 condition, the fourth and fifth are not reproduced:
+  both re-create a relation.
+
+### Secondary effects outside the tables
+
+Public Coherence also applies E5 to its target. Public Self-organization
+can create an isolated nested node, and the derived Expansion member adds a
+node. Transition regimes can change phase and capacity. Network REMESH
+averages form with its own delayed value, and topological REMESH replaces
+the support. Each has its own contract in the
+[operator owner](STRUCTURAL_OPERATORS.md).
+### The decision that followed
+
+The [floor rule chapter](FLOOR_EMISSION_ORGANIZATION.md) states the candidate
+set chosen after this classification: form, capacity, support, the default
+form row, Emission (AL) at a local floor and Reception (EN) of the emitted
+form. It holds the proofs, the research law, the observations on small
+graphs and the law for conductances.
