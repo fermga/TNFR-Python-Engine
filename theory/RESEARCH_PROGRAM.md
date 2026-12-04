@@ -91,7 +91,7 @@ a domain, one retained event or numerical response, and an executable policy.
 | Structural transformation | All thirteen operators have executable contracts and admitted stages. Their [expressivity](OPERATOR_EXPRESSIVITY.md) is established for particular actions and continuations. Autonomous occurrence and generation of a collective remain open. |
 | Native formation and recovery | Under the native relational law, capture, prepared acquisition, recovery, composition and memory have proofs and obstructions on their declared domains. Source, identity, loss and uncertainty belong to each model; preparation is not generally autonomous. [Formation controls](nodal/RELATIONAL_FORMATION_CONTROLS.md), [recovery and interaction](nodal/RELATIONAL_RECOVERY_AND_INTERACTION.md) |
 | Collective operator results | A paired domain on which two constituent Resonance (RA) actions equal one aggregate action, with a counterexample outside it; timed joint Emission (AL) and recovery on a pair; one-batch Coupling (UM) repair of an acquired triangle, and of a prepared ring under a request rule without the degree-one label. [Milestones](#milestones-in-collective-organization) |
-| Local occurrence | Emission (AL) at a local floor on the default form row gives a unit a rhythm at a rate proportional to its capacity. Two equal units alternate, and small complete graphs and rings settle into equally spaced firing and rotation. The research law runs the registered operator without a selector. No map changes a relation, and the set does not reproduce the earlier operator results. A conductance law that reads the two forms of a relation creates and removes relations, and keeps the common rhythm only when capacity follows total conductance. Reception (EN) of the emitted form brings related forms closer and, above a derived mix, leaves a unit with enough emitting neighbors only receiving. An optional event lets a receiver inside the quarter turn of U3 take the emitted form: it holds close units together, gives groups on complete supports and removes the common rhythm on sparse ones. Among unequal units Reception keeps the common rhythm of sparse supports up to a spread of rates of five percent, and the holding event with Reception that of a complete support up to ten. An exchange of capacity at each emission, executed with Expansion (VAL), Coherence (IL) and Silence (SHA), gave every support tried a common rhythm up to a spread of fifty percent. A held group is a unit of the same law, exactly when balanced and within a derived bound otherwise. The angle of a form is the phase of the set, with a derived row, and through it the phase push of Coupling (UM) holds close units together. The set is promoted [by stages](#floor-rule-promotion). [Set and small graphs](FLOOR_EMISSION_ORGANIZATION.md#threshold-rule-decision), [conductance law](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-conductance-law), [Reception](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-reception), [holding](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-holding), [unequal rates](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-unequal-rates), [exchange of capacity](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-capacity-exchange), [remaining operators](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-remaining-operators), [history of form](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-history-of-form), [assembly](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-assembly), [tetrad](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-tetrad), [levels](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-levels), [phase](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-phase), [floor on pressure](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-pressure-floor) |
+| Local occurrence | A candidate set with local rules, executed by research laws without a selector. A unit emits when its pressure falls to a floor, which gives it a rhythm at a rate proportional to its capacity. Related units emit together, unequal rates form domains, and the conductance of a relation follows the resonance of its two units. The set reproduces none of the earlier operator results and is promoted [by stages](#floor-rule-promotion). Milestones 6 to 11 below state its results. [Set](FLOOR_EMISSION_ORGANIZATION.md#threshold-rule-decision), [floor on pressure](FLOOR_PRESSURE.md), [relations](FLOOR_RESONANT_RELATIONS.md) and [ledger](EMERGENCE_LEDGER.md) |
 | Predictive information | Two networks with equal full tetrads and initial EPI rates can respond differently to an addressed operator. On a held, unforced, unclipped interval, a calibrated pressure change identifies capacity. [Observation and intervention](CONCEPTUAL_CORE.md#observing-probing-and-organizing) |
 | Foundation record | Four reviewed resolutions bind one prepared, event-free two-ring model under a continuous law. They consume no operator, selector or grammar. [Recorded scope](#recorded-resolution-scope) |
 | Certified computation | Shared primitive admission, outward arithmetic, proof readers and retained protocols support reproducible conditional results. A passing implementation test is not a physical measurement. |
@@ -176,10 +176,10 @@ For the selected question:
 
 <!-- research-activity: foundations -->
 
-**Current question.** Which regularities of the
-[set](FLOOR_EMISSION_ORGANIZATION.md#threshold-rule-decision) under the
-floor on pressure hold over sink ratio, coupling, size and spread of
-rates?
+**Current question.** Is a domain that the
+[rule of resonant relations](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-relations)
+forms a unit of the same law, and what do several domains keep among
+themselves?
 
 The owner declared the target class on 2026-12-03: self-organizing systems
 of coupled units at intermediate scale. The owner chose the floor rule and
@@ -192,8 +192,9 @@ memory come before any comparison with data. The owner asked the same day
 that what the paradigm holds and the set lacks, the phase first, be
 developed until it emerges from the set, and pointed to the historical
 founding document and to the local bibliography as guides. The owner
-then took the floor on pressure as the direction of the line. The target
-orients the work
+then took the floor on pressure as the direction of the line, and on
+2026-12-04 adopted the sink ratio `1 - 1/e` that the identity of capacity
+and rhythm fixes for a unit alone. The target orients the work
 and restores no application. The
 [matter-emergence hypothesis](EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis)
 stays unevaluated.
@@ -210,42 +211,59 @@ the research laws, three are realized or reduced, and Mutation,
 Recursivity and Self-organization are left outside with their reasons.
 The comparison with data waits for the account of the fundamentals.
 
-**Why this question.** Under the [floor on pressure](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-pressure-floor)
-emitting together attracts, unequal rates differentiate an organization
-into domains locked at ratios of whole numbers, and the events of the
-earlier sections change their part. The exchange of capacity stops by
-itself, the holding event is a wider tolerance at a weak coupling, and the
-conductance law keeps between two units the relation that their difference
-asks. A relation that Coupling creates brings its two units to one
-emission with no other event: equal units end in pieces that stand apart,
-and unequal rates complete one tree. A write of pressure is a move of
-form. The research law executes the
-[cycle](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-cycle) of Emission,
-Coherence and Dissonance under live grammar: U4a admits a Dissonance only
-on a unit that has emitted and U2 two more than its Coherences.
+**Why this question.** The question on the share of a step closed. A
+relation is a mean of the weights that it read, so a slow share follows an
+averaged law: a pair meets it within 0.005 of its full conductance. Units
+that pass each other then keep a relation near a fifth of that
+conductance, and a slow share keeps more units in domains. No share makes
+the organization independent of its start: for a pair between two derived
+slowdowns a fast share reaches the state of rest from every start and a
+slow one leaves it to the start, and on a complete medium of 12 the four
+starts end alike in 6, 4 and 5 cells of 8 at shares of 1, 0.03 and 0.01.
+The share stays supplied
+([share](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-share)).
 
-One thing is missing before the new floor carries the line. Every result
-rests on one sink ratio, one or two couplings, a few supports and one
-start or one draw of the rates each, where the
-[ledger](EMERGENCE_LEDGER.md) asks a sweep. Two results already depend on
-the coupling. A created tree emits as one only when its conductance
-carries the spread of its rates. And the cycle ends in one emission on
-every support tried at a coupling of 0.3, while at 0.1 it keeps a star
-from a common rhythm and leaves a tree in groups. Under the
-[selection rule](#research-selection): the answer decides stage 1 of the
-ledger for the new floor and whether the cycle has a place in the set.
-The work is mathematical and needs no evaluation, source freeze or
-reserved response.
+Beyond the slowdown that one domain holds, the organization is a set of
+domains, each a band of rates that emits as one, and the rule leaves which
+set to its history. What several domains keep among themselves is not
+stated: their rhythms stand in ratios of whole numbers in 39 runs of 261,
+and in one cell a band at half the rhythm of another resonates with it.
+Under the [selection rule](#research-selection): a domain that is a unit of
+the same law would give R3 an identity toward the outside and the set a
+second level, which the hierarchy of this program lacks; a reduced law for
+domains predicts their rhythms and their ratios, which runs can refute;
+and the reduction of a group of equal units is proved.
 
-1. **The grid.** Declare it before any run: sink ratios, couplings, sizes
-   and supports, spreads of rates, starts and draws, and the regularities
-   under test. These are one emission of equal units, the tolerance of a
-   pair, the domains at ratios of whole numbers and the tree that Coupling
-   creates.
-2. **The sweep.** Run it on the exact models and state which regularities
-   hold, each with its counterexample where it fails.
-3. **The cycle.** Run the cycle on the same grid and say where it helps
-   and where it harms.
+1. **The reduction.** State the law of a domain as one unit: its sink
+   conductance, its rate, its relations with the units outside it, and
+   the weight that the rule reads between two domains whose units stand
+   at different angles. Prove it for domains of equal units and bound
+   what the differences of rate inside a domain add.
+2. **The criterion.** Declare, before any run, what it means that the
+   reduced law gives the organization of several domains, with the media,
+   the rates, the starts and the horizon.
+3. **The runs.** Run the declared grid on the exact model and on the
+   reduced one.
+
+The reduction and the declared grid decide it. Three outcomes are
+possible: the reduced law gives the rhythms and the ratios of the domains,
+so a domain is a unit of the same law; it fails by an amount that the
+differences inside a domain account for; or domains act on each other in
+a way that no unit does.
+
+Four works treat states of several clusters and their reduction for
+adaptive phase oscillators. The review at hand names them and gives their
+findings alone, and they are
+[not at hand](FLOOR_BIBLIOGRAPHIC_METHODS.md#references-that-the-gaps-name-and-that-are-not-at-hand).
+The first step is done for domains of equal units, which are two units of
+the same law with a full conductance multiplied by the product of their
+sizes ([Proposition 35](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-levels)).
+Domains of unequal units and states of several domains wait for the first
+of those works.
+
+Two other differences with the founding document were not selected: the
+latent stretch that it gives Silence, and its thresholds of mutation and
+of collapse. The [ledger](EMERGENCE_LEDGER.md) holds them.
 
 Whether a history of form needs a treatment of its own is decided when
 this question closes. The
@@ -371,8 +389,33 @@ changes.
    Emission is a change of the sink ratio. Their cycle runs under live
    grammar, where U4a and U2 decide each Dissonance. It widens the
    tolerance of a pair, and at a weak coupling it keeps a star and a tree
-   from one emission.
-   [Floor on pressure](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-pressure-floor).
+   from one emission. A declared sweep holds one emission of equal units
+   in 195 cells of 200 and narrows three statements.
+   [Floor on pressure](FLOOR_PRESSURE.md#floor-rule-pressure-floor).
+
+10. **The level of the floor.** The form row fixes no level. The identity
+    of capacity and rhythm fixes the sink ratio of a unit alone at
+    `1 - 1/e`, with the capacity counted in events per unit time, and the
+    owner adopted it. A related unit has no level of its own. At the
+    adopted ratio the set keeps its regularities under the floor on
+    pressure with a wider tolerance, and six finite outcomes change.
+    [Level](FLOOR_PRESSURE.md#floor-rule-level),
+    [adopted ratio](FLOOR_PRESSURE.md#floor-rule-derived-ratio).
+
+11. **Relations that follow resonance.** A relation moves at the emissions
+    of its two units toward a full conductance times the weight of their
+    angle. A pair rests below that conductance up to a derived slowdown.
+    A set at rest is solved without a run, and one domain holds a wider
+    slowdown the larger it is. On a declared sweep of 960 runs an
+    organization forms, is viable and returns from three perturbations in
+    most runs, and its domains are bands of rates. Beyond the hold of one
+    domain several organizations are viable, at every share of a step. A
+    slow share follows an averaged law and keeps a relation between units
+    that pass each other. The research law executes the rule with the
+    registered Emission, and its write is a rule of that law.
+    [Rule](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-relations),
+    [criterion and sweep](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-criterion),
+    [share](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-share).
 
 **Open foundation.** A composite NFR needs one law under which different
 initial states reach a declared identity, recover or retain it after a
@@ -716,6 +759,12 @@ below is generated navigation.
 <a id="chapter-theory-floor-emission-organization-md"></a>
 - [Emission at a local floor: rhythm, relations and reception](FLOOR_EMISSION_ORGANIZATION.md)
 
+<a id="chapter-theory-floor-pressure-md"></a>
+- [A floor on the pressure in the floor rule set](FLOOR_PRESSURE.md)
+
+<a id="chapter-theory-floor-resonant-relations-md"></a>
+- [Relations that follow resonance in the floor rule set](FLOOR_RESONANT_RELATIONS.md)
+
 <a id="chapter-theory-native-collective-calculus-md"></a>
 - [Native collective calculus](NATIVE_COLLECTIVE_CALCULUS.md)
 
@@ -839,4 +888,7 @@ below is generated navigation.
 
 <a id="chapter-theory-bibliographic-methods-md"></a>
 - [Bibliographic methods for TNFR foundations](BIBLIOGRAPHIC_METHODS.md)
+
+<a id="chapter-theory-floor-bibliographic-methods-md"></a>
+- [Bibliographic methods for the floor rule set](FLOOR_BIBLIOGRAPHIC_METHODS.md)
 <!-- END RESEARCH CHAPTER ROUTES -->

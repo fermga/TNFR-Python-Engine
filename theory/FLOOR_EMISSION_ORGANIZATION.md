@@ -7,13 +7,22 @@ the [classification](OPERATOR_MECHANISMS.md#primitive-classification) of the
 present primitives motivate it. Each statement is marked as proved, as
 observed on a model at stated parameters, or as open.
 
-The set is not canonical. It is executed by a
-[research law](#floor-rule-engine-law) with two registered operators,
-Emission (AL) and Reception (EN), and with three more in one of its
-options. It reproduces none of the earlier operator
-results, which consume phase, stored pressure or the selector. The
+The set is not canonical. [Research laws](#floor-rule-engine-law) execute
+it with the registered Emission (AL) at every event and, in declared
+options, Reception (EN), Coupling (UM), Expansion (VAL), Silence (SHA),
+Coherence (IL) and Dissonance (OZ). It reproduces none of the earlier
+operator results, which consume phase, stored pressure or the selector. The
 [emergence ledger](EMERGENCE_LEDGER.md) tracks the stages by which it may
 become the reference dynamics, with what is open and what was withdrawn.
+
+The line has four chapters. This one states the set, its results under a
+floor on the form of a unit, the account of the operators and of memory,
+groups as units, the phase, and the place of the set against the
+requirements. [A floor on the pressure](FLOOR_PRESSURE.md) holds the
+direction that the owner took and the adopted sink ratio.
+[Relations that follow resonance](FLOOR_RESONANT_RELATIONS.md) holds the
+rule for the conductance of a relation and the organizations under it. The
+[readings](FLOOR_BIBLIOGRAPHIC_METHODS.md) hold the sources.
 
 <a id="threshold-rule-decision"></a>
 ## The set
@@ -36,6 +45,13 @@ medium of R1, with its own state and its own support. A unit is a node of
 positive rate joined to a sink whose form `s` lies below the floor. Write
 `g` for the conductance to the sink, `R` for the raised form, the floor plus
 `X`, and `rho = X / (R - s)`.
+
+The floor, the boost and the sink are supplied. For a unit alone the
+identity of capacity and rhythm fixes the sink ratio at `rho = 1 - 1/e`
+([level](FLOOR_PRESSURE.md#floor-rule-level)), and the owner adopted that ratio on
+2026-12-04. The numbers of the sections below were obtained at a ratio of
+one half unless they say otherwise, and a
+[later section](FLOOR_PRESSURE.md#floor-rule-derived-ratio) gives them at the adopted ratio.
 
 The set has no phase coordinate. The position of a form between its raised
 value and its floor is the phase of its rhythm. It has no stored pressure,
@@ -580,7 +596,7 @@ that would be in the set. A row is not a result unless it says so.
 | Coupling (UM) | Moves phases toward a consensus, writes stored pressure and creates a relation under U3. | Not realized. The conductance law creates relations as a flow and starves those inside a quarter turn. With the [holding event](#floor-rule-holding) a relation created under U3 would admit a unit into a group. Its creation of a relation has a role in an exact model and in one executed event: it admits a pair inside a quarter turn in two different components, so the supports it builds are trees ([relations created at emissions](#floor-rule-assembly)). The research law executes the creation through the registered stage, with the stored phase written from form and a declared conductance. Its phase push acts through the [phase](#floor-rule-phase) of the set: it holds close units together below a derived coupling, and the research law executes it. |
 | Silence (SHA) | Lowers capacity. | Its lowering is an option of the research law: in the [exchange of capacity](#floor-rule-capacity-exchange) an emitter executes it at the reciprocal of the rise, a derived factor. At its registered factor the common tempo decays. |
 | Expansion (VAL), Contraction (NUL) | Dilate form and capacity. Contraction also rescales stored pressure. | The rise of Expansion is an option of the research law: in the [exchange of capacity](#floor-rule-capacity-exchange) a unit related to an emitter executes it with the form part off. Contraction reduces to Silence. Their form part depends on the zero of form and, measured from the sink, is a shift of the rhythm of the unit, by the identity below. No requirement asks for that shift. |
-| Coherence (IL), Dissonance (OZ), Transition (NAV) | Write stored pressure. | Nothing to act on: the set keeps no stored pressure and refreshes it at every stage. For the form row each is a capacity changed for one step or a form translation. Reduced, and not needed by R1 to R6 here. The research law executes Coherence after each Expansion of the [exchange of capacity](#floor-rule-capacity-exchange), because the registered grammar requires a stabilizer there. The registered stage of Transition also lowers capacity and moves stored phase, which through the [phase](#floor-rule-phase) of the set is a shift of the rhythm of the unit. The grammar admits Dissonance only after a handler ([executed](#floor-rule-remaining-operators)). Under the floor on pressure the research law executes Coherence and Dissonance as moves of form, in a [cycle](#floor-rule-cycle). |
+| Coherence (IL), Dissonance (OZ), Transition (NAV) | Write stored pressure. | Nothing to act on: the set keeps no stored pressure and refreshes it at every stage. For the form row each is a capacity changed for one step or a form translation. Reduced, and not needed by R1 to R6 here. The research law executes Coherence after each Expansion of the [exchange of capacity](#floor-rule-capacity-exchange), because the registered grammar requires a stabilizer there. The registered stage of Transition also lowers capacity and moves stored phase, which through the [phase](#floor-rule-phase) of the set is a shift of the rhythm of the unit. The grammar admits Dissonance only after a handler ([executed](#floor-rule-remaining-operators)). Under the floor on pressure the research law executes Coherence and Dissonance as moves of form, in a [cycle](FLOOR_PRESSURE.md#floor-rule-cycle). |
 | Self-organization (THOL) | Writes stored pressure from the form history. Its public path can create a nested node. | The primitive is reduced as the row above. The nested node is left outside. The stage creates an isolated child below one unit, at every emission once a history of form is supplied, and nothing of a group enters it. Related to its parent by the registered Coupling of a birth, the child is a record of the mean form of that parent. A [held group](#floor-rule-holding) is a unit of a next level by the law of the set itself ([levels](#floor-rule-levels)). |
 | Mutation (ZHIR) | Translates phase, admitted by a growth of form in its history. | Not integrated. A translation of the phase of a unit is, in the set, the shift of rhythm of the identity below. Left outside: its gate opens on a rise of form, which in the set is an event of the unit ([history of form](#floor-rule-history-of-form)). The stored phase that it moves is carried by the [phase](#floor-rule-phase) of the set, where its move is that shift of rhythm, and no requirement asks for one. |
 | Recursivity (REMESH) | The primitive is an advisory. The network action mixes form with its own past value. | Left outside. It is the registered memory of form: its network action mixes a form with two of its own past values. A history sampled by the angle of a unit hides every kick from it. With a clock matched to the period it leaves a unit alone four ninths of a kick, it slows the return of a pair and, unmatched, it unsettles a rhythm ([Propositions 15 and 16](#floor-rule-history-of-form)). The memory of the set is in its conductances and its acquired rates. |
@@ -1158,7 +1174,7 @@ row.
 
 | Operator | What its registered stage did | What it would need in the set |
 | --- | --- | --- |
-| Dissonance (OZ) | Refused by the grammar: a bifurcation trigger needs a handler, Coherence or Self-organization, in its recent context. | That context, and a pressure that is read: the set refreshes the one it writes. The [cycle](#floor-rule-cycle) supplies both. |
+| Dissonance (OZ) | Refused by the grammar: a bifurcation trigger needs a handler, Coherence or Self-organization, in its recent context. | That context, and a pressure that is read: the set refreshes the one it writes. The [cycle](FLOOR_PRESSURE.md#floor-rule-cycle) supplies both. |
 | Transition (NAV) | Admitted. It lowered the capacity by five percent, advanced the stored phase by 0.15 radians and left the form. | A partner step for its lowering, as Silence has in the exchange. Its change depends on a regime that the stage detects. |
 | Mutation (ZHIR) | Refused: its gate needs two samples of the history of form. | A history of form kept by the law, and the context that its grammar rule asks for. |
 | Coupling (UM) on a relation | Admitted. It moved the stored phase and the capacity of the unit toward the neighbors inside its gate. With the related unit outside the gate and the sink inside, it read the sink. | A phase for the sink, which has no rhythm. |
@@ -1285,7 +1301,7 @@ under the [exchange of capacity](#floor-rule-capacity-exchange).
 | Phase | The angle of the form of a unit, with a row of its own that follows from the form row ([phase](#floor-rule-phase)). The capacity gives its free rate and the relations its coupling. The research law carries it as the stored phase, the rules of U3 read it, and an operator that moves it moves the form. |
 | Pressure | Computed from forms at every evaluation and never stored. The operators that write it are reduced. |
 | Support | Kept, with conductances that a law can move. A declared medium says which pairs can relate, and emissions can create the relations as trees. |
-| Thirteen operators | Seven execute in the research laws. Coupling has two roles: it creates relations and its phase push holds close units together. Dissonance executes in the [cycle](#floor-rule-cycle), an option that is not adopted. Resonance is realized through Reception and Contraction reduces to Silence. Transition is reduced as a writer of pressure. Mutation, Recursivity and Self-organization are left outside with their reasons. Through the [phase](#floor-rule-phase), the phase steps of Transition and Mutation are shifts of rhythm. |
+| Thirteen operators | Seven execute in the research laws. Coupling has two roles: it creates relations and its phase push holds close units together. Dissonance executes in the [cycle](FLOOR_PRESSURE.md#floor-rule-cycle), an option that is not adopted. Resonance is realized through Reception and Contraction reduces to Silence. Transition is reduced as a writer of pressure. Mutation, Recursivity and Self-organization are left outside with their reasons. Through the [phase](#floor-rule-phase), the phase steps of Transition and Mutation are shifts of rhythm. |
 | Grammar | Live at every stage. U1, U2 and U3 act on the set and U4 appears as refusals. The policy of U6 is met at every event read. The sequence rule of U5 reads a depth of Recursivity, which the set does not use, and its chain rule is the law of a [group](#floor-rule-levels). |
 | History of form | Not kept. Given one, the echo of Recursivity is a partial memory for a unit alone and Mutation moves only the stored phase. The memory of the set is in its conductances and its acquired rates. |
 | Nested structure | A held group is a unit of the same law, exactly when balanced and within a derived bound otherwise. The registered nested node is not that unit ([levels](#floor-rule-levels)). |
@@ -1428,7 +1444,7 @@ the support in pieces, because a unit that has moved apart from one of its
 relations creates no other. The medium stays declared: Coupling takes its
 possible partners as given.
 
-Under the [floor on pressure](#floor-rule-pressure-floor) the same rule
+Under the [floor on pressure](FLOOR_PRESSURE.md#floor-rule-pressure-floor) the same rule
 was run again: a created relation then needs no other event.
 
 <a id="floor-rule-tetrad"></a>
@@ -1745,13 +1761,13 @@ the parent emitted, and seven events agreed with the exact model.
 - **U5.** Its sequence rule reads a depth of Recursivity, which the set
   does not use. Its chain rule is the first statement of Proposition 19.
   Its target on coherence is a reading with a supplied factor.
-- **The thirteen operators.** Each now has an executed account. Emission,
+- **The thirteen operators.** Each has an executed account. Emission,
   Reception, Silence, Expansion, Coherence and Coupling execute in the
   research laws. Resonance is realized through Reception and Contraction
   reduces to Silence. Dissonance and Transition are reduced as writers of
   pressure. Mutation, Recursivity and Self-organization are left outside
   with their reasons. Under the floor on pressure Dissonance also executes,
-  in the [cycle](#floor-rule-cycle).
+  in the [cycle](FLOOR_PRESSURE.md#floor-rule-cycle).
 - **What the set does not carry.** Six of the seven operators that do not
   execute act on a stored phase or a stored pressure, or read a history
   of form: Resonance in its phase step, Dissonance, Transition, Mutation,
@@ -1922,586 +1938,28 @@ phase of its target alone.
 - **Not carried.** A stored pressure and a history of form.
 
 <a id="floor-rule-pressure-floor"></a>
+<a id="floor-rule-cycle"></a>
 ## A floor on the pressure
 
-The floor of the set reads the form of a unit. The historical founding
-document of the paradigm states its thresholds on the reorganization of a
-node, its `DeltaNFR`, and names resonance, a shared frequency and phase, as
-what keeps a node ([reading](BIBLIOGRAPHIC_METHODS.md#the-historical-founding-document-and-the-floor-rule-set)). This section
-reads the floor on the pressure of a unit instead of on its form and
-records what follows. The owner decided on 2026-12-03 to take this floor
-as the direction of the line, beginning with the family of floors between
-the two. Every result above this section was obtained under the floor on
-form and stays as it is. The
-[tests](../tests/operators/test_floor_pressure_threshold.py) use the exact
-model, and [others](../tests/operators/test_floor_pressure_threshold_engine.py)
-the research law.
-
-**The rule.** Write
-
-$$P_i=g_i\,(x_i-s)+\sum_j k_{ij}\,(x_i-x_j)$$
-
-for the outflow of a unit. It is minus its pressure times its total
-conductance, and the unit falls at its intrinsic rate times it. A unit
-emits when its outflow falls to `g_i (f - s)`, the value at the floor of a
-unit alone. Without relations this is the floor on form. The rule reads the
-pressure of its own node, which the nodal equation already reads, and
-through it the forms of its relations.
-
-**Proposition 23 (a pair under a floor on pressure).** Take two equal
-units with `q = k/g` and let `D` be the difference of their forms when the
-lower one emits.
-
-1. The emission opens the other unit at once exactly when
-   `D <= q X / (1 + 2 q)`. Both then rise by `X` and keep their difference.
-2. After a joint emission the difference is multiplied over each cycle by
-   `exp(-(1 + 2 q) a T)`, with `T` the time to the next emission, which is
-   close to `(1 - rho)^(1 + 2 q)`. Emitting together is attracting: the two
-   forms converge and the period tends to `T_0`.
-
-*Proof.* Measure forms from the sink and write `m` for their mean. The
-outflows over `g` are `m + (1/2 + q) D` and `m - (1/2 + q) D`, so the lower
-unit emits when `m - (1/2 + q) D = f - s`. The outflow of the other unit
-over `g` is then `(f - s) + (1 + 2 q) D`, and the emission lowers it by
-`q X`. It is at or below its level exactly under the stated inequality.
-After both have risen the mean is higher by `X` and the difference is
-unchanged, and the outflow of the first emitter stands `X` above its
-level, so it does not emit again. Between events the difference decays at
-the rate `a (1 + 2 q)`, as in the proof of Proposition 1.
-
-Under the floor on form a small lead grows over a cycle by the factor `mu`
-of [Proposition 1](#floor-rule-alternation). Here it shrinks. The raised
-form of a relation enters the two rules with opposite effects: it raises
-the form of the other unit, away from a floor on form, and it lowers its
-outflow, toward a floor on pressure.
-
-**Observed**, at `rho = 1/2`.
-
-| Case | Under the floor on pressure |
-| --- | --- |
-| Pair, leads of 0.02, 0.2, 0.5 and 0.8 of the boost, `q` of 0.1, 0.3, 0.5 and 0.9 | Every start ends emitting together, with the period of a unit alone and equal forms. Under the floor on form the same pair alternates. |
-| Equal units on a path of four, rings of six and twelve, a star of five, a complete support of five, a random tree of twenty and a random graph of degree three with twenty units, three starts each | One common emission of every unit, with the period of a unit alone and equal forms. |
-| Ring of twelve, rates spread by ten percent | One common emission, at the rhythm of the fastest unit within one percent. |
-| Ring of twelve, rates spread by thirty percent | No common emission. |
-| Pair at `q = 0.3`, one unit slower | Held together at a slowdown of 0.1, and not at 0.2. |
-
-### The family between the two floors
-
-Let the floor read the sink term of a unit and the share `lambda` of its
-relations: a unit emits when
-`g_i (x_i - s) + lambda sum_j k_ij (x_i - x_j)` falls to `g_i (f - s)`. At
-`lambda = 0` this is the floor on form and at one the floor on pressure.
-The flow keeps every relation whole. The method is the firing map of two
-relaxation oscillators, whose double iteration is the return map of a pair
-([reading](BIBLIOGRAPHIC_METHODS.md#relaxation-oscillators-and-the-floor-on-pressure)).
-
-**Proposition 24 (the family between the two floors).** Take two equal
-units, with `n = 1 + 2 q` and `c = 1/2 + lambda q`.
-
-1. An emission opens the other unit at once exactly when the difference of
-   the two forms is at most `lambda q X / (1 + 2 lambda q)`. Inside that
-   window the difference contracts every cycle as in Proposition 23. For
-   every `lambda > 0` emitting together is attracting, in a window that
-   grows with `lambda` from zero.
-2. In the alternating state the unit that does not emit stands
-   `d = X E / (1 + E)` above the other, with `E = exp(-n a tau)` and the
-   half period `tau` given by `(B + X/2) exp(-a tau) = B`, where
-   `B = (f - s) + c d`. The map that takes that difference at one emission
-   to the difference at the next has there the slope
-
-   $$h'=-\frac{\dfrac{1}{X-d}+\dfrac{n\,c}{B+X/2}}{\dfrac{1}{d}-\dfrac{n\,c}{B}} ,$$
-
-   and the alternating state attracts exactly when `|h'| < 1`.
-3. To first order in `q` the alternating state attracts exactly when
-
-   $$\lambda<\lambda_0(\rho)=T\Bigl(\frac{1}{\rho}-\frac{1}{2}\Bigr)-1,\qquad T=\ln\frac{1}{1-\rho} .$$
-
-*Proof.* The first statement is the proof of Proposition 23 with
-`lambda q` in place of `q` in the outflows, while the difference still
-decays at the rate `a n`. For the second, after an emission the emitter
-stands `X - d` above the other unit. Over the half period the difference
-decays to `d' = (X - d) exp(-n a tau)` and the mean falls from `B + X/2`
-to `(f - s) + c d'`. Eliminating `tau` gives
-`d' = (X - d) ((f - s + c d') / (B + X/2))^n`, whose derivative at
-`d' = d` is the stated slope. The return map is the double iteration of
-this map, so its slope is `h'^2`. For the third, the slope is `-1` at
-`q = 0` for every `lambda`, where `exp(-a tau)` is `(1 - rho)^(1/2)`. The
-term of first order in `q` of the condition `|h'| = 1` is linear in
-`lambda` and vanishes at `lambda_0`.
-
-At `lambda = 0` the square of the slope is the slope of the return map
-recorded [earlier](#floor-rule-alternation), 0.916 and 0.757 at `q` of 0.5
-and 0.9. The exact model meets the slope by a difference quotient within
-`1e-5`.
-
-| Sink ratio `rho` | 0.2 | 0.35 | 0.5 | 0.65 | 0.8 | 0.9 |
-| --- | --- | --- | --- | --- | --- | --- |
-| `lambda_0` | 0.004 | 0.015 | 0.040 | 0.090 | 0.207 | 0.407 |
-
-At `rho = 1/2` the critical share is 0.044, 0.054, 0.063 and 0.085 at `q`
-of 0.1, 0.3, 0.5 and 0.9. So the alternation of the set holds only while
-its floor reads a few percent of its relations at most, and `lambda_0`
-stays below one up to a sink ratio near 0.98. Observed at `q = 0.5`: just
-below the critical share a pair started at its alternating state kept it,
-and started close it ended together, two states. Above the critical share
-every start tried ended together.
-
-### A write of pressure as a move of form
-
-**Proposition 25 (a write of pressure).** Let a unit have the pressure `p`
-and let `x*` be the conductance-weighted mean form of its neighbors, sink
-included. With those neighbors held, the form at which its pressure is
-`c p` is `x* + c (x - x*)`: the unit moves toward that mean for `c < 1`
-and away from it for `c > 1`, and its outflow is multiplied by `c`. For a
-unit without relations the move is a move of its angle by `ln(1/c) / T`
-turns.
-
-*Proof.* The pressure is `x* - x`, and the outflow is minus the pressure
-times the total conductance. Without relations `x*` is the sink form and
-the chart of the [phase](#floor-rule-phase) gives the angle.
-
-The registered Coherence (IL) multiplies the stored pressure by
-`pi/(pi + 1)` and the registered Dissonance (OZ) by its reciprocal. As
-moves of form they are inverse to each other. At `rho = 1/2` Coherence
-advances a unit alone by 0.399 of a turn and Dissonance sets it back by
-the same. Under the floor on pressure a unit that Coherence brings to its
-level emits.
-
-### In the research law
-
-`run_floor_emission` takes the share as `pressure`. A unit that an
-Emission stage brings to its floor emits in a further stage at the same
-time. Runs of a pair at shares of one and of 0.03, of a ring of five, of a
-complete support of four at a share of one half and of a path of three
-unequal units agree with the exact model, event by event.
-`write_floor_pressures` and `commit_floor_pressures` carry a written
-pressure into the form of a unit. With them the registered Coherence
-stage, run without a pressure refresh, moved a unit alone from 0.3 to
-0.699 of a turn, and the registered Dissonance stage, which the grammar
-admits after it, returned it. The move is a rule of the law, as the
-[dilation](#floor-rule-phase) of a move of phase is.
-
-### Unequal rates under the floor on pressure
-
-**Proposition 26 (a slower unit follows).** Let two units have the rates
-`a` and `(1 - delta) a` under the floor on pressure. After a joint emission
-at which the slower unit stands `D` above the faster, the two fall by the
-linear flow until the outflow of the faster one is at its level, where the
-difference is `F(D)`. The state in which the pair emits together at every
-emission is the fixed point `D*` of `F`, and it exists exactly when `D*`
-is at most the window `q X / (1 + 2 q)` of Proposition 23.
-
-*Proof.* The level of a unit and the window depend on forms and
-conductances and not on rates, so the first statement of Proposition 23
-holds as it stands. A joint emission raises both units and keeps their
-difference. The state repeats exactly when the difference returns to the
-value it had, and the emission of the faster unit opens the slower one
-exactly when that value fits the window.
-
-At `rho = 1/2` the slowdown that a pair holds is 0.068, 0.180, 0.270 and
-0.404 at `q` of 0.1, 0.3, 0.5 and 0.9. The exact model holds a pair just
-below those values and loses it just above. Within two percent they are
-
-$$\delta\approx\frac{\rho}{1-\rho}\;\frac{q}{1+2q}\;\frac{1-(1-\rho)^{1+2q}}{T} ,$$
-
-the window over the growth of the difference in one cycle, less the share
-that the flow removes. Under the floor on form the flow of a relation held
-about one percent of its coupling, and the holding event a quarter.
-
-**Observed beyond it.** A pair locks at a ratio of whole numbers, as
-unequal relaxation oscillators do ([reading](BIBLIOGRAPHIC_METHODS.md#relaxation-oscillators-and-the-floor-on-pressure)). At `q = 0.3` and a
-slowdown of one half the slower unit emits once for two emissions of the
-faster, each time together with it. At a slowdown of 0.2 it emits six
-times for seven.
-
-**Observed on supports**, at `q = 0.3` and one start each.
-
-| Support | Outcome |
-| --- | --- |
-| Ring of twelve, rates spread by ten percent | One common emission, at the rhythm of the fastest unit. |
-| Ring of twelve, six units of rate 1 and six of rate 0.55 | Two domains, each emitting as one. The fast domain emits twice for one emission of the slow, the second time together with it. Each domain is faster than its units alone. |
-| Path of eight, rates stepping down from 1 to 0.44 | Five domains, with rhythms in the ratios 15:13:11:9:7. |
-
-Outside the tests, a ring of twelve and a random graph of degree three
-with rates spread by thirty percent or more ended in domains of one to
-three units and no common emission. Unequal capacities are what
-differentiates an organization under this floor: domains that emit as one
-unit, locked to one another at ratios of whole numbers. The founding
-document calls the first a pure resonance and the second a harmonic one
-([reading](BIBLIOGRAPHIC_METHODS.md#the-historical-founding-document-and-the-floor-rule-set)).
-
-### The exchange of capacity under the floor on pressure
-
-Under the floor on form the
-[exchange of capacity](#floor-rule-capacity-exchange) never ends: units
-that hold their emissions apart receive at every event. Under the floor on
-pressure a unit receives only from an emission that did not open its own.
-These are finite observations on the exact model, with the registered
-rise of Expansion.
-
-| Case | Outcome |
-| --- | --- |
-| Pair at `q = 0.3`, slowdown of 0.3, beyond its tolerance | Twenty steps within 24 events, then none. The rates stand in the ratio 0.951, inside the tolerance, and every emission is joint. |
-| Pair at `q = 0.3`, slowdown of one half | Sixteen steps, then none, at a ratio of 0.923. |
-| Ring of twelve, rates spread by thirty percent | One common emission after about five hundred steps. The extreme rates stand in the ratio 1.18, from 1.82. |
-
-In each case the product of the rates is kept, as
-[Proposition 14](#floor-rule-capacity-exchange) says. The exchange moves
-capacity from fast units to slow ones until they emit together, and then
-it stops. The research law executes it with the floor on pressure: thirty
-events of the first pair agree with the exact model, and its Expansion,
-Coherence and Silence stages run only at the emissions of a single unit.
-The Emission stages of one instant are one event of the law.
-
-### The conductance law and the holding event under the floor on pressure
-
-Under the floor on form the [conductance law](#floor-rule-conductance-law)
-keeps conductance between units whose forms differ and starves it inside a
-group. Under the floor on pressure units come together, so the law has less
-to keep. These are finite observations on the numerical model, for a pair
-started with a conductance of 0.3 and a law of rate 0.5. The
-[tests](../tests/operators/test_floor_pressure_relations.py) hold them.
-
-| Case | Outcome |
-| --- | --- |
-| Equal units, gain of 0.5 or 2, started apart | They emit together, and their relation decays to nothing. |
-| Unequal units, gain of 4 | The pair emits together at every emission. Its relation rests at 0.122, 0.222 and 0.400 for slowdowns of 0.05, 0.1 and 0.2. |
-| Unequal units, slowdown of 0.05, gain of 2 | The relation rests near 0.07, too weak for a joint emission. The two units share a rhythm and emit at different instants. |
-| Unequal units, slowdown of 0.2, gain of 1 | No common rhythm. |
-
-The relation that the law keeps is the one that the difference of its two
-units asks: none between equal units, and between unequal ones a
-conductance that grows with their slowdown. Above a gain between two and
-four it holds them in one emission.
-
-The holding event keeps a narrower part. The floor on pressure opens a
-unit inside its window, `q X / (1 + 2 q)`, and the
-[holding event](#floor-rule-holding) acts inside the gate of U3, which is
-wider at a weak coupling. At `q = 0.1` a unit slower by 0.15, beyond the
-tolerance of Proposition 26 and inside the quarter of Proposition 9, lost
-the common rhythm without the event. With it the faster unit led every
-event and the slower one took its form. Under this floor the event is no
-longer what brings equal units together. It is a wider tolerance for a
-slower unit at a weak coupling.
-
-The research law runs both under the floor on pressure and agrees with the
-numerical model on
-[one run of each](../tests/operators/test_floor_pressure_relations_engine.py).
-
-### A rule for Coherence and Dissonance
-
-The founding document gives Dissonance a condition: an incoming emission
-that does not fit in phase. On the phase of the set that is a rule. After
-an emission, a unit related to the emitter that did not emit executes
-Dissonance when it lies outside the gate of the emitter, and Coherence
-when it lies inside. With the registered factors and the move of
-Proposition 25, the exact model of a pair at `q = 0.3` took this many
-events to its first joint emission.
-
-| Lead of the first unit, in boosts | 0.05 | 0.15 | 0.3 | 0.45 | 0.6 |
-| --- | --- | --- | --- | --- | --- |
-| No operator | 1 | 1 | 1 | 6 | 2 |
-| Dissonance outside the gate | 1 | 1 | 1 | 1 | 2 |
-| Coherence inside the gate | 35 | 3 | 1 | 6 | 12 |
-
-- **Dissonance** sets a unit back by 0.399 of a turn, which from most
-  positions outside the gate lands it inside. One Dissonance, and the pair
-  emits together.
-- **Coherence** advances a unit. Inside the gate a unit that has just
-  emitted is carried away from the emitter, so the registered write
-  lengthens the way to a joint emission.
-- **The two cancel.** For a unit alone they are opposite moves of its
-  angle, in any order, between two of its emissions.
-- **The grammar**, executed on a unit of the set. Dissonance is refused
-  without Coherence or Self-organization in the recent context of the
-  unit. Two Dissonances are admitted and a third is refused until a new
-  stabilizer. Four Emissions in between do not age the handler.
-
-Under such a rule U2 and U4 would act on moves of form: a unit could be
-set back only after it has stabilized, and twice at most. The rule is not
-adopted in the research law. Its Coherence half works against the
-resonance that it should stabilize, and for a unit alone the Coherence
-that the grammar asks and the Dissonance that follows it cancel. What the
-founding document gives to Coherence, a reorganization that comes to rest
-and a phase adjusted to the environment, is what the floor on pressure and
-the [step of phase](#floor-rule-phase) already do.
-
-**Proposition 27 (Coherence after an Emission).** Let Coherence write the
-factor `c` on the pressure of a unit that has just emitted.
-
-1. Without relations the unit then stands at the height `c h` above its
-   sink. Its Emission followed by Coherence is the Emission of a set whose
-   sink ratio is `1 - (1 - rho)/c`, and its period is `T_0 - ln(1/c)/a`.
-2. For two equal units that emitted together and execute Coherence in one
-   stage, the mean of their heights is multiplied by `(c + q)/(1 + q)` and
-   their difference by `(c (1 + 2 q) - q)/(1 + q)`.
-3. Over the cycle that follows, the difference contracts by the factor of
-   Proposition 23 times
-
-   $$\frac{c\,(1+2q)-q}{1+q}\,\Bigl(\frac{1+q}{c+q}\Bigr)^{1+2q} ,$$
-
-   which is one at `q = 0` and lies between `2 c - 1` and one.
-
-*Proof.* By Proposition 25 the write multiplies the height of a unit alone
-by `c`, and the fall from `c h` to the floor takes `ln(c/(1 - rho))/a`.
-With a relation each unit moves toward the mean of its sink and of the
-other unit, both reading the forms before the stage, so a height `u_i`
-becomes `c u_i + (1 - c) q u_j/(1 + q)`. The cycle that follows is shorter:
-the mean falls to the level in a time with
-`exp(-a T) = (1 - rho)(1 + q)/(c + q)`, and the difference decays at the
-rate `a (1 + 2 q)`.
-
-At the registered factor that further contraction is 0.992, 0.976 and
-0.942 of a cycle at `q` of 0.1, 0.3 and 0.9. After an Emission the
-registered Coherence is therefore a change of the sink ratio of the set
-for a unit alone, and between related units a weak further contraction of
-their difference. A parameter of the set and its relations carry its
-function. The registered stage, executed on two units that had emitted
-together and carried into form, gave the two factors of the second
-statement. With Coherence in the recent context of every unit the grammar
-admits Dissonance. The research law executes that
-[cycle](#floor-rule-cycle).
-
-### Relations created under the floor on pressure
-
-Under the floor on form a [created relation](#floor-rule-assembly) needs
-the holding event or the exchange of capacity to give its two units one
-rhythm. This subsection runs the same rule of creation under the floor on
-pressure, with no other event. A unit that reaches its level is offered
-its possible partners, and the registered Coupling relates it to those
-inside the quarter turn of U3 that no chain of relations joins to it. The
-[tests](../tests/operators/test_floor_pressure_assembly.py) use an exact
-model.
-
-A creation now acts on the floor itself: it changes the outflows of its
-two units before either of them rises.
-
-**Proposition 28 (a creation under the floor on pressure).** Let a unit
-stand at its level and let Coupling relate it, with `q = k/g`, to a unit
-that stands `D` above it in form. Let `g m` be the height of the outflow of
-that partner above its own level before the relation.
-
-1. If `D >= 0` the emitter emits, and its emission opens the partner at
-   once exactly when `m + q D <= q X`. For two units without relations
-   `m = D`, and the condition is `D <= q X / (1 + q)`.
-2. If `D < 0` the creation lifts the emitter above its level by `k |D|`.
-   The partner emits in its place exactly when `m <= q |D|`, and for
-   `|D| < X` its emission opens the first unit. Otherwise no unit emits at
-   that instant.
-3. Let the units have equal rates and let every component of the support
-   emit as one, with equal forms. Every component then keeps the period of
-   a unit alone, and the angle between two components does not change. No
-   relation is created afterwards exactly when every pair of the medium
-   that joins two components stands more than a quarter turn apart or
-   emits at the same instant. On a complete medium the components then
-   stand at three angles at most.
-
-*Proof.* A relation of conductance `k` to a unit that stands `D` above
-adds `-k D` to the outflow of the lower unit and `k D` to that of the
-higher. In the first statement the emitter falls below its level and
-rises by `X`, which takes `k X` from the outflow of its partner. In the
-second the emitter stands `k |D|` above its level, and the partner stands
-at or below its own exactly when `g m <= k |D|`. Its rise takes `k X`
-from the outflow of the first unit. For the third, the relations of a
-component with equal forms carry no flow, so each of its units falls as a
-unit alone and reaches the floor of form with the others. The angles of
-all units advance at one rate, and the admission of a creation reads their
-differences alone. A pair of the medium inside the quarter turn is related
-at the next emission of either of its units, since the relations inside a
-component have a zero angle. A pair that emits at the same instant is not
-offered. Four angles cannot stand more than a quarter turn from one
-another on one turn: their four gaps would add to more than a turn.
-
-The window of the first statement is wider than the window
-`q X / (1 + 2 q)` of a standing relation, whose lower unit emits above the
-floor of form. Behind the emitter it reaches
-`ln(1 + (q/(1 + q)) rho/(1 - rho)) / T` of a turn, which is the quarter
-turn of U3 at `q = 0.233` for `rho = 1/2`. Above that coupling every
-partner that Coupling admits behind an unrelated emitter emits with it at
-the event of its creation.
-
-**A pair.** Two unrelated equal units inside the quarter turn become
-related at the next emission of either, and they end emitting together
-with no other event. At a conductance of 0.05 the first joint emission
-came after 4, 8 and 14 events for a partner 0.1, 0.16 and 0.24 of a turn
-behind the emitter, and after 1, 3 and 15 events for one 0.02, 0.1 and
-0.24 ahead of it. Under the floor on form the same pair ends in
-alternation. Two equal units outside the quarter turn keep their offset
-and stay unrelated.
-
-**Supports that form.** These are finite observations at `rho = 1/2`, with
-creation alone unless stated, one draw of the rates and the stated starts.
-
-| Medium and units | Conductance | Outcome |
-| --- | --- | --- |
-| Complete, twelve equal units, three starts | 0.05 | One tree of all twelve in two starts, and a tree of eleven with one unit 0.43 of a turn away in the third. Every relation is created in the first cycle, and each piece then emits as one. The trees are not stars: a later emitter reaches units of another tree. |
-| Ring of twelve, equal units, two starts | 0.05 | Two pieces in one start and eight in the other. Each emits as one, and neighboring pieces stand more than a quarter turn apart. |
-| Random medium of degree three, twenty equal units, two starts | 0.05 | One tree of all twenty and one common emission. |
-| Complete of twelve, ring of twelve and random medium of twenty, rates spread by five percent | 0.05 | One tree that joins every unit, and no common emission. |
-| The same three | 0.3 | One tree and one common emission. |
-| The same three, rates spread by fifteen percent | 0.3 | One tree, and no common emission. |
-| The same three at fifteen percent, and the complete medium at thirty, with the [exchange of capacity](#floor-rule-capacity-exchange) | 0.3 | One tree and one common emission, within 160 events on the complete medium and within 440 on the other two. The exchange then stops. |
-
-Equal units keep their rhythms, so two pieces that stand apart never meet.
-Unequal rates carry the pieces past each other, and the pairs of the
-medium come inside the quarter turn at some emission. Unequal rates are
-what completes the tree, and the declared conductance decides whether the
-tree emits as one.
-
-The medium is a graph of possible relations and the gate of U3 makes the
-admitted ones depend on the state, as the effective coupling graph of
-oscillators whose coupling vanishes on an interval of phase differences
-does ([reading](BIBLIOGRAPHIC_METHODS.md#state-dependent-supports-and-the-creation-of-relations)). The third
-statement names the supports that no longer change on an open set of
-states. The rule of the set differs from that graph in one way: a created
-relation stays when its two units move apart.
-
-`run_floor_assembly` takes the share as `pressure`. Eight runs
-[agree with the exact model](../tests/operators/test_floor_pressure_assembly_engine.py)
-in their events, in the relations created and their order and in the
-pairs refused: two pairs, four units, three rings of six, five unequal
-units and four with the exchange. On the rings a creation lifts its
-emitter above its level, and the law then runs no Emission at that
-instant. Every Coupling stage ran under live grammar with rejections
-raised.
-
-<a id="floor-rule-cycle"></a>
-### The cycle of Emission, Coherence and Dissonance
-
-The founding document gives a node a cycle. It emits, its reorganization
-comes to rest, and a signal that reaches it out of phase puts it in
-dissonance. The research law now executes that cycle under live grammar.
-The [tests](../tests/operators/test_floor_cycle.py) use an exact model, and
-[others](../tests/operators/test_floor_cycle_engine.py) the research law.
-
-**The rule.** After the Emission stages of an instant every unit that
-emitted executes the registered Coherence. A unit related to an emitter,
-which did not emit and stands outside the quarter turn of every emitter
-among its relations, then asks for the registered Dissonance. Each write of
-pressure is carried into the form of its unit, by Proposition 25.
-Coherence moves a unit toward the mean form of its neighbors, its sink
-included, by the factor `c = pi/(pi + 1)`, and Dissonance away from that
-mean by `1/c`. Angles are read on the cycle that a unit alone then runs,
-from the height `c h` down to its floor, which by Proposition 27 is the
-cycle of a set with the sink ratio `1 - (1 - rho)/c`. The registered factor
-leaves a rhythm only above a sink ratio of `1/(pi + 1)`, 0.24.
-
-**Proposition 29 (what the grammar allows in the cycle).** Let a unit
-execute Coherence after each of its emissions, and Dissonance when it asks
-and the grammar admits it.
-
-1. The handler rule U4a admits a Dissonance exactly on a unit that has
-   emitted before.
-2. Under the debt rule U2, over every stretch of its operators a unit
-   executes at most two Dissonances more than Coherences. In the long run
-   it cannot be set back more often than it emits.
-3. A Dissonance on a unit of outflow `P` and total conductance `G` raises
-   its form by `(1/c - 1) P / G`, which is `P / (pi G)` at the registered
-   factor. It lowers the outflow of each related unit by its conductance
-   times that rise, and a related unit that this brings to its level emits
-   at the same instant.
-
-*Proof.* U4a asks a Coherence among the last six operators of the unit. A
-unit that has not emitted has executed none. By the second statement a
-unit executes at most two Dissonances between two of its Coherences, so
-its last Coherence stays among its last three operators. For the second,
-the grammar keeps a debt for each unit that rises by one at a Dissonance
-and falls by one, not below zero, at a Coherence, and U2 refuses the
-Dissonance that would raise it above two. Over a stretch the debt rises by
-at least the Dissonances less the Coherences. For the third, the outflow is
-`G (x - x*)`, with `x*` the mean form of the neighbors, and the write takes
-`x - x*` to `(x - x*)/c`.
-
-**Observed**, at `rho = 1/2`, with the registered factor and both rules
-unless stated.
-
-| Case | Outcome |
-| --- | --- |
-| A unit alone | Its period is `ln(c/(1 - rho))/a`: 0.417, against 0.693 without Coherence. |
-| Pair, twenty-five starts: events before the first joint emission, at worst | At `q = 0.1`: 50 without the cycle, 59 with Coherence alone, 9 with the cycle and 6 without the two rules. At `q = 0.3`: 19, 9, 2 and 2. Every start ends together. U4a refused 17 and 11 requests, and U2 none. |
-| Pair with one slower unit: the slowdown that it holds | 0.104, 0.246 and 0.469 at `q` of 0.1, 0.3 and 0.9, against 0.068, 0.180 and 0.404 without the cycle. At that edge the difference of a joint emission fills the window of Proposition 23. |
-| Path of four, stars of five and nine, rings of six and twelve, complete support of five, random graph of degree three and random tree of twenty; `q = 0.3`, three starts each | One common emission in every start, within twenty events per unit. |
-| Star of five, `q = 0.3`, one start | The hub is set back twice and U2 refuses its next two requests. Its second Dissonance opens a leaf at the same instant. |
-| Random tree of twenty, `q = 0.3`, one start, without U2 | A periodic state without end. One unit of degree four is set back 27 times for 3 emissions, while the others emit 9 or 10 times. With U2 the same start ends in one emission after 23 events, and after 49 with both rules. |
-| Star of five, `q = 0.1`, two starts | No common rhythm within 3000 events. Dissonance goes on, U2 refuses over three hundred requests and the units emit at unequal rates. With Coherence alone the star ends in one emission. |
-| Random tree of twenty, `q = 0.1`, one start | Three groups that each emit as one, at a short lag inside the gate, so that no Dissonance is asked. Three groups with Coherence alone as well. Without the cycle the tree reaches one emission within 300 events. |
-
-The slowdown that a pair holds follows the criterion of Proposition 26.
-The Coherence of a joint emission multiplies the difference of the pair
-by the factor of Proposition 27, so the difference that returns at each
-emission is smaller and the pair holds a slowdown larger by a sixth at
-`q = 0.9` and by a half at `q = 0.1`. In these runs two events at most
-shared an instant, and no unit emitted twice at one
-([reading](BIBLIOGRAPHIC_METHODS.md#events-at-one-instant-in-the-cycle)).
-
-**In the research law.** `run_floor_emission` takes the factor as `cycle`.
-Seven runs agree with the exact model: a unit alone, two pairs, two stars
-of five, a ring of six and a path of three unequal units. They agree in
-their events, in the units that executed Dissonance, in the units that the
-grammar refused with the rule that refused each, and in the forms. The
-debt and the operator history that the engine keeps for each unit are
-those of the model. These choices are supplied.
-
-- The law asks the live grammar before the stage. A refused unit keeps its
-  form, and no other operator runs in its place.
-- The propagation of the registered Dissonance to its neighbors and its
-  noise are switched off: the rule asks one write on one unit.
-- The two factors are configured for these stages alone, and the angle is
-  read on the cycle of a unit alone.
-- The cycle excludes Reception, the holding event, a consensus, an exchange
-  and a conductance law. In the
-  [exchange of capacity](#floor-rule-capacity-exchange) the same law
-  executes Coherence without carrying its write into form: the two
-  readings of that operator are kept apart.
-
-**What this decides.** The cycle of the founding document is executable in
-the set, and the grammar acts on it. U4a lets a unit be set back only
-after it has emitted, and U2 bounds how often. Coherence after an Emission
-has a function of its own: it widens the tolerance of a pair for unequal
-rates. The cycle is not adopted into the set. At a weak coupling it keeps
-a star from a common rhythm and leaves a tree in groups, where the floor
-alone reaches one emission.
-
-**What it changes.**
-
-- The [prediction](#floor-rule-requirements) of the set reverses: equal
-  related units emit together. That is the behavior of pulse-coupled
-  units, which the prediction sets apart from the set.
-- A common rhythm needs no Reception, holding event or exchange of
-  capacity, also on the irregular supports where the floor on form
-  reached none. The exchange then stops by itself, the holding event
-  remains a wider tolerance at a weak coupling, and the conductance law
-  keeps between two units the relation that their difference asks.
-- Coupling needs no companion event. A relation that it creates brings
-  its two units to one emission. Equal units end in pieces that stand
-  apart, and unequal rates complete one tree.
-- The cycle of Emission, Coherence and Dissonance runs under live grammar,
-  where U4a and U2 decide each Dissonance. Coherence after an Emission
-  widens the tolerance of a pair. At a weak coupling the cycle keeps a
-  star and a tree from one emission, and it is not adopted.
-- With equal units nothing but one common emission was seen. Unequal
-  rates differentiate an organization: domains that emit as one unit,
-  locked at ratios of whole numbers.
-- The level of the floor stays supplied. It is a level of pressure.
-
-**The founding document and the set.** These are readings of a historical
-text. They orient questions and prove nothing.
-
-| In the founding document | In the set |
-| --- | --- |
-| The structural frequency is the number of coherent events of a node per unit time. | A unit emits at a rate proportional to its capacity. |
-| The phase of a node is the stage of its cycle in which it stands, and two nodes couple when they are in phase. | The [phase](#floor-rule-phase) is the angle of the form in its own cycle, and the rules of U3 read it. |
-| Thresholds of existence, stability, mutation and collapse are stated on the reorganization of the node. | The floor of the set reads the form. This section reads it on the pressure. |
-| Resonance, a shared frequency and phase, is the founding law, and its formal expression is that the phase of the field tends to that of the node. | Under the floor on form two units alternate, and a [holding event](#floor-rule-holding) or a [step of phase](#floor-rule-phase) brings them together. Under the floor on pressure they come together by the rule itself. |
-| Coherence brings the reorganization of a node to rest, and Dissonance is activated when an incoming signal does not fit in phase. | The research law executes that [cycle](#floor-rule-cycle) under live grammar. It shortens the way of a pair to one emission, and at a weak coupling it keeps a star and a tree from it. |
-| Coupling asks a small phase difference and similar forms. | The registered stage [creates a relation](#floor-rule-assembly) under those two conditions. Under the floor on pressure that relation alone brings its two units to one emission. |
-| Expansion multiplies nodes in phase with their origin, Contraction condenses several forms into one pulse, and Recursivity repeats a pattern across scales. | The registered Expansion and Contraction dilate form and capacity. In the set a group forms around an emitter, a held group emits as one unit, and a [group is a unit of the same law](#floor-rule-levels). |
-
-**Open.** The critical share is derived for a pair. Under the floor on
-pressure no sweep over ratio, coupling and size has been run. That a tree
-of equal units reaches one emission is observed and not proved. Why
-Coherence after each Emission leaves a tree in groups at a weak coupling
-is not derived, and no bound on the events of one instant is proved.
+Every result above was obtained under a floor on the form of a unit. The
+owner took a floor on its pressure as the direction of the line on
+2026-12-03, and it has a [chapter of its own](FLOOR_PRESSURE.md): the
+window in which one emission opens another, the family between the two
+floors, unequal rates, the exchange of capacity, the conductance law, the
+relations that Coupling creates, the cycle of Emission, Coherence and
+Dissonance, a declared sweep, the bound on events, the level of the floor
+and the set at its adopted sink ratio.
+
+<a id="floor-rule-resonant-relations"></a>
+## Relations that follow resonance
+
+The founding document gives the weight of a relation as the resonance of
+its two nodes. A rule under which the conductance of a relation follows
+the resonance of its two units has a
+[chapter of its own](FLOOR_RESONANT_RELATIONS.md): the rule and a pair,
+the criterion of an organization with its declared sweep, and the
+research law that executes it. Its place against the requirements and
+its limits are stated below.
 
 <a id="floor-rule-requirements"></a>
 ## Against the requirements
@@ -2510,9 +1968,9 @@ is not derived, and no bound on the events of one instant is proved.
 | --- | --- |
 | R1 | Met by construction. The flow reads neighbors, Emission reads its own node and Reception reads the emitters among its relations. A sink and a potential support are declared media. |
 | R2 | Proved for one unit: a rhythm exists for `rho < 1`. For a pair a common rhythm with a nonzero lag is proved and its range against unequal rates is observed. Observed on regular supports of up to sixty equal units. Not reached on random irregular supports of twenty to thirty units, with or without Reception, and lost on a ring of thirty at a spread of rates of five percent without Reception. Its [tolerance of unequal rates](#floor-rule-unequal-rates) is derived for a pair in two limits and measured on three supports: Reception at the registered mix carries a spread of five percent on sparse supports of thirty, and the holding event with Reception carries ten percent on a complete support of twelve. With the [exchange of capacity](#floor-rule-capacity-exchange) one composition carries the sparse, complete and irregular supports tried, up to a spread of fifty percent. Open: other sizes, and the time that the exchange needs on a large sparse support. |
-| R3 | Partly. Winding and firing order are candidate criteria, and formation and return are observed on small graphs. The silent set of a split is a second candidate: it is acquired, it persisted under a kick and its threshold is derived for a driven unit. A [held group](#floor-rule-holding) is a third: an emitter and the units that take its form. It took a kicked unit back within three events, and a pair without coupling tolerates a slowdown of a quarter. A held group of equal units is a [unit of the same law](#floor-rule-levels) within a derived bound. Under the [exchange of capacity](#floor-rule-capacity-exchange) the silent set does not persist, and the acquired rates take its place. No general definition and no proof of persistence. |
+| R3 | Partly. Winding and firing order are candidate criteria, and formation and return are observed on small graphs. The silent set of a split is a second candidate: it is acquired, it persisted under a kick and its threshold is derived for a driven unit. A [held group](#floor-rule-holding) is a third: an emitter and the units that take its form. It took a kicked unit back within three events, and a pair without coupling tolerates a slowdown of a quarter. A held group of equal units is a [unit of the same law](#floor-rule-levels) within a derived bound. Under the [exchange of capacity](#floor-rule-capacity-exchange) the silent set does not persist, and the acquired rates take its place. Under the rule of [resonant relations](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-criterion) the criterion is stated: an organization is the graph of the pairs that resonate at every reading of a window, it is the same one while those pairs are the same, and its domains are bands of rates. The formation of one domain is solved without a run and met by the runs. Viability and the return from three declared perturbations are observed on four media. No proof of persistence, and beyond the hold of one domain the organization is not unique, at any share of a step. |
 | R4 | Met between events, where the flow is the relaxation of the [first reading](OPERATOR_MECHANISMS.md#default-law-readings). The return of a triangle and the slopes of a locked pair are observed. With the conductance law a lost relation returns in the numerical model. |
-| R5 | A candidate law on a declared potential support, executed by the research law and checked against a numerical model over short runs. Which pairs belong to the support is supplied. Relations can also be [created at emissions](#floor-rule-assembly) on a declared medium, which builds trees. |
+| R5 | A candidate law on a declared potential support, executed by the research law and checked against a numerical model over short runs. Which pairs belong to the support is supplied. Relations can also be [created at emissions](#floor-rule-assembly) on a declared medium, which builds trees. A rule under which a relation [follows the resonance](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-relations) of its two units creates, weakens and removes it. It is proved for a pair, solved for a set at rest, swept on four media and executed by a research law. Its medium, its full conductance, its share and the form of its weight are supplied, and its write is a rule of that law. |
 | R6 | Forms, rates and conductances are sufficient for the set's own law. Of the reduced observations, the phase gradient of the [tetrad](#floor-rule-tetrad) tells together, apart and unlocked on the states read, and no field of the tetrad reads capacity. |
 | R7 | Six primitives: form, intrinsic rate, support, the form row, Emission and Reception. The conductance law is a seventh where relations change. The holding event adds none: it is Reception with a mix of one inside the quarter turn. The [phase](#floor-rule-phase) adds none: it is the angle of the form. The exchange of capacity adds one event on capacity. |
 
@@ -2626,7 +2084,7 @@ emission and rising at those of its relations.
   its floor or above its raised form by a small share of a turn. The
   outcomes of a pair under a step of phase have two couplings and two
   starts, and no support beyond a pair was followed over a long run.
-- The [floor on pressure](#floor-rule-pressure-floor) was run at
+- The [floor on pressure](FLOOR_PRESSURE.md#floor-rule-pressure-floor) was run at
   `rho = 1/2`, with three starts per support and one draw of rates.
   Propositions 23 and 24 prove that emitting together attracts inside
   its window and where the alternation stops attracting. That every
@@ -2642,7 +2100,7 @@ emission and rising at those of its relations.
   starts stated. That a tree of equal units reaches one emission is the
   premise of the third statement of Proposition 28 and is observed. That
   unequal rates complete the tree is observed on three media.
-- The [cycle](#floor-rule-cycle) was run at `rho = 1/2` with the
+- The [cycle](FLOOR_PRESSURE.md#floor-rule-cycle) was run at `rho = 1/2` with the
   registered factor, at couplings of 0.1 and 0.3, with one to three starts
   per support. Its gate is read on the cycle of a unit alone and not on
   its coupled fall. The propagation and the noise of the registered
@@ -2651,3 +2109,36 @@ emission and rising at those of its relations.
   carrying its write into form. The star at a coupling of 0.1 was followed
   for 3000 events in the tests and for 12,000 outside them. No bound on
   the number of events at one instant is proved.
+- The [sweep](FLOOR_PRESSURE.md#floor-rule-pressure-sweep) has three starts for each cell,
+  supports of at most forty units and horizons of 150 to 300 events per
+  unit. A cell that failed may hold on a longer run: none was run again.
+  Its criterion for one emission is ten consecutive common emissions, and
+  its criterion for a locked state is an exact period of the emitters.
+  The reading of the created trees against the tolerance of a pair was
+  made after the runs.
+- The [level of the floor](FLOOR_PRESSURE.md#floor-rule-level) follows from an
+  identification that the paradigm states and the form row does not give.
+  Two readings of it give two ratios, and the runs tell them apart on one
+  grid, with the criteria and the horizons of the sweep. The level of a
+  related unit is still the level of a unit alone.
+- The [rule for relations](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-relations) supplies its
+  full conductance, the share of its step, the linear form of its weight
+  and its medium. No registered operator carries its write. Its
+  [sweep](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-criterion) has four media of at most 24
+  units, two full conductances, one sink ratio and a horizon of 600 events
+  per unit, and no run was made again. A run that settles in its last
+  window counts as not viable. A unit held at the edge of the quarter turn
+  reads a weight that tends to zero and stays positive, and it counts in
+  the domain. The solved state of rest is the one that the rounds reach
+  from full relations, and its stability is observed. The research law
+  ran short comparisons with the exact model, and no long run. The share
+  of a step was swept on a pair at two full conductances and checked on
+  one medium of 12 units, and it stays supplied.
+- The [adopted ratio](FLOOR_PRESSURE.md#floor-rule-derived-ratio) is a premise. The runs
+  that carry the chapter to it reuse the tests of one half as their
+  criteria, with their starts and horizons: a horizon that held six
+  events holds four, and such a test decides less. Under the floor on
+  form the failed tests were read from their assertions, and the finite
+  observations of those sections were not measured again. The numbers
+  measured again under the floor on pressure keep the starts of the
+  earlier tests, one to twenty-five each.

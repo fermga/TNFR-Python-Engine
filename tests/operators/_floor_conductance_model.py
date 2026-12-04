@@ -60,7 +60,7 @@ class ConductanceModel:
     a rate of its own. ``share`` is the weight of the relations in the
     floor of a unit: at zero the floor reads its form, at one its whole
     outflow, and a unit that an emission brings to its floor emits at the
-    same instant.
+    same instant. ``ratio`` moves the sink, as in the exact model.
     """
 
     def __init__(
@@ -75,6 +75,7 @@ class ConductanceModel:
         window=None,
         intrinsic=None,
         share=0.0,
+        ratio=RATIO,
     ):
         if row not in ("mean", "sum"):
             raise ValueError("row must be 'mean' or 'sum'")
@@ -86,6 +87,8 @@ class ConductanceModel:
         self.intrinsic = None if intrinsic is None else np.asarray(intrinsic, float)
         self.taken = []
         self.share = share
+        self.ratio = ratio
+        self.sink = RAISED - BOOST / ratio
 
     def margin(self, forms, conductance):
         """Distance of every unit from its floor, in the reading declared."""
@@ -96,7 +99,7 @@ class ConductanceModel:
 
     def rates(self, forms, conductance):
         total = 1.0 + conductance.sum(axis=1)
-        pull = (SINK + conductance @ forms) / total - forms
+        pull = (self.sink + conductance @ forms) / total - forms
         if self.row == "sum":
             pull = pull * total
         if self.intrinsic is not None:
@@ -153,8 +156,8 @@ class ConductanceModel:
                         mix = self.mix
                         if self.window is not None:
                             angle = math.log(
-                                (RAISED - SINK) / (raised[unit] - SINK)
-                            ) / math.log(1.0 / (1.0 - RATIO))
+                                (RAISED - self.sink) / (raised[unit] - self.sink)
+                            ) / math.log(1.0 / (1.0 - self.ratio))
                             if abs(angle - round(angle)) <= self.window:
                                 mix = 1.0
                                 takers.append(int(unit))

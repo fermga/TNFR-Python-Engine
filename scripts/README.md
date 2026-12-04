@@ -14,6 +14,7 @@ current repository.
 | `check_glossary.py` | Validate the canonical glossary's concept cards and generated index; no separate CLI or engine law registry. |
 | `research_book.py` | Read the modular research catalog and canonical chapters, with legacy monolithic compatibility; list, extract or atomically replace one chapter. |
 | `verify_internal_references.py` | Validate repository-relative Markdown targets and GitHub-style heading fragments. |
+| `check_research_prerequisites.py` | Check the foundation record: the four pillars and the reviewed evidence that it binds by digest. It is an integrity check, and neither a proof checker nor a gate on any task. |
 | `prepare_docs.py` | Build the deterministic MkDocs source tree under `build/docs-source`, hard-linking non-Markdown inputs when possible. |
 | `clean_repository.py` | Preflight declared generated directories and package metadata before deletion; reject redirected paths and retain frozen source under `build/`. `--caches` adds tool and source bytecode caches and the source directories left without files, `--dry-run` lists targets and `--report` summarizes local disk usage without removing anything. |
 
@@ -37,6 +38,8 @@ make docs
 | `sync_repository_about.py` | Compare the repository's About box with the description, documentation address and keywords of `pyproject.toml`; `--apply` writes the description, the website and the topics. |
 | `check_release_gate.py` | Publication gate of the release workflow: the tag must be `v<version>` and the latest CI run of the exact commit must have succeeded. |
 | `attach_release_assets.py` | Attach built files and an optional `SHA256SUMS` to an existing GitHub release; verify assets that already exist and never replace them. |
+| `build_development_bundle.py` | Build the versioned development snapshot of a release from committed Git blobs, with the manifest that lets its omitted research evidence be retrieved and verified. |
+| `development_bundle_evidence.py` | Verify a development bundle, or restore the release evidence that it omits, with the standard library alone. Hashes establish equality of bytes, and not authenticity. |
 
 The [release checklist](../.github/WORKFLOWS.md#release-checklist) orders these
 steps. The first three run locally through `git` and the maintainer's `gh`

@@ -322,6 +322,9 @@ boundaries.
 - `tnfr.config` owns attribute configuration and contract-derived operator
   classifications.
 - `tnfr.errors` provides contextual public exceptions.
+- `tnfr.security` admits file paths for the JSON readers, the writers and
+  the persistent caches, and signs cache envelopes. It authenticates no
+  content.
 - `tnfr.mathematics` owns numerical backends and domain-neutral mathematical
   structures. Its private `_complex_arrays` reader shares original-component
   admission and range-safe normalization across spectral consumers.
@@ -345,6 +348,9 @@ boundaries.
 - `tnfr.core.exceptions` holds the exception hierarchy shared with the
   computational backends.
 - `tnfr.sdk` provides the supported Simple and fluent user interfaces.
+- `tnfr.tools` generates operator sequences for a declared goal and holds
+  their domain templates. It validates every sequence with the shared
+  grammar.
 - `tnfr.engines` groups self-optimization advisories, pattern discovery and
   computation services that build on the canonical core.
 
@@ -535,15 +541,20 @@ functions and stubs own API details.
 
 | Module | Responsibility |
 | --- | --- |
+| `tnfr.backend_config` | Configuration of the optional execution services and numerical backends |
 | `tnfr.flatten` | Nested-data projection helpers; not an evolution or identity theorem |
 | `tnfr.gamma` | Registry of optional additive EPI-rate sources, separate from unforced nodal evolution |
 | `tnfr.glyph_history` | Recorded operator history |
 | `tnfr.glyph_runtime` | Runtime glyph execution |
 | `tnfr.immutable` | Immutable data helpers |
 | `tnfr.initialization` | Node/network initial conditions |
+| `tnfr.locking` | Named process-wide locks |
 | `tnfr.node` | Nodal data/lifecycle helpers |
 | `tnfr.observers` | Runtime observer interfaces |
+| `tnfr.ontosim` | Orchestration of the default simulation loop |
+| `tnfr.rng` | Deterministic random-number helpers |
 | `tnfr.structural` | NFR creation and sequence execution |
+| `tnfr.trace` | Trace logging that detaches captured metadata from live graph dictionaries |
 
 ## Extension constraints
 

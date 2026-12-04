@@ -100,6 +100,8 @@ nav:
           - "Native operator dynamics": theory/NATIVE_OPERATOR_DYNAMICS.md
           - "Finite-duration Emission proposal and native source competition": theory/EMISSION_EPISODES.md
           - "Emission at a local floor: rhythm, relations and reception": theory/FLOOR_EMISSION_ORGANIZATION.md
+          - "A floor on the pressure in the floor rule set": theory/FLOOR_PRESSURE.md
+          - "Relations that follow resonance in the floor rule set": theory/FLOOR_RESONANT_RELATIONS.md
           - "Native collective calculus": theory/NATIVE_COLLECTIVE_CALCULUS.md
           - "Aggregate operators and native transitions": theory/NATIVE_AGGREGATE_OPERATORS.md
           - "THOL pressure feedback": theory/THOL_PRESSURE_FEEDBACK.md
@@ -143,6 +145,7 @@ nav:
           - "Theory-to-execution map": theory/THEORY_TO_EXECUTION.md
           - "Emergence ledger of the floor rule set": theory/EMERGENCE_LEDGER.md
           - "Bibliographic methods for TNFR foundations": theory/BIBLIOGRAPHIC_METHODS.md
+          - "Bibliographic methods for the floor rule set": theory/FLOOR_BIBLIOGRAPHIC_METHODS.md
       - "Published guide routes":
           - "Retired chapter: Physical correspondence atlas and emergence boundaries": theory/PHYSICAL_REGIME_CORRESPONDENCES.md
           - "Retired chapter: Collective IL/OZ pressure handoff": theory/nodal/SINE_COLLECTIVE_PRESSURE_HANDOFF.md

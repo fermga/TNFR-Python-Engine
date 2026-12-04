@@ -639,7 +639,9 @@ def run_floor_emission(
     after their forms are committed and before the Emission stage. If it
     returns true it has changed the graph: the run then stops there without
     executing the event, so that a new run can execute it on the changed
-    graph.
+    graph. A hook that returns false has to leave the forms, the capacities
+    and the support as they are. It may write stored phases: the law writes
+    them again from the forms wherever it reads them.
 
     ``consensus`` declares a share in ``(0, 1]`` and excludes ``holding``.
     The law then carries the angle of every unit as its stored phase, as

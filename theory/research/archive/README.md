@@ -112,6 +112,18 @@ three `K_TOP` constants. The opt-in spacing diagnostic of the word validator
 in `src/tnfr/operators/grammar_core.py`) went with them. They are recoverable
 from the same commit `b045dd8b475cb571a79c13cc6bd19b8c376fe359`.
 
+<a id="unconsumed-source-2026-12-04"></a>
+On 2026-12-04 three source items that no engine path, test or document
+consumed were retired: `src/tnfr/physics/spectral_metrics.py` (a variance of
+capacities over a neighborhood, a spectral kurtosis and a suite of both, with
+the two helpers of `src/tnfr/physics/vectorized_ops.py` that only it called;
+its text called the first a promoted standard metric, which no owner states),
+the compatibility package `src/tnfr/sequencing/` (it forwarded
+`AdvancedPatternDetector` from `tnfr.operators.patterns`) and the package
+`src/tnfr/engines/constants/` (it re-exported `tnfr.constants.operational`
+inside the engines namespace). They are recoverable from commit
+`8dbbcb7108bd99b87a7388f5fb678be48744ef21`.
+
 <a id="remesh-historical-claims"></a>
 ### REMESH claim ledger
 

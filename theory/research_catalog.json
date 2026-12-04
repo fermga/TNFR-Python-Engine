@@ -122,6 +122,16 @@
       "group": "Operator dynamics and collective occurrences"
     },
     {
+      "path": "theory/FLOOR_PRESSURE.md",
+      "title": "A floor on the pressure in the floor rule set",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
+      "path": "theory/FLOOR_RESONANT_RELATIONS.md",
+      "title": "Relations that follow resonance in the floor rule set",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
       "path": "theory/NATIVE_COLLECTIVE_CALCULUS.md",
       "title": "Native collective calculus",
       "group": "Operator dynamics and collective occurrences"
@@ -309,6 +319,11 @@
     {
       "path": "theory/BIBLIOGRAPHIC_METHODS.md",
       "title": "Bibliographic methods for TNFR foundations",
+      "group": "Research navigation"
+    },
+    {
+      "path": "theory/FLOOR_BIBLIOGRAPHIC_METHODS.md",
+      "title": "Bibliographic methods for the floor rule set",
       "group": "Research navigation"
     }
   ],
