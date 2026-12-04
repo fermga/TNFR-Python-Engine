@@ -24,12 +24,10 @@ from typing import Any, Mapping, TypedDict
 from typing_extensions import Unpack
 
 from ...alias import _node_scalar_epi
-from ...mathematics.unified_numerical import np
-from ...metrics.common import finite_mean_absolute
 
 # Import canonical constants for Phase 6 magic number elimination
 # Import PHASE 6 EXTENDED Canonical Constants for magic number elimination
-from ..constants.operational import (
+from ...constants.operational import (
     OPT_ORCH_ARITHMETIC_BOOST_CANONICAL,
     PATTERNS_COMPRESSION_SIGNIFICANT_CANONICAL,
     PATTERNS_CONFIDENCE_BROKEN_CANONICAL,
@@ -42,6 +40,8 @@ from ..constants.operational import (
     PATTERNS_SLOPE_MINIMAL_CANONICAL,
     PATTERNS_SLOPE_THRESHOLD_CANONICAL,
 )
+from ...mathematics.unified_numerical import np
+from ...metrics.common import finite_mean_absolute
 
 # ---------------------------------------------------------------------------
 # Harmonic resonance detection

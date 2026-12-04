@@ -59,7 +59,7 @@ from ..operators.grammar_context import _normalize_sequence_context
 from ..operators.grammar_patterns import validate_sequence
 from ..operators.grammar_types import SequenceValidationResult, StructuralPattern
 from ..operators.health_analyzer import SequenceHealthAnalyzer, SequenceHealthMetrics
-from ..sequencing.patterns import AdvancedPatternDetector
+from ..operators.patterns import AdvancedPatternDetector
 from ..validation.compatibility import (
     GRADUATED_COMPATIBILITY,
     CompatibilityLevel,
