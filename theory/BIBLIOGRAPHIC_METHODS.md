@@ -2547,136 +2547,15 @@ theorem. Those are potential consumers of the method only after their
 additional state, clock, source and error premises are established.
 It changes no selection of the research program.
 
-## The historical founding document and the floor rule set
+<a id="the-historical-founding-document-and-the-floor-rule-set"></a>
+<a id="relaxation-oscillators-and-the-floor-on-pressure"></a>
+<a id="state-dependent-supports-and-the-creation-of-relations"></a>
+<a id="events-at-one-instant-in-the-cycle"></a>
+## Readings for the floor rule set
 
-The owner pointed on 2026-12-03 to the historical `TNFR.pdf` as the source
-of the original idea of the paradigm. The reading used the local text
-extraction of an earlier session and covered the passages below. It is a
-reading of a historical text: its statements orient questions and replace
-no operator contract and no proof.
-
-### Reading scope
-
-| Passage | Pages | What it states, as read |
-| --- | --- | --- |
-| Resonance as founding law | 23-24 | A node persists by resonance, a frequency and a phase shared with other nodes. A pure resonance is the most stable coupling. |
-| Frequency, phase and form | 26-27 | The frequency is the rhythm of reorganization. The phase is the relation in time that a node keeps with others and decides whether they can couple. The form is the coherent configuration. A change of phase leaves form and frequency. |
-| Life cycle and thresholds of a node | 43-45, 62-63 | Activation, stabilization, propagation, mutation and collapse. A minimum threshold of existence, and thresholds of stability, mutation and collapse on the variation of coherence. |
-| Nodal equation | 57-66 | The rate of change of the form is the structural frequency times the reorganization gradient, the change of the coherence of the node relative to its environment. |
-| The thirteen glyphs | 78-125 | A function, activation conditions and a formal expression for each. Resonance: the phase of the field tends to that of the node. Coupling: a small phase difference and similar forms. Transition: activation when the variation of coherence falls below a threshold. Expansion: derived nodes in phase with their origin. Contraction: several forms condensed into one pulse. |
-| Mathematical formalization | 208-212 | The structural frequency as coherent events per unit time. The reorganization gradient as the change of the internal structure of the node per unit time. Activation above a threshold of coherence. |
-| Units | 228-229 | The phase of a node as the stage of the glyph cycle in which it stands, and the phase difference of two nodes as the difference of their stages. |
-
-About a tenth of the document was read. Its figures, its applications and
-its chapters on symbol, mind and devices were not.
-
-### What the reading changes
-
-Three statements of the document meet results of the
-[floor rule set](FLOOR_EMISSION_ORGANIZATION.md). Its structural frequency, events per unit time, is
-the emission rate of a unit, which is proportional to its capacity. Its
-phase, the stage of a node in its own cycle, is the
-[angle of the form](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-phase). Its thresholds read the
-reorganization of a node and not the level of its form, and that reading
-of the floor is examined as a [variant](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-pressure-floor): with it equal related
-units emit together, where the floor on form holds them apart.
-
-Several registered operators do other things than the functions that the
-document gives their glyphs: Expansion and Contraction dilate form and
-capacity, Self-organization writes pressure and nests a node, Mutation
-translates phase. The document states those functions without a law, so
-the difference selects nothing by itself. It marks where a result of the
-set can be compared with the original intent.
-
-## Relaxation oscillators and the floor on pressure
-
-The owner recalled on 2026-12-03 that the local bibliography can orient the
-line beyond the founding document. For the [floor on pressure](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-pressure-floor) the
-reading was of Pikovsky, Rosenblum and Kurths, *Synchronization*, extracted
-locally from the pages below.
-
-### Reading scope
-
-| Passage | Pages (PDF) | What it gives |
-| --- | --- | --- |
-| Section 3.3, relaxation oscillators under forcing | 71-75 (93-97) | Three ways to act on an integrate-and-fire oscillator: resetting pulses, a variation of its threshold and a variation of its natural frequency. A pulse can only shorten the period, locking sets in within a few cycles, and among pulse-coupled relaxation oscillators the fastest one dominates. |
-| Section 8.3, two relaxation oscillators | 232-235 (254-257) | The firing map of two oscillators that pull each other at their firings, and the return map as its double iteration. A firing that carries the other over its threshold makes both fire together. With a rise that is concave down the smooth part of the return map expands, so firing together is the only attractor. Unequal oscillators lock with one coinciding firing in each period. |
-| Section 12.3.3, populations | 290-291 (312-313) | For a globally coupled population of such oscillators the starts that never synchronize have measure zero. |
-
-### What the reading changes
-
-The floor on pressure is a variation of the threshold of a unit by the
-forms of its relations. The firing map of section 8.3 is the method of
-[Proposition 24](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-pressure-floor): the window in which an emission opens the other
-unit is its plateau, and the slope of the map at the alternating state
-decides whether that state attracts. The set differs from the model of the
-book in two ways that the proposition keeps. Its relations also act between
-events, through the flow, and a joint emission leaves the two forms unequal
-by a difference that the flow then contracts. The statement on populations
-is for global coupling. On the supports of the set a common emission is an
-observation. The lockings of unequal units at ratios of whole numbers,
-with one coinciding emission in each period, are those that section 8.3
-describes for unequal oscillators, and the rule that the fastest unit
-dominates is the tolerance of Proposition 26.
-
-## State-dependent supports and the creation of relations
-
-For the [relations that Coupling creates under the floor on pressure](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-pressure-floor)
-the reading was of Ashwin, Bick and Poignard,
-[State-dependent effective interactions](https://arxiv.org/abs/1904.00626),
-in the preprint held locally.
-
-### Reading scope
-
-| Passage | Pages | What it gives |
-| --- | --- | --- |
-| Introduction | 1-3 | A coupling function that vanishes on an interval of phase differences makes the interactions depend on the state. The structural graph says which interactions are possible, and units can decouple and recouple along a trajectory. |
-| Definition 4 and Lemma 1 | 8-9 | The effective coupling graph at a state: the pairs of the structural graph whose phase difference lies outside the dead zones. It is a subgraph of the structural graph and it follows the symmetries of the state. |
-| Section 4, Definition 8 and Propositions 7 and 8 | 16-17 | A graph is stably realised when an attracting open set of states has it as its effective graph, so that it stops changing along the trajectories that start there. A graph with a spanning tree directed away from a root can be stably realised at a common rhythm. |
-
-Sections 3 and 5, on the graphs that a coupling function can realise and
-on networks of two and three oscillators, were not read beyond their
-statements.
-
-### What the reading changes
-
-The medium of the assembly is a structural graph and the gate of U3 a live
-zone of a quarter turn on each side. The source asks of an effective graph
-on which states it stops changing. That is the question of the
-[third statement of Proposition 28](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-pressure-floor): among equal units
-the created support stops changing when its components emit as one and
-the pairs of the medium between them stand outside the gate, an open
-condition on their offsets. The set differs from the source in three
-ways. A created relation stays when its two units leave the gate, so the
-support is not the effective graph of the present state. The registered
-admission relates only units of two components, so the support is a
-forest. And the source takes equal frequencies, while in the set unequal
-rates are what carries two pieces into the gate. Every relation of the
-set acts both ways, so each created tree holds the directed spanning tree
-that the source asks of a graph realised at a common rhythm. That a tree
-of the set reaches one emission is observed and not derived from the
-source.
-
-## Events at one instant in the cycle
-
-For the [cycle of Emission, Coherence and Dissonance](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-cycle)
-the reading was of Goebel, Sanfelice and Teel, *Hybrid Dynamical Systems*,
-definitions 2.4 and 2.5 with the remarks that follow them, printed
-pp. 28-29 (PDF 43-44), read again for this question.
-
-| Passage | What it gives |
-| --- | --- |
-| Definition 2.4 | A hybrid arc is a function of a time and of a count of jumps, so several jumps can share one time. |
-| Definition 2.5 and its remarks | An arc is eventually discrete when it ends with at least two points at one time. A complete arc of that kind is Zeno: it jumps without end at one instant. |
-
-### What the reading changes
-
-A Dissonance that opens a related unit gives a further event at the same
-time. The research law and its model record it as a separate event with
-the same clock, which is the count of jumps of the source. The source
-names the outcome to rule out, a run that jumps without end at one
-instant. [Proposition 29](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-cycle) bounds
-the Dissonances of a unit by its Coherences plus two. Each further event
-of an instant carries an Emission and its Coherence, so that bound does
-not close the question. The runs had two events at one instant at most,
-and no bound is proved.
+The readings made for the [floor rule set](FLOOR_EMISSION_ORGANIZATION.md)
+have a [chapter of their own](FLOOR_BIBLIOGRAPHIC_METHODS.md): the
+historical founding document, relaxation oscillators and the floor on
+pressure, state-dependent supports, events at one instant, the methods on
+record for each process of the set, and the works that its open questions
+still name.

@@ -81,6 +81,8 @@ ownership. The catalog and compatibility routes below are generated.
 | [Native operator dynamics](NATIVE_OPERATOR_DYNAMICS.md) | Maintained technical chapter |
 | [Finite-duration Emission proposal and native source competition](EMISSION_EPISODES.md) | Maintained technical chapter |
 | [Emission at a local floor: rhythm, relations and reception](FLOOR_EMISSION_ORGANIZATION.md) | Maintained technical chapter |
+| [A floor on the pressure in the floor rule set](FLOOR_PRESSURE.md) | Maintained technical chapter |
+| [Relations that follow resonance in the floor rule set](FLOOR_RESONANT_RELATIONS.md) | Maintained technical chapter |
 | [Native collective calculus](NATIVE_COLLECTIVE_CALCULUS.md) | Maintained technical chapter |
 | [Aggregate operators and native transitions](NATIVE_AGGREGATE_OPERATORS.md) | Maintained technical chapter |
 | [THOL pressure feedback](THOL_PRESSURE_FEEDBACK.md) | Maintained technical chapter |
@@ -144,6 +146,7 @@ ownership. The catalog and compatibility routes below are generated.
 | [Theory-to-execution map](THEORY_TO_EXECUTION.md) | Maintained technical chapter |
 | [Emergence ledger of the floor rule set](EMERGENCE_LEDGER.md) | Maintained technical chapter |
 | [Bibliographic methods for TNFR foundations](BIBLIOGRAPHIC_METHODS.md) | Maintained technical chapter |
+| [Bibliographic methods for the floor rule set](FLOOR_BIBLIOGRAPHIC_METHODS.md) | Maintained technical chapter |
 
 ## Published guide routes
 
