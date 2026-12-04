@@ -243,41 +243,6 @@ from .coupling_winding import C6WindingPairingObservation as C6WindingPairingObs
 from .coupling_winding import c6_centered_opposite_pairs as c6_centered_opposite_pairs
 from .coupling_winding import derive_c6_winding_pairing as derive_c6_winding_pairing
 from .coupling_winding import observe_c6_winding_pairing as observe_c6_winding_pairing
-from .binary64_nodal_flow import Binary64AdditionCell as Binary64AdditionCell
-from .nodal_remainder import NodalRemainderPrefix as NodalRemainderPrefix
-from .nodal_remainder import NodalRemainderSequence as NodalRemainderSequence
-from .nodal_remainder import (
-    observe_nodal_remainder_sequence as observe_nodal_remainder_sequence,
-)
-from .nodal_remainder import NodalRemainderCellHorizon as NodalRemainderCellHorizon
-from .nodal_remainder import (
-    derive_nodal_remainder_cell_horizon as derive_nodal_remainder_cell_horizon,
-)
-from .nodal_remainder import NodalRemainderCellExit as NodalRemainderCellExit
-from .nodal_remainder import (
-    observe_nodal_remainder_cell_exit as observe_nodal_remainder_cell_exit,
-)
-from .nodal_remainder import NodalRemainderItineraryCell as NodalRemainderItineraryCell
-from .nodal_remainder import NodalRemainderItinerary as NodalRemainderItinerary
-from .nodal_remainder import (
-    derive_nodal_remainder_itinerary as derive_nodal_remainder_itinerary,
-)
-from .binary64_nodal_flow import Binary64QuarterSubstep as Binary64QuarterSubstep
-from .binary64_nodal_flow import Binary64UnitQuarterFlow as Binary64UnitQuarterFlow
-from .binary64_nodal_flow import (
-    observe_binary64_unit_quarter_flow as observe_binary64_unit_quarter_flow,
-)
-from .binary64_nodal_flow import Binary64PairedC6Diffusion as Binary64PairedC6Diffusion
-from .binary64_nodal_flow import (
-    observe_binary64_paired_c6_diffusion as observe_binary64_paired_c6_diffusion,
-)
-from .binary64_nodal_flow import Binary64PressureTraceCell as Binary64PressureTraceCell
-from .binary64_nodal_flow import (
-    Binary64QuarterPressureBox as Binary64QuarterPressureBox,
-)
-from .binary64_nodal_flow import (
-    derive_binary64_quarter_pressure_box as derive_binary64_quarter_pressure_box,
-)
 from .coupling_winding import observe_c6_winding_defect as observe_c6_winding_defect
 from .coupling_winding import (
     bound_c6_winding_defect_prefix as bound_c6_winding_defect_prefix,
@@ -955,25 +920,6 @@ __all__ = [
     "c6_centered_opposite_pairs",
     "derive_c6_winding_pairing",
     "observe_c6_winding_pairing",
-    "Binary64AdditionCell",
-    "NodalRemainderPrefix",
-    "NodalRemainderSequence",
-    "observe_nodal_remainder_sequence",
-    "NodalRemainderCellHorizon",
-    "derive_nodal_remainder_cell_horizon",
-    "NodalRemainderCellExit",
-    "observe_nodal_remainder_cell_exit",
-    "NodalRemainderItineraryCell",
-    "NodalRemainderItinerary",
-    "derive_nodal_remainder_itinerary",
-    "Binary64QuarterSubstep",
-    "Binary64UnitQuarterFlow",
-    "observe_binary64_unit_quarter_flow",
-    "Binary64PairedC6Diffusion",
-    "observe_binary64_paired_c6_diffusion",
-    "Binary64PressureTraceCell",
-    "Binary64QuarterPressureBox",
-    "derive_binary64_quarter_pressure_box",
     "observe_c6_winding_defect",
     "bound_c6_winding_defect_prefix",
     "bound_c6_winding_uniform_defects",

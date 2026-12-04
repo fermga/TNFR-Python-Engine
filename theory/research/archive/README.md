@@ -175,6 +175,31 @@ Maintained documents link those sources by permalink to that commit. One more
 generated compatibility page, `theory/nodal/OPERATOR_PULSE_CLOSURE.md`,
 remains because the frozen foundational account links it.
 
+<a id="unconsumed-helpers-2026-12-05"></a>
+On 2026-12-05 fourteen source modules that no engine path, chapter, guide,
+script or linked test consumed were retired, with the seventeen test files
+that covered them alone and the test functions that exercised them in five
+shared files:
+
+- a cache optimizer, a spectral fusion engine and a centralization diagnostic
+  (`dynamics/advanced_cache_optimizer.py`, `dynamics/spectral_structural_fusion.py`
+  and `dynamics/emergent_centralization.py`);
+- the cycle scoring of token sequences and the strategy scaffolding
+  (`operators/cycle_detection.py` and `operators/strategies/`);
+- the executor of carried remainders and its exact observers
+  (`operators/nodal_remainder_runtime.py`, `physics/nodal_remainder.py` and
+  `physics/binary64_nodal_flow.py`);
+- the forecast and calibration helpers of a restricted transport comparison
+  (`validation/nodal_prediction.py`, `validation/p2_transport.py` and
+  `physics/p2_transport_reference.py`).
+
+All of them lived under `src/tnfr/`. Twenty-nine constants that only they read
+left `constants/operational.py` and `constants/canonical.py`. Twenty-one other
+modules outside the import closure of the engine were examined and stay,
+because a guide, a contract, a chapter, a linked test or the distribution check
+names them. The retired files are recoverable from the same commit
+`984bdd57ad7477991e1181bb669f63a24d1f47e1`.
+
 <a id="remesh-historical-claims"></a>
 ### REMESH claim ledger
 

@@ -7,34 +7,10 @@ import math
 import networkx as nx
 import pytest
 
-from tnfr.dynamics.emergent_centralization import TNFREmergentCentralizationEngine
 from tnfr.dynamics.propagation import propagate_dissonance
 from tnfr.operators._phase_gate import U3PhaseGateError, resolve_u3_phase_neighbors
 from tnfr.physics.integrity import _postcond_transition
 from tnfr.validation.invariants import Invariant5_ExplicitPhaseChecks
-
-
-def test_phase_centralization_clusters_neighbors_across_wrap() -> None:
-    graph = nx.star_graph(3)
-    phases = (0.01, math.tau - 0.01, 0.02, math.tau - 0.02)
-    for node, phase in enumerate(phases):
-        graph.nodes[node].update(theta=phase, nu_f=1.0)
-
-    coordination_nodes = (
-        TNFREmergentCentralizationEngine().analyze_phase_coordination_centralization(
-            graph
-        )
-    )
-
-    assert [item.node_id for item in coordination_nodes] == [0]
-    assert coordination_nodes[0].connected_cluster == [0, 1, 2, 3]
-    signature = coordination_nodes[0].mathematical_signature
-    assert signature["average_phase_difference"] == pytest.approx(0.02)
-    assert signature["phase_distance_affinity"] == pytest.approx(1.0 / 1.02)
-    assert signature["phase_coherence"] == pytest.approx(
-        signature["phase_distance_affinity"]
-    )
-    assert signature["phase_metric_kind"] == "reciprocal_mean_wrapped_distance"
 
 
 def test_dissonance_propagates_to_phase_neighbor_across_wrap() -> None:

@@ -37,17 +37,6 @@ from .canonical import PI
 ACTIVE_EMISSION_THRESHOLD = 0.5
 
 # ============================================================================
-# CYCLE DETECTION (operational balance rails — operators/cycle_detection.py)
-# ============================================================================
-# NOTE: the selected balance target CYCLE_OPTIMAL_BALANCE_CANONICAL = 1/(π+1)
-# stays in canonical.py; only these tuning rails live here.
-CYCLE_BALANCE_RANGE_LOW_CANONICAL = -0.1  # operational tuning (not TNFR physics)
-CYCLE_BALANCE_RANGE_HIGH_CANONICAL = 0.49  # operational tuning (not TNFR physics)
-CYCLE_BALANCE_MULTIPLIER_CANONICAL = 1.6  # operational tuning (not TNFR physics)
-CYCLE_FALLBACK_SCORE_CANONICAL = 0.54  # operational tuning (not TNFR physics)
-CYCLE_MIN_HEALTH_CANONICAL = 0.49  # operational tuning (not TNFR physics)
-
-# ============================================================================
 # PATTERN WEIGHTS (operators/patterns.py — domain scoring multipliers)
 # ============================================================================
 PATTERN_BASE_WEIGHT_CANONICAL = 1.0  # 1.0 (unit base weight)
@@ -132,40 +121,9 @@ SELF_OPT_SPEEDUP_LOW_CANONICAL = 0.6  # operational tuning (not TNFR physics)
 SELF_OPT_CACHE_CONTRACTION_CANONICAL = 0.74  # operational tuning (not TNFR physics)
 
 # ============================================================================
-# EMERGENT CENTRALIZATION (dynamics/emergent_centralization.py,
-# propagation.py, physics/signatures.py)
+# DISSONANCE PROPAGATION (dynamics/propagation.py default decay)
 # ============================================================================
-EMERGENT_CENTRALITY_THRESHOLD_CANONICAL = 0.74  # operational tuning (not TNFR physics)
-EMERGENT_COORDINATION_THRESHOLD_CANONICAL = (
-    0.56  # operational tuning (not TNFR physics)
-)
-EMERGENT_STABILITY_THRESHOLD_CANONICAL = 0.59  # operational tuning (not TNFR physics)
-EMERGENT_COUPLING_STRENGTH_CANONICAL = 0.44  # operational tuning (not TNFR physics)
 EMERGENT_FREQ_BALANCE_CANONICAL = 0.46  # operational tuning (not TNFR physics)
-EMERGENT_COORDINATION_BOOST_CANONICAL = 1.03  # operational tuning (not TNFR physics)
-
-# ============================================================================
-# ADVANCED CACHE OPTIMIZER (dynamics/advanced_cache_optimizer.py — memory/time
-# estimates in MB and seconds)
-# ============================================================================
-CACHE_OPT_PREFETCH_TIME_CANONICAL = 0.1  # operational tuning (not TNFR physics)
-CACHE_OPT_SHARED_MEMORY_CANONICAL = 0.62  # operational tuning (not TNFR physics)
-CACHE_OPT_FIELD_MEMORY_CANONICAL = 0.1  # operational tuning (not TNFR physics)
-CACHE_OPT_HIGH_PRIORITY_CANONICAL = 0.74  # operational tuning (not TNFR physics)
-CACHE_OPT_MEDIUM_PRIORITY_CANONICAL = 0.62  # operational tuning (not TNFR physics)
-CACHE_OPT_LOW_PRIORITY_CANONICAL = 0.16  # operational tuning (not TNFR physics)
-CACHE_OPT_PRESERVED_MEMORY_CANONICAL = 0.16  # operational tuning (not TNFR physics)
-CACHE_OPT_MAX_EVICTION_CANONICAL = 0.34  # operational tuning (not TNFR physics)
-CACHE_OPT_COMPRESSION_BASE_CANONICAL = 0.6  # operational tuning (not TNFR physics)
-CACHE_OPT_COMPRESSION_SCALE_CANONICAL = 0.1  # operational tuning (not TNFR physics)
-CACHE_OPT_COMPRESSION_MAX_CANONICAL = PI  # π (incidental max-compression estimate)
-CACHE_OPT_LOCALITY_BASE_CANONICAL = 50  # 50 (base access count)
-CACHE_OPT_LOCALITY_MAX_CANONICAL = 1.16  # operational tuning (not TNFR physics)
-CACHE_OPT_LOCALITY_TIME_CANONICAL = 0.1  # operational tuning (not TNFR physics)
-CACHE_OPT_LOCALITY_MEMORY_CANONICAL = 0.05  # operational tuning (not TNFR physics)
-CACHE_OPT_LOCALITY_HIT_CANONICAL = 0.22  # operational tuning (not TNFR physics)
-CACHE_OPT_SPECTRAL_TIME_CANONICAL = 1.8e-05  # operational tuning (not TNFR physics)
-CACHE_OPT_SPECTRAL_MEMORY_CANONICAL = 0.00147  # operational tuning (not TNFR physics)
 
 # ============================================================================
 # NODAL OPTIMIZER (dynamics/nodal_optimizer.py + shared coupling default)

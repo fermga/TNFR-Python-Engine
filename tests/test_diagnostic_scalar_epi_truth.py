@@ -13,7 +13,6 @@ import numpy as np
 import pytest
 
 from tnfr.dynamics import self_optimizing_engine as self_optimization_module
-from tnfr.dynamics.emergent_centralization import TNFREmergentCentralizationEngine
 from tnfr.dynamics.optimization_orchestrator import (
     OptimizationResult,
     OptimizationStrategy,
@@ -119,63 +118,9 @@ def test_scalar_epi_preserves_representable_subnormal_and_serialized_sign() -> N
         )
 
 
-def test_centralization_reads_aliases_and_signed_epi_consistently() -> None:
-    graph = _scalar_graph([-10.0, 0.0])
-    engine = TNFREmergentCentralizationEngine()
-    engine.coordination_threshold = -1.0
-
-    candidates = engine.analyze_information_flow_centralization(graph)
-
-    assert [candidate.node_id for candidate in candidates] == [0]
-    signature = candidates[0].mathematical_signature
-    assert signature["signed_epi"] == pytest.approx(-10.0)
-    assert signature["epi_magnitude"] == pytest.approx(10.0)
-    assert signature["information_gradient"] == pytest.approx(10.0)
-
-
-def test_centralization_normalizes_extreme_same_sign_epi_without_overflow() -> None:
-    maximum = np.finfo(float).max
-    graph = _scalar_graph([maximum, maximum])
-    engine = TNFREmergentCentralizationEngine()
-    engine.coordination_threshold = -1.0
-
-    candidates = engine.analyze_information_flow_centralization(graph)
-
-    assert len(candidates) == 2
-    assert all(
-        candidate.mathematical_signature["epi_concentration"] == pytest.approx(0.5)
-        for candidate in candidates
-    )
-
-
-def test_centralization_reports_scores_without_inventing_improvements() -> None:
-    graph = _scalar_graph([10.0, 0.0])
-    engine = TNFREmergentCentralizationEngine(enable_adaptive_topology=True)
-    engine.coordination_threshold = -1.0
-
-    result = engine.optimize_centralization(graph)
-    statistics = engine.get_centralization_statistics()
-
-    assert result.performance_improvements == {}
-    assert all(
-        node.current_load is None
-        for pattern in result.discovered_patterns
-        for node in pattern.coordination_nodes
-    )
-    assert result.coordination_efficiency is None
-    assert result.fault_tolerance is None
-    assert result.diagnostic_scores["coordination_coverage_score"] > 0.0
-    assert statistics["adaptive_topology_requested"] is True
-    assert statistics["adaptive_topology_applied"] is False
-    assert statistics["successful_centralizations"] == 0
-
-
 @pytest.mark.parametrize(
     "factory",
     [
-        lambda graph: TNFREmergentCentralizationEngine().analyze_information_flow_centralization(
-            graph
-        ),
         lambda graph: TNFREmergentPatternEngine().discover_entropy_flow_patterns(graph),
         lambda graph: _self_optimization_landscape(graph),
     ],
@@ -216,7 +161,7 @@ def test_extreme_finite_epi_reductions_do_not_overflow_or_fabricate_values(
     assert landscape["nodal_equation_analysis"]["epi_variance"] is None
 
 
-def test_representable_maximum_mean_contrast_in_both_diagnostics(
+def test_representable_maximum_mean_contrast_in_the_pattern_diagnostic(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     maximum = sys.float_info.max
@@ -227,13 +172,6 @@ def test_representable_maximum_mean_contrast_in_both_diagnostics(
 
     (pattern,) = TNFREmergentPatternEngine().discover_entropy_flow_patterns(graph)
     assert pattern.mathematical_signature["mean_edge_epi_contrast"] == maximum
-
-    engine = TNFREmergentCentralizationEngine()
-    (candidate,) = engine.analyze_information_flow_centralization(graph)
-    assert candidate.mathematical_signature["information_gradient"] == maximum
-    graph.nodes[0]["psi"] = -maximum
-    with pytest.raises(TNFRValueError, match="neighbor EPI contrasts"):
-        engine.analyze_information_flow_centralization(graph)
 
 
 @pytest.mark.parametrize(

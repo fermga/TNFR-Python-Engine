@@ -24,7 +24,6 @@ from tnfr.operators.network_stage import (
     GraphTransactionSnapshot,
     execute_neighbor_stage,
 )
-from tnfr.operators.strategies.gpu_strategies import _apply_canonical_block
 from tnfr.physics.reception_realization import certify_reception_epi_realization
 from tnfr.physics.resonance_realization import certify_resonance_epi_realization
 from tnfr.sdk.simple import _run_network_sequence
@@ -124,29 +123,6 @@ def test_sdk_neighbor_stage_is_insertion_order_invariant_and_matches_jacobi(
                 "EN" if operator == "reception" else "RA"
             )
 
-    for node, expected_state in expected.items():
-        assert outputs[0][node] == pytest.approx(expected_state)
-        assert outputs[1][node] == pytest.approx(expected_state)
-
-
-def test_gpu_resonance_uses_the_same_two_phase_jacobi_stage() -> None:
-    outputs = []
-    for order in ((0, 1, 2), (2, 1, 0)):
-        graph = _path(order)
-        _apply_canonical_block(graph, "RA")
-        outputs.append(_state(graph))
-        assert graph.graph[STAGE_SCHEDULE_KEY]["schedule"] == TWO_PHASE_JACOBI
-        contract = graph.graph[STAGE_CONTRACT_KEY]
-        assert contract["operator"] == "resonance"
-        assert contract["glyph"] == "RA"
-        assert contract["observed_schedule"] == TWO_PHASE_JACOBI
-        assert contract["executed_two_phase_contract_complete"] is True
-
-    expected = {
-        0: (0.05, 1.25, 0.1),
-        1: (0.2625, 1.25, 0.2),
-        2: (0.725, 1.25, 0.3),
-    }
     for node, expected_state in expected.items():
         assert outputs[0][node] == pytest.approx(expected_state)
         assert outputs[1][node] == pytest.approx(expected_state)

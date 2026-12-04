@@ -10,7 +10,6 @@ import pytest
 import scipy.linalg
 import scipy.sparse.linalg
 
-from tnfr.dynamics.advanced_cache_optimizer import CacheOptimizationStrategy
 from tnfr.errors import TNFRValueError
 from tnfr.mathematics.spectral import get_laplacian_spectrum, gft, heat_diffusion, igft
 from tnfr.physics.structural_diffusion import structural_diffusion_operator
@@ -114,18 +113,6 @@ def test_heat_diffusion_rejects_nonphysical_time(invalid_time: object) -> None:
     eigenvalues, basis = get_laplacian_spectrum(graph)
     with pytest.raises(TNFRValueError, match="time must be finite and nonnegative"):
         heat_diffusion(np.ones(len(graph)), basis, eigenvalues, invalid_time)
-
-
-class _CapturingCacheOptimizer:
-    def __init__(self) -> None:
-        self.strategies: list[CacheOptimizationStrategy] = []
-
-    def optimize_cache_strategy(
-        self, graph: nx.Graph, strategies: list[CacheOptimizationStrategy]
-    ) -> list[object]:
-        del graph
-        self.strategies = list(strategies)
-        return []
 
 
 def test_public_spectrum_arrays_cannot_poison_cached_eigensystem() -> None:

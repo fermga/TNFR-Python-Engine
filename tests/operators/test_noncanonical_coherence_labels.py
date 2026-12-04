@@ -10,7 +10,6 @@ import pytest
 from tnfr.errors import TNFRValueError
 from tnfr.mathematics.epi import BEPIElement
 from tnfr.operators.cascade import detect_cascade
-from tnfr.operators.cycle_detection import CycleAnalysis, CycleDetector
 from tnfr.operators.health_analyzer import SequenceHealthAnalyzer, SequenceHealthMetrics
 from tnfr.operators.metrics_basic import reception_metrics
 from tnfr.operators.network_analysis.source_detection import detect_emission_sources
@@ -165,23 +164,6 @@ def test_sequence_health_stores_flow_quality_and_keeps_read_alias() -> None:
     assert metrics.flow_quality_score == pytest.approx(0.25)
     with pytest.raises(TNFRValueError, match=r"\[0, 1\]"):
         metrics.coherence_index = 1.1
-
-
-def test_cycle_analysis_stores_integrity_score_and_keeps_read_alias() -> None:
-    result = CycleDetector().analyze_potential_cycle(
-        ["emission", "coherence", "transition", "resonance", "silence"],
-        2,
-    )
-
-    assert "cycle_integrity_score" in {field.name for field in fields(CycleAnalysis)}
-    assert "coherence_score" not in {field.name for field in fields(CycleAnalysis)}
-    assert 0.0 <= result.cycle_integrity_score <= 1.0
-    assert result.coherence_score == result.cycle_integrity_score
-
-    result.coherence_score = 0.4
-    assert result.cycle_integrity_score == pytest.approx(0.4)
-    with pytest.raises(TNFRValueError, match=r"\[0, 1\]"):
-        result.coherence_score = -0.1
 
 
 def test_health_transition_penalty_is_centralized() -> None:
