@@ -24,8 +24,7 @@ research campaign.
 | Does a finite trajectory change sector or enter a sufficient basin? | [Formation response](relational_formation_response.py), [capture response](relational_capture_response.py), [endpoint audit](relational_capture_audit.py) | [Capture scope](../theory/nodal/RELATIONAL_DOMAIN_AND_CAPTURE.md#relational-upper-corner-response); endpoint evidence is not a whole-path error bound |
 | Is an ideal continuous transit enclosed rigorously? | [Transit proof](relational_transit_proof.py) | [Validated transit](../theory/nodal/RELATIONAL_FORMATION_CONTROLS.md#relational-validated-transit); also zero-form and reversed-form controls, with their own frozen protocols |
 | What holds for directed transport? | [transients](directed_transient_u2.py) | [Directed transport](../theory/TNFR_DIRECTED_NONNORMAL_DYNAMICS.md); conditional matrix/metric comparisons |
-| What do support changes and capacity actually do? | [Birth/transport](thol_birth_transport.py), [pressure feedback](thol_pressure_feedback.py), [forced support](forced_support_balance.py), [capacity](capacity_localization.py), [selection](selection_birth_closure.py) | [THOL](../theory/THOL_BIRTH_AND_TRANSPORT.md), [capacity](../theory/CAPACITY_LOCALIZATION_BALANCE.md), [support balance](../theory/FORCED_SUPPORT_BALANCE.md); declared operators and laws |
-| Can prior THOL evidence answer the question without another run? | `thol_*audit.py`, regional THOL instruments | [THOL feedback](../theory/THOL_PRESSURE_FEEDBACK.md), the retired [C6 audit](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/C6_RESEARCH_MECHANISM_AUDIT.md); retained chains of producers, exact controls and audits, not independent new campaigns |
+| How does capacity condition the form balance on a cycle? | [Capacity localization](capacity_localization.py) | [Capacity balance](../theory/CAPACITY_LOCALIZATION_BALANCE.md); declared operators and laws |
 
 ### Performance
 

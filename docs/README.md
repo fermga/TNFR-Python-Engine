@@ -28,7 +28,7 @@ Choose the execution contract before following an example:
 - **Operator words:** [CLI and SDK](CLI_AND_SDK.md) and
   [event contracts](contracts/OPERATOR_EVENTS.md) cover registered operators,
   grammar and live admission. For an event followed by a measured interval,
-  follow the [addressed pressure example](../theory/THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity).
+  follow the [addressed pressure example](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity).
 - **Continuous nodal flow:** [API contracts](API_CONTRACTS.md) and the
   [architecture flow](../ARCHITECTURE.md#nodal-execution-flow) identify pressure,
   integrator, clock and source responsibilities. Held pressure, refreshed

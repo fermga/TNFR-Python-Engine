@@ -108,7 +108,7 @@ advance alone contributes no diameter increase. For the ideal no-increase
 case, phase contrast tends to zero along an infinite admitted ideal sequence.
 It may remain positive at every finite invocation. A fixed positive identity
 margin has a separate finite crossing bound; strict complete-call growth is
-not a general maintenance requirement. The [observable admission](../NATIVE_COLLECTIVE_CALCULUS.md#native-canonical-observable-admission)
+not a general maintenance requirement. The [observable admission](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NATIVE_COLLECTIVE_CALCULUS.md#native-canonical-observable-admission)
 states those distinctions. The finite defect ledger does not by itself supply
 a uniform asymptotic binary64 bound.
 The interval must remain admissible at every invocation, and its coherent
@@ -127,7 +127,7 @@ capacities remain equal. Positive phase contrast is also insufficient for
 positive EPI work. That separate test is the
 retired [joint transfer budget](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#1318-source-sensitivity-joint-work-and-the-passive-transfer-limit).
 Controls: [configured diameter and finite ledger](../../tests/physics/test_native_phase_diameter_budget.py).
-The [complete native relative-phase map](../NATIVE_COLLECTIVE_CALCULUS.md#native-relative-phase-descent)
+The [complete native relative-phase map](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NATIVE_COLLECTIVE_CALCULUS.md#native-relative-phase-descent)
 integrates this common-target cancellation with five live event maps, fresh
 selection and associated memory. It keeps resultant magnitude and gain state
 even when the absolute common origin is omitted.

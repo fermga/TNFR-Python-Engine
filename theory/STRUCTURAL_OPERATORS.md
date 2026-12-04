@@ -266,7 +266,7 @@ word. This follows directly from when composition of partial maps is defined.
 Transport the actual successor predicate, including history and support,
 through the earlier reset; concatenating token names cannot replace it.
 Abstention and non-atomic failure need their explicit outcome transitions.
-For example, the [birth/contact control](THOL_PRESSURE_FEEDBACK.md#thol-acquired-birth-participation)
+For example, the [birth/contact control](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_PRESSURE_FEEDBACK.md#thol-acquired-birth-participation)
 has parent pressure 3/4 without UM and 9/16 with UM. Two IL contractions by 1/2
 leave 3/16 above EN's 0.15 ceiling in the first branch but 9/64 below it in the
 second; three contractions admit both pressure gates. This derives that part
@@ -334,7 +334,7 @@ additionally retains the law selecting actions and times.
 
 Consequently, a proposed collective NFR must declare its ports and allowed
 contexts. Equal current EPI, internal shape or one isolated response is
-insufficient. The actual [birth/contact discriminator](THOL_PRESSURE_FEEDBACK.md#thol-acquired-birth-participation)
+insufficient. The actual [birth/contact discriminator](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_PRESSURE_FEEDBACK.md#thol-acquired-birth-participation)
 already shows that ancestry without realized input cannot substitute for
 contact. The [retained-member interface](#retained-member-scale-actions)
 preserves information for subsequent actions; it does not establish a smaller
@@ -502,10 +502,10 @@ current public/staged AL does not call that legacy policy.
   `MIN_NETWORK_DEGREE_COUPLING` controls an isolation warning, not rejection.
 - Post: EPI does not decrease. The glyph preserves $\nu_f$, phase and
   $\Delta\text{NFR}$. Public and staged execution set or retain the activation
-  flag. By default a [waiting-driven native AL](EMISSION_EPISODES.md#waiting-emission-handoff)
+  flag. By default a [waiting-driven native AL](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#waiting-emission-handoff)
   executes the direct glyph, advances the node's grammar and records AL as
   its source. This path has no activation flag or lineage write. On a closed
-  pair the [last-member entry](EMISSION_EPISODES.md#native-waiting-emission)
+  pair the [last-member entry](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#native-waiting-emission)
   can realize the same request through one counted held episode.
 
 ### 4.2 Transition (NAV)
@@ -661,9 +661,9 @@ committed map nonlinear. The derivation owner states the
 
 The retired [collective sine specialization](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_RECURSIVITY.md)
 retains associated histories, actual form-reset work and both continued rows.
-The [structure and memory owner](REMESH_STRUCTURE_AND_MEMORY.md) separates the
+The [structure and memory owner](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/REMESH_STRUCTURE_AND_MEMORY.md) separates the
 historical cross-scale role from current temporal lags and local/collective
-memory. Its [post-birth composition](REMESH_STRUCTURE_AND_MEMORY.md#remesh-postbirth-response)
+memory. Its [post-birth composition](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/REMESH_STRUCTURE_AND_MEMORY.md#remesh-postbirth-response)
 uses actual THOL/UM, acquired sampling and advisory/map controls followed by
 EN/RA; it does not complete structural recursion or create an inherited past.
 
@@ -1003,11 +1003,11 @@ not an involution, continuing EN admissibility or a proof of stable identity.
 IL's public phase adjustment, UM, RA and ZHIR can change phase eligibility.
 SHA, VAL, NUL and NAV can change capacity eligibility under their own
 contracts. RA can also change eligibility through its capacity gain at
-fixed phase. In the [native RA peer comparison](EMISSION_EPISODES.md#native-resonance-peer-response),
+fixed phase. In the [native RA peer comparison](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#native-resonance-peer-response),
 that gain moved an incoming neighbor into B's compatibility interval and B
 executed EN at a supplied attempt. The form gain separately determined
 how much B received once its waiting rule selected EN.
-The [closed-pair crossing rule](EMISSION_EPISODES.md#native-reception-crossing)
+The [closed-pair crossing rule](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#native-reception-crossing)
 ties one opt-in EN opportunity to a newly compatible incoming source
 during that source's actual RA. It compares the two sides of the event
 and preserves the native peer action before the EN attempt.
@@ -1297,9 +1297,9 @@ Default structural pressure reads actual neighbors, not hierarchy membership.
 Likewise, a refresh before integration overwrites THOL's direct pressure
 increment; holding that increment through a physical interval instead gives
 the additional exact reference change `h*nu_f*THOL_accel*A_hat`. See
-[THOL pressure and feedback](THOL_PRESSURE_FEEDBACK.md) for the execution-order
+[THOL pressure and feedback](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_PRESSURE_FEEDBACK.md) for the execution-order
 budget, disconnected zero modes and finite implementation evidence.
-The [actual AL continuation](THOL_PRESSURE_FEEDBACK.md#thol-emission-history-continuation)
+The [actual AL continuation](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_PRESSURE_FEEDBACK.md#thol-emission-history-continuation)
 uses history produced by IL/OZ/AL to test signed THOL feedback and the next
 admitted AL action. Its observation window and no-child domain remain explicit.
 The retired [collective hierarchy contract](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_COLLECTIVE_HIERARCHY.md)
@@ -1399,12 +1399,12 @@ reads each member's stored pressure at a supplied post-RA opportunity.
 A pressure strictly below the threshold requests one simultaneous OZ on both
 members, subject to live admission. If neither requests it, the call produces
 no glyph or history entry. The caller supplies the opportunity before
-pressure refresh. The [reciprocal pressure analysis](NUL_SYNTHESIS.md#reciprocal-retained-pressure-decision)
+pressure refresh. The [reciprocal pressure analysis](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NUL_SYNTHESIS.md#reciprocal-retained-pressure-decision)
 derives a threshold for one specified word and preparation domain. At the
-[default OZ gain](NUL_SYNTHESIS.md#reciprocal-default-gain-switching),
+[default OZ gain](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NUL_SYNTHESIS.md#reciprocal-default-gain-switching),
 the same cut permits repeated executions and abstentions with continued
 positive Emission for an aligned pair with sufficiently close pressures.
-The opt-in [joint Resonance handoff](NUL_SYNTHESIS.md#reciprocal-resonance-decision-handoff)
+The opt-in [joint Resonance handoff](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NUL_SYNTHESIS.md#reciprocal-resonance-decision-handoff)
 opens that same decision once on the fresh RA successor before a pressure
 refresh. Each stage commits separately. A refused OZ retains the completed
 RA on both targets.
@@ -1434,11 +1434,11 @@ The retired [collective handoff foundation](https://github.com/fermga/TNFR-Pytho
 formalizes this continuous-state equivalence while retaining the changed
 execution context. Reciprocal default IL/OZ pressure gains do not make the
 complete actions inverses.
-In a [phase-aligned triangle](EMISSION_EPISODES.md#dissonance-arrival-source-rate),
+In a [phase-aligned triangle](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#dissonance-arrival-source-rate),
 the propagated OZ increment identified the source's post-OZ pressure.
 Two different source capacities produced the same complete receiver record
 and different source form rates during the subsequent Emission.
-With [frequency weighting](EMISSION_EPISODES.md#frequency-weighted-dissonance-growth),
+With [frequency weighting](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#frequency-weighted-dissonance-growth),
 the receiver's own capacity and the arrival give the source rate when the
 source capacity is at most the receiver's. Across both capacity orderings
 the same expression gives a lower bound under the declared held law.
@@ -1543,7 +1543,7 @@ A's second OZ raised its pressure from 0.65915494 to 0.86897048 and its U2 debt 
 two. It added no arrival. With delivery enabled, using the later denominator would have given
 0.12753882, below 0.133. The trace confirms the earlier denominator selected NAV. In both arms
 the waiting counts read one and the clock stayed at 1. These runs test b=1/32. The wider interval
-is derived under the stated conditions. The caller supplied both opportunities here. The [matched-pressure study](nodal/OPERATOR_PULSE_CLOSURE.md#fresh-dissonance-receiver-opportunity) tests whether the arrival can open C's decision.
+is derived under the stated conditions. The caller supplied both opportunities here. The [matched-pressure study](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#fresh-dissonance-receiver-opportunity) tests whether the arrival can open C's decision.
 
 ### 7.2 Expansion (VAL)
 
@@ -1871,9 +1871,9 @@ preservation. Creating
 this relation enables interaction; it proves neither persistent organization
 nor a collective identity or autonomous occurrence.
 
-The separate [disjoint-component request](COUPLING_COMPOSITION.md#connected-coupling-request)
+The separate [disjoint-component request](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md#connected-coupling-request)
 admits a connected partner through the same UM map, protecting all old edges
-incident to phase participants. Its [collateral counterexample](COUPLING_COMPOSITION.md#connected-coupling-collateral-boundary)
+incident to phase participants. Its [collateral counterexample](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md#connected-coupling-collateral-boundary)
 explains why removing the isolation check alone is insufficient. The default
 isolated domain above keeps its original boundary.
 
@@ -1904,7 +1904,7 @@ so A transports and a unique selection is equivariant. Order supplies no
 winner for a larger set. This is a conditional property of the declared
 relation, not authentication of genealogy or an autonomous occurrence theorem.
 Actual UM effects equal an explicit request for the same child under the same
-admitted state and options. [Acquired-source controls](THOL_PRESSURE_FEEDBACK.md#thol-state-derived-access)
+admitted state and options. [Acquired-source controls](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_PRESSURE_FEEDBACK.md#thol-state-derived-access)
 connect that equivalence to subsequent EN/RA participation.
 
 Successful contact removes the child's isolation. A later declared disconnection
@@ -1978,7 +1978,7 @@ times and source samples remain supplied; this finite composition establishes
 causal participation without deriving source acquisition, autonomous partner
 access, continued stability or a collective NFR identity.
 
-The [acquired-history extension](THOL_PRESSURE_FEEDBACK.md#thol-acquired-birth-participation)
+The [acquired-history extension](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_PRESSURE_FEEDBACK.md#thol-acquired-birth-participation)
 instead produces the source samples and grammar through actual IL/OZ/AL,
 then invokes eligible THOL and the existing UM/EN/RA paths. A third branch
 retains UM but excludes the child from EN's inputs, isolating its causal
@@ -2207,11 +2207,11 @@ same rails and mode, without promoting soft proposals to affine certificates.
   channel. This does not identify or certify stored multichannel $\Delta NFR$.
 - Two-stage rounding, structural clipping, U3/identity gates, and the phase and
   frequency channels prevent a global binary64 runtime-affinity claim.
-- The [native split-phase chart](NATIVE_COLLECTIVE_CALCULUS.md#native-split-phase-resonance)
+- The [native split-phase chart](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NATIVE_COLLECTIVE_CALCULUS.md#native-split-phase-resonance)
   retains separate U3 subsets and proposals for each target constituent.
   Independent sign/kind admission permits an increase in internal phase
   separation; a paired target's common-subset contraction is not universal.
-- The [aggregate inheritance domain](NATIVE_AGGREGATE_OPERATORS.md#native-resonance-inheritance-domain)
+- The [aggregate inheritance domain](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NATIVE_AGGREGATE_OPERATORS.md#native-resonance-inheritance-domain)
   proves one same-factor coarse RA for complete twin actions with paired
   phases, common strict sign/kind and duplicated consumed grammar. Unequal
   forms and capacities are allowed; the separate capacity obstruction rules
@@ -2728,12 +2728,12 @@ not generally repair an unweighted EN/RA read. Restricted quotients can remain
 valid when admission, retained observations and successor actions intertwine
 on their declared domain. A new organization may instead have a changed
 response; it must not be called an invisible representation refinement.
-The [addressed-port construction](REMESH_STRUCTURE_AND_MEMORY.md#remesh-addressed-port-reexpression)
+The [addressed-port construction](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/REMESH_STRUCTURE_AND_MEMORY.md#remesh-addressed-port-reexpression)
 retains unequal members while preserving a declared EN-input/output/RA family.
-Its [output interface](../docs/API_CONTRACTS.md#retained-addressed-output) reads
+Its [output interface](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/docs/API_CONTRACTS.md#retained-addressed-output) reads
 only an actually shared receiver through canonical EN; it does not turn an
 unweighted neighbor list into an automatically grouped collective state.
-The [collective Emission realization](REMESH_STRUCTURE_AND_MEMORY.md#collective-emission-port-realization)
+The [collective Emission realization](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/REMESH_STRUCTURE_AND_MEMORY.md#collective-emission-port-realization)
 uses one admitted member to realize a declared port gain through actual AL.
 Its local boost depends on member count; target admission and own activation
 remain constituent information. Equal mean alone cannot authorize a broadcast
@@ -2753,7 +2753,7 @@ reabsorption of a member.
 <a id="retained-synthesis-concentration"></a>
 ### 10.4 Retained NUL/EN concentration
 
-The [synthesis owner](NUL_SYNTHESIS.md#retained-synthesis-concentration) retains
+The [synthesis owner](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NUL_SYNTHESIS.md#retained-synthesis-concentration) retains
 the complete concentration derivation and its integration controls. Actual
 NUL on both members followed by selected-source EN at the core changes form
 response while retaining identities, ports and own contexts. It is an explicit
@@ -2764,7 +2764,7 @@ results retain their premises in that owner.
 
 Historical TNFR.pdf pp109-112 motivates synthesis retaining diversity and
 memory; its unspecified merge operation does not require graph-node deletion.
-The [future-response and admission analysis](NUL_SYNTHESIS.md#nul-future-response)
+The [future-response and admission analysis](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NUL_SYNTHESIS.md#nul-future-response)
 distinguishes concentration, response-sufficient encapsulation and information
 loss. A shared present form or one equal boundary response does not establish
 that the interior can be forgotten.

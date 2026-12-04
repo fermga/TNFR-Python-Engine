@@ -18,7 +18,7 @@ Section numbers remain stable across this collection. The [research program](RES
 ## 1. The reference comes from the existing nodal channels
 
 The connection studied in
-[THOL birth and transport](THOL_BIRTH_AND_TRANSPORT.md) changes both the
+[THOL birth and transport](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_BIRTH_AND_TRANSPORT.md) changes both the
 weighted EPI walk and the unweighted capacity/phase neighborhoods.
 Its next evolution can be analyzed by retaining that connected support,
 positive capacities and phases, then refreshing the canonical pressure

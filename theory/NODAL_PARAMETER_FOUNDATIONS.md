@@ -602,7 +602,7 @@ measures both slopes from Euler endpoints. On a two-node path, the prepared
 uses the admitted configuration `THOL_MIN_VF=0` and two positive pressures.
 These identify parameters of this prepared local engine experiment. The
 gain, clock, supplied histories and pressure retention are explicit premises.
-See the [THOL pressure law](THOL_PRESSURE_FEEDBACK.md) and
+See the [THOL pressure law](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_PRESSURE_FEEDBACK.md) and
 [capacity intervention controls](../tests/physics/test_constitutive_capacity_scope.py).
 
 The [instantaneous rate diagnostic](../src/tnfr/operators/nodal_equation.py)
@@ -662,7 +662,7 @@ orbit direction cannot be hidden in a common clock, as the
 retired [exact exchange-family discriminator](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-integration-audit)
 shows. The retired [same-tetrad future witness](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/TNFR_VARIATIONAL_PRINCIPLE.md#cotangent-tetrad-future-witness)
 then separates clock/law ambiguity from lost state under one fixed law.
-The [complete native-call quotient](NATIVE_COLLECTIVE_CALCULUS.md#native-relative-phase-descent)
+The [complete native-call quotient](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NATIVE_COLLECTIVE_CALCULUS.md#native-relative-phase-descent)
 separately proves ideal common-origin removal with fresh selection, live
 events and retained policy/memory; regular pressure symmetry alone is not
 that whole-call result.

@@ -649,7 +649,7 @@ identify the sibling action. Failure of the OZ transaction restores the
 sources and its graph writes while retaining the completed RA. Use one
 dispatcher on the enrolled edge. The explicit level-vote entry points
 reject mixing the two policies before committing another stage.
-The [prepared comparison](../../theory/EMISSION_EPISODES.md#retained-il-pressure-crossing)
+The [prepared comparison](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#retained-il-pressure-crossing)
 documents the initial pressures, opportunity and stopping boundary.
 
 <a id="dissonance-arrival-decision"></a>
@@ -676,7 +676,7 @@ leave population waiting counts and structural time unchanged. This
 entry point requires strict operator preconditions and enabled grammar
 in raise mode. A receiver rejection or dispatch failure preserves the
 source commit and rolls back any graph-owned receiver dispatch effects. See the
-[matched-pressure comparison](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#fresh-dissonance-receiver-opportunity)
+[matched-pressure comparison](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#fresh-dissonance-receiver-opportunity)
 for how to distinguish a receiver action from a potential selector answer.
 
 <a id="batch-arrival-recipient-action"></a>
@@ -709,7 +709,7 @@ dispatch failure propagates after restoring its transaction to the
 post-batch cut. Reading the returned contributions or an existing inbox
 has no execution effect. This law gives the caller one initial opportunity
 and consumes its fresh delivery evidence inside that call. See the
-[matched fresh and stored receipts](../../theory/EMISSION_EPISODES.md#batch-arrival-recipient-action).
+[matched fresh and stored receipts](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#batch-arrival-recipient-action).
 
 <a id="emission-dissonance-floor"></a>
 ### A source decision on the first upward form-floor crossing
@@ -740,7 +740,7 @@ first-hit delay and the optional decision. A delay beyond the horizon
 is a prediction conditional on continued holding. An AL admission or
 verification failure restores entry. A later OZ refusal retains the
 completed AL. A NAV refusal also retains the source's committed OZ.
-The [two-arm comparison](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#emission-dissonance-floor-crossing)
+The [two-arm comparison](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#emission-dissonance-floor-crossing)
 specifies the observable words and times.
 
 <a id="competing-emission-dissonance-floor"></a>
@@ -761,7 +761,7 @@ floor first within the interval. On a horizon-only return both
 `source` and `decision` are `None`. Both observed endpoints must agree
 with their held rows before either selector runs. The verified AL, the
 source OZ and the receiver NAV retain separate commit boundaries.
-The [comparison](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#competing-emission-floor-crossing)
+The [comparison](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#competing-emission-floor-crossing)
 shows how to distinguish a winning node's proposal from its executed word.
 
 <a id="competing-emission-resonance"></a>
@@ -780,7 +780,7 @@ The result's `crossing` holds the original decision. Its `resonance` field
 holds the completed RA stage, or `None` for any other outcome, including a
 horizon-only stop and an OZ delivery. Reading either field is passive.
 The stage result records the glyph, schedule and processed-node count.
-The [phase-swap comparison](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#selected-resonance-floor-return)
+The [phase-swap comparison](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#selected-resonance-floor-return)
 reads the accepted neighbor from the actual proposal and checks its form
 against the committed RA metrics.
 
@@ -793,7 +793,7 @@ The field is `None` when the switch is off, time is exhausted or the
 reset did not occur. A rejected continuation preserves the completed
 crossing and RA. The switch requires a boolean. An interior passage
 during the continuation produces no further visit or decision.
-[Triangle experiment](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#triangle-resonance-emission-renewal)
+[Triangle experiment](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#triangle-resonance-emission-renewal)
 
 Alternatively, supply a `ReceptionCompatibilityPolicy` in
 `reset_reception_policy`. Immediately after a fresh RA reset, the
@@ -804,7 +804,7 @@ strict Reception there at the same clock, including a hit at the horizon.
 The result's `reception` holds the completed dispatch or `None` in
 the absence of delivery. A refused EN preserves the crossing and RA.
 The policy and `resume_on_reset=True` are mutually exclusive. The
-returned report is passive. [Addressed Reception study](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#triangle-addressed-reception)
+returned report is passive. [Addressed Reception study](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#triangle-addressed-reception)
 
 <a id="emission-floor-visit"></a>
 ### A later floor crossing can open one native visit
@@ -834,7 +834,7 @@ increments the waits and selects from the live memory and stored Sense
 Indices. The member reaching the floor can differ from the member due
 for AL. A native rejection preserves the verified episode and any earlier
 native returns in graph order. Reading the result offers no further visit.
-[Comparison from acquired waits](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#positive-time-floor-visit)
+[Comparison from acquired waits](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#positive-time-floor-visit)
 
 <a id="resonance-local-opportunity"></a>
 ### A local Emission wait from a completed Resonance
@@ -846,7 +846,7 @@ unique first hit may select and complete Resonance (RA) at either member.
 On that return the call increments the winner's Emission (AL) wait once
 if the new value is at most `AL_MAX_LAG`. It leaves the other member's
 AL wait, both Reception (EN) waits and the structural clock at the
-post-crossing values. The [research comparison](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#resonance-local-opportunity)
+post-crossing values. The [research comparison](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#resonance-local-opportunity)
 owns this proposed counting law and its scope.
 
 Supply the builtin default selector, strict grammar in raise mode and
@@ -885,7 +885,7 @@ counts at the same clock.
 On success, `crossing` records the initial crossing and its optional
 RA, and `emission` holds the completed waiting episode. A return that
 opens no visit has `emission=None`. Reading the result is passive. The
-[paired comparison](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#resonance-waiting-emission)
+[paired comparison](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#resonance-waiting-emission)
 shows how to distinguish a requested episode from a completed one.
 
 ### Native Resonance and entry into Reception compatibility
@@ -904,53 +904,8 @@ Mutation decision. `reason` and the optional `reception` describe the
 separate peer response. A rejected EN retains the completed window.
 Successful staged EN updates the peer's own glyph history; a changed EPI
 invalidates its old physical samples. Native waiting counters reflect the
-native batch alone. The [derivation and controls](../../theory/EMISSION_EPISODES.md#native-reception-crossing)
+native batch alone. The [derivation and controls](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#native-reception-crossing)
 specify the timing, evidence and limits of this opt-in rule.
-
-`execute_native_reception_return(graph, policy, initial_duration=...)` in
-`tnfr.operators` offers the same pair one initial window. If the native
-batch opens an EN that lowers the receiver's EPI, this opt-in rule uses
-the EN stage's own pre-jump reading as the return level. A positive
-held rate determines the delay. The binary64 clock must represent both
-the delay and the absolute endpoint exactly, and AL must be admissible
-for both members. The call refreshes Si before each attempted window.
-With the default `recovery_action="native"` the ordinary native machinery
-handles the endpoint.
-
-The result exposes `first`, optional `continuation` and `reason`.
-On success `duration` is measured from the end of the first window.
-The return level is local to this invocation. The public entry point
-accepts neither a previous dispatch nor a second duration. Missing or
-non-downward EN and unrepresentable timing leave one completed window.
-A strict second-window refusal propagates and restores the state just
-after the first. The [timing derivation](../../theory/EMISSION_EPISODES.md#reception-return-timing)
-specifies which clock and endpoint the rule uses.
-
-With `receive_changed_resonance=True`, the recovery window can also open
-one EN at the original receiver while its unit edge stays eligible. The
-original donor must actually return a locally selected RA that changes
-its represented signed scalar EPI. The call keeps the change only until
-completion of the native RA/IL batch, verifies the donor and lets the
-receiver read its current form on the edge under the ordinary strict EN
-contract. A successful delivery sets `continuation.reason` to
-`"changed_resonance"`. The top-level reason is still `"returned"`.
-An eligible form-preserving RA yields `"already_compatible"`. The default
-is `False`. The first window always uses the crossing rule. The option
-adds no later window, waiting count or elapsed time. A failure during
-delivery uses the second window's existing rollback boundary.
-[Derivation and matched controls](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#changed-form-on-compatible-edge).
-
-With `recovery_action="observe"`, the authenticated return AL ends before
-either member's second native decision. With `recovery_action="receive"`,
-the same endpoint opens one strict EN on the receiver identified by the
-first EN. Its original donor must still be the unique compatible source.
-These modes return `reason="returned"` and the actual `recovery_episode`
-on success, with `continuation=None`. Only the receiving mode also returns
-a committed `recovery_reception`. A change of form invalidates the receiver's
-old physical samples. Neither mode rearms the rule. Combining either with
-`receive_changed_resonance=True` raises before the first window. Second-stage
-failures restore the completed first window.
-[Recovery comparison](../../theory/nodal/OPERATOR_PULSE_CLOSURE.md#direct-reception-at-recovery)
 
 ### A native waiting Emission on the last member of a pair
 
@@ -972,7 +927,7 @@ in its lineage and consumes the native wait. If the last turn refuses, B's
 returned action and the advanced visit counts remain at the entry clock.
 An earlier failure in B follows ordinary native execution. Another call
 offers a new visit and reads the current counters. The
-[paired controls](../../theory/EMISSION_EPISODES.md#native-waiting-emission)
+[paired controls](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#native-waiting-emission)
 compare both boundaries with the ordinary point-action batch.
 
 <a id="scale-stage-configuration"></a>

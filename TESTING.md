@@ -92,9 +92,9 @@ marks these cases skipped before fixture setup, including explicit paths and
 `--run-admitted-research`. The inventory travels with the checkout regardless
 of local artifact availability. Keep construction-only helpers, graph-free
 calculations, injected admission controls and read-only evidence checks in the
-routine suite. The [recovery reader](tests/operators/test_acquired_edge_recovery.py)
-authenticates the retained failure, both subsequent controls and their sources.
-Missing local evidence produces an explicit skip and a digest mismatch fails.
+routine suite. The retired [recovery reader](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/tests/operators/test_acquired_edge_recovery.py)
+authenticated a retained failure, both subsequent controls and their sources:
+missing local evidence produced an explicit skip and a digest mismatch failed.
 
 For a newly admitted experiment, mark its entry point `admitted_research` and
 select that node explicitly with `--run-admitted-research` under the frozen
@@ -118,8 +118,8 @@ protocol declares is a scientific obstruction, and any other failure leaves
 the response unavailable. Before writing the attempt record, check the frozen
 source and tool, the interpreter and dependency versions, the imported engine
 path, the retained inputs, the consumed inventory and collection of the node.
-The [joint repair evaluator](tests/operators/test_acquired_triangle_joint_repair.py)
-and its [frozen rule](tests/operators/_triangle_joint_repair_rule.py) apply
+The retired [joint repair evaluator](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/tests/operators/test_acquired_triangle_joint_repair.py)
+and its [frozen rule](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/tests/operators/_triangle_joint_repair_rule.py) applied
 the first two. The third belongs to the run tool that opens the attempt. That
 tool is retained with the local evidence and archived in its source record, so
 a fresh checkout does not contain it. An evaluation that continues from
@@ -287,11 +287,11 @@ records with declared code; they do not authenticate chronology or independently
 revalidate omitted numerical steps. Follow the particular result owner's
 retained-execution premises.
 
-For example, the [joint-repair evidence reader](tests/operators/test_triangle_joint_repair_evidence.py)
+For example, the [local-recovery evidence reader](tests/physics/test_relational_local_recovery.py)
 checks committed records without replaying their producer:
 
 ```sh
-python -m pytest tests/operators/test_triangle_joint_repair_evidence.py -q
+python -m pytest tests/physics/test_relational_local_recovery.py -q
 ```
 
 Evidence readers supply reusable test mechanics, not an alternative source of

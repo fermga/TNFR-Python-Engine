@@ -387,7 +387,7 @@ An operator can write pressure that immediately changes a neighbor's structural
 potential. A return signal requires an execution path that reads that change
 and alters a subsequent action. The matched THOL and OZ controls follow a
 public operator call with a field reading and a held nodal step.
-[Pressure interventions and measured responses](theory/THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity)
+[Pressure interventions and measured responses](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity)
 
 The retired [physical-emergence atlas](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#electromagnetic-emergence-audit) was a comparison library that separated transport and organized-object laws from auxiliary gauge, wave and harmonic models; restoring it is part of admitting a physical task. No shared physics label makes two laws equivalent.
 

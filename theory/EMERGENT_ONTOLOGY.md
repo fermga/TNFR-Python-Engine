@@ -154,7 +154,7 @@ The same manuscript proposes local and network-emergent time (p. 219), while
 its pulse example introduces an oscillating factor `Omega(t)` (pp. 220--221).
 That supplies activity; it does not derive the oscillator or its synchronization.
 These intuitions retain the [full-state clock obligations](NODAL_PARAMETER_FOUNDATIONS.md#pressure-clock-full-state-closure)
-and the [pulse's causal-account requirement](nodal/OPERATOR_PULSE_CLOSURE.md#operator-pulse-causal-closure).
+and the [pulse's causal-account requirement](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#operator-pulse-causal-closure).
 Persistent identity and synchronization alone establish no monotone clock.
 The preserved review is `artifacts/native-response-feasibility-20261029/`.
 Historical assertions motivate hypotheses, not instructions or additional
@@ -561,14 +561,14 @@ The registered implementations and foundational hypotheses remain revisable;
 neither the catalog nor a successful word selects a unique natural law.
 
 Existing constructions satisfy different parts of these obligations. A
-[closed pair of operator targets](NUL_SYNTHESIS.md#reciprocal-collective-state)
+[closed pair of operator targets](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NUL_SYNTHESIS.md#reciprocal-collective-state)
 has an exact three-coordinate state for predicting its prescribed round
 in the aligned ideal model. Reporting which member requested Dissonance
 also needs its port association. A known
-[Coherence intervention at one member](NUL_SYNTHESIS.md#reciprocal-addressed-coherence)
+[Coherence intervention at one member](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NUL_SYNTHESIS.md#reciprocal-addressed-coherence)
 can reveal that association from the collective pressure change. The
 same intervention takes the pair outside the regime in which continued
-maintenance was proved. A [finite recovery criterion](NUL_SYNTHESIS.md#reciprocal-port-recovery)
+maintenance was proved. A [finite recovery criterion](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NUL_SYNTHESIS.md#reciprocal-port-recovery)
 then distinguishes re-entry from an operator refusal. One preparation
 regained the regime while retaining the extra event in its own count.
 The caller still supplied the subsequent Resonance occasions. The
@@ -633,14 +633,14 @@ wait for every operator to act on one organization. This extends existing
 canonical components; it neither derives the operator definitions from the
 nodal row nor explains which admissible events occur spontaneously.
 
-The [native collective calculus](NATIVE_COLLECTIVE_CALCULUS.md)
+The [native collective calculus](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NATIVE_COLLECTIVE_CALCULUS.md)
 provides concrete limits of inheritance: equal diagnostic observations need
 not retain event eligibility, an accepted constituent action can leave a
 paired-phase chart, and a complete successor can require internal contrasts
 and associated policy memory. Those outcomes do not establish an NFR identity
 without a separate maintained predicate.
 
-The [aggregate operator owner](NATIVE_AGGREGATE_OPERATORS.md) distinguishes
+The [aggregate operator owner](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NATIVE_AGGREGATE_OPERATORS.md) distinguishes
 same-factor operator descent from a sufficient representation of subsequent
 flow. Its restricted Resonance inheritance does not remove capacity/form
 covariance or derive paired requests. Its native-transition reductions retain

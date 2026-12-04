@@ -218,22 +218,12 @@ from .operator_growth_mutation import (
 from .operator_growth_mutation import (
     execute_operator_growth_mutation as execute_operator_growth_mutation,
 )
-from .reception_return import (
-    NativeReceptionReturnDispatch as NativeReceptionReturnDispatch,
-)
-from .reception_return import (
-    execute_native_reception_return as execute_native_reception_return,
-)
 from .remesh import DelayedRemeshNodeProposal as DelayedRemeshNodeProposal
 from .remesh import DelayedRemeshPlan as DelayedRemeshPlan
 from .remesh import DelayedRemeshResult as DelayedRemeshResult
 from .remesh import DelayedRemeshStabilityEvidence as DelayedRemeshStabilityEvidence
 from .remesh import apply_network_remesh as apply_network_remesh
 from .remesh import plan_network_remesh as plan_network_remesh
-from .retained_emission import RetainedEmissionDispatch as RetainedEmissionDispatch
-from .retained_emission import (
-    execute_retained_emission_stage as execute_retained_emission_stage,
-)
 from .retained_mutation import RetainedMutationDispatch as RetainedMutationDispatch
 from .retained_mutation import (
     execute_retained_mutation_stage as execute_retained_mutation_stage,
@@ -249,26 +239,6 @@ from .retained_organization import (
 )
 from .retained_organization import (
     retained_organization_matches_graph as retained_organization_matches_graph,
-)
-from .retained_reception import RetainedInputPort as RetainedInputPort
-from .retained_reception import RetainedOutputPort as RetainedOutputPort
-from .retained_reception import (
-    RetainedOutputReceptionDispatch as RetainedOutputReceptionDispatch,
-)
-from .retained_reception import RetainedReceptionDispatch as RetainedReceptionDispatch
-from .retained_reception import (
-    execute_retained_output_reception_stage as execute_retained_output_reception_stage,
-)
-from .retained_reception import (
-    execute_retained_reception_stage as execute_retained_reception_stage,
-)
-from .retained_reception import retained_input_ports as retained_input_ports
-from .retained_reception import retained_output_ports as retained_output_ports
-from .retained_synthesis import RetainedPairState as RetainedPairState
-from .retained_synthesis import RetainedSynthesisDispatch as RetainedSynthesisDispatch
-from .retained_synthesis import capture_retained_pair as capture_retained_pair
-from .retained_synthesis import (
-    execute_retained_synthesis_stage as execute_retained_synthesis_stage,
 )
 from .self_organization_selection import (
     EligibleSelfOrganizationDispatch as EligibleSelfOrganizationDispatch,

@@ -300,7 +300,7 @@ window=None)` executes a distinct AL episode. It is an explicit constitutive
 extension: the primary coordinate action follows the AL translation family,
 while counting one duration-bearing episode as one occurrence is a declared
 lifecycle choice. Ordinary instantaneous AL and the zero-flow native interface
-retain their contracts. See the [proposal and its assumptions](../theory/EMISSION_EPISODES.md#emission-episode-status).
+retain their contracts. See the [proposal and its assumptions](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#emission-episode-status).
 
 Targets are a nonempty unique exact tuple. Each has positive admitted capacity
 and pressure, strict AL entry/completion state, and its own enabled grammar in
@@ -334,13 +334,13 @@ gate remains separate; direct glyph dispatch alone is not full grammar admission
 The selected finite window remains part of the observation. Its signed pressure
 result need not admit another
 positive-rate AL episode. Rejection of that later episode restores its own entry
-state, preserving completed THOL. See the [causal composition and boundaries](../theory/THOL_PRESSURE_FEEDBACK.md#thol-emission-history-continuation).
+state, preserving completed THOL. See the [causal composition and boundaries](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_PRESSURE_FEEDBACK.md#thol-emission-history-continuation).
 
 The same actual source can feed the existing eligible THOL dispatcher and
 admitted child creation. Its returned parent/child association can supply an
 explicit UM request, followed by actual EN/RA participation. Birth supplies
 neither contact nor inherited child grammar/physical history. The
-[three-branch integration](../theory/THOL_PRESSURE_FEEDBACK.md#thol-acquired-birth-participation)
+[three-branch integration](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_PRESSURE_FEEDBACK.md#thol-acquired-birth-participation)
 separates child input from UM's other effects and tests the child's own later
 actions; invocation times and source selection remain supplied policies.
 
@@ -374,7 +374,7 @@ from the actual sealed episode. It separates `exact_held_rates`, actual endpoint
 need not equal the represented held rate after rounding. The episode's two
 endpoints alone leave `episode_sampled_acceleration_available` and
 `boundary_transition_available` false; earlier live history is a separate source.
-See the [derivation and selection scope](../theory/EMISSION_EPISODES.md#emission-selector-observation).
+See the [derivation and selection scope](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#emission-selector-observation).
 
 The native wrapper's opt-in `selector_acceleration_source="emission_interior"`
 requires the unchanged builtin parametric selector and the producer's own live
@@ -527,9 +527,9 @@ held prepared pressure; later policies have their own observation boundaries.
 
 The [native dynamics owner](../theory/NATIVE_OPERATOR_DYNAMICS.md) derives the
 scoped selector, ordered-event and complete-call reductions and counterexamples.
-The [collective calculus](../theory/NATIVE_COLLECTIVE_CALCULUS.md) owns sufficient
+The [collective calculus](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NATIVE_COLLECTIVE_CALCULUS.md) owns sufficient
 retained state, correlated enclosures and their composition requirements.
-The [aggregate operator owner](../theory/NATIVE_AGGREGATE_OPERATORS.md) states
+The [aggregate operator owner](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NATIVE_AGGREGATE_OPERATORS.md) states
 when an actual registered operator descends to a coarse representation and
 when it does not. These conditional results neither create a public collective
 executor nor let a summary report replace the source required by a later call.
@@ -673,6 +673,9 @@ mathematical model. Source recovery belongs to the
 | `tnfr.sequencing` | Import `AdvancedPatternDetector` from `tnfr.operators.patterns`. The retired package only forwarded it. |
 | `tnfr.engines.constants` | Import the operational constants from `tnfr.constants.operational`. The retired package only re-exported them inside the engines namespace. |
 | `tnfr.physics.spectral_metrics` (`compute_vf_variance`, `compute_standard_spectral_suite`, `STANDARD_SPECTRAL_METRICS`) and the helpers `compute_vf_variance_vectorized` and `compute_spectral_kurtosis_vectorized` of `tnfr.physics.vectorized_ops` | No replacement. No engine path, test or document consumed them, and no owner states the metric that the module called standard. Use `physics.fields` for the fields that the engine maintains. |
+| In `tnfr.operators`: `execute_native_reception_return` and `NativeReceptionReturnDispatch`; `execute_retained_reception_stage`, `execute_retained_output_reception_stage`, `retained_input_ports`, `retained_output_ports`, `RetainedInputPort`, `RetainedOutputPort`, `RetainedReceptionDispatch` and `RetainedOutputReceptionDispatch`; `execute_retained_emission_stage` and `RetainedEmissionDispatch`; `execute_retained_synthesis_stage`, `capture_retained_pair`, `RetainedPairState` and `RetainedSynthesisDispatch`; with their modules `reception_return`, `retained_reception`, `retained_emission` and `retained_synthesis` | No replacement. They were opt-in entry points of [retired operator studies](../theory/research/archive/README.md#operator-studies-2026-12-04), and no engine path consumed them. The registered stages, the native Emission windows and the retained organization, scale and Mutation stages are unchanged. |
+| `tnfr.research.pooled_receipt_clock`, `pooled_pair_memory`, `pooled_timing_offer`, `pooled_clock_chart`, `pooled_pressure_response`, `directed_receipt_clock`, `erased_directed_receipt`, `coarse_directed_return`, `delayed_coupling` and `resonance_coupling` | No replacement. They were research laws of the same retired studies, and the same record gives their recovery commit. |
+| `tnfr.physics.selector_symmetry` and `tnfr.research.recorded_support` | No replacement. They served the retired audits of Self-organization and the retired feasibility study of a native Mutation, under the same record. |
 | The declared defaults `GLYPH_THRESHOLDS` and `THOL_MIN_COLLECTIVE_COHERENCE`; the constants `tnfr.constants.canonical.THOL_MIN_COLLECTIVE_COHERENCE`, `tnfr.constants.operational.MIN_BUSINESS_COHERENCE_CANONICAL` and, in `tnfr.config.defaults_core`, `PHASE_GRADIENT_THRESHOLD`, `MIN_BUSINESS_COHERENCE`, `MIN_BUSINESS_SENSE_INDEX` and `ISING_2D_TOLERANCE`; the fields `MIN_BUSINESS_COHERENCE` and `THOL_MIN_COLLECTIVE_COHERENCE` of `tnfr.mathematics.TNFRConstants` | No replacement: no engine path read any of them, and the two defaults were declared inert. A graph may still carry the two keys and nothing reads them; `merge_overrides` refuses them as unknown parameters and `get_param` finds them only on a graph that carries them. Selector and Si cuts resolve through `SELECTOR_THRESHOLDS`; U5 takes an explicit hierarchy and coefficient; the gradient warning is `GRAD_PHI_CANONICAL_THRESHOLD`. |
 | Readiness side effects of `tnfr.operators.metrics.dissonance_metrics` and `tnfr.dynamics.propagation.detect_bifurcation_cascade`, and the default threshold `0.46` of the latter | The stored flag `_bifurcation_ready` is written only by the strict Dissonance precondition. `dissonance_metrics` reports `bifurcation_ready`, the acceleration magnitude against the resolved Dissonance threshold, and derives `viable_paths` from it; a weighted score above one half no longer opens suggestions. `detect_bifurcation_cascade` writes its `_bifurcation_cascade` record only and, without an explicit `threshold`, uses the Dissonance threshold. `get_bifurcation_paths` accepts the reading as `ready=`. |
 | The key `phase_sync` of `Network.nfr()["triad"]` | Read `Network.nfr()["triad"]["kuramoto_R"]`: the value is unchanged and is the Kuramoto order of the stored phases. The former key shared its name with the history series `phase_sync`, which is a different quantity, the dispersion index `1/(1+var)` of the phase differences to the mean phase. |
@@ -793,7 +796,7 @@ transformer.
 and can write neighboring phases and edge support. Recursivity (REMESH) is
 network-scale. Its glyph records an advisory, while delayed mixing and
 topological remeshing have separate execution paths. Determine actual reads
-and writes from the chosen path. [Recursivity contracts](../theory/REMESH_STRUCTURE_AND_MEMORY.md)
+and writes from the chosen path. [Recursivity contracts](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/REMESH_STRUCTURE_AND_MEMORY.md)
 
 ### Nodal arithmetic and input admission
 
@@ -1228,7 +1231,7 @@ specify elapsed time without a separate sampling-clock law.
 Both `REMESH_TAU_LOCAL` and `REMESH_TAU_GLOBAL` select past values of the same
 node from the same population snapshot history. They are not constituent and
 collective-memory stores, nor spatial means. The
-[structure/memory analysis and actual EN/RA continuation](../theory/REMESH_STRUCTURE_AND_MEMORY.md)
+[structure/memory analysis and actual EN/RA continuation](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/REMESH_STRUCTURE_AND_MEMORY.md)
 explain these distinctions and the remaining historical cross-scale role.
 
 The optional memory helper `propagate_structural_identity` is a separate
@@ -1322,7 +1325,7 @@ old edge attributes are preserved, with exactly the requested new edge.
 Failure rolls back graph-owned invocation state. External callback effects
 are not transactional. Distant unrelated phases/edges are not consumed.
 
-The [derivation and continuation controls](../theory/COUPLING_COMPOSITION.md)
+The [derivation and continuation controls](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md)
 distinguish these guarantees from ordinary UM's existing candidate-link
 creation and the default isolated-partner request. They do not supply partner
 discovery, collective identity or autonomous occurrence. New-scope stage
@@ -1364,7 +1367,7 @@ telemetry; external callback effects are outside rollback. The guarantee is
 about the returned relation boundary, not arbitrary callback metadata,
 continuous-time safety, bounded capacity or future compatibility. Normal own
 UM events belong only to the actual targets. The
-[derivation and controls](../theory/COUPLING_COMPOSITION.md#ordinary-coupling-relation-preservation)
+[derivation and controls](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md#ordinary-coupling-relation-preservation)
 distinguish this fixed-support request from disjoint-component link creation.
 
 <a id="birth-association-coupling"></a>
@@ -1577,202 +1580,6 @@ the normalized policy, parent and child IDs, `inheritance_source`, actual
 execution summary, not an authenticated invocation certificate or checkpoint.
 The [constitutive analysis](../theory/STRUCTURAL_OPERATORS.md#derived-expansion-member)
 owns order dependence, balance limits and the distinction from THOL and NUL.
-
-<a id="retained-addressed-input"></a>
-### Addressed Reception into a retained organization
-
-`retained_input_ports(record)` derives a tuple of `RetainedInputPort` records
-with `ordinal`, `member` and `source`. It requires an intact exact
-`RetainedOrganization`. Addresses follow retained member order and incoming
-unique-neighbor order, excluding all internal members. Undirected edges supply
-inputs; directed reverse-only arcs do not. Parallel edges give one donor
-address while their separate attributes remain retained. Empty tables are
-valid passive observations. A table is not current execution authorization.
-
-`execute_retained_reception_stage(G, record, port_index, execution_kwargs=None)`
-re-admits the owner-bound organization and resolves the exact nonnegative
-built-in integer address in that fresh table. Booleans, invalid indices,
-foreign/tampered records and changed member state/context or incident support
-reject. There is no implicit refresh, fallback or empty successful action.
-External donor coordinates and kind are live: the canonical EN snapshot reads
-them at execution. Generic retained kind normalization does not replace EN's
-actual kind semantics. One selected external donor supplies one actual EN at
-the resolved member; the caller passes no separate target or source IDs.
-
-The only execution options are `window`, `validate_preconditions`,
-`collect_metrics`, `validate_nodal_equation` and `dt`. Local precondition
-validation defaults to and must remain true. Canonical grammar must be enabled
-with rejection mode `raise`; the existing global optional precondition policy
-retains its own meaning. Source tracking is fixed off. Source/context overrides,
-callbacks, pressure refresh and alternative glyphs are unsupported. The inner
-EN observation keeps `explicit_request` provenance; the outer resolved port
-records organization-relative addressing.
-
-The graph-owned transaction begins before options materialization. Failure
-restores the invocation, including post-execution observation and protection
-checks. Every non-target node, support and edge attribute, all phases, and the
-target's capacity/pressure are preserved. Target form/kind, own event context
-and ordinary graph telemetry may change. External effects are not transactional.
-`RetainedReceptionDispatch` retains `before`, `after`, `port` and `stage_result`;
-these associated summaries are not authenticated receipts. The after record
-can be consumed again if fresh; a before record with changed member context
-cannot. Subsequent RA is separate, with its own admission and transaction.
-The [conditional continuation](../theory/NUL_SYNTHESIS.md#retained-addressed-input)
-distinguishes retained interior state from the live external input.
-
-<a id="retained-addressed-output"></a>
-### Addressed Reception from a retained source group
-
-`retained_output_ports(record)` passively enumerates `RetainedOutputPort`
-records with `ordinal`, `receiver` and `sources`. Every source is an actual
-member of the intact retained organization, in its declared order. An external
-receiver appears only when it is an outgoing neighbor of **every** member.
-Ordering follows the first member's retained outgoing unique-neighbor order.
-Directed arcs must point from member to receiver, the incoming direction used
-by EN. Internal members and self-loops cannot create external output ports;
-parallel edges do not duplicate sources. An empty table is a valid observation.
-
-`execute_retained_output_reception_stage(G, record, port_index,
-execution_kwargs=None)` re-admits the source record and resolves that exact
-nonnegative built-in integer ordinal. It executes one actual EN at the external
-receiver with `source_nodes=record.members` and source tracking disabled. The
-caller supplies neither an alternate receiver nor a replacement source list.
-Missing, foreign, stale or unsealed associations reject without fallback.
-This reuses the ordinary unweighted mean over unique selected sources; edge
-weights do not become averaging mass. It is not a new macro-node or a new glyph.
-
-Source member state, own context/history and incident support remain bound to
-the retained record. Capture again after a source changes. External receiver
-form, kind and own context remain live until invocation; changing them alone
-does not stale the source group. Actual EN semantic kinds retain their exact
-string-valued interpretation rather than the generic record's normalization.
-The conservation guard admits finite nonnegative receiver capacity and finite
-pressure through shared primitive readers, with their zero defaults. It adds
-no finite-phase check or retained-member kind restriction to the receiver.
-The options, enabled grammar/raise requirement, local precondition validation
-and existing global policy match the [input consumer](#retained-addressed-input).
-Callbacks, source/context overrides and pressure refresh remain unsupported.
-
-One graph-owned transaction covers option materialization, live admission,
-execution and final checks. All source members, other non-target nodes, support,
-edge attributes and phases remain unchanged, as do receiver capacity and
-pressure. Receiver form/kind, own event context and ordinary graph telemetry
-may change. A failure restores this invocation; external effects and a later
-separate RA are outside that transaction. `RetainedOutputReceptionDispatch`
-contains `before`, `after`, `port` and the actual `stage_result`. Its unchanged
-source observations and resolved port are consistency-checked summaries, not
-authenticated invocation receipts or authorization to reuse a stale record.
-The [structural re-expression owner](../theory/REMESH_STRUCTURE_AND_MEMORY.md)
-keeps this interface distinct from a complete cross-scale REMESH law.
-
-<a id="retained-collective-emission"></a>
-### One member realizing a declared collective Emission gain
-
-`execute_retained_emission_stage(G, record, member_index, mean_gain=b,
-execution_kwargs=None)` resolves one member of a freshly re-admitted
-`RetainedOrganization`. The ordinal is an exact nonnegative Python integer,
-excluding Boolean, within the ordered member tuple. The caller supplies that
-address and the occasion; this interface does not search for another member.
-
-The gain must be a finite positive represented real. With N retained members,
-the existing resolved `AL_boost` must equal `N*b` as represented rationals.
-The consumer checks this relation and never changes factor configuration.
-The shared prospective AL proposal must realize that exact local increment;
-clipping, overflow or rounded addition that breaks it rejects this exact-gain
-interface. This is a restricted realization contract. Ordinary Emission keeps
-its existing projection/rounding behavior, and a supplied rational gain is
-interpreted through the shared binary64 materialization contract.
-
-The chosen member must pass actual strict Emission entry admission even when
-the graph's optional global precondition switch is disabled. Enabled grammar
-with rejection `raise` and local `validate_preconditions=True` are mandatory.
-The common options are `window`, `validate_preconditions`, `collect_metrics`,
-`validate_nodal_equation` and `dt`; target, context, callback, refresh and factor
-overrides are unsupported. The stage executes one actual canonical AL, using
-its shared proposal, lifecycle and own grammar. An already activated target
-must have valid counted lineage; another member's origin cannot supply it.
-Other members need not satisfy AL's latent threshold because they do not act.
-
-The graph-owned transaction starts before option materialization and covers
-live admission, execution and final observation. It preserves all non-target
-nodes, support/edge attributes and phases, target capacity/pressure/kind aliases,
-factor configuration and runtime clock. The selected member's actual AL form,
-activation, latency clearing and grammar/history updates remain its own. Final
-checks verify the declared mean increment and the admitted lifecycle patch;
-a late failure restores the invocation. External effects and later EN/RA calls
-are outside this transaction.
-
-`RetainedEmissionDispatch` exposes `before`, `after`, `member_index`, `member`,
-`mean_gain`, `local_boost`, `realized_mean_gain` and `stage_result`. The gains
-are exact `Fraction` observations of represented values. The checked summary
-does not authenticate an invocation or prove complete collective AL descent.
-The [port realization and its admission boundary](../theory/REMESH_STRUCTURE_AND_MEMORY.md#collective-emission-port-realization)
-explain the actual acquired-source comparison and why a mean is insufficient.
-
-<a id="retained-synthesis"></a>
-### Retained pair concentration through NUL and EN
-
-`capture_retained_pair(G, (core, member))` requires two distinct existing
-members in an exact ordered tuple. Its `RetainedPairState` contains the
-underlying owner-bound `organization` and exact `Fraction` values `form_mean`
-and `form_contrast`, computed from the admitted binary64 forms. Both member
-states, own contexts and ordered ports remain retained. Properties `members`,
-`core` and `member` expose that supplied role order. Capture alone requires
-no edge and changes no state. Fractions preserve represented real arithmetic,
-including halves below the smallest float; they are not a bitwise signed-zero
-encoding or a complete state/checkpoint. Runtime actions use actual members,
-never a rounded reconstruction from these two observations.
-The additional `reception_kinds` tuple retains EN's actual string-valued kind
-read: an absent kind yields `""`, while a stored `None` yields `"None"` under
-that existing reader. This differs from the generic retained member's empty
-kind normalization. Execution re-admits both source associations instead of
-silently treating those observations as interchangeable.
-
-`execute_retained_synthesis_stage(G, pair, contraction_kwargs=None,
-reception_kwargs=None)` re-admits the pair and requires an existing incoming
-`member -> core` arc or their undirected edge. It executes actual simultaneous
-Contraction (NUL) on both members, then Reception (EN) on the core using only
-that member as its explicit source. A lone `core -> member` arc is insufficient;
-the wrapper creates no edge and does not substitute for an admitted UM action.
-This is a declared concentration fragment. It does not modify ordinary NUL,
-add a glyph, remove a constituent or prove historical reabsorption/synthesis.
-
-Each substage accepts only `window`, `validate_preconditions`, `collect_metrics`,
-`validate_nodal_equation` and `dt` through its corresponding mapping. Its own
-grammar and factor/precondition owners remain authoritative. EN source tracking
-is fixed off; arbitrary source, context, callback and fallback overrides are
-unsupported. Neither operation supplies U2 stabilization credit. The existing
-factor domains remain `0 < NUL_scale < 1` and `0 < EN_mix <= 1`; a comparison
-without reception uses ordinary NUL, not an invalid zero EN coefficient.
-After `inject_defaults`, changing `NUL_scale` also requires updating or removing
-the explicit `NUL_densification_factor` entry. An omitted entry is derived as
-`1/NUL_scale`; a contradictory retained value rejects rather than overriding
-that relation. Densification is not an independent factor.
-NUL's increase of stored positive pressure can itself block the subsequent
-EN at its configured ceiling. Valid NUL admission does not promise that the
-whole fragment is admitted; selecting another ceiling is an explicit policy.
-
-The outer transaction includes both stages, preservation checks and final
-observation. Failure at the second stage restores the pre-NUL graph as well.
-Support, edge attributes, member phases and nonmember state remain intact;
-EN also preserves the member's post-NUL state/context. Graph telemetry and
-each actual target's event bookkeeping retain their ordinary semantics.
-External side effects remain outside graph-owned rollback.
-
-`RetainedSynthesisDispatch` retains `before`, `contracted` and `after` pair
-observations plus the actual `contraction_result` and `reception_result`.
-These are associated transaction summaries, not authenticated invocations.
-Its form chart does not replace capacities, pressure, phase or grammar state.
-At full EN mixing, old form contrast may be lost from current forms; a
-before-observation does not make the executed action reversible. The
-[mathematical owner](../theory/NUL_SYNTHESIS.md#retained-synthesis-concentration)
-states the unclipped concentration law, numerical limits and open roles.
-The [continuation controls](../theory/NUL_SYNTHESIS.md#nul-future-response)
-also distinguish a first matching output from sufficient future response.
-The actual graph remains necessary: retained child form can affect a later
-RA/EN/RA word, and own grammar can change OZ admission even when primitive
-coordinates agree. Neither the core form nor a returned observation authorizes
-pooling member histories, removing a constituent or executing a macro-node.
 
 ### Retained Mutation and relational participation
 

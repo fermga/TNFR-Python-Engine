@@ -29,7 +29,7 @@ the current model's sustained relative form while bounding transient error.
 The [current question](RESEARCH_PROGRAM.md#research-current-question) asks
 whether one loss changes the executed choice of its two endpoints on a ring
 with unit winding, so that the request rule needs no degree-one condition.
-Its [base-choice algebra](COUPLING_COMPOSITION.md#ring-selector-band) is
+Its [base-choice algebra](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md#ring-selector-band) is
 derived. Step 1 must turn that algebra into a statement about what
 executes. The readings below supply the form of that statement and its
 proof obligations. They supply no result about TNFR.
@@ -82,7 +82,7 @@ for the missing form.
 | --- | --- |
 | Dijkstra, [*Self-stabilizing systems in spite of distributed control*](https://www.cs.utexas.edu/~EWD/transcriptions/EWD04xx/EWD426.html), Commun. ACM 17(11), 643–644, 1974. The definition, the central daemon and the remark on identical machines, in the author's transcription EWD 426. | A system is self-stabilizing when it reaches a legitimate state in finitely many moves from any initial state, whichever enabled move a central daemon selects next. In his legitimate states a privilege is always present, so a legitimate state is not a state of rest. He reports that not all machines could be identical: each of his ring solutions has a distinguished machine. The ring law is not self-stabilizing in that sense. At the level of base choices the algebra already names states that it does not leave, such as a population of equal capacities with one ring relation lost, where no member answers. The claim is the weaker one of recovery from a declared class of losses, starting in a declared set. The visit order of a batch is a daemon, and order independence in the band is a statement for every choice it can make. |
 | Gouda, [*Multiphase stabilization*](https://courses.csail.mit.edu/6.895/fall02/papers/Gouda/ieee.pdf), IEEE Trans. Softw. Eng. 28(2), 201–208, 2002. Sections 1–5, printed pp. 201–205. | A fixed point is a state in which no action is enabled. Closure of a predicate and convergence from one predicate to another are defined separately, and a recovery can pass through intermediate predicates, each closed under the actions of its phase. The silent ring is not a fixed point: Coherence executes at every member in every batch and contracts the stored pressure. "Silent" must therefore be a closed predicate on choices, support and phases, not the absence of action. Its closure has to hold for every batch that an evaluation supplies, lag-forced operators included. The answer also has phases, after the loss, after the two Resonances and after the stage, and each needs its own predicate. The recovery procedure of section 3 is invoked periodically, whether or not a fault has occurred, and works by withholding the actions of later phases. It is transparent in a fault-free state. The supplied batch followed by the stage is a schedule of that kind, and silence on the intact ring is its transparency. The schedule is supplied in both cases. |
-| Dolev and Herman, [*Superstabilizing protocols for dynamic distributed systems*](https://doi.org/10.4086/cjtcs.1997.004), Chicago J. Theor. Comput. Sci. 1997, article 4. Abstract, sections 1–1.1, paragraphs 2-8 to 2-10 and section 3, printed pp. 1–3 and 7–9. | From a legitimate state followed by one topology change of a declared class, a passage predicate must hold at every state until legitimacy returns. Definition 1 also requires the protocol to be self-stabilizing, which the ring law is not, so only this second clause can be claimed. Two measures rank the answer: the superstabilization time in rounds, and the adjustment measure, the largest number of processors whose legitimacy-relevant state differs between the state after the change and the legitimate state reached. Their processors are told of the change: an interrupt statement runs at the processors incident on it. On a ring the degree-one condition plays that role. The rule without it has to detect the loss from state. Step 3 can state its gates as a passage predicate: no chord, every existing relation inside the phase limit, and Resonance at no member other than the two endpoints. It can report both measures. The algebra predicts one batch with one stage. That stage moves the phases of four members, the two endpoints and their remaining neighbors, and the answer writes the form, capacity and stored pressure of the two endpoints. Paragraph 3-2 handles several changes only when each is completely accommodated before the next, which asks every answer to end in a legitimate state. The [second-loss algebra](COUPLING_COMPOSITION.md#ring-repeated-loss) says that at six members it does not: the repaired ring is silent and does not regain that relation a second time. |
+| Dolev and Herman, [*Superstabilizing protocols for dynamic distributed systems*](https://doi.org/10.4086/cjtcs.1997.004), Chicago J. Theor. Comput. Sci. 1997, article 4. Abstract, sections 1–1.1, paragraphs 2-8 to 2-10 and section 3, printed pp. 1–3 and 7–9. | From a legitimate state followed by one topology change of a declared class, a passage predicate must hold at every state until legitimacy returns. Definition 1 also requires the protocol to be self-stabilizing, which the ring law is not, so only this second clause can be claimed. Two measures rank the answer: the superstabilization time in rounds, and the adjustment measure, the largest number of processors whose legitimacy-relevant state differs between the state after the change and the legitimate state reached. Their processors are told of the change: an interrupt statement runs at the processors incident on it. On a ring the degree-one condition plays that role. The rule without it has to detect the loss from state. Step 3 can state its gates as a passage predicate: no chord, every existing relation inside the phase limit, and Resonance at no member other than the two endpoints. It can report both measures. The algebra predicts one batch with one stage. That stage moves the phases of four members, the two endpoints and their remaining neighbors, and the answer writes the form, capacity and stored pressure of the two endpoints. Paragraph 3-2 handles several changes only when each is completely accommodated before the next, which asks every answer to end in a legitimate state. The [second-loss algebra](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md#ring-repeated-loss) says that at six members it does not: the repaired ring is silent and does not regain that relation a second time. |
 | Ghosh and Gupta, [*An exercise in fault-containment: self-stabilizing leader election*](https://doi.org/10.1016/0020-0190%2896%2900121-4), Inf. Process. Lett. 59, 281–288, 1996. Sections 1–3, printed pp. 281–285. | Fault containment adds an efficiency requirement to stabilization: during recovery from a single fault only a few processes execute recovery actions. On their oriented ring only the faulty node and its two neighbors change state, in constant time. Their fault corrupts the state of one process and leaves the links intact, so the transfer to a lost relation is by analogy. They note that the interrupt of Dolev and Herman is unavailable when nothing signals the fault, and they use none: the fault enables a guard at the process where it occurs. That is the detection on which the rule without the degree-one condition relies, with the index drop as the enabled guard. Their first design contains a single fault but deadlocks when every process has an enabled guard: nothing moves although the state is not stable. At the level of base choices a ring above the band with one relation lost is a state of that kind, since no member answers and the relation stays absent. The arms below and above the band test the two ways of leaving the legitimate set. |
 
 **Reading limits.** The four open papers were read in copies hosted by an
@@ -138,7 +138,7 @@ wait with them. None of these was read.
 <a id="unequal-receipt-memory"></a>
 ### What can each member carry from the first unequal OZ through a silent vote?
 
-The [fifth-return experiment](EMISSION_EPISODES.md#directed-pressure-return)
+The [fifth-return experiment](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#directed-pressure-return)
 introduced a pressure contrast after four Emissions. Starting unequal changes
 which histories can reach the first Dissonance (OZ). The following readings
 specify how to test what each member can decide from there.
@@ -173,7 +173,7 @@ specify how to test what each member can decide from there.
   agree at both members are constant on each connected component. Intersect
   the admissible durations across that component in the actual clock. An
   empty intersection rules out guaranteed agreement on a successful duration
-  there. Use this construction to adapt the [three-pressure agreement test](NUL_SYNTHESIS.md#three-pressure-agreement)
+  there. Use this construction to adapt the [three-pressure agreement test](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NUL_SYNTHESIS.md#three-pressure-agreement)
   to directed records and independent bounded readout errors.
   [A Nonstochastic Information Theory for Communication and State Estimation](https://arxiv.org/pdf/1112.3471#page=4).
 
@@ -189,7 +189,7 @@ The local works and these two open papers cover the proposed comparison.
 <a id="bibliographic-local-predictive-memory"></a>
 ### Which record could let a member anticipate a later Emission?
 
-The [recovered pairs](NUL_SYNTHESIS.md#recovered-pair-decision) agree
+The [recovered pairs](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NUL_SYNTHESIS.md#recovered-pair-decision) agree
 on an action and exchange identical signals. One leaves Dissonance with
 equal pressures and the other with unequal pressures. To test a memory
 of this distinction, compare what each member can read at the later
@@ -231,7 +231,7 @@ books and these open papers cover this comparison.
 <a id="bibliographic-recovery-persistence"></a>
 ### Can operator-driven returns sustain an observable interaction?
 
-The [direct Reception comparison](nodal/OPERATOR_PULSE_CLOSURE.md#direct-reception-at-recovery)
+The [direct Reception comparison](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#direct-reception-at-recovery)
 establishes one receiver-timed read on a prepared pair. Its geometric
 accumulation result concerns an ideal repetition at fixed rates. The
 question for a native Resonance (RA) and Coherence (IL) is whether the
@@ -251,7 +251,7 @@ forms, capacities, pressures, phases, relevant grammar and waiting history,
 and the reference and address actually available to the next action. Write
 `P(z)` for the next reachable state at such a recovery and `τ(z)` for the
 elapsed structural time. First check who retains the reference or acquires
-a fresh one after the preceding EN. The [native return and relay](nodal/OPERATOR_PULSE_CLOSURE.md#changed-form-on-compatible-edge)
+a fresh one after the preceding EN. The [native return and relay](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#changed-form-on-compatible-edge)
 already records a stopping condition: after delivery both capacity ratios
 exceed the selector's cutoff for another freely selected RA in that regime.
 A repeated scalar EPI or an eligible edge cannot supply that missing action.
@@ -281,7 +281,7 @@ and [publication record](https://doi.org/10.1109/TAC.2012.2208292).
 <a id="bibliographic-renewal-on-compatible-edge"></a>
 ### What could renew interaction while two members remain compatible?
 
-In the [first peer-dependent return](nodal/OPERATOR_PULSE_CLOSURE.md#peer-recovery-opportunity),
+In the [first peer-dependent return](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#peer-recovery-opportunity),
 B's recovery gives A a second occasion to act. A executes Resonance (RA)
 and changes its own form. B remains eligible to receive from A throughout
 that RA. The [crossing rule](../src/tnfr/operators/native_emission_window.py)
@@ -297,7 +297,7 @@ RA from Emission (AL). These passages motivate asking what B can actually
 receive when A resonates again. They leave the mechanism and quantity to
 be established. Pages 101–102 associate Silence (SHA) with saturation and
 withdrawal after RA, without defining a local overload observable. The
-[induced re-entry](EMISSION_EPISODES.md#reception-reentry) shows what
+[induced re-entry](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#reception-reentry) shows what
 externally applied attenuation and pressure adjustment can accomplish.
 At the measured return the recipient of the first EN was B. The
 capacity-only exit calculated with B fixed would require attenuation at A.
@@ -335,7 +335,7 @@ read by B at the first EN, and `v,w` A's forms just before and after the
 second RA. The signed change made by that RA is `w-v`. Subtracting it
 from the change since B's previous read, `w-u`, gives `v-u`, the growth during
 held AL, equal here to `(5/1024)*(507/1024)` from the
-[retained rate and duration](EMISSION_EPISODES.md#reception-recovery-levels).
+[retained rate and duration](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#reception-recovery-levels).
 Thus even perfect measurement gives two different comparisons. The first EN
 authenticates `u` for that invocation. A durable copy accessible for a later
 decision, or an actual delivery of `w`, needs its own source in the engine.
@@ -354,7 +354,7 @@ these possibilities without selecting a new threshold or a periodic clock.
 <a id="bibliographic-reception-crossing-access"></a>
 ### Who can detect a receiver's neutral crossing?
 
-In the [prepared triangle](EMISSION_EPISODES.md#triple-measured-mutation),
+In the [prepared triangle](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#triple-measured-mutation),
 Reception (EN) on C reads the mean form of A and B. The proposed timing
 rule opens a visit when this mean first reaches C's form from below during
 A's held Emission (AL). The historical manuscript, pp. 83–84, describes
@@ -396,9 +396,9 @@ The present affine row has an exact root and needs no numerical root search.
 [Reliable event detection for Taylor methods in astrodynamics](https://arxiv.org/pdf/2204.09948).
 
 **Reading decision.** The two open papers are available in the local
-bibliography. The [initial comparison](EMISSION_EPISODES.md#triple-reception-neutral-crossing)
+bibliography. The [initial comparison](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#triple-reception-neutral-crossing)
 varied only C's entry form, so a lookup of that form could reproduce both
-predicted times. The [fixed-receiver control](EMISSION_EPISODES.md#triple-reception-fixed-receiver)
+predicted times. The [fixed-receiver control](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#triple-reception-fixed-receiver)
 changes B's contribution to the mean while holding C's prior record fixed.
 Attributing the decision to C also requires a decisive read available to C
 before the visit and a rule that acts on it.
@@ -406,7 +406,7 @@ before the visit and a rule that acts on it.
 <a id="bibliographic-local-reception"></a>
 ### Can a member tell that its peer received?
 
-The [closed-pair returns](EMISSION_EPISODES.md#reception-reentry) raise a
+The [closed-pair returns](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#reception-reentry) raise a
 question of observation. If A is to act because B received on a particular
 crossing, which locally available record could distinguish that event from
 another history of B?
@@ -451,10 +451,10 @@ The observer can use the engine's dispatch report
 to label an event during an audit. Whether A receives or retains any of
 that information must be established separately.
 
-The [ordinary and received controls](EMISSION_EPISODES.md#reception-continuation)
+The [ordinary and received controls](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#reception-continuation)
 show a later difference of 125/4096 in A's form. They used different
 rules for opening the initial peer Reception. They establish transmission
-in those preparations. The [same-law comparison](EMISSION_EPISODES.md#local-receipt-identification)
+in those preparations. The [same-law comparison](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#local-receipt-identification)
 found equal records on A through its next native EN with opposite peer
 event labels at a represented capacity boundary. It also isolated the
 geometry assumption needed to infer EN from two pressure readings. The
@@ -484,7 +484,7 @@ dispatch trace to locate the first branch responsible. Moore's finite
 state bounds would require a separately justified finite reduction.
 [Moore, chapter text](https://www.cs.cmu.edu/~cdm/resources/Moore1956-gedanken-experiments.pdf).
 
-For [delayed Coupling recognition](COUPLING_COMPOSITION.md#delayed-coupling-information),
+For [delayed Coupling recognition](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md#delayed-coupling-information),
 specify which earlier condition is being diagnosed and which readings are
 available by each visit. Sampath et al., §II.B, p. 1558, define diagnosis
 using the histories compatible with an observation after a bounded delay.
@@ -496,7 +496,7 @@ control sharing the initial reading and another sharing the final reading.
 [Sampath et al., Diagnosability of Discrete-Event Systems](https://web.eecs.umich.edu/~teneket/pubs/DiagnosabilityOfDES-1995.pdf#page=4).
 [Zaatiti et al., Counterexample-Guided Abstraction-Refinement](https://easychair.org/publications/paper/wthm/download).
 
-For [the action test](COUPLING_COMPOSITION.md#delayed-coupling-action),
+For [the action test](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md#delayed-coupling-action),
 give the receiver an explicit writer, register, reader and expiration
 boundary. Compare the same trajectory with that register removed. A
 separate control should preserve a positive historical decision while
@@ -511,7 +511,7 @@ The historical `TNFR.pdf`, pp. 83–85, sketches both stabilization and
 a pause after Reception. Its receiver pseudocode leaves the successor
 rule open. To test these ideas, first ask which existing mechanism can
 already change a future action with the same form, capacity, pressure
-and phase. The [receiver memory study](EMISSION_EPISODES.md#receiver-reception-memory)
+and phase. The [receiver memory study](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#receiver-reception-memory)
 uses this comparison for Coherence and Reception.
 
 <a id="bibliographic-reception-return-timing"></a>
@@ -530,7 +530,7 @@ Compare with a caller supplying the same delay.
 
 Shampine and Thompson (2000), §2 (author manuscript pp. 3–5), derive how
 an error in the state shifts a simple crossing time according to the
-slope at the crossing. For the [held TNFR row](EMISSION_EPISODES.md#reception-return-observation),
+slope at the crossing. For the [held TNFR row](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#reception-return-observation),
 B starts at form `y`, below the retained level `b`. At a fixed positive
 rate `r`, the first contact occurs after `d=(b-y)/r`. Changing the level
 by `h` changes the delay by exactly `h/r`. A rounded form can
@@ -549,7 +549,7 @@ describes activation from latency, an increase in EPI and a trace left
 by the event. Pages 163–165 discuss sustaining a glyph in its rhythmic
 expression, and p. 232 discusses relative duration. None of these passages
 gives an AL stopping rule or converts native decisions into elapsed time.
-The [episode contract](EMISSION_EPISODES.md#emission-episode-semigroup)
+The [episode contract](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#emission-episode-semigroup)
 provides the comparison case in which a caller supplies a duration and
 the episode records one AL per target at completion.
 
@@ -579,16 +579,16 @@ can describe one action. Two committed gains or grammar entries on the
 same node would require an explanation even if the final EPI matched.
 [Fox and Long, *PDDL2.1*](https://strathprints.strath.ac.uk/1846/5/Fox_Long_JAIR2003_PDDL2.1_extension_PDDL_expressing_temporal_planning_domains.pdf#page=34).
 
-The [waiting Emission controls](EMISSION_EPISODES.md#native-waiting-emission)
+The [waiting Emission controls](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#native-waiting-emission)
 match duration to the configured gain and live held rate. The
-[next-visit comparison](EMISSION_EPISODES.md#waiting-emission-next-visit)
+[next-visit comparison](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#waiting-emission-next-visit)
 uses the distinction between elapsed time and discrete transitions to
 vary the extra flow and the decision opportunity separately.
 
 <a id="bibliographic-origin-joint-resonance"></a>
 ### What would count as a request for joint Resonance?
 
-The [recovery comparison](NUL_SYNTHESIS.md#reciprocal-port-recovery)
+The [recovery comparison](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NUL_SYNTHESIS.md#reciprocal-port-recovery)
 establishes how a prepared pair responds to supplied Resonance (RA)
 occasions. To study spontaneous organization, the question now concerns
 the origin, participants and timing of the request itself. The following
@@ -609,7 +609,7 @@ identify what to trace in each path. The earlier event-triggered
 control reading also separates observing a condition from predicting the
 time of the next observation. [Occasion and timing](#bibliographic-omission-and-occurrence).
 [Current RA contract](STRUCTURAL_OPERATORS.md#82-resonance-ra).
-[Episode-bound native selection](EMISSION_EPISODES.md#emission-native-source-competition).
+[Episode-bound native selection](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#emission-native-source-competition).
 
 **Two open primary papers supplement the books.**
 
@@ -632,7 +632,7 @@ time of the next observation. [Occasion and timing](#bibliographic-omission-and-
   [State-dependent effective interactions](https://arxiv.org/abs/1904.00626).
 
 **Application to the closed pair.** The
-[completed comparison](EMISSION_EPISODES.md#emission-resonance-request-origin)
+[completed comparison](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#emission-resonance-request-origin)
 reads the two member proposals at a genuine AL endpoint before either is
 applied. In each preparation a separately executed two-target RA tests
 eligibility at that same point. This design identifies the member whose
@@ -861,7 +861,7 @@ actual targets and ports remain part of the consumed state.
 | Failure alternatives | Retain capacity, pressure, phase or grammar obstruction and atomic rejection; an admitted event need not enable the requested successor. |
 
 These obligations directly produce the
-[retained lifecycle calculation](REMESH_STRUCTURE_AND_MEMORY.md#retained-silence-reactivation)
+[retained lifecycle calculation](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/REMESH_STRUCTURE_AND_MEMORY.md#retained-silence-reactivation)
 using shared stages. No new rewrite executor, scheduler, registry or
 constitutive operator was needed to state the discriminator.
 
@@ -889,7 +889,7 @@ a search over unexamined parameters.
 <a id="bibliographic-omission-and-occurrence"></a>
 #### Omitting one event and deciding when to act
 
-For the [reciprocal OZ omission](NUL_SYNTHESIS.md#reciprocal-dissonance-omission),
+For the [reciprocal OZ omission](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NUL_SYNTHESIS.md#reciprocal-dissonance-omission),
 two local readings suffice to pose the continuation question. Goebel,
 Sanfelice and Teel, definition 2.6, pp. 29–30 (PDF 44–45), place each jump
 at its own index and require its source state to admit it. Omit OZ from the
@@ -928,7 +928,7 @@ pp. 204–205 (local PDF 226–227), define rotation number per iteration and
 use the external forcing period to convert it into a frequency. In the
 two-member TNFR word, one iteration is one supplied post-RA decision.
 Predicting elapsed time would also require a law for when that occasion
-arises. [Default-gain return and admissibility](NUL_SYNTHESIS.md#reciprocal-default-gain-switching).
+arises. [Default-gain return and admissibility](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NUL_SYNTHESIS.md#reciprocal-default-gain-switching).
 
 Berstel and Vuillon (§1) code each visit of a rotation by the half-open
 interval containing it. For equal pressures inside the invariant band,
@@ -955,7 +955,7 @@ chapters and these primary sources cover the current question.
 Goebel, Sanfelice and Teel, definition 2.6, pp. 29–30 (local PDF 44–45),
 index each jump by its own source and successor. Ehrig et al., §7.1,
 definition 7.6 (local PDF 153–156), evaluate an application condition at
-a specific match. These distinctions guide the [joint RA to OZ decision](NUL_SYNTHESIS.md#reciprocal-resonance-decision-handoff).
+a specific match. These distinctions guide the [joint RA to OZ decision](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NUL_SYNTHESIS.md#reciprocal-resonance-decision-handoff).
 Two histories ending in RA leave open whether the same joint stage produced
 both entries. A test can distinguish those histories from one completed
 joint RA and check the two pressures at its exit.
@@ -1441,7 +1441,7 @@ this reading introduces no parallel numerical implementation.
 | Slow tracking and predictive identity | [Initialized slow comparison](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_FORM_PHASE_REDUCTION.md#sine-controlled-slow-phase) (retired) retains the form transient. Kuehn clarifies why position, tangent and exit-map accuracy are different products. | Use a position margin for membership; establish the stronger derivative control actually needed for sensitivity/transversality. A small position error alone supplies no tangent guarantee. |
 | Boundary geometry and retained information | [Source transport](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_TWO_PORT_CAPTURE.md#sine-formed-two-port-source-transport) (retired) uses signed normal rates and correlated error. Compute the support of the admitted error set in each consumed direction instead of summing unrelated coordinate bounds. | Check the whole relevant boundary and preserve source correlations. If an outer inclusion is too permissive, retain lag or internal coordinates before claiming the actual flow fails. |
 | Connection and composition of organizations | The connection proof matches full forward/backward states. The retired [lifted interface composition](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CLASS_INTERFACE_COMPOSITION.md#sine-composition-lifted-residual) retained hidden paths and source memory. A concrete consumer is proving the coupled input-domain premise assumed by [feedback substitution](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/SINE_CLASS_INTERFACE_COMPOSITION.md#sine-composition-output-substitution). | An interface must match sufficient state, ports, means, clock and errors. Overlapping observations or outer enclosures do not establish a common reachable state or allow unrelated histories to be spliced. |
-| Continuous persistence and structural events | [Pulse causal closure](nodal/OPERATOR_PULSE_CLOSURE.md#operator-pulse-causal-closure) separates flow, jumps, occurrence and resources; the retired [through-word error](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_CHILD_QUOTIENT.md#organized-source-child-word-error) retains event timing. | A maintained successor must admit the incoming state, actual reset, resources and next law. Infinite viable resets need not give progress, a maintained full-state pulse or eventual target entry. |
+| Continuous persistence and structural events | [Pulse causal closure](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#operator-pulse-causal-closure) separates flow, jumps, occurrence and resources; the retired [through-word error](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/nodal/ORGANIZED_SOURCE_CHILD_QUOTIENT.md#organized-source-child-word-error) retains event timing. | A maintained successor must admit the incoming state, actual reset, resources and next law. Infinite viable resets need not give progress, a maintained full-state pulse or eventual target entry. |
 
 The exchange-lemma example has stable and unstable fast directions. The current
 A2 fast operator is attracting on the mean-zero space; importing its saddle

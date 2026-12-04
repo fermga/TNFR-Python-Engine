@@ -124,6 +124,57 @@ the compatibility package `src/tnfr/sequencing/` (it forwarded
 inside the engines namespace). They are recoverable from commit
 `8dbbcb7108bd99b87a7388f5fb678be48744ef21`.
 
+<a id="operator-studies-2026-12-04"></a>
+Later the same day the owner decided to retire, block by block, the operator
+studies of the formalization that precedes the
+[floor rule set](../../FLOOR_EMISSION_ORGANIZATION.md). The engine, its
+contracts, the foundation chapters, the glossary and the pillar evidence stay.
+The engine mechanisms that those studies introduced stay as well wherever a
+selector, the Mutation gate or a network stage consumes them, with the tests
+of their contracts.
+
+The first block holds five chapters: finite-duration Emission and native
+source competition (`theory/EMISSION_EPISODES.md`), the synthesis of
+Contraction and Reception with its pooled recovery clocks
+(`theory/NUL_SYNTHESIS.md`), autonomous occurrence and pulse closure
+(`theory/nodal/OPERATOR_PULSE_CLOSURE.md`), Coupling between connected
+organizations with the ring-loss evaluation (`theory/COUPLING_COMPOSITION.md`)
+and the post-birth participation of Recursivity
+(`theory/REMESH_STRUCTURE_AND_MEMORY.md`). With them went eleven research
+modules that only they used (the pooled and directed receipt clocks and the
+delayed and resonance Coupling laws of `src/tnfr/research/`), four opt-in
+stage modules of `src/tnfr/operators/` that no engine path consumed
+(`reception_return`, `retained_reception`, `retained_emission` and
+`retained_synthesis`), the test files that were their evidence and the
+entries of those tests in `tests/consumed_trajectories.txt`.
+
+The second block holds four chapters: the pressure feedback of
+Self-organization (`theory/THOL_PRESSURE_FEEDBACK.md`), its birth, transport
+and regional audits (`theory/THOL_BIRTH_AND_TRANSPORT.md`), the native
+collective calculus with the feasibility study of a native Mutation
+(`theory/NATIVE_COLLECTIVE_CALCULUS.md`) and the aggregate operators
+(`theory/NATIVE_AGGREGATE_OPERATORS.md`). With them went seven research
+modules (`recorded_support` and the six private modules of that feasibility
+study), `src/tnfr/physics/selector_symmetry.py`, thirty benchmarks (the
+producers and audits of Self-organization and the producers that imported
+their helpers), the test files that were their evidence and the frozen
+record `docs/assets/native_mutation_joint_source/`.
+
+The chapters of the native relational flow, of forced support and of form
+and phase were examined and stay: engine paths, contracts and glossary
+entries that remain name them as their owners.
+
+Both blocks are recoverable from commit
+`984bdd57ad7477991e1181bb669f63a24d1f47e1`:
+
+```sh
+git show 984bdd57ad74:<path> > <file>
+```
+
+Maintained documents link those sources by permalink to that commit. One more
+generated compatibility page, `theory/nodal/OPERATOR_PULSE_CLOSURE.md`,
+remains because the frozen foundational account links it.
+
 <a id="remesh-historical-claims"></a>
 ### REMESH claim ledger
 

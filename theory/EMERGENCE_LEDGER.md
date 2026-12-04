@@ -24,8 +24,11 @@ Update this ledger when a question closes, as the
 3. **Four grades.** Every statement is proved, observed with its
    parameters and starts, open or withdrawn. A lead from a calculation that
    no test holds is none of these and is listed apart.
-4. **Nothing retired.** Until the promotion is decided, the earlier
-   formalization, its tests and its record stay as they are.
+4. **What stays.** Until the promotion is decided the engine, its
+   contracts, the foundation chapters, the glossary and the pillar evidence
+   stay as they are. The owner decided on 2026-12-04 that the operator
+   studies of the earlier formalization leave the tree block by block, each
+   with its [recovery record](research/archive/README.md#operator-studies-2026-12-04).
 5. **On the engine's owners.** An executable claim runs on the shared
    kernel, the pressure owner and the atomic stages, with an independent
    model as the expected side.
@@ -39,7 +42,7 @@ Update this ledger when a question closes, as the
 | 2. Execution in the engine | The roles and the conductance law run on the engine's owners and agree with an independent model. | Done for short runs, on a fixed support and with relations created at emissions, under both floors. Long runs stay in the models. The rule of resonant relations runs as a research law and agrees with its exact model on seven runs. |
 | 3. Operators and memory | Each of the thirteen operators and memory is integrated with a role, reduced by a proof or left outside with its reason. | Met as stated: every operator has an executed account. Seven execute in the research laws. Resonance is realized through Reception, Contraction reduces to Silence, and Transition is reduced as a writer of pressure. Mutation, Recursivity and Self-organization are left outside with their reasons. The tetrad is read, a group is a unit of the same law, and the phase is the angle of the form, with a row of its own. The floor reads the pressure of a unit, by the owner's decision, and the sink ratio `1 - 1/e` is adopted. The cycle of Emission, Coherence and Dissonance runs under live grammar and is not adopted. A rule under which a relation follows the resonance of its two units is proved for a pair, swept on four media and executed by a research law, and the write of a conductance is a rule of that law. The share of its step is the memory of a relation. |
 | 4. Comparison with data | One frozen prediction is evaluated once against measurements, under P1 to P5. | Not started. The owner decided on 2026-12-03 that the operators, memory and the fundamentals come first. No system is chosen and no source has been read. |
-| 5. Decision | The owner decides the promotion and what is retired. | Not started. |
+| 5. Decision | The owner decides the promotion and what else is retired. | Not started. |
 
 ## Stage 1: robustness
 
@@ -233,8 +236,8 @@ No source has been read. No system is chosen.
 ## Stage 5: decision
 
 A promotion would make the floor rule a documented execution path beside
-the present ones and would open a separate decision on what is retired,
-under the retention policy: imports, public consumers, evidence bindings,
+the present ones and would open a separate decision on what else is
+retired, under the retention policy: imports, public consumers, evidence bindings,
 the record of the four pillars and the five earlier milestones, each
 re-derived in the set or left as a result of the earlier formalization.
 

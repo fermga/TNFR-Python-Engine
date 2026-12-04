@@ -308,9 +308,9 @@ inferred from the mere existence of Si sensitivities.
 `step(..., use_Si=False)` skips the refresh. Enabled consumers still use
 the stored value. A model using Si to choose an action must specify who
 computed it, from which state, when it was stored, and which policy reads
-it. In the [paired Emission controls](EMISSION_EPISODES.md#waiting-emission-sense-reading),
+it. In the [paired Emission controls](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#waiting-emission-sense-reading),
 refreshing A's index changed an executed operator at fixed physical samples.
-In the [post-Resonance comparison](nodal/OPERATOR_PULSE_CLOSURE.md#post-resonance-selector-reset),
+In the [post-Resonance comparison](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#post-resonance-selector-reset),
 the freshly measured default inputs agreed even though the emitter finished
 on opposite sides of the same form threshold.
 The index formula alone supplies neither a decision rule nor a visit time.
@@ -405,7 +405,7 @@ maxima control accounts separately for remote capacity-pressure contrast.
 <a id="isolated-pair-selected-oz-delivery-bound"></a>
 ### A delivery bound on one isolated unit edge
 
-Can two members alone open the [batch-arrival opportunity](EMISSION_EPISODES.md#batch-arrival-recipient-action)?
+Can two members alone open the [batch-arrival opportunity](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#batch-arrival-recipient-action)?
 Consider a simple two-node population on one unit edge with positive
 capacities, fresh population Si, its default weights, unforced native
 choices, live grammar in raise mode and state-preserving observers.
@@ -451,7 +451,7 @@ three inputs to the bound.
 <a id="batch-arrival-lateral-edge"></a>
 ### Can a lateral connection open a decision on an unchanged signal edge?
 
-**Prospective comparison.** Use the [batch-arrival law](EMISSION_EPISODES.md#batch-arrival-recipient-action)
+**Prospective comparison.** Use the [batch-arrival law](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#batch-arrival-recipient-action)
 on two fresh preparations. A is the prospective source, C the receiver
 and B the high-capacity member. In both, keep unit edges A-C and B-C.
 The triangle also has unit edge A-B; the open path is A-C-B. Preserve
@@ -527,7 +527,7 @@ OZ delivery to C intact in the same preparation, even though a cycle
 would again be absent. This last statement concerns the source and
 delivery, and was not a third trajectory.
 
-The [evaluator](../tests/operators/test_batch_arrival_lateral_edge.py)
+The [evaluator](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/tests/operators/test_batch_arrival_lateral_edge.py)
 records both first selections and the executed endpoint of every role.
 Local evidence `artifacts/batch-arrival-lateral-edge-20261130/result.xml`
 has SHA-256 `bf8dfd5aa16a780c0fcb8daf6cbf8e4ec818fa6d9a0353aa4c803c291915f56a`.
