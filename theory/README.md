@@ -16,12 +16,12 @@ to run it. Use the chapters below for definitions, derivations and scope.
 | What makes a collection an organized object? | [Emergence and ontology](EMERGENT_ONTOLOGY.md): formation, identity, maintenance and collective prediction |
 | What would justify a physical interpretation? | A [physical comparison](RESEARCH_PROGRAM.md#physical-mapping-prerequisite) that the program selects, with its own model, measurement bridge and frozen protocol. The [four foundational pillars](RESEARCH_PROGRAM.md#foundational-pillars) record what the foundation has resolved; the [earlier atlas](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md) is kept in history |
 | What do the thirteen operators and their grammar allow? | [Operator expressivity](OPERATOR_EXPRESSIVITY.md) and [grammar](UNIFIED_GRAMMAR_RULES.md) |
-| What does the tetrad observe, and what can an operator reveal? | [Observing and probing](CONCEPTUAL_CORE.md#observing-probing-and-organizing), with an [engine example using pressure and EPI](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity) |
+| What does the tetrad observe, and what can an operator reveal? | [Observing and probing](CONCEPTUAL_CORE.md#observing-probing-and-organizing), and the [capacity intervention](NODAL_PARAMETER_FOUNDATIONS.md#capacity-identification-by-pressure-intervention) |
 | Where are a result's implementation, contract and checks? | [Theory-to-execution map](THEORY_TO_EXECUTION.md) and [technical documentation](../docs/README.md) |
 
 For worked examples, follow the [prepared two-ring organization](nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision),
-[feedback on a directed triangle](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#triangle-organization-feedback)
-or [link repair and competing requests on an acquired triangle](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md#acquired-triangle-single-loss).
+a [pair under a floor on pressure](FLOOR_PRESSURE.md#floor-rule-pressure-floor)
+or a [pair whose relation follows its resonance](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-relations).
 Each chapter identifies the preparation and the operator or continuous law
 responsible for the reported behavior.
 

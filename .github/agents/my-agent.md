@@ -347,8 +347,9 @@ evidence.
 foundations, the engine and its contracts, the current program, results that it
 or a retained owner consumes, and evidence for claims currently relied on,
 including the reviewed pillar evidence. Its scope is the structure and dynamics
-of the paradigm: comparison laws, physical correspondences, arithmetic and
-applications stay in Git history until the program selects them. Retire failed,
+of the paradigm: comparison laws, physical correspondences, arithmetic,
+applications and the operator studies of the earlier formalization stay in Git
+history until the program selects them. Retire failed,
 superseded, secondary and parked lines together with their evidence, producers
 and tests, after checking imports, public consumers and evidence bindings,
 including names served through a lazy facade or a re-export and files that a

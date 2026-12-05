@@ -68,7 +68,7 @@ chapter for the actual definition, law or proof. The route is
 | --- | --- |
 | State and complete laws | Which coordinates and independent premises determine evolution? [Parameter foundations](NODAL_PARAMETER_FOUNDATIONS.md), [relation foundations](nodal/RELATION_FOUNDATIONS.md) |
 | Organization and identity | What is acquired, how long does it persist, and what counts as its transformation? [Ontology](EMERGENT_ONTOLOGY.md), [acquired response](nodal/NATIVE_ACQUIRED_RESPONSE.md) |
-| Interaction and composition | Which constituent and boundary information survives contact? [Relational composition](nodal/RELATIONAL_PATTERN_COMPOSITION.md), [Coupling composition](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md) |
+| Interaction and composition | Which constituent and boundary information survives contact? [Relational composition](nodal/RELATIONAL_PATTERN_COMPOSITION.md), [recovery and interaction](nodal/RELATIONAL_RECOVERY_AND_INTERACTION.md) |
 | Structural actions and grammar | Which actions and ordered words descend to an organization? [Operator contracts](OPERATOR_MECHANISMS.md#collective-operator-descent), [grammar](UNIFIED_GRAMMAR_RULES.md) |
 | Scale and predictive state | When can constituents be grouped, eliminated or approximated? [Scale and bridge](TNFR_SCALE_GEOMETRY_AND_BRIDGE.md), [relational memory](nodal/RELATIONAL_PATTERN_MEMORY.md) |
 | Observation and discrimination | Which alternatives can an admitted reading distinguish? [Diagnostic scope](DIAGNOSTIC_AND_GRAMMAR_SCOPE.md), [minimal-state boundary](MINIMAL_STRUCTURAL_DEGREES.md) |
@@ -90,15 +90,16 @@ a domain, one retained event or numerical response, and an executable policy.
 | --- | --- |
 | Structural transformation | All thirteen operators have executable contracts and admitted stages. Their [expressivity](OPERATOR_EXPRESSIVITY.md) is established for particular actions and continuations. Autonomous occurrence and generation of a collective remain open. |
 | Native formation and recovery | Under the native relational law, capture, prepared acquisition, recovery, composition and memory have proofs and obstructions on their declared domains. Source, identity, loss and uncertainty belong to each model; preparation is not generally autonomous. [Formation controls](nodal/RELATIONAL_FORMATION_CONTROLS.md), [recovery and interaction](nodal/RELATIONAL_RECOVERY_AND_INTERACTION.md) |
-| Collective operator results | A paired domain on which two constituent Resonance (RA) actions equal one aggregate action, with a counterexample outside it; timed joint Emission (AL) and recovery on a pair; one-batch Coupling (UM) repair of an acquired triangle, and of a prepared ring under a request rule without the degree-one label. [Milestones](#milestones-in-collective-organization) |
+| Collective operator results | Results of the earlier formalization, on supplied opportunities: a paired domain on which two constituent Resonance (RA) actions equal one aggregate action, timed joint Emission (AL) and recovery on a pair, and one-batch Coupling (UM) repair of an acquired triangle and of a prepared ring. Their studies left the tree and are recoverable. [Milestones](#milestones-in-collective-organization) |
 | Local occurrence | A candidate set with local rules, executed by research laws without a selector. A unit emits when its pressure falls to a floor, which gives it a rhythm at a rate proportional to its capacity. Related units emit together, unequal rates form domains, and the conductance of a relation follows the resonance of its two units. The set reproduces none of the earlier operator results and is promoted [by stages](#floor-rule-promotion). Milestones 6 to 11 below state its results. [Set](FLOOR_EMISSION_ORGANIZATION.md#threshold-rule-decision), [floor on pressure](FLOOR_PRESSURE.md), [relations](FLOOR_RESONANT_RELATIONS.md) and [ledger](EMERGENCE_LEDGER.md) |
 | Predictive information | Two networks with equal full tetrads and initial EPI rates can respond differently to an addressed operator. On a held, unforced, unclipped interval, a calibrated pressure change identifies capacity. [Observation and intervention](CONCEPTUAL_CORE.md#observing-probing-and-organizing) |
 | Foundation record | Four reviewed resolutions bind one prepared, event-free two-ring model under a continuous law. They consume no operator, selector or grammar. [Recorded scope](#recorded-resolution-scope) |
 | Certified computation | Shared primitive admission, outward arithmetic, proof readers and retained protocols support reproducible conditional results. A passing implementation test is not a physical measurement. |
 
-Hierarchy is an open capability. Self-organization (THOL) has executable
-[birth and transport](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_BIRTH_AND_TRANSPORT.md) and
-[pressure feedback](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_PRESSURE_FEEDBACK.md) contracts with scoped results.
+Hierarchy is an open capability. Self-organization (THOL) keeps its
+[operator contract](STRUCTURAL_OPERATORS.md) and its registered stage. The
+audits of its births, transport and pressure feedback belong to the
+[retired studies](research/archive/README.md#operator-studies-2026-12-04).
 The earlier hierarchy evidence, a child that acquired its own history and
 completed a birth word, was obtained on the retired comparison source and is
 not a premise here. Generation of an autonomous hierarchy remains open. In
@@ -281,60 +282,28 @@ changes.
 
 ### Milestones in collective organization
 
-1. **Finite coordination and recovery.** On a prepared edge, two members
-   separately inferred the same emission duration and recovered a common
-   stored EPI. With one slow and one fast member, supplying each member's
-   local Coherence (IL) reading enabled a fifth joint Emission (AL).
-   Resonance (RA) then restored 5/16 at both nodes. Masking the reading
-   stopped that preparation after four returns. A separate
-   pair with initially unequal pressures timed two returns across a silent
-   vote. [Fifth return and controls](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NUL_SYNTHESIS.md#fifth-coherence-readout)
-   and [two returns with unequal pressures](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#initially-unequal-silent-return).
-2. **Resonance across scales.** In a doubled five-position ring, two
-   nonadjacent members share the same neighboring blocks. The theorem
-   identifies an admissible domain with paired phases, a common form sign
-   and kind, and matching grammar context. On that domain two consecutive
-   constituent RA actions have the effect of one RA on the aggregate with
-   the same factors, even when the members differ in form and capacity.
-   If only one member meets the amplification condition, the mean capacity
-   can fall between the two values available to an aggregate RA.
-   [Sufficient domain](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NATIVE_AGGREGATE_OPERATORS.md#native-resonance-inheritance-domain)
-   and [counterexample](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NATIVE_AGGREGATE_OPERATORS.md#native-aggregate-resonance-obstruction).
-3. **What an exterior NFR can distinguish.** At either contact of the
-   recovered unequal-pressure pair, the same external form input raised the
-   mean EPI by 1/128 during RA. A subsequent OZ delivered a different
-   pressure at each contact. At the first supplied visit the exterior
-   retained a pressure difference, yet chose the same operator at both
-   contacts within each observation procedure. It chose IL when the
-   Sense Index was absent and Transition (NAV) when it was measured.
-   With the first receipt matched, allowing a later partner delivery
-   increased the sender's second scheduled signal at either contact. Left
-   to choose for two ordinary visits, both members executed IL and the
-   exterior executed NAV each time. No new signal was delivered.
-   [Incoming form](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#recovered-pair-external-contact),
-   [outgoing pressure](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#recovered-pair-outgoing-contact),
-   [receiver action](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#recovered-pair-exterior-visit),
-   [partner contribution](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#recovered-pair-partner-relay)
-   and [ordinary visits](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#recovered-pair-ordinary-relay).
-
-4. **Acquisition, response and one-batch recovery.** In matched paths,
-   a [leaf's own Resonance could request Coupling](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md#resonance-coupling-response).
-   An acquired link [changed the next native form response](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md#acquired-edge-form-response)
-   and could be [reacquired at a new weight](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md#acquired-edge-recovery).
-   The [three single-edge losses](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md#acquired-triangle-single-loss)
-   distinguish two actual repairs from a loss with competing requests.
-   The [two singleton proposals on that loss](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md#acquired-triangle-direction-admission)
-   establish what each leaf could do from the observed state.
-   [One joint stage](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md#acquired-triangle-joint-repair)
-   then served both requests and re-created the third adjacency with the
-   predicted writes.
+1. **Finite coordination and recovery.** A prepared pair recovered a
+   common stored EPI through a fifth joint Emission (AL) when each member
+   received its local Coherence (IL) reading, and stopped after four
+   returns without it.
+2. **Resonance across scales.** On a paired domain two constituent
+   Resonance (RA) actions have the effect of one on the aggregate. One
+   member that amplifies alone is a counterexample.
+3. **What an exterior NFR can distinguish.** The same form input at either
+   contact of a recovered pair raised its mean EPI equally, and the
+   pressure that a later Dissonance (OZ) delivered depended on the contact.
+4. **Acquisition, response and one-batch recovery.** Coupling (UM) that a
+   leaf's own Resonance requested acquired a relation, changed the next
+   form response and repaired the three single losses of a triangle, the
+   third through one joint stage.
 5. **Loss response on a ring.** On prepared rings of six members with unit
-   phase winding, the loss of any one relation changed the executed choice
-   of its two endpoints only, and one joint stage re-created that pair
-   alone, under a request rule without the degree-one label. Both edges
-   of the derived capacity band, the phase obstruction for five members
-   and the limits of a second loss were observed where derived.
-   [Evaluation and scope](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md#ring-loss-evaluation).
+   winding, the loss of one relation changed the choice of its two
+   endpoints only, and one joint stage re-created that pair alone.
+
+   Milestones 1 to 5 belong to the earlier formalization and rest on
+   supplied opportunities. Their studies left the tree on 2026-12-04, and
+   their statements, proofs and evaluations are recoverable from the
+   [record](research/archive/README.md#operator-studies-2026-12-04).
 
 6. **The floor rule set under a floor on form.** With the default form row
    and Emission (AL) when a form falls to its floor, a unit fires at a rate
@@ -425,20 +394,10 @@ changes.
 initial states reach a declared identity, recover or retain it after a
 perturbation, and predict an independent response. The [two-ring acquisition
 proof](nodal/NATIVE_ACQUIRED_RESPONSE.md#native-acquired-response) connects
-these properties under a continuous law with supplied bridges. In the
-operator pair, the [contact gain survives internal EPI redistribution](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#contrast-at-a-recovered-pair-contact),
-while predicting the absolute endpoint requires the signed internal contrast.
-The two constructions have distinct support and laws.
-
-For the operator path, earlier studies distinguish creating a
-[lateral relation](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md#acquired-lateral-edge-opportunity)
-from [observing a remote eligibility condition](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md#mediator-pressure-readout).
-Sustained activity also needs a source for later opportunities. In one
-prepared triangle another supplied joint AL advanced an action, then OZ sent
-zero contributions. In the pair an IL request was spent at a scheduled RA.
-The origin of that next opportunity remains open. [Formation criterion](EMERGENT_ONTOLOGY.md#generative-bound-organization),
-[triangle feedback](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#triangle-organization-feedback)
-and [scheduled return](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#retained-il-pressure-crossing).
+these properties under a continuous law with supplied bridges. On the
+operator path the earlier studies left the origin of the next opportunity
+open: every joint action that advanced an organization was supplied.
+[Formation criterion](EMERGENT_ONTOLOGY.md#generative-bound-organization).
 
 The four foundation reviews apply to a separate preparation of two
 five-node rings joined by a supplied bridge. Extending that result to a
