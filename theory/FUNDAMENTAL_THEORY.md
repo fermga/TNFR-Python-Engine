@@ -37,7 +37,7 @@ any other continuous, reduced or hybrid model making that canonical claim.
 The tetrad is a selected diagnostic interface. Equal full readings can admit
 different responses to the same operator. Some state parameters can instead
 be recovered on a specified intervention domain. See the
-[addressed pressure control](THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity).
+[addressed pressure control](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity).
 Unrestricted four-field completeness is ruled out by the explicit witnesses of
 the [minimal-degrees owner](MINIMAL_STRUCTURAL_DEGREES.md#5-diagnostic-removal-studies);
 minimality stays open only for a specified state space, equivalence and

@@ -14,12 +14,12 @@ own the underlying event and grammar obligations. The
 [research program](RESEARCH_PROGRAM.md#research-current-question) remains
 the sole research queue.
 
-The [conditional collective calculus](NATIVE_COLLECTIVE_CALCULUS.md#native-collective-calculus) combines the
+The [conditional collective calculus](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NATIVE_COLLECTIVE_CALCULUS.md#native-collective-calculus) combines the
 five admitted event/flow maps below and states their shared memory and branch
-obligations. Its [finite retention criterion](NATIVE_COLLECTIVE_CALCULUS.md#native-transverse-retention)
+obligations. Its [finite retention criterion](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NATIVE_COLLECTIVE_CALCULUS.md#native-transverse-retention)
 adds explicit selection/admission margins for unequal forms. These are partial
 mathematical descriptions, not new execution paths.
-The [joint form/capacity extension](NATIVE_COLLECTIVE_CALCULUS.md#native-joint-collective-calculus) retains
+The [joint form/capacity extension](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NATIVE_COLLECTIVE_CALCULUS.md#native-joint-collective-calculus) retains
 the additional association consumed after unequal-capacity adaptation.
 
 <a id="native-selector-memory-and-occurrence"></a>
@@ -97,7 +97,7 @@ conserved form to this hybrid path or establish physical particle formation.
 ### Does an arriving Dissonance change the receiver's next action?
 
 **Comparison fixed before evaluation.** Start from the
-[frequency-weighted triangle](EMISSION_EPISODES.md#frequency-weighted-dissonance-growth)
+[frequency-weighted triangle](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#frequency-weighted-dissonance-growth)
 with forms (1/4, 11/32, 11/32), capacities (2, 6, 1), pressures
 (1/2, 0, 1/32) and phases (0, 2 pi/3, 0) in A, B, C order. Keep unit
 edges, A's prefix AL IL OZ IL, the peers' AL IL, zero acceleration and
@@ -161,7 +161,7 @@ C's executed response at an offered visit. The direct native OZ glyph
 updates its source locally. The [conditional source offer](STRUCTURAL_OPERATORS.md#source-selected-dissonance-offer)
 checks when A's measured state requests the propagating stage.
 
-The [same-visit comparison](EMISSION_EPISODES.md#selected-dissonance-dispatch-slot)
+The [same-visit comparison](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#selected-dissonance-dispatch-slot)
 places the strict stage at the dispatch of one already selected OZ. It
 tracks the neighbor's pending action and the effect of an unresolved OZ.
 
@@ -283,7 +283,7 @@ adds an explicit alternative to the unchanged level trigger. Missing
 `"consume_timestamped_interval"` admits at most one successful native ZHIR
 dispatch per retained own interval key. This is a constitutive model choice,
 not a correction proving that level triggering was wrong or a uniquely
-canonical occurrence law. Explicit direct/public/staged interventions retain their separate contracts and do not use this native ledger, with one declared exception: the supplementary response of the [emission window](EMISSION_EPISODES.md#emission-native-source-competition) reads and commits the same interval through the shared occurrence owner.
+canonical occurrence law. Explicit direct/public/staged interventions retain their separate contracts and do not use this native ledger, with one declared exception: the supplementary response of the [emission window](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#emission-native-source-competition) reads and commits the same interval through the shared occurrence owner.
 
 **Identity and state.** A key consists of the evidence source and two admitted
 represented timestamps, not EPI values, duration, container identity or call
@@ -904,7 +904,7 @@ cover that distinction and reject detached activation or unsupported source
 domains. General nonzero flow, competing native growth, acquired invocation
 times and collective identities require separate complete-law justification.
 
-The [finite-duration Emission proposal](EMISSION_EPISODES.md#emission-episode-status)
+The [finite-duration Emission proposal](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#emission-episode-status)
 defines a separate nonzero-flow episode and its lifecycle lift. It retains this
 zero-flow route and the finite-jump history obstruction; it does not reinterpret
 ordinary AL or establish a unique continuous operator law.
@@ -3965,20 +3965,20 @@ non-affine normalized diagnostics.
 <a id="native-collective-calculus"></a>
 ### Conditional collective calculus for five native operators
 
-The consolidated [five-operator calculus](NATIVE_COLLECTIVE_CALCULUS.md#native-collective-calculus)
+The consolidated [five-operator calculus](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NATIVE_COLLECTIVE_CALCULUS.md#native-collective-calculus)
 owns the shared event/held-flow identities and their memory and admission
 premises. This published anchor is retained for existing references.
 
 <a id="native-transverse-retention"></a>
 ### Finite internal-contrast retention with admission margins
 
-The [finite retention criterion](NATIVE_COLLECTIVE_CALCULUS.md#native-transverse-retention)
+The [finite retention criterion](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NATIVE_COLLECTIVE_CALCULUS.md#native-transverse-retention)
 owns the joint request, event, flow and memory margins, with the existing
 positive-width source and zero-peak counterexample.
 
 <a id="native-joint-collective-calculus"></a>
 ### Joint form and capacity calculus across the adaptation exit
 
-The [joint form/capacity calculus](NATIVE_COLLECTIVE_CALCULUS.md#native-joint-collective-calculus)
+The [joint form/capacity calculus](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NATIVE_COLLECTIVE_CALCULUS.md#native-joint-collective-calculus)
 owns covariance, capacity-input association and post-flow adaptation. Exact
 coordinates remain distinct from a smaller closed collective state.

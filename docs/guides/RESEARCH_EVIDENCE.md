@@ -137,8 +137,8 @@ own protocol and source. For it, three statements stay separate:
 
 A raw digest of working-tree bytes mixes these statements. It also changes with
 checkout line-ending conversion, so the same commit can pass on one machine and
-fail on another. The [triangle continuation](../../theory/COUPLING_COMPOSITION.md#triangle-evidence-for-continuation)
-applies this separation.
+fail on another. The retired [triangle continuation](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/COUPLING_COMPOSITION.md#triangle-evidence-for-continuation)
+applied this separation.
 
 Freeze the new source so that the same separation holds later. Archive every
 file the evaluation reads, imports or declares, with a manifest of member

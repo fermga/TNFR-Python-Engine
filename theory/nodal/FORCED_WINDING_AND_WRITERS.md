@@ -645,7 +645,7 @@ zero and transport-weight independence. The represented pair `(0,math.pi)`
 is slightly narrower than a mathematical semicircle and is admitted with a
 small positive exact margin. A valid deliberately coarse pi enclosure instead
 returns `unresolved` where required, with unavailable periods rather than zeros.
-[Direct/staged capacity regressions](../../tests/operators/test_coupling_jacobi_stage.py)
+[Direct/staged capacity regressions](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/tests/operators/test_coupling_jacobi_stage.py)
 confirm that the repaired shared capacity identity retains `0.1` at a
 three-neighbor target, plus zero, subnormal and extreme finite kernel inputs.
 

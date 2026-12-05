@@ -77,7 +77,7 @@ both orders yield 1/8. The engine reproduces these dyadic values exactly.
 This supplies a positive construction of remote memory influence and an
 independent control. Both operations and their order were requested. The
 construction supplies neither an autonomous revisit nor a rule that writes
-a collective memory across scales. [Delayed memory contract](REMESH_STRUCTURE_AND_MEMORY.md)
+a collective memory across scales. [Delayed memory contract](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/REMESH_STRUCTURE_AND_MEMORY.md)
 
 ## The present state and the admissible next response
 
@@ -112,7 +112,7 @@ At a birth threshold of 1/16 the second history alone creates a third node.
 With THOL gain 1/4 and initial pressure 1/4, the two parent pressures become
 1/4 and 9/32. Both graphs still have one edge. This identifies a concrete extra state
 requirement for a predictive collective NFR. Whether its own trajectory
-acquires that history is a different experiment. [THOL pressure law](THOL_PRESSURE_FEEDBACK.md)
+acquires that history is a different experiment. [THOL pressure law](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_PRESSURE_FEEDBACK.md)
 
 ## What a finite structural word cannot do
 
@@ -134,7 +134,7 @@ members. Treating it as the effect of one REMESH glyph would invalidate the
 premise. Nor does removal itself realize the historical NUL intuition of
 reabsorption with retained memory (TNFR.pdf pp. 109–112). For that claim the
 proposed collective must predict a subsequent response at its ports. The
-[retained NUL/EN construction](NUL_SYNTHESIS.md) is one partial realization.
+[retained NUL/EN construction](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/NUL_SYNTHESIS.md) is one partial realization.
 [Topological and temporal REMESH implementations](../src/tnfr/operators/remesh.py)
 
 ## Decision and next discriminating test
@@ -150,7 +150,7 @@ has the larger capacity even when the complete tetrad agrees across the two
 assignments. The observed EPI response depends on the nodal law over a
 positive interval. The test therefore joins operator admission, field
 observation and continuous evolution in a single comparison.
-[Addressed and common pressure tests](THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity)
+[Addressed and common pressure tests](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity)
 
 Two constitutive choices deserve experiments before changing a reset.
 First, RA can increase capacity at uniform nonzero form and phase. With
@@ -169,7 +169,7 @@ random choice alters the premises. This qualifies the historical AL intuition
 of breaking homogeneity (TNFR.pdf p. 80) and makes the source of a first pulse
 testable. [Symmetry and state](BIBLIOGRAPHIC_METHODS.md#bibliographic-symmetry-state)
 
-In the [prepared triangle](nodal/OPERATOR_PULSE_CLOSURE.md#triangle-organization-feedback)
+In the [prepared triangle](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/nodal/OPERATOR_PULSE_CLOSURE.md#triangle-organization-feedback)
 a local Dissonance was admitted and delivered zero contributions. This
 distinguishes the ability to execute a reset from the ability to initiate
 reciprocal influence. The [research program](RESEARCH_PROGRAM.md#research-current-question)

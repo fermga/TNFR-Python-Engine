@@ -24,8 +24,9 @@ research campaign.
 | Does a finite trajectory change sector or enter a sufficient basin? | [Formation response](relational_formation_response.py), [capture response](relational_capture_response.py), [endpoint audit](relational_capture_audit.py) | [Capture scope](../theory/nodal/RELATIONAL_DOMAIN_AND_CAPTURE.md#relational-upper-corner-response); endpoint evidence is not a whole-path error bound |
 | Is an ideal continuous transit enclosed rigorously? | [Transit proof](relational_transit_proof.py) | [Validated transit](../theory/nodal/RELATIONAL_FORMATION_CONTROLS.md#relational-validated-transit); also zero-form and reversed-form controls, with their own frozen protocols |
 | What holds for directed transport? | [transients](directed_transient_u2.py) | [Directed transport](../theory/TNFR_DIRECTED_NONNORMAL_DYNAMICS.md); conditional matrix/metric comparisons |
-| What do support changes and capacity actually do? | [Birth/transport](thol_birth_transport.py), [pressure feedback](thol_pressure_feedback.py), [forced support](forced_support_balance.py), [capacity](capacity_localization.py), [selection](selection_birth_closure.py) | [THOL](../theory/THOL_BIRTH_AND_TRANSPORT.md), [capacity](../theory/CAPACITY_LOCALIZATION_BALANCE.md), [support balance](../theory/FORCED_SUPPORT_BALANCE.md); declared operators and laws |
-| Can prior THOL evidence answer the question without another run? | `thol_*audit.py`, regional THOL instruments | [THOL feedback](../theory/THOL_PRESSURE_FEEDBACK.md), the retired [C6 audit](https://github.com/fermga/TNFR-Python-Engine/blob/279054b8694a9bf5fd3a7e67da65847a3e36d749/theory/C6_RESEARCH_MECHANISM_AUDIT.md); retained chains of producers, exact controls and audits, not independent new campaigns |
+| How do support cycles relax, and what do Coupling and Recursivity keep on them? | [Cycle support](cycle_support_dynamics.py), [cycle memory](cycle_memory_relaxation.py), [winding persistence](canonical_winding_persistence.py) | [Cycle support](../theory/CYCLE_SUPPORT_DYNAMICS.md), [memory relaxation](../theory/CYCLE_MEMORY_RELAXATION.md); finite observations on declared cycles |
+| Which memory does a group of EPI nodes derive? | [Derived memory](derived_epi_memory.py) | [Derived EPI memory](../theory/DERIVED_EPI_MEMORY.md); exact references and one declared runtime witness |
+| How does capacity condition the form balance on a cycle? | [Capacity localization](capacity_localization.py) | [Capacity balance](../theory/CAPACITY_LOCALIZATION_BALANCE.md); declared operators and laws |
 
 ### Performance
 
@@ -53,9 +54,8 @@ preparations, comparisons and evidence, not a second production solver.
 
 Prefer a read-only record audit when the needed trajectory already exists.
 An audit separates record consistency, the original decision and compatibility
-with current source/runtime. Some THOL audits require local records under
-`artifacts/research/` that are not versioned or supplied by cloning the repo;
-missing records make those checks unavailable. Sparse checkpoints cannot authenticate omitted
+with current source/runtime. An audit whose records are not versioned is
+unavailable in a fresh checkout. Sparse checkpoints cannot authenticate omitted
 steps or reconstruct a continuous integral. A content digest does not establish
 physical acquisition, trustworthy chronology or a complete transitive dependency
 archive unless that archive is explicitly included.
@@ -168,3 +168,8 @@ localized, C6 winding, arithmetic, Riemann, auxiliary geometry and
 observational-interface families. The
 [recovery records](../theory/research/archive/README.md#recovery-records)
 name the commit that keeps them.
+
+On 2026-12-04 the producers and audits of Self-organization and the
+producers that imported their helpers left the tree with the
+[operator studies](../theory/research/archive/README.md#operator-studies-2026-12-04)
+of the earlier formalization.

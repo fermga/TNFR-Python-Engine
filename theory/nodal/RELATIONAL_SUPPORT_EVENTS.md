@@ -205,9 +205,9 @@ The relevant owners already separate action from occurrence:
 | [Attachment observation](../../src/tnfr/physics/relational_observations.py) | Fresh component/joined fields for a supplied bridge; no event is executed or selected |
 | [Support transport](../../src/tnfr/physics/support_transport.py) | Exact same-node, same-form added/removed-edge Dirichlet reset; this accounts for form storage, not the full phase contribution |
 | Retired: [Pattern contact](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/COHERENT_PATTERN_CONTACT.md#model-and-prospective-control) | A supplied attachment/removal schedule under a different sine phase law; neither that schedule nor that law follows from relational exchange |
-| [THOL birth and transport](../THOL_BIRTH_AND_TRANSPORT.md) | Configured birth, coupling and dispatch contracts; a child construction or weighted coupling action is not this state-preserving unit-edge event |
+| [THOL birth and transport](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_BIRTH_AND_TRANSPORT.md) | Configured birth, coupling and dispatch contracts; a child construction or weighted coupling action is not this state-preserving unit-edge event |
 
-The existing [selector symmetry owner](../../src/tnfr/physics/selector_symmetry.py)
+The existing [selector symmetry owner](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/src/tnfr/physics/selector_symmetry.py)
 can test an independently declared finite candidate action. Symmetry may
 exclude a unique deterministic choice; it does not create an event clock.
 
@@ -653,7 +653,7 @@ not derive a selector, its continuity, or an event time. Sorting node names,
 taking the first candidate or hiding a mark in insertion order does not
 respect this premise.
 
-The existing [finite-action owner](../../src/tnfr/physics/selector_symmetry.py)
+The existing [finite-action owner](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/src/tnfr/physics/selector_symmetry.py)
 already proves this restriction. To apply it to edges without a parallel
 selector, lift the action to typed node and event slots. Retain the complete
 exact nodal labels, actual support relations and each event's added/removed
@@ -793,7 +793,7 @@ not measured event frequencies or a reason to install either law.
 
 ### Integration and disposition
 
-The [selection controls](../../tests/physics/test_relational_event_selection.py)
+The [selection controls](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/tests/physics/test_relational_event_selection.py)
 exercise the existing exact-action owner and real relocation observer; the
 [clock controls](../../tests/physics/test_relational_event_clock.py) compare
 the complete shared fields and a bounded Euler unit-conversion control.
@@ -846,7 +846,7 @@ all graph nodes or the supplied `_node_sample` for nonneighbors. That inventory
 is a potential-contact relation, not a relation created by the search itself.
 Ordinary sampled-candidate UM first needs an existing compatible neighbor at its target; it can join nontrivial components or attach an isolate, but does not bootstrap two isolates. The explicit [potential pair](../STRUCTURAL_OPERATORS.md#coupling-potential-pair) admits one supplied isolated partner, which stays supplied access. RA uses the [shared neighbor stage](../../src/tnfr/operators/network_stage.py).
 The retired [child/coupling feedback](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/CHILD_COUPLING_FEEDBACK.md) and
-[THOL transport](../THOL_BIRTH_AND_TRANSPORT.md) retain supplied
+[THOL transport](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_BIRTH_AND_TRANSPORT.md) retain supplied
 targets and schedules; they are useful mechanisms, not forgotten autonomous
 selection theorems.
 

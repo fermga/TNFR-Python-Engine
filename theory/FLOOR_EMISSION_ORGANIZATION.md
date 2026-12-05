@@ -1681,7 +1681,7 @@ its form part off as the destabilizer that the grammar asks.
 | Repetition | Each execution creates one more child. Three executions gave three equal children. |
 | The zero of form | With the sink at 0, -0.6 and -1 and the same heights above it, the child stood 0.19, 0.61 and 1.00 above the sink. |
 | The research law | Refuses the graph. A unit is a node of positive capacity, and it needs a positive total conductance. |
-| The Coupling of a birth | The registered [policy](THOL_BIRTH_AND_TRANSPORT.md) relates a parent to its one isolated child through the Coupling stage. With the sink at zero form the stage admitted the pair, gave the relation its link score as conductance, 0.81, and moved the capacity of the parent toward that of the child. With the sink at -0.6 it refused the pair at its link admission. With several isolated children the policy abstains. |
+| The Coupling of a birth | The registered [policy](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_BIRTH_AND_TRANSPORT.md) relates a parent to its one isolated child through the Coupling stage. With the sink at zero form the stage admitted the pair, gave the relation its link score as conductance, 0.81, and moved the capacity of the parent toward that of the child. With the sink at -0.6 it refused the pair at its link admission. With several isolated children the policy abstains. |
 
 **What U5 reads.** The sequence rule of U5 reads a declared depth of
 Recursivity. A depth above one needs Coherence or Self-organization within

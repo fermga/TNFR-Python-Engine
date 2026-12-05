@@ -28,7 +28,7 @@ Choose the execution contract before following an example:
 - **Operator words:** [CLI and SDK](CLI_AND_SDK.md) and
   [event contracts](contracts/OPERATOR_EVENTS.md) cover registered operators,
   grammar and live admission. For an event followed by a measured interval,
-  follow the [addressed pressure example](../theory/THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity).
+  follow the [capacity intervention](../theory/NODAL_PARAMETER_FOUNDATIONS.md#capacity-identification-by-pressure-intervention).
 - **Continuous nodal flow:** [API contracts](API_CONTRACTS.md) and the
   [architecture flow](../ARCHITECTURE.md#nodal-execution-flow) identify pressure,
   integrator, clock and source responsibilities. Held pressure, refreshed

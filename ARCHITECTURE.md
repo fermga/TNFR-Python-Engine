@@ -322,6 +322,10 @@ boundaries.
 - `tnfr.config` owns attribute configuration and contract-derived operator
   classifications.
 - `tnfr.errors` provides contextual public exceptions.
+- `tnfr.schemas` ships the JSON schema of the grammar configuration as
+  package data.
+- `tnfr.topology` holds static ego-network degree and clustering
+  heterogeneity.
 - `tnfr.security` admits file paths for the JSON readers, the writers and
   the persistent caches, and signs cache envelopes. It authenticates no
   content.
@@ -348,6 +352,12 @@ boundaries.
 - `tnfr.core.exceptions` holds the exception hierarchy shared with the
   computational backends.
 - `tnfr.sdk` provides the supported Simple and fluent user interfaces.
+- `tnfr.cli` owns the `tnfr` console entry point. Its study commands
+  delegate to `StudySpec` / `run_study`.
+- `tnfr.backends` holds graph-computation adapters for pressure and
+  sense-index evaluation. The JAX and Torch adapters delegate to the CPU
+  kernels.
+- `tnfr.performance` holds opt-in timing observations.
 - `tnfr.tools` generates operator sequences for a declared goal and holds
   their domain templates. It validates every sequence with the shared
   grammar.
@@ -356,10 +366,16 @@ boundaries.
 
 ### Research modules
 
-`tnfr.research` owns reusable evidence and admission infrastructure. It does
-not redefine the operator catalog, grammar, coherence kernel or tetrad.
+`tnfr.research` owns reusable evidence and admission infrastructure: claims,
+manifests, certificates, circularity audits, evidence sidecars and artifact
+readers. It also holds the research laws of the floor rule set
+(`floor_emission`, `floor_assembly` and `floor_resonance`), which execute
+registered stages and are no canonical dynamics, and the readers and
+discriminators that the retained relational and capacity chapters use. It
+does not redefine the operator catalog, grammar, coherence kernel or tetrad.
 The arithmetic, Riemann, factorization and primality modules and
-`applications/` were retired on 2026-12-01; see the
+`applications/` were retired on 2026-12-01, and the research modules of the
+earlier operator studies on 2026-12-04; see the
 [recovery records](theory/research/archive/README.md#recovery-records).
 SDK manifest orchestration reports do not execute operator words or establish
 an optimization result.
@@ -387,7 +403,7 @@ An operator can write pressure that immediately changes a neighbor's structural
 potential. A return signal requires an execution path that reads that change
 and alters a subsequent action. The matched THOL and OZ controls follow a
 public operator call with a field reading and a held nodal step.
-[Pressure interventions and measured responses](theory/THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity)
+[Capacity identification by a pressure intervention](theory/NODAL_PARAMETER_FOUNDATIONS.md#capacity-identification-by-pressure-intervention)
 
 The retired [physical-emergence atlas](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#electromagnetic-emergence-audit) was a comparison library that separated transport and organized-object laws from auxiliary gauge, wave and harmonic models; restoring it is part of admitting a physical task. No shared physics label makes two laws equivalent.
 
@@ -542,6 +558,7 @@ functions and stubs own API details.
 | Module | Responsibility |
 | --- | --- |
 | `tnfr.backend_config` | Configuration of the optional execution services and numerical backends |
+| `tnfr.execution` | Execution helpers for canonical programs |
 | `tnfr.flatten` | Nested-data projection helpers; not an evolution or identity theorem |
 | `tnfr.gamma` | Registry of optional additive EPI-rate sources, separate from unforced nodal evolution |
 | `tnfr.glyph_history` | Recorded operator history |
@@ -553,8 +570,19 @@ functions and stubs own API details.
 | `tnfr.observers` | Runtime observer interfaces |
 | `tnfr.ontosim` | Orchestration of the default simulation loop |
 | `tnfr.rng` | Deterministic random-number helpers |
+| `tnfr.selector` | Selection of operator symbols from structural metrics |
+| `tnfr.sense` | Sense calculations and symbol-vector analysis |
 | `tnfr.structural` | NFR creation and sequence execution |
+| `tnfr.tokens` | Token primitives of the DSL |
 | `tnfr.trace` | Trace logging that detaches captured metadata from live graph dictionaries |
+| `tnfr.units` | Structural unit conversion helpers |
+
+The private modules `_binary64`, `_coherence_validation`, `_fixed_rows`,
+`_remesh_contract`, `_report_types` and `_spectral_expectation` hold shared
+checks of representation and admission: binary64 results, coherence values,
+declared sizes of report rows, the inputs of delayed REMESH, the JSON form of
+relational reports and the auxiliary spectral expectation. `_version` holds
+the version string.
 
 ## Extension constraints
 

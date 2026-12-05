@@ -189,9 +189,7 @@ GLYPH_SELECTOR_MARGIN_CANONICAL = KL_MIN_CANONICAL  # = 1/(8π) (selected score 
 # PHASE 4: STRUCTURAL OPERATORS CONSTANTS (Canonical Operator Replacements)
 # ============================================================================
 
-# Cycle Detection Balance target (selected policy: 1/(π+1))
-CYCLE_OPTIMAL_BALANCE_CANONICAL = FRAGMENTATION_THRESHOLD  # 1/(π+1) ≈ 0.2415 (balance)
-# Cycle rails, pattern weights, and algebra tolerances (operational knobs) →
+# Pattern weights and algebra tolerances (operational knobs) →
 # moved to tnfr.constants.operational (audit 2026).
 
 # ============================================================================

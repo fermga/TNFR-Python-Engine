@@ -1310,7 +1310,7 @@ and nonclosed partitions, retained nonzero forcing, invalid domains and stale
 cached reference fields. An affine control with `R*A*Q=0` but `Q*b!=0` verifies
 that projected closure is not confused with lifted affine invariance. The
 actual generated-family application is owned by
-[THOL_BIRTH_AND_TRANSPORT.md](THOL_BIRTH_AND_TRANSPORT.md#14-state-sufficiency-of-actual-parent-child-families).
+[THOL_BIRTH_AND_TRANSPORT.md](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_BIRTH_AND_TRANSPORT.md#14-state-sufficiency-of-actual-parent-child-families).
 
 <a id="profile-anchored-memory-omission"></a>
 ### 10.5 A memoryless model preserving the held profile and mean drift
@@ -1627,7 +1627,7 @@ full phase/capacity/support/operator dynamics.
 [Prediction tests](../tests/physics/test_forced_epi_prediction.py) use independent
 fine-coordinate rational updates, positive and zero steps, explicit forcing,
 incomplete observations and work-limit failures. The causal application is
-owned by [THOL full-state response](THOL_BIRTH_AND_TRANSPORT.md#16-full-epi-response-to-one-child-emission).
+owned by [THOL full-state response](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_BIRTH_AND_TRANSPORT.md#16-full-epi-response-to-one-child-emission).
 
 ### 11.5 A held-model forecast versus a composite runtime step
 
@@ -1707,7 +1707,7 @@ capacity; common endpoint phases alone do not authenticate those intermediate
 conditions. Unseparated Gamma, clipping or extended dynamics remain in the
 integration remainder, not silently in a rounding term.
 
-For the [single native witness](THOL_BIRTH_AND_TRANSPORT.md#17-one-native-composite-runtime-response),
+For the [single native witness](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_BIRTH_AND_TRANSPORT.md#17-one-native-composite-runtime-response),
 IL also leaves phase unchanged and the common captured source can be bound
 at integrator entry. The represented retention is exactly
 `854047988748571/1125899906842624` (about `0.7585469929947761`). Independent
@@ -1756,6 +1756,6 @@ boundaries. The observed reset defect and its propagation through later
 Reception rows, pressure-generation defect, integration remainder and later
 EPI writes remain separate. These formulas neither make the complete
 binary64 reset globally affine nor supply a global gain. The
-[retained five-step window](THOL_BIRTH_AND_TRANSPORT.md#18-five-additional-native-policy-steps)
+[retained five-step window](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/THOL_BIRTH_AND_TRANSPORT.md#18-five-additional-native-policy-steps)
 provides candidate records for such a runtime link; its current common-IL
 observer correctly declines the EN and AL steps.

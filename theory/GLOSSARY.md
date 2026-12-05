@@ -443,7 +443,7 @@ IDs and update the definition/proof owner before changing its summary.
 - **Premises:** Specify the task, admitted state, complete law and equivalences before claiming sufficiency or minimality; channel count is not state dimension.
 - **Dependencies:** potential, phase-gradient, phase-curvature, coherence-length
 - **Owner:** [Diagnostic degrees and reconstruction](MINIMAL_STRUCTURAL_DEGREES.md).
-- **Evidence:** [Dynamical non-reconstruction](MINIMAL_STRUCTURAL_DEGREES.md#33-dynamical-non-reconstruction), [equal fields and initial rates, distinct addressed responses](THOL_PRESSURE_FEEDBACK.md#potential-calibrated-capacity).
+- **Evidence:** [Dynamical non-reconstruction](MINIMAL_STRUCTURAL_DEGREES.md#33-dynamical-non-reconstruction).
 - **Implementation:** [Shared fields](../src/tnfr/physics/fields.py), [optional SDK observations](../src/tnfr/sdk/study.py).
 - **Tests:** [Read-out consistency](../tests/physics/test_field_readout_consistency.py), [observation requirements](../tests/physics/test_structural_observation_requirements.py).
 - **Limits:** The tetrad does not reconstruct general form, capacity, support, history or future evolution; unavailable fields cannot certify a complete safety verdict.
@@ -550,7 +550,7 @@ IDs and update the definition/proof owner before changing its summary.
 - **Evidence:** [Separating operator actions](OPERATOR_EXPRESSIVITY.md#separating-the-actions), [collective action and ordered-language descent](OPERATOR_MECHANISMS.md#collective-grammar-descent).
 - **Implementation:** [Operator registry](../src/tnfr/operators/operator_contracts.py).
 - **Tests:** [Operator contracts](../tests/operators/test_operator_contracts.py).
-- **Limits:** A finite-duration realization needs a rate, elapsed interval and admitted flow, as in [held Emission](EMISSION_EPISODES.md#native-waiting-emission). Network Recursivity (REMESH) mixing has a separate contract from the node advisory. Registration establishes an inventory. Occurrence, acquisition of collective identity and inheritance of an action each require [causal evidence](OPERATOR_MECHANISMS.md#operator-causal-role).
+- **Limits:** A finite-duration realization needs a rate, elapsed interval and admitted flow, as in [held Emission](https://github.com/fermga/TNFR-Python-Engine/blob/984bdd57ad7477991e1181bb669f63a24d1f47e1/theory/EMISSION_EPISODES.md#native-waiting-emission). Network Recursivity (REMESH) mixing has a separate contract from the node advisory. Registration establishes an inventory. Occurrence, acquisition of collective identity and inheritance of an action each require [causal evidence](OPERATOR_MECHANISMS.md#operator-causal-role).
 
 <a id="grammar"></a>
 

@@ -82,7 +82,7 @@ Use the domain and execution contracts for
 [field availability](../tests/sdk/test_nfr_observation_scope.py) and
 [grammar observations](../tests/operators/test_grammar_observations.py).
 
-For declared diffusion use [99](08_emergent_geometry/99_structural_diffusion.py).
+For declared diffusion use [99](08_emergent_geometry/99_structural_diffusion.py) and, for the Dirichlet dissipation of that channel, [135](08_emergent_geometry/135_arrow_of_time_h_theorem.py).
 Prescribed phase/form response belongs to [179](08_emergent_geometry/179_phase_form_driven_response.py).
 Source recovery for retired examples belongs to the
 [recovery index](../theory/research/archive/README.md#recovery-records);
@@ -105,6 +105,7 @@ as a second theorem ledger here.
 | [171](02_physics_regimes/171_remesh_schedule_policy_stability.py), [172](02_physics_regimes/172_runtime_remesh_relative_defect.py), [173](02_physics_regimes/173_binary64_remesh_relative_defect.py) | Conditional history envelopes and represented-number defects | Required gain/defect hypotheses are separate from their finite measurements |
 | [174](02_physics_regimes/174_binary64_p2_reception_remesh_stability.py), [175](02_physics_regimes/175_runtime_p2_reception_stage.py), [176](02_physics_regimes/176_runtime_p2_reception_remesh_sequence.py), [177](02_physics_regimes/177_runtime_p2_reception_remesh_policy.py) | Restricted P2 half-Reception and alpha-one REMESH composition | Numeric kernels, one stage, finite sequence and revalidated policy have distinct scopes |
 | [178](02_physics_regimes/178_half_alpha_antisymmetric_remesh_class.py) | Restricted antisymmetric binary64 REMESH class | REMESH invariance alone is not complete-runtime invariance |
+| [17](02_physics_regimes/17_conservation_law_demo.py), [29](02_physics_regimes/29_lyapunov_stability_demo.py), [33](02_physics_regimes/33_complex_field_unification.py), [34](02_physics_regimes/34_conservation_protocol_suite.py), [36](02_physics_regimes/36_grammar_violation_detector.py), [37](02_physics_regimes/37_operator_tetrad_synergy.py), [38](02_physics_regimes/38_grammar_energy_landscape.py), [39](02_physics_regimes/39_nodal_equation_decomposition.py) | Finite diagnostics: structural balance, the Lyapunov policy, the complex phase field, operator and tetrad responses and the decomposition of the nodal row | Diagnostics of declared trajectories; none is a conservation law, a stability theorem or a selection rule |
 
 ## Geometry and phase/form response
 

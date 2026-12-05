@@ -157,13 +157,6 @@ from .native_positive_window import (
     NativePositiveWindowSource,
     execute_native_positive_window,
 )
-from .nodal_remainder_runtime import (
-    ExecutedNodalRemainderEvent,
-    ExecutedNodalRemainderFlow,
-    NodalRemainderEventExecution,
-    NodalRemainderRuntimeBinding,
-    execute_nodal_remainder_event_schedule,
-)
 from .operator_growth import (
     OperatorEPIContribution,
     OperatorEPIGrowthObservation,
@@ -270,10 +263,6 @@ from .pattern_detection import (  # noqa: E402
     analyze_sequence,
     detect_pattern,
 )
-from .reception_return import (
-    NativeReceptionReturnDispatch,
-    execute_native_reception_return,
-)
 from .reception_selection import (
     EligibleReceptionDispatch,
     ReceptionCompatibilityDecision,
@@ -281,7 +270,6 @@ from .reception_selection import (
     execute_eligible_reception_stage,
     observe_reception_compatibility,
 )
-from .retained_emission import RetainedEmissionDispatch, execute_retained_emission_stage
 from .retained_mutation import RetainedMutationDispatch, execute_retained_mutation_stage
 from .retained_organization import (
     RetainedMemberState,
@@ -290,22 +278,6 @@ from .retained_organization import (
     capture_retained_organization,
     execute_retained_scale_stage,
     retained_organization_matches_graph,
-)
-from .retained_reception import (
-    RetainedInputPort,
-    RetainedOutputPort,
-    RetainedOutputReceptionDispatch,
-    RetainedReceptionDispatch,
-    execute_retained_output_reception_stage,
-    execute_retained_reception_stage,
-    retained_input_ports,
-    retained_output_ports,
-)
-from .retained_synthesis import (
-    RetainedPairState,
-    RetainedSynthesisDispatch,
-    capture_retained_pair,
-    execute_retained_synthesis_stage,
 )
 from .self_organization_selection import (
     EligibleSelfOrganizationDispatch,
@@ -361,11 +333,6 @@ __all__ = [
     "OperatorEPIContribution",
     "OperatorEPIGrowthObservation",
     "observe_operator_epi_growth",
-    "NodalRemainderRuntimeBinding",
-    "ExecutedNodalRemainderFlow",
-    "ExecutedNodalRemainderEvent",
-    "NodalRemainderEventExecution",
-    "execute_nodal_remainder_event_schedule",
     "OperatorEventRuntimeClockDiagnostic",
     "OperatorEventSchedule",
     "PhysicalFlowPartition",
@@ -462,28 +429,12 @@ __all__ = [
     "execute_native_emission_window",
     "NativeResonanceReceptionDispatch",
     "execute_native_emission_with_reception_crossing",
-    "NativeReceptionReturnDispatch",
-    "execute_native_reception_return",
     "RetainedMemberState",
     "RetainedOrganization",
     "RetainedScaleDispatch",
     "capture_retained_organization",
     "execute_retained_scale_stage",
     "retained_organization_matches_graph",
-    "RetainedPairState",
-    "RetainedSynthesisDispatch",
-    "capture_retained_pair",
-    "execute_retained_synthesis_stage",
-    "RetainedInputPort",
-    "RetainedReceptionDispatch",
-    "retained_input_ports",
-    "execute_retained_reception_stage",
-    "RetainedOutputPort",
-    "RetainedOutputReceptionDispatch",
-    "retained_output_ports",
-    "execute_retained_output_reception_stage",
-    "RetainedEmissionDispatch",
-    "execute_retained_emission_stage",
     "observe_self_organization_eligibility",
     "BirthAccessCouplingDispatch",
     "BirthAssociationAccess",

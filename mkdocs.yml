@@ -85,27 +85,18 @@ nav:
           - "Emergence and ontology": theory/EMERGENT_ONTOLOGY.md
           - "Acquired native organization and regional response": theory/nodal/NATIVE_ACQUIRED_RESPONSE.md
           - "Scale, geometry and collective-state index": theory/TNFR_SCALE_GEOMETRY_AND_BRIDGE.md
-          - "Operators, autonomous occurrence and pulse closure": theory/nodal/OPERATOR_PULSE_CLOSURE.md
       - "Operators, grammar and support events":
           - "Structural operators": theory/STRUCTURAL_OPERATORS.md
           - "Operator mechanisms, causal roles and collective descent": theory/OPERATOR_MECHANISMS.md
           - "Expressivity and limits of the structural operators": theory/OPERATOR_EXPRESSIVITY.md
-          - "Coupling participation between connected organizations": theory/COUPLING_COMPOSITION.md
-          - "Recursivity: structure, memory and post-birth participation": theory/REMESH_STRUCTURE_AND_MEMORY.md
-          - "NUL synthesis and response sufficiency": theory/NUL_SYNTHESIS.md
           - "Unified grammar": theory/UNIFIED_GRAMMAR_RULES.md
           - "Diagnostic and grammar scope": theory/DIAGNOSTIC_AND_GRAMMAR_SCOPE.md
           - "Relational support events": theory/nodal/RELATIONAL_SUPPORT_EVENTS.md
       - "Operator dynamics and collective occurrences":
           - "Native operator dynamics": theory/NATIVE_OPERATOR_DYNAMICS.md
-          - "Finite-duration Emission proposal and native source competition": theory/EMISSION_EPISODES.md
           - "Emission at a local floor: rhythm, relations and reception": theory/FLOOR_EMISSION_ORGANIZATION.md
           - "A floor on the pressure in the floor rule set": theory/FLOOR_PRESSURE.md
           - "Relations that follow resonance in the floor rule set": theory/FLOOR_RESONANT_RELATIONS.md
-          - "Native collective calculus": theory/NATIVE_COLLECTIVE_CALCULUS.md
-          - "Aggregate operators and native transitions": theory/NATIVE_AGGREGATE_OPERATORS.md
-          - "THOL pressure feedback": theory/THOL_PRESSURE_FEEDBACK.md
-          - "THOL birth and transport": theory/THOL_BIRTH_AND_TRANSPORT.md
       - "Diagnostics and geometry":
           - "Structural observation families and reconstruction": theory/MINIMAL_STRUCTURAL_DEGREES.md
           - "Coherence profiles and observation limits": theory/COHERENCE_OBSERVATION_FOUNDATIONS.md
@@ -151,6 +142,7 @@ nav:
           - "Retired chapter: Collective IL/OZ pressure handoff": theory/nodal/SINE_COLLECTIVE_PRESSURE_HANDOFF.md
           - "Retired chapter: Sine law and constitutive information boundaries": theory/nodal/SINE_CONSTITUTIVE_INFORMATION.md
           - "Retired chapter: Pressure-completion compatibility": theory/nodal/SINE_PRESSURE_COMPLETION.md
+          - "Retired chapter: Operators, autonomous occurrence and pulse closure": theory/nodal/OPERATOR_PULSE_CLOSURE.md
 # END GENERATED THEORY NAVIGATION
   - Examples: examples/README.md
   - Benchmarks: benchmarks/README.md
