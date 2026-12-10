@@ -208,8 +208,11 @@ def remesh_floor_domains(
 
     ``graph`` is not changed. The new graph is prepared afresh, as
     ``prepare_floor_units`` configures it: of the configuration of
-    ``graph`` it keeps the clock and its rails of capacity, ``VF_MIN`` and
-    ``VF_MAX``, and nothing else.
+    ``graph`` it keeps the clock, its rails of capacity, ``VF_MIN`` and
+    ``VF_MAX``, and its bounds of form, ``EPI_MIN`` and ``EPI_MAX``, and
+    nothing else. The form of a domain is a mean of the forms of its
+    units, so the bounds that a chart declares for the units hold the
+    start of its domains.
     """
     if type(graph) is not nx.Graph:
         raise TypeError("graph must be a simple undirected networkx Graph")
@@ -383,6 +386,9 @@ def remesh_floor_domains(
     set_capacity_by_total_conductance(remeshed, dict(enumerate(rates)))
     remeshed.graph["_t"] = _real(graph.graph.get("_t", 0.0), "graph clock")
     remeshed.graph["VF_MIN"], remeshed.graph["VF_MAX"] = rails
+    for bound in ("EPI_MIN", "EPI_MAX"):
+        if bound in graph.graph:
+            remeshed.graph[bound] = _real(graph.graph[bound], bound)
     if operator is not None:
         prepared = (
             tuple(_form(remeshed, index) for index in range(size)),

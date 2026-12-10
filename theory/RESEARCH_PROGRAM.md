@@ -107,7 +107,7 @@ a domain, one retained event or numerical response, and an executable policy.
 | Structural transformation | All thirteen operators have executable contracts and admitted stages. Their [expressivity](OPERATOR_EXPRESSIVITY.md) is established for particular actions and continuations. In the reference law four of them execute at its events and three have their function carried by a rule. Generation of a collective remains open. |
 | Native formation and recovery | Under the native relational law, capture, prepared acquisition, recovery, composition and memory have proofs and obstructions on their declared domains. Source, identity, loss and uncertainty belong to each model; preparation is not generally autonomous. [Formation controls](nodal/RELATIONAL_FORMATION_CONTROLS.md), [recovery and interaction](nodal/RELATIONAL_RECOVERY_AND_INTERACTION.md) |
 | Collective operator results | Results of the earlier formalization, on supplied opportunities: a paired domain on which two constituent Resonance (RA) actions equal one aggregate action, timed joint Emission (AL) and recovery on a pair, and one-batch Coupling (UM) repair of an acquired triangle and of a prepared ring. Their studies left the tree and are recoverable. [Milestones](#milestones-in-collective-organization) |
-| Local occurrence | The reference law of the canon since 2026-12-09, in the package `tnfr.pulse`, with no selector. A unit emits when its pressure falls to a floor, which gives it a rhythm at a rate proportional to its capacity. Related units emit together, unequal rates form domains, and the conductance of a relation follows the resonance of its two units. It reproduces none of the earlier operator results. [Pulse foundations](PULSE_FOUNDATIONS.md), [the set as it stands](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands), [floor on pressure](FLOOR_PRESSURE.md), [relations](FLOOR_RESONANT_RELATIONS.md) and [ledger](EMERGENCE_LEDGER.md) |
+| Local occurrence | The reference law of the canon since 2026-12-09, in the package `tnfr.pulse`, with no selector. A unit emits when its pressure falls to a floor, which gives it a rhythm at a rate proportional to its capacity. Related units emit together, unequal rates form domains, and the conductance of a relation follows the resonance of its two units. The engine runs it through registered stages and, since 2026-12-10, in closed form on an exact kernel, and the two write one record. It reproduces none of the earlier operator results. [Pulse foundations](PULSE_FOUNDATIONS.md), [the set as it stands](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands), [floor on pressure](FLOOR_PRESSURE.md), [relations](FLOOR_RESONANT_RELATIONS.md) and [ledger](EMERGENCE_LEDGER.md) |
 | Predictive information | Two networks with equal full tetrads and initial EPI rates can respond differently to an addressed operator. On a held, unforced, unclipped interval, a calibrated pressure change identifies capacity. [Observation and intervention](CONCEPTUAL_CORE.md#observing-probing-and-organizing) |
 | Foundation record | Four reviewed resolutions bind one prepared, event-free two-ring model under a continuous law. They consume no operator, selector or grammar. [Recorded scope](#recorded-resolution-scope) |
 | Certified computation | Shared primitive admission, outward arithmetic, proof readers and retained protocols support reproducible conditional results. A passing implementation test is not a physical measurement. |
@@ -242,9 +242,21 @@ formalization is withdrawn: each holds for its model. Two parts of that
 formalization left the tree, and four stay for what consumes them
 ([architecture](../ARCHITECTURE.md#earlier-formalization-retained)). The
 refoundation answered to the first link of the chain. It named three
-needs that it did not meet, and none of them is selected: a kernel of the
-law that the engine owns, the words of the named occurrences on the set
-as it stands, and a declared reading of the coherence of a medium at rest.
+needs that it did not meet. The owner selected them on 2026-12-10, and
+they closed that day ([steps 39 to 41](CHAIN_PROGRESS.md#step-39)). The
+engine owns an exact kernel of the law, which runs it in closed form
+with no step of a flow
+([Proposition P6](PULSE_FOUNDATIONS.md#pulse-kernel)). The occurrences
+that three rules of the set carry in the place of a stage are named on
+the record of a run, and the grammar bears on those words almost only at
+the write ([Proposition P5](PULSE_FOUNDATIONS.md#pulse-named-words)).
+And a [declared reading](PULSE_REST.md#pulse-rest-outcome) of 160 runs
+found that the cut of a medium at rest is where a pair stops holding
+its full conductance, and withdrew the statement that its coherence
+falls to almost nothing between its parts. They left three open points,
+none selected: how close two parts can rest without emitting as one, a
+read-out of the parts of a medium that moves, and whether the write and
+the grammar can be brought to agree.
 
 The set that the question reads is stated in
 [the set as it stands](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands):
@@ -821,6 +833,9 @@ below is generated navigation.
 
 <a id="chapter-theory-floor-numbers-md"></a>
 - [The numbers that the floor rule set receives by hand](FLOOR_NUMBERS.md)
+
+<a id="chapter-theory-pulse-rest-md"></a>
+- [The coherence and the words of a medium at rest](PULSE_REST.md)
 
 ### Diagnostics and geometry
 

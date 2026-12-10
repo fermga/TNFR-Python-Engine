@@ -282,10 +282,30 @@ says.
 | On units with relations the research law with the memory, the gate, the proportions and the exchange has the instants, the relations, the memory and the rates of the exact model of the set as it stands: a pair over 14 instants and three units over 30. | Executed against the exact model | [The set as it stands](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands) |
 | The research laws run the exchange under the configured rails of capacity, which bound the rate of a unit times its total conductance. An exchange across a declared ceiling is refused before its stages, and with none declared, as the preparation of the set leaves a graph since 2026-12-09, the same run follows the rule of the exchange. | Executed | [The set as it stands](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands) |
 | A unit made at an Expansion holds its own period when its maker holds its own, in the research law as in the exact model of the histories, for both orders of its rate: from two units half a turn apart a history of units made before the rise has the births, the emissions, the rates and the relations of the exact model over three turns, and so has a ring of four units, where two units are made at one exchange, over one turn under both orders. | Executed against the exact model | [History](FLOOR_HISTORY.md#floor-rule-history-engine) |
+| Over any stretch the change of the form of a unit is the number of its emissions times the boost, less what its outflow over its inverse rate integrates. The forms of a medium stay at the floor or above while they flow, and under a ceiling that the full conductances of a unit fix. On the language of its stages the grammar exercises one rule, the debt of an Expansion, which the Coherence that the law executes after it meets. The coherence of a medium, the share of its full relations that it holds, is moved by no symmetry of the law and adds under grouping. At a share of one, in a settled medium, a pair inside a part holds its full conductance and a pair between two parts the weight of their lag. | Proved, for the set as it stands; held by tests | [Propositions P1 to P4](PULSE_FOUNDATIONS.md#pulse-nodal-balance) |
+| Between two instants the heights of the forms above the sink follow the modes of one symmetric matrix, so the margin of a unit above its level is a sum of decaying exponentials. While every margin is positive every form falls. From such a time the bound of the second derivative of a margin holds ever after, so a step under which that bound keeps every margin positive cannot pass the first crossing. | Proved, for the set as it stands | [Proposition P6](PULSE_FOUNDATIONS.md#pulse-kernel) |
+| The exact kernel of the engine runs the set as it stands with no stage and no step of a flow. A unit alone emits at its rate, the forms between two instants follow the matrix exponential of the nodal row, and the search reaches the first crossing that a dense sampling of the margins finds, on 40 random media or more. The kernel follows the exact model of the set in seven cases on six media, five of them through 400 instants, and writes the record of the staged law for three unequal units over a time of four, where either execution continues the other and the two leave one state on the graph. An instant holds each unit once in both: a unit that has not emitted at it and stands at its level after a write emits in it, and one that has emitted waits for the next, as in the exact model, on five units in both executions and on a medium of 64 units of which every pair can relate at a full conductance of 0.3. | Executed against the exact model and the staged law | [The kernel](PULSE_FOUNDATIONS.md#pulse-kernel) |
+| With the gate, the write and an emission out of phase named on the record of a run as Mutation, Self-organization and Dissonance, no rule of the grammar refuses an Emission, a Silence or a Coherence. U2 refuses a Dissonance, a Mutation or an Expansion exactly at a debt of two, U4a a Dissonance or a Mutation with no Coherence or Self-organization among the last six operations of the unit, and U4b a Mutation or a Self-organization with no Dissonance, Mutation or Expansion among its last three. So a reception whose Dissonance is admitted has its write admitted, a unit that takes its period is refused the write of that instant, a unit that returns from a period that it took, having emitted at most twice at the time at which it took it, is refused by no rule but U2, the grammar can refuse one stage that the law executes, an Expansion of the exchange at a debt of two, and it admits the word of a medium at rest whole. | Proved, for the set and the grammar as they stand; held by tests on the checks of the engine | [Proposition P5](PULSE_FOUNDATIONS.md#pulse-named-words) |
+| On two runs of the research law with its option of words, at a share of one and with a write that reads the stages alone, the reader of the named occurrences names what the option named and the grammar decides what it decided, occurrence by occurrence. With the three names left out the word of a run is that of its stages. | Executed against the staged law | [The named occurrences](PULSE_FOUNDATIONS.md#pulse-named-words) |
+| On 160 declared runs of the set as it stands, on five media of 12 to 36 units at the registered rise and quarter turn, full conductances of 0.1 and 0.3 and shares of 1 and 0.1: 134 stretches rest, 45 as one and 89 in parts. In every one of them each pair inside a part holds its full conductance and each pair between two parts the weight of their lag, and the pairs that hold their full conductance, read alone, give the parts. The coherence of a medium in parts stands within 0.095 of the share of its full conductance that lies inside them. | Observed, on a reading declared before its runs | [The outcome](PULSE_REST.md#pulse-rest-outcome) |
+| On those runs the grammar refuses no Emission, taken period, Coherence or Silence, admits the 23,107 breaks, refuses 4 Expansions of the exchange of 3,106,590, in three runs, and admits the 3,279,552 occurrences of the stretches at rest. While a medium forms it admits 284,576 writes of 1,378,588, and every refusal of a write is by U4b. | Observed, on a reading declared before its runs | [The words](PULSE_REST.md#pulse-rest-words) |
+| Of those 160 runs 26 move, 16 of them on the medium of 24 units in which every pair can relate. The two closest parts at rest stand 0.0024 of a turn apart and hold 0.99 of a full conductance between them. In a stretch that moves a pair inside a part holds as little as 0.14 of its full conductance and a pair between two parts as much as 0.995. The coherence of a medium in parts runs from 0.34 to 0.97. While a medium forms the grammar admits one write in ten of those that raise a relation and one in three of those that lower one. | Observed, recorded with no criterion | [Recorded](PULSE_REST.md#pulse-rest-outcome) |
 
 <a id="floor-findings-withdrawn"></a>
 ## Withdrawn or narrowed
 
+- **At rest the coherence of a medium is almost nothing between its
+  parts.** Read so on one look of 40 pilot runs, where the pairs between
+  parts held 0.12 of their full conductance at the most. On a
+  [declared reading](PULSE_REST.md#pulse-rest-cut) of 160 runs no pair
+  between two parts holds a half in 69 settled runs of 89, under the bar
+  of nine in ten, and in the other 20 a pair holds up to 0.99. What
+  stands is the third statement of
+  [Proposition P4](PULSE_FOUNDATIONS.md#pulse-coherence): a pair between
+  two parts holds the weight of their lag, more than a half under an
+  eighth of a turn. The cut of a medium at rest is where a pair stops
+  holding its full conductance, and a level of 0.99 of it does not read
+  every cut.
 - **Every passage of a settled medium with no related parts takes three
   quarters of a period at most.** Declared so in the fourth statement of
   [Proposition 51](FLOOR_TIME.md#floor-rule-passage-narrowed). The bound
@@ -1213,13 +1233,3 @@ a test before it moves to another section.
   derives that the two tolerances are equal, and other simple
   expressions land as near. It bears on obligation E10 and on the
   question on the tolerances. Not a result.
-- Read on its relations, the coherence of a medium, the share of its
-  full conductance that its pairs hold, is one in the 13 pilot runs of
-  40 that rest as one. In the 21 that rest in parts every pair inside a
-  part holds its full conductance and the pairs between parts hold 0.12
-  of theirs at the most, so the coherence of the medium, 0.51 to 0.92,
-  is within 0.06 of the share of its full conductance that lies inside
-  its parts ([statement](PULSE_FOUNDATIONS.md#pulse-coherence)). The
-  full relations inside a part and the weight of a lag between two
-  parts are derived for a settled medium at a share of one. It bears
-  on obligations E2 and E6. One look, not declared.

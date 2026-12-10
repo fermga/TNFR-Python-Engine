@@ -23,7 +23,8 @@ one step of the exchange, and from the next emission on the two emit as one.
 The script prints the emissions of each unit, the parts of the medium, the
 coherence that it holds on its relations and the word of each unit. No
 selector and no supplied word takes part: each operator occurs at an event of
-the law. The [pulse foundations](../theory/PULSE_FOUNDATIONS.md) state the
+the law. It then runs the same law in closed form, on the exact kernel, and
+says how far the two executions stand from each other. The [pulse foundations](../theory/PULSE_FOUNDATIONS.md) state the
 base, and the law is a selected one that is compared with no data.
 
 ## Begin with an organized mathematical object

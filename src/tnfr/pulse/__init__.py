@@ -8,7 +8,9 @@ medium are written by the resonance of its units.
 ``theory/PULSE_FOUNDATIONS.md`` states the base, and
 ``theory/FLOOR_EMISSION_ORGANIZATION.md`` the rules of the set as it stands.
 
-:mod:`tnfr.pulse.law` runs the set as it stands in its canonical chart.
+:mod:`tnfr.pulse.law` runs the set as it stands in its canonical chart,
+through the registered stages of the engine, and :mod:`tnfr.pulse.kernel`
+runs the same law in closed form, with no stage and no step.
 :mod:`tnfr.pulse.emission`, :mod:`tnfr.pulse.resonance` and
 :mod:`tnfr.pulse.domains` own the flow and the emission, the memory, the
 write and the exchange, and the remesh. Their options beyond the set are
@@ -28,6 +30,7 @@ from tnfr.pulse.emission import (
     run_floor_emission,
     set_capacity_by_total_conductance,
 )
+from tnfr.pulse.kernel import PulseKernel, run_pulse_exact
 from tnfr.pulse.law import (
     BOOST,
     FLOOR,
@@ -44,6 +47,7 @@ from tnfr.pulse.law import (
     prepare_medium,
     run_pulse,
 )
+from tnfr.pulse.record import PulseEvent, PulseInstant, PulseRun
 from tnfr.pulse.resonance import (
     FloorResonanceResult,
     resonance_weight,
@@ -62,8 +66,12 @@ __all__ = [
     "FloorEmissionEvent",
     "FloorEmissionResult",
     "FloorResonanceResult",
+    "PulseEvent",
+    "PulseInstant",
+    "PulseKernel",
     "PulseMedium",
     "PulseNumbers",
+    "PulseRun",
     "domain_at_rest",
     "form_at_stage",
     "form_ceiling",
@@ -75,5 +83,6 @@ __all__ = [
     "run_floor_emission",
     "run_floor_resonance",
     "run_pulse",
+    "run_pulse_exact",
     "set_capacity_by_total_conductance",
 ]

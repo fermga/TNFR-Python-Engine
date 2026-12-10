@@ -177,6 +177,11 @@
       "group": "Operator dynamics and collective occurrences"
     },
     {
+      "path": "theory/PULSE_REST.md",
+      "title": "The coherence and the words of a medium at rest",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
       "path": "theory/MINIMAL_STRUCTURAL_DEGREES.md",
       "title": "Structural observation families and reconstruction",
       "group": "Diagnostics and geometry"

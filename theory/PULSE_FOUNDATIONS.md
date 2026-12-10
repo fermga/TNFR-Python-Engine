@@ -33,9 +33,11 @@ coordinate that a rule of its own moves.
   `k_ij = k_ji`, its present conductance, from zero to the full one. A pair
   at zero is no relation.
 - An *event* is an *emission* of a unit: its form rises by the *boost*
-  `X > 0`. An *instant* holds emissions that happen at one time, each unit
-  once. A unit that still stands at its level after its rise emits again
-  at that time, in another instant.
+  `X > 0`. An *instant* holds the emissions that happen at one time, each
+  unit once: every unit that comes to stand at its level at that time,
+  and has not emitted in the instant, emits in it. A unit that still
+  stands at its level after its rise emits again at that time, in
+  another instant.
 - The *memory* of a unit is the time `l` of its last emission and a
   *period* `P`.
 
@@ -128,6 +130,51 @@ which the sink stands at zero, the boost is the unit of form and the sink
 conductance the unit of conductance. It declares the sink as the lower
 bound of form of the engine and one boost above `U` as the upper one, so
 that no stage of an operator cuts a form.
+
+<a id="pulse-kernel"></a>
+**Proposition P6 (the flow in closed form).** Let `y_i = x_i - s`. Let `L`
+be the symmetric matrix with `L_ii = c_i + sum_j k_ij` and `L_ij = -k_ij`,
+so that the outflows are `Q = L y`, and `R` the diagonal matrix of the
+rates `r_i = 1 / h_i`. Call *margin* of a unit its outflow above its level,
+`m_i = Q_i - c_i (f - s)`. Between two instants:
+
+1. `y(t) = R^(1/2) U exp(-M t) U^T R^(-1/2) y(0)`, where `U M U^T` is the
+   spectral form of the symmetric matrix `R^(1/2) L R^(1/2)`, whose
+   eigenvalues `mu_k` are positive. Every margin is then a sum of decaying
+   exponentials, `m_i(t) = sum_k A_ik e^(-mu_k t) - c_i (f - s)`.
+2. While every margin is positive every form falls.
+3. At a time at which every margin is positive, let `v_i` be the slope of
+   the margin of a unit and `b_i = sum_k |A_ik| mu_k^2 e^(-mu_k t)`. Then
+   no margin reaches zero in the time
+   `min_i 2 m_i / (sqrt(v_i^2 + 2 b_i m_i) - v_i)` that follows.
+
+*Proof.* (1) `dy/dt = -R L y`, and `R L` is similar to
+`R^(1/2) L R^(1/2)`. `L` is the sum of the diagonal of the sink
+conductances, which are positive, and of the Laplacian of the relations,
+so both are positive. (2) `h_i dx_i/dt = -Q_i = -(m_i + c_i (f - s))`,
+with the floor above the sink. (3) Every term of the second derivative of
+a margin has the absolute value `|A_ik| mu_k^2 e^(-mu_k t)`, which falls
+in time. So that derivative stays within `b_i` from that time on, and
+`m_i(t + tau) >= m_i + v_i tau - b_i tau^2 / 2`, whose right side is
+positive up to its positive root.
+
+So the law needs no step of a flow. The
+[kernel](../src/tnfr/pulse/kernel.py) of the engine evaluates the first
+statement and looks for the first unit at its level by advancing the time
+of the third: a Newton step taken from the safe side, which reaches the
+first crossing in a handful of evaluations and cannot step over one. It
+then applies the rules of the set at the instant, and executes no
+registered stage. It is a second execution of the one law, beside the
+[staged one](../src/tnfr/pulse/law.py), which executes the emissions and
+the exchange through registered stages under the live grammar, keeps the
+memory, the gate and the write as rules, and integrates the flow at a
+declared step, in about half a second for an event. The two write
+[one record](../src/tnfr/pulse/record.py) of what occurred at every
+instant, leave one state on the graph, and either continues a run of
+the other. The arithmetic of the kernel is binary64, and its rounding
+carries no certificate. It holds its times on the clock of the graph, so
+an instant is told within the spacing of that clock, and it refuses a
+clock that does not tell the stretch flowed to a crossing.
 
 <a id="pulse-nodal-balance"></a>
 ## 3. The nodal balance
@@ -287,20 +334,24 @@ The units of a part share their emissions, so their stages are equal when
 they are written and the weight of their pair is one. Two parts stand a
 lag apart, and the weight of the stages falls to zero at a quarter turn.
 
-**What it reads on the pilot media.** A look, read once, on the 40 runs
-of the set as it stands that the [look on the exchange](FLOOR_RULES.md#floor-rule-survey-conserves)
-ran: five media, two kinds of rates, the pilot starts 0 and 1, full
-conductances of 0.1 and 0.3, a share of one, on the exact models. The 13
-runs that rest as one read a coherence of one. In the 21 that rest in
-parts every pair inside a part holds its full conductance, and the pairs
-between parts hold between nothing and 0.12 of theirs, nothing at all in
-11 runs. Their coherence, from 0.51 to 0.92, is within 0.06 of the share of
-the full conductance of the medium that lies inside its parts. In the 6
-runs that keep moving the inside of the parts reads 0.998 or more, with
-one pair as low as 0.77, and the pairs between parts up to 0.49. So at rest
-the cut of a medium is where its coherence falls from one to almost
-nothing, and the coherence of the medium says how much of it lies inside
-its parts.
+**What it reads on media at rest (declared reading).** A
+[reading](PULSE_REST.md) of 160 runs of the set as it stands, declared
+before its starts were run, on five media, two kinds of rates, full
+conductances of 0.1 and 0.3 and shares of 1 and 0.1, on the exact kernel.
+Of their last stretches 134 are at rest, 45 as one and 89 in parts. In
+every one of them each pair inside a part holds its full conductance and
+each pair between two parts the weight of their lag, as the third
+statement proves at a share of one, and the pairs that hold their full
+conductance, read alone, give the parts of the medium. So at rest the cut
+of a medium is where a pair stops being whole. It is not where the
+coherence falls to almost nothing, which an earlier look on 40 pilot runs
+had read: in 20 of the 89 runs in parts a pair between two parts holds
+more than a half of its full conductance, and one holds 0.99 of it
+between two parts that stand 0.0024 of a turn apart. The coherence of a
+medium in parts exceeds the share of its full conductance that lies
+inside them by what the pairs between parts hold, 0.095 at most on those
+runs. In a stretch that moves, a pair inside a part can hold as little as
+0.14 of its full conductance: the read-out is one of media at rest.
 
 **What it is not.** The read-out `C` of the earlier formalization is one
 over one plus the mean magnitudes of the stored pressure and rate. It reads
@@ -395,7 +446,7 @@ debt to three. (3) is U1a.
 | U1b, closure | A rule on a word that ends. The word of a unit is a stream, and where a reader cuts it is no fact of the law. |
 | U2, debt | Exercised by the Expansion of the exchange, and met by the Coherence that the law executes after it for that purpose. That stage leaves nothing in the state of the law. |
 | U3, resonant coupling | The operators that it reads do not execute. Its bound is the reach of the weight of the write, so the law writes no relation beyond it: the write carries the function. |
-| U4a and U4b, bifurcation | Not exercised: no Dissonance, Mutation or Self-organization executes. With the occurrences of the law named as operators they are ([Proposition 42](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-grammar-words)). |
+| U4a and U4b, bifurcation | Not exercised: no Dissonance, Mutation or Self-organization executes. With the occurrences of the law named as operators they are: on the set as it stands by [Proposition P5](#pulse-named-words), and on the option of words by [Proposition 42](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-grammar-words). |
 | U5, scales | Not exercised: the remesh is a rule of the law, and Recursivity executes as an advisory with a declared depth only. |
 | U6, potential | A read-out of the drift of a potential and no rule on words. |
 
@@ -406,11 +457,138 @@ describes this language and constrains nothing in it.
 the checks of the engine, the first for every word of up to seven blocks,
 and the word of a run against the operations that the engine kept.
 
-**Open.** The named occurrences, a unit that takes a period, a break of
-the gate, a write of a relation and an emission outside the quarter turn,
-are not run on the set as it stands: the option that names them excludes
-the proportions and the exchange. Their words on the set are the language
-that the grammar would have something to say about.
+<a id="pulse-named-words"></a>
+**The named occurrences (definition).** Three rules of the set carry the
+function of an operator that does not execute: the gate that of Mutation,
+the write that of Self-organization, and the condition that an emission
+does not fit in phase that of Dissonance. A
+[reader](../src/tnfr/pulse/language.py) names them on the record of a
+run, which the two executions of the law share. For a unit at an instant,
+in order:
+
+- its Emission, `AL`;
+- `OZ` when that emission comes before the gate of its own cycle;
+- `IL` when it takes the time since its last emission as its period, or
+  `ZHIR` when, coming early, it returns to the period that it has alone
+  from one that it had taken;
+- `OZ` when it did not emit and an emission reaches it out of phase: the
+  write read a weight of zero on every relation that it held with an
+  emitter of the instant, and moved one of them;
+- `THOL` when the write moved a relation of it, from `1e-9` of its full
+  conductance;
+- `VAL` and `IL`, or `SHA`, when the exchange raises or lowers it.
+
+These are the names of the
+[option of words](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-grammar-words),
+read from the record and with two differences. That option excludes the
+proportions and reads two units in phase on their stages alone. Here they
+are in phase as the write of the set reads them, on their stages and on
+their periods in their whole proportion: the set holds no other reading,
+and a name that read the stages alone would name a condition that no rule
+of the set reads. And the option names an emission out of phase on every
+relation that a unit holds, however small, where the reader asks that the
+write moved one: at a share under one a relation that the write lowers
+never reaches zero, and what is left of it under `1e-9` of its full
+conductance is no relation that an emission reaches. Where the option
+runs with a write that reads the stages alone, and while no relation has
+fallen that low, the reader names what it named and the grammar decides
+what it decided, occurrence by occurrence. The reader executes nothing:
+the canon does not take the grammar as a gate, so a refusal is what the
+grammar says of an occurrence and nothing that happens to it. It reads
+the grammar with the history of seven operations that the engine keeps
+for a node by default.
+
+**Proposition P5 (the language with its named occurrences).**
+
+1. *Blocks.* At an instant a unit that emits writes `AL`, `AL IL`,
+   `AL OZ` or `AL OZ ZHIR`, then `THOL` if the write moved a relation of
+   it, then `SHA` if a pair of it has a unit that did not emit. A unit
+   that does not emit writes `OZ THOL` if an emission reaches it out of
+   phase, or `THOL` if the write moved a relation of it otherwise, and
+   then `VAL IL` if a pair of it has an emitter.
+2. *What the grammar reads.* It holds for a unit the operations that it
+   admitted, its debt and whether it executed Coherence. No rule refuses
+   an Emission, a Silence or a Coherence. U2 refuses a Dissonance, a
+   Mutation or an Expansion exactly at a debt of two. U4a refuses a
+   Dissonance or a Mutation exactly when no Coherence or
+   Self-organization lies among the last six operations of the unit. U4b
+   refuses a Mutation or a Self-organization exactly when no Dissonance,
+   Mutation or Expansion lies among its last three, and a Mutation of a
+   unit that never executed Coherence. No other rule reads these words.
+3. *What follows for the occurrences.* (a) A reception whose Dissonance
+   is admitted has its write admitted. (b) A unit that takes its period is
+   refused the write of that instant, unless the operation before its
+   Emission was a Dissonance or a Mutation. (c) A unit that returns from a
+   period that it took in the same word, having emitted at most twice at
+   the time at which it took it, is refused by no rule but U2: its
+   Dissonance is admitted at a debt of one or less, and its Mutation
+   exactly at a debt of zero. A unit that emitted more often at that
+   time, as happens where its pairs hold several times its sink
+   conductance, has written Emissions with no Coherence since, and U4a
+   can refuse its Dissonance and its Mutation. (d) Of the stages that the
+   law executes the grammar refuses one only: an Expansion of the
+   exchange on a unit at a debt of two.
+4. *At rest.* In a medium at rest the word of a unit is made of the
+   blocks `AL IL`, `AL IL SHA` and `VAL IL`, and the grammar admits it
+   whole once two emissions of the unit have paid the debt that it may
+   carry.
+
+*Proof.* (1) The first block is the definition, with the four things
+that a unit does with its period: none at a first emission or at a second
+one at one time, taken, kept, or returned to. An emission that reaches a
+unit out of phase moves one of its relations by its definition, so its
+`OZ` comes with a `THOL`. The exchange moves one step at every pair with
+one emitter. (2) U2 counts one unit of debt for a Dissonance, a Mutation
+or an Expansion, takes one back for a Coherence or a Self-organization
+and refuses what would carry the debt above two. U4a reads the last six
+operations and U4b the last three, with the earlier Coherence that a
+Mutation asks. U1a reads a form of zero, which no chart of the law tells
+apart, and U3 reads Coupling and Resonance. (3) (a) Its Dissonance is
+then the operation before its write. (b) The three operations before that
+write end with its Emission and its Coherence. (c) It took that period at
+an emission before this one, with a Coherence, which no rule refuses.
+Since then it emitted once more at the most, at that same time, writing
+`AL`, a `THOL` where the grammar admitted it and a `SHA`, and at every
+other instant it did not emit. A block of a unit that does not emit has
+four operations at most, and what the grammar recorded of it holds a
+Coherence or a Self-organization: a `VAL` comes with its `IL`, and by (a)
+an admitted `OZ` with its `THOL`. So a Coherence or a Self-organization
+lies among the last four operations before its Emission, and U4a, which
+reads six, refuses neither its Dissonance nor its Mutation. That
+Dissonance stands before its Mutation, so U4b does not refuse it either.
+With two emissions more at that time, each with its `SHA`, six
+operations with no Coherence stand before its Dissonance. And a word
+that begins after the unit took that period, as that of a run continued
+from a memory and read alone, holds no Coherence of it. (d) By the second
+statement. (4) A medium is at rest when its units repeat one cycle in
+which each emits once and takes that period. The write then reads the
+same stages and periods at every cycle and moves no relation. A relation
+on which it reads a weight of zero is none at a share of one, and under
+`1e-9` of its full conductance after enough writes at a smaller one, so
+no emission reaches a unit out of phase. A Coherence takes one unit of
+debt back, and a unit emits once in a cycle.
+
+| Rule | On the words with their named occurrences |
+| --- | --- |
+| U2, debt | A unit runs into debt at an early emission, by one, and at a break, by two. An emission that it takes pays one, and so does a write that the grammar admits. The stages of the exchange leave it as it was, the Coherence paying what the Expansion adds. At a debt of two the Expansion is refused, and its Coherence pays one. |
+| U4a, handler | Met by the Coherence of the last taken period, while the unit has emitted once more at the most at that time, and by that of every rise of the exchange. It refuses the Dissonance of a unit whose last six operations are Emissions, Silences and refused occurrences. |
+| U4b, context | It admits a write only on a unit in dissonance, on one that just broke or on one that the exchange just raised. A unit that emits in turn and takes its period is refused its write. |
+| U1a, U1b, U3, U5, U6 | As on the [language of the stages](#pulse-language): none reads these words. |
+
+So with its occurrences named the grammar has something to say, and
+almost all of it about the write. The write of the set moves a relation
+wherever the resonance of its two units moves. The grammar admits a
+Self-organization only after a destabilizer. The two agree where an
+emission reaches a unit out of phase, on a unit that has just emitted
+early or broken and on one that the exchange has just raised, and
+nowhere else. What the grammar never refuses, on the runs of the
+[declared reading](PULSE_REST.md#pulse-rest-outcome), is in the outcome
+of that reading. [Tests](../tests/pulse/test_pulse_language.py) hold the
+naming to the live grammar of the staged law on two runs at a share of
+one, the second statement to the checks of the engine on every word of
+up to three instants, the premise of the third on words and on a run in
+which a unit emits three times at one time, and the others on a run in
+which three units break.
 
 <a id="pulse-numbers"></a>
 ## 8. The numbers
@@ -510,8 +688,9 @@ Open, with the obligation that each answers to, in the
 [board of the chain](CHAIN_PROGRESS.md#chain-board): where the rates come
 from (E1), what tells one organization from another (E2), a distance that
 grows (E4), a largest rate along relations (E5), an object that moves and
-lasts (E6), the unit of a cut that is not even (E8), and the supplied
-numbers (E10).
+lasts (E6), the unit of a cut that is not even (E8), the supplied
+numbers (E10), and whether the write of the set and the grammar can be
+brought to agree (the first link).
 
 <a id="pulse-second-order"></a>
 **The second-order branch of the founding document.** Its section on an
@@ -570,10 +749,41 @@ They stay results on that model.
   [canonical entry](../tests/pulse/test_pulse_law.py) follows the exact
   model of the set in its own chart, gives the same events in another
   chart and keeps every form inside the bounds of Proposition P2.
+- The two executions of the law are held to each other by
+  [tests](../tests/pulse/test_pulse_kernel.py). The kernel is held first
+  to what owes it nothing: the period of a unit alone, the nodal row
+  integrated apart by a matrix exponential, dense samples of every margin
+  before the first crossing that it finds, on 40 random states and more,
+  and the exact model of the set in seven cases on six media, five of
+  them over 400 instants. It then
+  writes the record of the staged law, occurrence by occurrence, on media
+  that both run, within the error of the step of that law, and each
+  continues a run of the other, a medium of domains included. In a medium
+  whose pairs hold three times the sink conductance three units each emit
+  twice at one time, in two instants, in both. Where a unit that has not
+  emitted at an instant and one that has both stand at their level after
+  a write, the first emits in the instant and the second waits, as in the
+  exact model: on five units in both executions, and on a medium of 64
+  units of which every pair can relate, at a full conductance of 0.3,
+  where the whole medium emits five times at its first time. The two
+  leave on the graph the same forms, capacities, relations and clock, the
+  stage of every unit at the end as its stored phase, and the stored
+  pressure of the form row. The agreement is that of the declared cases:
+  the search of Proposition P6 cannot step over a crossing of the closed
+  form, but the rounding of that form carries no certificate, and the
+  staged flow none of its step.
+- The naming of the occurrences is held by
+  [tests](../tests/pulse/test_pulse_language.py) to the live grammar of
+  the staged law on two runs of its option of words, at a share of one
+  and with a write that reads the stages alone, and the second statement
+  of Proposition P5 to the checks of the engine on every word of up to
+  three instants. What the grammar admits of the words of the set
+  is counted on the runs of the [declared reading](PULSE_REST.md#pulse-rest-words),
+  at its media and numbers.
 - The coherence of a medium is held by [tests](../tests/pulse/test_pulse_coherence.py)
   to sums made by hand, to the medium that the remesh returns for a cut
-  and to two units that emit as one. What it reads on media at rest comes
-  from one look on pilot starts, and no declared reading holds it.
+  and to two units that emit as one. What it reads on media at rest is
+  held by the declared reading, on its 160 runs and no others.
 - What a medium does beyond the hold of one domain depends on its start
   and on the supplied numbers
   ([ledger](EMERGENCE_LEDGER.md#ledger-status)).

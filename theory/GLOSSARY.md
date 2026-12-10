@@ -90,8 +90,8 @@ IDs and update the definition/proof owner before changing its summary.
 - **Dependencies:** unit, emission, nodal-equation, clock
 - **Owner:** [Pulse foundations](PULSE_FOUNDATIONS.md#pulse-law); [the set as it stands](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands).
 - **Evidence:** [Evidence and limits](PULSE_FOUNDATIONS.md#pulse-evidence).
-- **Implementation:** [Canonical entry](../src/tnfr/pulse/law.py).
-- **Tests:** [The entry against the exact model of the set](../tests/pulse/test_pulse_law.py).
+- **Implementation:** [Canonical entry](../src/tnfr/pulse/law.py); [exact kernel](../src/tnfr/pulse/kernel.py).
+- **Tests:** [The entry against the exact model of the set](../tests/pulse/test_pulse_law.py); [the two executions against each other](../tests/pulse/test_pulse_kernel.py).
 - **Limits:** Nothing in it is compared with measurements. What a medium does beyond the hold of one domain depends on its start and on the supplied numbers. A part of a medium is a unit of the law on an even cut only.
 
 <a id="unit"></a>
@@ -191,10 +191,10 @@ IDs and update the definition/proof owner before changing its summary.
 - **Premises:** A relation is what the write remembers of the resonance of its two units.
 - **Dependencies:** unit, emission
 - **Owner:** [Coherence](PULSE_FOUNDATIONS.md#pulse-coherence).
-- **Evidence:** [Proposition P4 and the look](PULSE_FOUNDATIONS.md#pulse-coherence).
+- **Evidence:** [Proposition P4](PULSE_FOUNDATIONS.md#pulse-coherence); [the declared reading of media at rest](PULSE_REST.md#pulse-rest-outcome).
 - **Implementation:** [Reader of the share](../src/tnfr/pulse/readers.py).
-- **Tests:** [Sums by hand and the medium of a remesh](../tests/pulse/test_pulse_coherence.py).
-- **Limits:** It reads what the law has written, and a medium that is not written keeps what its start gave it. What it reads on media at rest comes from one look on pilot starts. It is not the read-out `C` of the engine.
+- **Tests:** [Sums by hand and the medium of a remesh](../tests/pulse/test_pulse_coherence.py); [the instrument of the declared reading](../tests/pulse/test_pulse_rest_reading.py).
+- **Limits:** It reads what the law has written, and a medium that is not written keeps what its start gave it. At rest the pairs that hold their full conductance give the parts of a medium, and a pair between two parts holds the weight of their lag, which can be nearly all of its full conductance: one declared reading, at its media and numbers. In a medium that moves the relations do not give the parts. It is not the read-out `C` of the engine.
 
 ## Supplied state and complete models
 

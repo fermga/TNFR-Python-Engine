@@ -154,6 +154,7 @@ from tnfr.pulse.emission import (
     set_capacity_by_total_conductance,
     write_floor_phases,
 )
+from tnfr.pulse.record import AGAIN, BREAK, FIRST, KEEP, TAKE, PulseInstant
 from tnfr.utils import edge_version_update, mark_dnfr_prep_dirty
 
 __all__ = [
@@ -329,6 +330,12 @@ class FloorResonanceResult:
     positive for a unit that rose and negative for an emitter. With
     ``births``, ``births`` lists the maker and the new unit of every birth
     of the exchange at which the run returned.
+
+    ``record`` holds for every instant what occurred at it, as the exact
+    kernel of :mod:`tnfr.pulse.kernel` records it: its emitters, what each
+    did with its period, the pairs that the write read and the steps of
+    the exchange. :mod:`tnfr.pulse.language` reads the words of a run from
+    it.
     """
 
     units: tuple[Any, ...]
@@ -348,6 +355,7 @@ class FloorResonanceResult:
     rates: tuple[float, ...] = ()
     exchanges: tuple[tuple[int, tuple[tuple[Any, float], ...]], ...] = ()
     births: tuple[tuple[Any, Any], ...] = ()
+    record: tuple[PulseInstant, ...] = ()
 
 
 def run_floor_resonance(
@@ -392,10 +400,13 @@ def run_floor_resonance(
     levels, before any of them rises. After the Emission stages of an event
     each pair of the medium with a unit that emitted, and not yet rewritten
     at that instant, takes the conductance
-    ``(1 - share) * conductance + share * full * weight``. An event at the
-    same time that includes a unit which already emitted there opens a new
-    instant. The capacity of a unit keeps its ratio to its total
-    conductance.
+    ``(1 - share) * conductance + share * full * weight``. An instant holds
+    the emissions of one time, each unit once. A unit that stands at its
+    level after an event and has not emitted at the instant emits in a
+    further event of it. One that has emitted is opened by no rise and
+    waits: when no other unit stands at its level the instant closes, and
+    it emits in the next one, at the same time. The capacity of a unit
+    keeps its ratio to its total conductance.
 
     With ``stage`` the stored phase of a unit that has emitted is written
     from its memory: the time since its last emission over the period that
@@ -618,6 +629,14 @@ def run_floor_resonance(
     # The words of the units: what the run recorded and what the grammar said.
     spoken: dict[Any, list[str]] = {unit: [] for unit in units}
     decisions: list[FloorGrammarDecision] = []
+    # What occurred at every instant, for the record that the kernel shares.
+    occurred: dict[int, dict[str, list[Any]]] = {}
+
+    def occurrences() -> dict[str, list[Any]]:
+        return occurred.setdefault(
+            counter["instant"], {"emitters": [], "outcomes": [], "writes": []}
+        )
+
     moves: dict[Any, list[float]] = {}
     present: dict[str, Any] = {"emitters": set(), "related": {}, "apart": set()}
 
@@ -906,7 +925,10 @@ def run_floor_resonance(
 
     def read(_live: Any, emitters: tuple[Any, ...]) -> bool:
         clock = _real(graph.graph.get("_t", 0.0), "graph clock")
-        if clock != context["clock"] or emitted.intersection(emitters):
+        if clock != context["clock"] or emitted.issuperset(emitters):
+            # Another time, or no unit at its level that has not emitted at
+            # this one: a new instant. While one that has not emitted stands
+            # at its level the instant goes on, and it emits in it.
             if owed():
                 # The instant that closed still owes its exchange: the run
                 # stops here, and the exchange acts before any flow.
@@ -953,21 +975,29 @@ def run_floor_resonance(
 
     def remember(event: FloorEmissionEvent) -> None:
         takers = []
+        noted = occurrences()
         for unit in event.targets:
             if unit not in own:
+                # Without a memory of emissions a unit decides nothing.
+                noted["emitters"].append(unit)
+                noted["outcomes"].append(FIRST)
                 continue
             since = last[unit]
+            outcome = FIRST if since is None else AGAIN
             if since is not None and event.time > since:
                 kept = event.time - since
                 if gate is None or kept >= (1.0 - gate) * own[unit]:
                     period[unit] = kept
                     keeps[unit] = False
                     takers.append(unit)
+                    outcome = TAKE
                 else:
                     counter["refusals"] += 1
                     returns = True
+                    outcome = KEEP
                     if period[unit] != own[unit]:
                         counter["breaks"] += 1
+                        outcome = BREAK
                         if words:
                             returns = ask(unit, Mutation, "break")
                             if returns:
@@ -978,8 +1008,11 @@ def run_floor_resonance(
                     else:
                         period[unit] = kept
                         counter["taken"] += 1
+                        outcome = TAKE
                     keeps[unit] = returns
             last[unit] = event.time
+            noted["emitters"].append(unit)
+            noted["outcomes"].append(outcome)
         if words and not rest:
             admitted = tuple(unit for unit in takers if ask(unit, Coherence, "take"))
             if admitted:
@@ -990,6 +1023,7 @@ def run_floor_resonance(
         phases = context["phases"]
         changes: list[tuple[Any, Any, float, float]] = []
         admitted: dict[Any, bool] = {}
+        noted = occurrences()
 
         def lowers(unit: Any) -> bool:
             if unit not in admitted:
@@ -1040,6 +1074,7 @@ def run_floor_resonance(
             elif gated and moved > _MOVED * fulls[(left, right)]:
                 counter["raised"] += 1
             changes.append((left, right, weight, value))
+            noted["writes"].append((left, right, weight, held, value))
             written.add((left, right))
             if words and not gated and abs(moved) > _MOVED * fulls[(left, right)]:
                 moves.setdefault(left, []).append(moved)
@@ -1083,6 +1118,7 @@ def run_floor_resonance(
                 max_events=1,
                 before_event=read,
                 pressure=1.0,
+                emitted=emitted,
             )
             if closing is not None and (result.interrupted or not result.events):
                 # The instant has closed: back to its close, exchange, and
@@ -1119,6 +1155,21 @@ def run_floor_resonance(
         transaction.restore_after_failure(graph, failure)
         raise
 
+    moved = dict(exchanges)
+    times: dict[int, float] = {}
+    for event, number in zip(events, instants):
+        times.setdefault(number, event.time)
+    record = tuple(
+        PulseInstant(
+            number=number,
+            time=times[number],
+            emitters=tuple(occurred[number]["emitters"]),
+            outcomes=tuple(occurred[number]["outcomes"]),
+            writes=tuple(occurred[number]["writes"]),
+            steps=moved.get(number, ()),
+        )
+        for number in sorted(times)
+    )
     return FloorResonanceResult(
         units=units,
         events=tuple(events),
@@ -1141,4 +1192,5 @@ def run_floor_resonance(
         taken=counter["taken"],
         rates=tuple(_capacity(graph, unit) / total(unit) for unit in units),
         exchanges=tuple(exchanges),
+        record=record,
     )
