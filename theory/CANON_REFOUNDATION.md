@@ -1,7 +1,7 @@
 # Refoundation of the canon: plan and record
 
-This document holds the plan by which the canon of the repository is
-refounded and marks each of its steps as done, in progress or open. The owner
+This document holds the plan by which the canon of the repository was
+refounded and marks each of its steps. Every step closed on 2026-12-10. The owner
 decided the refoundation on 2026-12-09, after a study of the foundations:
 "si, refunda el canon en todos los aspectos que comentas. haz un estudio y
 analisis previo para decidir el plan de ataque, memorizalo y crea un documento
@@ -196,8 +196,8 @@ A step is done when its last column holds and the checks named in
 | R12 | Program, record and ledger | The program, the record of the chain, the ledger and the findings say where the work stands at the close. | All | Done, 2026-12-09, for the state reached |
 | R13 | The public entry | The SDK and the command line run the law, with one example and its guide. | Link 1 | Done, 2026-12-09 |
 | R14 | Every engine owner classified | The architecture marks each package as canonical, instrument, earlier formalization or unconsumed, and the owners of the earlier formalization say so in their own text. | All | Done, 2026-12-09 |
-| R15 | Retirement by blocks | Each block of the earlier formalization that nothing canonical consumes leaves with its tests and its recovery record, after its imports, public consumers and evidence bindings are checked. The pillar records wait for the owner's word. | All | In progress. Checked, 2026-12-09: no module is left that nothing consumes. The owner asked for the retirement by blocks on 2026-12-10. Blocks 1 and 2 of 6 retired, 2026-12-10. The other four hang on blocks 5 and 6, whose conditions are the owner's |
-| R16 | Closing verification | The routine gate, the suites outside it, the documentation gate and the strict site pass on the final tree, and this plan is retired. | All | Run on 2026-12-09 for the state reached. The plan stays open with R15 |
+| R15 | Retirement by blocks | Each block of the earlier formalization that nothing canonical consumes leaves with its tests and its recovery record, after its imports, public consumers and evidence bindings are checked. The pillar records wait for the owner's word. | All | Done, 2026-12-10: two blocks of six retired. Four stay, each consumed by a retained owner, by the published interface or by the pillar evidence |
+| R16 | Closing verification | The routine gate, the suites outside it, the documentation gate and the strict site pass on the final tree, and this plan is retired. | All | Done, 2026-12-10: run again at the close |
 | R17 | The place of `pi`, asked by the owner on 2026-12-09 while the plan ran | The statement of the foundations says what the constants of the law are, where `pi` enters it and the earlier formalization, and what would make it a result. | E10 | Done, 2026-12-09: no constant of the law |
 
 <a id="refoundation-record"></a>
@@ -461,7 +461,7 @@ records the decision of its last stage and closes the open point of its
 third: the canon does not take the grammar as a gate. The main chapter of
 the line opens with the set as the reference law.
 
-### R15. Retirement by blocks (2026-12-09, in progress)
+### R15. Retirement by blocks (2026-12-09 and 2026-12-10)
 
 - *Checked.* Of the 401 source modules that the law does not execute,
   every one has an importer besides the initializer of its package, or a
@@ -554,8 +554,31 @@ the line opens with the set as the reference law.
   consumers first, blocks 5 and 6, and then what they consume, blocks 3
   and 4. Block 5 asks that the SDK lead with the reference law and a
   release that breaks the published interface, and block 6 touches the
-  pillar evidence. The retirement stops here until the owner decides on
-  those two.
+  pillar evidence. The retirement stopped there for the owner's decision
+  on those two.
+- *The decision on the other four, 2026-12-10.* Asked about them, the
+  owner wrote "procede en todos los casos como consideres mas coherente y
+  oportuno", and then approved what follows.
+  Block 6, the native relational flow, stays. The retention policy keeps
+  the reviewed evidence of the four pillars, their resolutions are
+  conditional results that hold for their model, and the canon already
+  scopes that flow as a declared model.
+  Block 5, the general operator runtime with the SDK and four commands,
+  is not retired by this plan. It is the published interface of the
+  package, and its retirement is a release that breaks that interface,
+  which the instructions leave to the owner's explicit request. Its first
+  condition is met: `tnfr.sdk` serves the declared run of the reference
+  law first, `PulseStudy` and `run_pulse_study`, a test holds that order,
+  and the guide leads with it.
+  Blocks 3 and 4 stay while what consumes them stays: the selector and
+  the Mutation gate for the study mechanisms, the parameter foundation
+  and other modules of `tnfr.physics` for the chapters.
+  The [architecture](../ARCHITECTURE.md#earlier-formalization-retained)
+  holds what stays of the earlier formalization and what would release
+  each part, so that this plan owns no guidance when it leaves the tree.
+- *Closed.* R15 does what its row asks: every block whose consumers could
+  be untangled left with its tests and its recovery record, and the rest
+  is consumed.
 
 ### R16. Verification of the state reached (2026-12-10)
 
@@ -577,6 +600,31 @@ else running.
   line endings of every file are those that it had.
 
 The verification is run again when R15 closes and the plan is retired.
+
+### R16 again. Closing verification (2026-12-10)
+
+Run in one sequence on the tree that closes R15, with nothing else
+running, from 11:14 to 12:10.
+
+- The routine gate: 15,362 passed and 196 skipped.
+- The whole tree collects: 21,898 tests, and no error.
+- The slow tests of the tree: 200 passed.
+- The suites outside the routine gate, on mathematics, physics and
+  research: 7,972 passed and 141 skipped.
+- The strict site builds. The documentation gate passes, with 6,186
+  references and the prerequisites at 4 of 4. `flake8` on the source, the
+  type check of its 453 modules, and `black` and `isort` on the whole tree
+  pass.
+- The mirror of the instructions is identical.
+
+Against the verification of the state reached, the routine gate holds 488
+tests fewer, the tree 492 and the suites outside the gate seven: those of
+the two retired blocks, less the tests that the review, the backend of the
+integrator and the lead of the SDK added.
+
+The program, the record of the chain, the ledger and the instructions say
+that the refoundation is closed in the commit that takes this plan out of
+the tree, as its first lines ask.
 
 ### Independent review (2026-12-10)
 
@@ -619,8 +667,8 @@ eight points was reproduced before it was acted on.
   arithmetic, and a time that is zero up to rounding. They hold to the
   last bit on the machine of the gates and differ by parts in ten to the
   sixteen on two of the four interpreters of the workflow. The three are
-  corrected in the tree, with a tolerance of one part in ten to the
-  twelve, and wait for a commit.
+  corrected, with a tolerance of one part in ten to the twelve, in commit
+  `1b4313a70bb326cfb2bbd8f248106f1acfb86e87`, which the owner asked to publish.
 - *Verified after the fixes.* The routine gate, run alone: 15,854 passed
   and 196 skipped, four tests more than at R16. The whole tree collects
   22,394 tests. The 59 tests of the package and of the command pass with
@@ -695,7 +743,8 @@ of units adds up to as one.
   [record](CHAIN_PROGRESS.md#chain-board) stay open.
 - It withdraws no theorem. A result of the earlier formalization holds for
   its model and says which model that is.
-- It commits, pushes and releases nothing. Those wait for the owner.
+- It releases nothing. The owner asked for its commits and its pushes on
+  2026-12-10, and a release waits for his explicit request.
 
 <a id="refoundation-how-to-mark"></a>
 ## How to mark a step

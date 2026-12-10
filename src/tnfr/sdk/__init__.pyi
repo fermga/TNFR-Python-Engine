@@ -1,6 +1,8 @@
 """Type stubs for tnfr.sdk module."""
 
 from ..dynamics.relational import RelationalExchangeModel as RelationalExchangeModel
+from ..pulse.study import PulseStudy as PulseStudy
+from ..pulse.study import run_pulse_study as run_pulse_study
 from .builders import TNFRExperimentBuilder as TNFRExperimentBuilder
 from .fluent import NetworkConfig as NetworkConfig
 from .fluent import NetworkResults as NetworkResults

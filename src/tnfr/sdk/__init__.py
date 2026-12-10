@@ -1,6 +1,11 @@
-"""SDK interfaces for declared TNFR graph construction, execution and observation.
+"""SDK interfaces for declared TNFR runs, graph construction and observation.
 
-``TNFR`` and ``Network`` provide the compact chainable interface;
+``PulseStudy`` and ``run_pulse_study`` come first: they declare one run of the
+reference law of the canon, the pulse law of :mod:`tnfr.pulse`, and return its
+report. The command ``tnfr pulse`` prints the same report.
+
+The other interfaces belong to the earlier formalization, a set of declared
+models. ``TNFR`` and ``Network`` provide the compact chainable interface;
 ``TNFRNetwork`` retains the configurable fluent workflows. ``StudySpec`` and
 ``run_study`` share finite operator recipes and JSON reports with the CLI.
 ``diagnose_network`` reads detached state with explicit field availability.
@@ -17,6 +22,7 @@ from typing import Any
 
 # One owner map supplies both discovery and lazy public dispatch.
 _EXPORT_GROUPS = {
+    "..pulse.study": ("PulseStudy", "run_pulse_study"),
     ".study": (
         "StudySpec",
         "StudyResult",

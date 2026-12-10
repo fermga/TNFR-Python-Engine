@@ -362,6 +362,19 @@ measure classifies the tree.
 | Earlier formalization | The general operator runtime: `dynamics/runtime.py`, `dynamics/selectors.py` with `selector.py`, `dynamics/coordination.py`, `dynamics/adaptation.py` and the Sense Index. Its public interfaces: `tnfr.sdk` and the commands `run`, `sequence`, `metrics` and `network`. The native relational flow: `dynamics/relational.py` and the relational modules of `tnfr.physics`, with the pillar evidence that binds them. | Declared models with their instruments. Their theorems hold for them, and they are not canonical dynamics. Each stays while a retained result, a public interface or a pillar record consumes it, and says in its own text what it is. |
 | Research options | `research/floor_assembly.py`, `research/floor_history.py` and the options of the modules of the law beyond the set. | Rules that the set as it stands does not hold. |
 
+<a id="earlier-formalization-retained"></a>
+On 2026-12-10 two parts of the earlier formalization left the tree, the
+adaptive services and the package of engines
+([record](theory/research/archive/README.md#earlier-formalization-2026-12-10)).
+Four parts stay, each for what consumes it:
+
+| Part | What consumes it | What would release it |
+| --- | --- | --- |
+| The general operator runtime, with `tnfr.sdk` and the commands `run`, `sequence`, `metrics` and `network` | The published interface of the package, which serves first the declared run of the reference law | A release that breaks that interface, at the owner's explicit request |
+| The study mechanisms of `tnfr.operators` and `tnfr.dynamics` that the [native operator dynamics](theory/NATIVE_OPERATOR_DYNAMICS.md) own | The selector of that runtime and the Mutation gate, which import them | The retirement of the runtime |
+| The chapters on forced support, on cycles and on form and phase, with their modules of `tnfr.physics` | The [parameter foundation](theory/NODAL_PARAMETER_FOUNDATIONS.md), which takes derivations from them, and other modules of `tnfr.physics` | Owners that no longer take those derivations or import those modules |
+| The native relational flow, with its chapters and the four pillar records | The reviewed pillar evidence, which the retention policy keeps | The owner's word on the pillars |
+
 ### Foundations
 
 - `tnfr.constants` separates canonical structural quantities from operational
@@ -406,7 +419,9 @@ measure classifies the tree.
 
 - `tnfr.core.exceptions` holds the exception hierarchy shared with the
   computational backends.
-- `tnfr.sdk` provides the supported Simple and fluent user interfaces.
+- `tnfr.sdk` serves first the declared run of the reference law
+  (`PulseStudy` and `run_pulse_study`, owned by `tnfr.pulse.study`) and
+  provides the Simple and fluent user interfaces of the earlier formalization.
 - `tnfr.cli` owns the `tnfr` console entry point. Its study commands
   delegate to `StudySpec` / `run_study`.
 - `tnfr.backends` holds graph-computation adapters for pressure and
