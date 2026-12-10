@@ -31,7 +31,11 @@ from tnfr.pulse.emission import (
     _real,
     write_floor_pressures,
 )
+from tnfr.pulse.record import PulseEvent, PulseRun
 from tnfr.pulse.resonance import FloorResonanceResult, _total
+
+#: The record of a run of the law, from the staged law or from the kernel.
+Run = FloorResonanceResult | PulseRun
 
 __all__ = [
     "AggregateUnit",
@@ -171,13 +175,13 @@ class RelationalCoherence:
         return self.held / self.full if self.full > 0.0 else None
 
 
-def _events(result: Any) -> tuple[FloorEmissionEvent, ...]:
-    if not isinstance(result, FloorResonanceResult):
+def _events(result: Any) -> tuple[FloorEmissionEvent | PulseEvent, ...]:
+    if not isinstance(result, (FloorResonanceResult, PulseRun)):
         raise TypeError("result must be the record of a run of the law")
     return result.events
 
 
-def emission_times(result: FloorResonanceResult) -> dict[Any, tuple[float, ...]]:
+def emission_times(result: Run) -> dict[Any, tuple[float, ...]]:
     """The times of the emissions of every unit, in order."""
     times: dict[Any, list[float]] = {unit: [] for unit in result.units}
     for event in _events(result):
@@ -187,7 +191,7 @@ def emission_times(result: FloorResonanceResult) -> dict[Any, tuple[float, ...]]
 
 
 def structural_frequencies(
-    result: FloorResonanceResult, *, since: float | None = None
+    result: Run, *, since: float | None = None
 ) -> dict[Any, float | None]:
     """The rate of the events of every unit over a run.
 
@@ -205,9 +209,7 @@ def structural_frequencies(
     return found
 
 
-def stages(
-    result: FloorResonanceResult, *, at: float | None = None
-) -> dict[Any, float | None]:
+def stages(result: Run, *, at: float | None = None) -> dict[Any, float | None]:
     """The stage of every unit: its place in its own cycle.
 
     The stage is the time since the last emission of the unit over the
@@ -234,7 +236,7 @@ def stages(
 
 
 def nodal_balance(
-    result: FloorResonanceResult,
+    result: Run,
     start_forms: Mapping[Any, float],
     start_time: float,
 ) -> dict[Any, NodalBalance]:
@@ -332,9 +334,7 @@ def as_one_unit(graph: Any, members: Iterable[Any]) -> AggregateUnit:
     )
 
 
-def parts_of(
-    result: FloorResonanceResult, *, since: float | None = None
-) -> tuple[tuple[Any, ...], ...]:
+def parts_of(result: Run, *, since: float | None = None) -> tuple[tuple[Any, ...], ...]:
     """The cut of a medium: the sets of units that share every emission.
 
     Two units are in one part when they emitted at the same instants of the
@@ -448,7 +448,7 @@ def relational_coherence(
     )
 
 
-def words_of(result: FloorResonanceResult) -> dict[Any, tuple[str, ...]]:
+def words_of(result: Run) -> dict[Any, tuple[str, ...]]:
     """The word of every unit: the stages that a run executed on it, in order.
 
     A unit that emits executes Emission (``AL``). When an instant has
@@ -461,16 +461,22 @@ def words_of(result: FloorResonanceResult) -> dict[Any, tuple[str, ...]]:
     The record has to be one of the set as it stands or of the law with
     its memory and no further option: a run with Reception, with the words
     of the named occurrences or with the making of units executes stages
-    that this reader does not list.
+    that this reader does not list. The exact kernel executes no stage: for
+    its record the word is the one that the staged law executes on the same
+    events.
     """
     events = _events(result)
     exchanged: dict[int, tuple[tuple[Any, float], ...]] = dict(result.exchanges)
     emitted: dict[int, list[Any]] = {}
     for event, instant in zip(events, result.instants):
-        if event.receivers or event.dissonant or event.coherences or event.stepped:
+        if isinstance(event, FloorEmissionEvent) and (
+            event.receivers or event.dissonant or event.coherences or event.stepped
+        ):
             raise ValueError("the run executed stages beyond those of the set")
         emitted.setdefault(instant, []).extend(event.targets)
-    if result.words or result.births or result.decisions:
+    if isinstance(result, FloorResonanceResult) and (
+        result.words or result.births or result.decisions
+    ):
         raise ValueError("the run executed stages beyond those of the set")
     words: dict[Any, list[str]] = {unit: [] for unit in result.units}
     for instant in sorted(set(emitted) | set(exchanged)):

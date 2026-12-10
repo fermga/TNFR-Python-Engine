@@ -57,7 +57,7 @@ from __future__ import annotations
 import math
 from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
+from typing import Any, Callable, Collection, Iterable, Iterator, Mapping, Sequence
 
 import networkx as nx
 
@@ -624,6 +624,7 @@ def run_floor_emission(
     consensus: float | None = None,
     pressure: float | None = None,
     cycle: float | None = None,
+    emitted: Collection[Any] | None = None,
 ) -> FloorEmissionResult:
     """Run the flow and execute Emission on each unit that reaches its floor.
 
@@ -706,6 +707,15 @@ def run_floor_emission(
     event, a consensus and an exchange then act on the units that did not
     emit at that instant. Every unit needs a held neighbor, and a unit may
     start at or below its floor.
+
+    ``emitted`` names the units that a caller holds as having emitted at the
+    present instant, in earlier events of it. An instant holds each unit
+    once. So an event is of the units at their floors that are not in
+    ``emitted``, and a further stage of it opens none that is: a unit of
+    ``emitted`` that stands at its floor waits, and emits in an event of
+    units of ``emitted`` alone, which the caller takes as another instant.
+    The collection is read after ``before_event`` and at every stage, so a
+    caller may change it in that hook and between two events.
 
     ``cycle`` declares the factor in ``(0, 1)`` that the registered
     Coherence writes on stored pressure. After the Emission stages of an
@@ -1168,6 +1178,13 @@ def run_floor_emission(
                 if before_event is not None and before_event(graph, targets):
                     interrupted = True
                     break
+                if emitted is not None:
+                    # An instant holds each unit once: the units that have
+                    # not emitted at it go first, and one that has waits
+                    # for an event of its own.
+                    fresh = tuple(node for node in targets if node not in emitted)
+                    if fresh:
+                        targets = fresh
                 stage = execute_pointwise_stage(
                     graph,
                     Emission(),
@@ -1188,7 +1205,9 @@ def run_floor_emission(
                     opened = tuple(
                         node
                         for node, margin in zip(units, margins(after + carried))
-                        if margin <= tolerance and node not in targets
+                        if margin <= tolerance
+                        and node not in targets
+                        and (emitted is None or node not in emitted)
                     )
                     if not opened:
                         break

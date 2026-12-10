@@ -17,7 +17,7 @@ from tests.example_protocol_helpers import load_example
 from tests.operators import _floor_emission_model as model
 from tests.operators import _floor_proportions as prop
 from tests.operators._floor_pressure_sweep import EVENTS_RATIO as RATIO
-from tnfr.pulse.study import TOPOLOGIES, PulseStudy, run_pulse_study
+from tnfr.pulse.study import EXECUTIONS, TOPOLOGIES, PulseStudy, run_pulse_study
 
 EXAMPLE = (
     Path(__file__).resolve().parents[2]
@@ -151,11 +151,17 @@ def test_the_example_reports_the_same_run(declared, capsys):
     _study, found = declared
     example = load_example(EXAMPLE)
     report = example.pulse_two_units()
+    # The example executes the registered stages and the study the closed
+    # form: the step of the flow of the first sets them apart.
     for unit, twin in (("a", "0"), ("b", "1")):
         assert report["emissions"][unit] == pytest.approx(
-            found["report"]["emissions"][twin], abs=1e-9
+            found["report"]["emissions"][twin], abs=1e-6
         )
         assert report["words"][unit] == found["report"]["words"][twin]
+    exact = example.pulse_two_units("exact")
+    for unit, twin in (("a", "0"), ("b", "1")):
+        assert exact["emissions"][unit] == found["report"]["emissions"][twin]
+    assert 0.0 < example.apart(report, exact) < 1e-7
     assert report["coherence"]["at_start"] == 0.0
     assert report["parts"]["cut"] == [["a", "b"]]
 
@@ -167,4 +173,35 @@ def test_the_example_reports_the_same_run(declared, capsys):
         "Coherence of the medium: 0.00 -> 1.00",
         "Word of a: VAL IL AL SHA AL AL AL",
         "Word of b: AL SHA VAL IL AL AL AL",
+        "In closed form: the same emissions, parts and words (emissions within 5e-09)",
     ]
+
+
+def test_a_study_declares_how_the_law_runs():
+    """In closed form unless it asks for the registered stages."""
+    exact = PulseStudy(units=2, horizon=1.2, full=0.1, share=1.0, stages=(0.0, 0.1))
+    staged = PulseStudy(
+        units=2,
+        horizon=1.2,
+        full=0.1,
+        share=1.0,
+        stages=(0.0, 0.1),
+        execution="stages",
+    )
+    assert EXECUTIONS == ("exact", "stages") and exact.execution == "exact"
+    assert exact.to_dict()["step"] is None and staged.to_dict()["step"] == 0.02
+    first, second = run_pulse_study(exact), run_pulse_study(staged)
+    assert first["study"]["execution"] == "exact"
+    assert second["study"]["execution"] == "stages"
+    for unit in ("0", "1"):
+        assert len(first["report"]["emissions"][unit]) == 1
+        assert first["report"]["emissions"][unit] == pytest.approx(
+            second["report"]["emissions"][unit], abs=1e-6
+        )
+    assert first["report"]["words"] == second["report"]["words"]
+    ((left, right, relation),) = first["report"]["relations"]
+    ((other_left, other_right, twin),) = second["report"]["relations"]
+    assert (left, right) == (other_left, other_right) == (0, 1)
+    assert relation == pytest.approx(twin, abs=1e-6)
+    with pytest.raises(ValueError, match="execution must be one of"):
+        PulseStudy(units=2, horizon=1.0, full=0.1, share=1.0, execution="fast")

@@ -95,6 +95,7 @@ ownership. The catalog and compatibility routes below are generated.
 | [The parts of a medium as units in the floor rule set](FLOOR_PARTS.md) | Maintained technical chapter |
 | [The rules that the floor rule set lacks](FLOOR_RULES.md) | Maintained technical chapter |
 | [The numbers that the floor rule set receives by hand](FLOOR_NUMBERS.md) | Maintained technical chapter |
+| [The coherence and the words of a medium at rest](PULSE_REST.md) | Maintained technical chapter |
 
 ## Diagnostics and geometry
 

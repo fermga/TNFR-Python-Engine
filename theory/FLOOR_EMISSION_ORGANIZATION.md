@@ -70,7 +70,10 @@ Dissonance, the exchange read on the relations in place of the pairs,
 and the [making of a unit](FLOOR_HISTORY.md#floor-rule-history-not-adopted)
 at an Expansion. The
 [words](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-grammar-words) of the law
-name its occurrences as operators and change nothing in what it does.
+name its occurrences as operators and change nothing in what it does. That
+option excludes the proportions and the exchange. On the set as it stands
+the same occurrences are named on the record of a run, by a
+[reader](PULSE_FOUNDATIONS.md#pulse-named-words) that executes nothing.
 With the grammar as a
 [gate](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-grammar-gate) a refused
 occurrence does not act, and nothing in the set says which of the two
@@ -110,10 +113,31 @@ that of Resonance ([holding](#floor-rule-holding)) and the nested node of
 Self-organization ([levels](#floor-rule-levels)). No rule of the set comes
 from those executions.
 
-**The law in the engine and the exact models.** The declared tables of
-the line run on exact models, which execute no engine code, and the
+**The law in the engine and the exact models.** The engine holds two
+executions of the set as it stands, which write one record. The staged
+one, `run_pulse`, executes the emissions and the exchange through
+registered stages under the live grammar, and keeps the memory, the gate
+and the write as rules of the law. The
+[exact kernel](PULSE_FOUNDATIONS.md#pulse-kernel), `run_pulse_exact`,
+runs the same law in closed form, with no stage and no step of the flow,
+and locates each first crossing by a search that cannot step over one in
+exact arithmetic: its rounding carries no certificate. They agree on the
+media that both run, within the error of the step of the staged flow,
+either continues a run of the other, and the two leave on the graph the
+same forms, capacities, relations, clock, stored phases and stored
+pressure. An instant holds the emissions of one time, each unit once,
+in both. A unit that has not emitted at the instant and comes to stand at
+its level emits in it. No rise opens again a unit that has emitted at
+it, and one that stands at its level again emits in another instant of
+the same time. That happens where the pairs of a unit hold several times
+its sink conductance in all, as on a medium of 64 units of which every
+pair can relate at a full conductance of 0.3.
+
+The declared tables of the line before 2026-12-10 ran on exact models,
+which are test modules and execute no engine code, and the
 laws agree with them on the declared short cases of each
-chapter. The law of the write keeps its defaults, so the set as
+chapter. The kernel agrees with the exact model of the set on every
+declared case on which the two were run. The law of the write keeps its defaults, so the set as
 it stands is `run_floor_resonance` with `stage`, a `gate` of a quarter
 turn, `rhythm`, `proportion` and an `exchange` at the registered rise,
 and a medium of domains adds the `exchange_steps` of its remesh. The
@@ -128,7 +152,7 @@ bounds that product and not the rate, and the registered one is `2 pi`
 in the configured unit of time. The owner decided on 2026-12-09 that the
 preparation of the set declares no ceiling: a graph that
 `prepare_floor_units` prepares holds `VF_MAX` at infinity, and a remesh
-keeps the rails of its graph. A graph that declares finite rails
+keeps the rails of its graph and its bounds of form. A graph that declares finite rails
 otherwise is refused an exchange that would cross one, before the stages
 of that exchange. Two readers of the engine need a finite ceiling and do
 not run on a prepared graph: the invariant check of the bounds of

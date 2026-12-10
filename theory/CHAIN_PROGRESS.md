@@ -53,11 +53,11 @@ premises. *Obstructed*: a proof or a counterexample closes it against.
 | Obligation | State | What the set has | The wall | What would decide it |
 | --- | --- | --- | --- | --- |
 | E1. Rates | In part | With an [exchange of capacity](FLOOR_RATES.md#floor-rule-rates) on the pairs of the medium every declared run reaches one rhythm from every start, between the geometric mean of its rates, which the exchange keeps, and the fastest of them (Proposition 49 and its [reading](FLOOR_RATES.md#floor-rule-rates-outcome)). Counted on the circle of a pair, as the reading of proportions counts a stage, the exchange keeps a whole proportion of two units, in 195 declared runs of 200 (Proposition 59 and its [reading](FLOOR_PROPORTIONS.md#floor-rule-proportions-outcome)). On an even cut the exchange of the parts keeps the product of their rates, each to the power of its size, and the smaller of two parts takes the more steps (Proposition 62). The rule of the exchange leaves one number, its rise, once a pair keeps its product, and a unit that holds no relation lives one unit of its own time in a period, so that its capacity is its rhythm in the mean of a cycle ([Proposition 63](FLOOR_RULES.md#floor-rule-survey)). Where no unit of a settled medium holds a relation its rhythm is at least the geometric mean of its rates and at most the largest rate that one unit reaches in a cycle, and the 239 declared runs that rest at fifteen points of the four numbers have one rhythm each, at that mean or above ([Proposition 64](FLOOR_NUMBERS.md#floor-rule-numbers) and its [reading](FLOOR_NUMBERS.md#floor-rule-numbers-outcome)). | The start moves that rhythm by 0.7 percent in the median and by 13 at most, and the rates come to rest only where the medium emits as one. Neither the rise nor the reading of the exchange is derived, and on the relations the rates stay a supplied premise. The two readings part on what moves: under one rhythm no turn keeps going, and a pair whose units hold two rhythms carries one at every beat (Proposition 54 and its converse). On the pairs the rate of a unit counts the turns around it, and on the relations a current keeps going across the pairs that hold no relation (Proposition 55 and its [reading](FLOOR_CURRENTS.md#floor-rule-currents-outcome)). A rate that is pushed is spread over the medium in steps, at the pace of the turns around its unit, and the rhythm that the medium takes after it is not derived (Proposition 56 and its [reading](FLOOR_CURRENTS.md#floor-rule-pushes-outcome)). No reading of the exchange at hand keeps three rhythms in proportion with the rates as a state, and the count on the circle of a pair is a premise as the others are. Inside a part no unit whose rate differs from the rhythm has a capacity equal to its rhythm, and the rates there are those of the start (Proposition 63). | The ratios at which the rates of a set come to rest, and a derivation of the reading of the exchange from the write. |
-| E2. Identity | In part | Parts of close rates joined by pairs of the medium, forms that are a function of the memory, and two edges for a unit beside a set. From the edges, a reach that bounds every rhythm and units that keep one rhythm from every start (Proposition 48 and its [reading](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-starts)). A part of an even cut is a unit of the law with numbers of its own, and a part of a cut that is not even is not defined without the parts around it (Proposition 62 and its [reading](FLOOR_PARTS.md#floor-rule-parts-outcome)). | With supplied rates the identity of an organization is not acquired from every start: from six starts every unit keeps one rhythm in 92 cells of 216. The edges fix 37 units in a hundred, and nothing selects between two organizations. With the exchange on the pairs a medium has one rhythm, kept from six starts in 115 cells, and the start decides into how many parts it is cut. In a settled medium the cut and the place of the rates fix the lags, in 109 declared groups of 109. At the solution of every declared settled run a small difference dies, and it grows at every other admitted solution read (Proposition 51 and its [reading](FLOOR_TIME.md#floor-rule-passage-outcome)), which is proved for parts alone on a complete medium and for every connected medium none of whose units holds a relation (Proposition 60). One settled medium and one push of eight steps up end in two organizations or more, by the instant at which the push falls, in 34 declared runs of 59 (Proposition 57 and its [reading](FLOOR_FREQUENCIES.md#floor-rule-instants-outcome)). On three pilots of 80 runs a finer step of the exchange, or units brought nearer to alike, leaves fewer cuts, and none on a medium of few pairs where every unit takes the pace at which it is made to emit: a lead that the cuts of the record are held by the supplied rise and by the rates of the start ([pilots](FLOOR_RULES.md#floor-rule-survey-pilots)). | Where a unit stands inside its reach, an organization against a perturbation of a stated size, and why a difference dies where the law comes to rest. On 280 declared runs the cut of a medium moves with each of three supplied numbers: a finer step of the exchange, a larger full conductance or a longer reach of the weight leaves fewer parts and more media that emit as one, with no function that a statement gives (Proposition 64 and its [reading](FLOOR_NUMBERS.md#floor-rule-numbers-outcome)). What the record reads of a cut is read at one point of those numbers, and names it. |
+| E2. Identity | In part | Parts of close rates joined by pairs of the medium, forms that are a function of the memory, and two edges for a unit beside a set. From the edges, a reach that bounds every rhythm and units that keep one rhythm from every start (Proposition 48 and its [reading](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-starts)). A part of an even cut is a unit of the law with numbers of its own, and a part of a cut that is not even is not defined without the parts around it (Proposition 62 and its [reading](FLOOR_PARTS.md#floor-rule-parts-outcome)). At rest the relations tell the parts: every pair inside a part holds its full conductance and a pair between two parts the weight of their lag, so the pairs that hold their full conductance, read alone, give the cut, in the 134 runs at rest of 160 declared ones (Proposition P4 and its [reading](PULSE_REST.md#pulse-rest-outcome)). | With supplied rates the identity of an organization is not acquired from every start: from six starts every unit keeps one rhythm in 92 cells of 216. The edges fix 37 units in a hundred, and nothing selects between two organizations. With the exchange on the pairs a medium has one rhythm, kept from six starts in 115 cells, and the start decides into how many parts it is cut. In a settled medium the cut and the place of the rates fix the lags, in 109 declared groups of 109. At the solution of every declared settled run a small difference dies, and it grows at every other admitted solution read (Proposition 51 and its [reading](FLOOR_TIME.md#floor-rule-passage-outcome)), which is proved for parts alone on a complete medium and for every connected medium none of whose units holds a relation (Proposition 60). One settled medium and one push of eight steps up end in two organizations or more, by the instant at which the push falls, in 34 declared runs of 59 (Proposition 57 and its [reading](FLOOR_FREQUENCIES.md#floor-rule-instants-outcome)). On three pilots of 80 runs a finer step of the exchange, or units brought nearer to alike, leaves fewer cuts, and none on a medium of few pairs where every unit takes the pace at which it is made to emit: a lead that the cuts of the record are held by the supplied rise and by the rates of the start ([pilots](FLOOR_RULES.md#floor-rule-survey-pilots)). Two parts can rest 0.0024 of a turn apart and hold 0.99 of a full conductance between them, so a level of 0.99 of the full conductance does not read every cut, and nothing gives a least lag of two parts. In a medium that moves the relations do not give the parts ([reading](PULSE_REST.md#pulse-rest-cut)). | Where a unit stands inside its reach, an organization against a perturbation of a stated size, and why a difference dies where the law comes to rest. On 280 declared runs the cut of a medium moves with each of three supplied numbers: a finer step of the exchange, a larger full conductance or a longer reach of the weight leaves fewer parts and more media that emit as one, with no function that a statement gives (Proposition 64 and its [reading](FLOOR_NUMBERS.md#floor-rule-numbers-outcome)). What the record reads of a cut is read at one point of those numbers, and names it. |
 | E3. Time | In part | A unit alone has a rhythm equal to its rate, and a set that emits as one shares one rhythm. A rhythm is read with a width and no instant is fixed ([difference](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-difference)). Under the exchange on the pairs a whole medium shares one rhythm, and the rate of a unit is a function of counts of emissions ([rates](FLOOR_RATES.md#floor-rule-rates-outcome)). The law reads its parameter in four ratios only. In a settled medium the counts of the emissions are a time: every unit reads it on itself, two units compare it through their lag, which a relation between them holds within a quarter of a period, and the gaps solve a law in which the parameter does not appear (Proposition 50 and its [reading](FLOOR_TIME.md#floor-rule-time-outcome): 393 settled runs of 555, with the lags of a cut shared by its starts in 103 groups of 111). | A medium that does not settle, 162 declared runs of 555, most of them with units that refuse the period: there the memory reads durations of the parameter. On a torus the 23 such media that were read repeat themselves after a long cycle, whose count is a time (Proposition 54 and its [reading](FLOOR_WINDINGS.md#floor-rule-cycles-outcome)), and the moving runs of the rings and of the other media were not read for one. A medium with a current of turns has no common time: with supplied rates all 72 declared runs of a torus hold several rhythms. A count is a time up to one scale inside one medium, and no rule compares the counts of two media. | The law of a medium whose units hold their own period, written in counts, and a medium of media under the exchange. |
 | E4. Nearness | Premise | The write relates two units whose stages and periods are close. In a settled medium in which every pair can relate, two units hold a relation exactly when their lags stand less than the reach of the weight apart on one circle. Two units of a piece then stand six steps apart at the most at the registered quarter turn, whatever the number of units, so the relations that the law writes make no distance that grows and have no dimension. On 160 declared runs of complete media of 12 to 96 units no two units of a piece stand more than four steps apart, and with supplied rates every piece is a set of one step (Proposition 58 and its [reading](FLOOR_NEARNESS.md#floor-rule-nearness-outcome)). On a supplied medium the steps along the relations are at least those of the medium. Read on the circle of a pair, the cycle of its quicker unit, the write holds two units in a whole proportion with supplied rates: several rhythms in one organization, joined within five steps at 12, 24 and 48 units. A write that reads any number of circles within a fixed reach bounds the steps by the reach, whatever the number of units (Proposition 59 and its [reading](FLOOR_PROPORTIONS.md#floor-rule-proportions-outcome)). That write is the write of the set since 2026-12-09 ([adopted](FLOOR_PROPORTIONS.md#floor-rule-proportions-adopted)). A history in which a unit makes a unit at each Expansion of the exchange writes, under the rule that the operators give, trees on its first medium: no cycle, steps within those of the first medium plus twice the deepest generation, and on 48 declared histories to 512 units a deepest generation within four times the logarithm of the units. Where the write holds a new unit in the phase of its maker a history ends by itself, in 11 of 24 (Proposition 61 and its [reading](FLOOR_HISTORY.md#floor-rule-history-outcome)). A write that relates every two units within a reach on circles writes as many dimensions as it reads circles at the most, and leaves a unit a bounded number of pairs only if its reach narrows: the write of the set reads one circle (Proposition 63). | The pairs of a medium with a cycle are supplied. No write that reads circles within a fixed reach can supply them, a second phase included, and a history under the rule that the operators give writes no cycle: the rings, the torus and the media of few pairs of the readings are premises. A copy closes a medium on itself and an insertion lengthens it in one dimension, and neither is the rule of an operator. The bounds of the write are proved for media whose units keep their periods and observed for those that move, up to 96 units, and the steps of a history are read to 512 units, where a logarithm is not told from a small power. | The obligation is met with a supplied medium, a premise that every later step names. What would move it: a birth that shares some of the pairs of its maker and hands others over, by a rule that reads what a unit keeps, stated against Expansion and Self-organization. None is at hand. A reach that narrows as a medium fills was not taken: it would be a number with no operator behind it. The making of a unit is [not adopted](FLOOR_HISTORY.md#floor-rule-history-not-adopted) into the set. |
 | E5. Bound | In part | A difference passes from unit to unit along the relations, through the flow and at the emissions (Proposition 47). Between two parts that hold no relation it passes at an emission, a quarter of a period after the last one or more: four parts in a period at the most, the reciprocal of the quarter of the gate. In the 175 declared settled runs of that kind of six media the shortest passage takes 0.256 of a period (Proposition 51 and its [reading](FLOOR_TIME.md#floor-rule-passage-outcome)), and in the 16 of a torus a part `k` parts away first moves `k` quarters later or more. A unit that holds no relation takes at each emission of `p` of its pairs the share `1 - g ** -p` of the move that reaches it: an average whose weights, drift and spread the rise fixes, so an influence does not grow and its bulk spreads as the root of the time. Inside a set of related parts the flow passes a difference at once, by at most `(c t) ** k / k!` of it through `k` relations, and the units of a part move as one. In the end every emission holds one common move, in 2,111 declared lowerings of 2,124 (Proposition 60 and its [reading](FLOOR_INFLUENCE.md#floor-rule-influence-outcome)). | The law has no largest rate in the steps of its medium: inside a set of related parts nothing bounds the first of a difference, and a part of any size moves at one instant. How fast the bulk of a difference arrives where parts hold relations is read on three counts of parts and not derived. The medium and the quarter of the gate are supplied. The rates hold no state beyond the counts of the emissions, so the law of units with no relation is of the first order in their count clocks: this wall, that of an answer with no weight under E7 and that of the places that rest under E6 are one (Proposition 63). | A rate in the steps of a medium would need a premise that the law does not have and that the founding document does not ask: parts of a bounded reach that hold no relation, or a relation that carries with a delay. The works at hand name three states of a rate that would change the order of the law, an inertia, a delay and a recovery, and each adds a number ([candidates](FLOOR_RULES.md#floor-rule-survey-candidates)). For the bulk: the average of a part that holds relations, or media of many small parts. |
-| E6. Objects | In part | Sets that persist, with an identity under study. A settled medium holds its state against a small difference, and its parts have a phase, their lag. It holds whole numbers, the windings of its lags: one turn in 39 settled rings of 148, and faces that wind, in pairs of opposite sense, in 31 of the 59 settled runs of a torus. They are held as the state is, and a push that keeps the cut keeps them (Proposition 52 and its [reading](FLOOR_WINDINGS.md#floor-rule-windings-outcome)). On the way of a medium to rest the windings of its stages are followed at every instant: a turn is carried along the boundary between two parts, places hop between the faces where three parts meet, and pairs of opposite sense are made and undone (Proposition 53 and its [reading](FLOOR_WINDINGS.md#floor-rule-moves-outcome) of 552 pushes). A medium that does not settle repeats itself after a long cycle, in which four media of 23 make and undo a pair of places at the pace of the cycle (Proposition 54 and its [reading](FLOOR_WINDINGS.md#floor-rule-cycles-outcome)). Where two rhythms meet a pair carries the difference of the emissions of its two units, the currents go around the sets of one rhythm, and with supplied rates places travel across a torus (Proposition 55 and its [reading](FLOOR_CURRENTS.md#floor-rule-currents-outcome) of 144 runs). A part moves as one, with one unit, the one at its level, that sets its instant, and a difference leaves a set of related parts only at an emission and as an average (Proposition 60 and its [reading](FLOOR_INFLUENCE.md#floor-rule-influence-outcome)). Under the rule of the mother a history that ends leaves a set that emits as one, of 10 to 22 units from two units and of 78 to 128 from a ring, with a relation on each pair that was written, and what a history adds holds no winding (Proposition 61 and its [reading](FLOOR_HISTORY.md#floor-rule-history-outcome)). On a medium of few pairs a part is an inside that keeps its rates and a boundary that steps at the emissions of its neighbours (Proposition 62 and its [reading](FLOOR_PARTS.md#floor-rule-parts-outcome)). | Under one rhythm a place lasts and rests: it moves with the cut, and only while a medium comes to rest. With several rhythms it travels and lasts 19 periods at the most, since a turn stays on a face only while the counts of its units stay together, and units that emit alone show the same motion. No law that was read holds a place that travels and lasts without end. The places are alike only in their whole number, the start decides whether and where a medium winds, and nothing is read of how two act on each other beyond the pairs that a chain makes or undoes. A part of a medium of few pairs is no unit of the law: nothing says what holds it, nor by what law it emits, and a third of such parts would not emit as one alone. | Whether two sets of nearly one rhythm hold a place that lasts many periods and still moves. The places, the currents and the pushes are read on a torus whose pairs are supplied (Proposition 58). |
+| E6. Objects | In part | Sets that persist, with an identity under study. A settled medium holds its state against a small difference, and its parts have a phase, their lag. It holds whole numbers, the windings of its lags: one turn in 39 settled rings of 148, and faces that wind, in pairs of opposite sense, in 31 of the 59 settled runs of a torus. They are held as the state is, and a push that keeps the cut keeps them (Proposition 52 and its [reading](FLOOR_WINDINGS.md#floor-rule-windings-outcome)). On the way of a medium to rest the windings of its stages are followed at every instant: a turn is carried along the boundary between two parts, places hop between the faces where three parts meet, and pairs of opposite sense are made and undone (Proposition 53 and its [reading](FLOOR_WINDINGS.md#floor-rule-moves-outcome) of 552 pushes). A medium that does not settle repeats itself after a long cycle, in which four media of 23 make and undo a pair of places at the pace of the cycle (Proposition 54 and its [reading](FLOOR_WINDINGS.md#floor-rule-cycles-outcome)). Where two rhythms meet a pair carries the difference of the emissions of its two units, the currents go around the sets of one rhythm, and with supplied rates places travel across a torus (Proposition 55 and its [reading](FLOOR_CURRENTS.md#floor-rule-currents-outcome) of 144 runs). A part moves as one, with one unit, the one at its level, that sets its instant, and a difference leaves a set of related parts only at an emission and as an average (Proposition 60 and its [reading](FLOOR_INFLUENCE.md#floor-rule-influence-outcome)). Under the rule of the mother a history that ends leaves a set that emits as one, of 10 to 22 units from two units and of 78 to 128 from a ring, with a relation on each pair that was written, and what a history adds holds no winding (Proposition 61 and its [reading](FLOOR_HISTORY.md#floor-rule-history-outcome)). On a medium of few pairs a part is an inside that keeps its rates and a boundary that steps at the emissions of its neighbours (Proposition 62 and its [reading](FLOOR_PARTS.md#floor-rule-parts-outcome)). At rest the parts of a medium are read on its relations alone: they are what its whole pairs join ([reading](PULSE_REST.md#pulse-rest-cut)). | Under one rhythm a place lasts and rests: it moves with the cut, and only while a medium comes to rest. With several rhythms it travels and lasts 19 periods at the most, since a turn stays on a face only while the counts of its units stay together, and units that emit alone show the same motion. No law that was read holds a place that travels and lasts without end. The places are alike only in their whole number, the start decides whether and where a medium winds, and nothing is read of how two act on each other beyond the pairs that a chain makes or undoes. A part of a medium of few pairs is no unit of the law: nothing says what holds it, nor by what law it emits, and a third of such parts would not emit as one alone. | Whether two sets of nearly one rhythm hold a place that lasts many periods and still moves. The places, the currents and the pushes are read on a torus whose pairs are supplied (Proposition 58). |
 | E7. Resistance | In part | A slower unit emits as one with a faster set down to the hold edge, and apart from it emits above its own rate (Proposition 48). A place has no pace of its own: the turns that a pair carries follow the difference of the rhythms of its two units within a bound, so what would change its motion is what changes a rhythm (Proposition 55). A medium holds a unit against a push on its rate between two edges that are solved beforehand, and with the exchange on the pairs it takes a push beyond an edge back in whole turns, each a turn of steps. The edges are ratios and the count is in steps, so the answer does not depend on the rhythm beyond the clock: the least change of a rate that lets its unit go is a share of that rate (Proposition 56 and its [reading](FLOOR_CURRENTS.md#floor-rule-pushes-outcome) of 1,224 cases). A lowering of one unit leaves every emission of a settled medium with one common move, in 2,111 declared lowerings of 2,124, and one unit of each part, the one at its level, leaves most of it: 0.79 of the common moves of a run in the median, over 59 declared runs (Proposition 60 and its [reading](FLOOR_INFLUENCE.md#floor-rule-influence-outcome)). | The count is told between two bounds only, and which one a push meets is not derived: on a torus that emits as one the medium and the push fix it in 42 declared pushes of 44, at whatever instant the push falls (the [reading](FLOOR_FREQUENCIES.md#floor-rule-instants-outcome) of Proposition 57). The answer is no delay and no weight: the turns follow the emissions as they come. With supplied rates a push beyond an edge is never taken back. The edges are solved for one unit in a medium of equal units, and the answer of a part pushed as one is not read. What a unit leaves is read and not derived, and a lowering and a raising are not answered alike where two parts hold a relation. | Which bound a push meets, from the medium and the push, and the same push on a part taken as one. |
 | E8. Scale | In part | A set of equal units is a unit of the same law (Proposition 19). A domain of unequal units is one with an error (Propositions 45 and 46). With supplied rates and the reading of proportions one organization holds several rhythms: three rungs in 20 declared runs of 20, and four in 15 of 20 (Proposition 59 and its [reading](FLOOR_PROPORTIONS.md#floor-rule-proportions-outcome)). Under the exchange a part takes, at an emission of another, as many steps as each of its units has pairs with it. Where every unit of a part has as many, an even cut, the medium of the parts is a medium of the same law, with a size for each part, a count for each pair and a level of its own: for every state where the units of a part are alike, and at the rest of the inside of each part where they are unlike and the parts hold no relation. That law is kept from the parts to their sets: sizes add, counts add and inverse rates add. On 240 declared runs the parts give the instants of their medium in 111 even cuts of 111 with no relation between parts, through 686 pushes of a part as one and in 16 sets of parts of 16, and the period within `5.1e-3` in 19 cuts with related parts (Proposition 62 and its [reading](FLOOR_PARTS.md#floor-rule-parts-outcome)). Under a share reading of the exchange, in which a step is divided by the pairs of the unit that takes it, no unit and no part moves by more than one step, and the steps of a medium of parts are those of the same reading at every level (Proposition 63). | The numbers do not come to rest: the steps of a part are the pairs of its units outside it, which grow with the parts where every pair can relate and fall with their size on a medium of few pairs. No settled cut of a ring, a torus or a regular medium is even, in 40 declared cuts of 40: a part there holds units inside it that keep their rates and units at its boundary that step, 35 such parts of 110 would not emit as one alone, and the parts taken as units lose the cut or miss the period. What a part with its own level misses where parts hold a relation is read and not derived, and nothing proves that the inside of a part comes to its rest. At the registered rise, above 16 units no run of a medium in which every pair can relate settled in several parts. At a quarter and at a half of that step the complete medium of 24 units does, in six declared runs of eight ([numbers](FLOOR_NUMBERS.md#floor-rule-numbers-outcome)). | What holds a part of a medium of few pairs and by what law it emits: on pilots it is the unlikeness of the rates of its start ([outcome](FLOOR_RULES.md#floor-rule-survey-outcome)). Which reading of the exchange the set takes: on a medium whose units have as many pairs each the share reading is a finer step, and a finer step leaves fewer parts (Proposition 64). For the even cuts: what a part reads of another through a relation, and media in which every pair can relate above 16 units. |
 | E9. Statistics | In part | A difference grows in nearly half of the declared runs, so an instant is not predicted. A push on a rate comes from outside the law, so the instant of the period at which it falls is free, and the answers of one medium to one push are a function on a circle. A medium that emits as one, and a push of one step, give one answer at every instant read: 110 declared pushes of 112, and 114 of 118. A push of eight steps up meets two answers or more in 34 settled runs of 59. There a reader of the medium and of the push can tell frequencies: the first answer holds half the instants or more in 52 runs, and a grid of 24 instants gives its share within a tenth in 11 cases of 12 (Proposition 57 and its [reading](FLOOR_FREQUENCIES.md#floor-rule-instants-outcome)). What a medium keeps of a difference depends on the unit that was lowered, and three to 13 units of 36 leave nine tenths of it (Proposition 60 and its [reading](FLOOR_INFLUENCE.md#floor-rule-influence-outcome)). | No statement gives a frequency without a run, and the reading finds no rule for them. They rest on a premise: a push falls in one stretch of the period as often as in another. The instants of change grow with a power of 0.60 of the grid, so knowing the instant better helps slowly, and that power is not derived. One torus, whose pairs are supplied, and pushes on one unit. | A rule for the frequencies from what a reader of the medium holds, and the power from the growth of a difference in the states that the runs pass. For two units the share of the starts that end as one follows from the step with no run ([the steps of a pair](FLOOR_RATES.md#floor-rule-rates)), and it does not reach a medium: the number of parts of a medium follows from no statement. For a pair the exchange holds two units apart with no relation inside a window of ratios that the quarter turn fixes, half the starts at a coarse step, and 30 declared pairs of 60 are held so in five cells (Proposition 64). |
@@ -105,6 +105,9 @@ premises. *Obstructed*: a proof or a counterexample closes it against.
 | [36. What the supplied numbers of the set fix](#step-36) | Closed | 2026-12-09 | E10, with E2, E8 and E9 | Asked by the owner. The law reads five numbers, of which the identity of capacity and rhythm gives one and a settled medium does not read another. The rise, the full conductance and the quarter turn are three tolerances of a rate, and no identity gives one of them. On 280 declared runs each orders the cut of a medium, from one part to more than twenty, with no function that a statement gives, and on 960 declared pairs the exchange holds apart, with no relation, the pairs inside a window that the quarter turn fixes. What stands at every value read is one rhythm at the mean of the rates or above. No number leaves the list, and the readings of the record name their point. |
 | 37. [Whether one tolerance can stand for three](RESEARCH_PROGRAM.md#research-current-question) | In progress | | E10, with E2 | Selected at the closing of step 36 and not started. It waited while the canon was refounded and is the active question again since 2026-12-10. The founding document names one tolerance between two frequencies that couple. On the line of the four numbers where the tolerance of the exchange, that of the wave and that of the gate are one, whether the declared media still settle and are cut, and what that one number then orders. |
 | [38. The refoundation of the canon](#step-38) | Closed | 2026-12-10 | Link 1, with E1, E2, E6, E8 and E10 | Decided by the owner on 2026-12-09, after a study of the foundations. The canon rests on the [pulse foundations](PULSE_FOUNDATIONS.md): the nodal equation is a balance of events and flow, the frequency and the phase of a unit are read from its events, the coherence of a medium on its relations, the operators occur at events of the reference law and the grammar is its language. The package `tnfr.pulse` owns the law, its readers and its declared study, which the SDK serves first. Four statements are proved for the law as stated, and `pi` is no constant of it. An exchange that keeps the sum of the inverse rates was not adopted. Two parts of the earlier formalization left the tree, and four stay for what consumes them. Nothing is compared with data. |
+| [39. A kernel of the law that the engine owns](#step-39) | Closed | 2026-12-10 | E4 and E5 | Selected by the owner on 2026-12-10 with the two steps that follow: the three needs that step 38 named. Between two instants the flow of the law has a closed form, and a bound on the second derivative of a margin gives a step that cannot pass the first crossing (Proposition P6). The engine holds an exact kernel of the set as it stands, with no stage and no step of a flow. It writes the record of the staged law instant by instant on media that both run, each continues a run of the other and leaves the same state on the graph, and it follows the exact model of the line through 400 instants in five declared cases. An independent review found that both executions closed an instant too soon where a unit that had emitted stood at its level again beside one that had not: both now follow the exact model there. An instant takes a third of a millisecond to half of one in media of up to 24 units, where an event of the staged law takes half a second, and 0.14 s in a torus of 1,024. Its rounding carries no certificate. |
+| [40. The words of the named occurrences](#step-40) | Closed | 2026-12-10 | Link 1 and E2 | A reader names, on the record of a run, the occurrences that three rules of the set carry in the place of a stage: the gate, the write and an emission out of phase. Proposition P5 gives the blocks that a unit writes, what each rule of the grammar reads on them, and that the grammar admits the word of a medium at rest whole. Of the stages that the law executes the grammar can refuse one, an Expansion of the exchange at a debt of two, and it admits a write only on a unit in dissonance, on one that just broke or on one that the exchange just raised. On two runs of the option of words, at a share of one and with a write on the stages alone, the reader names what it named and the grammar decides what it decided. No rule changes: the grammar is no gate. |
+| [41. The coherence and the words of a medium at rest](#step-41) | Closed | 2026-12-10 | E2 and E6, with Link 1 | A declared reading of 160 runs on the exact kernel, run once. At rest, in 134 runs, every pair inside a part holds its full conductance and every pair between two parts the weight of their lag, and the pairs that hold their full conductance, read alone, give the parts. The statement of the look of step 38, that the coherence falls to almost nothing between parts, failed its criterion and is withdrawn: in 20 settled runs of 89 a pair between two parts holds more than a half. With its occurrences named the law runs into its grammar in one place, the write: the grammar admits one write in five while a medium forms, every break and all but four of three million Expansions, and refuses nothing at rest. |
 
 ### How the chain can be followed
 
@@ -114,7 +117,9 @@ before it.
 1. **E2, identity.** No later obligation can speak of an object before the
    set says what a medium fixes. In part since step 20: with supplied
    rates the start decides part of an organization, the most along a
-   gradient of rates.
+   gradient of rates. Step 41 read the relations of a medium at rest:
+   its whole pairs give its parts, and a level of 0.99 of the full
+   conductance does not.
 2. **E1, rates,** in part since step 21, and then **E3, time,** in part
    since step 22. The first found what a medium reaches when its rates
    are a state of the law: one rhythm, under an exchange on the pairs of
@@ -133,10 +138,11 @@ before it.
    every pair can relate, the relations that the law writes at rest are
    the closeness of the lags on one circle, six steps at the most
    whatever the size, so the law writes no distance that grows and the
-   pairs that can relate stay supplied. A medium of thousands of units
-   is beyond the present event kernel
-   ([stage 2](EMERGENCE_LEDGER.md#stage-2-execution-in-the-engine)), and
-   the bound needs none. Step 31 read the second resonance that the
+   pairs that can relate stay supplied. A long run of a medium of
+   thousands of units is beyond the exact kernel of the engine, which
+   takes 0.14 s for an instant of a torus of 1,024 units
+   ([step 39](#step-39)),
+   and the bound needs none. Step 31 read the second resonance that the
    founding document names, at the owner's decision: on the circle of a
    pair the law holds units in whole proportions with supplied rates,
    and no write that reads circles within a fixed reach makes a
@@ -215,7 +221,7 @@ before it.
 | Which set forms from a start; a hub at a weak coupling; unequal rates, conductance laws, sizes and media beyond those run | E2 | The scope over which an identity is stated. |
 | The identity of a split | E2 and E6 | Whether a silent set is an object. |
 | What a run fixes for good | E3 | How well a rhythm serves as a clock. |
-| Long runs; the error of the flow | E4 and E5 | The sizes and the certificate that those obligations need. The ceiling of capacity no longer bounds the size of a medium in the research law: since 2026-12-09 the preparation of the set declares none, by the owner's decision ([the law in the engine](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands)). |
+| Long runs; the error of the flow | E4 and E5 | The sizes and the certificate that those obligations need. Since 2026-12-10 the engine owns an [exact kernel](PULSE_FOUNDATIONS.md#pulse-kernel) of the law, which needs no step of a flow ([step 39](#step-39)). An instant costs one decomposition of the medium, 0.14 s in a torus of 1,024 units, so a long run of thousands of units stays out of reach, and the rounding of its arithmetic carries no certificate. The ceiling of capacity no longer bounds the size of a medium in the research law: since 2026-12-09 the preparation of the set declares none, by the owner's decision ([the law in the engine](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands)). |
 | A division of the pairs of a maker; histories beyond the counts read; a medium that moves where every pair can relate; the potential support | E4 | Which pairs can relate, by a rule that the set lacks: neither a write that reads circles within a fixed reach nor a history under the rule that the operators give supplies a medium with a cycle. |
 | When a history ends; the occurrence of a birth | E2, E6 and E10 | The size of the organization that two units make before they emit as one, and when an Expansion makes a unit. |
 | An exchange that keeps three rhythms; the stretch of rates that holds a proportion | E1, E8 and E10 | Whether an organization of several rhythms is an outcome of the law with the rates as a state, and the numbers of its stretches. |
@@ -225,10 +231,10 @@ before it.
 | A unit that answers the memory of its neighbors; either unit while a medium forms | E8 | The law of a domain taken as a unit. |
 | A latent stretch; thresholds of mutation and of collapse; the silencing mix | E6 | How an organization begins, rests and ends. |
 | What an exchange keeps | E1 and E8 | Whether the rates inside a part come out of the law. On pilots a rule that keeps the sum of the inverse rates makes the units of a part equal on complete media, which is derived, and takes media of few pairs apart ([look](FLOOR_RULES.md#floor-rule-survey-conserves)). Not adopted. |
-| Whether the cut of a medium is where its coherence falls | E2 and E6 | A read-out that tells an organization from its parts. Read on its relations, the coherence of a medium at rest is one inside a part and almost nothing between parts, on one look of 40 pilot runs ([statement](PULSE_FOUNDATIONS.md#pulse-coherence)). No declared reading holds it. |
-| The words of the named occurrences on the set as it stands | Link 1 and E2 | The language on which the grammar would bear. On the set as it stands the registered grammar exercises one rule, which a stage of the law meets ([Proposition P3](PULSE_FOUNDATIONS.md#pulse-language)), and the option that names a taken period, a break, a write and an emission out of turn excludes the proportions and the exchange. |
+| How close two parts of a medium can rest without emitting as one | E2 and E6 | How much two parts can hold between them, and so whether a level under the full conductance reads a cut. The cut, the order and the rates of a settled medium fix the lag of two parts ([Proposition 50](FLOOR_TIME.md#floor-rule-time)), and nothing gives a least one: on 160 declared runs the closest two stand 0.0024 of a turn apart and hold 0.99 of a full conductance ([reading](PULSE_REST.md#pulse-rest-cut)). |
+| A read-out of the parts of a medium that moves | E2 | What tells an organization from its parts where the law does not come to rest. At rest the whole pairs give the parts. In a stretch that moves a pair inside a part can hold 0.14 of its full conductance and a pair between two parts 0.995 ([reading](PULSE_REST.md#pulse-rest-outcome)). |
+| Whether the write and the grammar can be brought to agree | Link 1, with E2 | Either a write that moves a relation only where the grammar admits a Self-organization, or the statement that U4b does not bear on the write of the set. With its occurrences named the grammar admits one write in five while a medium forms, every break and all but four of three million Expansions ([Proposition P5](PULSE_FOUNDATIONS.md#pulse-named-words) and its [reading](PULSE_REST.md#pulse-rest-words)). A question on the rule of the write or on U4b, which no run answers. |
 | Whether `pi` is a result | E4 and E10 | `pi` is no constant of the law, whose flow has `e` as its own. It would come out as the count around over the count across of a medium with a distance of two dimensions, the same in every direction, or from a base of second order ([statement](PULSE_FOUNDATIONS.md#pulse-constants)). |
-| A kernel of the law that the engine owns | E4 and E5 | Long runs in the engine. Each event of the law is a set of atomic stages and takes about half a second, so the declared readings run on exact models that are test modules. |
 | The comparison with data | The fourth link | A test that the law recurs at laboratory scale. |
 
 ## The record of the closed steps
@@ -1158,3 +1164,228 @@ is stated, and three needs that it named and did not meet: a kernel of the
 law that the engine owns, the words of the named occurrences on the set as
 it stands, and a declared reading of the coherence of a medium at rest.
 Nothing in it is compared with data.
+
+<a id="step-39"></a>
+### 39. A kernel of the law that the engine owns
+
+Selected by the owner on 2026-12-10 together with steps 40 and 41: the
+three needs that [step 38](#step-38) named and did not meet. The owner
+left their order and their manner to the foundations.
+
+The statement. Between two instants the form row of the law is linear
+with held coefficients.
+[Proposition P6](PULSE_FOUNDATIONS.md#pulse-kernel) gives its flow in
+closed form, from the modes of one symmetric matrix, and proves two
+things of it. While the outflow of every unit stands above its level
+every form falls. And from such a time the bound of the second
+derivative of a margin holds ever after, so the largest step under which
+that bound keeps every margin positive cannot pass the first crossing.
+Proved for the law as stated.
+
+The kernel. [`tnfr.pulse.kernel`](../src/tnfr/pulse/kernel.py) evaluates
+that flow, reaches each first crossing by that step, in three to eight
+evaluations in the mean on the media measured, and applies the rules of
+the set at the instant: the memory with its gate, the write on stages
+and on periods in their whole proportion, and the exchange when the
+instant has closed. It executes no registered stage and names no
+operator.
+`run_pulse_exact` runs it on a prepared medium and leaves on the graph
+what a staged run leaves: the forms, the capacities, the relations, the
+clock, the stage of every unit at the end as its stored phase and the
+stored pressure of the form row, which it holds to the pressure owner
+of the engine. It writes no history of operators, which a stage alone
+writes. The two executions write
+[one record](../src/tnfr/pulse/record.py), which the readers of the
+package read, and the declared study and the command `tnfr pulse` run
+the kernel unless they are asked for the stages.
+
+What was checked, executed in the engine. A unit alone emits at its
+rate. Between two instants every form follows the matrix exponential of
+the nodal row, integrated apart. The search reaches the first crossing
+and passes none, against a dense sampling of the margins on random
+media. The kernel follows the exact model of the line, which is a test
+module, in seven cases on six media, five of them through 400 instants:
+the same emitters, times within `1e-8` and relations within `1e-9`. On a medium
+that both run it writes the record of the staged law instant by
+instant, with times within `1e-6`, the error of the staged flow at its
+step, and either continues a run of the other. A medium of domains runs
+on it, an exchange across a declared rail of capacity is refused, and a
+run that fails leaves its graph as it was
+([tests](../tests/pulse/test_pulse_kernel.py)).
+
+Two edges of the staged law came out of the comparison and were closed.
+An instant holds each unit once: where the pairs of a unit hold several
+times its sink conductance, a rise could open again a unit that had
+emitted at the instant. Such a unit now emits in another instant of the
+same time, in both executions. And the remesh of a medium of domains
+keeps the bounds of form of its graph, as it kept its rails.
+
+An independent review of the work then found four more, which were
+reproduced and closed the same day. Both executions closed an instant as
+soon as a unit that had emitted in it stood at its level again, though
+another that had not emitted stood at its level too. The exact models of
+the line take that other unit into the instant, and the foundations
+define an instant so. Both executions now follow the model: on five
+units, and on a medium of 64 units of which every pair can relate at a
+full conductance of 0.3, where the whole medium emits five times at its
+first time: there the kernel had closed its first instant one unit
+short, and its exchange had moved rates that the model leaves as they
+are. The difference shows only where a unit emits twice at one time.
+What each execution left on the graph differed: the staged entry
+now leaves the stage of every unit at the end as its stored phase, as
+the kernel does, and the kernel refreshes the stored pressure. The
+kernel ran at a clock too large to tell an instant, which it now
+refuses as the staged law refuses one that does not tell its step. And
+its `gate` is the quarter turn of the set, read by the memory and by the
+two weights, where that of the staged law is read by the memory alone:
+the two are one law at the registered value, which is said where the
+argument is.
+
+The cost, measured on one process. An instant takes a third of a
+millisecond to half of one in media of 2 to 24 units, 4 ms in one of 96
+units of which every pair can relate, and 0.14 s in a torus of 1,024:
+one decomposition of the medium for each state of its relations. An
+event of the staged law takes about half a second. The arithmetic is
+binary64 and its rounding carries no certificate: an instant is told
+within the spacing of the clock of the graph.
+
+It hands the later steps long runs on the law that the engine owns. A
+declared reading no longer needs an exact model kept as a test module,
+and [step 41](#step-41) is the first to run on the kernel. It derives
+nothing of E4 or of E5, whose walls stand, and a long run of a medium of
+thousands of units stays out of reach.
+
+<a id="step-40"></a>
+### 40. The words of the named occurrences
+
+Selected by the owner on 2026-12-10 with steps 39 and 41. Three rules of
+the set carry the function of an operator that does not execute: the
+gate that of Mutation, the write that of Self-organization, and the
+condition that an emission does not fit in phase that of Dissonance. On
+the language of the stages the registered grammar exercises one rule,
+which a stage of the law meets (Proposition P3 of
+[step 38](#step-38)), and the option that names those occurrences
+excludes the proportions and the exchange ([step 14](#step-14)). The
+question was what the grammar says of the words of the set as it stands
+with those occurrences named.
+
+The definition. A [reader](../src/tnfr/pulse/language.py) names the
+occurrences on the record of a run, which the two executions share. An
+emission before the gate and an emission that reaches a unit out of
+phase are a Dissonance, a taken period a Coherence, a return to the
+period that a unit has alone a Mutation, a write that moved a relation a
+Self-organization, and the steps of the exchange the stages that the law
+executes. Two units are in phase as the write of the set reads them, on
+their stages and on their periods in their whole proportion. The reader
+executes nothing.
+
+The statement.
+[Proposition P5](PULSE_FOUNDATIONS.md#pulse-named-words), proved for the
+law and the grammar as stated. It gives the blocks that a unit writes at
+an instant, and what each rule reads on them: U2 a debt of two, U4a the
+last six operations of a unit and U4b its last three, and no other rule.
+A reception whose Dissonance is admitted has its write admitted. A unit
+that takes its period is refused the write of that instant. A unit that
+returns from a period that it took, having emitted at most twice at the
+time at which it took it, is refused by no rule but U2. Of the stages
+that the law executes the grammar can refuse one, an Expansion of the
+exchange at a debt of two. And it admits the word of a medium at rest
+whole.
+
+What was checked, executed in the engine. With the three names left out
+the word of a run is that of its stages. On two runs of the staged law
+with its option of words, at a share of one and with a write that reads
+the stages alone, the reader names what the option named and the
+grammar decides what it decided, occurrence by occurrence. The second
+statement is held to the checks of the engine on every word of up to
+three instants, and the others on a run of 76 instants in which three
+units break ([tests](../tests/pulse/test_pulse_language.py)). How often
+each rule refuses is counted by [step 41](#step-41).
+
+An independent review corrected three things here. The third statement
+said that no rule but U2 refuses a return: a unit that emits three times
+or more at one time writes Emissions with no Coherence, and U4a then
+refuses its return, on a word of the checks of the engine and on a run
+of seven units at a full conductance of five. The statement now carries
+that premise, and tests hold both sides of it. The text said that the
+write and the grammar agree only where an emission reaches a unit out of
+phase: they agree as well on a unit that has just emitted early or
+broken and on one that the exchange has just raised. And the reader
+departs from the option of words in two ways and not one: it reads two
+units in phase as the write of the set does, and it asks that a write
+moved a relation.
+
+It hands the later steps the language on which the grammar bears, with
+what the grammar can and cannot refuse of it. No rule changes: the canon
+does not take the grammar as a gate, and a refusal is what the grammar
+says of an occurrence.
+
+<a id="step-41"></a>
+### 41. The coherence and the words of a medium at rest
+
+Selected by the owner on 2026-12-10 with steps 39 and 40.
+[Step 38](#step-38) left a look on 40 pilot runs: at rest the coherence
+of a medium is one inside its parts and almost nothing between them. A
+[declared reading](PULSE_REST.md), written before its starts were run,
+set its two statements apart, that the fall is deep and that the fall is
+there, and counted what the grammar says of the words of
+[step 40](#step-40).
+
+The reading. 160 runs of the set as it stands on the exact kernel of
+[step 39](#step-39): five media of 12 to 36 units, two kinds of rates,
+four reserved starts, full conductances of 0.1 and 0.3 and shares of a
+step of 1 and 0.1, each for a time of 1,500 of which the last 300 are
+read. They were run once, in 4 minutes and 24 seconds on eight
+processes, and none is missing: 683,117 instants. The pilot starts are
+prior information. Of the stretches 45 rest as one, 89 are settled in
+parts and 26 move.
+
+The outcome, observed on those runs.
+
+- *The cut is where a pair stops being whole.* In the 134 runs at rest
+  every pair inside a part holds its full conductance, within `2e-15`,
+  and in the 89 settled ones every pair between two parts holds the
+  weight of their lag, within `1.7e-12`: the third statement of
+  [Proposition P4](PULSE_FOUNDATIONS.md#pulse-coherence), at a share of a
+  tenth as at a share of one. The pairs that hold their full
+  conductance, read alone, give the parts in the 134.
+- *The fall is not deep.* The criterion of the look failed: no pair
+  between two parts holds a half in 69 settled runs of 89, under its bar
+  of nine in ten. In the other 20, 46 pairs do, up to 0.99 of their full
+  conductance between two parts that stand 0.0024 of a turn apart. The
+  statement of the look is
+  [withdrawn](FLOOR_FINDINGS.md#floor-findings-withdrawn) for the one
+  that the proposition proves.
+- *How much lies inside the parts.* The coherence of a settled medium
+  exceeds the share of its full conductance that lies inside its parts
+  by 0.095 at the most, and runs from 0.34 to 0.97.
+- *A medium that moves.* There a pair inside a part can hold 0.14 of its
+  full conductance and a pair between two parts 0.995: the read-out is
+  one of media at rest.
+- *The words.* At rest the grammar admits the 3,279,552 occurrences that
+  it is asked. While a medium forms it admits every Emission, taken
+  period, Coherence and Silence, the 18,533 breaks, all but 4 of
+  2,514,902 Expansions, all but 7 of 46,635 emissions before the gate
+  and all but 294 of 176,431 emissions that reach a unit out of phase.
+  It admits 284,576 writes of 1,378,588, one in five, and refuses the
+  others by U4b alone. So with its occurrences named the grammar says no
+  to the law in one place, its writes. What a law that took the grammar
+  as a gate would then do is another run, which this reading does not
+  make.
+
+It hands the later steps a read-out of the relations that gives the
+parts of a medium at rest, and the measure of how much of a medium lies
+inside them. Three points stay open, and none is selected: how close two
+parts can rest without emitting as one, a read-out of the parts of a
+medium that moves, and whether the write and the grammar can be brought
+to agree. The instrument, its digest and the record of the runs are in
+the [chapter](PULSE_REST.md#pulse-rest-outcome), and
+[tests](../tests/pulse/test_pulse_rest_reading.py) hold its parts
+without running a reserved start. Nothing is compared with data.
+
+The correction of the instant in [step 39](#step-39) came after the
+runs, which were not made again. It shows only where a unit emits twice
+at one time, and none of the 160 runs holds such an emission, by a count
+on the kept rows. The 80 runs of the pilot starts, made again on the
+corrected kernel, are the earlier ones in every kept field. The sources
+as they ran are kept with the runs, held to their recorded digests.

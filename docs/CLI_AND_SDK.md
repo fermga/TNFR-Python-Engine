@@ -49,6 +49,14 @@ and `--stages` give every unit its rate and the stage of its start, and
 omitted. The horizon is counted in the structural clock of the rates, in
 which a unit of rate one alone emits once per unit, and not in seconds.
 
+The law runs in closed form, on the exact kernel, so a horizon of hundreds
+of emissions costs a fraction of a second. `--execution stages` executes
+the emissions and the exchange through the registered stages of the engine
+instead, under its live grammar, in about half a second for an event, with
+`--step` as the length
+of one advance of the flow. The two executions give the same record, within
+the error of that step.
+
 The report holds the declaration and what the readers give: the emissions of
 every unit, its structural frequency and its stage, the rates and the
 relations at the end, the cut of the medium into parts, the coherence that it
@@ -67,17 +75,20 @@ found = run_pulse_study(PulseStudy(units=2, horizon=4.2, full=0.1, share=1.0, st
 numbers = pulse.PulseNumbers(full=0.1, share=1.0)
 forms = {"a": pulse.form_at_stage(0.0), "b": pulse.form_at_stage(0.1)}
 medium = pulse.prepare_medium({"a": 1.0, "b": 1.0}, forms, [("a", "b")], numbers)
-result = pulse.run_pulse(medium, horizon=4.2, step=0.02)
+result = pulse.run_pulse_exact(medium, horizon=4.2)
 balance = readers.nodal_balance(result, forms, 0.0)
 ```
+
+`pulse.run_pulse(medium, horizon=4.2, step=0.02)` runs the same stretch
+through the registered stages, and either call continues a medium that the
+other has run.
 
 `tnfr.sdk` serves the declaration and its run, which `tnfr.pulse.study`
 owns, and the pieces under them live in `tnfr.pulse`. The
 [contract](API_CONTRACTS.md#pulse-law-contract) gives the admission of
 each call and what a run changes, and the
 [example](../examples/01_foundations/pulse_two_units.py) reads one run line
-by line. Each event of a run is a set of atomic stages and takes about half a
-second, so a long run belongs to the exact models of the tests.
+by line.
 
 The sections below use the interfaces of the earlier formalization: a
 conditional relational law, requested operator words and diagnostics of

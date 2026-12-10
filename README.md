@@ -197,8 +197,9 @@ exchange raises `a` by one step: Expansion (VAL), then Coherence (IL). Unit
 whole relation. No selector and no supplied word chose those operators: each
 occurred at an event of the law. A rate of one is one emission per unit of
 the structural clock, which is not laboratory seconds. Each event runs
-atomic stages of the engine and takes about half a second, so long runs use
-the exact models of the tests.
+atomic stages of the engine and takes about half a second. The same law
+also runs in closed form, with no stage: `pulse.run_pulse_exact(medium,
+horizon=4.2)` gives the same record in milliseconds, and long runs use it.
 
 The [pulse foundations](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/PULSE_FOUNDATIONS.md) state the base, and
 [the set as it stands](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands)

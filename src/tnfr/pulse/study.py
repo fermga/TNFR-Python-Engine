@@ -3,8 +3,12 @@
 ``PulseStudy`` declares one run of the reference law on a small medium: how
 many units, which pairs can relate, the numbers that the set supplies, the
 rates and the stages of the start, and the horizon. ``run_pulse_study`` runs
-it through :func:`tnfr.pulse.law.run_pulse` and returns a report of plain
-values that the readers of :mod:`tnfr.pulse.readers` give: the emissions of
+it and returns a report of plain values. The law runs in closed form, on the
+exact kernel of :mod:`tnfr.pulse.kernel`, unless the study declares the
+execution through the registered stages of the engine, which
+:func:`tnfr.pulse.law.run_pulse` owns and which takes about half a second
+for every event. The report holds what the readers of
+:mod:`tnfr.pulse.readers` give: the emissions of
 every unit, its structural frequency and its stage, the rates and the
 relations at the end, the cut of the medium into parts, the coherence that
 it holds, the nodal balance and the word of every unit.
@@ -20,6 +24,7 @@ from dataclasses import dataclass
 from typing import Any, Mapping
 
 from tnfr.pulse.emission import _real
+from tnfr.pulse.kernel import run_pulse_exact
 from tnfr.pulse.law import (
     BOOST,
     FLOOR,
@@ -42,12 +47,22 @@ from tnfr.pulse.readers import (
     structural_frequencies,
     words_of,
 )
+from tnfr.pulse.record import PulseRun
 from tnfr.pulse.resonance import FloorResonanceResult
 
-__all__ = ["TOPOLOGIES", "PulseStudy", "describe_run", "run_pulse_study"]
+__all__ = [
+    "EXECUTIONS",
+    "TOPOLOGIES",
+    "PulseStudy",
+    "describe_run",
+    "run_pulse_study",
+]
 
 #: The pairs that can relate in a declared study.
 TOPOLOGIES: tuple[str, ...] = ("complete", "ring", "path", "none")
+#: How a declared study runs the law: in closed form on the exact kernel, or
+#: through the registered stages of the engine at a declared step.
+EXECUTIONS: tuple[str, ...] = ("exact", "stages")
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,8 +74,11 @@ class PulseStudy:
     ``full`` and ``share`` are the two numbers that the set supplies and
     ``rise`` the step of the exchange. ``rates`` gives every unit its rate,
     one for all when omitted, and ``stages`` the stage of its start, a share
-    of its cycle, spread evenly over one turn when omitted. ``horizon`` and
-    ``step`` are those of the run.
+    of its cycle, spread evenly over one turn when omitted. ``horizon`` is
+    the length of the run. ``execution`` says how the law runs: ``"exact"``,
+    in closed form, or ``"stages"``, through the registered stages of the
+    engine, with ``step`` as the length of one advance of the flow. The
+    exact execution reads no step.
     """
 
     units: int
@@ -72,6 +90,7 @@ class PulseStudy:
     rates: tuple[float, ...] | None = None
     stages: tuple[float, ...] | None = None
     step: float = 0.02
+    execution: str = "exact"
 
     def __post_init__(self) -> None:
         if isinstance(self.units, bool) or not isinstance(self.units, int):
@@ -80,6 +99,8 @@ class PulseStudy:
             raise ValueError("a study needs one unit or more")
         if self.topology not in TOPOLOGIES:
             raise ValueError(f"topology must be one of {', '.join(TOPOLOGIES)}")
+        if self.execution not in EXECUTIONS:
+            raise ValueError(f"execution must be one of {', '.join(EXECUTIONS)}")
         for name in ("rates", "stages"):
             values = getattr(self, name)
             if values is None:
@@ -137,7 +158,8 @@ class PulseStudy:
             "rates": None if self.rates is None else list(self.rates),
             "stages": None if self.stages is None else list(self.stages),
             "horizon": self.horizon,
-            "step": self.step,
+            "execution": self.execution,
+            "step": self.step if self.execution == "stages" else None,
         }
 
 
@@ -147,7 +169,7 @@ def _keyed(values: Mapping[Any, Any]) -> dict[str, Any]:
 
 def describe_run(
     medium: PulseMedium,
-    result: FloorResonanceResult,
+    result: FloorResonanceResult | PulseRun,
     start_forms: Mapping[Any, float],
     start_time: float = 0.0,
     *,
@@ -219,5 +241,9 @@ def run_pulse_study(study: PulseStudy) -> dict[str, Any]:
         raise TypeError("study must be a PulseStudy")
     rates, forms = study.start()
     medium = prepare_medium(rates, forms, study.pairs(), study.numbers)
-    result = run_pulse(medium, horizon=study.horizon, step=study.step)
+    result: FloorResonanceResult | PulseRun
+    if study.execution == "stages":
+        result = run_pulse(medium, horizon=study.horizon, step=study.step)
+    else:
+        result = run_pulse_exact(medium, horizon=study.horizon)
     return {"study": study.to_dict(), "report": describe_run(medium, result, forms)}

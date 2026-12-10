@@ -32,6 +32,7 @@ def cmd_pulse(args: argparse.Namespace) -> int:
         rates=args.rates,
         stages=args.stages,
         step=args.step,
+        execution=args.execution,
     )
     _emit(run_pulse_study(study), args.output)
     return 0
@@ -39,7 +40,7 @@ def cmd_pulse(args: argparse.Namespace) -> int:
 
 def add_pulse_parser(sub: argparse._SubParsersAction) -> None:
     """Register the command that runs the reference law of the canon."""
-    from ..pulse.study import TOPOLOGIES
+    from ..pulse.study import EXECUTIONS, TOPOLOGIES
 
     pulse = sub.add_parser(
         "pulse",
@@ -50,7 +51,9 @@ def add_pulse_parser(sub: argparse._SubParsersAction) -> None:
             "structural frequency and stage, the parts of the medium, the "
             "coherence that it holds on its relations and the word of every "
             "unit. The full conductance and the share are supplied numbers "
-            "of the law: nothing derives their values."
+            "of the law: nothing derives their values. The law runs in closed "
+            "form unless --execution stages asks for the registered stages of "
+            "the engine, which take about half a second for every event."
         ),
     )
     pulse.add_argument("--units", type=int, required=True, help="Number of units")
@@ -95,10 +98,18 @@ def add_pulse_parser(sub: argparse._SubParsersAction) -> None:
         help="Length of the run in the structural clock of the rates, not seconds",
     )
     pulse.add_argument(
+        "--execution",
+        choices=EXECUTIONS,
+        default="exact",
+        help="Run the law in closed form or through the registered stages "
+        "(default: exact)",
+    )
+    pulse.add_argument(
         "--step",
         type=finite_real_argument,
         default=0.02,
-        help="Length of one advance of the flow (default: 0.02)",
+        help="With --execution stages, length of one advance of the flow "
+        "(default: 0.02)",
     )
     pulse.add_argument("--output", type=Path, help="Save report JSON; default: stdout")
     pulse.set_defaults(func=cmd_pulse)

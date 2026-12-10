@@ -33,11 +33,15 @@ from typing import Any, Final, Iterable, Mapping
 
 import networkx as nx
 
+from tnfr.alias import set_attr
+from tnfr.constants.aliases import ALIAS_THETA
 from tnfr.constants.canonical import DELTA_PHI_MAX, VAL_SCALE_FACTOR
 from tnfr.pulse.emission import (
+    _capacity,
     _real,
     prepare_floor_units,
     set_capacity_by_total_conductance,
+    write_floor_phases,
 )
 from tnfr.pulse.resonance import FloorResonanceResult, run_floor_resonance
 from tnfr.utils import edge_version_update, mark_dnfr_prep_dirty
@@ -247,10 +251,11 @@ def prepare_medium(
     return PulseMedium(graph=graph, units=units, pairs=tuple(medium), numbers=numbers)
 
 
-def memory_of(
-    result: FloorResonanceResult,
-) -> dict[Any, tuple[float | None, float]]:
-    """The memory of every unit at the end of a run, for a run that continues it."""
+def memory_of(result: Any) -> dict[Any, tuple[float | None, float]]:
+    """The memory of every unit at the end of a run, for a run that continues it.
+
+    ``result`` is the record of the staged law or that of the exact kernel.
+    """
     if len(result.memory) != len(result.units):
         raise ValueError("the run kept no memory of emissions")
     return dict(zip(result.units, result.memory))
@@ -278,13 +283,17 @@ def run_pulse(
     exchange, also marks its node as latent, and the engine warns when the
     form of a latent node moves. The law holds no latent stretch, so that
     warning is not shown.
+
+    The stages write the stored phases when an instant opens. At the end
+    of the run every unit is left with its stage at the clock of the graph
+    as its stored phase, as the exact kernel leaves it.
     """
     if not isinstance(medium, PulseMedium):
         raise TypeError("medium must be a PulseMedium")
     numbers = medium.numbers
     with warnings.catch_warnings():
         warnings.filterwarnings("ignore", message=_SILENCE_DRIFT, category=UserWarning)
-        return run_floor_resonance(
+        result = run_floor_resonance(
             medium.graph,
             medium=medium.pairs,
             full=numbers.full,
@@ -302,3 +311,24 @@ def run_pulse(
             memory=memory,
             exchange=numbers.rise,
         )
+    _write_stages(medium.graph, result)
+    return result
+
+
+def _write_stages(graph: Any, result: FloorResonanceResult) -> None:
+    """Write the stored phase of every unit from its stage at the end of a run.
+
+    The stage is the time since the last emission of the unit over the
+    period that it holds, in turns. A unit that has not emitted takes the
+    angle of its form, and each sink stands half a turn from its unit. No
+    rule of the law reads a stored phase between two instants.
+    """
+    write_floor_phases(graph, floor=FLOOR, boost=BOOST)
+    for unit, (last, period) in zip(result.units, result.memory):
+        if last is None:
+            continue
+        phase = math.tau * (((result.end_time - last) / period) % 1.0)
+        set_attr(graph.nodes[unit], ALIAS_THETA, phase)
+        for other in graph[unit]:
+            if _capacity(graph, other) == 0.0:
+                set_attr(graph.nodes[other], ALIAS_THETA, (phase + math.pi) % math.tau)

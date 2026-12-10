@@ -421,10 +421,12 @@ registered reading, the phase affinity. The write of a conductance is a
 rule of the law. The registered Coupling (UM) does not execute. Its stage
 creates a relation only toward an isolated unit or between two components
 of the support, and it writes no relation that exists, so it cannot carry
-a rule that weakens a relation or relates two units of one component. An
-event at the same time that includes a unit which already emitted there
-opens a new instant. The runs are short: a step of the engine law costs a
-few milliseconds, and the exact model carries the sweep.
+a rule that weakens a relation or relates two units of one component. A
+unit that already emitted at an instant and stands at its level again
+emits in a new instant at the same time, once no unit that has not
+emitted there stands at its level. The runs are short: a step of the
+engine law costs a few milliseconds, and the exact model carries the
+sweep.
 
 <a id="floor-rule-resonant-share"></a>
 ## The share of a step

@@ -111,6 +111,7 @@ nav:
           - "The parts of a medium as units in the floor rule set": theory/FLOOR_PARTS.md
           - "The rules that the floor rule set lacks": theory/FLOOR_RULES.md
           - "The numbers that the floor rule set receives by hand": theory/FLOOR_NUMBERS.md
+          - "The coherence and the words of a medium at rest": theory/PULSE_REST.md
       - "Diagnostics and geometry":
           - "Structural observation families and reconstruction": theory/MINIMAL_STRUCTURAL_DEGREES.md
           - "Coherence profiles and observation limits": theory/COHERENCE_OBSERVATION_FOUNDATIONS.md
