@@ -6,6 +6,9 @@ operations for analyzing the distribution of structural operator applications.
 The 'glyph rose' visualization represents the distribution of structural operator
 symbols in a circular format, where each glyph corresponds to an angle representing
 the associated structural operator.
+
+The sense index is a diagnostic of the earlier formalization. The reference
+law of the canon, ``tnfr.pulse``, does not read it (``theory/PULSE_FOUNDATIONS.md``, section 10).
 """
 
 from __future__ import annotations

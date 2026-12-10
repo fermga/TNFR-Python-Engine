@@ -19,6 +19,16 @@ criterion. Its implementation can span a graph, a model declaration and scoped
 reports; there is no universal report or Python wrapper that makes every
 organization a node of the full operator runtime.
 
+The reference law of the canon is the pulse law, owned by `tnfr.pulse`
+([foundations](theory/PULSE_FOUNDATIONS.md)). Its object is a medium: units,
+each joined to a held sink, with the pairs that can relate. `prepare_medium`
+builds it in the canonical chart, `run_pulse` runs the set as it stands and
+returns a record of events, and `tnfr.pulse.readers` read from that record
+and from the graph what the law does not store: the nodal balance, the
+structural frequency, the stage, the cut into parts, the coherence held on
+the relations and the word of every unit. The interfaces below belong to the
+earlier formalization, whose models stay declared and conditional.
+
 `Network` provides access to graph-owned state and selected execution methods.
 For the introductory native object, `RelationalExchangeModel` declares the
 joint law, `relational_cycle_capture` assesses recovery and `step_relational`
@@ -42,6 +52,7 @@ owns these mathematical obligations.
 | Contributor and agent instructions; six invariant identifiers | [AGENTS.md](AGENTS.md) |
 | Foundation record | [Research program](theory/RESEARCH_PROGRAM.md#foundational-pillars) owns criteria/activity; [foundation record](theory/research_prerequisites.json) owns evidence associations; [checker](scripts/check_research_prerequisites.py) verifies their integrity in documentation CI. This is an evidence record, not a physical theorem, runtime law or task gate. |
 | Mathematical definitions, derivations and scientific scope | [Theory catalog](theory/README.md) |
+| Reference law of the canon | [`pulse/law.py`](src/tnfr/pulse/law.py) runs the set as it stands and owns its numbers; [`pulse/emission.py`](src/tnfr/pulse/emission.py), [`pulse/resonance.py`](src/tnfr/pulse/resonance.py) and [`pulse/domains.py`](src/tnfr/pulse/domains.py) own its rules; [`pulse/readers.py`](src/tnfr/pulse/readers.py) reads what it does not store. [Pulse foundations](theory/PULSE_FOUNDATIONS.md) own the definitions |
 | Operator channel, scale and postcondition | [`operator_contracts.py`](src/tnfr/operators/operator_contracts.py) |
 | Operator-role derivation | [`physics_derivation.py`](src/tnfr/config/physics_derivation.py) |
 | Grammar specification | [`grammar_canon.py`](src/tnfr/operators/grammar_canon.py) |
@@ -97,7 +108,26 @@ acceleration backends are optional.
 
 ## Nodal execution flow
 
-The ordinary runtime composes the following configured operations. The diagram
+The reference law runs as a loop of its own, on the shared kernel and the
+registered stages:
+
+```mermaid
+flowchart TD
+    M[Medium: units, sinks, pairs and the numbers of the law] --> K[Flow of the form row on the shared RK4 kernel]
+    K --> T{A unit reaches its floor on pressure}
+    T --> A[Emission stage on every unit at its level, and on those that it brings there]
+    A --> W[Write of the relations of the pairs with an emitter]
+    W --> X[When the instant has closed: Expansion and Coherence on the units that rise, Silence on the emitters]
+    X --> K
+    X -.-> R[Readers: balance, frequency, stage, parts, coherence, words]
+```
+
+No selector, phase coordination or adaptation of capacity takes part in it.
+The stored phase is written from the stage of a unit, and the pressure is
+computed with its form term alone.
+
+The general operator runtime of the earlier formalization composes the
+following configured operations. The diagram
 does not assert that their laws or invocation schedule emerge from one another.
 
 ```mermaid
@@ -315,6 +345,24 @@ boundaries.
 
 ## Package boundaries
 
+<a id="canon-classification"></a>
+### What the reference law consumes
+
+A package that the law imports is not a package that the law uses: the
+initializer of a package imports the whole package, so the modules of the law
+import 272 of the 472 source modules. A profile taken on 2026-12-09 over a run
+of the set as it stands on three units, a declared study, a remesh of four
+units and every reader found code executing in 73 of them. That measure
+classifies the tree.
+
+| Class | Owners | What it is |
+| --- | --- | --- |
+| Reference law | `tnfr.pulse` | The law, its numbers, its readers and its declared study. |
+| Engine under the law | `tnfr.operators`: the atomic stages, the registry, the factor and stage contracts, the checks of the grammar and the rails of capacity, 21 modules. `tnfr.dynamics`: the pressure owner, the integrators and the nodal arithmetic, 6 modules. `tnfr.metrics`: the shared kernels of phase affinity and trigonometry, 6 modules. `tnfr.mathematics`: weighted sums and neighbor differences, 8 modules. `tnfr.utils`, `tnfr.config`, `tnfr.alias`, `tnfr.types`, `tnfr._exact_time` and the other owners of admission. | What executes in a run of the law: admitted values, the pressure with its form term alone, the shared kernel, the registered stages and the live grammar. |
+| Instruments | The fields and diagnostics of `tnfr.physics`, the read-outs of `tnfr.metrics`, `tnfr.validation`, `tnfr.telemetry` and the evidence infrastructure of `tnfr.research`. | Readers of stored state or of records. None executes in the law, and none is a law. |
+| Earlier formalization | The general operator runtime: `dynamics/runtime.py`, `dynamics/selectors.py` with `selector.py`, `dynamics/coordination.py`, `dynamics/adaptation.py`, the Sense Index, the feedback, homeostasis, learning and metabolism services and `tnfr.engines`. Its public interfaces: `tnfr.sdk` and the commands `run`, `sequence`, `metrics` and `network`. The native relational flow: `dynamics/relational.py` and the relational modules of `tnfr.physics`, with the pillar evidence that binds them. | Declared models with their instruments. Their theorems hold for them, and they are not canonical dynamics. Each stays while a retained result, a public interface or a pillar record consumes it, and says in its own text what it is. |
+| Research options | `research/floor_assembly.py`, `research/floor_history.py` and the options of the modules of the law beyond the set. | Rules that the set as it stands does not hold. |
+
 ### Foundations
 
 - `tnfr.constants` separates canonical structural quantities from operational
@@ -340,6 +388,13 @@ boundaries.
 
 ### Structural dynamics
 
+- `tnfr.pulse` owns the reference law of the canon, the pulse law
+  ([foundations](theory/PULSE_FOUNDATIONS.md)): the flow and the emission at
+  a floor on the pressure (`emission`), the memory of emissions, the write
+  of relations and the exchange of capacity (`resonance`), the remesh of a
+  medium into its parts (`domains`) and the entry that runs the set as it
+  stands in its canonical chart (`law`). It executes registered stages on
+  the shared kernel and the pressure owner, and adds no operator.
 - `tnfr.operators` implements the fixed 13-operator catalog, contracts,
   grammar, preconditions, postconditions, and sequence execution.
 - `tnfr.dynamics` computes `Delta NFR`, integrates the nodal equation, and owns
@@ -368,9 +423,11 @@ boundaries.
 
 `tnfr.research` owns reusable evidence and admission infrastructure: claims,
 manifests, certificates, circularity audits, evidence sidecars and artifact
-readers. It also holds the research laws of the floor rule set
-(`floor_emission`, `floor_assembly` and `floor_resonance`), which execute
-registered stages and are no canonical dynamics, and the readers and
+readers. It also holds two research laws on the pulse law, for options that
+the set does not hold (`floor_assembly` and `floor_history`), the earlier
+import paths of the law (`floor_emission`, `floor_resonance` and
+`floor_domains`, which are the modules of `tnfr.pulse` themselves), and the
+readers and
 discriminators that the retained relational and capacity chapters use. It
 does not redefine the operator catalog, grammar, coherence kernel or tetrad.
 The arithmetic, Riemann, factorization and primality modules and

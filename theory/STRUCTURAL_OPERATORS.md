@@ -36,11 +36,23 @@ independently defined admissible-transformation space remains open
 ## 1. Scope and Motivation
 
 Under TNFR's [constitutive premise](FUNDAMENTAL_THEORY.md#operator-grammar-constitutive-premise),
-structural operators and grammar ground every canonical transformation. The
-registered operators implement named node and network maps; that implementation
-does not by itself exhaust or prove the theoretical premise. Declared numerical
-solvers are a separate, explicit execution path whose canonical interpretation
-requires a justified operator realization. The shared nodal integrator consumes admitted capacity,
+revised on 2026-12-09, the events of the reference law and the rules at its
+instants are the mechanisms of every canonical transformation, and an
+operator names the function that an occurrence carries. The registered
+operators implement named node and network maps, each with an atomic
+stage. The reference law executes the stages of Emission, Expansion,
+Coherence and Silence, reads the phase affinity of Resonance, and carries
+the functions of Mutation, Self-organization and Recursivity by rules of
+its own; Reception, Coupling and Dissonance execute in declared options,
+and Contraction and Transition are reduced
+([as executed](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-operators-as-executed)).
+A function that a rule carries in the place of its registered stage is open
+work on that operator. This chapter specifies the registered maps, which
+are also what a supplied word or a selector of the earlier formalization
+executes; that implementation does not by itself exhaust or prove the
+premise. Declared numerical solvers are a separate, explicit execution path
+whose canonical interpretation requires that they be shown to be the
+reference law, a restriction of it or a limit of it. The shared nodal integrator consumes admitted capacity,
 pressure and any declared Gamma source, with their provenance and residuals.
 The unforced continuous row is
 

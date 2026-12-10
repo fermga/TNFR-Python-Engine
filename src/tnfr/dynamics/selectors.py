@@ -3,6 +3,10 @@
 Selection uses the declared Si/pressure/acceleration bands, score overrides and
 hysteresis. These policies do not derive an autonomous selection law. Grammar
 and operator live-state admission remain separate at execution.
+
+The selector belongs to the general operator runtime of the earlier
+formalization. The reference law of the canon, ``tnfr.pulse``, uses none: its
+operators occur at events of the law (``theory/PULSE_FOUNDATIONS.md``, section 6).
 """
 
 from __future__ import annotations

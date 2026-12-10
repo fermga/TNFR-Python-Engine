@@ -23,6 +23,27 @@ The [relational contract index](contracts/RELATIONAL_DYNAMICS.md) distinguishes
 complete-state observations, exact collective families, finite maintenance
 bounds and observations of saved forecasts. Sharing a storage identity or
 export format does not make their support, law or evidence interchangeable.
+
+<a id="pulse-law-contract"></a>
+## The reference law
+
+`tnfr.pulse` runs the reference law of the canon, the pulse law. The
+[pulse foundations](../theory/PULSE_FOUNDATIONS.md) own its definitions and
+[the set as it stands](../theory/FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands)
+its rules. The contracts of the rest of this document belong to the general
+operator runtime and to the conditional models of the earlier formalization.
+
+| Call | Admission | Result and mutation scope |
+| --- | --- | --- |
+| `PulseNumbers(full, share, rise=...)` | Finite positive reals, with `share` in `(0, 1]` and `rise` above one. A Boolean is refused. | An immutable record of the numbers that the set supplies. The sink ratio `1 - 1/e` and the quarter turn are constants of the module, and the rise stands at the registered step of Expansion unless declared. |
+| `prepare_medium(rates, forms, pairs, numbers, relations=None)` | One positive rate and one form above the sink for every unit. Pairs of two different units, each given once. A relation from zero to the full conductance, for a pair of the medium. | A new graph of the units, each joined to a held sink, in the chart with the sink at zero, the boost as the unit of form and the sink conductance as the unit of conductance. It configures the form term of the pressure alone, raises grammar rejections, declares no ceiling of capacity and declares the bounds of form that the law keeps. |
+| `run_pulse(medium, horizon, step, memory=None, max_events=None)` | A prepared medium, and a positive horizon and step that the clock of its graph resolves. `memory` continues an earlier run on the same medium. | Changes the graph of the medium: forms, capacities, relations, stored phases, the clock and the operator history of its nodes. Returns the record of the run: events with their instants, writes, exchanges, and the forms, rates, relations and memory at the end. On failure the graph is restored. The flow carries no certificate of its numerical error. |
+| `tnfr.pulse.readers` | The record of a run, or a graph prepared for the law. | Read-only, but for `flow_chart` and `as_one_unit`, which refresh the stored pressure. A unit that has not emitted has no stage, and one with fewer than two emissions no frequency: the readers return `None` there and never zero. `words_of` refuses a record with stages beyond those of the set. |
+
+Each event of a run is a set of atomic stages of the graph and takes about
+half a second. A long run belongs to the exact models of the tests, which
+run no engine code.
+
 ## Contract model
 
 ### Word and operator controls

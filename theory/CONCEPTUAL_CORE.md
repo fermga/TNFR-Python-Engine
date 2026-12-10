@@ -9,11 +9,17 @@ The [ontology](EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis) owns
 the same-law organization and matter-emergence hypothesis; the retired [physical atlas](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md#electromagnetic-emergence-audit) distinguished its electromagnetic targets and prerequisites.
 
 The [glossary](GLOSSARY.md) classifies definitions, hypotheses and runtime
-observations. TNFR's [constitutive premise](FUNDAMENTAL_THEORY.md#operator-grammar-constitutive-premise)
-requires each canonical transformation to be grounded in structural operators
-and grammar, either by admitted execution or by a justified reduction or
-limit. The [research program](RESEARCH_PROGRAM.md#research-current-question)
-identifies the missing capability with highest current priority.
+observations. Since 2026-12-09 the canon rests on the
+[pulse foundations](PULSE_FOUNDATIONS.md): a unit reorganizes in events, and
+frequency, phase and coherence are read from them. TNFR's
+[constitutive premise](FUNDAMENTAL_THEORY.md#operator-grammar-constitutive-premise),
+revised that day, takes the events of the reference law as the mechanisms
+of every canonical transformation and reads operators and grammar on them.
+This chapter is a route through the concepts of the continuous models of
+the earlier formalization. They stay conditional mathematics on their own
+laws, and the nodal row that they share is the flow of the reference law
+between events. The [research program](RESEARCH_PROGRAM.md#research-current-question)
+identifies the current task.
 
 <a id="manuscript-to-engine"></a>
 ### From the manuscript to the engine

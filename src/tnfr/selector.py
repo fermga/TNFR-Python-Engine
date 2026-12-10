@@ -6,6 +6,10 @@ hysteresis when assigning structural operator symbols (glyphs) to nodes.
 Each structural operator (Emission, Reception, Coherence, etc.) is represented
 by a glyph symbol (AL, EN, IL, etc.) that this module selects based on the
 node's current structural state.
+
+The selector belongs to the general operator runtime of the earlier
+formalization. The reference law of the canon, ``tnfr.pulse``, uses none: its
+operators occur at events of the law (``theory/PULSE_FOUNDATIONS.md``, section 6).
 """
 
 from __future__ import annotations

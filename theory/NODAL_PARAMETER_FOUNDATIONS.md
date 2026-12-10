@@ -13,6 +13,15 @@ the [field guide](../docs/STRUCTURAL_FIELDS_TETRAD.md) own runtime and diagnosti
 details. Definitions, conditional derivations, configured policies and physical
 identification remain distinct. An observed response does not select its law.
 
+Since 2026-12-09 the numbers of the canon are those of its reference law
+([the numbers](PULSE_FOUNDATIONS.md#pulse-numbers)): five numbers without
+dimension, each with its status. The capacity of this ledger is the chart
+of that law's flow, the total conductance of a unit over its inverse rate,
+and the structural frequency of a unit is the rate of its events. The
+ledger below classifies the configured values of the earlier formalization
+and of the engine at large, which are settings and no constants of the
+canon.
+
 ## Reading map
 
 Read the ledger below for definitions, then the note answering the current
@@ -105,6 +114,9 @@ The naming of `constants.canonical` is not an epistemic classification.
 The active configuration audit distinguishes the following categories. A
 formula containing pi, a historical `CANONICAL` suffix or a passing regression
 test does not move a value from a selected policy to a derived physical law.
+The pulse foundations say [where pi stands](PULSE_FOUNDATIONS.md#pulse-constants)
+in the reference law: it is the radian chart of a stored phase and one
+supplied number, and the constant of a flow of first order is `e`.
 
 | Category | Examples and owner | Meaning and limitation |
 | --- | --- | --- |

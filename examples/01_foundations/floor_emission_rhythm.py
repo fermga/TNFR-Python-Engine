@@ -7,8 +7,9 @@ that emitter as their source. No selector takes part: each rule reads the
 unit itself or the emitters among its relations.
 
 The support, the sink, the floor, the boost and the initial forms are
-supplied. The law is a research law of the candidate set described in
-``theory/FLOOR_EMISSION_ORGANIZATION.md`` and not a canonical dynamics.
+supplied. The rule is the first set of ``theory/FLOOR_EMISSION_ORGANIZATION.md``,
+with a floor on the form of a unit: an option of the pulse law that the set
+as it stands does not hold. ``pulse_two_units.py`` runs the set as it stands.
 Install the repository before running this example.
 """
 
@@ -18,7 +19,7 @@ from typing import Any
 
 import networkx as nx
 
-from tnfr.research.floor_emission import prepare_floor_units, run_floor_emission
+from tnfr.pulse import prepare_floor_units, run_floor_emission
 
 SINK, FLOOR, BOOST = -0.6, -0.1, 0.5
 COUPLING = 0.3

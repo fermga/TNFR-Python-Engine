@@ -25,6 +25,58 @@ that installation's help for its available interfaces. The examples below
 need the core package only. Plotting and optional numerical backends have
 separate extras listed in the [root README](../README.md#installation).
 
+<a id="run-the-reference-law"></a>
+## Run the reference law
+
+The reference law of the canon is the pulse law
+([foundations](../theory/PULSE_FOUNDATIONS.md)). `tnfr.pulse` runs it, and
+`tnfr pulse` declares one run on a small medium and prints its report.
+
+```bash
+tnfr pulse --units 4 --full 0.1 --share 1 --horizon 6
+tnfr pulse --units 2 --full 0.1 --share 1 --stages 0,0.1 --horizon 4.2 --output report.json
+```
+
+`--full` and `--share` have no default: they are the two numbers that the
+law receives by hand, and nothing derives their values. `--pairs` says which
+pairs of units can relate (`complete`, `ring`, `path` or `none`), `--rates`
+and `--stages` give every unit its rate and the stage of its start, and
+`--rise` the step of the exchange, at the registered step of Expansion when
+omitted. The horizon is counted in the structural clock of the rates, in
+which a unit of rate one alone emits once per unit, and not in seconds.
+
+The report holds the declaration and what the readers give: the emissions of
+every unit, its structural frequency and its stage, the rates and the
+relations at the end, the cut of the medium into parts, the coherence that it
+holds on its relations, the nodal balance and the word of every unit. It is
+a finite observation of one run, not a checkpoint.
+
+In Python, the same study and the pieces under it:
+
+```python
+import tnfr.pulse as pulse
+from tnfr.pulse import readers
+from tnfr.pulse.study import PulseStudy, run_pulse_study
+
+found = run_pulse_study(PulseStudy(units=2, horizon=4.2, full=0.1, share=1.0, stages=(0.0, 0.1)))
+
+numbers = pulse.PulseNumbers(full=0.1, share=1.0)
+forms = {"a": pulse.form_at_stage(0.0), "b": pulse.form_at_stage(0.1)}
+medium = pulse.prepare_medium({"a": 1.0, "b": 1.0}, forms, [("a", "b")], numbers)
+result = pulse.run_pulse(medium, horizon=4.2, step=0.02)
+balance = readers.nodal_balance(result, forms, 0.0)
+```
+
+The [contract](API_CONTRACTS.md#pulse-law-contract) gives the admission of
+each call and what a run changes, and the
+[example](../examples/01_foundations/pulse_two_units.py) reads one run line
+by line. Each event of a run is a set of atomic stages and takes about half a
+second, so a long run belongs to the exact models of the tests.
+
+The sections below use the interfaces of the earlier formalization: a
+conditional relational law, requested operator words and diagnostics of
+stored state.
+
 ## Work with an organized object
 
 Start with the [maintained introductory construction](../examples/01_foundations/01_hello_world.py).

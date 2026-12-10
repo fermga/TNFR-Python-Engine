@@ -32,8 +32,8 @@ benchmark-directory test suite.
 
 The default `testpaths` in [pyproject.toml](pyproject.toml) selects the routine
 engine gate: nodal execution, operator/grammar contracts, numerical admission,
-public diagnostics, caches, CLI and SDK. It includes the complete operator and
-SDK directories and the listed production-field owners. The broad historical
+public diagnostics, caches, CLI and SDK. It includes the complete operator,
+pulse-law and SDK directories and the listed production-field owners. The broad historical
 research/certificate directories are not part of every routine run.
 Production Hilbert-space, projector, generator and auxiliary-runtime boundary
 tests are included even though their files live under `tests/mathematics`.

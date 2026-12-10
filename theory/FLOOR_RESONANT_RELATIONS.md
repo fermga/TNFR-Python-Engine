@@ -17,7 +17,9 @@ on pressure, at the [adopted ratio](FLOOR_PRESSURE.md#floor-rule-derived-ratio) 
 stated. The [tests](../tests/operators/test_floor_resonant_relation.py) use
 an [exact model](../tests/operators/_floor_resonant_relation_model.py).
 A pair comes first. A [criterion and a declared sweep](#floor-rule-resonant-criterion)
-on supports follow, and then the [research law](#floor-rule-resonant-engine).
+on supports follow, and then the [research law](#floor-rule-resonant-engine),
+the [share of a step](#floor-rule-resonant-share) and whether a domain is
+[one unit](#floor-rule-resonant-domains).
 
 <a id="floor-rule-resonant-relations"></a>
 ## The rule, and a pair
@@ -660,8 +662,8 @@ domains. This section takes the first step on whether a domain is a unit
 of the same law. It proves that it is for domains of equal units, and it
 solves the slowdown between two bands that one domain holds. Domains whose
 units differ in rate, and what several domains keep among themselves, are
-not treated: the works on states of several clusters are
-[not at hand](FLOOR_BIBLIOGRAPHIC_METHODS.md#references-that-the-gaps-name-and-that-are-not-at-hand).
+treated in the [section that follows](#floor-rule-resonant-domains), with
+the works on states of several clusters.
 
 **Proposition 35 (two domains of equal units are two units of the same
 law).** Let every unit of a set `A` of `a` units of rate `r_A` be related
@@ -731,6 +733,405 @@ two bands of 5 and 1.
   units of the two bands differ by 0.16, between the 0.147 and the 0.239
   that bands of five and seven equal units hold. The bands of the sweep
   hold unequal units, so this is a reading and no test.
-- **Not done.** A domain of unequal units, whose units stand at different
-  angles, and the ratios of whole numbers that the rhythms of several
-  domains keep.
+- **Carried on below.** A domain of unequal units, whose units stand at
+  different angles, and what several domains keep among themselves are the
+  subject of the [next section](#floor-rule-resonant-domains).
+
+<a id="floor-rule-resonant-domains"></a>
+## A domain as one unit, and several domains
+
+Three of the works on states of several clusters were added and read
+([reading](FLOOR_BIBLIOGRAPHIC_METHODS.md#the-works-on-states-of-several-clusters)).
+They treat identical phase oscillators whose weights relax toward a sine
+of the phase difference, and their method has three steps. A state of
+several clusters is built from states of one cluster. The weight between
+two clusters is solved from the motion assumed for them: it swings around
+the mean of the adaptation function, which is zero there, with an
+amplitude near the rate of the weights over the difference of the two
+frequencies, so two clusters uncouple when their frequencies differ. The
+frequencies then follow from a closed system of equations, in which the
+frequency of a cluster changes with its size: clusters of different sizes
+appear, and two clusters of one size are unstable in the case that is
+proved. A cluster inside a state of several is a state of one cluster with
+the rate of its weights divided by its share of the units.
+
+This section carries that method to the rule. Two things differ from the
+start. The weight of the rule has a mean of a quarter over a turn, and not
+zero, so two domains that pass each other stay related
+([Proposition 34](#floor-rule-resonant-share)). And the rhythm of a domain
+of equal units is that of one unit, whatever its size
+([Proposition 33](#floor-rule-resonant-criterion)): the rhythms of domains
+follow from their rates and not from their sizes. The works treat
+identical units only. What the differences of rate inside a domain add is
+derived here. The fourth work, which describes clusters of unequal
+oscillators by a few variables, is
+[not at hand](FLOOR_BIBLIOGRAPHIC_METHODS.md#references-that-the-gaps-name-and-that-are-not-at-hand).
+The [tests](../tests/operators/test_floor_domain_units.py) use a
+[module](../tests/operators/_floor_domain_units.py) that owns the
+reduction and the grid.
+
+**Proposition 36 (a domain as one unit).** Take a set `A` of `a` units
+with unit sink conductances and the rates `r_i`, under the floor on
+pressure. Let `r_A` be the rate at which their inverse rates add,
+`1 / r_A = sum 1 / r_i`, and `x_A = r_A sum x_i / r_i` the form in which
+every unit counts by its inverse rate.
+
+1. `x_A` falls at `r_A` times the sum of the outflows of the units of `A`.
+   No relation inside `A` enters that sum. An instant at which every unit
+   of `A` emits raises `x_A` by one boost.
+2. With equal forms inside `A` that sum is the outflow of one unit with
+   the sink conductance `a`, the form `x_A` and, with each unit outside,
+   the sum of the relations of the units of `A` with it. With unequal
+   forms it differs from that outflow by the sum over the units of `A` of
+   `c_i (x_i - x_A)`, where `c_i` is one plus the relations of the unit
+   with the outside.
+3. Let `A` emit as one at an instant at which no other unit emits and
+   whose rewriting leaves the relations inside `A` unchanged. The sum of
+   its outflows is then `a L + E` with `0 <= E <= X S`, where `S` is the
+   sum of the relations inside `A`. `E` is zero when its units reach their
+   level together.
+
+*Proof.* The row of a unit is `dx_i/dt = -r_i O_i`, with `O_i` its
+outflow, so `sum x_i / r_i` falls at the sum of the outflows. A relation
+inside `A` adds `k (x_i - x_j)` to one outflow and `k (x_j - x_i)` to the
+other. Every unit rises by `X`, and `x_A` by `r_A X sum 1 / r_i`. For the
+second statement write `x_i = x_A + (x_i - x_A)` in the sink terms and in
+the relations with the outside. For the third, the units that open the
+instant stand at their level. Every other unit of `A` emits in a wave of
+that instant, opened by the rises of units of `A` that emitted before it.
+Each such rise lowers its outflow by `X` times its relation with that
+unit, so its outflow lay at most `X` times the sum of those relations
+above `L`. Each relation inside `A` is counted at most once.
+
+Since `sum (x_i - x_A) / r_i` is zero, the difference of the second
+statement is a product of the differences of the forms inside `A` and of
+the differences among the `c_i r_i`. To first order in the differences
+inside a domain its flow is therefore that of one unit, and what those
+differences add is the excess `E` alone: the domain emits before its
+reduced unit would. For equal units both vanish, which extends
+[Proposition 35](#floor-rule-resonant-levels) to any number of domains of
+equal units.
+
+**The level of a domain as a unit.** A unit of sink conductance `a` and
+rate `r_A` falls alone at `a r_A`, the harmonic mean of the rates of the
+domain. With a level `L'` its period is `ln(1 + X / L') / (a r_A)`. The
+state in which a domain rests alone is
+[solved without a run](#floor-rule-resonant-criterion) and gives its
+period `P`. The reduced unit has that period at the level
+`L_A = X / (exp(a r_A P) - 1)`, which is the sink ratio
+`1 - exp(-a r_A P)` in place of the adopted one. Solved for domains of
+stepping rates on a complete medium:
+
+| Domain alone | Rhythm over the harmonic mean of its rates | Rhythm over its fastest rate | Level over that of a unit | Sink ratio as a unit |
+| --- | --- | --- | --- | --- |
+| `kappa = 0.1`: 5 units stepping by 0.1, 12 by 0.2, 24 by 0.3 | 1.053, 1.112 and 1.183 | 0.999, 0.996 and 0.994 | 1.084, 1.179 and 1.293 | 0.613, 0.593 and 0.571 |
+| `kappa = 0.3`: 5 units stepping by 0.1, 12 by 0.2, 12 by 0.3, 24 by 0.3 | 1.049, 1.096, 1.164 and 1.139 | 0.996, 0.981, 0.977 and 0.957 | 1.078, 1.153, 1.262 and 1.223 | 0.614, 0.599, 0.577 and 0.584 |
+
+The adopted ratio is 0.632. In these states the excess of the third
+statement gives the same level within one part in 200, and it lies below
+its bound.
+
+**Proposition 37 (a unit among units that pass it).** Take a unit of sink
+conductance `g` that falls alone at the rate `r`, with the period
+`T_0 = ln(1 + m) / r`, where `m = X / L = rho / (1 - rho)`.
+
+1. Related at the conductance `k` to a form that is held, at any level, it
+   has the period `T(q) = ln(1 + (1 + q) m) / ((1 + q) r)`, with
+   `q = k / g`. That period decreases as `q` grows.
+2. To first order in `q` its rhythm is that of the unit alone times
+   `1 + c q`, with `c = 1 - rho / ln(1 / (1 - rho))`. At the adopted ratio
+   `c = 1/e`.
+3. Let the unit be related at held conductances to units whose emissions
+   keep no ratio with its own. To first order in those conductances its
+   mean rhythm is that of the second statement, with `q` the sum of the
+   conductances over `g`.
+
+*Proof.* With the other form held at `y`, the outflow of the unit is
+`(g + k)(x - x*)`, where `x*` is the mean of `s` and `y` weighted by `g`
+and `k`. It falls at `(1 + q) r`, from `g L + (g + k) X` after a rise to
+`g L`, and `y` has left the statement. The derivative of `ln(1 + u m) / u`
+has the sign of `u m / (1 + u m) - ln(1 + u m)`, which is negative, and at
+`u = 1` it gives the second statement, since `m / (1 + m) = rho`. For the
+third, the relations add `k_j (x - x_j(t))` to the outflow of the unit,
+and to first order the time of an emission changes linearly with those
+terms, in which the forms `x_j(t)` enter linearly. Where the emissions of
+`j` keep no ratio with those of the unit, the stage of `j` at the start of
+a cycle of the unit sweeps its turn evenly. The mean of the change over
+the cycles is then the change under the mean of `x_j` over its turn, which
+is a held form.
+
+The third statement is an estimate to first order and carries no bound.
+On the exact model, for a pair with rates in the golden ratio and a held
+relation of 0.01, 0.02, 0.04 and 0.08, the rhythm of each unit rises by
+0.36, 0.36, 0.35 and 0.34 times the relation, and the two units keep no
+ratio. The first statement gives 0.368 to 0.365. With rates in a ratio
+of whole numbers the two units keep one: seven emissions for ten at rates
+of 1 and 0.7 with a relation of 0.02, and one for two at rates of 1 and
+0.55 with a relation of 0.2, where the slower unit runs below its rhythm
+alone.
+
+**What the two propositions give, before any run.**
+
+- **A domain of unequal units runs at the rhythm of its fastest units,
+  and not at its capacity.** Its rate as a unit is the harmonic mean of
+  its rates. Its rhythm at rest lies 5 to 18 percent above it in the
+  states solved, within 0.6 percent of its fastest rate for `kappa = 0.1`
+  and within 4.3 for 0.3. The identity of capacity and rhythm, which
+  fixes the sink ratio of a unit alone, does not hold for a domain of
+  unequal units: as a unit it has a level of its own, above that of a
+  unit, and a lower sink ratio.
+- **A unit, or a domain, runs faster among units that pass it than
+  alone**, by about `1/e` of its relations with them over its sink
+  conductance. For a domain of `a` units on a complete medium of `N`
+  under a slow share that is `kappa (N - a) / e` times the mean weight
+  that it reads with the others, near a fifth to a quarter.
+- **Sizes enter through the relations, and not through the rhythm of a
+  domain alone.** In the works the frequency of a cluster follows from
+  its own size. Here a domain is moved by the size of what passes it.
+
+**The two reduced laws.** A *part* is a set of units that share every
+emission: a band that emits as one, or a unit that shares all its
+emissions with no other. Both laws give a part the sink conductance, the
+rate, the form and the relations of the first two statements of
+Proposition 36, and rewrite a relation between two parts by the rule, with
+`kappa` times the sum of the weights of the pairs of their units as its
+goal.
+
+- The **bare** law takes the part as a unit of the set. It emits at the
+  level of a unit, and its units stand at the angle of its form.
+- The **shaped** law gives a part of several units the state in which it
+  rests alone. It emits at the level `L_A`. Its units stand at the angles
+  that they have in that state where its form passes the same value.
+
+For parts of equal units the two laws are one, and by Proposition 35 they
+are exact.
+
+**The criterion and the grid, declared before any run.** The exact model
+of the rule under the floor on pressure, at the adopted ratio, with sink
+conductances of one.
+
+- **Media.** The complete media of 12 and of 24 units.
+- **Rule.** Full conductances `kappa` of 0.1 and 0.3, and shares of 1, 0.1
+  and 0.01.
+- **Rates.** Stepping rates down to 0.3 and 0.6 below the fastest, and
+  drawn rates at spreads of 0.15 and 0.3 with the seeds 72 and 73.
+- **Starts.** The forms of seeds 0 and 1 of the
+  [first sweep](#floor-rule-resonant-criterion), without relations.
+- **Horizon.** 1200 events per unit, in twelve windows, and then a
+  *stretch* of 300 events per unit, in three windows, which is recorded.
+
+That is 144 runs. The parts of a run are read on its twelfth window. A run
+is *in scope* when its last two windows before the stretch hold the same
+organization, it has more than one part, one of its parts has several
+units, and every part emits as one at each of its emissions of the
+stretch. At the opening of the stretch the exact state is reduced to the
+forms and the summed relations of the parts, and each reduced law runs
+from it over the time of the stretch. Three readings are taken on the
+stretch, in the exact run and in each reduced one.
+
+- The *rhythm* of a part is the number of its emissions less one, over the
+  time from its first to its last.
+- Two parts *keep a ratio* when the order of their emissions, the joint
+  ones included, repeats with a period of at most 24 emissions, over three
+  periods or more. The ratio counts the emissions of each in one period.
+- The *relation* of two parts is the mean in time of the sum of the
+  relations between their units, over `kappa` times the number of those
+  pairs.
+
+| Regularity | Criterion |
+| --- | --- |
+| K1. The reduced law gives the rhythms | The rhythm of every part lies within 0.01 of its rhythm in the exact run, as a share of it. |
+| K2. The reduced law gives the ratios | The pairs of parts that keep a ratio, and their ratios, are those of the exact run. |
+| K3. The reduced law gives the relations | The relation of every two parts lies within 0.05 of that of the exact run. |
+| K4. A part among others is faster than alone | In the exact run, every part with a rhythm alone that keeps no ratio with another part has at least that rhythm. The rhythm alone of a unit is its rate, and that of a part of several units the rhythm of the state in which it rests alone, where the solution finds one. |
+
+A reduced law *gives the organization of several domains* when K1 and K2
+hold together in at least nine runs of ten in scope. The shaped law
+applies to a run where every part of several units has a state of rest
+alone, and the other runs are counted. The three outcomes of the program
+are then: the bare law gives it, so a domain is a unit of the same law;
+the bare law does not and the shaped law does, so it fails by what the
+differences inside a domain account for; or neither does.
+
+Recorded with no criterion: each count by share; the largest error of a
+rhythm in each run; the excess of Proposition 36 measured at the emissions
+of each part; the rise of each part that keeps no ratio over its rhythm
+alone, against the estimate of Proposition 37 with the relations that the
+exact run read; the runs with two parts of several units of one size; for
+the domains of the first criterion, the first window from which each is
+held for good; and whether the organization stays the same over the
+stretch.
+
+**Stated before the runs.**
+
+- On parts of equal units both laws repeat the exact model. Three cases of
+  two to four bands were run at shares of 1, 0.3 and 0.05 over 400 events:
+  the emissions agree within `1e-9` in time. A shaped unit alone has the
+  period of its domain within `1e-8` in three domains, and so has the
+  exact model of that domain alone.
+- The bare law is expected to fail K1 in more than nine runs of ten in
+  scope. Its unit runs at the harmonic mean of the rates of its part, and
+  the part runs above it by the excess of the table.
+- The shaped law has the rhythm of each part alone by construction. It is
+  expected to hold K1 in most runs at the share of 0.01, where the
+  relations between parts stay near their mean. At the shares of 1 and
+  0.1 a relation between two parts comes and goes with their passages,
+  and the outcome is not known.
+- K2 is not known for either law.
+- K3 is expected to hold for both laws between parts that keep no ratio:
+  two units that sweep the turn evenly read a mean weight of a quarter
+  whatever the angles inside their parts.
+- K4 is expected to hold at the share of 0.01, with rises near the
+  estimate. It is not known at the share of one.
+- Two domains of one size are expected to occur: the
+  [check at a slow share](#floor-rule-resonant-share) ended in two domains
+  of five units. No order of formation by size is expected, since nothing
+  ties the rhythm of a domain to its size.
+
+After the declaration was written, one run outside the grid checked that a
+run, its two reduced runs and the readings work end to end: a full
+conductance of 0.2, a share of 0.5, a stepping of 0.45 and the start of
+seed 7. Nothing was changed after it.
+
+**Outcome.** The grid ran once: 144 runs, none broken, 137 viable. In 58
+every unit emits as one, in 7 no two units share their emissions, and 79
+hold several parts with one of several units. Of those, 71 are in scope:
+seven are not viable, and in one a part does not emit as one over the
+stretch. A run in scope holds 2 to 10 parts, of which one to four have
+several units, 2 to 19 each. In 59 of them the parts of several units are
+the domains of the [first criterion](#floor-rule-resonant-criterion). The
+period of a kept ratio counts instants: an instant at which both parts
+emit counts once.
+
+| Regularity | Bare law, 71 runs | Shaped law, 60 runs |
+| --- | --- | --- |
+| K1. Rhythms within 0.01 | 0 | 20 |
+| K2. The ratios of the exact run | 26 | 27 |
+| K3. Relations within 0.05 | 25 | 37 |
+| K1 and K2 together | 0 | 17 |
+| Largest error of a rhythm in a run: its median and its largest | 0.111 and 0.263 | 0.029 and 0.166 |
+
+In 11 runs in scope a part of several units has no state of rest alone,
+and the shaped law has no run. K4 held for all 281 parts with a rhythm
+alone: the 218 that keep no ratio and the 63 that keep one. The
+[module](../tests/operators/_floor_domain_units.py) repeats the grid and
+reads these counts, and the
+[tests](../tests/operators/test_floor_domain_units.py) hold the two
+propositions, the reduction on parts of equal units, three cells and the
+relations of a unit outside with each unit of a part in one of them.
+
+**Neither law gives the organization of several domains**, which is the
+third outcome of the program. The bare law gives no rhythm in any run. The
+shaped law gives the rhythms and the ratios together in 17 runs of 60,
+where the declared verdict asks nine of ten.
+
+| Shaped law: runs with K1, by medium and `kappa` | Share of 1 | 0.1 | 0.01 |
+| --- | --- | --- | --- |
+| Medium of 12, `kappa = 0.1` | 0 of 5 | 8 of 9 | 10 of 10 |
+| Medium of 12, `kappa = 0.3` | 0 of 6 | 0 of 4 | 0 of 4 |
+| Medium of 24, `kappa = 0.1` | 0 of 2 | 0 of 4 | 2 of 4 |
+| Medium of 24, `kappa = 0.3` | none in scope | 0 of 6 | 0 of 6 |
+
+Of the statements made before the runs:
+
+- The bare law failed K1 in all 71 runs, as stated. Its parts of several
+  units run 6 to 8 percent below those of the exact run in the median, and
+  up to 26.
+- The shaped law was expected to hold K1 in most runs at the share of
+  0.01. It held in 12 of 24, all but two on the medium of 12 with
+  `kappa = 0.1`. That statement failed.
+- K3 was expected to hold for both laws between parts that keep no ratio.
+  It held in 385 pairs of 442 for the shaped law and in 345 of 593 for the
+  bare one. It failed for the bare law.
+- K4 held at every share, where it was stated for the share of 0.01 alone.
+- Two parts of several units of one size occur in 9 runs. Of 104 pairs of
+  domains of different sizes, 81 are held for good from the same window,
+  the larger first in 4 and the smaller first in 19.
+
+**Read after the grid, and no declared regularity.**
+
+- **Relations.** Two parts keep a relation of 0.29, 0.25 and 0.20 of their
+  full conductance in the median, at shares of 1, 0.1 and 0.01, between
+  0.04 and 0.83.
+- **Rhythms.** A unit alone that keeps no ratio runs 35, 34 and 16 percent
+  above its rate in the median, at the three shares, which is 1.24, 1.10
+  and 1.04 times the estimate of Proposition 37 with the relations that
+  the run read. A part of several units that keeps no ratio runs 4 to 5
+  percent above its rhythm alone: 1.17 and 0.92 times its estimate at the
+  shares of 0.1 and 0.01, and 0.38 times at a share of one.
+- **The level of a part moves.** The excess of Proposition 36 measured at
+  the emissions of a part of several units is 3.1, 1.4 and 1.6 times its
+  excess at rest alone in the median, at the three shares, and up to 43
+  times.
+- **A part can be held from outside.** The parts without a state of rest
+  alone hold 3 to 12 units whose rates differ by 0.12 to 0.29, more than
+  the solution finds that they hold alone. One is a part of nine units
+  among three units alone, on the medium of 12 with `kappa = 0.1`.
+- **Ratios.** Of 649 pairs of parts, 56 keep a ratio, in 27 runs: 40
+  between two parts of several units, 12 between such a part and a unit
+  alone, and 4 between two units alone. Four keep two for one, three keep
+  three for two and six keep seven for five. Of the others, 21 stand one
+  emission apart, from five for four to twenty-one for twenty. The four of
+  two for one are bands of two or three units that emit once for two
+  emissions of a band of eleven or twelve, and that resonate with it at
+  every reading: one domain of the first criterion that holds two rhythms.
+  The shaped law repeats 4 of the 39 ratios of its runs and adds 21, of
+  which 18 are one for one. The bare law repeats none of the 56 and adds
+  70. K2 holds for neither law in any run that keeps a ratio.
+- **Formation.** Of the 231 domains of the 144 runs, 16 are held for good
+  from the first window, 184 from the second and 31 later.
+- **What is outside a part is related unequally to its units.** Three
+  cells of the grid were run again with the mean in time of every
+  relation. At a share of 0.01, between two parts of five and of seven
+  units with `kappa = 0.1`, the relations of the units of one part with
+  the other part differ by a factor of 1.4, the largest for the unit
+  nearest to the other part in rate. At a share of one they differ by 2.3
+  to 6.6. A unit alone below a part of nine units keeps 0.09 of the full
+  conductance with the fastest unit of the part and 0.58 with the slowest.
+
+**What this decides.**
+
+- **A domain of unequal units is not a unit of the same law.** Taken as
+  one, it is slow by the excess of its rhythm over the harmonic mean of
+  its rates, in every run.
+- **With a level and a shape of its own it is a unit where what is outside
+  weighs little.** On the medium of 12 with `kappa = 0.1` the shaped law
+  gives the rhythms in 18 runs of 19 at the shares of 0.1 and 0.01. It
+  gives none at a share of one or with `kappa = 0.3`, and two of eight on
+  the medium of 24 with `kappa = 0.1` at those two shares. Its error grows
+  with the relations of a part with its outside, to 17 percent.
+- **What a domain does and no unit does.** Its level moves with what
+  surrounds it. It can hold units that it does not hold alone. It can hold
+  two rhythms, one at half the other. At a share of one it rises by 0.38
+  of the estimate for a unit with its summed relations, where a unit alone
+  rises by 1.24 of its own. Neither reduced law gives a ratio of whole
+  numbers between two parts.
+- **The reason is in what the rule reads.** The rule reads each unit at
+  the angle of its form on the free fall of a unit alone. For a unit alone
+  that angle is the stage of its cycle. Units that emit as one stand at
+  different angles, up to 0.38 of a turn in the states solved for the
+  table of levels, so a unit outside is related differently to each unit
+  of a domain, by the factors measured above. The `c_i` of Proposition 36
+  then differ across the domain, and the difference of its second
+  statement is of first order: what is outside reads the inside of a
+  domain, and a unit has no inside. The fastest units, which set the pace
+  of a domain, are the least related to what is slower than it.
+- **What several domains keep among themselves.** A relation near a fifth
+  to three tenths of their full conductance, and so a rhythm above the one
+  that each has alone. In one pair of twelve they keep a ratio of whole
+  numbers. They do not uncouple, their sizes need not differ and they do
+  not form in an order of size, unlike the clusters of the works read.
+- **Limits.** Complete media, one horizon and two starts. The shape of a
+  part is the state that the rounds of the solution reach. The estimate of
+  Proposition 37 carries no bound.
+- **Open.** Units that emit as one share the stage of their cycle of
+  emissions, the time since their last emission over their period. A rule
+  that read that stage would relate a unit outside equally to every unit
+  of a domain, and inside a domain at rest every relation would be full.
+  Solved for such relations: a complete medium of 2, 3, 6, 12 and 24 units
+  then holds a stepping of 0.10, 0.18, 0.36, 0.55 and 0.73 with
+  `kappa = 0.1`, and of 0.25, 0.40, 0.63, 0.80 and 0.90 with 0.3, one and
+  a half to two and a half times what it holds under the rule. Whether
+  such a rule makes a domain a unit, and what organization it leaves on a
+  dense medium, is taken up in the
+  [chapter on memory](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-stage).

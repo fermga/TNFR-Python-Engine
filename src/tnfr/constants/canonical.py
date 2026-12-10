@@ -31,10 +31,18 @@ meaning and live in the separate module ``tnfr.constants.operational``
 (audit 2026) — they must never be cited as first-principles TNFR results.
 
 The obsolete constants φ (golden ratio), γ (Euler–Mascheroni), and e (Napier)
-are intentionally ABSENT: they are not structural scales, and nothing here is
-derived from them (audit 2026). Expressing a policy as a π-fraction does not
-establish its physical necessity; configured gains and safety values remain
-policies unless an explicit derivation supplies the required hypotheses.
+are intentionally ABSENT from this module: nothing here is derived from them
+(audit 2026). Expressing a policy as a π-fraction does not establish its
+physical necessity; configured gains and safety values remain policies unless
+an explicit derivation supplies the required hypotheses.
+
+These are the configured values of the earlier formalization. The numbers of
+the pulse law, the reference law of the canon since 2026-12-09, are owned by
+``tnfr.pulse.law``. Its flow is of first order, so its own constant is e: its
+sink ratio is ``1 - 1/e``. It reads every angle as a share of a turn, and π
+enters it as the radian chart of a stored phase and through one value that it
+takes from here, the step of Expansion. ``theory/PULSE_FOUNDATIONS.md``,
+section 8, says where π stands.
 
 Author: TNFR Research Team
 Date: November 29, 2025 (φ/γ/e purge 2026-06)

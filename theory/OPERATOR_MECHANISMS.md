@@ -9,6 +9,19 @@ The [operator contracts](STRUCTURAL_OPERATORS.md) own each operator's state
 map, admission and postconditions. The [research program](RESEARCH_PROGRAM.md#research-current-question)
 selects which obligation is active.
 
+Since 2026-12-09 the canon answers the question of occurrence with its
+reference law: an operator occurs when an event of that law, or a rule at
+one of its instants, carries its function, under a condition on the unit
+and its relations ([statement](PULSE_FOUNDATIONS.md#pulse-operators)). No
+selector and no supplied word takes part. The audits of this chapter were
+made on the earlier formalization, in which a supplied word or a selector
+that reads maxima over the graph requests each action. They stay as what
+they establish: what each registered map does, which continuous laws
+realize none, and what a collective would have to retain. The
+[operators as executed](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-operators-as-executed)
+say which of the thirteen the reference law executes, which it carries by a
+rule and which do not occur in it.
+
 <a id="operator-mechanism-and-activation-audit"></a>
 ## Mechanism and activation audit
 
@@ -1156,7 +1169,7 @@ rule is part of the law that decides which operator occurs.
 The decomposition is exact. A set made of E1 to E6 and E8, the stored
 pressure register, the gates and the selector, with the same factors,
 reproduces each of the five
-[milestones](RESEARCH_PROGRAM.md#milestones-in-collective-organization),
+[steps](CHAIN_PROGRESS.md#the-record-of-the-closed-steps),
 because it applies the same maps in the same order. The removals fail as
 follows.
 

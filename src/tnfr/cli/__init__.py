@@ -30,6 +30,7 @@ from .execution import (
     resolve_program,
     run_program,
 )
+from .pulse import add_pulse_parser
 from .study import add_study_parsers
 
 logger = get_logger(__name__)
@@ -81,6 +82,8 @@ def main(argv: list[str] | None = None) -> int:
         description="TNFR - graph-coupled nodal dynamics and scoped diagnostics",
         epilog=(
             "Common examples:\n"
+            "  # Run the reference law of the canon on four units\n"
+            "  tnfr pulse --units 4 --full 0.1 --share 1 --horizon 6\n\n"
             "  # Create, evolve and diagnose through the SDK\n"
             "  tnfr network --nodes 6 --topology ring --seed 42 --steps 1\n\n"
             "  # Save a declaration and its finite observations\n"
@@ -103,6 +106,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     sub = p.add_subparsers(dest="cmd", help="Available subcommands")
 
+    add_pulse_parser(sub)
     add_study_parsers(sub)
     _add_run_parser(sub)
     _add_math_run_parser(sub)

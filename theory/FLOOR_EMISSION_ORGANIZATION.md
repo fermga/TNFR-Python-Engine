@@ -7,25 +7,189 @@ the [classification](OPERATOR_MECHANISMS.md#primitive-classification) of the
 present primitives motivate it. Each statement is marked as proved, as
 observed on a model at stated parameters, or as open.
 
-The set is not canonical. [Research laws](#floor-rule-engine-law) execute
-it with the registered Emission (AL) at every event and, in declared
-options, Reception (EN), Coupling (UM), Expansion (VAL), Silence (SHA),
-Coherence (IL) and Dissonance (OZ). It reproduces none of the earlier
-operator results, which consume phase, stored pressure or the selector. The
-[emergence ledger](EMERGENCE_LEDGER.md) tracks the stages by which it may
-become the reference dynamics, with what is open and what was withdrawn.
+Since 2026-12-09 the set as it stands is the reference law of the canon,
+by the owner's decision ([pulse foundations](PULSE_FOUNDATIONS.md)). The
+[laws](#floor-rule-engine-law) of the package `tnfr.pulse` execute it with
+the registered Emission (AL) at every event and other registered stages in
+the exchange and in declared options. It is a selected law with named
+premises, and it reproduces none of the earlier operator results, which
+consume phase, stored pressure or the selector. The
+[emergence ledger](EMERGENCE_LEDGER.md) tracks the stages by which it
+became that law and what is open, and the
+[findings](FLOOR_FINDINGS.md) hold what is established with its grade and
+what was withdrawn. The chapters of the line were written while the set
+was a candidate, and they call its modules research laws.
 
-The line has four chapters. This one states the set, its results under a
-floor on the form of a unit, the account of the operators and of memory,
-groups as units, the phase, and the place of the set against the
-requirements. [A floor on the pressure](FLOOR_PRESSURE.md) holds the
-direction that the owner took and the adopted sink ratio.
-[Relations that follow resonance](FLOOR_RESONANT_RELATIONS.md) holds the
-rule for the conductance of a relation and the organizations under it. The
+The set grew over the chapters of the line. This one states the first
+set, under a floor on the form of a unit, with its results, the account of
+the operators and of memory at that point, groups as units, the phase and
+the place of the set against the requirements.
+[The set as it stands](#floor-rule-set-as-it-stands) gives the present
+rules, each with the chapter that owns it, the numbers that the set
+receives, the operators as the laws execute them now and the
+chapters of the line. The
 [readings](FLOOR_BIBLIOGRAPHIC_METHODS.md) hold the sources.
+
+<a id="floor-rule-set-as-it-stands"></a>
+## The set as it stands
+
+These are the rules of the set on 2026-12-09, each with the chapter that
+owns its statement. A rule that is a premise says so. The sections after
+this one keep the first set and its results at their own scope.
+
+| Rule | Statement | Owner and status |
+| --- | --- | --- |
+| Form row | `dx_i/dt = r_i [c_i (s - x_i) + sum_j k_ij (x_j - x_i)]`. It is the default form row with its form term alone, for a capacity of the rate `r_i` times the total conductance of the unit and a held sink of form `s` joined by the conductance `c_i`. | [The first set](#threshold-rule-decision), kept. |
+| Emission | A unit emits when its outflow `c_i (x_i - s) + sum_j k_ij (x_i - x_j)` falls to the value that a unit alone has at its floor, and the registered Emission (AL) raises its form by the boost `X`. | [A floor on the pressure](FLOOR_PRESSURE.md#floor-rule-pressure-floor), the direction that the owner took on 2026-12-03. The sink ratio `1 - 1/e` is [adopted](FLOOR_PRESSURE.md#floor-rule-level) since 2026-12-04. |
+| Memory | A unit keeps the time of its last emission and a period, the time between its last two. Its stage is the time since that emission over the period, and the law writes it as the stored phase. Before its second emission a unit holds the period that it has alone. | [Stage](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-stage). A rule of the law. |
+| Gate | A unit takes the time since its last emission as its period only when it emits inside a quarter turn before the end of its own cycle. Emitting earlier, it holds the period that it has alone. | [Gate](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-mutation), the function given to Mutation (ZHIR). A rule of the law. |
+| Write of relations | At an instant of emission every pair of the medium with a unit that emitted takes `k' = (1 - eps) k + eps kappa W`. The weight `W` is that of the two stages times that of the two periods, each `max(0, 1 - 4 d)` for a distance `d` in turns: the registered phase affinity above its value at the bound of U3. The periods are read in their whole proportion, on the circle of the pair. A pair at zero is no relation. | [Relations that follow resonance](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-relations), with the [write](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-self-organization) that reads stages and periods, the function given to Self-organization (THOL), read in [proportions](FLOOR_PROPORTIONS.md#floor-rule-proportions-adopted) since 2026-12-09. A rule of the law. |
+| Exchange of capacity | When an instant has closed, every pair of the medium with one unit that emitted at it moves one step: the other unit multiplies its rate by the rise `g`, and the emitter divides its own by it. | [Rates as a state](FLOOR_RATES.md#floor-rule-rates). A premise that no step derives, at the registered rise of Expansion (VAL). |
+| Remesh | The units that emit as one are a domain, and the remesh replaces a medium by the medium of its domains, which the same law runs. A domain has the level of its rest alone and, under the exchange, takes the steps of its units. A cut that is not even is not remeshed. | [Remesh](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-recursivity), the function given to Recursivity (REMESH), with the [steps](FLOOR_PARTS.md#floor-rule-parts-adopted) of the exchange since 2026-12-09. A rule of the law. How far the medium of domains gives the organization of the units is a result with limits ([parts](FLOOR_PARTS.md#floor-rule-parts-outcome)). |
+
+**The numbers that the set receives.** By
+[Proposition 64](FLOOR_NUMBERS.md#floor-rule-numbers) the law reads five
+numbers without dimension. The sink ratio is adopted at `1 - 1/e`. The
+quarter turn is the configured bound of U3, and the law reads it three
+times: in the weight of the stages, in that of the periods and in the
+gate. The rise `g = 1 + 1/(4 pi)` is the registered step of Expansion, a
+configured value of the engine. The full conductance of a pair over the
+sink conductance, `kappa`, and the share of a step, `eps`, are the set's
+own. Both are supplied, and the share is
+[kept](FLOOR_NUMBERS.md#floor-rule-numbers-decided) as the memory of a
+relation. The medium, which says which pairs can relate, and the rates
+and the forms of a start are supplied as well.
+
+**Options that are not the set.** The laws also execute rules
+that the set does not hold: Reception and the
+[holding event](#floor-rule-holding), the
+[conductance law](#floor-rule-conductance-law) as a flow, the relations
+that Coupling [creates at emissions](#floor-rule-assembly), the
+[cycle](FLOOR_PRESSURE.md#floor-rule-cycle) of Emission, Coherence and
+Dissonance, the exchange read on the relations in place of the pairs,
+and the [making of a unit](FLOOR_HISTORY.md#floor-rule-history-not-adopted)
+at an Expansion. The
+[words](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-grammar-words) of the law
+name its occurrences as operators and change nothing in what it does.
+With the grammar as a
+[gate](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-grammar-gate) a refused
+occurrence does not act, and nothing in the set says which of the two
+organizations, with that gate or without it, is the one to keep. The
+[survey of rules](FLOOR_RULES.md#floor-rule-survey-outcome) adopted none
+of its candidates.
+
+<a id="floor-rule-operators-as-executed"></a>
+**The thirteen operators, as the laws execute them.** A
+registered stage runs under the live grammar of the graph. A function
+given to an operator is a rule of the law, stated against the
+registered stage of that operator, which is not executed, but for the
+advisory of Recursivity. A function that a rule carries in the place of
+its registered stage is open work on that operator.
+
+| Operator | In the set as it stands | In an option |
+| --- | --- | --- |
+| Emission (AL) | The registered stage, at every event. | |
+| Expansion (VAL) | The registered stage with its form part off, at the rise of the exchange. | With the making of a unit, its registered derived member. |
+| Coherence (IL) | The registered stage after each Expansion of the exchange, where the grammar requires a stabilizer. | With the words, the registered stage as context where a unit takes a period, or after each of its emissions. In the cycle, a move of form. |
+| Silence (SHA) | The registered stage at the reciprocal of the rise, which is not its registered factor. | |
+| Recursivity (REMESH) | Its function is the remesh, a rule of the law. With a declared depth the registered stage, an advisory, opens the history of every domain and moves nothing. | |
+| Mutation (ZHIR) | Its function is the gate, a rule of the law. The registered stage is not executed. | With the words, the return of a unit from a period that it took is asked of the grammar and recorded when admitted. |
+| Self-organization (THOL) | Its function is the write of relations, a rule of the law. The registered stage is not executed. | With the words, the write of an instant is asked of the grammar and recorded when admitted. With the grammar as a gate a relation falls only through an admitted one. |
+| Resonance (RA) | The write reads the registered phase affinity. The registered stage is not executed. | In the holding event, its form part as Reception at a mix of one. |
+| Dissonance (OZ) | Not executed. | With the words, the registered stage as context where an emission reaches a unit outside the quarter turn. In the cycle, a move of form. |
+| Reception (EN) | Not executed. | The registered stage, in the first set and in the holding event. |
+| Coupling (UM) | Not executed: the write of a conductance is a rule of the law. | The registered stage creates a relation at an emission, in the assembly, pushes the phases of close units, and admits the pair of a new unit and its maker. |
+| Contraction (NUL) | Not executed: it reduces to Silence. | |
+| Transition (NAV) | Not executed: it is reduced as a writer of pressure. | |
+
+Registered stages were also executed on states of the set outside any
+law, to record what each does: those of Dissonance, Transition, Mutation,
+Coupling, Self-organization and Recursivity, with the network remesh
+([the operators that the set does not use](#floor-rule-remaining-operators)),
+that of Resonance ([holding](#floor-rule-holding)) and the nested node of
+Self-organization ([levels](#floor-rule-levels)). No rule of the set comes
+from those executions.
+
+**The law in the engine and the exact models.** The declared tables of
+the line run on exact models, which execute no engine code, and the
+laws agree with them on the declared short cases of each
+chapter. The law of the write keeps its defaults, so the set as
+it stands is `run_floor_resonance` with `stage`, a `gate` of a quarter
+turn, `rhythm`, `proportion` and an `exchange` at the registered rise,
+and a medium of domains adds the `exchange_steps` of its remesh. The
+canonical entry, `run_pulse` of [`tnfr.pulse.law`](../src/tnfr/pulse/law.py),
+runs exactly that, in the chart in which the sink stands at zero and the
+boost is the unit of form, and declares the bounds of form that the law
+keeps. The law
+executes the exchange through the registered Expansion and Silence, which
+write a capacity under the configured rails `VF_MIN` and `VF_MAX`. The
+capacity of a unit is its rate times its total conductance, so a ceiling
+bounds that product and not the rate, and the registered one is `2 pi`
+in the configured unit of time. The owner decided on 2026-12-09 that the
+preparation of the set declares no ceiling: a graph that
+`prepare_floor_units` prepares holds `VF_MAX` at infinity, and a remesh
+keeps the rails of its graph. A graph that declares finite rails
+otherwise is refused an exchange that would cross one, before the stages
+of that exchange. Two readers of the engine need a finite ceiling and do
+not run on a prepared graph: the invariant check of the bounds of
+capacity and the adaptation of capacity of the general runtime. The
+owner of the rails admits an infinite one, and neither reader is used by
+the research laws. The exact models have no rail. The flow of
+the law runs on the shared RK4 kernel at a declared step and carries no
+certificate of its error. A stretch at the end of a horizon that the
+clock of the graph does not resolve carries no flow, and a step or a
+floor crossing that it does not resolve is refused.
+[Tests](../tests/operators/test_floor_law_edges.py) hold the laws at
+these edges: the set as it stands against its exact model on units with
+relations, the end of a horizon, the clock, the rails, a memory that a
+run continues, the memory of a new unit and the medium of a remesh.
+
+<a id="floor-rule-terms"></a>
+**The terms of the line.** Each term is defined in the chapter linked.
+Four words carry more than one sense, and the last rows tell them apart.
+
+| Term | Sense | Defined in |
+| --- | --- | --- |
+| Unit, sink | A node of positive rate joined to a held node of zero capacity whose form lies below the floor. | [The first set](#threshold-rule-decision) |
+| Medium, pair, relation | A medium holds units and the pairs of them that can relate. A pair has a full conductance and a relation, its present conductance, and a pair at zero is no relation. | [Contract of a medium](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-recursivity) |
+| Period, stage | The time between the last two emissions of a unit, and the time since its last emission over that period. The period that a unit has alone is its own. | [Memory](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-stage) |
+| Organization, domain | The graph of the pairs that resonate at every reading of a window, and a connected part of it with more than one unit. | [Criterion](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-criterion) |
+| Part, cut, even cut | A part is a set of units that share every emission: a domain that emits as one, or a unit that shares its emissions with no other. A cut splits a medium into parts, and it is even when every unit of a part has as many pairs with each other part. The remesh takes the parts of a cut, which the research law names domains. | [Parts](FLOOR_PARTS.md#floor-rule-parts) |
+| Settled, gap, lag | A medium is settled when its emitters repeat with a cycle in which every unit emits once and takes that period. A gap is the time between two consecutive instants of the cycle, and the lag of two units the share of the period from an emission of one to the next emission of the other. | [Times](FLOOR_TIME.md#floor-rule-time) |
+| Related set, passage | The parts that pairs holding a relation join, and the time from an emission of a part to the first emission of another that a difference carried by it can move. | [Passage](FLOOR_TIME.md#floor-rule-passage) |
+| Piece, steps between two units | A set of units that paths of relations join, and the fewest relations from one unit to another. | [Nearness](FLOOR_NEARNESS.md#floor-rule-nearness) |
+| Step | A step of the exchange is one multiplication of a rate by the rise. The share of a step, `eps`, is the part of the way that a conductance moves at one write. The step of the flow is the length of one advance of its integration, and a step of the chain is a question that the [record](CHAIN_PROGRESS.md) marks. | |
+| Rise | The rise of the exchange is the factor `g` of a rate. An emission raises a form by the boost `X`. | |
+| Stage | The stage of a unit is its place in its own cycle. A registered stage is the atomic execution of an operator, and the stages of the [ledger](EMERGENCE_LEDGER.md#ledger-status) are those of the promotion of the set. | |
+| Share | The share of a step is `eps`. The share reading of the exchange divides a step by the pairs of the unit that takes it, and is a [candidate](FLOOR_RULES.md#floor-rule-survey-candidates) that the set does not hold. The pressure share is the part of its relations that the floor of a unit reads, from the floor on form at zero to the floor on pressure at one, where the set stands. | |
+
+**The chapters of the line.** [A floor on the pressure](FLOOR_PRESSURE.md)
+holds the floor and the sink ratio.
+[Relations that follow resonance](FLOOR_RESONANT_RELATIONS.md) holds the
+write of a relation and the criterion of an organization.
+[Memory and the remaining operators](FLOOR_MEMORY_AND_OPERATORS.md) holds
+the memory, the gate, the write that reads them, the remesh and the
+reading of the grammar. [Rates as a state](FLOOR_RATES.md) holds the
+exchange. What the set does is then read in its [times](FLOOR_TIME.md),
+its [windings](FLOOR_WINDINGS.md), its [currents](FLOOR_CURRENTS.md), the
+[frequencies](FLOOR_FREQUENCIES.md) of its answers, its
+[nearness](FLOOR_NEARNESS.md), its [proportions](FLOOR_PROPORTIONS.md),
+the [bound of an influence](FLOOR_INFLUENCE.md), the
+[history](FLOOR_HISTORY.md) of a medium and its [parts](FLOOR_PARTS.md).
+The [rules that it lacks](FLOOR_RULES.md) and the
+[numbers that it receives](FLOOR_NUMBERS.md) come last. The
+[record of the chain](CHAIN_PROGRESS.md) marks each step with its
+result.
+
 
 <a id="threshold-rule-decision"></a>
 ## The set
+
+This is the first set, under a floor on the form of a unit. Its form
+row, its capacity and its sink are those of the
+[set as it stands](#floor-rule-set-as-it-stands). Its floor and its
+optional Reception are not, and the results of this chapter hold at that
+scope.
 
 - **Form** `x_i` at each node.
 - **Support**: symmetric positive conductances `k_ij`.
@@ -72,7 +236,7 @@ With a fixed capacity the pull of the sink has the rate `nu_i g / d_i`: a
 unit with more conductance to other units falls more slowly, and any change
 of a conductance changes the rhythm of its two units. With `nu_i = r_i d_i`
 the pull of the sink has the rate `r_i g`, whatever the relations.
-[`set_capacity_by_total_conductance`](../src/tnfr/research/floor_emission.py)
+[`set_capacity_by_total_conductance`](../src/tnfr/pulse/emission.py)
 writes that capacity.
 
 The statements below use the sink rate `a` and the ratio `q = k/g` of a
@@ -177,7 +341,7 @@ such a count misses it.
 <a id="floor-rule-engine-law"></a>
 ## Realization in the engine
 
-[`run_floor_emission`](../src/tnfr/research/floor_emission.py) runs the set
+[`run_floor_emission`](../src/tnfr/pulse/emission.py) runs the set
 on the engine's own owners. It is a research law: supplied occurrence rules
 for two registered operators, and not a canonical dynamics.
 
@@ -336,7 +500,7 @@ of three its executed events agree with the numerical model within `1e-6`.
 ### The law in the engine
 
 `run_floor_emission` accepts a
-[`ConductanceLaw`](../src/tnfr/research/floor_emission.py). Every edge
+[`ConductanceLaw`](../src/tnfr/pulse/emission.py). Every edge
 between two units is then a potential relation, also at zero conductance.
 
 - **Owner.** No registered operator writes a conductance. The conductances
@@ -582,8 +746,10 @@ registered mix the same ring shares a rhythm at that spread.
 <a id="floor-rule-operator-account"></a>
 ## The other operators and memory
 
-The set executes two of the thirteen registered operators. This section
-accounts for the other eleven and for memory. Each row names what the
+The first set executes two of the thirteen registered operators. This
+section accounts for the other eleven and for memory as that set stood,
+and the [present account](#floor-rule-operators-as-executed) gives the
+operators as the research laws execute them now. Each row names what the
 registered primitive does, in the elementary maps of the
 [classification](OPERATOR_MECHANISMS.md#primitive-classification), and what
 that would be in the set. A row is not a result unless it says so.
@@ -1293,6 +1459,12 @@ under the [exchange of capacity](#floor-rule-capacity-exchange).
 
 ### The fundamentals of the paradigm in the set
 
+The table reads the fundamentals in the first set with its options up
+to the exchange of capacity. The memory of emissions, the functions
+given to Mutation, Self-organization and Recursivity and the operators
+as the laws execute them now are in
+[the set as it stands](#floor-rule-set-as-it-stands).
+
 | Fundamental | In the set |
 | --- | --- |
 | Nodal equation | Kept. The flow is the capacity times a pressure computed from forms. |
@@ -1302,7 +1474,7 @@ under the [exchange of capacity](#floor-rule-capacity-exchange).
 | Pressure | Computed from forms at every evaluation and never stored. The operators that write it are reduced. |
 | Support | Kept, with conductances that a law can move. A declared medium says which pairs can relate, and emissions can create the relations as trees. |
 | Thirteen operators | Seven execute in the research laws. Coupling has two roles: it creates relations and its phase push holds close units together. Dissonance executes in the [cycle](FLOOR_PRESSURE.md#floor-rule-cycle), an option that is not adopted. Resonance is realized through Reception and Contraction reduces to Silence. Transition is reduced as a writer of pressure. Mutation, Recursivity and Self-organization are left outside with their reasons. Through the [phase](#floor-rule-phase), the phase steps of Transition and Mutation are shifts of rhythm. |
-| Grammar | Live at every stage. U1, U2 and U3 act on the set and U4 appears as refusals. The policy of U6 is met at every event read. The sequence rule of U5 reads a depth of Recursivity, which the set does not use, and its chain rule is the law of a [group](#floor-rule-levels). |
+| Grammar | Live at every stage. U1, U2 and U3 act on the set and U4 appears as refusals. The policy of U6 is met at every event read. The sequence rule of U5 reads a depth of Recursivity, which the set does not use, and its chain rule is the law of a [group](#floor-rule-levels). The later rules on memory, Mutation, Self-organization and Recursivity are read under U2, U4 and U5 in their [words](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-grammar-words), where a remesh declares that depth. |
 | History of form | Not kept. Given one, the echo of Recursivity is a partial memory for a unit alone and Mutation moves only the stored phase. The memory of the set is in its conductances and its acquired rates. |
 | Nested structure | A held group is a unit of the same law, exactly when balanced and within a derived bound otherwise. The registered nested node is not that unit ([levels](#floor-rule-levels)). |
 | Tetrad | Read on the support of units ([tetrad](#floor-rule-tetrad)). The phase gradient carries the bound of U3 and tells together, apart and unlocked. The phase curvature turns at the same bound. The structural potential and the coherence length identified no organization, and no field reads capacity. Coherence and the Sense Index are not examined. |
@@ -1964,6 +2136,13 @@ its limits are stated below.
 <a id="floor-rule-requirements"></a>
 ## Against the requirements
 
+The table states each requirement as the rules of the set entered, up to
+the rule of resonant relations. The rules that came after it, the memory,
+the gate, the write that reads them, the exchange with the memory and the
+remesh, are in [the set as it stands](#floor-rule-set-as-it-stands), and
+what each obligation of the generative chain has is on the
+[board](CHAIN_PROGRESS.md#chain-board).
+
 | Requirement | Status in this set |
 | --- | --- |
 | R1 | Met by construction. The flow reads neighbors, Emission reads its own node and Reception reads the emitters among its relations. A sink and a potential support are declared media. |
@@ -1972,12 +2151,14 @@ its limits are stated below.
 | R4 | Met between events, where the flow is the relaxation of the [first reading](OPERATOR_MECHANISMS.md#default-law-readings). The return of a triangle and the slopes of a locked pair are observed. With the conductance law a lost relation returns in the numerical model. |
 | R5 | A candidate law on a declared potential support, executed by the research law and checked against a numerical model over short runs. Which pairs belong to the support is supplied. Relations can also be [created at emissions](#floor-rule-assembly) on a declared medium, which builds trees. A rule under which a relation [follows the resonance](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-relations) of its two units creates, weakens and removes it. It is proved for a pair, solved for a set at rest, swept on four media and executed by a research law. Its medium, its full conductance, its share and the form of its weight are supplied, and its write is a rule of that law. |
 | R6 | Forms, rates and conductances are sufficient for the set's own law. Of the reduced observations, the phase gradient of the [tetrad](#floor-rule-tetrad) tells together, apart and unlocked on the states read, and no field of the tetrad reads capacity. |
-| R7 | Six primitives: form, intrinsic rate, support, the form row, Emission and Reception. The conductance law is a seventh where relations change. The holding event adds none: it is Reception with a mix of one inside the quarter turn. The [phase](#floor-rule-phase) adds none: it is the angle of the form. The exchange of capacity adds one event on capacity. |
+| R7 | Six primitives: form, intrinsic rate, support, the form row, Emission and Reception. The conductance law is a seventh where relations change. The holding event adds none: it is Reception with a mix of one inside the quarter turn. The [phase](#floor-rule-phase) adds none: it is the angle of the form. The exchange of capacity adds one event on capacity. As the set stands it holds form, rate, relations on a declared medium, the form row and Emission, a memory of two numbers for each unit and four rules, the gate, the write, the exchange and the remesh, with five numbers of which an identity gives one ([the set as it stands](#floor-rule-set-as-it-stands)). The exchange is a premise and the medium is supplied. |
 
 ### What the present primitives become
 
-Form, capacity, support, the default form row, Emission and Reception are
-kept. Phase is the angle of the form, carried with a row of its own
+This paragraph reads the primitives of the engine in the first set, and
+[the set as it stands](#floor-rule-set-as-it-stands) gives the present
+account. Form, capacity, support, the default form row, Emission and
+Reception are kept. Phase is the angle of the form, carried with a row of its own
 ([phase](#floor-rule-phase)). Stored pressure, the Sense
 Index, the selector, the grammar rules and the other eleven operators are
 not needed by R1, R2 or R4 in the set without its options. The
@@ -1995,7 +2176,7 @@ the [classification](OPERATOR_MECHANISMS.md#primitive-classification)
 shows. It holds a form and does not join it to its neighbors.
 
 The set does not reproduce the first five
-[milestones](RESEARCH_PROGRAM.md#milestones-in-collective-organization).
+[steps](CHAIN_PROGRESS.md#the-record-of-the-closed-steps).
 Each of them consumes phase with the U3 condition, stored pressure as a
 register or the selector. They remain results of the present formalization.
 
