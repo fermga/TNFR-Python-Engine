@@ -119,7 +119,7 @@ def test_the_rest_of_a_set_alone_is_that_of_the_exact_models():
     assert pu.rest_alone(np.ones(2), [1.0, 0.5], np.full(2, LEVEL), weak) is None
     # A set alone stands at its level after the time that its flow gives.
     left = pu.time_to_level(np.ones(4), rates, np.full(4, LEVEL), between, found[1])
-    assert left == 0.0
+    assert left == pytest.approx(0.0, abs=1e-12)
     later = pu.time_to_level(
         np.ones(4), rates, np.full(4, LEVEL), between, found[1] + BOOST
     )

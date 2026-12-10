@@ -81,9 +81,16 @@ def test_the_gate_changes_nothing_where_no_relation_would_fall():
         )
         records.append(_run(system, [_at(0.0)] * 4, 8))
         relations.append(system.between.copy())
-    assert records[0] == records[1]
+    # The two laws take different routes through the same arithmetic, so
+    # their clocks agree to rounding and not on every machine to the last bit.
+    assert [targets for _clock, targets in records[0]] == [
+        targets for _clock, targets in records[1]
+    ]
+    assert [clock for clock, _targets in records[0]] == pytest.approx(
+        [clock for clock, _targets in records[1]], rel=1e-12, abs=1e-12
+    )
     assert all(targets == (0, 1, 2, 3) for _clock, targets in records[1])
-    assert np.array_equal(relations[0], relations[1])
+    assert np.allclose(relations[0], relations[1], rtol=0.0, atol=1e-12)
     assert (system.raised, system.lowered, system.kept, system.taken) == (0, 0, 0, 0)
 
 
