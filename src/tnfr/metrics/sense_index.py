@@ -4,6 +4,10 @@ The **Sense Index** (:math:`\text{Si}`) is a configurable structural diagnostic.
 It combines relative nodal capacity, alignment with the circular mean of
 neighbor phases and relative pressure magnitude.
 
+It is a diagnostic of the earlier formalization, normalized by maxima over
+the graph. The reference law of the canon, ``tnfr.pulse``, does not read it
+(``theory/PULSE_FOUNDATIONS.md``, section 10).
+
 Diagnostic definition
 -----------------------
 

@@ -7,8 +7,10 @@ leads to the owners of definitions, hypotheses and proofs. The
 [research program](../theory/RESEARCH_PROGRAM.md#research-current-question)
 alone selects the current research question.
 
-Start with the [root README](../README.md) for installation and an organized
-mathematical object, then use the
+Start with the [root README](../README.md) for installation and a first run of
+the reference law of the canon, the pulse law, whose base the
+[pulse foundations](../theory/PULSE_FOUNDATIONS.md) state. For the organized
+objects of the earlier formalization use the
 [example learning route](../examples/README.md#begin-with-an-organized-mathematical-object)
 and [recovery-report guide](guides/relational/RELATIONAL_CAPTURE_AND_MEMORY.md#read-an-organized-objects-recovery-report)
 to inspect its state, law, identity and response. Continue with the
@@ -21,6 +23,12 @@ source objects; they are not empirical validation.
 
 Choose the execution contract before following an example:
 
+- **The reference law:** `tnfr.pulse` runs the pulse law. The
+  [contract](API_CONTRACTS.md#pulse-law-contract) gives its admission, what a
+  run mutates and what its readers return, and the
+  [theory-to-execution map](../theory/THEORY_TO_EXECUTION.md) its tests. The
+  three paths below execute models and instruments of the earlier
+  formalization.
 - **Native relational evolution:** the
   [joint execution guide](guides/relational/RELATIONAL_EXECUTION.md#execute-the-conditional-relational-model)
   and [contract](contracts/relational/RELATIONAL_EXECUTION.md#conditional-relational-execution)

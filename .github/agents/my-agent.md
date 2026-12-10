@@ -15,6 +15,19 @@ establish identity or collective behavior. Proofs and numerical experiments
 support this work but are not empirical validation; a uniquely selected
 fundamental law remains open.
 
+**The base of the canon.** Since 2026-12-09 the canon rests on the
+[pulse foundations]. A unit reorganizes in events, its structural frequency
+is the rate of those events, its phase the stage of its own cycle, and the
+relations of a medium are written by resonance. The reference law is the
+floor rule set as it stands, owned by `tnfr.pulse`. It is a selected law
+with named premises: it is not derived as the only one, and nothing in it
+is compared with data. The earlier formalization, which is the general
+operator runtime with its selector, its stored phase and its pressure of
+several channels, and the native relational flow, is a set of declared
+models. Their theorems hold for those models and are not canonical
+dynamics. While the [refoundation plan] is open, read its table before
+changing an owner of the canon.
+
 The [matter-emergence hypothesis] asks whether persistent organizations under
 one justified complete dynamics can account for observed physical properties.
 It is the strongest bet of the paradigm. It orders the work as a
@@ -73,9 +86,17 @@ conditional results and counterexamples.
 
 ## 2. Foundations
 
-Write `x=EPI`, `p=DeltaNFR`. The unforced continuous nodal row is
+Write `x=EPI`, `p=DeltaNFR`. A unit reorganizes in events. Between two
+events its form follows the unforced continuous nodal row
 
-$$\frac{\partial\mathrm{EPI}}{\partial t}=\nu_f\,\Delta\mathrm{NFR}.$$
+$$\frac{\partial\mathrm{EPI}}{\partial t}=\nu_f\,\Delta\mathrm{NFR},$$
+
+and over any stretch the [nodal balance] holds: the change of a form is the
+number of the emissions of its unit times the change of one, plus what the
+row integrates. In the reference law the pressure is the form term alone,
+an emission occurs at a floor on the pressure of its own unit, and
+frequency, phase and coherence are read from the events and the relations.
+No rule of their own moves them.
 
 A complete model specifies pressure and every consumed phase, capacity,
 support, clock, input and event law. Holding a quantity fixed is an explicit
@@ -87,11 +108,19 @@ premise. Do not invent or coerce coordinates the model does not consume.
   cannot substitute for signed form.
 - **Capacity:** nonnegative. Zero freezes the unforced form row even at nonzero
   pressure, not the complete state. Inverse-mass identification needs its own
-  model and measurement bridge.
+  model and measurement bridge. In the reference law the capacity is the
+  chart of the flow, the total conductance of a unit over its inverse rate.
+  The inverse rate is what adds when units move as one, and the structural
+  frequency of a unit is the rate of its events, which equals its capacity
+  for a unit alone.
 - **Phase:** circular; use wrapped differences and shared U3 admission.
   A form-derived regional angle is not primitive phase unless the complete
-  law preserves that identification.
-- **Pressure:** specify its source independently when predicting EPI. For
+  law preserves that identification. In the reference law the phase of a
+  unit is its stage, the time since its last emission over its period, read
+  in turns. The stored phase is written from it and no rule moves it.
+- **Pressure:** specify its source independently when predicting EPI. The
+  reference law takes the form term of the default pressure alone: its
+  phase term takes an organization apart. For
   parameter identification, declare the known increment, matched control,
   elapsed time and held, unforced, unclipped interval. A baseline rate alone
   identifies only the product of capacity and pressure. See the
@@ -114,6 +143,7 @@ Choose the execution path before applying a result or changing its consumer:
 
 | Path | Shared owner and boundary |
 | --- | --- |
+| Pulse law | `tnfr.pulse` owns the reference law of the canon. `run_pulse` runs the set as it stands in its canonical chart, `prepare_medium` declares the bounds of form that the law keeps, and `readers` read the nodal balance, the frequency, the stage, the coherence and the words of a run. The other options of its modules are research options. Each event is a set of atomic stages and takes about half a second: long runs use the exact models of the tests. |
 | Operator studies | `StudySpec` / `run_study` own `tnfr network`; extend them before CLI-specific execution or validation. Cycles count complete words, not seconds. The runner sets topology and execution seeds; `TNFR.create(..., seed=...)` sets only the topology seed. |
 | Continuous flow | Reuse `dynamics/integrators.py` with pressure, capacity, clock and rate/residual evidence. Held and refreshed pressure are different models. Retain the live Gamma registry source in `dx/dt=nu_f*p+Gamma`; unforced certificates require Gamma absent or zero. |
 | Native relational flow | `RelationalExchangeModel` / `Network.step_relational` select `dynamics/relational.py`, with admitted support, held capacity, phase domain and storage premises. This differs from the general operator runtime. |
@@ -124,20 +154,23 @@ values from `TNFR.operators()` and words from `list_sequences()`, not display
 names or parallel catalogs. Preserve word order and live preconditions;
 direct glyphs, public classes and atomic stages have different secondary effects.
 
-**Priority 1: canonical implementation and integration of structural
-operators**, TNFR's constitutive mechanisms for emergence and self-organization.
-Every claimed canonical structural or dynamical operation, continuous and
-collective descriptions included, must be grounded in the operators and grammar
-through actual admitted execution or a proved realization, restriction,
-reduction or continuous limit. This constitutive research premise is neither
-empirical validation nor proof that the software fully realizes it. Tie
-foundation work to an identified operator function, its shared implementation,
-grammar and continued participation in the resulting organization; an
-auxiliary flow or another audit is no substitute. Identify each consumed
-mechanism and justify inactive or eliminated actions; behavior named coupling,
-resonance or self-organization does not establish UM, RA or THOL. The
+**Priority 1: the reference law and the occurrence of the operators in it.**
+The events of the pulse law and the rules at its instants are the mechanisms
+of every canonical transformation, and an operator names the function that
+an occurrence carries. Every claimed canonical structural or dynamical
+operation, continuous and collective descriptions included, must be shown to
+be that law, a restriction of it or a limit of it, with its events. This
+constitutive premise, revised on 2026-12-09, is neither empirical validation
+nor proof that the software fully realizes it. Tie foundation work to an
+identified occurrence: the condition on the unit and its relations that
+opened it, the rule or the registered stage that executed, and what it
+changed. A function that a rule carries in the place of its registered
+stage is open work on that operator, and behavior named coupling, resonance
+or self-organization does not establish UM, RA or THOL. The reference law
+executes the stages of Emission, Expansion, Coherence and Silence; the
+[operators as executed] say what it does with the other nine. The
 [continuous contact audit](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/OPERATOR_MECHANISMS.md#continuous-operator-realization-audit)
-records the missing bridge for the postulated weighted contact laws, whose
+records postulated weighted contact laws that realize no operator, whose
 conditional results stay non-canonical. The [research program] alone selects
 the next gap; registry coverage is not canonical completeness.
 
@@ -155,7 +188,9 @@ controls when admitting a new event domain.
 
 Grammar bases belong to `operators/grammar_canon.py`; role sets derive through
 shared predicates and `grammar_types.py`. U1-U6 are admission/monitoring
-contracts, not universal stability or autonomous-selection theorems.
+contracts, not universal stability or autonomous-selection theorems. In the
+canon the grammar is the language of the reference law, read on the words
+that its events write: it selects no occurrence and is no gate on the law.
 `GRAMMAR_REJECTION_MODE="raise"` prevents blocked-step substitution. Read the
 [grammar] and [operator] owners before changing semantics.
 
@@ -219,7 +254,13 @@ The [structural field guide] and [API contracts] own these boundaries:
   tolerance alerts are not exact equality, equilibrium or endpoint nonincrease.
 - `C`, `Si`, classifiers and thresholds are diagnostics/policies. Using them
   in a controller does not derive that controller; pi-based formulas do not
-  establish universal physical constants.
+  establish universal physical constants. `C` reads stillness in the unit
+  of form. The coherence of a medium of the reference law is the share of
+  its full relations that it holds.
+- The reference law has five numbers without dimension, each with its
+  status. Its flow is of first order, so its own constant is `e`; it reads
+  angles in turns, and `pi` enters it as the radian chart of a stored phase
+  and in one supplied number, the rise of the exchange.
 
 JSON readers use `utils.io.json_loads`; SDK exports use the shared atomic
 writer. Retain duplicate-key rejection, finite-number admission and explicit
@@ -330,6 +371,7 @@ explicitly; never silently replace it or treat it as a result.
 | Need | Owner |
 | --- | --- |
 | Introduction / first use | [README] |
+| Base of the canon and its reference law | [Pulse foundations]; rules of the law in [the set as it stands] |
 | Research objective and current question | [Research program]; linked chapters own definitions and proofs; [Theory catalog] is generated navigation |
 | Steps of the generative chain, their state and results | [Chain record]; it selects nothing |
 | Concept classification | [Glossary]; change definition/proof owners before summaries |
@@ -466,6 +508,11 @@ Detailed admission and verification belong to the linked contracts.
 [README]: https://github.com/fermga/TNFR-Python-Engine/blob/main/README.md
 [Theory catalog]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/README.md
 [API contracts]: https://github.com/fermga/TNFR-Python-Engine/blob/main/docs/API_CONTRACTS.md
+[pulse foundations]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/PULSE_FOUNDATIONS.md
+[nodal balance]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/PULSE_FOUNDATIONS.md#pulse-nodal-balance
+[the set as it stands]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands
+[operators as executed]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/FLOOR_EMISSION_ORGANIZATION.md#floor-rule-operators-as-executed
+[refoundation plan]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/CANON_REFOUNDATION.md
 [form foundation]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/FUNDAMENTAL_THEORY.md
 [parameter foundation]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/NODAL_PARAMETER_FOUNDATIONS.md
 [NFR ontology]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md

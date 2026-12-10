@@ -23,6 +23,14 @@ they are not absorbed into this unforced identity.
 The [parameter foundations](NODAL_PARAMETER_FOUNDATIONS.md) own the assumptions
 and available derivations. Existing definitions and defaults are revisable.
 
+Since 2026-12-09 the canon takes one reference law for those choices, the
+pulse law ([foundations](PULSE_FOUNDATIONS.md)). The identity above is its
+flow between two events of a unit, a unit emits under a condition on its
+own pressure, its phase is the stage of its cycle and its relations are
+written by resonance. That law is selected and is not derived as the only
+one, so the four levels below still say what each claim needs, and a result
+on another law stays a result on that law.
+
 A derived consequence of a specified model can be useful without that model
 being uniquely selected. Conversely, renaming a supplied model,
 initial pattern or target value does not derive it from nodal dynamics.
@@ -78,11 +86,12 @@ self-organizing systems of coupled units, with its uses, whatever becomes
 of the bet. The account is a chain of four links, and each consumes the
 one before.
 
-1. *Structure and dynamics.* A complete law on nodes and their relations:
-   form, capacity, phase and pressure, with the operators and the grammar
-   that admit their occurrences. Its clock is a parameter and its support a
-   declared set of possible relations. Neither is a time or a space of
-   physics.
+1. *Structure and dynamics.* A complete law on units and their relations:
+   the flow of form between events, the events of a unit under a condition
+   of its own, and the write of relations by resonance. Frequency, phase
+   and pressure are read from it, and the operators and the grammar name
+   what its events do. Its clock is a parameter and its support a declared
+   set of possible relations. Neither is a time or a space of physics.
 2. *Organizations.* What that law forms and holds: sets with a declared
    identity, their rhythms and their relations, and what every run of one
    configuration shares.
@@ -415,7 +424,7 @@ to those owners rather than a cumulative inventory in this ontology.
 ### 1.1 NFR formation: definition, birth and collective dynamics
 
 <a id="nfr-definition"></a>
-**Definition.** An NFR is a modeled unit at a stated scale. A collective NFR has constituent NFRs and a criterion for recognizing the same organization as those constituents change. The definition is scale-relative; the [glossary card](GLOSSARY.md#fractal-resonant-node-nfr) classifies it. A continuous or collective description of an NFR counts as canonical dynamics only under the [operator/grammar constitutive premise](FUNDAMENTAL_THEORY.md#operator-grammar-constitutive-premise): it must show how it realizes, reduces or approximates the operators and their grammar.
+**Definition.** An NFR is a modeled unit at a stated scale. A collective NFR has constituent NFRs and a criterion for recognizing the same organization as those constituents change. The definition is scale-relative; the [glossary card](GLOSSARY.md#fractal-resonant-node-nfr) classifies it. In the reference law an NFR is a unit, or a part of a medium taken with the relations among its units, and the remesh gives the unit of the next scale ([statement](PULSE_FOUNDATIONS.md#pulse-relations)). A continuous or collective description of an NFR counts as canonical dynamics only under the [constitutive premise](FUNDAMENTAL_THEORY.md#operator-grammar-constitutive-premise): it has to be shown to be that law, a restriction of it or a limit of it, with its events.
 A node represents a micro-NFR; a coherent region is a candidate macro-NFR.
 Three distinct questions must be tested:
 

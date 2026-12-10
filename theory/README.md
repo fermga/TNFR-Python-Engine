@@ -12,6 +12,7 @@ to run it. Use the chapters below for definitions, derivations and scope.
 
 | Question | Primary reading |
 | --- | --- |
+| What is the base of the canon, and what is its reference law? | [Pulse foundations](PULSE_FOUNDATIONS.md): events, the nodal balance, what is read and not stored, and where the earlier formalization stands. The rules of the law are in [the set as it stands](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands) |
 | What are the state, complete laws and levels of evidence? | [Conceptual core](CONCEPTUAL_CORE.md), with the [glossary](GLOSSARY.md) for definitions and dependencies |
 | What makes a collection an organized object? | [Emergence and ontology](EMERGENT_ONTOLOGY.md): formation, identity, maintenance and collective prediction |
 | What would justify a physical interpretation? | A [physical comparison](RESEARCH_PROGRAM.md#physical-mapping-prerequisite) that the program selects, with its own model, measurement bridge and frozen protocol. The [four foundational pillars](RESEARCH_PROGRAM.md#foundational-pillars) record what the foundation has resolved; the [earlier atlas](https://github.com/fermga/TNFR-Python-Engine/blob/4160b01ccd293ff710b42ac6c50017b49211db22/theory/PHYSICAL_REGIME_CORRESPONDENCES.md) is kept in history |
@@ -19,9 +20,11 @@ to run it. Use the chapters below for definitions, derivations and scope.
 | What does the tetrad observe, and what can an operator reveal? | [Observing and probing](CONCEPTUAL_CORE.md#observing-probing-and-organizing), and the [capacity intervention](NODAL_PARAMETER_FOUNDATIONS.md#capacity-identification-by-pressure-intervention) |
 | Where are a result's implementation, contract and checks? | [Theory-to-execution map](THEORY_TO_EXECUTION.md) and [technical documentation](../docs/README.md) |
 
-For worked examples, follow the [prepared two-ring organization](nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision),
-a [pair under a floor on pressure](FLOOR_PRESSURE.md#floor-rule-pressure-floor)
+For worked examples of the reference law, follow a
+[pair under a floor on pressure](FLOOR_PRESSURE.md#floor-rule-pressure-floor)
 or a [pair whose relation follows its resonance](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-relations).
+The [prepared two-ring organization](nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision)
+is the worked example of the earlier formalization.
 Each chapter identifies the preparation and the operator or continuous law
 responsible for the reported behavior.
 
@@ -42,6 +45,7 @@ ownership. The catalog and compatibility routes below are generated.
 
 | Chapter | Source |
 | --- | --- |
+| [Pulse foundations: events, the nodal balance and what is read](PULSE_FOUNDATIONS.md) | Maintained technical chapter |
 | [Conceptual core, dependencies and worked examples](CONCEPTUAL_CORE.md) | Maintained technical chapter |
 | [Fundamental theory](FUNDAMENTAL_THEORY.md) | Maintained technical chapter |
 | [Parameter foundations](NODAL_PARAMETER_FOUNDATIONS.md) | Maintained technical chapter |
@@ -149,6 +153,7 @@ ownership. The catalog and compatibility routes below are generated.
 | --- | --- |
 | [Theory-to-execution map](THEORY_TO_EXECUTION.md) | Maintained technical chapter |
 | [Progress along the generative chain](CHAIN_PROGRESS.md) | Maintained technical chapter |
+| [Refoundation of the canon: plan and record](CANON_REFOUNDATION.md) | Maintained technical chapter |
 | [Emergence ledger of the floor rule set](EMERGENCE_LEDGER.md) | Maintained technical chapter |
 | [The findings of the floor rule set](FLOOR_FINDINGS.md) | Maintained technical chapter |
 | [Bibliographic methods for TNFR foundations](BIBLIOGRAPHIC_METHODS.md) | Maintained technical chapter |

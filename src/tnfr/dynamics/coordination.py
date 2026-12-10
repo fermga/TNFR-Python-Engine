@@ -1,4 +1,11 @@
-"""Phase coordination helpers for TNFR dynamics."""
+"""Phase coordination helpers for TNFR dynamics.
+
+These helpers belong to the general operator runtime of the earlier
+formalization, in which phase is a stored coordinate that a rule draws to
+the mean of the neighbors and of the whole graph. In the reference law of the
+canon, ``tnfr.pulse``, the phase of a unit is its stage, read from its memory
+of emissions, and no rule moves it (``theory/PULSE_FOUNDATIONS.md``, section 4).
+"""
 
 from __future__ import annotations
 

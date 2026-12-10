@@ -13,15 +13,27 @@ by [grammar_types.py](../src/tnfr/operators/grammar_types.py), and are materiali
 in [grammar_canon.py](../src/tnfr/operators/grammar_canon.py). Validation is exposed
 through [grammar.py](../src/tnfr/operators/grammar.py).
 
-The [constitutive premise](FUNDAMENTAL_THEORY.md#operator-grammar-constitutive-premise)
-grounds all canonical TNFR transformations in structural operators and grammar.
-It applies to continuous and collective descriptions as well as explicit
-words. Their derivation must retain or justify the elimination of the relevant
-admission and composition state. The current runtime contracts below are a
-concrete formalization to assess, not a proof that every configured threshold,
-selector or monitoring policy is fundamental. The
+Under the [constitutive premise](FUNDAMENTAL_THEORY.md#operator-grammar-constitutive-premise),
+revised on 2026-12-09, the grammar of the canon is the language of its
+reference law: the words that the events of that law write for a unit
+([statement](PULSE_FOUNDATIONS.md#pulse-grammar)). The contracts U1–U6 below
+are read on those words and stay executable checks of every registered
+stage. They select no occurrence, and the canon does not use them as a gate
+on the law. On the set as it stands a word is made of three blocks:
+Emission, Emission with Silence, and Expansion with Coherence. The
+incremental grammar admits every such word and exercises one rule on them,
+U2, which the Coherence after each Expansion meets
+([Proposition P3](PULSE_FOUNDATIONS.md#pulse-language)).
+
+For the words of supplied sequences and for the selectors of the earlier
+formalization, the contracts are admission contracts as this chapter
+specifies them, and a derivation of a continuous or collective description
+must retain or justify the elimination of the relevant admission and
+composition state. They are a concrete formalization to assess, not a proof
+that every configured threshold, selector or monitoring policy is
+fundamental. The
 [continuous contact audit](OPERATOR_MECHANISMS.md#continuous-operator-realization-audit)
-identifies an unresolved realization rather than an exception to that premise.
+identifies a continuous law that realizes no operator.
 
 The nodal equation
 

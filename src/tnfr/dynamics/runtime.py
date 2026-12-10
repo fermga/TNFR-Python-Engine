@@ -5,6 +5,10 @@ phase coordination, capacity adaptation and automatic REMESH also consume their
 own supplied policies. Enabling glyphs does not derive those other rows from
 operators or establish a complete canonical constitutive realization. Keep the
 state, admission, history and decision schedule of this execution explicit.
+
+This is the step of the general operator runtime of the earlier
+formalization, a declared model. The reference law of the canon runs in
+``tnfr.pulse`` and executes none of this orchestration (``theory/PULSE_FOUNDATIONS.md``, section 10).
 """
 
 from __future__ import annotations

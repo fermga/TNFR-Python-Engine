@@ -1,6 +1,7 @@
 # TNFR Fundamental Theory
 
-**Status**: Canonical reference
+**Status**: Reference for the nodal row, its charts and its diagnostics. The
+base of the canon is the [pulse foundations](PULSE_FOUNDATIONS.md).
 **Version source**: [pyproject.toml](../pyproject.toml)
 
 ---
@@ -15,24 +16,42 @@ mathematical questions under those premises. The
 [ontology](EMERGENT_ONTOLOGY.md) owns these object-level distinctions and the
 [theory catalog](README.md#choose-a-question) locates their concrete models.
 
-<a id="operator-grammar-constitutive-premise"></a>
-**Constitutive premise.** TNFR takes structural operators and their grammar
-as the foundation of every canonical structural and dynamical transformation:
-form, phase, capacity, relations, formation, propagation and collective
-reorganization. A continuous or collective description must justify how it
-realizes, reduces or approximates those mechanisms, including the relevant
-admission, causal state and clock. A nodal differential identity or an attractive
-pattern alone does not supply that justification.
+Since 2026-12-09 the canon rests on the
+[pulse foundations](PULSE_FOUNDATIONS.md): a unit reorganizes in events, the
+nodal row of this chapter is its flow between two of them, and frequency
+and phase are read from its events. This chapter keeps that row with its
+charts, its representation premises and its diagnostics. Where it treats
+phase as a stored coordinate, capacity as a primitive or a pressure of
+several channels, it describes models of the earlier formalization, whose
+theorems hold for them.
 
-This is a premise of the intended paradigm, not an empirical result or a claim
-that the current thirteen software maps and configured grammar policies are
-already its complete mathematical realization. Their implementations remain
-subject to theoretical correction. Explicit auxiliary laws are useful for
-conditional proofs and counterexamples, but their consequences become
-canonical TNFR dynamics only after the required bridge is established.
-The [operator realization audit](OPERATOR_MECHANISMS.md#continuous-operator-realization-audit)
-states this obligation for the current contact research; it also applies to
-any other continuous, reduced or hybrid model making that canonical claim.
+<a id="operator-grammar-constitutive-premise"></a>
+**Constitutive premise (revised 2026-12-09).** The events of the reference
+law and the rules at its instants are the mechanisms of every canonical
+structural and dynamical transformation: form, phase, capacity, relations,
+formation, propagation and collective reorganization. An operator names
+the function that an occurrence carries, a registered stage is its atomic
+execution, and the grammar is the language of the words that the law
+writes ([statement](PULSE_FOUNDATIONS.md#pulse-operators)). A continuous or
+collective description is canonical when it is shown to be that law, a
+restriction of it or a limit of it, with its events, their admission, their
+causal state and their clock. A nodal differential identity or an
+attractive pattern alone does not supply that.
+
+Until that date the premise read the other way: operators and their
+grammar as the foundation that every dynamics had to realize. What was
+established under that reading stays: what a supplied word or a selector
+does, and which continuous laws realize no operator
+([audit](OPERATOR_MECHANISMS.md#continuous-operator-realization-audit)).
+Those results are on supplied opportunities, and they show no occurrence.
+
+This is a premise of the paradigm and no empirical result. The reference
+law is a selected one, its thirteen registered maps and its configured
+grammar remain subject to correction, and a function that a rule of the law
+carries in the place of its registered stage is open work on that operator.
+Explicit auxiliary laws stay useful for conditional proofs and
+counterexamples, and their consequences are canonical only once the bridge
+above is established.
 
 The tetrad is a selected diagnostic interface. Equal full readings can admit
 different responses to the same operator. Some state parameters can instead
@@ -74,6 +93,16 @@ input and event, including an explicit premise when a quantity is held fixed.
 A derived oscillation is a trajectory of those joint laws; the identity alone
 does not supply an oscillator or select its frequency.
 
+In the canon this identity is the flow of a unit between two of its events,
+with the form term of the pressure alone, and the
+[nodal balance](PULSE_FOUNDATIONS.md#pulse-nodal-balance) adds the events:
+over any stretch the change of a form is the number of the emissions of its
+unit times the change of one, plus what the identity integrates. The
+structural frequency of a unit is the rate of its events. The capacity
+$\nu_f$ of the identity is the chart of the flow, the total conductance of
+the unit over its inverse rate, and it equals that frequency for a unit
+alone.
+
 ### 2.2 Structural Triad
 
 The engine's structural triad distinguishes three attributes:
@@ -81,6 +110,12 @@ The engine's structural triad distinguishes three attributes:
 1. **Form (EPI)**: coherent structural configuration in a declared state space. A Banach-space formulation and the engine's signed scalar chart are representations whose scope must be stated; the nodal equation alone does not choose their dimension. Named operators use their jump contracts; declared solvers use the shared nodal integrator.
 2. **Capacity ($\nu_f$)**: nonnegative reorganization rate relative to the declared clock; $\nu_f=0$ suppresses the unforced nodal form row, without erasing stored form or freezing the complete state. A separately declared input such as Gamma retains its own law. A held capacity is not automatically the frequency of a periodic trajectory.
 3. **Phase ($\phi$ or $\theta$)**: circular synchronization coordinate. Registered Coupling and Resonance use wrapped differences and the [shared U3 admission](UNIFIED_GRAMMAR_RULES.md#4-u3-resonant-coupling); a continuous model declares its own phase domain and evolution. The EPI equation alone supplies no phase clock.
+
+The triad is that of the stored attributes of the engine. The reference law
+stores the form, holds the capacity as the chart of an inverse rate and
+reads the phase as the stage of a unit in its own cycle, written to the
+stored coordinate before a stage that reads it
+([what is read](PULSE_FOUNDATIONS.md#pulse-read)).
 
 ### 2.3 Integrated Form and Stability Criterion
 

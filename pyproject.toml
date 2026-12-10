@@ -209,6 +209,7 @@ testpaths = [
   "tests/test_*.py",
   "tests/core_physics",
   "tests/operators",
+  "tests/pulse",
   "tests/sdk",
   "tests/cli",
   "tests/engines",

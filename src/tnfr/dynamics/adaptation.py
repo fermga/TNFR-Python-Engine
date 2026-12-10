@@ -3,6 +3,11 @@
 The gate combines a small absolute DeltaNFR value with a high Sense Index.
 It does not evaluate the canonical total-coherence kernel C(t), because no
 EPI-rate channel is read.
+
+The adaptation belongs to the general operator runtime of the earlier
+formalization. In the reference law of the canon, ``tnfr.pulse``, the
+capacity is the chart of an inverse rate, which the exchange steps at the
+events of the law (``theory/PULSE_FOUNDATIONS.md``, section 4).
 """
 
 from __future__ import annotations

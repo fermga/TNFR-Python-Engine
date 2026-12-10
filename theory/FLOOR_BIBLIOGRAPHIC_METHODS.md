@@ -789,6 +789,17 @@ No work at hand gives a value to a tolerance between two oscillators
 that couple, or treats a law whose organizations are counted as a
 function of its own constants.
 
+### The second-order branch of the founding document
+
+Read on 2026-12-09 for the
+[refoundation of the canon](CANON_REFOUNDATION.md#refoundation-prestudy),
+to see whether another base of the founding document would change the one
+that the refoundation takes. Page numbers are the printed ones.
+
+| Source | Passages read | What it states | What the line takes from it |
+| --- | --- | --- | --- |
+| The founding document, as [above](#the-historical-founding-document-and-the-floor-rule-set) | pp. 217 to 220 and 238 to 242 | The frequency has the unit of a rate, the number of coherent reorganizations possible per unit of structural time, and the reorganization of a node that of a form per unit time (p. 218). A node alone follows the nodal equation, and two nodes couple when their frequencies differ by less than a tolerance of resonance and their coherences are near (pp. 219-220). An advanced formalization extends the equation to the second derivative of the form in time, equal to the square of the frequency times a topological Laplacian of a potential of local coherence, plus a structured disturbance that Dissonance and Mutation generate (p. 238). The Laplacian runs over neighbors weighted by a measure of structural resonance, the neighborhood is reorganized by mutual coherence, and the potential is a function of the coherence matrix of the node (pp. 238-239). An action gives the equation for one choice of potential, and the glyphs enter it as fields that act on that matrix (pp. 240-242). | That the second-order branch is an extension of the nodal equation and no closed equation for the form: the document gives no relation between the potential and the form. It shares with the law a Laplacian over relations that resonance writes and the events of the operators. The refoundation keeps the base of events, and names what would tell the two apart, eigenfrequencies and superposition ([statement](PULSE_FOUNDATIONS.md#pulse-second-order)). Limits: read in those pages only. The branch was not run as a law, and nothing shows that it cannot be closed. |
+
 ### The structure before what is measured
 
 Read on 2026-12-06 for the [generative chain](EMERGENT_ONTOLOGY.md#generative-chain), after the owner

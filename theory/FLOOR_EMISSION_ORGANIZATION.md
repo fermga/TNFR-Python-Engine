@@ -7,14 +7,18 @@ the [classification](OPERATOR_MECHANISMS.md#primitive-classification) of the
 present primitives motivate it. Each statement is marked as proved, as
 observed on a model at stated parameters, or as open.
 
-The set is not canonical. [Research laws](#floor-rule-engine-law) execute
-it with the registered Emission (AL) at every event and, in declared
-options, other registered stages. It reproduces none of the earlier
-operator results, which consume phase, stored pressure or the selector. The
-[emergence ledger](EMERGENCE_LEDGER.md) tracks the stages by which it may
-become the reference dynamics and what is open, and the
+Since 2026-12-09 the set as it stands is the reference law of the canon,
+by the owner's decision ([pulse foundations](PULSE_FOUNDATIONS.md)). The
+[laws](#floor-rule-engine-law) of the package `tnfr.pulse` execute it with
+the registered Emission (AL) at every event and other registered stages in
+the exchange and in declared options. It is a selected law with named
+premises, and it reproduces none of the earlier operator results, which
+consume phase, stored pressure or the selector. The
+[emergence ledger](EMERGENCE_LEDGER.md) tracks the stages by which it
+became that law and what is open, and the
 [findings](FLOOR_FINDINGS.md) hold what is established with its grade and
-what was withdrawn.
+what was withdrawn. The chapters of the line were written while the set
+was a candidate, and they call its modules research laws.
 
 The set grew over the chapters of the line. This one states the first
 set, under a floor on the form of a unit, with its results, the account of
@@ -22,7 +26,7 @@ the operators and of memory at that point, groups as units, the phase and
 the place of the set against the requirements.
 [The set as it stands](#floor-rule-set-as-it-stands) gives the present
 rules, each with the chapter that owns it, the numbers that the set
-receives, the operators as the research laws execute them now and the
+receives, the operators as the laws execute them now and the
 chapters of the line. The
 [readings](FLOOR_BIBLIOGRAPHIC_METHODS.md) hold the sources.
 
@@ -37,11 +41,11 @@ this one keep the first set and its results at their own scope.
 | --- | --- | --- |
 | Form row | `dx_i/dt = r_i [c_i (s - x_i) + sum_j k_ij (x_j - x_i)]`. It is the default form row with its form term alone, for a capacity of the rate `r_i` times the total conductance of the unit and a held sink of form `s` joined by the conductance `c_i`. | [The first set](#threshold-rule-decision), kept. |
 | Emission | A unit emits when its outflow `c_i (x_i - s) + sum_j k_ij (x_i - x_j)` falls to the value that a unit alone has at its floor, and the registered Emission (AL) raises its form by the boost `X`. | [A floor on the pressure](FLOOR_PRESSURE.md#floor-rule-pressure-floor), the direction that the owner took on 2026-12-03. The sink ratio `1 - 1/e` is [adopted](FLOOR_PRESSURE.md#floor-rule-level) since 2026-12-04. |
-| Memory | A unit keeps the time of its last emission and a period, the time between its last two. Its stage is the time since that emission over the period, and the law writes it as the stored phase. Before its second emission a unit holds the period that it has alone. | [Stage](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-stage). A rule of the research law. |
-| Gate | A unit takes the time since its last emission as its period only when it emits inside a quarter turn before the end of its own cycle. Emitting earlier, it holds the period that it has alone. | [Gate](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-mutation), the function given to Mutation (ZHIR). A rule of the research law. |
-| Write of relations | At an instant of emission every pair of the medium with a unit that emitted takes `k' = (1 - eps) k + eps kappa W`. The weight `W` is that of the two stages times that of the two periods, each `max(0, 1 - 4 d)` for a distance `d` in turns: the registered phase affinity above its value at the bound of U3. The periods are read in their whole proportion, on the circle of the pair. A pair at zero is no relation. | [Relations that follow resonance](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-relations), with the [write](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-self-organization) that reads stages and periods, the function given to Self-organization (THOL), read in [proportions](FLOOR_PROPORTIONS.md#floor-rule-proportions-adopted) since 2026-12-09. A rule of the research law. |
+| Memory | A unit keeps the time of its last emission and a period, the time between its last two. Its stage is the time since that emission over the period, and the law writes it as the stored phase. Before its second emission a unit holds the period that it has alone. | [Stage](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-stage). A rule of the law. |
+| Gate | A unit takes the time since its last emission as its period only when it emits inside a quarter turn before the end of its own cycle. Emitting earlier, it holds the period that it has alone. | [Gate](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-mutation), the function given to Mutation (ZHIR). A rule of the law. |
+| Write of relations | At an instant of emission every pair of the medium with a unit that emitted takes `k' = (1 - eps) k + eps kappa W`. The weight `W` is that of the two stages times that of the two periods, each `max(0, 1 - 4 d)` for a distance `d` in turns: the registered phase affinity above its value at the bound of U3. The periods are read in their whole proportion, on the circle of the pair. A pair at zero is no relation. | [Relations that follow resonance](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-relations), with the [write](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-self-organization) that reads stages and periods, the function given to Self-organization (THOL), read in [proportions](FLOOR_PROPORTIONS.md#floor-rule-proportions-adopted) since 2026-12-09. A rule of the law. |
 | Exchange of capacity | When an instant has closed, every pair of the medium with one unit that emitted at it moves one step: the other unit multiplies its rate by the rise `g`, and the emitter divides its own by it. | [Rates as a state](FLOOR_RATES.md#floor-rule-rates). A premise that no step derives, at the registered rise of Expansion (VAL). |
-| Remesh | The units that emit as one are a domain, and the remesh replaces a medium by the medium of its domains, which the same law runs. A domain has the level of its rest alone and, under the exchange, takes the steps of its units. A cut that is not even is not remeshed. | [Remesh](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-recursivity), the function given to Recursivity (REMESH), with the [steps](FLOOR_PARTS.md#floor-rule-parts-adopted) of the exchange since 2026-12-09. A rule of the research law. How far the medium of domains gives the organization of the units is a result with limits ([parts](FLOOR_PARTS.md#floor-rule-parts-outcome)). |
+| Remesh | The units that emit as one are a domain, and the remesh replaces a medium by the medium of its domains, which the same law runs. A domain has the level of its rest alone and, under the exchange, takes the steps of its units. A cut that is not even is not remeshed. | [Remesh](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-recursivity), the function given to Recursivity (REMESH), with the [steps](FLOOR_PARTS.md#floor-rule-parts-adopted) of the exchange since 2026-12-09. A rule of the law. How far the medium of domains gives the organization of the units is a result with limits ([parts](FLOOR_PARTS.md#floor-rule-parts-outcome)). |
 
 **The numbers that the set receives.** By
 [Proposition 64](FLOOR_NUMBERS.md#floor-rule-numbers) the law reads five
@@ -56,7 +60,7 @@ own. Both are supplied, and the share is
 relation. The medium, which says which pairs can relate, and the rates
 and the forms of a start are supplied as well.
 
-**Options that are not the set.** The research laws also execute rules
+**Options that are not the set.** The laws also execute rules
 that the set does not hold: Reception and the
 [holding event](#floor-rule-holding), the
 [conductance law](#floor-rule-conductance-law) as a flow, the relations
@@ -75,11 +79,12 @@ organizations, with that gate or without it, is the one to keep. The
 of its candidates.
 
 <a id="floor-rule-operators-as-executed"></a>
-**The thirteen operators, as the research laws execute them.** A
+**The thirteen operators, as the laws execute them.** A
 registered stage runs under the live grammar of the graph. A function
-given to an operator is a rule of the research law, stated against the
+given to an operator is a rule of the law, stated against the
 registered stage of that operator, which is not executed, but for the
-advisory of Recursivity.
+advisory of Recursivity. A function that a rule carries in the place of
+its registered stage is open work on that operator.
 
 | Operator | In the set as it stands | In an option |
 | --- | --- | --- |
@@ -107,11 +112,15 @@ from those executions.
 
 **The law in the engine and the exact models.** The declared tables of
 the line run on exact models, which execute no engine code, and the
-research laws agree with them on the declared short cases of each
-chapter. The research law of the write keeps its defaults, so the set as
+laws agree with them on the declared short cases of each
+chapter. The law of the write keeps its defaults, so the set as
 it stands is `run_floor_resonance` with `stage`, a `gate` of a quarter
 turn, `rhythm`, `proportion` and an `exchange` at the registered rise,
-and a medium of domains adds the `exchange_steps` of its remesh. The law
+and a medium of domains adds the `exchange_steps` of its remesh. The
+canonical entry, `run_pulse` of [`tnfr.pulse.law`](../src/tnfr/pulse/law.py),
+runs exactly that, in the chart in which the sink stands at zero and the
+boost is the unit of form, and declares the bounds of form that the law
+keeps. The law
 executes the exchange through the registered Expansion and Silence, which
 write a capacity under the configured rails `VF_MIN` and `VF_MAX`. The
 capacity of a unit is its rate times its total conductance, so a ceiling
@@ -227,7 +236,7 @@ With a fixed capacity the pull of the sink has the rate `nu_i g / d_i`: a
 unit with more conductance to other units falls more slowly, and any change
 of a conductance changes the rhythm of its two units. With `nu_i = r_i d_i`
 the pull of the sink has the rate `r_i g`, whatever the relations.
-[`set_capacity_by_total_conductance`](../src/tnfr/research/floor_emission.py)
+[`set_capacity_by_total_conductance`](../src/tnfr/pulse/emission.py)
 writes that capacity.
 
 The statements below use the sink rate `a` and the ratio `q = k/g` of a
@@ -332,7 +341,7 @@ such a count misses it.
 <a id="floor-rule-engine-law"></a>
 ## Realization in the engine
 
-[`run_floor_emission`](../src/tnfr/research/floor_emission.py) runs the set
+[`run_floor_emission`](../src/tnfr/pulse/emission.py) runs the set
 on the engine's own owners. It is a research law: supplied occurrence rules
 for two registered operators, and not a canonical dynamics.
 
@@ -491,7 +500,7 @@ of three its executed events agree with the numerical model within `1e-6`.
 ### The law in the engine
 
 `run_floor_emission` accepts a
-[`ConductanceLaw`](../src/tnfr/research/floor_emission.py). Every edge
+[`ConductanceLaw`](../src/tnfr/pulse/emission.py). Every edge
 between two units is then a potential relation, also at zero conductance.
 
 - **Owner.** No registered operator writes a conductance. The conductances

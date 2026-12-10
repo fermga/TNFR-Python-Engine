@@ -28,12 +28,8 @@ from typing import Any, Iterable
 
 import networkx as nx
 
-from tnfr.research.floor_emission import FloorEmissionEvent, _capacity, _form, _real
-from tnfr.research.floor_resonance import (
-    _holds_own,
-    _periods_alone,
-    run_floor_resonance,
-)
+from tnfr.pulse.emission import FloorEmissionEvent, _capacity, _form, _real
+from tnfr.pulse.resonance import _holds_own, _periods_alone, run_floor_resonance
 
 __all__ = ["FloorHistoryResult", "run_floor_history"]
 

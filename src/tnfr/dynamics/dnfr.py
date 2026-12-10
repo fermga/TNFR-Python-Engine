@@ -6,6 +6,10 @@ simulations.  The neighbour accumulation helpers reuse cached edge indices
 and NumPy workspaces whenever available so cosine, sine, EPI, νf and topology
 means remain faithful to the canonical ΔNFR reorganisation without redundant
 allocations.
+
+The reference law of the canon, ``tnfr.pulse``, uses this owner with the
+form term alone. The default mix of phase, form, capacity and topology terms
+is a model of the earlier formalization (``theory/PULSE_FOUNDATIONS.md``, section 10).
 """
 
 from __future__ import annotations

@@ -7,6 +7,11 @@ stages of that promotion, what each must show, their status and what is
 open. What is established, with its grade, what was withdrawn or narrowed
 and the leads are in the [findings](FLOOR_FINDINGS.md) of the set.
 
+On 2026-12-09 the owner decided that promotion as a refoundation of the
+canon: the set as it stands is its reference law
+([pulse foundations](PULSE_FOUNDATIONS.md)), and the
+[plan](CANON_REFOUNDATION.md) marks the steps of the refoundation.
+
 It selects nothing. The
 [research program](RESEARCH_PROGRAM.md#research-current-question) names the
 one active question, and the chapter holds every proof and observation.
@@ -26,9 +31,11 @@ Update this ledger when a question closes, as the
 3. **Four grades.** Every statement is proved, observed with its
    parameters and starts, open or withdrawn. A lead from a calculation that
    no test holds is none of these and is listed apart.
-4. **What stays.** Until the promotion is decided the engine, its
+4. **What stays.** Until the promotion was decided the engine, its
    contracts, the foundation chapters, the glossary and the pillar evidence
-   stay as they are. The owner decided on 2026-12-04 that the operator
+   stayed as they were. Since the decision of 2026-12-09 they say what
+   they are under the refounded base, and nothing that has a consumer has
+   left. The owner decided on 2026-12-04 that the operator
    studies of the earlier formalization leave the tree block by block, each
    with its [recovery record](research/archive/README.md#operator-studies-2026-12-04).
 5. **On the engine's owners.** An executable claim runs on the shared
@@ -47,10 +54,10 @@ Update this ledger when a question closes, as the
 | Stage | What it must show | Status |
 | --- | --- | --- |
 | 1. Robustness | Each regularity holds on its declared grid or is withdrawn with its counterexample. | Read on declared grids at every step, each run once on an exact model. For equal units four regularities hold on the grid of the first sweep, at one size per support, and one was withdrawn. Under the floor on pressure, the rule of resonant relations, the memory with the three functions, the exchange of capacity, the proportions and the remesh, each declared reading holds its statements or records the regularity that failed, on media of up to 96 units. The counts are in the outcome of each chapter and, step by step, in the [record of the chain](CHAIN_PROGRESS.md#the-record-of-the-closed-steps), and the statements with their grade in the [findings](FLOOR_FINDINGS.md#floor-findings-structure). Two limits stand across them. Beyond the hold of one domain what a medium reaches depends on its start. And it depends on the numbers that the set receives: the [table of the numbers](FLOOR_NUMBERS.md#floor-rule-numbers-outcome) moves the count of the parts of a medium with the rise, the full conductance, the quarter turn and the share. The readings made before 2026-12-09 ran under the write as it stood then, and are read again under the [adopted write](FLOOR_PROPORTIONS.md#floor-rule-proportions-adopted) when a question consumes them. |
-| 2. Execution in the engine | The roles and the conductance law run on the engine's owners and agree with an independent model. | Done for short declared cases, each with an exact model as its expected side. The research laws execute the registered Emission at every event and, by option, Reception, Coupling, Expansion with Coherence, Silence, Dissonance and the advisory of Recursivity, under live grammar. The write of a relation, the memory, the gate, the exchange and the remesh are rules of those laws ([as executed](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-operators-as-executed)). Each chapter names its executed cases, and the [record of the chain](CHAIN_PROGRESS.md#the-record-of-the-closed-steps) lists them by step. Long runs and every declared table stay in the exact models. The exchange runs through registered stages that hold the configured rails of capacity, and since 2026-12-09 the preparation of the set declares no ceiling, by the owner's decision ([the law in the engine](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands)). |
-| 3. Operators and memory | Each of the thirteen operators and memory is integrated with a role, reduced by a proof or left outside with its reason. | Reopened by the owner on 2026-12-05 and done as asked then: the three operators left outside and memory are integrated by their function, each as a rule of a research law stated against its registered stage, which is not executed ([chapter](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-memory-reading)). They are a memory of emissions with the stage of a unit, the gate of Mutation, the write of Self-organization and the remesh of Recursivity. Read on the words of the law, the grammar admits the Mutation of the contract and the opening of a domain by Recursivity once Coherence and Dissonance execute as context, and of the write of Self-organization what follows a dissonance. Every operator has an account of what executes, what is a function given by a rule and what is reduced ([as executed](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-operators-as-executed)). On 2026-12-09 the write was adopted in its reading of proportions and the remesh with the steps of the exchange, and the making of a unit was not adopted. No rule that adds a free number is opened, and the latent stretch of Silence is admitted for a later selection in a form that adds none ([decided](FLOOR_RULES.md#floor-rule-survey-decided)). Open: which of the two organizations, with the gate of the grammar or without it, is the one to keep, and the points of the table of this stage. |
+| 2. Execution in the engine | The roles and the conductance law run on the engine's owners and agree with an independent model. | Done for short declared cases, each with an exact model as its expected side. The research laws execute the registered Emission at every event and, by option, Reception, Coupling, Expansion with Coherence, Silence, Dissonance and the advisory of Recursivity, under live grammar. The write of a relation, the memory, the gate, the exchange and the remesh are rules of those laws ([as executed](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-operators-as-executed)). Each chapter names its executed cases, and the [record of the chain](CHAIN_PROGRESS.md#the-record-of-the-closed-steps) lists them by step. Long runs and every declared table stay in the exact models. The exchange runs through registered stages that hold the configured rails of capacity, and since 2026-12-09 the preparation of the set declares no ceiling, by the owner's decision ([the law in the engine](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands)). Since the same day the law is the canonical package `tnfr.pulse`, with an entry that runs the set as it stands in a chart of its own and readers of what it does not store. |
+| 3. Operators and memory | Each of the thirteen operators and memory is integrated with a role, reduced by a proof or left outside with its reason. | Reopened by the owner on 2026-12-05 and done as asked then: the three operators left outside and memory are integrated by their function, each as a rule of a research law stated against its registered stage, which is not executed ([chapter](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-memory-reading)). They are a memory of emissions with the stage of a unit, the gate of Mutation, the write of Self-organization and the remesh of Recursivity. Read on the words of the law, the grammar admits the Mutation of the contract and the opening of a domain by Recursivity once Coherence and Dissonance execute as context, and of the write of Self-organization what follows a dissonance. Every operator has an account of what executes, what is a function given by a rule and what is reduced ([as executed](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-operators-as-executed)). On 2026-12-09 the write was adopted in its reading of proportions and the remesh with the steps of the exchange, and the making of a unit was not adopted. No rule that adds a free number is opened, and the latent stretch of Silence is admitted for a later selection in a form that adds none ([decided](FLOOR_RULES.md#floor-rule-survey-decided)). Decided with the refoundation of 2026-12-09: the canon does not take the grammar as a gate and reads it as the language of the law, on which it exercises one rule ([Proposition P3](PULSE_FOUNDATIONS.md#pulse-language)). Open: the words of the named occurrences on the set as it stands, and the points of the table of this stage. |
 | 4. Comparison with data | One frozen prediction is evaluated once against measurements, under P1 to P5. | Not started. The owner decided on 2026-12-03 that the operators, memory and the fundamentals come first. No system is chosen. One report of a measured population was read for what it measures, and no question consumes it. |
-| 5. Decision | The owner decides the promotion and what else is retired. | Not started. |
+| 5. Decision | The owner decides the promotion and what else is retired. | Decided by the owner on 2026-12-09, ahead of stage 4: the canon is refounded on the set, which becomes its reference law as it stands, with its premises named. The [plan of the refoundation](CANON_REFOUNDATION.md) marks its steps: the base, the canonical package, the readers, the owners in text and the public entry are done, and no module is left that nothing consumes. The blocks of the earlier formalization that have consumers wait for the owner. Stage 4 stays the owner's to open. |
 
 ## Stage 1: robustness
 
@@ -652,14 +659,21 @@ response.
 
 ## Stage 5: decision
 
-A promotion would make the floor rule a documented execution path beside
-the present ones and would open a separate decision on what else is
-retired, under the retention policy: imports, public consumers, evidence bindings,
-the record of the four pillars and the five earlier milestones, each
-re-derived in the set or left as a result of the earlier formalization.
+The owner decided on 2026-12-09, after a study of the foundations, that
+the canon is refounded on the set: the nodal equation as a balance of
+events, phase and frequency read from the memory of a unit, structure
+held in the relations, operators that occur under local conditions and
+the grammar as the language of what the law does. The decision came
+before the comparison with data of stage 4, which stays the owner's to
+open, so the refounded canon is no more validated against measurements
+than the set is.
 
-If a stage fails, the set stays a research law and the negative result
-stays in its chapter.
+The [plan of the refoundation](CANON_REFOUNDATION.md) holds the reasons,
+the pre-study and the steps. What else is retired is decided there block
+by block, under the retention policy: imports, public consumers and
+evidence bindings are checked first, and the record of the four pillars
+and the five earlier milestones stays a result of the earlier
+formalization until the owner says otherwise.
 
 <a id="ledger-chain"></a>
 ## Where the set stands on the generative chain

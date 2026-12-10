@@ -598,13 +598,13 @@ defaults, and the steps are an option of it.
 <a id="floor-rule-parts-engine"></a>
 ## Executed in the research law
 
-The [remesh](../src/tnfr/research/floor_domains.py) of the research law
+The [remesh](../src/tnfr/pulse/domains.py) of the research law
 gives, with the option `exchange`, the steps of the medium of the
 domains: for two domains with pairs of the medium between them, the
 pairs of each unit of the first with the second. It refuses a cut whose
 domains hold units with different numbers, and a remesh of a remesh
 takes the steps of the first and gives those of the sets. The
-[law of resonant relations](../src/tnfr/research/floor_resonance.py)
+[law of resonant relations](../src/tnfr/pulse/resonance.py)
 takes them as `exchange_steps`. Once an instant has closed, a unit of a
 pair that did not emit executes the registered Expansion at the rise to
 its own steps, with its form part off, and then the registered

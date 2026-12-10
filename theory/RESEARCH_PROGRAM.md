@@ -9,11 +9,14 @@ their response. The engine, conditional mathematics and retained experiments
 make these questions concrete. Universal realization, autonomous hierarchy,
 a uniquely selected fundamental law and physical identification remain open.
 
-The [operator/grammar constitutive premise](FUNDAMENTAL_THEORY.md#operator-grammar-constitutive-premise)
-applies to every canonical structural and dynamical operation, including any
+Since 2026-12-09 the canon rests on the
+[pulse foundations](PULSE_FOUNDATIONS.md). Its
+[constitutive premise](FUNDAMENTAL_THEORY.md#operator-grammar-constitutive-premise),
+revised that day, takes the events of the reference law as the mechanisms
+of every canonical structural and dynamical operation, including any
 continuous or collective representation. Auxiliary equations can test useful
-conditional possibilities; a canonical claim additionally requires their
-operator realization or a justified revision of the formalization. Neither
+conditional possibilities; a canonical claim additionally requires that they
+be shown to be that law, a restriction of it or a limit of it. Neither
 current code nor a useful emergent pattern settles that obligation.
 
 The work has two levels, which the owner set on 2026-12-06. Its ground is
@@ -69,7 +72,8 @@ and tests together and passes the [selection](#research-selection) below.
 
 ## Reading the research as one program
 
-Start with the [conceptual core](CONCEPTUAL_CORE.md) for structure, sufficient
+Start with the [pulse foundations](PULSE_FOUNDATIONS.md) for the base of the
+canon, then the [conceptual core](CONCEPTUAL_CORE.md) for structure, sufficient
 state, identity and complete dynamics. Its claim-strength table, dependency map
 and progressive examples explain how to read the technical proofs below.
 Use the [glossary](GLOSSARY.md) for concept classification and the relevant
@@ -100,10 +104,10 @@ a domain, one retained event or numerical response, and an executable policy.
 
 | Capability | Established scope and remaining boundary |
 | --- | --- |
-| Structural transformation | All thirteen operators have executable contracts and admitted stages. Their [expressivity](OPERATOR_EXPRESSIVITY.md) is established for particular actions and continuations. Autonomous occurrence and generation of a collective remain open. |
+| Structural transformation | All thirteen operators have executable contracts and admitted stages. Their [expressivity](OPERATOR_EXPRESSIVITY.md) is established for particular actions and continuations. In the reference law four of them execute at its events and three have their function carried by a rule. Generation of a collective remains open. |
 | Native formation and recovery | Under the native relational law, capture, prepared acquisition, recovery, composition and memory have proofs and obstructions on their declared domains. Source, identity, loss and uncertainty belong to each model; preparation is not generally autonomous. [Formation controls](nodal/RELATIONAL_FORMATION_CONTROLS.md), [recovery and interaction](nodal/RELATIONAL_RECOVERY_AND_INTERACTION.md) |
 | Collective operator results | Results of the earlier formalization, on supplied opportunities: a paired domain on which two constituent Resonance (RA) actions equal one aggregate action, timed joint Emission (AL) and recovery on a pair, and one-batch Coupling (UM) repair of an acquired triangle and of a prepared ring. Their studies left the tree and are recoverable. [Milestones](#milestones-in-collective-organization) |
-| Local occurrence | A candidate set with local rules, executed by research laws without a selector. A unit emits when its pressure falls to a floor, which gives it a rhythm at a rate proportional to its capacity. Related units emit together, unequal rates form domains, and the conductance of a relation follows the resonance of its two units. The set reproduces none of the earlier operator results and is promoted [by stages](#floor-rule-promotion). Milestones 6 to 17 below state its results. [Set](FLOOR_EMISSION_ORGANIZATION.md#threshold-rule-decision), [floor on pressure](FLOOR_PRESSURE.md), [relations](FLOOR_RESONANT_RELATIONS.md) and [ledger](EMERGENCE_LEDGER.md) |
+| Local occurrence | The reference law of the canon since 2026-12-09, in the package `tnfr.pulse`, with no selector. A unit emits when its pressure falls to a floor, which gives it a rhythm at a rate proportional to its capacity. Related units emit together, unequal rates form domains, and the conductance of a relation follows the resonance of its two units. It reproduces none of the earlier operator results. [Pulse foundations](PULSE_FOUNDATIONS.md), [the set as it stands](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands), [floor on pressure](FLOOR_PRESSURE.md), [relations](FLOOR_RESONANT_RELATIONS.md) and [ledger](EMERGENCE_LEDGER.md) |
 | Predictive information | Two networks with equal full tetrads and initial EPI rates can respond differently to an addressed operator. On a held, unforced, unclipped interval, a calibrated pressure change identifies capacity. [Observation and intervention](CONCEPTUAL_CORE.md#observing-probing-and-organizing) |
 | Foundation record | Four reviewed resolutions bind one prepared, event-free two-ring model under a continuous law. They consume no operator, selector or grammar. [Recorded scope](#recorded-resolution-scope) |
 | Certified computation | Shared primitive admission, outward arithmetic, proof readers and retained protocols support reproducible conditional results. A passing implementation test is not a physical measurement. |
@@ -202,8 +206,31 @@ For the selected question:
 
 <!-- research-activity: foundations -->
 
-**Current question.** Selected on 2026-12-09 at the closing of step 36,
-and not started: whether one tolerance can stand for three. The
+**Current task.** The refoundation of the canon, which the owner decided
+on 2026-12-09 after a study of the foundations. The canon is written on
+the earlier formalization, and the floor rule set stands closer to the
+founding document than that formalization does: a nodal equation that
+balances events, a phase that is the stage of a unit, relations that
+resonance writes and operators that occur under local conditions. The
+[plan](CANON_REFOUNDATION.md) holds the reasons, the pre-study and the
+steps, and marks each step as it closes. The refoundation makes the set
+the reference law of the canon as it stands, with its premises named. It
+validates nothing against measurements and withdraws no theorem of the
+earlier formalization, which holds for its models. It answers to the first
+link of the chain, and two of its steps bear on obligations: what an
+exchange conserves, on E1, E8 and E10, and coherence read on relations,
+on E2 and E6. It hands the later steps one base on which every question
+of the record is stated. Its state on 2026-12-09: the base, the canonical
+package `tnfr.pulse`, the readers, the owners in text and the public
+entry are done. No module is left that nothing consumes, and the blocks
+of the earlier formalization that have consumers, with the pillar
+records, wait for the owner. It named three needs that it does not meet:
+a kernel of the law that the engine owns, the words of the named
+occurrences on the set as it stands, and a declared reading of the
+coherence of a medium at rest.
+
+**The question that waits.** Selected on 2026-12-09 at the closing of
+step 36, and not started: whether one tolerance can stand for three. The
 [reading of the numbers](FLOOR_NUMBERS.md#floor-rule-numbers-outcome)
 that the owner asked found that three of the four numbers that the set
 receives by hand are each a tolerance of a rate: the rise of the
@@ -275,7 +302,9 @@ glossary and the pillar evidence stay
 [emergence ledger](EMERGENCE_LEDGER.md) owns the criteria of those checks,
 their status and the open points, and it selects nothing. The
 [record of the chain](CHAIN_PROGRESS.md) holds what each step found.
-The comparison with data waits for the account of the fundamentals.
+On 2026-12-09 the owner decided the promotion as a
+[refoundation of the canon](CANON_REFOUNDATION.md), ahead of the
+comparison with data, which stays the owner's to open.
 
 **Why this question.** Steps 13 to 34 of the [record](CHAIN_PROGRESS.md#the-record-of-the-closed-steps)
 are those on the memory of a unit, the three operators left outside,
@@ -415,9 +444,9 @@ carries it to a medium of domains. The
 comes after the account of the fundamentals and declares the
 `physical-mapping` activity when it is selected.
 
-Ordinary tests check every executable claim of these steps. The engine
-gains research laws only: no operator, selector policy or grammar rule
-changes.
+Ordinary tests check every executable claim of these steps. The law of
+the set is the canonical package `tnfr.pulse` since 2026-12-09. No
+operator, selector policy or grammar rule has changed.
 
 ### Milestones in collective organization
 
@@ -505,8 +534,12 @@ the checker of that review, not this one.
 <a id="sole-active-question-implement-and-integrate-canonical-structural-operators"></a>
 ### Canonical operator integration and its current evidence
 
-Canonical implementation and integration of the thirteen structural
-operators is the first development priority. The [current question](#research-current-question)
+The occurrence of the thirteen structural operators in the reference law
+is the first development priority: four execute at its events, three have
+their function carried by a rule, and six do not occur in the set as it
+stands ([as executed](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-operators-as-executed)).
+The audits below were made on the earlier formalization and say what each
+registered map does. The [current question](#research-current-question)
 selects one missing capability and its discriminator.
 
 The [common state/action specification](STRUCTURAL_OPERATORS.md#structural-state-action-specification)
@@ -680,6 +713,9 @@ below is generated navigation.
 ## Technical chapters
 
 ### State and laws
+
+<a id="chapter-theory-pulse-foundations-md"></a>
+- [Pulse foundations: events, the nodal balance and what is read](PULSE_FOUNDATIONS.md)
 
 <a id="chapter-theory-conceptual-core-md"></a>
 - [Conceptual core, dependencies and worked examples](CONCEPTUAL_CORE.md)
@@ -897,6 +933,9 @@ below is generated navigation.
 
 <a id="chapter-theory-chain-progress-md"></a>
 - [Progress along the generative chain](CHAIN_PROGRESS.md)
+
+<a id="chapter-theory-canon-refoundation-md"></a>
+- [Refoundation of the canon: plan and record](CANON_REFOUNDATION.md)
 
 <a id="chapter-theory-emergence-ledger-md"></a>
 - [Emergence ledger of the floor rule set](EMERGENCE_LEDGER.md)

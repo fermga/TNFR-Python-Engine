@@ -44,7 +44,9 @@ from tnfr.operators.network_stage import (
     GraphTransactionSnapshot,
     execute_coupling_stage,
 )
-from tnfr.research.floor_emission import (
+from tnfr.pulse.emission import (
+    _NEGLIGIBLE_PUSH,
+    _PHASE_SCORE_AT_BOUND,
     ConductanceLaw,
     FloorEmissionEvent,
     _capacity,
@@ -58,11 +60,6 @@ from tnfr.utils import edge_version_update, mark_dnfr_prep_dirty
 __all__ = ["FloorAssemblyResult", "run_floor_assembly"]
 
 _QUARTER = DELTA_PHI_MAX / (2.0 * math.pi)
-# Half of the link score is the phase affinity, which is one half at the
-# bound of U3.
-_PHASE_SCORE_AT_BOUND = 0.25
-# The registered contract asks a positive phase push.
-_NEGLIGIBLE_PUSH = 1e-9
 _RELATIVE = 1e-12
 
 

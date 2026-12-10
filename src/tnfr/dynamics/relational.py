@@ -6,9 +6,12 @@ one explicit Euler step stages both rows and validates its endpoint before
 committing. Graph clipping, controllers, histories and other pressure channels
 are not part of this explicitly unclipped model. Continuous storage loss does
 not guarantee that a finite Euler step decreases storage.
-This path executes no structural operators or ordered grammar. Its canonical
-operator realization requires a separate proof; using native pressure kernels
-does not establish that bridge.
+This path executes no structural operators or ordered grammar. It is a
+conditional continuous model of the earlier formalization, with a primitive
+phase and no event, and not the reference law of the canon, ``tnfr.pulse``.
+Its results hold for this model; to be canonical it would have to be shown to
+be that law, a restriction of it or a limit of it
+(``theory/PULSE_FOUNDATIONS.md``, section 10).
 
 The default acute executor uses the shared signed atan2 phase chart. The
 positive-resultant option certifies a sufficient right-half-plane chamber.

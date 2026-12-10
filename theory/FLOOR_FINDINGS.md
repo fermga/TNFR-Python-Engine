@@ -1192,3 +1192,34 @@ a test before it moves to another section.
   3.15 at the base point
   ([looks](FLOOR_RULES.md#floor-rule-survey-ties)). Nothing singles the
   tied values out. It bears on obligation E10. Not declared.
+- An exchange that keeps the sum of the inverse rates of a pair, in the
+  place of their product, makes the units of a part equal on a medium
+  in which every pair can relate: the difference of the inverse rates
+  of two units that share every emission falls by a power of the rise
+  whenever other units emit (derived), and 16 pilot runs of 16 on
+  complete media rest in parts of equal rates. On a ring, a torus and
+  a regular medium at a full conductance of 0.1 it leaves all 12 pilot
+  runs moving, in 14 to 36 parts, where the set settles all 12
+  ([looks](FLOOR_RULES.md#floor-rule-survey-conserves)). What a part
+  of an uneven cut lacks is therefore not a quantity that the exchange
+  keeps. It bears on obligations E1 and E8. Not adopted and not
+  declared.
+- The tolerance of one step of the exchange and the sum of relations at
+  which the wave holds a unit that far are equal at one rise, 1.079605,
+  where both stand at 0.073735: a number built from `e` alone. The
+  registered rise, `1 + 1/(4 pi)`, is 1.079577, and its step lies 3.4
+  parts in ten thousand below the step of that point
+  ([where `pi` stands](PULSE_FOUNDATIONS.md#pulse-constants)). Nothing
+  derives that the two tolerances are equal, and other simple
+  expressions land as near. It bears on obligation E10 and on the
+  question on the tolerances. Not a result.
+- Read on its relations, the coherence of a medium, the share of its
+  full conductance that its pairs hold, is one in the 13 pilot runs of
+  40 that rest as one. In the 21 that rest in parts every pair inside a
+  part holds its full conductance and the pairs between parts hold 0.12
+  of theirs at the most, so the coherence of the medium, 0.51 to 0.92,
+  is within 0.06 of the share of its full conductance that lies inside
+  its parts ([statement](PULSE_FOUNDATIONS.md#pulse-coherence)). The
+  full relations inside a part and the weight of a lag between two
+  parts are derived for a settled medium at a share of one. It bears
+  on obligations E2 and E6. One look, not declared.

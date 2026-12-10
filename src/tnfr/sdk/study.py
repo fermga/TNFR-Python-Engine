@@ -3,6 +3,10 @@
 Recipes construct the existing scalar baseline and run registered operator words.
 They are not arbitrary graph checkpoints, continuous-time solvers, or certificates
 of autonomous pattern formation. Diagnostic values never select the next operator.
+
+An operator study executes a supplied word on the general runtime of the
+earlier formalization. The reference law of the canon is declared and run by
+``tnfr.pulse.study`` (``theory/PULSE_FOUNDATIONS.md``).
 """
 
 from __future__ import annotations

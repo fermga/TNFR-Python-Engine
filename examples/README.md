@@ -7,9 +7,29 @@ before running an instrument. File numbers are stable identifiers. The
 model. The [research program](../theory/RESEARCH_PROGRAM.md#research-current-question)
 selects the active question.
 
+## Begin with the reference law
+
+Install the repository and run the reference law of the canon on two units:
+
+```bash
+python -m pip install -e .
+python examples/01_foundations/pulse_two_units.py
+```
+
+[The example](01_foundations/pulse_two_units.py) prepares two equal units
+that can relate, a tenth of a turn apart and with no relation. The unit
+ahead emits first, its emission writes a relation and raises the other by
+one step of the exchange, and from the next emission on the two emit as one.
+The script prints the emissions of each unit, the parts of the medium, the
+coherence that it holds on its relations and the word of each unit. No
+selector and no supplied word takes part: each operator occurs at an event of
+the law. The [pulse foundations](../theory/PULSE_FOUNDATIONS.md) state the
+base, and the law is a selected one that is compared with no data.
+
 ## Begin with an organized mathematical object
 
-Install the repository and run the introductory example:
+The examples below belong to the earlier formalization. Run its introductory
+example:
 
 ```bash
 python -m pip install -e .
@@ -36,7 +56,7 @@ Choose the continuation that answers your question:
 | Capability | Entry point | Evidence and scope |
 | --- | --- | --- |
 | Evolve a prepared organization and account for regional exchange | [Example 180](08_emergent_geometry/180_relational_exchange.py) | Four joint native-law steps, unequal and zero capacities, storage increments and Euler defects; detached two-ring snapshots compare capture hypotheses |
-| Give units a rhythm with one local rule | [Floor emission](01_foundations/floor_emission_rhythm.py) | Three joined units, each on a held sink, executed by the registered Emission and, on request, Reception. A research law of a [candidate set](../theory/FLOOR_EMISSION_ORGANIZATION.md), not a canonical dynamics; the support, sink, floor and boost are supplied. |
+| Give units a rhythm with one local rule | [Floor emission](01_foundations/floor_emission_rhythm.py) | Three joined units, each on a held sink, executed by the registered Emission and, on request, Reception. An option of the reference law that the set as it stands does not hold: the [first set](../theory/FLOOR_EMISSION_ORGANIZATION.md#threshold-rule-decision), with a floor on the form of a unit; the support, sink, floor and boost are supplied. |
 | Apply a supplied operator word | [Reproducible study](01_foundations/reproducible_study.py) and [CLI/SDK guide](../docs/CLI_AND_SDK.md) | A retained study declaration and finite execution report; grammar, target state and event admission are separate from continuous recovery |
 
 The first route extends the native introductory object. The other routes

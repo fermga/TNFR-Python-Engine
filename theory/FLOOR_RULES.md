@@ -611,8 +611,56 @@ singles the tied values out: they lie on the trends that the
 the full conductance is a point of the line that the
 [current question](RESEARCH_PROGRAM.md#research-current-question) reads.
 
-**Limits of the looks.** Twenty runs for each law or point, two starts,
-read once. The law with one capacity and the phase term were built as
+<a id="floor-rule-survey-conserves"></a>
+**What an exchange keeps.** The exchange keeps the product of the two
+rates of a pair, so a set of units keeps the sum of the logarithms of
+its rates under the exchanges inside it. What adds when units that move
+as one are taken as one unit is the inverse rate, by the first statement
+of [Proposition 19](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-levels),
+and the [remesh](FLOOR_PARTS.md#floor-rule-parts-adopted) adds it. The
+study of the foundations of 2026-12-09 asked whether an exchange that
+kept that sum would make a part a unit of the law where the cut is not
+even. This look is step R2 of the
+[refoundation of the canon](CANON_REFOUNDATION.md). It takes the rule
+that adds no number: a unit that did not emit rises as in the set, and
+the inverse rate that it sheds goes in equal parts to the emitters of
+its pairs. Every set of units then keeps the sum of its inverse rates
+under the exchanges inside it.
+
+Let every pair of units be a pair of the medium, and let two units
+share every emission over a stretch. At an instant at which `m` other
+units emit and the two do not, both multiply their inverse rates by
+`g^-m`, so the difference of the two falls by that factor. At an instant
+at which the two emit, every emitter has a pair with every unit that did
+not emit and takes the same sum, so the difference stays. Under that
+rule the inverse rates of units that share every emission therefore
+approach each other while other units emit, and the parts of such a
+medium at rest are sets of equal units. On a medium of few pairs the
+second half fails: a unit at the edge of a part takes what a unit inside
+it does not.
+
+On 40 runs for each rule, at full conductances of 0.1 and 0.3, from the
+pilot starts 0 and 1. On the two complete media the rule that keeps the
+sum rests in 16 runs of 16, in two or three parts, and the rates inside
+every part are equal to rounding. The set rests in 12 of those runs, and
+the largest rate inside one of its parts is a third above the smallest
+or more. On the ring, the torus and
+the regular medium at 0.1 the rule leaves all 12 runs moving, in 14 to
+36 parts, most of them one unit, where the set settles all 12 in two to
+nine parts. At 0.3 it rests in 6 of those 12 runs, and the set in 10.
+Over the 40 runs it rests in 22 and the set in 34. In all 80 runs the
+slowest rhythm of a unit stands above the geometric and the harmonic
+mean of the starting rates.
+
+So the rule gives a complete medium parts of equal units, and it takes
+the organization of a medium of few pairs apart. What a part of an
+uneven cut lacks is not a quantity that the exchange keeps: under
+either rule the units of a part meet the exchange unevenly, those at
+its edge and not those inside it. The rule is not adopted, and the
+exchange of the set stays as it stands, a premise.
+
+**Limits of the looks.** Twenty runs for each law or point, and forty
+for each rule of the exchange, two starts, read once. The law with one capacity and the phase term were built as
 variants of the exact models for these looks, and no test holds them.
 Their choices are stated above, and only the weight of the phase term
 was varied. No engine code ran.

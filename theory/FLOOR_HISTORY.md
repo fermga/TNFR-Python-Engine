@@ -545,7 +545,7 @@ law, with a rule for the pairs.
 <a id="floor-rule-history-engine"></a>
 ## Executed in the research law
 
-The [law of resonant relations](../src/tnfr/research/floor_resonance.py)
+The [law of resonant relations](../src/tnfr/pulse/resonance.py)
 takes the making of a unit as an option of its exchange of capacity,
 `births`, and a [law of histories](../src/tnfr/research/floor_history.py)
 continues it on the medium as it grows. Neither is canonical. With the

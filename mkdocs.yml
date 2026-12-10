@@ -73,6 +73,7 @@ nav:
       - "Research program":
           - "TNFR research program": theory/RESEARCH_PROGRAM.md
       - "State and laws":
+          - "Pulse foundations: events, the nodal balance and what is read": theory/PULSE_FOUNDATIONS.md
           - "Conceptual core, dependencies and worked examples": theory/CONCEPTUAL_CORE.md
           - "Fundamental theory": theory/FUNDAMENTAL_THEORY.md
           - "Parameter foundations": theory/NODAL_PARAMETER_FOUNDATIONS.md
@@ -148,6 +149,7 @@ nav:
       - "Research navigation":
           - "Theory-to-execution map": theory/THEORY_TO_EXECUTION.md
           - "Progress along the generative chain": theory/CHAIN_PROGRESS.md
+          - "Refoundation of the canon: plan and record": theory/CANON_REFOUNDATION.md
           - "Emergence ledger of the floor rule set": theory/EMERGENCE_LEDGER.md
           - "The findings of the floor rule set": theory/FLOOR_FINDINGS.md
           - "Bibliographic methods for TNFR foundations": theory/BIBLIOGRAPHIC_METHODS.md

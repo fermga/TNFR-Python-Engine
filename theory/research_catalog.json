@@ -2,6 +2,11 @@
   "version": 2,
   "chapters": [
     {
+      "path": "theory/PULSE_FOUNDATIONS.md",
+      "title": "Pulse foundations: events, the nodal balance and what is read",
+      "group": "State and laws"
+    },
+    {
       "path": "theory/CONCEPTUAL_CORE.md",
       "title": "Conceptual core, dependencies and worked examples",
       "group": "State and laws"
@@ -334,6 +339,11 @@
     {
       "path": "theory/CHAIN_PROGRESS.md",
       "title": "Progress along the generative chain",
+      "group": "Research navigation"
+    },
+    {
+      "path": "theory/CANON_REFOUNDATION.md",
+      "title": "Refoundation of the canon: plan and record",
       "group": "Research navigation"
     },
     {
