@@ -103,8 +103,8 @@ premises. *Obstructed*: a proof or a counterexample closes it against.
 | [34. What the law of the parts is](#step-34) | Closed | 2026-12-09 | E8, with E2 and E6 | Under the exchange a unit of a part rises, at an emission of another part, one step for each of its pairs with it. Where every unit of a part has as many, the part takes them as one and the medium of the parts is a medium of the same law, with a size, counted pairs and a level of its own, kept from the parts to their sets. On 240 declared runs the parts give the instants of their medium in 111 even cuts of 111 with no relation between parts, through 686 pushes of a part as one and in 16 sets of parts of 16, and the period within five thousandths in 19 cuts with related parts. No settled cut of a ring, a torus or a regular medium is even, in 40 of 40: a part there has an inside that keeps its rates and a boundary that steps, and taken as a unit it loses the cut or misses the period in 39. The numbers of a part do not come to rest from one level to the next. |
 | [35. Which rules the set lacks](#step-35) | Closed | 2026-12-09 | E4, E6 and E8, with E1, E2, E5, E7, E9 and E10 | A survey that the owner asked. The rule of the exchange leaves one number, the rates hold no state beyond the counts, a unit with no relation has a capacity equal to its rhythm in the mean and a unit inside a part has not, a share reading of the exchange has the same steps at every level, and a write on circles writes as many dimensions as it reads circles at the most. One candidate that adds nothing is supported by a proof, the share reading. The wall of the bound, of the answer to a push and of the places is one, the order of the law, and each rule at hand against it adds a number. No source gives a rule for the medium or a measure on the starts. On three pilots a finer step, or units nearer to alike, leaves fewer cuts. No rule is adopted. |
 | [36. What the supplied numbers of the set fix](#step-36) | Closed | 2026-12-09 | E10, with E2, E8 and E9 | Asked by the owner. The law reads five numbers, of which the identity of capacity and rhythm gives one and a settled medium does not read another. The rise, the full conductance and the quarter turn are three tolerances of a rate, and no identity gives one of them. On 280 declared runs each orders the cut of a medium, from one part to more than twenty, with no function that a statement gives, and on 960 declared pairs the exchange holds apart, with no relation, the pairs inside a window that the quarter turn fixes. What stands at every value read is one rhythm at the mean of the rates or above. No number leaves the list, and the readings of the record name their point. |
-| 37. [Whether one tolerance can stand for three](RESEARCH_PROGRAM.md#research-current-question) | In progress | | E10, with E2 | Selected at the closing of step 36 and not started: it waits while the canon is refounded. The founding document names one tolerance between two frequencies that couple. On the line of the four numbers where the tolerance of the exchange, that of the wave and that of the gate are one, whether the declared media still settle and are cut, and what that one number then orders. |
-| 38. [The refoundation of the canon](CANON_REFOUNDATION.md) | In progress | | Link 1, with E1, E2, E6, E8 and E10 | Decided by the owner on 2026-12-09, after a study of the foundations. The canon rests on the [pulse foundations](PULSE_FOUNDATIONS.md): the nodal equation is a balance of events and flow, the frequency and the phase of a unit are read from its events, the coherence of a medium on its relations, the operators occur at events of the reference law and the grammar is its language. Its plan marks seventeen steps. The base, the canonical package, the readers, the owners in text and the public entry are done, and the blocks of the earlier formalization that have consumers wait for the owner. |
+| 37. [Whether one tolerance can stand for three](RESEARCH_PROGRAM.md#research-current-question) | In progress | | E10, with E2 | Selected at the closing of step 36 and not started. It waited while the canon was refounded and is the active question again since 2026-12-10. The founding document names one tolerance between two frequencies that couple. On the line of the four numbers where the tolerance of the exchange, that of the wave and that of the gate are one, whether the declared media still settle and are cut, and what that one number then orders. |
+| [38. The refoundation of the canon](#step-38) | Closed | 2026-12-10 | Link 1, with E1, E2, E6, E8 and E10 | Decided by the owner on 2026-12-09, after a study of the foundations. The canon rests on the [pulse foundations](PULSE_FOUNDATIONS.md): the nodal equation is a balance of events and flow, the frequency and the phase of a unit are read from its events, the coherence of a medium on its relations, the operators occur at events of the reference law and the grammar is its language. The package `tnfr.pulse` owns the law, its readers and its declared study, which the SDK serves first. Four statements are proved for the law as stated, and `pi` is no constant of it. An exchange that keeps the sum of the inverse rates was not adopted. Two parts of the earlier formalization left the tree, and four stay for what consumes them. Nothing is compared with data. |
 
 ### How the chain can be followed
 
@@ -1097,3 +1097,64 @@ depends on each with no function that a statement gives. No number
 leaves the list, and the readings of the record name the point at which
 they were made. A share of one is not adopted.
 [Numbers](FLOOR_NUMBERS.md#floor-rule-numbers-outcome).
+
+<a id="step-38"></a>
+### 38. The refoundation of the canon
+
+Decided by the owner on 2026-12-09, after a study of the foundations. The
+study found the canon written on the earlier formalization, which differs
+from the founding document on every primitive, while the floor rule set
+had rebuilt the reading of that document from requirements. The
+refoundation closed on 2026-12-10. Its plan, with the pre-study, the
+record of its eighteen steps, an independent review and the closing
+verification, is in
+[Git history](https://github.com/fermga/TNFR-Python-Engine/blob/482ac4ed1474316585e86f050dc87189a49d40df/theory/CANON_REFOUNDATION.md).
+
+The base. The [pulse foundations](PULSE_FOUNDATIONS.md) state what is
+primary and what is read. A unit reorganizes in events, and the nodal
+equation of the canon is a balance: over any stretch the change of a form
+is the number of the emissions of its unit times the boost, plus what the
+nodal row integrates between them (Proposition P1). The forms of a medium
+are bounded (P2). The registered grammar exercises one rule on the
+language of the set as it stands, and the Coherence that the law executes
+after each Expansion meets it (P3). The coherence of a medium is the share
+of its full relations that it holds, which adds under grouping and which
+no symmetry of the law moves (P4). The four are proved for the law as
+stated. The constitutive premise is revised: the events of the reference
+law are the mechanisms of every canonical transformation, an operator
+names the function that an occurrence carries, and the grammar is the
+language of the law and no gate on it.
+
+The law. The package `tnfr.pulse` owns the floor rule set as it stands,
+runs it in a chart with the sink at zero and the boost as the unit of
+form, and reads the nodal balance, the rate of the events, the stage, the
+cut into parts, the coherence and the words of a run. The SDK serves its
+declared run first, and the command `tnfr pulse` prints its report.
+
+Two looks, recorded as leads. An exchange that keeps the sum of the
+inverse rates makes the units of a part equal on complete media, in 16
+pilot runs of 16, and takes media of few pairs apart: it was not adopted,
+and the exchange stays a premise (E1, E8 and E10). At rest the coherence
+of a medium is one inside its parts and at most 0.12 between them, on 40
+pilot runs (E2 and E6).
+
+The constants, asked by the owner. `pi` is no constant of the law: its
+flow is of first order, so its own constant is `e`, and it reads angles in
+turns. `pi` enters as the radian chart of a stored phase and in one
+supplied number, the rise of the exchange (E10).
+
+The earlier formalization. No theorem is withdrawn: each holds for its
+model, which is no longer canonical dynamics. The adaptive services and
+the package of engines left the tree
+([record](research/archive/README.md#earlier-formalization-2026-12-10)).
+The general operator runtime, the study mechanisms that its selector
+imports, the chapters from which the parameter foundation takes
+derivations and the native relational flow with the pillar evidence stay,
+each for what consumes it
+([architecture](../ARCHITECTURE.md#earlier-formalization-retained)).
+
+It hands the later steps one base on which every question of this record
+is stated, and three needs that it named and did not meet: a kernel of the
+law that the engine owns, the words of the named occurrences on the set as
+it stands, and a declared reading of the coherence of a medium at rest.
+Nothing in it is compared with data.

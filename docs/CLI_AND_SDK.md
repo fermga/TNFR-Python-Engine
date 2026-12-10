@@ -1,9 +1,13 @@
 # CLI and SDK usage
 
-Use the SDK to prepare an organized state, select its complete law, evolve or
-assess it, and retain the evidence needed for the next question. A `Network`
-holds graph-owned state; the object's identity, admissible actions and
-observation map belong to the selected model and its contracts.
+The SDK and the command line lead with the reference law of the canon:
+`PulseStudy` and `run_pulse_study` declare and run the pulse law, and
+`tnfr pulse` prints the same report. The other interfaces belong to the
+earlier formalization, a set of declared models. Use them to prepare an
+organized state, select its complete law, evolve or assess it, and retain the
+evidence needed for the next question. A `Network` holds graph-owned state;
+the object's identity, admissible actions and observation map belong to the
+selected model and its contracts.
 
 The native object route below combines public execution and recovery readers.
 Other collective constructions use scoped mathematical owners. Requested
@@ -56,7 +60,7 @@ In Python, the same study and the pieces under it:
 ```python
 import tnfr.pulse as pulse
 from tnfr.pulse import readers
-from tnfr.pulse.study import PulseStudy, run_pulse_study
+from tnfr.sdk import PulseStudy, run_pulse_study
 
 found = run_pulse_study(PulseStudy(units=2, horizon=4.2, full=0.1, share=1.0, stages=(0.0, 0.1)))
 
@@ -67,7 +71,9 @@ result = pulse.run_pulse(medium, horizon=4.2, step=0.02)
 balance = readers.nodal_balance(result, forms, 0.0)
 ```
 
-The [contract](API_CONTRACTS.md#pulse-law-contract) gives the admission of
+`tnfr.sdk` serves the declaration and its run, which `tnfr.pulse.study`
+owns, and the pieces under them live in `tnfr.pulse`. The
+[contract](API_CONTRACTS.md#pulse-law-contract) gives the admission of
 each call and what a run changes, and the
 [example](../examples/01_foundations/pulse_two_units.py) reads one run line
 by line. Each event of a run is a set of atomic stages and takes about half a

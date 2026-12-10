@@ -195,15 +195,6 @@ def _first_interpolated_crossing(
     return None
 
 
-try:
-    # Availability probe for the self-optimization engine (capability flag
-    # only; auto_optimize uses the grammar-aware stabilizer path directly).
-    import tnfr.dynamics.self_optimizing_engine  # noqa: F401
-
-    _HAS_OPTIMIZATION = True
-except ImportError:
-    _HAS_OPTIMIZATION = False
-
 # Structural Field Tetrad (CANONICAL)
 try:
     from ..physics.fields import (
@@ -2830,7 +2821,6 @@ class Network:
                 "conservation": _HAS_CONSERVATION,
                 "integrity": _HAS_INTEGRITY,
                 "grammar_dynamics": _HAS_GRAMMAR_DYNAMICS,
-                "optimization": _HAS_OPTIMIZATION,
             },
         }
 
@@ -3172,7 +3162,6 @@ class TNFR:
             "conservation": _HAS_CONSERVATION,
             "integrity": _HAS_INTEGRITY,
             "grammar_dynamics": _HAS_GRAMMAR_DYNAMICS,
-            "optimization": _HAS_OPTIMIZATION,
         }
         return result
 

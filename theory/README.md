@@ -153,7 +153,6 @@ ownership. The catalog and compatibility routes below are generated.
 | --- | --- |
 | [Theory-to-execution map](THEORY_TO_EXECUTION.md) | Maintained technical chapter |
 | [Progress along the generative chain](CHAIN_PROGRESS.md) | Maintained technical chapter |
-| [Refoundation of the canon: plan and record](CANON_REFOUNDATION.md) | Maintained technical chapter |
 | [Emergence ledger of the floor rule set](EMERGENCE_LEDGER.md) | Maintained technical chapter |
 | [The findings of the floor rule set](FLOOR_FINDINGS.md) | Maintained technical chapter |
 | [Bibliographic methods for TNFR foundations](BIBLIOGRAPHIC_METHODS.md) | Maintained technical chapter |

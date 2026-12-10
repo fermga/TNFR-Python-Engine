@@ -59,9 +59,8 @@ from concurrent.futures import ProcessPoolExecutor
 from ..metrics.sense_index import compute_Si
 from ..operators import apply_glyph
 from ..types import GlyphCode
-from . import canonical, coordination, dnfr, integrators, metabolism
+from . import canonical, coordination, dnfr, integrators
 from .adaptation import adapt_vf_after_structural_stability, adapt_vf_by_coherence
-from .adaptive_sequences import AdaptiveSequenceSelector
 from .aliases import ALIAS_D2EPI, ALIAS_DNFR, ALIAS_DSI, ALIAS_EPI, ALIAS_SI, ALIAS_VF
 from .bifurcation import compute_bifurcation_score, get_bifurcation_paths
 from .canonical import (
@@ -83,15 +82,12 @@ from .dnfr import (
     dnfr_phase_only,
     set_delta_nfr_hook,
 )
-from .feedback import StructuralFeedbackLoop
-from .homeostasis import StructuralHomeostasis
 from .integrators import (
     AbstractIntegrator,
     DefaultIntegrator,
     prepare_integration_params,
     update_epi_via_nodal_equation,
 )
-from .learning import AdaptiveLearningSystem
 from .native_epi_source import (
     NativeEPIBatchObservation,
     NativeEPIDispatch,
@@ -146,7 +142,6 @@ __all__ = (
     "coordination",
     "dnfr",
     "integrators",
-    "metabolism",
     # Bifurcation dynamics
     "get_bifurcation_paths",
     "compute_bifurcation_score",
@@ -220,8 +215,4 @@ __all__ = (
     "StructuralClipStats",
     "get_clip_stats",
     "reset_clip_stats",
-    "AdaptiveLearningSystem",
-    "StructuralFeedbackLoop",
-    "AdaptiveSequenceSelector",
-    "StructuralHomeostasis",
 )

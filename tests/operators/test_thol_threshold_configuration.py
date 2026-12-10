@@ -1,4 +1,4 @@
-"""Public THOL and metabolism share one strict threshold precedence."""
+"""Public THOL and its resolver share one strict threshold precedence."""
 
 import math
 from copy import deepcopy
@@ -7,7 +7,6 @@ import networkx as nx
 import pytest
 
 from tnfr.config.defaults_core import CORE_DEFAULTS
-from tnfr.dynamics.metabolism import _configured_tau as metabolic_tau
 from tnfr.operators._thol_config import resolve_thol_bifurcation_threshold
 from tnfr.operators.preconditions import OperatorPreconditionError
 from tnfr.operators.self_organization import _configured_tau as public_tau
@@ -65,7 +64,6 @@ def test_precedence_and_zero_match_all_callers_without_configuration_writes(
     before = deepcopy(graph.graph)
     assert resolve_thol_bifurcation_threshold(graph.graph, requested) == expected
     assert public_tau(graph.graph, {"tau": requested}) == expected
-    assert metabolic_tau(graph, requested) == expected
     assert graph.graph == before
 
 
@@ -82,7 +80,6 @@ def test_invalid_active_threshold_never_silently_falls_through(value, location):
     calls = (
         lambda: resolve_thol_bifurcation_threshold(graph.graph, requested),
         lambda: public_tau(graph.graph, {"tau": requested}),
-        lambda: metabolic_tau(graph, requested),
     )
     for call in calls:
         with pytest.raises(OperatorPreconditionError, match="tau"):
@@ -93,15 +90,14 @@ def test_invalid_active_threshold_never_silently_falls_through(value, location):
 def test_present_invalid_thol_alias_is_not_the_same_as_missing_override():
     graph = nx.Graph(THOL_BIFURCATION_THRESHOLD=None)
     with pytest.raises(OperatorPreconditionError, match="tau"):
-        metabolic_tau(graph, None)
+        public_tau(graph.graph, {"tau": None})
+    with pytest.raises(OperatorPreconditionError, match="tau"):
+        resolve_thol_bifurcation_threshold(graph.graph, None)
     assert public_tau(graph.graph, {"tau": 0.25}) == 0.25
     assert resolve_thol_bifurcation_threshold(graph.graph, 0.25) == 0.25
 
 
 def test_shared_validation_preserves_callers_error_context():
-    with pytest.raises(OperatorPreconditionError) as error:
-        metabolic_tau(nx.Graph(), math.nan)
-    assert error.value.operator == "Structural metabolism"
     with pytest.raises(OperatorPreconditionError) as error:
         public_tau({}, {"tau": math.nan})
     assert error.value.operator == "Self-organization"

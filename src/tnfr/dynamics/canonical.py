@@ -47,9 +47,12 @@ from ..alias import get_attr, set_attr
 from ..constants.aliases import ALIAS_DNFR, ALIAS_EPI, ALIAS_VF
 from ..errors.contextual import FrequencyError, NetworkConfigError, TNFRValueError
 from ..types import require_finite_real_scalar_epi
+from ..utils import get_logger
 
 if TYPE_CHECKING:
     from ..types import GraphLike
+
+logger = get_logger(__name__)
 
 __all__ = (
     "NodalEquationResult",
@@ -617,11 +620,15 @@ def integrate_canonical_nodal_equation(
         result = {"converged": False, "steps": 0, "final_error": 0.0, "time_ms": 0.0}
         backend_used = "none"
     elif use_gpu:
-        from ..engines.computation.unified_gpu_system import execute_with_gpu_fallback
-
-        result, backend_used = execute_with_gpu_fallback(
-            gpu_integration, cpu_integration
-        )
+        # The configured backend runs first and the NumPy path is its declared
+        # fallback. The report names the one that produced the result.
+        try:
+            result, backend_used = gpu_integration(), "gpu"
+        except Exception as exc:
+            logger.warning(
+                "Configured backend failed; executing the NumPy fallback: %s", exc
+            )
+            result, backend_used = cpu_integration(), "cpu"
     else:
         result, backend_used = cpu_integration(), "cpu"
 

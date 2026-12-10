@@ -55,6 +55,10 @@ jobs:
           python -m pip install --upgrade "setuptools>=78.1.1"
           python -m pip install pipx
           python -m pip install '.[test-all,serialization]'
+          # pipx refuses the shared home of the runner image, which other
+          # accounts can write, and then no audit runs. Give it one of its own.
+          echo "PIPX_HOME=$RUNNER_TEMP/pipx" >> "$GITHUB_ENV"
+          echo "PIPX_BIN_DIR=$RUNNER_TEMP/pipx/bin" >> "$GITHUB_ENV"
 
       - name: Resolve site-packages path
         id: python_site

@@ -1,22 +1,13 @@
 """Type stubs for tnfr.sdk module."""
 
 from ..dynamics.relational import RelationalExchangeModel as RelationalExchangeModel
-from .adaptive_system import TNFRAdaptiveSystem as TNFRAdaptiveSystem
+from ..pulse.study import PulseStudy as PulseStudy
+from ..pulse.study import run_pulse_study as run_pulse_study
 from .builders import TNFRExperimentBuilder as TNFRExperimentBuilder
 from .fluent import NetworkConfig as NetworkConfig
 from .fluent import NetworkResults as NetworkResults
 from .fluent import TNFRNetwork as TNFRNetwork
 from .relational_reports import relational_report_to_dict as relational_report_to_dict
-from .self_opt import (
-    run_batch_certificate_optimization as run_batch_certificate_optimization,
-)
-from .self_opt import (
-    run_fractal_partition_optimization as run_fractal_partition_optimization,
-)
-from .self_opt import run_partition_self_optimization as run_partition_self_optimization
-from .self_opt import (
-    run_pattern_discovery_optimization as run_pattern_discovery_optimization,
-)
 from .simple import TNFR as TNFR
 from .simple import ConservationReport as ConservationReport
 from .simple import Network as Network

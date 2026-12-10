@@ -2,7 +2,8 @@
 
 <a id="pulse-status"></a>
 **Status.** This chapter is the base of the canon since 2026-12-09, when
-the owner decided its [refoundation](CANON_REFOUNDATION.md). It states what
+the owner decided its [refoundation](https://github.com/fermga/TNFR-Python-Engine/blob/482ac4ed1474316585e86f050dc87189a49d40df/theory/CANON_REFOUNDATION.md).
+It states what
 is primary, the law, the nodal balance and what is read from them. The law
 is the [floor rule set as it stands](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands),
 and the chapters of that line keep its rules, its proofs and its readings.
@@ -469,10 +470,10 @@ in it in three places, and none is a constant of its dynamics.
 3. *One supplied number.* The rise of the exchange stands at its
    registered value, `1 + 1/(4 pi)`, a selected fraction.
 
-Besides `PI` itself, the earlier formalization writes 44 of the 68
+Besides `PI` itself, the earlier formalization writes 38 of the 62
 registered names of its
 [constants](../src/tnfr/constants/canonical.py) as expressions in `pi`, in
-22 values, and that module says of them that a policy written as a
+21 values, and that module says of them that a policy written as a
 fraction of `pi` is no derivation. The reduction to `pi` gave those values
 one symbol and left each of them a choice: the form of an expression and
 the place where it is used are selected. The symmetries of a law count its

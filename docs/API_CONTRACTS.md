@@ -39,6 +39,7 @@ operator runtime and to the conditional models of the earlier formalization.
 | `prepare_medium(rates, forms, pairs, numbers, relations=None)` | One positive rate and one form above the sink for every unit. Pairs of two different units, each given once. A relation from zero to the full conductance, for a pair of the medium. | A new graph of the units, each joined to a held sink, in the chart with the sink at zero, the boost as the unit of form and the sink conductance as the unit of conductance. It configures the form term of the pressure alone, raises grammar rejections, declares no ceiling of capacity and declares the bounds of form that the law keeps. |
 | `run_pulse(medium, horizon, step, memory=None, max_events=None)` | A prepared medium, and a positive horizon and step that the clock of its graph resolves. `memory` continues an earlier run on the same medium. | Changes the graph of the medium: forms, capacities, relations, stored phases, the clock and the operator history of its nodes. Returns the record of the run: events with their instants, writes, exchanges, and the forms, rates, relations and memory at the end. On failure the graph is restored. The flow carries no certificate of its numerical error. |
 | `tnfr.pulse.readers` | The record of a run, or a graph prepared for the law. | Read-only, but for `flow_chart` and `as_one_unit`, which refresh the stored pressure. A unit that has not emitted has no stage, and one with fewer than two emissions no frequency: the readers return `None` there and never zero. `words_of` refuses a record with stages beyond those of the set. |
+| `PulseStudy(units, horizon, full, share, ...)` and `run_pulse_study(study)`, owned by `tnfr.pulse.study` and served first by `tnfr.sdk` | An integer count of one unit or more, a topology among `complete`, `ring`, `path` and `none`, and one rate and one stage per unit where they are given. `full` and `share` have no default. `run_pulse_study` refuses anything but a `PulseStudy`. | A mapping of plain values: the declaration under `study` and, under `report`, what the readers give of one run. It prepares its own medium and returns no graph. A finite observation of one run, no checkpoint. |
 
 Each event of a run is a set of atomic stages of the graph and takes about
 half a second. A long run belongs to the exact models of the tests, which
@@ -688,7 +689,7 @@ mathematical model. Source recovery belongs to the
 | `tnfr.core.TNFRContainer`, the service protocols of `tnfr.core.interfaces` and `tnfr.core.default_implementations` | No replacement: no engine path resolved services through the container. `tnfr.core.exceptions` remains. |
 | `tnfr.cli.interactive_validator` | No replacement. The menu was not reachable from the `tnfr` command; validate words with `tnfr.operators.grammar.validate_sequence`. |
 | `tnfr.security.database`, `tnfr.security.subprocess`, `tnfr.security.validation` and their names in `tnfr.security` (`SecureQueryBuilder`, `run_command_safely`, `validate_git_ref`, `validate_nodal_input` and the rest) | No replacement for the query and command helpers: no engine path consumed them. `PathTraversalError`, `validate_file_path` and `resolve_safe_path` remain in `tnfr.security` (module `tnfr.security.paths`). Validate coherence, phase and capacity through the shared admission owners (`tnfr.metrics.common.validate_structural_coherence` and the validation package), not a parallel set. |
-| `tnfr.dynamics.advanced_fft_arithmetic`, `distributed_fft`, `fft_backend`, `emergent_integration_engine` and `unified_mathematical_cache_orchestrator`; `tnfr.engines.computation.unified_fft_engine` and `tnfr.engines.integration`; their names in `tnfr.engines` and `tnfr.engines.computation` (`TNFREmergentIntegrationEngine`, `TNFRUnifiedFFTEngine`, `get_unified_fft_engine`, `compute_unified_fft` and the rest) | No replacement facade: no engine path, script, example or maintained document consumed them. Graph spectra, the graph Fourier transform and heat diffusion remain in `tnfr.mathematics.spectral`; `tnfr.dynamics.fft_engine.FFTDynamicsEngine`, also exported by `tnfr.engines.computation`, remains the spectral graph-dynamics owner; `tnfr.engines.computation` keeps backend selection. |
+| `tnfr.dynamics.advanced_fft_arithmetic`, `distributed_fft`, `fft_backend`, `emergent_integration_engine` and `unified_mathematical_cache_orchestrator`; `tnfr.engines.computation.unified_fft_engine` and `tnfr.engines.integration`; their names in `tnfr.engines` and `tnfr.engines.computation` (`TNFREmergentIntegrationEngine`, `TNFRUnifiedFFTEngine`, `get_unified_fft_engine`, `compute_unified_fft` and the rest) | No replacement facade: no engine path, script, example or maintained document consumed them. Graph spectra, the graph Fourier transform and heat diffusion remain in `tnfr.mathematics.spectral`; the spectral graph-dynamics engine and the backend selection of `tnfr.engines.computation` left later with the rest of `tnfr.engines`. |
 | Thirty-two constants that no engine path read: in `tnfr.constants.canonical`, the inert legacy cuts `PHASE_SYNC_THRESHOLD`, `PHASE_DESYNC_LIMIT`, `ANTIPHASE_THRESHOLD`, `GRAMMAR_TOLERANCE`, `PHASE_VERIFICATION_TOLERANCE`, `INTEGRAL_CONVERGENCE_TOLERANCE`, `BIFURCATION_DETECTION_SENSITIVITY` and `COHERENCE_PRESERVATION_MINIMUM`, the aliases `PHASE_GRADIENT_THRESHOLD_CANONICAL`, `PHYSICS_GRAD_THRESHOLD_CANONICAL`, `PHYSICS_CURVATURE_HOTSPOT_CANONICAL` and `MATH_COHERENCE_MIN_CANONICAL`, and ten unread values (`HALF_INV_PI`, `CRITICAL_EXPONENT`, `AL_BOOST_CANONICAL` and others); in `tnfr.constants.operational`, ten unread tuning values | For the aliases use `GRAD_PHI_CANONICAL_THRESHOLD`, `K_PHI_CANONICAL_THRESHOLD` and `MATH_SPECTRAL_EXPECTATION_FLOOR_DEFAULT`. The other values have no replacement: no admission, grammar or integration path consumed them, and phase admission keeps `DELTA_PHI_MAX` with the shared U3 resolver. |
 | `TNFRNetwork.visualize` | No replacement in the SDK. The method was a placeholder that always raised `NotImplementedError`. The example scripts draw their own optional plots with the `viz-basic` extra. |
 | `tnfr.sequencing` | Import `AdvancedPatternDetector` from `tnfr.operators.patterns`. The retired package only forwarded it. |
@@ -719,6 +720,8 @@ mathematical model. Source recovery belongs to the
 | Private duplicate start/end/U2 checks in `grammar_patterns` | Use the shared public word validators. Their core checks delegate to `GrammarValidator`; explicit `legacy` retains only additional compatibility preferences. Private helper names are not independent admission contracts. |
 | `tnfr.utils.clear_orjson_param_warnings` (also in `tnfr.utils.io`) and `tnfr.config.presets.legacy_preset_guidance` | Remove these no-op calls. Shared JSON admission/encoding and `get_preset()` retain their existing behavior; unknown presets still raise `KeyError`. |
 | Global `tnfr.validation.config.ValidationConfig` fields `epi_range`, `vf_range`, `phase_coupling_threshold`, `cache_validation_results`, `max_validation_time_ms` | Removed unconsumed settings. Scalar domains, live U3 admission and the separate cached-validator configuration retain their own owners. Construction rejects the removed keywords; `configure_validation()` rejects them without committing other supplied settings. |
+| `tnfr.dynamics.feedback`, `homeostasis`, `learning`, `metabolism` and `adaptive_sequences`, with the names `StructuralFeedbackLoop`, `StructuralHomeostasis`, `AdaptiveLearningSystem`, `AdaptiveSequenceSelector` and `metabolism` in `tnfr.dynamics`; `tnfr.sdk.adaptive_system` and `TNFRAdaptiveSystem` in `tnfr.sdk`; the constants `FEEDBACK_COHERENCE_TOL_LOW`, `FEEDBACK_COHERENCE_TOL_HIGH`, `FEEDBACK_DNFR_THRESHOLD`, `FEEDBACK_TARGET_COHERENCE`, `FEEDBACK_TAU_ADAPTIVE`, `FEEDBACK_LEARNING_RATE` and `FEEDBACK_EPI_THRESHOLD` of `tnfr.constants.canonical` | No replacement. They were supplied controllers of the earlier formalization: configured thresholds on coherence, pressure and form chose an operator or a word for one node. In the [reference law](#pulse-law-contract) no controller selects an occurrence. The latency check of Emission reads its tolerance, the same value, as `SILENCE_EPI_DRIFT_TOLERANCE`. `tnfr.operators.metabolism`, the shared signals of Self-organization, is another module and remains. |
+| The package `tnfr.engines` (`TNFRSelfOptimizingEngine`, `TNFREmergentPatternEngine`, `FFTDynamicsEngine`, `TNFRUnifiedGPUSystem`, `tnfr.engines.manifest` and the rest); `tnfr.dynamics.self_optimizing_engine`, `fft_engine`, `nodal_optimizer`, `optimization_orchestrator` and `unified_backend`; `tnfr.sdk.self_opt` with `run_partition_self_optimization`, `run_pattern_discovery_optimization`, `run_fractal_partition_optimization` and `run_batch_certificate_optimization` in `tnfr.sdk`; `TNFRNetwork.analyze_optimization_potential`, `auto_optimize`, `learn_from_performance` and `get_optimization_recommendations`; `analyze_optimization_potential`, `recommend_field_optimization_strategy`, `auto_optimize_field_computation` and the alias `compute_structural_potential_field` of `tnfr.physics.fields`; the keyword `enable_optimization_analysis` of `TelemetryEmitter` with `analyze_performance_potential`, `get_optimization_strategy_recommendation` and `record_with_optimization_analysis`; the scripts `run_self_optimization.py` and `run_self_opt_validation.py` with the targets `make self-optimize` and `make self-optimize-validate`; thirty-two tuning constants of `tnfr.constants.operational` that only they read | No replacement. They were advisories and alternative numerical routes of the earlier formalization: configured scores proposed a strategy, and no measured execution path applied one. Compute fields with `compute_unified_telemetry` and the other owners of `tnfr.physics.fields`, and spectra with `tnfr.mathematics.spectral`. `integrate_canonical_nodal_equation(..., use_gpu=True)` runs the configured mathematics backend, falls back to NumPy when it fails and names in `backend_used` the one that produced the result. `Network.auto_optimize()` of the simple SDK never used the engine and remains; the `features` mapping of `Network.info()` and `TNFR.diagnose()` no longer carries the key `optimization`. |
 
 <a id="arithmetic-application-boundaries"></a>
 ### Retired application surfaces
@@ -735,15 +738,6 @@ retired. `Network.winding()` remains the structural winding read-out. These
 surfaces served investigations outside the structure and dynamics of the
 paradigm; the [recovery records](../theory/research/archive/README.md#recovery-records)
 name the commit that keeps them.
-
-The SDK self-optimization helpers keep generic manifest orchestration in the
-engine. They require the checkout scripts and an explicit graph payload;
-modulus-only lab reconstruction is no longer supported. Wheel-only calls
-without those drivers fail explicitly. These helpers propose and assess a
-dry run, do not dispatch operators, and return no promotable recommendations.
-The default operation-to-regression mapping is empty: unmapped operations
-remain pending, rather than inheriting an unrelated arithmetic suite's result.
-The [runner contract](../scripts/README.md) owns serialization and observations.
 
 ### Supplied-law symbolic calculus
 
@@ -1073,28 +1067,7 @@ are requested; nodal validation alone does not require topology telemetry.
 The native pressure operation preserves support; an asymmetric snapshot alone
 does not establish an operator-induced change or mathematical symmetry breaking.
 
-### Configured feedback and adaptation
-
-`StructuralFeedbackLoop` reads signed scalar form and radius-local coherence
-through their shared owners. Invalid state or consumed mutable policy rejects
-before operator selection. Its adaptation accepts a finite signed performance
-measure, checks the represented update, then applies the existing threshold
-clamp; NaN or overflow cannot become a successful clamp. Each cycle measures
-one pre-action and one post-action state without initializing an unused backend.
-This remains a supplied controller, not an emergent operator-selection law or
-a transaction covering arbitrary later operator/callback failures.
-
-`TNFRSelfOptimizingEngine` admits consumed graph scalars before binary64
-conversion. Boolean/text/nonfinite values and nonzero values lost to zero
-raise `TNFRValueError`. Invalid optional performance measurements remain
-unavailable. Pressure magnitude and measured speedup, memory, charge-drift
-and Si means use shared finite reductions, retaining representable means
-even when a naive sum would overflow. EPI variance uses translated/scaled
-dispersion and becomes `None` when its nonzero square cannot be represented;
-that case does not trigger the low-variance policy. Exact zero remains valid.
-These are numerical and policy-admission rules, not new nodal dynamics.
-The [manifest workflow](../scripts/README.md#reproducibility-and-research)
-owns input-file admission and report handling.
+### Configured adaptation
 
 Phase coordination validates every proposed phase before its first phase
 write on NumPy, scalar and worker paths. Only its exact-reduction transaction

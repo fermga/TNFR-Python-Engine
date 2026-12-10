@@ -92,8 +92,6 @@ retained; the parent directory is not a disposable output.
 | --- | --- |
 | `rebuild_failure_manifest.py` | Recover the latest failure record per integer input from an explicitly selected artifact directory; validate inputs before replacing the index. |
 | `replay/register_manifest.py` | Register replay metadata for a stored run. |
-| `run_self_optimization.py` | Execute the manifest-driven self-optimization workflow. |
-| `run_self_opt_validation.py` | Run current-code regression suites selected by recommendation operation type; it does not apply or evaluate the recommendations. |
 
 Use `--help` on scripts that expose command-line options. Reproducible runs retain source/configuration, inputs, seed, node/target order,
 precision/backend, law, clock, events and residuals as applicable. The
@@ -106,15 +104,11 @@ assume a historical run date, a GPU campaign or consecutive input numbers.
 The resulting index compacts repeated inputs to their latest record; source
 artifacts retain the complete captured history.
 
-Manifest recovery, replay registration and recommendation discovery use the
-shared JSON decoder: duplicate keys, nonfinite numbers and nonzero fractional
-literals lost to represented zero reject, including in nested metadata.
-These commands require the installed checkout described in [Testing](../TESTING.md).
-Recovery validates every matching source artifact before writing its index.
-Recommendation discovery skips well-formed JSON that is not a recommendation,
-but malformed JSON stops the run before any mapped test suite executes.
-Unknown valid operation names remain pending; an invalid present name cannot
-fall through to another field.
+Manifest recovery and replay registration use the shared JSON decoder:
+duplicate keys, nonfinite numbers and nonzero fractional literals lost to
+represented zero reject, including in nested metadata. These commands require
+the installed checkout described in [Testing](../TESTING.md). Recovery
+validates every matching source artifact before writing its index.
 
 Replay registration admits the selected inline/archive policy, partition list
 and present telemetry before calculating its digest and ranges. Missing or null
@@ -122,40 +116,9 @@ telemetry is omitted from a range; it is not a measured zero. Range means use
 the shared finite reduction. The file-list digest covers the ordered names,
 not the contents of the named partition files or the truth of summary metadata.
 
-Generated manifest, registration and self-optimization reports use shared
-atomic writers. Invalid encoding or values cannot truncate an existing report.
-Recovery/registration outputs and self-optimization summaries cannot replace
-their input artifacts; a regression report cannot replace a discovered
-recommendation payload. These path checks precede optimization or suite execution.
-
-The self-optimization runner admits consumed partition metadata and telemetry
-before dispatching that partition. Missing or null observations stay unavailable;
-present malformed sequences or observations produce an explicit failed partition.
-An explicitly supplied nodal-state sequence takes precedence over the metadata
-sequence, including an empty list or null. Unused archive metadata is retained
-without acquiring numerical meaning. Cross-partition means omit unavailable
-observations; a nodal-field mean requires every supplied sample. Shared finite
-reductions preserve representable means and cancellation, while unrepresentable
-differences fail explicitly. CLI progress goes to stderr; stdout contains the
-strict JSON summary.
-
-Partitions supply an explicit serialized graph. The SDK wrapper uses these checkout scripts;
-an installation lacking the scripts receives an explicit checkout requirement.
-Its assessment is a dry run: it does not dispatch the proposed operators and
-its `promotable` mapping is empty.
-
-Self-optimization snapshots represent an unavailable coherence-length estimate
-as `telemetry.canonical.xi_c: null`, with `xi_c_available: false` and
-`xi_c_provenance` from the shared estimator. Finite estimates retain their value
-and fit/fallback provenance. Invalid primitive state or other invalid diagnostic
-output yields `telemetry: null` with `telemetry_error`; it is not converted into
-an unavailable coherence-length estimate.
-
-Dry-run payloads use strict JSON and hash the exact stored UTF-8 bytes, including
-their line endings. The payload and its `.sha256` sidecar are each written
-atomically, but are not a joint filesystem transaction. Serialization failure
-preserves both existing files; the digest detects changed bytes, not source
-authenticity or scientific validity.
+Generated manifest and registration reports use shared atomic writers.
+Invalid encoding or values cannot truncate an existing report, and a recovery
+or registration output cannot replace its input artifacts.
 
 Structural-balance checks use the shared
 [conservation diagnostics](../src/tnfr/physics/conservation.py) and
@@ -168,7 +131,6 @@ owns the retired validation entry point and its replacement.
 ## Related commands
 
 - `make validate` checks imports, documentation integrity, and the SDK test area.
-- `make self-optimize` and `make self-optimize-validate` run the manifest workflow.
 - `pip install -e ".[security]"` installs the tools required by `make security`.
 
 The regression report uses `validated`/`regressed` status labels

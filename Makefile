@@ -1,10 +1,4 @@
-.PHONY: help clean clean-caches disk-report test test-all examples docs docs-check all hello grammar sdk visualization lint format security security-audit security-setup dev-setup dev-test validate self-optimize self-optimize-validate
-
-SELF_OPT_MANIFEST ?= tests/data/self_optimization/test_run/_manifest.json
-SELF_OPT_MANIFEST_SUMMARY ?= tests/data/self_optimization/test_run/_manifest_summary.json
-SELF_OPT_OUTPUT ?= results/self_optimization
-SELF_OPT_SUMMARY ?= results/self_opt_summary.json
-SELF_OPT_VALIDATION_REPORT ?= results/self_optimization_validation.json
+.PHONY: help clean clean-caches disk-report test test-all examples docs docs-check all hello grammar sdk visualization lint format security security-audit security-setup dev-setup dev-test validate
 
 help:
 	@echo "TNFR development targets"
@@ -34,12 +28,6 @@ test:
 
 test-all:
 	@python -m pytest tests
-
-self-optimize:
-	@python scripts/run_self_optimization.py --manifest $(SELF_OPT_MANIFEST) --manifest-summary $(SELF_OPT_MANIFEST_SUMMARY) --output-dir $(SELF_OPT_OUTPUT) --summary $(SELF_OPT_SUMMARY)
-
-self-optimize-validate:
-	@python scripts/run_self_opt_validation.py --payload-root $(SELF_OPT_OUTPUT) --report $(SELF_OPT_VALIDATION_REPORT)
 
 examples: hello grammar sdk
 

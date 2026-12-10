@@ -61,10 +61,9 @@ References
 from __future__ import annotations
 
 import math
-import time
 from collections.abc import Callable, Mapping
 from numbers import Real
-from typing import TYPE_CHECKING, Any, TypedDict
+from typing import Any, TypedDict
 
 import networkx as nx
 from numpy.typing import NDArray
@@ -83,6 +82,10 @@ _ISING_2D_EXPONENT_TOLERANCE = 0.15
 # ============================================================================
 # PUBLIC API: Import all canonical and extended canonical fields
 # ============================================================================
+
+# Retain the existing module-level alias export.
+from ..constants.aliases import ALIAS_DNFR as ALIAS_DNFR  # noqa: F401
+from ..constants.aliases import ALIAS_THETA
 
 # Canonical diagnostic tetrad (Φ_s, |∇φ|, K_φ, ξ_C)
 from .canonical import (
@@ -108,13 +111,6 @@ from .coherence_resolution import (
     observe_coherence_resolution,
 )
 
-# Backward-compatible alias (used by pattern_discovery and parallel modules)
-compute_structural_potential_field = compute_structural_potential
-
-# Retain the existing module-level alias export.
-from ..constants.aliases import ALIAS_DNFR as ALIAS_DNFR  # noqa: F401
-from ..constants.aliases import ALIAS_THETA
-
 # Extended signed fields (J_φ, J_ΔNFR)
 from .extended import (
     compute_dnfr_flux,
@@ -126,42 +122,6 @@ from .extended import (
 from .telemetry import compute_structural_telemetry
 
 # Unified field functions are defined in this module below
-
-
-if TYPE_CHECKING:
-    from ..dynamics.self_optimizing_engine import OptimizationObjective as _Objective
-    from ..dynamics.self_optimizing_engine import TNFRSelfOptimizingEngine as _Engine
-
-# The self-optimizing engine reads this module's telemetry, so the advisory
-# helpers below bind it on first use. Importing it while this module loads ran
-# with one of the two modules half-initialized and silently disabled that side,
-# depending on which was imported first.
-TNFRSelfOptimizingEngine: type[_Engine] | None = None
-OptimizationObjective: type[_Objective] | None = None
-_SELF_OPTIMIZING_AVAILABLE: bool | None = None
-
-
-def _self_optimizing_available() -> bool:
-    """Bind the engine classes once; a caller may preset the three names."""
-
-    global TNFRSelfOptimizingEngine, OptimizationObjective
-    global _SELF_OPTIMIZING_AVAILABLE
-    if _SELF_OPTIMIZING_AVAILABLE is None:
-        try:
-            from ..dynamics.self_optimizing_engine import (
-                OptimizationObjective as objective,
-            )
-            from ..dynamics.self_optimizing_engine import (
-                TNFRSelfOptimizingEngine as engine,
-            )
-        except ImportError:
-            _SELF_OPTIMIZING_AVAILABLE = False
-        else:
-            TNFRSelfOptimizingEngine = engine
-            OptimizationObjective = objective
-            _SELF_OPTIMIZING_AVAILABLE = True
-    return _SELF_OPTIMIZING_AVAILABLE
-
 
 __all__ = [
     # Canonical diagnostic tetrad
@@ -194,10 +154,6 @@ __all__ = [
     "compute_emergent_fields",
     "compute_tensor_invariants",
     "compute_unified_telemetry",
-    # Self-Optimizing Mathematical Analysis (NEW)
-    "analyze_optimization_potential",
-    "recommend_field_optimization_strategy",
-    "auto_optimize_field_computation",
     # Research-phase utilities
     "path_integrated_gradient",
     "compute_phase_winding",
@@ -1085,240 +1041,6 @@ def compute_unified_telemetry(G: Any) -> dict[str, Any]:
         "optional_sector_status": optional_sector_status,
         "unified_field_version": "1.0.0",  # Track implementation version
     }
-
-
-# ============================================================================
-# SELF-OPTIMIZING MATHEMATICAL ANALYSIS (NEW - Nov 28, 2025)
-# ============================================================================
-
-
-def _field_magnitude_summary(telemetry: dict[str, Any]) -> dict[str, float | None]:
-    """Reduce existing arrays; absent/empty samples have no measured mean.
-
-    These mean absolute magnitudes feed configured advisory cuts only. They
-    are descriptive statistics, not new state variables or dynamical rules.
-    """
-    from ..metrics.common import finite_mean_absolute
-
-    channels = (
-        ("psi_magnitude_mean", "complex_field", "psi_magnitude"),
-        ("chirality_magnitude_mean", "emergent_fields", "chirality"),
-        ("symmetry_breaking_magnitude_mean", "emergent_fields", "symmetry_breaking"),
-        ("energy_density_mean", "tensor_invariants", "energy_density"),
-    )
-    summary = {}
-    for name, block, field in channels:
-        values = telemetry.get(block, {}).get(field, ())
-        summary[name] = (
-            finite_mean_absolute(values, name=field) if len(values) else None
-        )
-    return summary
-
-
-def analyze_optimization_potential(G: Any) -> dict[str, Any]:
-    """
-    Analyze mathematical optimization potential using unified field analysis.
-
-    Combines unified field telemetry with mathematical structure analysis
-    to identify optimization opportunities automatically.
-
-    Returns:
-        dict containing:
-        - field_analysis: Unified field characteristics
-        - mathematical_insights: Structural properties for optimization
-        - optimization_recommendations: Specific optimization strategies
-        - predicted_improvements: Compatibility keys, ``None`` until measured
-    """
-    if (
-        not _self_optimizing_available()
-        or TNFRSelfOptimizingEngine is None
-        or OptimizationObjective is None
-    ):
-        return {
-            "error": "Self-optimizing engine not available",
-            "field_analysis": {},
-            "mathematical_insights": {},
-            "optimization_recommendations": [],
-            "predicted_improvements": {},
-            "performance_evidence": "not_measured",
-        }
-
-    # Get unified field telemetry
-    unified_telemetry = compute_unified_telemetry(G)
-    magnitudes = _field_magnitude_summary(unified_telemetry)
-
-    # Create self-optimizing engine
-    engine = TNFRSelfOptimizingEngine(
-        optimization_objective=OptimizationObjective.BALANCE_ALL
-    )
-
-    # Analyze mathematical landscape
-    mathematical_insights = engine.analyze_mathematical_optimization_landscape(
-        G, "field_computation"
-    )
-
-    # Extract field-specific optimization hints
-    field_optimization_hints = []
-
-    # Complex field analysis
-    complex_field = unified_telemetry.get("complex_field", {})
-    correlation = complex_field.get("correlation", 0.0)
-
-    if abs(correlation) > defaults.HIGH_CORRELATION_THRESHOLD:
-        field_optimization_hints.append("use_complex_field_unification")
-    if abs(correlation) > defaults.VERY_HIGH_CORRELATION_THRESHOLD:
-        field_optimization_hints.append("use_extreme_correlation_optimization")
-
-    # Emergent field analysis
-    chirality_magnitude = magnitudes["chirality_magnitude_mean"]
-
-    if (
-        chirality_magnitude is not None
-        and chirality_magnitude > defaults.CHIRALITY_THRESHOLD
-    ):
-        field_optimization_hints.append("use_chirality_optimization")
-
-    # Tensor invariant analysis
-    avg_energy = magnitudes["energy_density_mean"]
-    if avg_energy is not None:
-        if avg_energy > defaults.HIGH_ENERGY_THRESHOLD:
-            field_optimization_hints.append("use_high_energy_optimization")
-        elif avg_energy < defaults.LOW_ENERGY_THRESHOLD:
-            field_optimization_hints.append("use_low_energy_optimization")
-
-    return {
-        "field_analysis": unified_telemetry,
-        "field_magnitude_summary": magnitudes,
-        "mathematical_insights": mathematical_insights,
-        "optimization_recommendations": field_optimization_hints,
-        "predicted_improvements": {
-            "field_correlation_speedup": None,
-            "chirality_memory_reduction": None,
-            "energy_computation_factor": None,
-        },
-        "performance_evidence": "not_measured",
-    }
-
-
-def recommend_field_optimization_strategy(
-    G: Any, operation_type: str = "unified_telemetry"
-) -> dict[str, Any]:
-    """
-    Recommend optimization strategy based on unified field analysis.
-
-    Args:
-        G: TNFR network graph
-        operation_type: type of field operation to optimize
-
-    Returns:
-        Optimization strategy recommendations with mathematical justification
-    """
-    if not _self_optimizing_available() or TNFRSelfOptimizingEngine is None:
-        return {
-            "error": "Self-optimizing engine not available",
-            "recommendations": [],
-            "strategy": "fallback_standard",
-        }
-
-    # Analyze optimization potential
-    analysis = analyze_optimization_potential(G)
-
-    # Create engine and get recommendations
-    engine = TNFRSelfOptimizingEngine()
-    recommendations = engine.recommend_optimization_strategy(G, operation_type)
-
-    # Combine field analysis with general recommendations
-    field_specific_strategies = []
-
-    # Field-specific optimization strategies
-    field_analysis = analysis.get("field_analysis", {})
-    magnitudes = analysis.get("field_magnitude_summary")
-    if magnitudes is None:
-        magnitudes = _field_magnitude_summary(field_analysis)
-
-    psi_mean = magnitudes["psi_magnitude_mean"]
-    if psi_mean is not None and psi_mean > defaults.COMPLEX_FIELD_THRESHOLD:
-        field_specific_strategies.append("prioritize_complex_field_computation")
-
-    symmetry_mean = magnitudes["symmetry_breaking_magnitude_mean"]
-    if (
-        symmetry_mean is not None
-        and symmetry_mean > defaults.SYMMETRY_BREAKING_THRESHOLD
-    ):
-        field_specific_strategies.append("use_symmetry_breaking_acceleration")
-
-    return {
-        "unified_field_analysis": field_analysis,
-        "field_magnitude_summary": magnitudes,
-        "mathematical_recommendations": recommendations.recommended_strategies,
-        "field_specific_strategies": field_specific_strategies,
-        "predicted_speedups": recommendations.predicted_speedups,
-        "optimization_insights": recommendations.mathematical_insights,
-        "recommended_strategy": (
-            field_specific_strategies[0]
-            if field_specific_strategies
-            else "standard_computation"
-        ),
-    }
-
-
-def auto_optimize_field_computation(G: Any, **kwargs: object) -> dict[str, Any]:
-    """
-    Analyze field computation and execute the available advisory path.
-
-    Recommendations are advisory. A strategy is not reported as applied unless a
-    distinct measured execution path exists.
-
-    Args:
-        G: TNFR network graph
-        **kwargs: Additional parameters for optimization
-
-    Returns:
-        Field telemetry, advisory details, and explicit measurement provenance
-    """
-    if not _self_optimizing_available():
-        return {
-            "result": compute_unified_telemetry(G),
-            "optimization_applied": False,
-            "strategy_used": "fallback_standard",
-            "performance_improvement": None,
-            "performance_evidence": "not_measured",
-            "error": "Self-optimizing engine not available",
-        }
-
-    start_time = time.perf_counter()
-    del kwargs
-
-    try:
-        recommendations = recommend_field_optimization_strategy(G, "unified_telemetry")
-        result = recommendations.get("unified_field_analysis")
-        if not result:
-            result = compute_unified_telemetry(G)
-
-        return {
-            "result": result,
-            "optimization_applied": False,
-            "strategy_used": "advisory_only",
-            "performance_improvement": None,
-            "performance_evidence": "not_measured",
-            "total_time": time.perf_counter() - start_time,
-            "recommendations": recommendations,
-            "optimization_details": {
-                "message": "No alternate field-computation kernel is wired",
-                "learning_updated": False,
-            },
-        }
-
-    except Exception as e:
-        return {
-            "result": compute_unified_telemetry(G),
-            "optimization_applied": False,
-            "strategy_used": "fallback_error",
-            "performance_improvement": None,
-            "performance_evidence": "not_measured",
-            "error": str(e),
-            "total_time": time.perf_counter() - start_time,
-        }
 
 
 # Import extended canonical fields (NEWLY PROMOTED Nov 12, 2025)

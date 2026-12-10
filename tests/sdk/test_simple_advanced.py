@@ -481,7 +481,6 @@ class TestNetworkInfo:
             "conservation",
             "integrity",
             "grammar_dynamics",
-            "optimization",
         ):
             assert key in info["features"]
             assert isinstance(info["features"][key], bool)
