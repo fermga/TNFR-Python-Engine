@@ -20,8 +20,8 @@ import pytest
 
 from tests.operators import _floor_medium_identity as identity
 from tests.operators import _floor_rate_pushes as pushes
-from tests.operators.test_floor_windings import TORUS, _settled
 from tests.operators import _floor_windings as wind
+from tests.operators.test_floor_windings import TORUS, _settled
 
 RISE = pushes.RISE
 UNIT = pushes.UNIT
