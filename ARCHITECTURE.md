@@ -401,8 +401,9 @@ Four parts stay, each for what consumes it:
   `_integer_admission` owns exact integer/index admission for the circulant,
   Krylov and discrete-step helpers.
 - `tnfr.math.symbolic` owns supplied-law symbolic calculus when SymPy is
-  installed. Its public helpers are re-exported by `tnfr.mathematics` and
-  `tnfr`; those import paths share the same implementations.
+  installed, and imports SymPy at its first use. Its public helpers are
+  re-exported by `tnfr.mathematics` and `tnfr`; those import paths share
+  the same implementations.
 
 ### Structural dynamics
 

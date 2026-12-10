@@ -761,6 +761,10 @@ The same helper remains exported by `tnfr.math`, `tnfr.mathematics` and `tnfr`.
 The numerical `tnfr.mathematics` facade derives its symbolic exports from
 `tnfr.math` and omits them only when SymPy itself is missing. Unexpected
 symbolic import failures propagate rather than appearing as unavailable helpers.
+SymPy is imported at the first use of a helper or of a symbol of
+`tnfr.math.symbolic`, and not with the package: its absence is still read
+at import, and a SymPy that is installed and fails to import raises its own
+error at that first use.
 
 The retained `check_convergence_exponential(growth_rate, time_horizon)` uses
 the specified unit-amplitude, unit-capacity exponential pressure law. Its

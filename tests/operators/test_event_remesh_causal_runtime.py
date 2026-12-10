@@ -150,6 +150,9 @@ def test_graph_validation_does_not_read_a_virtual_class_attribute() -> None:
     assert "pre_snapshot_leak" not in referenced_graph.graph
 
 
+# One of the three longest cases of the routine gate, 34 to 62 s each: it
+# runs with the slow tests.
+@pytest.mark.slow
 def test_two_cycles_receive_same_invocation_provenance_and_telescope() -> None:
     graph = _graph()
     specs = _specs()
@@ -212,6 +215,9 @@ def test_two_cycles_receive_same_invocation_provenance_and_telescope() -> None:
     assert not result.external_side_effects_rolled_back
 
 
+# One of the three longest cases of the routine gate, 34 to 62 s each: it
+# runs with the slow tests.
+@pytest.mark.slow
 def test_three_partitioned_cycles_bind_every_physical_partition_identity() -> None:
     graph = _graph()
     specs = _specs(count=3, partitioned=True)
@@ -231,6 +237,9 @@ def test_three_partitioned_cycles_bind_every_physical_partition_identity() -> No
         assert evidence.physical_flow_partition_evidence[0].partition is partition
 
 
+# One of the three longest cases of the routine gate, 34 to 62 s each: it
+# runs with the slow tests.
+@pytest.mark.slow
 def test_causal_sequence_can_explicitly_omit_an_inapplicable_telescope(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

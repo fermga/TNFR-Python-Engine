@@ -21,6 +21,7 @@ from scipy.linalg import expm
 import tnfr.pulse as pulse
 from tests.operators import _floor_emission_model as model
 from tests.operators import _floor_proportions as prop
+from tests.operators import _floor_supplied_numbers as numbers
 from tests.operators._floor_pressure_sweep import EVENTS_RATIO as RATIO
 from tnfr.alias import get_attr
 from tnfr.constants.aliases import ALIAS_DNFR, ALIAS_EPI, ALIAS_THETA, ALIAS_VF
@@ -318,6 +319,62 @@ def test_the_kernel_follows_the_exact_model_of_the_set(name, full, share, instan
         # Both rules act in the stretch: the write and the exchange.
         assert max(relation.max() for relation in exact.relations) > 0.2 * full
         assert run.exchanges
+
+
+@pytest.mark.parametrize("name", ["complete six", "ring eight"])
+@pytest.mark.parametrize(
+    "power, quarter, full, share",
+    [
+        (0.5, 0.25, 0.1, 1.0),
+        (2.0, 0.25, 0.1, 1.0),
+        (1.0, 0.2105, 0.1, 1.0),
+        (1.0, 0.375, 0.3, 0.1),
+        (1.0, 0.125, 0.03, 1.0),
+        (4.0, 0.5, 0.3, 0.3),
+    ],
+)
+def test_the_kernel_follows_the_law_at_other_points_of_its_four_numbers(
+    name, power, quarter, full, share
+):
+    """The rise, the quarter turn, the full conductance and the share, moved.
+
+    The expected side is the law of the reading of the numbers, a test
+    module that reads the quarter turn in the gate of the memory and in
+    the two weights of the write, as the kernel reads its ``gate``.
+    """
+    support = {"complete six": nx.complete_graph(6), "ring eight": nx.cycle_graph(8)}[
+        name
+    ]
+    size = support.number_of_nodes()
+    rng = np.random.default_rng(17)
+    stages = rng.uniform(0.0, 1.0, size).tolist()
+    rates = rng.uniform(0.85, 1.15, size).tolist()
+    forms = [pulse.form_at_stage(stage) for stage in stages]
+    point = {"power": power, "quarter": quarter, "full": full, "share": share}
+    exact = numbers.units_at(support, rates, point)
+    record, _state = exact.run([MODEL_SINK + model.BOOST * form for form in forms], 300)
+    kernel = PulseKernel(
+        forms=forms,
+        rates=rates,
+        pairs=list(support.edges),
+        full=full,
+        share=share,
+        rise=RISE**power,
+        gate=quarter,
+    )
+    run = kernel.run(1e9, max_instants=300)
+
+    assert len(run.record) == len(record) == 300
+    for instant, (clock, targets) in zip(run.record, record):
+        assert instant.time == pytest.approx(clock, abs=1e-8)
+        assert tuple(sorted(instant.emitters)) == targets
+    between = np.zeros((size, size))
+    for left, right, value in run.relations:
+        between[left, right] = between[right, left] = value
+    assert between == pytest.approx(exact.between, abs=1e-9)
+    assert run.rates == pytest.approx(exact.intrinsic.tolist(), rel=1e-12)
+    assert (run.refusals, run.breaks) == (exact.refusals, exact.breaks)
+    assert run.exchanges and run.relations
 
 
 # ---------------------------------------------------------------------------
