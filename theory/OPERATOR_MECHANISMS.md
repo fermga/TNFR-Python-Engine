@@ -1156,7 +1156,7 @@ rule is part of the law that decides which operator occurs.
 The decomposition is exact. A set made of E1 to E6 and E8, the stored
 pressure register, the gates and the selector, with the same factors,
 reproduces each of the five
-[milestones](RESEARCH_PROGRAM.md#milestones-in-collective-organization),
+[steps](CHAIN_PROGRESS.md#the-record-of-the-closed-steps),
 because it applies the same maps in the same order. The removals fail as
 follows.
 

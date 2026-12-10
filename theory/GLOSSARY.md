@@ -597,7 +597,7 @@ IDs and update the definition/proof owner before changing its summary.
 - **Domain:** A future identified model with independent observable predictions and terrestrial evidence.
 - **Premises:** Admit complete state, constitutive laws, support/capacity evolution and the physical measurement bridge.
 - **Dependencies:** nfr, nodal-equation, epi, capacity, phase, clock, pressure
-- **Owner:** [Matter-emergence hypothesis](EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis).
+- **Owner:** [Matter-emergence hypothesis](EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis) and its [generative chain](EMERGENT_ONTOLOGY.md#generative-chain).
 - **Evidence:** [Foundation origin ledger](FUNDAMENTAL_THEORY.md#foundational-state-admission).
 - **Implementation:** none: the engine implements scoped models, not an established physical ontology.
 - **Tests:** none: model tests cannot replace independent physical validation.

@@ -51,7 +51,7 @@ from __future__ import annotations
 import math
 from contextlib import contextmanager
 from dataclasses import dataclass
-from typing import Any, Callable, Iterator, Mapping, Sequence
+from typing import Any, Callable, Iterable, Iterator, Mapping, Sequence
 
 import networkx as nx
 
@@ -62,6 +62,7 @@ from tnfr.constants.aliases import ALIAS_DNFR, ALIAS_EPI, ALIAS_THETA, ALIAS_VF
 from tnfr.constants.canonical import DELTA_PHI_MAX
 from tnfr.dynamics.dnfr import default_compute_delta_nfr
 from tnfr.dynamics.integrators import rk4_coupled_step
+from tnfr.operators._capacity_rails import capacity_within_rails, resolve_capacity_rails
 from tnfr.operators.coherence import Coherence
 from tnfr.operators.coupling import Coupling
 from tnfr.operators.dissonance import Dissonance
@@ -270,6 +271,27 @@ def _configured(
                 graph.graph[name] = value
 
 
+def _refuse_beyond_rails(graph: Any, moves: Iterable[tuple[float, float]]) -> None:
+    """Refuse an exchange that the configured rails of capacity would cut.
+
+    ``moves`` gives, for each unit that moves, its capacity and the one that
+    the exchange declares. The registered stages write a capacity under the
+    rails ``VF_MIN`` and ``VF_MAX`` of the graph: from inside them a
+    proposal beyond a rail is the rail, which is not the declared capacity.
+    The capacity of a unit is its rate times its total conductance, so the
+    rails bound that product and not the rate. A graph that
+    ``prepare_floor_units`` prepares declares no ceiling, so only a graph
+    with rails declared otherwise meets this refusal.
+    """
+    rails = resolve_capacity_rails(graph.graph)
+    for held, declared in moves:
+        if capacity_within_rails(held, declared, rails) != declared:
+            raise ValueError(
+                "the exchange carries a capacity across a configured rail: "
+                "declare rails of capacity, VF_MIN and VF_MAX, that hold the run"
+            )
+
+
 def _detached(graph: Any, support: tuple[Any, ...]) -> Any:
     """Rebuild the consumed state: forms, capacities, conductances, weights."""
     detached: Any = nx.Graph()
@@ -342,7 +364,11 @@ def prepare_floor_units(
 
     The graph is configured for ``run_floor_emission``: the default pressure
     with its form term alone, Emission with ``boost``, Reception with
-    ``reception`` when given, and grammar rejections raised.
+    ``reception`` when given, and grammar rejections raised. It declares
+    no ceiling of capacity, ``VF_MAX`` at infinity: the capacity of a unit
+    is its rate times its total conductance, so a finite ceiling would
+    bound that product and not the rate, and the nodal row gives a
+    capacity no upper bound.
     """
     if type(support) is not nx.Graph:
         raise TypeError("support must be a simple undirected networkx Graph")
@@ -373,6 +399,7 @@ def prepare_floor_units(
         DNFR_WEIGHTS=dict(_FORM_ONLY),
         GLYPH_FACTORS=factors,
         GRAMMAR_REJECTION_MODE="raise",
+        VF_MAX=math.inf,
     )
     for unit, form in zip(units, forms):
         set_attr(graph.nodes[unit], ALIAS_EPI, _real(form, "form"))
@@ -689,6 +716,12 @@ def run_floor_emission(
     Reception, the holding event, a consensus, an exchange and a
     conductance law.
 
+    The clock of the graph has to resolve the flow. A stretch at the end of
+    the horizon that it does not resolve carries no flow, and the run ends
+    at its horizon. A step of the flow or a floor crossing that it does not
+    resolve, as at a clock so large that its rounding exceeds what the
+    tolerance asks, is refused.
+
     The graph must be a simple undirected graph whose default pressure is
     configured with its form term alone and without a Gamma source. On
     failure the graph is restored.
@@ -773,6 +806,8 @@ def run_floor_emission(
     end = _real(start + horizon, "end time")
 
     support = _support(graph, zero=conductance is not None)
+    if any(left == right for left, right, _weight in support):
+        raise ValueError("a node cannot be related to itself")
     between = [left in place and right in place for left, right, _weight in support]
     if any(
         weight == 0.0 and not both for (_l, _r, weight), both in zip(support, between)
@@ -949,6 +984,10 @@ def run_floor_emission(
     def gap(state: tuple[float, ...]) -> float:
         return min(margins(state))
 
+    def resolved(time: float, length: float) -> bool:
+        """Whether the clock tells the stages of a stretch of the flow apart."""
+        return time < time + 0.5 * length < time + length
+
     def commit(state: tuple[float, ...], time: float) -> None:
         shapes, values = state[:size], state[size:]
         for node, value in zip(units, shapes):
@@ -1003,6 +1042,13 @@ def run_floor_emission(
 
         before = capacity_of(values)
         factor = [1.0] * size
+        declared: list[tuple[float, float]] = []
+        for moved, way in ((gains, 1), (losses, -1)):
+            for number, nodes in moved.items():
+                for node in nodes:
+                    held = before[place[node]]
+                    declared.append((held, held * exchange ** (way * number)))
+        _refuse_beyond_rails(graph, declared)
         stages = []
         for number, nodes in gains.items():
             scale = exchange**number
@@ -1308,14 +1354,25 @@ def run_floor_emission(
                 state = after + carried
                 continue
 
-            length = min(step, end - time)
-            if time + length == time:
+            left = end - time
+            length = min(step, left)
+            if not resolved(time, length):
+                if length < left:
+                    raise ValueError("the clock does not resolve the step of the flow")
+                # What is left of the horizon is shorter than the clock
+                # resolves, and carries no flow.
+                time = end
                 break
             trial = advance(state, time, length)
             if gap(trial) < -tolerance:
                 early, late = 0.0, length
                 for _ in range(_MAX_BISECTIONS):
                     length = 0.5 * (early + late)
+                    if not resolved(time, length):
+                        raise ValueError(
+                            "the clock does not resolve the floor crossing within "
+                            "the tolerance"
+                        )
                     trial = advance(state, time, length)
                     distance = gap(trial)
                     if distance > tolerance:

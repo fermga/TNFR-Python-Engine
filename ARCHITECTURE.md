@@ -369,8 +369,9 @@ boundaries.
 `tnfr.research` owns reusable evidence and admission infrastructure: claims,
 manifests, certificates, circularity audits, evidence sidecars and artifact
 readers. It also holds the research laws of the floor rule set
-(`floor_emission`, `floor_assembly` and `floor_resonance`), which execute
-registered stages and are no canonical dynamics, and the readers and
+(`floor_emission`, `floor_assembly`, `floor_resonance`, `floor_domains` and
+`floor_history`), which execute registered stages and are no canonical
+dynamics, and the readers and
 discriminators that the retained relational and capacity chapters use. It
 does not redefine the operator catalog, grammar, coherence kernel or tetrad.
 The arithmetic, Riemann, factorization and primality modules and

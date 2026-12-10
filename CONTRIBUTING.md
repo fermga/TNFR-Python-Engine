@@ -98,6 +98,8 @@ English. Verbatim quotations and raw data retain their original language.
 
 Use the [research program](theory/RESEARCH_PROGRAM.md#research-current-question)
 for the sole active question, scientific priorities and technical studies. The
+[record of the chain](theory/CHAIN_PROGRESS.md) marks every step of the
+generative chain with its state and its result, and selects nothing. The
 [theory index](theory/README.md) is its generated chapter catalog;
 [the documentation index](docs/README.md) routes usage material. The old plan, strategy and portfolio pages are retired and have no route in the tree.
 

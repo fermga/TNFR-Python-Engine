@@ -27,6 +27,7 @@ from tnfr.constants.canonical import (
     COUPLING_MODERATE,
     DELTA_PHI_MAX,
     EN_MIX_FACTOR,
+    VF_MAX_CANONICAL,
 )
 from tnfr.dynamics.dnfr import default_compute_delta_nfr
 from tnfr.errors import TNFRValueError
@@ -277,7 +278,9 @@ def test_the_registered_resonance_stage_takes_the_form_and_raises_the_capacity()
     assert _history(graph, 1) == "RA"
 
     # From inside the configured capacity rails the rise stops at the ceiling.
-    ceiling = graph.graph["VF_MAX"]
+    # A prepared graph declares none, so the registered one is declared here.
+    assert graph.graph["VF_MAX"] == math.inf
+    ceiling = graph.graph["VF_MAX"] = VF_MAX_CANONICAL
     set_attr(graph.nodes[1], ALIAS_VF, 0.99 * ceiling)
     assert 0.99 * ceiling * (1.0 + COUPLING_FINE) > ceiling
     _resonate(graph)

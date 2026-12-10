@@ -81,6 +81,7 @@ to estimate coherence length, consult the [structural field contract](STRUCTURAL
 | Definitions, derivations and scientific scope | [Theory catalog](../theory/README.md); [glossary](../theory/GLOSSARY.md) for classified concept cards |
 | Grammar policies and verification | [Unified grammar](../theory/UNIFIED_GRAMMAR_RULES.md); rules and evidence share that owner |
 | Research objective, priorities and current state | [Research program](../theory/RESEARCH_PROGRAM.md#research-objective), with the [sole current question](../theory/RESEARCH_PROGRAM.md#research-current-question) |
+| Steps of the generative chain, with their state and result | [Record of the chain](../theory/CHAIN_PROGRESS.md); it selects nothing |
 | Maintained runnable entry points | [Examples](../examples/README.md), [benchmarks](../benchmarks/README.md) |
 | Retained evidence and retirement provenance | [Archive](../theory/research/archive/README.md); source-bound records remain separate from maintained contracts |
 
@@ -92,7 +93,8 @@ histories. Keep usage examples separate from the full admission contract.
 The agent mirror is the only intentionally exact prose duplicate.
 
 `theory/RESEARCH_PROGRAM.md` owns the objective and current question in a small
-entry document. Each linked chapter is a canonical Markdown file that can be
+entry document, and `theory/CHAIN_PROGRESS.md` marks every step of the
+generative chain with its state and its result. Each linked chapter is a canonical Markdown file that can be
 opened and edited directly. `theory/research_catalog.json` supplies metadata
 for generated navigation. The compiled site reads these same sources; the
 optional `scripts/research_book.py` workflow is described in

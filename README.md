@@ -30,8 +30,8 @@ and [scope of the thirteen operators](https://github.com/fermga/TNFR-Python-Engi
 | --- | --- |
 | Established | Conditional theorems cover recovery, interaction and memory of prepared native organizations, and the engine executes admitted operator words and state-dependent decisions at supplied opportunities. [Established scope](#what-the-research-establishes) |
 | Foundations | Four pillars (operator causality, structure and observation, persistent organization and activity, and justified model and research selection) have [reviewed resolutions](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/research_prerequisites.json) for a [prepared native organization](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/nodal/NATIVE_FOUNDATIONAL_ACCOUNT.md#native-foundation-scope-decision): two five-node rings joined by one supplied bridge, with evolving capacity, local recovery and transmitted response |
-| Under study | A candidate set with local rules, executed by research laws: a unit emits when its pressure falls to a floor, and the conductance of a relation follows the resonance of its two units. Units get a rhythm, related units emit together, and unequal rates form domains, each a band of rates. It becomes the reference dynamics only after a sequence of checks. [Set](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/FLOOR_EMISSION_ORGANIZATION.md), [floor on pressure](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/FLOOR_PRESSURE.md), [relations](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/FLOOR_RESONANT_RELATIONS.md) and [stages](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#floor-rule-promotion) |
-| Open | Which local decisions can sustain and repair a collective identity under one law, whether a fundamental law is uniquely selected, and how to identify an observable with measured physics |
+| Under study | A candidate set with local rules, executed by research laws. A unit emits when its pressure falls to a floor and keeps a memory of its emissions, the conductance of a relation follows the resonance of its two units, and capacity is exchanged through the pairs of a declared medium. Mutation, Self-organization and Recursivity each have a function as a rule of that law, and the registered grammar is read on its words. In its declared readings a medium comes to one rhythm, and where it settles it is cut into parts that emit in turn: the counts of its emissions are then a time, and its lags wind around the cycles of the medium. What a medium reaches depends on its start and on four numbers that the set receives by hand, and the pairs that can relate stay supplied: the law writes no distance of its own. It becomes the reference dynamics only after a sequence of checks. [The set as it stands](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands), with the chapters of the line, its [findings](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/FLOOR_FINDINGS.md) with their grade, the [record of its steps](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/CHAIN_PROGRESS.md) and its [stages](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#floor-rule-promotion) |
+| Open | Which local decisions can sustain and repair a collective identity under one law; which pairs of units a history writes when units are made inside an organization, where the law now receives them and no reading of circles supplies them, which is the current question; how fast most of a difference arrives where parts hold relations; an exchange of capacity that keeps several rhythms in proportion; the time, the nearness and the objects that the generative chain asks the law to derive; whether a fundamental law is uniquely selected; and how to identify an observable with measured physics |
 
 The four resolutions cover the continuous mechanisms of that prepared
 organization and predate the operator premise, so operator causality stays open for every operator-driven or collective claim.
@@ -40,15 +40,31 @@ A recorded review is an internal consistency check made before execution,
 usually by a separate agent. It is not external peer review.
 [What a recorded review establishes](https://github.com/fermga/TNFR-Python-Engine/blob/main/docs/guides/RESEARCH_EVIDENCE.md#recorded-review-scope)
 
-A physical comparison starts when the [research program](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#physical-mapping-prerequisite) selects it, under its own admission stages; none is active. For the four resolutions, the
+The work has two levels. Its ground is the study of how coupled units
+organize by themselves: which patterns form, persist, change and compose.
+It has a value and uses of its own. Its strongest bet is the long-term
+[matter-emergence hypothesis](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis):
+that what is measured is what the organizations of that dynamics manifest.
+The bet is developed as a
+[generative chain](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md#generative-chain)
+of four links, each consuming the one before: structure and dynamics, the
+organizations that they form, what those organizations register of each
+other, and comparison with measurements. Every research question names the
+obligation of that chain that it answers to, and the
+[record of the chain](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/CHAIN_PROGRESS.md)
+marks every step with its state and its result.
+
+The chain is not under evaluation as a whole. Most steps closed so far
+belong to its first two links. A time, a nearness, a bound on influence and
+discrete objects, each read from inside the law, are walls that the record
+names. A physical comparison starts when the
+[research program](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#physical-mapping-prerequisite)
+selects it, under its own admission stages; none is active. For the four
+resolutions, the
 [acceptance criteria](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#foundational-pillars)
-govern any extension. The long-term
-[matter-emergence hypothesis](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis)
-asks whether persistent organizations under one complete dynamics could
-account for matter and its observed properties. It orients the work and is
-not under evaluation: the repository keeps the structure and dynamics of the
-paradigm, and physical correspondences, arithmetic studies and applications
-wait in Git history until that base is developed
+govern any extension. The repository keeps the structure and dynamics of
+the paradigm, and physical correspondences, arithmetic studies and
+applications wait in Git history until that base is developed
 ([recovery records](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/research/archive/README.md#recovery-records)).
 
 <a id="what-a-tnfr-network-contains"></a>
@@ -199,6 +215,7 @@ and are recoverable from their
 | Collective state, interaction and memory | Exact reductions or bounded descriptions that retain required constituent and boundary information | [Emergent ontology](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md) |
 | Controlled EPI simplification | Finite error bounds for omitted memory under fixed reversible dynamics; a held-input extension preserves the maintained profile and mean drift | [Memory omission and profile preservation](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/DERIVED_EPI_MEMORY.md#profile-anchored-memory-omission) |
 | Operator actions on organized states | Admitted words and state-dependent decisions at supplied opportunities, including Resonance and Contraction maintenance, Coupling between organizations, Emission episodes, Mutation and Recursivity | [Structural operators](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/STRUCTURAL_OPERATORS.md) |
+| Local occurrence without a selector | A candidate set in which a unit emits when its pressure falls to a floor: the rhythm of a unit, groups of close rates, relations that follow resonance and a memory of emissions, with proofs on exact models, readings declared before their runs on six media and research laws that execute it in declared cases | [Record of the chain](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/CHAIN_PROGRESS.md), [emergence ledger](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENCE_LEDGER.md) and its [findings](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/FLOOR_FINDINGS.md) |
 
 Combine results only when their state, law, support, capacity, clock and
 preparation agree. Proofs establish consequences of premises, tests check
@@ -293,7 +310,8 @@ explains focused extraction and editing.
 | Find a definition, proof or model | [Research reading route](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#reading-the-research-as-one-program) and [chapter index](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/README.md) |
 | Locate its implementation and tests | [Theory-to-execution map](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/THEORY_TO_EXECUTION.md) |
 | Distinguish premises, results, diagnostics and hypotheses | [Glossary](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/GLOSSARY.md) |
-| Assess possible physical emergence | [Hypothesis and scope](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis) and the [admission of a physical comparison](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#physical-mapping-prerequisite) |
+| Assess possible physical emergence | [Hypothesis and scope](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis), its [generative chain](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md#generative-chain) and the [admission of a physical comparison](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#physical-mapping-prerequisite) |
+| Follow the steps of the chain and their results | [Record of the chain](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/CHAIN_PROGRESS.md) |
 | Understand priorities and select a question | [Selection criteria](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#research-selection) |
 | Resume the active task | [Current task and documentation prerequisites](https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/RESEARCH_PROGRAM.md#research-current-question) |
 
@@ -320,7 +338,11 @@ equal means of the members do not authorize it.
 
 Comparisons with independent physical observations require a measurement
 model linking EPI to a reading, a clock, uncertainty estimates, separate
-calibration and evaluation data, and competing explanations.
+calibration and evaluation data, and competing explanations. A laboratory
+system is an instance of the law at one scale: its bridge names which
+quantity plays each role there and identifies no primitive of the paradigm
+with a physical magnitude, and a comparison there tests that the law
+recurs at that scale.
 
 ### What resonance means here
 

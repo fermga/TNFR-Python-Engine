@@ -107,6 +107,71 @@
       "group": "Operator dynamics and collective occurrences"
     },
     {
+      "path": "theory/FLOOR_MEMORY_AND_OPERATORS.md",
+      "title": "Memory and the remaining operators in the floor rule set",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
+      "path": "theory/FLOOR_RATES.md",
+      "title": "Rates as a state of the floor rule set",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
+      "path": "theory/FLOOR_TIME.md",
+      "title": "The times of the units of the floor rule set",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
+      "path": "theory/FLOOR_WINDINGS.md",
+      "title": "The windings of the floor rule set",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
+      "path": "theory/FLOOR_CURRENTS.md",
+      "title": "The currents of turns of the floor rule set",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
+      "path": "theory/FLOOR_FREQUENCIES.md",
+      "title": "The frequencies of the answers of the floor rule set",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
+      "path": "theory/FLOOR_NEARNESS.md",
+      "title": "The nearness of the floor rule set",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
+      "path": "theory/FLOOR_PROPORTIONS.md",
+      "title": "The proportions of the floor rule set",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
+      "path": "theory/FLOOR_INFLUENCE.md",
+      "title": "What bounds an influence in the floor rule set",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
+      "path": "theory/FLOOR_HISTORY.md",
+      "title": "The history of a medium in the floor rule set",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
+      "path": "theory/FLOOR_PARTS.md",
+      "title": "The parts of a medium as units in the floor rule set",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
+      "path": "theory/FLOOR_RULES.md",
+      "title": "The rules that the floor rule set lacks",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
+      "path": "theory/FLOOR_NUMBERS.md",
+      "title": "The numbers that the floor rule set receives by hand",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
       "path": "theory/MINIMAL_STRUCTURAL_DEGREES.md",
       "title": "Structural observation families and reconstruction",
       "group": "Diagnostics and geometry"
@@ -267,8 +332,18 @@
       "group": "Research navigation"
     },
     {
+      "path": "theory/CHAIN_PROGRESS.md",
+      "title": "Progress along the generative chain",
+      "group": "Research navigation"
+    },
+    {
       "path": "theory/EMERGENCE_LEDGER.md",
       "title": "Emergence ledger of the floor rule set",
+      "group": "Research navigation"
+    },
+    {
+      "path": "theory/FLOOR_FINDINGS.md",
+      "title": "The findings of the floor rule set",
       "group": "Research navigation"
     },
     {

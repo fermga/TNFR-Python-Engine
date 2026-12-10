@@ -97,6 +97,19 @@ nav:
           - "Emission at a local floor: rhythm, relations and reception": theory/FLOOR_EMISSION_ORGANIZATION.md
           - "A floor on the pressure in the floor rule set": theory/FLOOR_PRESSURE.md
           - "Relations that follow resonance in the floor rule set": theory/FLOOR_RESONANT_RELATIONS.md
+          - "Memory and the remaining operators in the floor rule set": theory/FLOOR_MEMORY_AND_OPERATORS.md
+          - "Rates as a state of the floor rule set": theory/FLOOR_RATES.md
+          - "The times of the units of the floor rule set": theory/FLOOR_TIME.md
+          - "The windings of the floor rule set": theory/FLOOR_WINDINGS.md
+          - "The currents of turns of the floor rule set": theory/FLOOR_CURRENTS.md
+          - "The frequencies of the answers of the floor rule set": theory/FLOOR_FREQUENCIES.md
+          - "The nearness of the floor rule set": theory/FLOOR_NEARNESS.md
+          - "The proportions of the floor rule set": theory/FLOOR_PROPORTIONS.md
+          - "What bounds an influence in the floor rule set": theory/FLOOR_INFLUENCE.md
+          - "The history of a medium in the floor rule set": theory/FLOOR_HISTORY.md
+          - "The parts of a medium as units in the floor rule set": theory/FLOOR_PARTS.md
+          - "The rules that the floor rule set lacks": theory/FLOOR_RULES.md
+          - "The numbers that the floor rule set receives by hand": theory/FLOOR_NUMBERS.md
       - "Diagnostics and geometry":
           - "Structural observation families and reconstruction": theory/MINIMAL_STRUCTURAL_DEGREES.md
           - "Coherence profiles and observation limits": theory/COHERENCE_OBSERVATION_FOUNDATIONS.md
@@ -134,7 +147,9 @@ nav:
           - "REMESH fixed-delay models": theory/REMESH_INFINITY_DERIVATION.md
       - "Research navigation":
           - "Theory-to-execution map": theory/THEORY_TO_EXECUTION.md
+          - "Progress along the generative chain": theory/CHAIN_PROGRESS.md
           - "Emergence ledger of the floor rule set": theory/EMERGENCE_LEDGER.md
+          - "The findings of the floor rule set": theory/FLOOR_FINDINGS.md
           - "Bibliographic methods for TNFR foundations": theory/BIBLIOGRAPHIC_METHODS.md
           - "Bibliographic methods for the floor rule set": theory/FLOOR_BIBLIOGRAPHIC_METHODS.md
       - "Published guide routes":

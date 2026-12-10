@@ -17,8 +17,14 @@ fundamental law remains open.
 
 The [matter-emergence hypothesis] asks whether persistent organizations under
 one justified complete dynamics can account for observed physical properties.
-It orients the work; a selected physical comparison evaluates only the claim
-it froze. The tree keeps what concerns
+It is the strongest bet of the paradigm. It orders the work as a
+[generative chain] of four links, each consuming the one before: structure
+and dynamics, the organizations they form, what those organizations
+register of each other, and comparison with measurements. The ground of the work,
+how coupled units organize by themselves, has a value and uses of its own:
+state each result at that level first, and keep it whatever becomes of the
+bet. A selected physical comparison
+evaluates only the claim it froze. The tree keeps what concerns
 the structure and dynamics of the paradigm directly; retired physical
 correspondences, comparison laws, arithmetic and applications return through
 the program's selection. Never promote a
@@ -239,8 +245,13 @@ interpreter. This checks the foundation record and its evidence associations.
 
 When a question closes, keep the result and its scope in the responsible
 chapter. Update the program with the next question justified by the global
-objective, its evidence dependencies and what would decide it. Apply F1-F4 to the
-admitted question:
+objective, its evidence dependencies and what would decide it. Every
+question and every open point, present or new, names the obligation of the
+[generative chain] it answers to and what its result hands to the next
+link, whatever that result is; one that answers to none waits. The chain
+orders the work and prescribes no outcome. Mark each closed step, with its
+date and result, in the [chain record]. Apply F1-F4 to the admitted
+question:
 
 1. Define identity, sufficient constituent/boundary state, domains, units,
    observations and discarded information.
@@ -320,6 +331,7 @@ explicitly; never silently replace it or treat it as a result.
 | --- | --- |
 | Introduction / first use | [README] |
 | Research objective and current question | [Research program]; linked chapters own definitions and proofs; [Theory catalog] is generated navigation |
+| Steps of the generative chain, their state and results | [Chain record]; it selects nothing |
 | Concept classification | [Glossary]; change definition/proof owners before summaries |
 | Package boundaries / shared execution | [Architecture] |
 | Guide responsibilities / website navigation | [Documentation map] |
@@ -332,7 +344,9 @@ their checked tables. Glossary checks validate declarations/references, not
 scientific truth. Do not create duplicate catalogs, rule tables or glossaries.
 
 `theory/RESEARCH_PROGRAM.md` is the sole research planning entry point, within a
-64-KiB budget. Each linked chapter has one canonical Markdown file at its
+64-KiB budget. `theory/CHAIN_PROGRESS.md` marks every step of the generative
+chain as closed, in progress or open, with its result: a record, not a second
+queue. Each linked chapter has one canonical Markdown file at its
 declared path; edit it directly. `theory/research_catalog.json` holds only
 ordering, titles and compatibility routes and generates navigation, not a second
 theory or queue. Never reassemble the corpus into one preview page or edit
@@ -456,6 +470,8 @@ Detailed admission and verification belong to the linked contracts.
 [parameter foundation]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/NODAL_PARAMETER_FOUNDATIONS.md
 [NFR ontology]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md
 [matter-emergence hypothesis]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis
+[generative chain]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md#generative-chain
+[chain record]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/CHAIN_PROGRESS.md
 
 [grammar]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/UNIFIED_GRAMMAR_RULES.md
 [operator]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/STRUCTURAL_OPERATORS.md

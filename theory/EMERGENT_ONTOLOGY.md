@@ -68,6 +68,73 @@ assigning a separate law to each desired class would not establish the common
 mechanism. Current examples under different supplied laws do not yet form
 one dynamical classification of matter.
 
+<a id="generative-chain"></a>
+**The generative account as a chain.** The hypothesis puts the structure
+first: what is measured would be what its organizations manifest, and no
+primitive of the paradigm is a physical magnitude. It is the strongest bet
+of the paradigm, which the owner set on 2026-12-06 over a ground that keeps
+a value of its own: what the first two links establish is a result on
+self-organizing systems of coupled units, with its uses, whatever becomes
+of the bet. The account is a chain of four links, and each consumes the
+one before.
+
+1. *Structure and dynamics.* A complete law on nodes and their relations:
+   form, capacity, phase and pressure, with the operators and the grammar
+   that admit their occurrences. Its clock is a parameter and its support a
+   declared set of possible relations. Neither is a time or a space of
+   physics.
+2. *Organizations.* What that law forms and holds: sets with a declared
+   identity, their rhythms and their relations, and what every run of one
+   configuration shares.
+3. *What organizations register of each other.* A duration is a count on an
+   organization that keeps a rhythm, a distance a count along relations
+   that the law has written, an inertia the answer of one organization to
+   another. Each is a comparison between organizations, and so a number
+   without units.
+4. *Comparison with measurements.* A measured system is read through the
+   third link. A laboratory system of the
+   [target class](OPERATOR_MECHANISMS.md#target-class-requirements) is an
+   instance of the first three links at one scale. Its bridge names which
+   quantity plays each role there, and identifies no primitive with a
+   physical magnitude.
+
+The links order what has to be derived, and none may be supplied in place
+of the one before it.
+
+| Obligation | What has to come out of the law | Link |
+| --- | --- | --- |
+| E1. Rates | The capacities of the units and their distribution, where a model now receives them. | 1 to 2 |
+| E2. Identity | What every run of one configuration shares, whatever its start, and what tells one organization from another. | 2 |
+| E3. Time | A duration read on an organization, and a rule that compares the readings of two organizations. | 3 |
+| E4. Nearness | Which units can relate, where a model now receives a support, and a distance and a dimension read on the relations that the law writes. | 3 |
+| E5. Bound | A largest rate at which an influence passes between organizations, read with E3 and E4. | 3 |
+| E6. Objects | Organizations that are discrete, alike, persistent and able to move. | 3 |
+| E7. Resistance | How an object answers what would change its motion, and how that answer depends on its rhythm. | 3 |
+| E8. Scale | The same law for an organization taken as a unit, with what the change of scale has to keep. | 2 and 3 |
+| E9. Statistics | What a reader that cannot follow every unit can predict of an outcome, and with which frequencies. | 3 |
+| E10. Supplied numbers | Each number without dimension of the law is derived, or is named as supplied. | all |
+
+An obligation can close in three ways: derived under stated premises,
+obstructed by a proof or a counterexample, or met only with a further
+premise that is then named. The chain orders the work and prescribes none
+of these outcomes.
+
+The chain also says what a comparison tests. A laboratory comparison tests
+that the law recurs at that scale. It bears on the priority of the
+structure only through predictions without dimension, such as ratios,
+thresholds and exponents, that hold in systems of different physical
+nature. Agreement in one system does not identify a substrate, because
+different fine laws can give one coarse behavior
+([substrate and scale](FUNDAMENTAL_THEORY.md#29-assumed-substrate-and-emergence-between-scales)).
+A comparison with fundamental physics needs predictions without dimension
+at that scale, after the obligations above.
+
+The [record of the chain](CHAIN_PROGRESS.md) marks where the current candidate
+set stands on each obligation, every step with its result and the
+obligation that each open point answers to. The
+[research program](RESEARCH_PROGRAM.md#research-selection) admits a
+question only with the obligation that it serves.
+
 Known experimental behavior constrains the intended explanation. Separate
 the measured response and its preparation from the present theory's account
 of it; an alternative ontology must recover those responses in their tested

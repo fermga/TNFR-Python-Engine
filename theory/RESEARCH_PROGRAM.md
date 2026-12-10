@@ -16,14 +16,26 @@ conditional possibilities; a canonical claim additionally requires their
 operator realization or a justified revision of the formalization. Neither
 current code nor a useful emergent pattern settles that obligation.
 
-The [matter-emergence hypothesis](EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis)
-asks whether one complete dynamics can account for the formation, identity
-and interaction of matter. It orients the work. A
+The work has two levels, which the owner set on 2026-12-06. Its ground is
+the study of how coupled units organize by themselves. It has a value and
+uses of its own, and the
+[target class](OPERATOR_MECHANISMS.md#target-class-requirements) measures
+it. Its strongest bet is the
+[matter-emergence hypothesis](EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis):
+what is measured would be what the organizations of that dynamics
+manifest. The bet is ordered as a [generative chain](EMERGENT_ONTOLOGY.md#generative-chain) in which
+each link consumes the one before: structure and dynamics, the
+organizations that they form, what those organizations register of each
+other, and comparison with measurements. A result of the first links
+stands on its own whatever becomes of the bet. The obligations E1 to E10
+order the work and prescribe no outcome, and the
+[record of the chain](CHAIN_PROGRESS.md) marks where the current candidate
+stands on each. A
 [physical comparison](#physical-mapping-prerequisite) starts when this program
 selects it and evaluates only the claim it froze.
 
 Resume at the [active foundation question](#research-current-question).
-The [milestones in collective organization](#milestones-in-collective-organization) give the supporting evidence.
+The [record of the chain](CHAIN_PROGRESS.md) marks every step with its result.
 
 An organized object is an instrument for investigating those questions. Its
 support, preparation, identity and complete law make a claim decidable under
@@ -91,7 +103,7 @@ a domain, one retained event or numerical response, and an executable policy.
 | Structural transformation | All thirteen operators have executable contracts and admitted stages. Their [expressivity](OPERATOR_EXPRESSIVITY.md) is established for particular actions and continuations. Autonomous occurrence and generation of a collective remain open. |
 | Native formation and recovery | Under the native relational law, capture, prepared acquisition, recovery, composition and memory have proofs and obstructions on their declared domains. Source, identity, loss and uncertainty belong to each model; preparation is not generally autonomous. [Formation controls](nodal/RELATIONAL_FORMATION_CONTROLS.md), [recovery and interaction](nodal/RELATIONAL_RECOVERY_AND_INTERACTION.md) |
 | Collective operator results | Results of the earlier formalization, on supplied opportunities: a paired domain on which two constituent Resonance (RA) actions equal one aggregate action, timed joint Emission (AL) and recovery on a pair, and one-batch Coupling (UM) repair of an acquired triangle and of a prepared ring. Their studies left the tree and are recoverable. [Milestones](#milestones-in-collective-organization) |
-| Local occurrence | A candidate set with local rules, executed by research laws without a selector. A unit emits when its pressure falls to a floor, which gives it a rhythm at a rate proportional to its capacity. Related units emit together, unequal rates form domains, and the conductance of a relation follows the resonance of its two units. The set reproduces none of the earlier operator results and is promoted [by stages](#floor-rule-promotion). Milestones 6 to 11 below state its results. [Set](FLOOR_EMISSION_ORGANIZATION.md#threshold-rule-decision), [floor on pressure](FLOOR_PRESSURE.md), [relations](FLOOR_RESONANT_RELATIONS.md) and [ledger](EMERGENCE_LEDGER.md) |
+| Local occurrence | A candidate set with local rules, executed by research laws without a selector. A unit emits when its pressure falls to a floor, which gives it a rhythm at a rate proportional to its capacity. Related units emit together, unequal rates form domains, and the conductance of a relation follows the resonance of its two units. The set reproduces none of the earlier operator results and is promoted [by stages](#floor-rule-promotion). Milestones 6 to 17 below state its results. [Set](FLOOR_EMISSION_ORGANIZATION.md#threshold-rule-decision), [floor on pressure](FLOOR_PRESSURE.md), [relations](FLOOR_RESONANT_RELATIONS.md) and [ledger](EMERGENCE_LEDGER.md) |
 | Predictive information | Two networks with equal full tetrads and initial EPI rates can respond differently to an addressed operator. On a held, unforced, unclipped interval, a calibrated pressure change identifies capacity. [Observation and intervention](CONCEPTUAL_CORE.md#observing-probing-and-organizing) |
 | Foundation record | Four reviewed resolutions bind one prepared, event-free two-ring model under a continuous law. They consume no operator, selector or grammar. [Recorded scope](#recorded-resolution-scope) |
 | Certified computation | Shared primitive admission, outward arithmetic, proof readers and retained protocols support reproducible conditional results. A passing implementation test is not a physical measurement. |
@@ -105,6 +117,12 @@ completed a birth word, was obtained on the retired comparison source and is
 not a premise here. Generation of an autonomous hierarchy remains open. In
 the floor rule set a held group is a unit of the same law, and the
 registered nested node is not that unit ([levels](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-levels)).
+A domain of unequal units that the rule of resonant relations forms is not
+that unit either. Read on a memory of emissions, with the functions of
+Mutation and Self-organization, it is a unit with a level of its own on
+complete media. On media of few pairs one unit for it is an
+approximation, and what can be taken as one unit is the inside of a
+domain ([steps 13, 17 and 18](CHAIN_PROGRESS.md#the-record-of-the-closed-steps)).
 
 ## The thirteen actions as capabilities, not a prescribed itinerary
 
@@ -156,6 +174,11 @@ the probe need not be visible to the readout, and an imposed asymmetry is not
 spontaneous selection. Re-establish that statement for the actual model before
 reusing a result elsewhere.
 
+A second check applies to every candidate and to every open point. It
+names the obligation of the [generative chain](EMERGENT_ONTOLOGY.md#generative-chain) that it answers
+to and what its result hands to the next link, whatever that result is.
+A candidate that answers to none waits until its obligation is named.
+
 For the selected question:
 
 1. Name the object, intended capability and observation; distinguish formation,
@@ -168,8 +191,10 @@ For the selected question:
    acceptance conditions, resource limits and what an unavailable result means.
 5. Freeze any new evaluation prospectively, preserving inspected evidence as
    prior information. Run only the admitted calculation and affected controls.
-6. Close with a proof, counterexample or named missing premise. Reconsider the
-   global priorities before selecting another extension of the same example.
+6. Close with a proof, counterexample or named missing premise, and mark
+   the step with its result in the [record of the chain](CHAIN_PROGRESS.md).
+   Reconsider the global priorities before selecting another extension of
+   the same example.
 
 <a id="research-current-question"></a>
 <a id="documentation-before-research"></a>
@@ -177,10 +202,32 @@ For the selected question:
 
 <!-- research-activity: foundations -->
 
-**Current question.** Is a domain that the
-[rule of resonant relations](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-relations)
-forms a unit of the same law, and what do several domains keep among
-themselves?
+**Current question.** Selected on 2026-12-09 at the closing of step 36,
+and not started: whether one tolerance can stand for three. The
+[reading of the numbers](FLOOR_NUMBERS.md#floor-rule-numbers-outcome)
+that the owner asked found that three of the four numbers that the set
+receives by hand are each a tolerance of a rate: the rise of the
+exchange, the full conductance through the wave, and the quarter turn
+through the gate. The founding document names one tolerance between two
+frequencies that couple, and gives it no value. On the line of the four
+numbers where the three tolerances are one, the set would read two
+numbers in the place of four. The question asks whether the declared
+media still settle and are cut on that line, and what the one tolerance
+then orders. It adds no rule and no number. A
+[look](FLOOR_RULES.md#floor-rule-survey-ties) on pilot starts found that
+the media still settle with the full conductance at the tolerance of a
+step, where the wave and the exchange tolerate alike, and with the share
+of a step tied as well.
+
+It answers to obligation E10, with E2. It hands the later steps either
+a set with two numbers fewer, whose adoption is then a decision, or the
+statement that the three tolerances of the set cannot be one.
+
+The set that the question reads is stated in
+[the set as it stands](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands):
+its rules with the chapter that owns each, the numbers that it receives,
+the operators as the research laws execute them and the limits of those
+laws in the engine.
 
 The owner declared the target class on 2026-12-03: self-organizing systems
 of coupled units at intermediate scale. The owner chose the floor rule and
@@ -200,6 +247,23 @@ and restores no application. The
 [matter-emergence hypothesis](EMERGENT_ONTOLOGY.md#matter-emergence-hypothesis)
 stays unevaluated.
 
+On 2026-12-05 the owner decided that the three operators that the set
+leaves outside, Mutation, Recursivity and Self-organization, and memory
+are developed, implemented and integrated next, and that the work may
+fulfil their functions without being limited by their original
+formalization. The
+[chapter on memory and those operators](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-memory-reading)
+orders that work in four steps: memory and the stage of a unit, Mutation
+at the emissions that another unit forces, Self-organization as the write
+of relations and the nesting of a domain, and Recursivity as the same law
+on a medium of domains. The four are done, each as a rule of a research
+law stated against its registered stage. Twenty-three more steps
+followed, from the grammar of the words of those rules to the numbers
+that the set receives by hand. The
+[record of the chain](CHAIN_PROGRESS.md#the-record-of-the-closed-steps)
+marks each with its result, and the current question is whether one
+tolerance can stand for three.
+
 <a id="floor-rule-promotion"></a>
 **Promotion by stages.** The owner decided on 2026-12-03 that this set
 becomes the reference dynamics of the repository only after a sequence of
@@ -209,69 +273,144 @@ block, while the engine, its contracts, the foundation chapters, the
 glossary and the pillar evidence stay
 ([record](research/archive/README.md#operator-studies-2026-12-04)). The
 [emergence ledger](EMERGENCE_LEDGER.md) owns the criteria of those checks,
-their status and the open points, and it selects nothing. Robustness and execution in
-the engine are done for equal units and short runs, and the tolerance of
-unequal rates is stated. Every operator has an executed account: seven execute in
-the research laws, three are realized or reduced, and Mutation,
-Recursivity and Self-organization are left outside with their reasons.
+their status and the open points, and it selects nothing. The
+[record of the chain](CHAIN_PROGRESS.md) holds what each step found.
 The comparison with data waits for the account of the fundamentals.
 
-**Why this question.** The question on the share of a step closed. A
-relation is a mean of the weights that it read, so a slow share follows an
-averaged law: a pair meets it within 0.005 of its full conductance. Units
-that pass each other then keep a relation near a fifth of that
-conductance, and a slow share keeps more units in domains. No share makes
-the organization independent of its start: for a pair between two derived
-slowdowns a fast share reaches the state of rest from every start and a
-slow one leaves it to the start, and on a complete medium of 12 the four
-starts end alike in 6, 4 and 5 cells of 8 at shares of 1, 0.03 and 0.01.
-The share stays supplied
-([share](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-share)).
+**Why this question.** Steps 13 to 34 of the [record](CHAIN_PROGRESS.md#the-record-of-the-closed-steps)
+are those on the memory of a unit, the three operators left outside,
+the grammar of their words, media that are not complete, what a run
+and a medium fix, the rates as a state of the law, the times of the
+units, the passage of a difference, the windings of the lags, the
+moves of the places that wind, the media that do not settle, the
+currents of turns, the push of a rate, the instants at which it falls,
+the nearness that the law writes, the second resonance, the bound on
+an influence, the pairs that a history writes and the law of the parts.
 
-Beyond the slowdown that one domain holds, the organization is a set of
-domains, each a band of rates that emits as one, and the rule leaves which
-set to its history. What several domains keep among themselves is not
-stated: their rhythms stand in ratios of whole numbers in 39 runs of 261,
-and in one cell a band at half the rhythm of another resonates with it.
-Under the [selection rule](#research-selection): a domain that is a unit of
-the same law would give R3 an identity toward the outside and the set a
-second level, which the hierarchy of this program lacks; a reduced law for
-domains predicts their rhythms and their ratios, which runs can refute;
-and the reduction of a group of equal units is proved.
+Steps 22 to 32 closed with Propositions 50 to 60 and their declared
+readings, which the [record](CHAIN_PROGRESS.md#step-22) holds. Under
+the exchange of capacity on the pairs of the medium, the counts of the
+emissions of a settled medium are a time, and a relation holds the lag
+of two parts within a quarter of a period. The lags make whole numbers
+of turns around the cycles of a medium, which a held state keeps. A
+place that winds rests under one rhythm and travels with several, and
+none lasts and travels without end. A medium holds a unit against a
+push on its rate between two edges that are ratios, and answers beyond
+them in whole turns. The answers to one push are a function on the
+circle of the period, with frequencies that no statement gives without
+a run. Where every pair can relate the relations at rest are the
+closeness of the lags on one circle, six steps at the most whatever the
+number of units, and no write that reads circles within a fixed reach
+makes a distance that grows: read on the circle of a pair, the write
+holds several rhythms in one organization and no medium. A unit that
+holds no relation moves its emission by an average of its own last move
+and of those of its pairs, so an influence does not grow, and the law
+has no largest rate in the steps of its medium: it has one between
+parts that hold no relation, four in a period.
 
-1. **The reduction.** State the law of a domain as one unit: its sink
-   conductance, its rate, its relations with the units outside it, and
-   the weight that the rule reads between two domains whose units stand
-   at different angles. Prove it for domains of equal units and bound
-   what the differences of rate inside a domain add.
-2. **The criterion.** Declare, before any run, what it means that the
-   reduced law gives the organization of several domains, with the media,
-   the rates, the starts and the horizon.
-3. **The runs.** Run the declared grid on the exact model and on the
-   reduced one.
+Steps 33 to 35 closed with Propositions 61 to 63, which the
+[record](CHAIN_PROGRESS.md#step-33) holds. A history in which a unit
+makes a unit at each Expansion of the exchange writes trees on its first
+medium, and the pairs of a medium with a cycle stay a premise: the
+making of a unit is
+[not adopted](FLOOR_HISTORY.md#floor-rule-history-not-adopted). Under
+the exchange a part takes, at an emission of another one, the steps of
+its units, and the medium of the parts is the law again only on an even
+cut, which no settled cut of the declared media of few pairs is: a part
+there has an inside that keeps its rates and a boundary that steps. The
+remesh of the set carries the steps of a domain since 2026-12-09
+([adopted](FLOOR_PARTS.md#floor-rule-parts-adopted)). The survey of
+step 35, which the owner asked, read the walls together. The rule of the
+exchange leaves one number once a pair keeps its product. The rates hold
+no state beyond the counts, so the walls of the bound, of the answer to
+a push and of the places are one, the order of the law, and every rule
+at hand against it adds a number. A unit that holds no relation has a
+capacity equal to its rhythm in the mean, and a unit inside a part has
+not. A share reading of the exchange has the same steps at every level.
+A write on circles writes as many dimensions as it reads circles at the
+most, and no source gives a rule for the medium or a measure on the
+starts. No rule was adopted.
 
-The reduction and the declared grid decide it. Three outcomes are
-possible: the reduced law gives the rhythms and the ratios of the domains,
-so a domain is a unit of the same law; it fails by an amount that the
-differences inside a domain account for; or domains act on each other in
-a way that no unit does.
+Step 36, which the owner asked, closed with
+[Proposition 64](FLOOR_NUMBERS.md#floor-rule-numbers) and a declared
+reading of 280 runs and 960 pairs. The law reads five numbers without
+dimension. The identity of capacity and rhythm gives the sink ratio, a
+settled medium does not read the share of a step, and the rise, the full
+conductance and the quarter turn are three tolerances of a rate that no
+identity gives: the first and the third are configured values of the
+engine, and the second has no source. Each orders the cut of a medium,
+from one part to more than twenty on the media read, with no function
+that a statement gives, so the readings of the record name the point at
+which they were made. What stands at every value read is one rhythm for
+a medium that rests, at the geometric mean of its rates or above.
 
-Four works treat states of several clusters and their reduction for
-adaptive phase oscillators. The review at hand names them and gives their
-findings alone, and they are
+Under the [selection rule](#research-selection): four supplied numbers
+are a premise that every reading of the record consumes, and the
+question would remove two of them or show that they cannot be removed
+that way. It has a discriminator that needs no rule: the declared media
+on the line where the wave of one relation holds as far as the gate and
+one step of the exchange is what the gate lets pass, at several values
+of the one tolerance. The model takes each number as an option, and
+the table of step 36 took half an hour. Not selected: a function for
+the number of parts of a medium, for which no method is at hand; two
+numbers moved together off that line; a declared reading of the rule by
+which a unit takes as its rate the pace at which it is made to emit;
+the inside of a part kept as coordinates; and the points that the
+[ledger](EMERGENCE_LEDGER.md) and the
+[record](CHAIN_PROGRESS.md#chain-board) keep open. Two decisions that
+the owner handed over on 2026-12-09, to be taken from the fundamentals
+of the paradigm, bear on the selection. The share of a step is kept, as
+the memory of a relation
+([decision](FLOOR_NUMBERS.md#floor-rule-numbers-decided)), and the tie
+that would give it is read here with the tolerances. No rule that adds
+a free number is opened
+([decision](FLOOR_RULES.md#floor-rule-survey-decided)): a rate with a
+state of its own and a second number of a pair stay closed, and a
+latent stretch after an emission, the function of Silence that the set
+does not carry, is a question for the selection that follows this one,
+in the form that adds no number. The configured values of
+the engine beyond the two that the set takes are classified in the
+[parameter foundation](NODAL_PARAMETER_FOUNDATIONS.md) and are not read
+here. Media with hubs, and media of few pairs above 48 units, were not
+run.
+
+1. **The line.** State the points at which the three tolerances are
+   one, for one unit that opens another and for several, and what the
+   statements of the record give there: the window of a pair, the edges
+   of a unit beside a set and the bound on the steps of a circle. State
+   with them the share of a step at which a relation forgets between
+   two of its writes as much as a form falls in one cycle.
+2. **A look.** Run the pilot media at a few points of the line before
+   any declaration.
+3. **The reading.** Declare before any run a table of the declared
+   media along the line, with its criteria, and state its measured
+   duration before it is launched.
+
+Three outcomes are possible. On the line the media settle and are cut
+as they are at the registered point, for a stretch of the tolerance:
+the three numbers can be one, and the set can read two numbers fewer.
+Or no medium keeps a cut on the line, or none settles: the three
+tolerances of the set cannot be one, and they stay three supplied
+numbers. Or the answer differs from medium to medium with no
+regularity, and the tie stays an option with its cost.
+
+The comparison with data is not selected here: it stays the owner's to
+open. One report of a measured population is
+[at hand](FLOOR_BIBLIOGRAPHIC_METHODS.md#a-measured-population-of-oscillators),
+read for what it measures and consumed by no question.
+
+Of the four works on states of several clusters three were read, and the
+fourth, on clusters of unequal oscillators, is
 [not at hand](FLOOR_BIBLIOGRAPHIC_METHODS.md#references-that-the-gaps-name-and-that-are-not-at-hand).
-The first step is done for domains of equal units, which are two units of
-the same law with a full conductance multiplied by the product of their
-sizes ([Proposition 35](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-levels)).
-Domains of unequal units and states of several domains wait for the first
-of those works.
+No step above needs it.
 
 Two other differences with the founding document were not selected: the
 latent stretch that it gives Silence, and its thresholds of mutation and
 of collapse. The [ledger](EMERGENCE_LEDGER.md) holds them.
 
-Whether a history of form needs a treatment of its own is decided when
-this question closes. The
+The first history that the set keeps is the memory of the emissions of a
+unit, and the [remesh](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-recursivity)
+carries it to a medium of domains. The
 [admission of a comparison with data](#physical-mapping-prerequisite)
 comes after the account of the fundamentals and declares the
 `physical-mapping` activity when it is selected.
@@ -282,113 +421,11 @@ changes.
 
 ### Milestones in collective organization
 
-1. **Finite coordination and recovery.** A prepared pair recovered a
-   common stored EPI through a fifth joint Emission (AL) when each member
-   received its local Coherence (IL) reading, and stopped after four
-   returns without it.
-2. **Resonance across scales.** On a paired domain two constituent
-   Resonance (RA) actions have the effect of one on the aggregate. One
-   member that amplifies alone is a counterexample.
-3. **What an exterior NFR can distinguish.** The same form input at either
-   contact of a recovered pair raised its mean EPI equally, and the
-   pressure that a later Dissonance (OZ) delivered depended on the contact.
-4. **Acquisition, response and one-batch recovery.** Coupling (UM) that a
-   leaf's own Resonance requested acquired a relation, changed the next
-   form response and repaired the three single losses of a triangle, the
-   third through one joint stage.
-5. **Loss response on a ring.** On prepared rings of six members with unit
-   winding, the loss of one relation changed the choice of its two
-   endpoints only, and one joint stage re-created that pair alone.
-
-   Milestones 1 to 5 belong to the earlier formalization and rest on
-   supplied opportunities. Their studies left the tree on 2026-12-04, and
-   their statements, proofs and evaluations are recoverable from the
-   [record](research/archive/README.md#operator-studies-2026-12-04).
-
-6. **The floor rule set under a floor on form.** With the default form row
-   and Emission (AL) when a form falls to its floor, a unit fires at a rate
-   proportional to its capacity, two equal units alternate, and small
-   graphs settle into equally spaced firing or rotation. A conductance law
-   grows and removes relations. Above a derived mix of Reception (EN) a
-   unit only receives. An event inside the quarter turn of U3 holds close
-   units together, and an exchange of capacity gives unequal units one
-   rhythm. Coupling (UM) creates relations at emissions, which build trees.
-   The phase gradient of the tetrad carries the bound of U3. Mutation and
-   Recursivity stay outside with their reasons.
-   [Set](FLOOR_EMISSION_ORGANIZATION.md#threshold-rule-decision),
-   [conductance law](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-conductance-law),
-   [Reception](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-reception),
-   [roles](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-roles),
-   [sweep](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-robustness),
-   [holding](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-holding),
-   [unequal rates](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-unequal-rates),
-   [exchange](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-capacity-exchange),
-   [operators](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-remaining-operators),
-   [history of form](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-history-of-form),
-   [assembly](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-assembly) and
-   [tetrad](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-tetrad).
-
-7. **Groups as units and the nested node.** A group with equal forms has
-   the form row of one unit: its inverse rates, its sink conductances and
-   its outside conductances add. Held with unequal outside relations it
-   stays within a derived distance of its mean. The registered
-   Self-organization stage nests an isolated child below one unit, which
-   is not that unit of a next level and stays outside.
-   [Levels](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-levels).
-
-8. **The phase of the set.** The angle of the form of a unit is a
-   coordinate with a row of its own, which follows from the form row: the
-   capacity is its free rate and each relation gives a derived coupling.
-   The research law carries it as the stored phase. A move of phase is a
-   dilation of form about the sink, so the phase push of Coupling holds a
-   close pair together below a derived coupling, and Transition and
-   Mutation are shifts of rhythm.
-   [Phase](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-phase).
-
-9. **A floor on the pressure.** Read from the founding document and taken
-   by the owner as the direction: a unit emits when its outflow, and not
-   its form, falls to the level of a unit alone. Emitting together then
-   attracts, and between the two floors the alternation of a pair stops
-   attracting once the floor reads a derived share of its relations, 0.04
-   at a weak coupling and a sink ratio of one half. A slower unit follows a
-   faster one up to a derived slowdown, and beyond it unequal units form
-   domains locked at ratios of whole numbers. The exchange of capacity
-   stops by itself, and the conductance law keeps the relation that the
-   difference of two units asks. A relation that Coupling creates brings
-   its two units to one emission: equal units end in pieces that stand
-   apart, and unequal rates complete one tree. A write of pressure is a
-   move of form:
-   Coherence and Dissonance are inverse moves, and a Coherence after an
-   Emission is a change of the sink ratio. Their cycle runs under live
-   grammar, where U4a and U2 decide each Dissonance. It widens the
-   tolerance of a pair, and at a weak coupling it keeps a star and a tree
-   from one emission. A declared sweep holds one emission of equal units
-   in 195 cells of 200 and narrows three statements.
-   [Floor on pressure](FLOOR_PRESSURE.md#floor-rule-pressure-floor).
-
-10. **The level of the floor.** The form row fixes no level. The identity
-    of capacity and rhythm fixes the sink ratio of a unit alone at
-    `1 - 1/e`, with the capacity counted in events per unit time, and the
-    owner adopted it. A related unit has no level of its own. At the
-    adopted ratio the set keeps its regularities under the floor on
-    pressure with a wider tolerance, and six finite outcomes change.
-    [Level](FLOOR_PRESSURE.md#floor-rule-level),
-    [adopted ratio](FLOOR_PRESSURE.md#floor-rule-derived-ratio).
-
-11. **Relations that follow resonance.** A relation moves at the emissions
-    of its two units toward a full conductance times the weight of their
-    angle. A pair rests below that conductance up to a derived slowdown.
-    A set at rest is solved without a run, and one domain holds a wider
-    slowdown the larger it is. On a declared sweep of 960 runs an
-    organization forms, is viable and returns from three perturbations in
-    most runs, and its domains are bands of rates. Beyond the hold of one
-    domain several organizations are viable, at every share of a step. A
-    slow share follows an averaged law and keeps a relation between units
-    that pass each other. The research law executes the rule with the
-    registered Emission, and its write is a rule of that law.
-    [Rule](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-relations),
-    [criterion and sweep](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-criterion),
-    [share](FLOOR_RESONANT_RELATIONS.md#floor-rule-resonant-share).
+The closed steps and their results are in the
+[record of the chain](CHAIN_PROGRESS.md#the-record-of-the-closed-steps), which marks every step of the
+[generative chain](EMERGENT_ONTOLOGY.md#generative-chain) as closed, in progress or open. Steps 1 to 5
+belong to the earlier formalization and steps 6 to 34 to the floor rule
+set.
 
 **Open foundation.** A composite NFR needs one law under which different
 initial states reach a declared identity, recover or retain it after a
@@ -713,6 +750,45 @@ below is generated navigation.
 <a id="chapter-theory-floor-resonant-relations-md"></a>
 - [Relations that follow resonance in the floor rule set](FLOOR_RESONANT_RELATIONS.md)
 
+<a id="chapter-theory-floor-memory-and-operators-md"></a>
+- [Memory and the remaining operators in the floor rule set](FLOOR_MEMORY_AND_OPERATORS.md)
+
+<a id="chapter-theory-floor-rates-md"></a>
+- [Rates as a state of the floor rule set](FLOOR_RATES.md)
+
+<a id="chapter-theory-floor-time-md"></a>
+- [The times of the units of the floor rule set](FLOOR_TIME.md)
+
+<a id="chapter-theory-floor-windings-md"></a>
+- [The windings of the floor rule set](FLOOR_WINDINGS.md)
+
+<a id="chapter-theory-floor-currents-md"></a>
+- [The currents of turns of the floor rule set](FLOOR_CURRENTS.md)
+
+<a id="chapter-theory-floor-frequencies-md"></a>
+- [The frequencies of the answers of the floor rule set](FLOOR_FREQUENCIES.md)
+
+<a id="chapter-theory-floor-nearness-md"></a>
+- [The nearness of the floor rule set](FLOOR_NEARNESS.md)
+
+<a id="chapter-theory-floor-proportions-md"></a>
+- [The proportions of the floor rule set](FLOOR_PROPORTIONS.md)
+
+<a id="chapter-theory-floor-influence-md"></a>
+- [What bounds an influence in the floor rule set](FLOOR_INFLUENCE.md)
+
+<a id="chapter-theory-floor-history-md"></a>
+- [The history of a medium in the floor rule set](FLOOR_HISTORY.md)
+
+<a id="chapter-theory-floor-parts-md"></a>
+- [The parts of a medium as units in the floor rule set](FLOOR_PARTS.md)
+
+<a id="chapter-theory-floor-rules-md"></a>
+- [The rules that the floor rule set lacks](FLOOR_RULES.md)
+
+<a id="chapter-theory-floor-numbers-md"></a>
+- [The numbers that the floor rule set receives by hand](FLOOR_NUMBERS.md)
+
 ### Diagnostics and geometry
 
 <a id="chapter-theory-minimal-structural-degrees-md"></a>
@@ -819,8 +895,14 @@ below is generated navigation.
 <a id="chapter-theory-theory-to-execution-md"></a>
 - [Theory-to-execution map](THEORY_TO_EXECUTION.md)
 
+<a id="chapter-theory-chain-progress-md"></a>
+- [Progress along the generative chain](CHAIN_PROGRESS.md)
+
 <a id="chapter-theory-emergence-ledger-md"></a>
 - [Emergence ledger of the floor rule set](EMERGENCE_LEDGER.md)
+
+<a id="chapter-theory-floor-findings-md"></a>
+- [The findings of the floor rule set](FLOOR_FINDINGS.md)
 
 <a id="chapter-theory-bibliographic-methods-md"></a>
 - [Bibliographic methods for TNFR foundations](BIBLIOGRAPHIC_METHODS.md)

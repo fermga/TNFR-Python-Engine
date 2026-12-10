@@ -78,6 +78,19 @@ ownership. The catalog and compatibility routes below are generated.
 | [Emission at a local floor: rhythm, relations and reception](FLOOR_EMISSION_ORGANIZATION.md) | Maintained technical chapter |
 | [A floor on the pressure in the floor rule set](FLOOR_PRESSURE.md) | Maintained technical chapter |
 | [Relations that follow resonance in the floor rule set](FLOOR_RESONANT_RELATIONS.md) | Maintained technical chapter |
+| [Memory and the remaining operators in the floor rule set](FLOOR_MEMORY_AND_OPERATORS.md) | Maintained technical chapter |
+| [Rates as a state of the floor rule set](FLOOR_RATES.md) | Maintained technical chapter |
+| [The times of the units of the floor rule set](FLOOR_TIME.md) | Maintained technical chapter |
+| [The windings of the floor rule set](FLOOR_WINDINGS.md) | Maintained technical chapter |
+| [The currents of turns of the floor rule set](FLOOR_CURRENTS.md) | Maintained technical chapter |
+| [The frequencies of the answers of the floor rule set](FLOOR_FREQUENCIES.md) | Maintained technical chapter |
+| [The nearness of the floor rule set](FLOOR_NEARNESS.md) | Maintained technical chapter |
+| [The proportions of the floor rule set](FLOOR_PROPORTIONS.md) | Maintained technical chapter |
+| [What bounds an influence in the floor rule set](FLOOR_INFLUENCE.md) | Maintained technical chapter |
+| [The history of a medium in the floor rule set](FLOOR_HISTORY.md) | Maintained technical chapter |
+| [The parts of a medium as units in the floor rule set](FLOOR_PARTS.md) | Maintained technical chapter |
+| [The rules that the floor rule set lacks](FLOOR_RULES.md) | Maintained technical chapter |
+| [The numbers that the floor rule set receives by hand](FLOOR_NUMBERS.md) | Maintained technical chapter |
 
 ## Diagnostics and geometry
 
@@ -135,7 +148,9 @@ ownership. The catalog and compatibility routes below are generated.
 | Chapter | Source |
 | --- | --- |
 | [Theory-to-execution map](THEORY_TO_EXECUTION.md) | Maintained technical chapter |
+| [Progress along the generative chain](CHAIN_PROGRESS.md) | Maintained technical chapter |
 | [Emergence ledger of the floor rule set](EMERGENCE_LEDGER.md) | Maintained technical chapter |
+| [The findings of the floor rule set](FLOOR_FINDINGS.md) | Maintained technical chapter |
 | [Bibliographic methods for TNFR foundations](BIBLIOGRAPHIC_METHODS.md) | Maintained technical chapter |
 | [Bibliographic methods for the floor rule set](FLOOR_BIBLIOGRAPHIC_METHODS.md) | Maintained technical chapter |
 
