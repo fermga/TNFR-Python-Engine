@@ -621,7 +621,8 @@ and the [remesh](FLOOR_PARTS.md#floor-rule-parts-adopted) adds it. The
 study of the foundations of 2026-12-09 asked whether an exchange that
 kept that sum would make a part a unit of the law where the cut is not
 even. This look is step R2 of the
-[refoundation of the canon](CANON_REFOUNDATION.md). It takes the rule
+[refoundation of the canon](https://github.com/fermga/TNFR-Python-Engine/blob/482ac4ed1474316585e86f050dc87189a49d40df/theory/CANON_REFOUNDATION.md).
+It takes the rule
 that adds no number: a unit that did not emit rises as in the set, and
 the inverse rate that it sheds goes in equal parts to the emitters of
 its pairs. Every set of units then keeps the sum of its inverse rates

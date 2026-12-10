@@ -204,7 +204,8 @@ names them. The retired files are recoverable from the same commit
 On 2026-12-10, after the canon was refounded on the
 [pulse law](../../PULSE_FOUNDATIONS.md), the owner decided to retire by
 blocks the parts of the earlier formalization that the
-[refoundation plan](../../CANON_REFOUNDATION.md#refoundation-record) lists.
+[refoundation plan](https://github.com/fermga/TNFR-Python-Engine/blob/482ac4ed1474316585e86f050dc87189a49d40df/theory/CANON_REFOUNDATION.md#refoundation-record)
+lists.
 Each block leaves with its tests, and the plan records what was checked.
 
 The first block holds the adaptive services, supplied controllers that chose
@@ -234,6 +235,15 @@ telemetry emitter, four methods of the fluent SDK, thirty-two tuning
 constants and the test files that were their evidence. They proposed a
 strategy from configured scores, and no measured execution path applied one.
 The block is recoverable from the same commit.
+
+The plan closed on the same day, with two blocks retired and four kept for
+what consumes them
+([architecture](../../../ARCHITECTURE.md#earlier-formalization-retained)),
+and left the tree as its first lines said that it would. The file
+`theory/CANON_REFOUNDATION.md`, with the reasons, the pre-study, the record
+of its eighteen steps, the independent review and the closing
+verification, is recoverable from commit
+`482ac4ed1474316585e86f050dc87189a49d40df`.
 
 <a id="remesh-historical-claims"></a>
 ### REMESH claim ledger

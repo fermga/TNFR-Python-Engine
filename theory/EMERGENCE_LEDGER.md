@@ -9,8 +9,10 @@ and the leads are in the [findings](FLOOR_FINDINGS.md) of the set.
 
 On 2026-12-09 the owner decided that promotion as a refoundation of the
 canon: the set as it stands is its reference law
-([pulse foundations](PULSE_FOUNDATIONS.md)), and the
-[plan](CANON_REFOUNDATION.md) marks the steps of the refoundation.
+([pulse foundations](PULSE_FOUNDATIONS.md)). The refoundation closed on
+2026-12-10, and its
+[plan](https://github.com/fermga/TNFR-Python-Engine/blob/482ac4ed1474316585e86f050dc87189a49d40df/theory/CANON_REFOUNDATION.md),
+with the record of its steps, is in Git history.
 
 It selects nothing. The
 [research program](RESEARCH_PROGRAM.md#research-current-question) names the
@@ -57,7 +59,7 @@ Update this ledger when a question closes, as the
 | 2. Execution in the engine | The roles and the conductance law run on the engine's owners and agree with an independent model. | Done for short declared cases, each with an exact model as its expected side. The research laws execute the registered Emission at every event and, by option, Reception, Coupling, Expansion with Coherence, Silence, Dissonance and the advisory of Recursivity, under live grammar. The write of a relation, the memory, the gate, the exchange and the remesh are rules of those laws ([as executed](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-operators-as-executed)). Each chapter names its executed cases, and the [record of the chain](CHAIN_PROGRESS.md#the-record-of-the-closed-steps) lists them by step. Long runs and every declared table stay in the exact models. The exchange runs through registered stages that hold the configured rails of capacity, and since 2026-12-09 the preparation of the set declares no ceiling, by the owner's decision ([the law in the engine](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands)). Since the same day the law is the canonical package `tnfr.pulse`, with an entry that runs the set as it stands in a chart of its own and readers of what it does not store. |
 | 3. Operators and memory | Each of the thirteen operators and memory is integrated with a role, reduced by a proof or left outside with its reason. | Reopened by the owner on 2026-12-05 and done as asked then: the three operators left outside and memory are integrated by their function, each as a rule of a research law stated against its registered stage, which is not executed ([chapter](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-memory-reading)). They are a memory of emissions with the stage of a unit, the gate of Mutation, the write of Self-organization and the remesh of Recursivity. Read on the words of the law, the grammar admits the Mutation of the contract and the opening of a domain by Recursivity once Coherence and Dissonance execute as context, and of the write of Self-organization what follows a dissonance. Every operator has an account of what executes, what is a function given by a rule and what is reduced ([as executed](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-operators-as-executed)). On 2026-12-09 the write was adopted in its reading of proportions and the remesh with the steps of the exchange, and the making of a unit was not adopted. No rule that adds a free number is opened, and the latent stretch of Silence is admitted for a later selection in a form that adds none ([decided](FLOOR_RULES.md#floor-rule-survey-decided)). Decided with the refoundation of 2026-12-09: the canon does not take the grammar as a gate and reads it as the language of the law, on which it exercises one rule ([Proposition P3](PULSE_FOUNDATIONS.md#pulse-language)). Open: the words of the named occurrences on the set as it stands, and the points of the table of this stage. |
 | 4. Comparison with data | One frozen prediction is evaluated once against measurements, under P1 to P5. | Not started. The owner decided on 2026-12-03 that the operators, memory and the fundamentals come first. No system is chosen. One report of a measured population was read for what it measures, and no question consumes it. |
-| 5. Decision | The owner decides the promotion and what else is retired. | Decided by the owner on 2026-12-09, ahead of stage 4: the canon is refounded on the set, which becomes its reference law as it stands, with its premises named. The [plan of the refoundation](CANON_REFOUNDATION.md) marks its steps: the base, the canonical package, the readers, the owners in text and the public entry are done, and no module is left that nothing consumes. The blocks of the earlier formalization that have consumers wait for the owner. Stage 4 stays the owner's to open. |
+| 5. Decision | The owner decides the promotion and what else is retired. | Decided by the owner on 2026-12-09, ahead of stage 4: the canon is refounded on the set, which becomes its reference law as it stands, with its premises named. The refoundation closed on 2026-12-10 ([plan and record](https://github.com/fermga/TNFR-Python-Engine/blob/482ac4ed1474316585e86f050dc87189a49d40df/theory/CANON_REFOUNDATION.md)): the base, the canonical package, the readers, the owners in text and the public entry are done. Two parts of the earlier formalization left the tree, and four stay for what consumes them ([architecture](../ARCHITECTURE.md#earlier-formalization-retained)). Stage 4 stays the owner's to open. |
 
 ## Stage 1: robustness
 
@@ -668,12 +670,15 @@ before the comparison with data of stage 4, which stays the owner's to
 open, so the refounded canon is no more validated against measurements
 than the set is.
 
-The [plan of the refoundation](CANON_REFOUNDATION.md) holds the reasons,
-the pre-study and the steps. What else is retired is decided there block
-by block, under the retention policy: imports, public consumers and
-evidence bindings are checked first, and the record of the four pillars
-and the five earlier milestones stays a result of the earlier
-formalization until the owner says otherwise.
+The [plan of the refoundation](https://github.com/fermga/TNFR-Python-Engine/blob/482ac4ed1474316585e86f050dc87189a49d40df/theory/CANON_REFOUNDATION.md),
+closed on 2026-12-10, holds the reasons, the pre-study and the record of
+its steps. What else was retired was decided there block by block, under
+the retention policy, after the imports, the public consumers and the
+evidence bindings of each block were checked: the adaptive services and
+the package of engines left, and the rest stays for what consumes it
+([architecture](../ARCHITECTURE.md#earlier-formalization-retained)). The
+record of the four pillars and the five earlier milestones stays a result
+of the earlier formalization.
 
 <a id="ledger-chain"></a>
 ## Where the set stands on the generative chain

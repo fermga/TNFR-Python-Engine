@@ -792,7 +792,7 @@ function of its own constants.
 ### The second-order branch of the founding document
 
 Read on 2026-12-09 for the
-[refoundation of the canon](CANON_REFOUNDATION.md#refoundation-prestudy),
+[refoundation of the canon](https://github.com/fermga/TNFR-Python-Engine/blob/482ac4ed1474316585e86f050dc87189a49d40df/theory/CANON_REFOUNDATION.md#refoundation-prestudy),
 to see whether another base of the founding document would change the one
 that the refoundation takes. Page numbers are the printed ones.
 

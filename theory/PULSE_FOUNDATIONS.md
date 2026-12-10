@@ -2,7 +2,8 @@
 
 <a id="pulse-status"></a>
 **Status.** This chapter is the base of the canon since 2026-12-09, when
-the owner decided its [refoundation](CANON_REFOUNDATION.md). It states what
+the owner decided its [refoundation](https://github.com/fermga/TNFR-Python-Engine/blob/482ac4ed1474316585e86f050dc87189a49d40df/theory/CANON_REFOUNDATION.md).
+It states what
 is primary, the law, the nodal balance and what is read from them. The law
 is the [floor rule set as it stands](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands),
 and the chapters of that line keep its rules, its proofs and its readings.

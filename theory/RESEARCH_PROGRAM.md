@@ -206,31 +206,10 @@ For the selected question:
 
 <!-- research-activity: foundations -->
 
-**Current task.** The refoundation of the canon, which the owner decided
-on 2026-12-09 after a study of the foundations. The canon is written on
-the earlier formalization, and the floor rule set stands closer to the
-founding document than that formalization does: a nodal equation that
-balances events, a phase that is the stage of a unit, relations that
-resonance writes and operators that occur under local conditions. The
-[plan](CANON_REFOUNDATION.md) holds the reasons, the pre-study and the
-steps, and marks each step as it closes. The refoundation makes the set
-the reference law of the canon as it stands, with its premises named. It
-validates nothing against measurements and withdraws no theorem of the
-earlier formalization, which holds for its models. It answers to the first
-link of the chain, and two of its steps bear on obligations: what an
-exchange conserves, on E1, E8 and E10, and coherence read on relations,
-on E2 and E6. It hands the later steps one base on which every question
-of the record is stated. Its state on 2026-12-09: the base, the canonical
-package `tnfr.pulse`, the readers, the owners in text and the public
-entry are done. No module is left that nothing consumes, and the blocks
-of the earlier formalization that have consumers, with the pillar
-records, wait for the owner. It named three needs that it does not meet:
-a kernel of the law that the engine owns, the words of the named
-occurrences on the set as it stands, and a declared reading of the
-coherence of a medium at rest.
-
-**The question that waits.** Selected on 2026-12-09 at the closing of
-step 36, and not started: whether one tolerance can stand for three. The
+**Current question.** Selected on 2026-12-09 at the closing of
+step 36, and not started: whether one tolerance can stand for three. It
+waited while the canon was refounded, and it is the one active question
+again since 2026-12-10. The
 [reading of the numbers](FLOOR_NUMBERS.md#floor-rule-numbers-outcome)
 that the owner asked found that three of the four numbers that the set
 receives by hand are each a tolerance of a rate: the rise of the
@@ -249,6 +228,23 @@ of a step tied as well.
 It answers to obligation E10, with E2. It hands the later steps either
 a set with two numbers fewer, whose adoption is then a decision, or the
 statement that the three tolerances of the set cannot be one.
+
+**The base on which the question is stated.** The owner decided the
+refoundation of the canon on 2026-12-09, after a study of the foundations,
+and it closed on 2026-12-10 ([step 38](CHAIN_PROGRESS.md#step-38)). The
+[pulse foundations](PULSE_FOUNDATIONS.md) are the base of the canon: a
+nodal equation that balances events, a phase that is the stage of a unit,
+relations that resonance writes and operators that occur under local
+conditions. The floor rule set is the reference law of the canon as it
+stands, with its premises named, in the package `tnfr.pulse`. Nothing in
+it is validated against measurements, and no theorem of the earlier
+formalization is withdrawn: each holds for its model. Two parts of that
+formalization left the tree, and four stay for what consumes them
+([architecture](../ARCHITECTURE.md#earlier-formalization-retained)). The
+refoundation answered to the first link of the chain. It named three
+needs that it did not meet, and none of them is selected: a kernel of the
+law that the engine owns, the words of the named occurrences on the set
+as it stands, and a declared reading of the coherence of a medium at rest.
 
 The set that the question reads is stated in
 [the set as it stands](FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands):
@@ -303,8 +299,9 @@ glossary and the pillar evidence stay
 their status and the open points, and it selects nothing. The
 [record of the chain](CHAIN_PROGRESS.md) holds what each step found.
 On 2026-12-09 the owner decided the promotion as a
-[refoundation of the canon](CANON_REFOUNDATION.md), ahead of the
-comparison with data, which stays the owner's to open.
+[refoundation of the canon](CHAIN_PROGRESS.md#step-38), closed on
+2026-12-10, ahead of the comparison with data, which stays the owner's to
+open.
 
 **Why this question.** Steps 13 to 34 of the [record](CHAIN_PROGRESS.md#the-record-of-the-closed-steps)
 are those on the memory of a unit, the three operators left outside,
@@ -933,9 +930,6 @@ below is generated navigation.
 
 <a id="chapter-theory-chain-progress-md"></a>
 - [Progress along the generative chain](CHAIN_PROGRESS.md)
-
-<a id="chapter-theory-canon-refoundation-md"></a>
-- [Refoundation of the canon: plan and record](CANON_REFOUNDATION.md)
 
 <a id="chapter-theory-emergence-ledger-md"></a>
 - [Emergence ledger of the floor rule set](EMERGENCE_LEDGER.md)

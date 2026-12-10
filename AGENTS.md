@@ -25,8 +25,10 @@ is compared with data. The earlier formalization, which is the general
 operator runtime with its selector, its stored phase and its pressure of
 several channels, and the native relational flow, is a set of declared
 models. Their theorems hold for those models and are not canonical
-dynamics. While the [refoundation plan] is open, read its table before
-changing an owner of the canon.
+dynamics. The refoundation closed on 2026-12-10 and its
+[refoundation record] is in Git history. The [retained parts] of the earlier
+formalization stay while a retained owner, the published interface or the
+pillar evidence consumes them.
 
 The [matter-emergence hypothesis] asks whether persistent organizations under
 one justified complete dynamics can account for observed physical properties.
@@ -512,7 +514,8 @@ Detailed admission and verification belong to the linked contracts.
 [nodal balance]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/PULSE_FOUNDATIONS.md#pulse-nodal-balance
 [the set as it stands]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/FLOOR_EMISSION_ORGANIZATION.md#floor-rule-set-as-it-stands
 [operators as executed]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/FLOOR_EMISSION_ORGANIZATION.md#floor-rule-operators-as-executed
-[refoundation plan]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/CANON_REFOUNDATION.md
+[refoundation record]: https://github.com/fermga/TNFR-Python-Engine/blob/482ac4ed1474316585e86f050dc87189a49d40df/theory/CANON_REFOUNDATION.md
+[retained parts]: https://github.com/fermga/TNFR-Python-Engine/blob/main/ARCHITECTURE.md#earlier-formalization-retained
 [form foundation]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/FUNDAMENTAL_THEORY.md
 [parameter foundation]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/NODAL_PARAMETER_FOUNDATIONS.md
 [NFR ontology]: https://github.com/fermga/TNFR-Python-Engine/blob/main/theory/EMERGENT_ONTOLOGY.md
