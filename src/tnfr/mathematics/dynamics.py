@@ -18,10 +18,19 @@ from .backend import MathematicsBackend, ensure_array, ensure_numpy, get_backend
 from .spaces import HilbertSpace
 from .unified_numerical import TNFRValueError, np
 
-try:  # pragma: no cover - optional SciPy dependency
-    from scipy.linalg import expm as _scipy_expm  # type: ignore
-except Exception:  # pragma: no cover - SciPy not installed
-    _scipy_expm = None
+
+def _scipy_expm(argument: Any) -> Any:
+    """SciPy's matrix exponential, imported at its first use.
+
+    SciPy is a dependency of the package. Importing ``scipy.linalg`` takes
+    about a fifth of the time of ``import tnfr``, and only an engine that
+    is asked for this route calls it. A test that sets this name to
+    ``None`` reads the engines as they are without SciPy.
+    """
+    from scipy.linalg import expm
+
+    return expm(argument)
+
 
 __all__ = ["MathematicalDynamicsEngine", "ContractiveDynamicsEngine"]
 

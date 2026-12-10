@@ -9,7 +9,6 @@ edge artifacts in sync with ΔNFR driven updates.
 
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import logging
 import pickle
@@ -1338,10 +1337,15 @@ def ensure_node_offset_map(G: GraphLike) -> dict[NodeId, int]:
 
 def _offset_scope_owner() -> tuple[int, Any]:
     """Keep a synchronous scope local even when an async context is copied."""
-    try:
-        task = asyncio.current_task()
-    except RuntimeError:
-        task = None
+    # A task exists only where asyncio is loaded: the package does not
+    # import it to ask.
+    loaded = sys.modules.get("asyncio")
+    task = None
+    if loaded is not None:
+        try:
+            task = loaded.current_task()
+        except RuntimeError:
+            task = None
     return threading.get_ident(), task
 
 
