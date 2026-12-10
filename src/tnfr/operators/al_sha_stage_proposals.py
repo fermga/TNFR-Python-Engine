@@ -30,8 +30,11 @@ from typing import Any
 from .._exact_time import finite_represented_real
 from ..alias import get_attr, set_attr_str
 from ..constants.aliases import ALIAS_EMISSION_TIMESTAMP, ALIAS_EPI, ALIAS_VF
-from ..constants.canonical import COUPLING_GENTLE, SHA_VF_FACTOR
-from ..dynamics.feedback import StructuralFeedbackLoop
+from ..constants.canonical import (
+    COUPLING_GENTLE,
+    SHA_VF_FACTOR,
+    SILENCE_EPI_DRIFT_TOLERANCE,
+)
 from ..errors import TNFRValueError
 from ..types import Glyph, TNFRGraph
 from ._argument_validation import finite_real, strict_bool
@@ -173,9 +176,7 @@ def _emission_lifecycle_fields(
             )
             is_initial = abs(preserved_epi) < 1e-6
             tolerance = (
-                StructuralFeedbackLoop.EPI_THRESHOLD
-                if is_initial
-                else 0.01 * abs(preserved_epi)
+                SILENCE_EPI_DRIFT_TOLERANCE if is_initial else 0.01 * abs(preserved_epi)
             )
             if epi_drift > tolerance:
                 node_type = "initial" if is_initial else "established"

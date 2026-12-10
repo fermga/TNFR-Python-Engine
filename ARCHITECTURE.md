@@ -83,7 +83,6 @@ owns these mathematical obligations.
 | Archived-source drift | [`research/frozen_source.py`](src/tnfr/research/frozen_source.py); names archived members a working tree no longer reproduces modulo CRLF/LF, without restoring a revision or certifying a runtime |
 | Model-specific research instruments | [Theory-to-execution map](theory/THEORY_TO_EXECUTION.md) connects model-specific claims, instruments and tests |
 | Configured validation orchestration | [`validation/validator.py`](src/tnfr/validation/validator.py); fresh checks, shared input/precondition owners and explicit runtime clamp effects |
-| Manifest graph transport | [`engines/manifest.py`](src/tnfr/engines/manifest.py); strict v1 records for the supported finite JSON state subset |
 | Buffered event storage | [`telemetry/unified_telemetry_system.py`](src/tnfr/telemetry/unified_telemetry_system.py); shared capture/flush path using `utils.io` atomic writes |
 
 These are implementation responsibilities. The [documentation ownership map](docs/README.md)
@@ -349,18 +348,18 @@ boundaries.
 ### What the reference law consumes
 
 A package that the law imports is not a package that the law uses: the
-initializer of a package imports the whole package, so the modules of the law
-import 272 of the 472 source modules. A profile taken on 2026-12-09 over a run
-of the set as it stands on three units, a declared study, a remesh of four
-units and every reader found code executing in 73 of them. That measure
-classifies the tree.
+initializer of a package imports the whole package. On 2026-12-09 the modules
+of the law imported 272 of the 472 source modules of that day, and a profile
+over a run of the set as it stands on three units, a declared study, a remesh
+of four units and every reader found code executing in 73 of them. That
+measure classifies the tree.
 
 | Class | Owners | What it is |
 | --- | --- | --- |
 | Reference law | `tnfr.pulse` | The law, its numbers, its readers and its declared study. |
 | Engine under the law | `tnfr.operators`: the atomic stages, the registry, the factor and stage contracts, the checks of the grammar and the rails of capacity, 21 modules. `tnfr.dynamics`: the pressure owner, the integrators and the nodal arithmetic, 6 modules. `tnfr.metrics`: the shared kernels of phase affinity and trigonometry, 6 modules. `tnfr.mathematics`: weighted sums and neighbor differences, 8 modules. `tnfr.utils`, `tnfr.config`, `tnfr.alias`, `tnfr.types`, `tnfr._exact_time` and the other owners of admission. | What executes in a run of the law: admitted values, the pressure with its form term alone, the shared kernel, the registered stages and the live grammar. |
 | Instruments | The fields and diagnostics of `tnfr.physics`, the read-outs of `tnfr.metrics`, `tnfr.validation`, `tnfr.telemetry` and the evidence infrastructure of `tnfr.research`. | Readers of stored state or of records. None executes in the law, and none is a law. |
-| Earlier formalization | The general operator runtime: `dynamics/runtime.py`, `dynamics/selectors.py` with `selector.py`, `dynamics/coordination.py`, `dynamics/adaptation.py`, the Sense Index, the feedback, homeostasis, learning and metabolism services and `tnfr.engines`. Its public interfaces: `tnfr.sdk` and the commands `run`, `sequence`, `metrics` and `network`. The native relational flow: `dynamics/relational.py` and the relational modules of `tnfr.physics`, with the pillar evidence that binds them. | Declared models with their instruments. Their theorems hold for them, and they are not canonical dynamics. Each stays while a retained result, a public interface or a pillar record consumes it, and says in its own text what it is. |
+| Earlier formalization | The general operator runtime: `dynamics/runtime.py`, `dynamics/selectors.py` with `selector.py`, `dynamics/coordination.py`, `dynamics/adaptation.py` and the Sense Index. Its public interfaces: `tnfr.sdk` and the commands `run`, `sequence`, `metrics` and `network`. The native relational flow: `dynamics/relational.py` and the relational modules of `tnfr.physics`, with the pillar evidence that binds them. | Declared models with their instruments. Their theorems hold for them, and they are not canonical dynamics. Each stays while a retained result, a public interface or a pillar record consumes it, and says in its own text what it is. |
 | Research options | `research/floor_assembly.py`, `research/floor_history.py` and the options of the modules of the law beyond the set. | Rules that the set as it stands does not hold. |
 
 ### Foundations
@@ -398,7 +397,8 @@ classifies the tree.
 - `tnfr.operators` implements the fixed 13-operator catalog, contracts,
   grammar, preconditions, postconditions, and sequence execution.
 - `tnfr.dynamics` computes `Delta NFR`, integrates the nodal equation, and owns
-  adaptive evolution services.
+  the step, the selector and the capacity adaptation of the general operator
+  runtime.
 - `tnfr.physics` computes fields and mathematically scoped diagnostics.
 - `tnfr.metrics` owns shared constitutive and telemetry kernels.
 
@@ -416,8 +416,6 @@ classifies the tree.
 - `tnfr.tools` generates operator sequences for a declared goal and holds
   their domain templates. It validates every sequence with the shared
   grammar.
-- `tnfr.engines` groups self-optimization advisories, pattern discovery and
-  computation services that build on the canonical core.
 
 ### Research modules
 
@@ -531,33 +529,6 @@ backend suite. The repository does not currently contain a dedicated
 `TNFRGPUEngine`; backend availability alone is not evidence of CUDA acceleration
 or a performance guarantee. Any future GPU claim requires an implementation,
 hardware metadata, reproducible benchmark inputs, and recorded results.
-
-## Self-optimization
-
-Self-optimization analyzes telemetry and chooses bounded actions through the
-implemented engine and SDK paths. It is an adaptive strategy layer. The current
-implementation does not expose a general structural-manifold gradient, so it
-must not be documented as a proved gradient-descent method. Its operational
-parameters live in `tnfr.constants.operational`.
-
-Registered strategy tokens and explicit legacy hints resolve to computation
-services. An explicit service request is preserved even outside automatic
-size/density preferences; the service admits or rejects its actual domain.
-Automatic selection stays within its available candidates. Learning records
-the executed strategy, while reports retain the requested strategy separately.
-Timing history and configured scores select candidates, not a globally optimal
-algorithm or an emergent TNFR evolution law.
-
-Manifest graph decoding admits the declared v1 record fields and copies finite
-JSON attributes. Unknown fields and pair-list attributes reject instead of
-being discarded or collapsed. The execution script reads manifest, summary
-and partition JSON through the SDK's strict decoder before graph construction.
-This preserves supported state transport; it does not restore arbitrary
-callbacks, backend/RNG objects or a complete runtime checkpoint.
-The [script contracts](scripts/README.md#reproducibility-and-research) apply
-the same JSON admission and atomic report writing to recovery, replay metadata
-and mapped regression suites. A file-list digest does not authenticate file
-contents; a passing mapped suite does not measure a recommendation's effect.
 
 ## Event storage
 

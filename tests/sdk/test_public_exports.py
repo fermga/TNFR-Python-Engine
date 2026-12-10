@@ -40,10 +40,10 @@ from pathlib import Path
 import tnfr
 import tnfr.sdk as sdk
 assert Path(tnfr.__file__).resolve() == Path(sys.argv[1]), tnfr.__file__
-owners = ('tnfr.sdk.study', 'tnfr.sdk.simple', 'tnfr.sdk.fluent', 'tnfr.sdk.self_opt')
+owners = ('tnfr.sdk.study', 'tnfr.sdk.simple', 'tnfr.sdk.fluent')
 assert not any(name in sys.modules for name in owners)
 assert sdk.StudySpec is __import__('tnfr.sdk.study', fromlist=['StudySpec']).StudySpec
-assert 'tnfr.sdk.self_opt' not in sys.modules
+assert 'tnfr.sdk.fluent' not in sys.modules
 """
     result = subprocess.run(
         [

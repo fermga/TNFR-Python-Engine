@@ -897,28 +897,7 @@ if alerts["alerts_detected"]:
 The historical helper name and `violations_*` keys remain for compatibility;
 those fields are always false/empty because the helper does not assess grammar.
 
-### 12.2 Self-Optimization via Conservation Monitoring
-
-The `ConservationTracker` can inform the self-optimizing engine:
-
-1. **Monitor** finite balance quality during optimization.
-2. **Flag** intervals for review when residuals rise.
-3. **Diagnose** the cause from topology, sources, discretization and actual
-   operator history.
-4. **Select** any structural operator only after its own contract and grammar
-   context justify it.
-
-The SDK exposes the sampled mapping as `balance_feedback` while retaining
-`conservation_feedback` as an alias. Review prompts are available through
-`balance_alert_reviews`; they remain outside `recommended_strategies`, so a
-balance alert cannot become an executable optimization choice.
-`balance_sample_count = 0` suppresses balance, charge and candidate-energy
-reviews because no observed interval exists; operator-postcondition alerts
-remain independently reportable. The optimizer compares the mean absolute
-charge drift per sampled interval; cumulative drift remains available under
-`total_structural_charge_drift` and the legacy `charge_drift` key.
-
-### 12.3 Network Health Telemetry
+### 12.2 Network Health Telemetry
 
 Balance quality is a normalized finite-residual score. Selected operational
 bands may be used for dashboards, but they are not canonical coherence bands:
@@ -927,7 +906,7 @@ bands may be used for dashboards, but they are not canonical coherence bands:
 - $0.5 < q < 0.9$: intermediate RMS residual
 - $q < 0.5$: RMS residual greater than one in the chosen units
 
-### 12.4 Diagnostic associations
+### 12.3 Diagnostic associations
 
 The sector decomposition locates which measured channel dominates:
 
@@ -938,7 +917,7 @@ The sector decomposition locates which measured channel dominates:
 
 No sector pattern uniquely identifies a U-rule failure.
 
-### 12.5 Operator-Tetrad Fingerprinting
+### 12.4 Operator-Tetrad Fingerprinting
 
 The **operator-tetrad fingerprint matrix**
 ([example 37](../examples/02_physics_regimes/37_operator_tetrad_synergy.py))
@@ -1066,8 +1045,6 @@ alerts = net.balance_alerts(dt=1.0) # residual alerts, no grammar verdict
 - `src/tnfr/physics/conservation.py` — structural-balance diagnostics and restricted helpers
 - `src/tnfr/physics/integrity.py` — operator postconditions plus finite monitor alerts
 - `src/tnfr/sdk/simple.py` — scoped `ConservationReport` and balance-alert API
-- `src/tnfr/dynamics/self_optimizing_engine.py` — review-only consumption of
-  balance and candidate-energy feedback
 
 ---
 

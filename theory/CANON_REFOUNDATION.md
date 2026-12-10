@@ -196,7 +196,7 @@ A step is done when its last column holds and the checks named in
 | R12 | Program, record and ledger | The program, the record of the chain, the ledger and the findings say where the work stands at the close. | All | Done, 2026-12-09, for the state reached |
 | R13 | The public entry | The SDK and the command line run the law, with one example and its guide. | Link 1 | Done, 2026-12-09 |
 | R14 | Every engine owner classified | The architecture marks each package as canonical, instrument, earlier formalization or unconsumed, and the owners of the earlier formalization say so in their own text. | All | Done, 2026-12-09 |
-| R15 | Retirement by blocks | Each block of the earlier formalization that nothing canonical consumes leaves with its tests and its recovery record, after its imports, public consumers and evidence bindings are checked. The pillar records wait for the owner's word. | All | Checked, 2026-12-09: no module is left that nothing consumes. Six blocks with consumers wait for the owner |
+| R15 | Retirement by blocks | Each block of the earlier formalization that nothing canonical consumes leaves with its tests and its recovery record, after its imports, public consumers and evidence bindings are checked. The pillar records wait for the owner's word. | All | In progress. Checked, 2026-12-09: no module is left that nothing consumes. The owner asked for the retirement by blocks on 2026-12-10. Blocks 1 and 2 of 6 retired, 2026-12-10. The other four hang on blocks 5 and 6, whose conditions are the owner's |
 | R16 | Closing verification | The routine gate, the suites outside it, the documentation gate and the strict site pass on the final tree, and this plan is retired. | All | Run on 2026-12-09 for the state reached. The plan stays open with R15 |
 | R17 | The place of `pi`, asked by the owner on 2026-12-09 while the plan ran | The statement of the foundations says what the constants of the law are, where `pi` enters it and the earlier formalization, and what would make it a result. | E10 | Done, 2026-12-09: no constant of the law |
 
@@ -461,7 +461,7 @@ records the decision of its last stage and closes the open point of its
 third: the canon does not take the grammar as a gate. The main chapter of
 the line opens with the set as the reference law.
 
-### R15. Retirement by blocks (2026-12-09)
+### R15. Retirement by blocks (2026-12-09, in progress)
 
 - *Checked.* Of the 401 source modules that the law does not execute,
   every one has an importer besides the initializer of its package, or a
@@ -482,6 +482,80 @@ the line opens with the set as the reference law.
 
 - *Left to the owner.* Each block is a decision with a cost, on a
   published interface or on recorded evidence, and none was retired.
+- *The owner's word, 2026-12-10.* After the independent review and the
+  publication of the work, as the merge
+  `3c0e49ebdad586c0d615599e181f1001606a31f8`, the owner asked for the
+  retirement by blocks. The order is that of the table, the smallest
+  published surface first. Each block is recorded here when it closes,
+  with its [recovery record](research/archive/README.md#earlier-formalization-2026-12-10).
+  The retention policy names the pillar evidence among what the tree
+  keeps, so the owner is asked about it before the last block.
+- *Block 1, the adaptive services, retired on 2026-12-10.* Six modules and
+  their five stubs left `src/tnfr/`: the feedback loop, the homeostasis,
+  the learning system, the metabolism and the adaptive selector of
+  sequences in `dynamics/`, and the facade that joined them in `sdk/`.
+  With them left their four classes and the submodule `metabolism` in
+  `tnfr.dynamics`, `TNFRAdaptiveSystem` in `tnfr.sdk`, six constants that
+  only the feedback loop read, and three test files with 96 tests. One
+  stage module of the law read the form threshold of the feedback loop as
+  the tolerance of its latency check of Emission: it now reads the same
+  value under its own name, `SILENCE_EPI_DRIFT_TOLERANCE`. A test of the
+  threshold of Self-organization compared a helper of the retired
+  metabolism with the shared resolver, and keeps its other two callers.
+  *Checked before:* the importers of the six modules, the lazy map of the
+  SDK, the stubs, and the manifests under `docs/assets` and `artifacts`
+  that list the facade with a digest, which are inventories of past
+  freezes whose bytes the tree no longer held. `tnfr.operators.metabolism`,
+  the shared signals of Self-organization, is another module and stays.
+  The count of the [constants](PULSE_FOUNDATIONS.md#pulse-constants) is now
+  38 of 62 names in `pi`, in 21 values.
+  *Verified.* The routine gate, run alone: 15,758 passed and 196 skipped,
+  the 96 retired tests fewer. The whole tree collects 22,298 tests.
+  `flake8`, the type check of the 469 modules, the documentation gate and
+  its 6,186 references pass.
+- *Block 2, `tnfr.engines` and the self-optimizing engine, retired on
+  2026-12-10.* The block was wider than its row said. With the package
+  left the four modules of `dynamics/` that only it imported (the spectral
+  graph-dynamics engine, the nodal optimizer, the optimization
+  orchestrator and the unified backend), the helpers of `sdk/self_opt.py`,
+  two scripts with their test data and their two targets of `make`, and
+  thirty-two tuning constants: sixteen source modules and about 7,600
+  lines. Five owners that stay were changed. The field owner loses its
+  three advisory functions and an alias that nothing read. The telemetry
+  emitter loses its optional analysis. The fluent SDK loses four methods.
+  The simple SDK keeps `Network.auto_optimize`, which never used the
+  engine, and its reports no longer carry the feature `optimization`. The
+  canonical integrator keeps its option `use_gpu`: it runs the configured
+  backend, falls back to NumPy when that fails and names the one that
+  produced the result, which a new test holds on its three cases.
+  Sixteen test files left, and four shared ones keep the cases of what
+  stays. *Checked before:* the import closure of the block, the consumers
+  of each of its names in the tests, the scripts, the examples and the
+  documents, and the test paths of the routine gate. The caches of
+  `dynamics/` and the phase model stay: other owners import them.
+  *Verified.* The routine gate, run alone: 15,361 passed and 196 skipped.
+  The suites outside it: 7,972 passed and 141 skipped, the seven retired
+  tests of `tests/physics` fewer. The whole tree collects 21,897 tests.
+  `flake8`, the type check of the 453 modules, `black` and `isort` on the
+  whole tree, the documentation gate and its 6,182 references pass.
+- *What the other four blocks hang on, checked on 2026-12-10.* The import
+  closure and the links of each block were read before touching it, and
+  the table above lists the blocks in an order that cannot be followed.
+  Block 3 holds thirteen modules of study mechanisms. The selector of
+  block 5, `dynamics/selectors.py`, imports six of them, the Mutation
+  gate, its stage kernel, its operator and the network stage import the
+  trigger of operator growth, and the pressure crossing imports the
+  selection of Dissonance: the block cannot leave before the selector.
+  Block 4 holds ten chapters. The parameter foundation cites the four on
+  form and phase 64 times and takes derivations from them. Other modules
+  of `tnfr.physics` and one of `tnfr.research` import the forced support
+  and the realization of a forcing. The chapter on capacity and
+  localization cites the one on cycle support. So the order is the
+  consumers first, blocks 5 and 6, and then what they consume, blocks 3
+  and 4. Block 5 asks that the SDK lead with the reference law and a
+  release that breaks the published interface, and block 6 touches the
+  pillar evidence. The retirement stops here until the owner decides on
+  those two.
 
 ### R16. Verification of the state reached (2026-12-10)
 
@@ -537,6 +611,16 @@ eight points was reproduced before it was acted on.
   of the 68 besides `PI` itself.
 - *Not read by the reviewer.* The two large modules of the law, which
   moved unchanged and which 867 tests hold, and the test files.
+- *After publication.* The workflows of the published commit failed on
+  three test files of the line, none of them part of the refoundation.
+  One had its imports out of order: the format check had been run on the
+  changed source and not on the whole tree. Two compared floats exactly:
+  the clocks of two laws that take different routes through the same
+  arithmetic, and a time that is zero up to rounding. They hold to the
+  last bit on the machine of the gates and differ by parts in ten to the
+  sixteen on two of the four interpreters of the workflow. The three are
+  corrected in the tree, with a tolerance of one part in ten to the
+  twelve, and wait for a commit.
 - *Verified after the fixes.* The routine gate, run alone: 15,854 passed
   and 196 skipped, four tests more than at R16. The whole tree collects
   22,394 tests. The 59 tests of the package and of the command pass with

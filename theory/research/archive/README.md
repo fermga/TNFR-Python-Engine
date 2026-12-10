@@ -200,6 +200,41 @@ because a guide, a contract, a chapter, a linked test or the distribution check
 names them. The retired files are recoverable from the same commit
 `984bdd57ad7477991e1181bb669f63a24d1f47e1`.
 
+<a id="earlier-formalization-2026-12-10"></a>
+On 2026-12-10, after the canon was refounded on the
+[pulse law](../../PULSE_FOUNDATIONS.md), the owner decided to retire by
+blocks the parts of the earlier formalization that the
+[refoundation plan](../../CANON_REFOUNDATION.md#refoundation-record) lists.
+Each block leaves with its tests, and the plan records what was checked.
+
+The first block holds the adaptive services, supplied controllers that chose
+an operator or a word for one node from configured thresholds: the feedback
+loop, the homeostasis, the learning system, the metabolism and the adaptive
+selector of sequences (`dynamics/feedback.py`, `dynamics/homeostasis.py`,
+`dynamics/learning.py`, `dynamics/metabolism.py` and
+`dynamics/adaptive_sequences.py` under `src/tnfr/`) with the facade that
+joined them (`sdk/adaptive_system.py`), their names in `tnfr.dynamics` and
+`tnfr.sdk`, six constants that only the feedback loop read and three test
+files. They are recoverable from commit
+`3c0e49ebdad586c0d615599e181f1001606a31f8`:
+
+```sh
+git show 3c0e49ebdad5:<path> > <file>
+```
+
+The second block holds the package `src/tnfr/engines/` and what served it
+alone: the self-optimizing engine, the spectral graph-dynamics engine, the
+nodal optimizer, the optimization orchestrator and the unified backend of
+`src/tnfr/dynamics/` (`self_optimizing_engine.py`, `fft_engine.py`,
+`nodal_optimizer.py`, `optimization_orchestrator.py` and
+`unified_backend.py`), the SDK helpers of `src/tnfr/sdk/self_opt.py`, the
+scripts `run_self_optimization.py` and `run_self_opt_validation.py` with
+their test data, the advisory functions of the field owner and of the
+telemetry emitter, four methods of the fluent SDK, thirty-two tuning
+constants and the test files that were their evidence. They proposed a
+strategy from configured scores, and no measured execution path applied one.
+The block is recoverable from the same commit.
+
 <a id="remesh-historical-claims"></a>
 ### REMESH claim ledger
 

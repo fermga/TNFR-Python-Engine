@@ -43,7 +43,6 @@ _EXPORT_GROUPS = {
     ),
     ".templates": ("TNFRTemplates",),
     ".builders": ("TNFRExperimentBuilder",),
-    ".adaptive_system": ("TNFRAdaptiveSystem",),
     ".utils": (
         "compare_networks",
         "compute_network_statistics",
@@ -51,12 +50,6 @@ _EXPORT_GROUPS = {
         "import_from_json",
         "format_comparison_table",
         "suggest_sequence_for_goal",
-    ),
-    ".self_opt": (
-        "run_partition_self_optimization",
-        "run_pattern_discovery_optimization",
-        "run_fractal_partition_optimization",
-        "run_batch_certificate_optimization",
     ),
 }
 _EXPORT_MODULES = {

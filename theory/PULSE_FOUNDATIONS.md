@@ -469,10 +469,10 @@ in it in three places, and none is a constant of its dynamics.
 3. *One supplied number.* The rise of the exchange stands at its
    registered value, `1 + 1/(4 pi)`, a selected fraction.
 
-Besides `PI` itself, the earlier formalization writes 44 of the 68
+Besides `PI` itself, the earlier formalization writes 38 of the 62
 registered names of its
 [constants](../src/tnfr/constants/canonical.py) as expressions in `pi`, in
-22 values, and that module says of them that a policy written as a
+21 values, and that module says of them that a policy written as a
 fraction of `pi` is no derivation. The reduction to `pi` gave those values
 one symbol and left each of them a choice: the form of an expression and
 the place where it is used are selected. The symmetries of a law count its

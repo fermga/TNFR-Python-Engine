@@ -1,7 +1,7 @@
 """Tests for TNFR operator-contract monitoring and finite-step alerts.
 
 Validates the real-time diagnostic bridge between:
-  conservation.py → integrity.py → definitions_base.py → self_optimizing_engine.py
+  conservation.py → integrity.py → definitions_base.py
 
 Tests verify:
 1. MonitorMode semantics: OFF, OBSERVE, ENFORCE

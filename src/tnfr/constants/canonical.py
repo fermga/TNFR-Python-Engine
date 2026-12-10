@@ -231,25 +231,11 @@ REMESH_SIMILARITY_THRESHOLD_CANONICAL = UM_COMPAT_THRESHOLD  # π/(π+1) ≈ 0.7
 # Optimization-orchestrator, multi-modal-cache, and FFT-arithmetic knobs
 # (operational) → moved to tnfr.constants.operational (audit 2026).
 
-# Structural Feedback Loop Constants (homeostatic regulation)
-# These replace inline magic numbers in dynamics/feedback.py. The control
-# tolerances and rates are π-fractions on the coupling ladder (1/(2π), 1/(4π),
-# 1/(8π)); the target coherence is the high-coherence gate π/(π+1).
-FEEDBACK_COHERENCE_TOL_LOW = (
-    COUPLING_MODERATE  # 1/(2π) ≈ 0.159 (low coherence tolerance)
-)
-FEEDBACK_COHERENCE_TOL_HIGH = (
-    COUPLING_GENTLE  # 1/(4π) ≈ 0.0796 (high coherence tolerance)
-)
-FEEDBACK_DNFR_THRESHOLD = math.sqrt(
-    FEEDBACK_COHERENCE_TOL_LOW * FEEDBACK_COHERENCE_TOL_HIGH
-)  # √(1/(2π)·1/(4π)) = 1/(2π√2) ≈ 0.1125
-FEEDBACK_EPI_THRESHOLD = 1.0 / 3.0  # 1/3 EPI threshold (tunable)
-FEEDBACK_TARGET_COHERENCE = UM_COMPAT_THRESHOLD  # π/(π+1) ≈ 0.7585 (target coherence)
-FEEDBACK_TAU_ADAPTIVE = COUPLING_MODERATE  # 1/(2π) ≈ 0.159 (adaptive-tau π-fraction)
-FEEDBACK_LEARNING_RATE = (
-    COUPLING_FINE  # 1/(8π) ≈ 0.0398 (feedback-loop gain, fine π-fraction)
-)
+# Emission on a node that Silence left latent. The stage warns when the form
+# preserved at Silence was zero and the form found differs from it by more
+# than this absolute tolerance (tunable policy, formerly the form threshold
+# of the retired feedback loop).
+SILENCE_EPI_DRIFT_TOLERANCE = 1.0 / 3.0
 
 # FFT, pattern-discovery, self-optimization, emergent-centralization, cache,
 # unified-cache, integration, nodal-optimizer, and structural-cache knobs

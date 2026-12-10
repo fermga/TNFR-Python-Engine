@@ -277,26 +277,31 @@ def test_flux_divergence_rejects_an_unrepresentable_final_contrast():
         integrators.compute_flux_divergence_vectorized(graph, {0: 1e308, 1: -1e308})
 
 
-def test_cpu_canonical_integrator_does_not_import_optional_gpu_system(monkeypatch):
-    import builtins
-
+@pytest.mark.parametrize(
+    ("use_gpu", "configured_fails", "backend_used"),
+    [(False, True, "cpu"), (True, False, "gpu"), (True, True, "cpu")],
+)
+def test_canonical_integrator_names_the_backend_that_produced_its_result(
+    monkeypatch, use_gpu, configured_fails, backend_used
+):
     from tnfr.dynamics.canonical import integrate_canonical_nodal_equation
+    from tnfr.mathematics import backend as backend_module
 
-    original_import = builtins.__import__
+    original = backend_module.get_backend
 
-    def import_without_gpu(name, *args, **kwargs):
-        if "unified_gpu_system" in name:
-            raise ImportError("optional GPU dependencies deliberately unavailable")
-        return original_import(name, *args, **kwargs)
+    def get_backend(name=None):
+        if name is None and configured_fails:
+            raise RuntimeError("the configured backend is deliberately unavailable")
+        return original("numpy")
 
-    monkeypatch.setattr(builtins, "__import__", import_without_gpu)
+    monkeypatch.setattr(backend_module, "get_backend", get_backend)
     graph = _graph()
     graph.nodes[0][DNFR_PRIMARY] = 0.5
     result = integrate_canonical_nodal_equation(
-        graph, dt=0.1, max_steps=1, use_gpu=False
+        graph, dt=0.1, max_steps=1, use_gpu=use_gpu
     )
     assert graph.nodes[0][EPI_PRIMARY] == pytest.approx(0.45)
-    assert result["backend_used"] == "cpu"
+    assert result["backend_used"] == backend_used
 
 
 def test_canonical_zero_step_is_not_replaced_by_default():

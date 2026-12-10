@@ -44,7 +44,6 @@ to a callable
 INTEGRATION POINTS
 ==================
 * ``definitions_base.py``  — ``Operator.__call__`` invokes the monitor
-* ``self_optimizing_engine.py`` — reads ``integrity_report`` for feedback
 * conservation helpers — re-used; no duplicate field computation
 """
 
