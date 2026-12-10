@@ -1,0 +1,227 @@
+"""Independent observations and work bounds from the engine optimization audit."""
+
+import math
+from fractions import Fraction
+
+import networkx as nx
+import numpy as np
+import pytest
+
+from tnfr.constants.aliases import ALIAS_EPI, ALIAS_SI, ALIAS_VF
+from tnfr.dynamics.structural_cache import StructuralCoherenceCache
+from tnfr.mathematics import BEPIElement
+from tnfr.metrics.coherence import coherence_matrix
+from tnfr.metrics.sense_index import compute_Si, compute_Si_node
+from tnfr.metrics.trig_cache import get_trig_cache
+from tnfr.physics.canonical import (
+    compute_structural_potential,
+    compute_structural_potential_report,
+)
+from tnfr.types import ensure_bepi, serialize_bepi, serialize_bepi_json
+
+
+@pytest.mark.parametrize(
+    "name", ["__phi_s_rmae__", "__phi_s_fallback_exact__", "__phi_s_landmark_ratio__"]
+)
+@pytest.mark.parametrize("reverse", [False, True])
+def test_landmark_diagnostics_never_replace_a_node(name, reverse):
+    nodes = [name, "source"] if not reverse else ["source", name]
+    graph = nx.path_graph(nodes)
+    graph.nodes["source"]["delta_nfr"] = 3.0
+    exact = {name: 3.0, "source": 0.0}
+    opts = dict(landmark_ratio=0.5, validate=True, error_epsilon=0, max_refinements=0)
+    assert compute_structural_potential(graph) == exact
+    result = compute_structural_potential_report(graph, **opts)
+    assert result.potential == exact and result.diagnostics.rmae == 0
+    result.potential[name] = -1
+    assert compute_structural_potential_report(graph, **opts).potential == exact
+    with pytest.raises(ValueError, match="compute_structural_potential_report"):
+        compute_structural_potential(graph, **opts)
+
+
+def test_trig_mutation_and_warm_support_pass(monkeypatch):
+    from tnfr.utils import cache
+
+    graph = nx.path_graph(2)
+    nx.set_node_attributes(graph, 0.0, "theta")
+    graph.graph["SI_WEIGHTS"] = {"alpha": 0, "beta": 1, "gamma": 0}
+    assert compute_Si(graph, inplace=False) == {0: 1.0, 1: 1.0}
+    view = get_trig_cache(graph)
+    for name in ("cos", "sin", "theta", "theta_checksums", "index"):
+        getattr(view, name).clear()
+    for name in ("cos_values", "sin_values", "theta_values", "edge_src", "edge_dst"):
+        getattr(view, name)[:] = -1
+    original = cache._edge_source_snapshot
+    seen = []
+
+    def count(graph):
+        seen.append(graph)
+        return original(graph)
+
+    monkeypatch.setattr(cache, "_edge_source_snapshot", count)
+    assert compute_Si(graph, inplace=False) == {0: 1.0, 1: 1.0}
+    assert seen == [graph]
+    graph.nodes[1]["theta"] = math.pi
+    assert compute_Si(graph, inplace=False) == {0: 0.0, 1: 0.0}
+    assert get_trig_cache(graph).theta[1] == math.pi
+
+
+@pytest.mark.parametrize(
+    ("key", "bad"),
+    [
+        ("phase_dispersion", 2),
+        ("phase_dispersion", True),
+        ("alpha", float("nan")),
+        ("alpha", -1),
+        ("alpha", 0.5),
+        ("vfmax", -1),
+        ("dnfrmax", float("inf")),
+    ],
+)
+def test_scalar_si_rejects_before_writing(key, bad):
+    data = {ALIAS_SI[0]: 0.25}
+    opts = dict(alpha=0, beta=1, gamma=0, vfmax=0, dnfrmax=0, phase_dispersion=0)
+    assert compute_Si_node(0, data, inplace=False, **opts) == 1
+    opts[key] = bad
+    with pytest.raises((TypeError, ValueError)):
+        compute_Si_node(0, data, inplace=True, **opts)
+    assert data == {ALIAS_SI[0]: 0.25}
+
+
+@pytest.mark.parametrize("use_numpy", [False, True])
+@pytest.mark.parametrize(
+    ("aliases", "bad"), [(ALIAS_EPI, "bad"), (ALIAS_VF, -1), (ALIAS_SI, True)]
+)
+def test_affinity_rejection_and_boolean_configuration(use_numpy, aliases, bad):
+    graph = nx.path_graph(2)
+    graph.graph["COHERENCE"] = {"enabled": "false"}
+    assert coherence_matrix(graph, use_numpy=use_numpy) == (None, None)
+    graph.graph["COHERENCE"]["enabled"] = "true"
+    graph.nodes[0][aliases[-1]] = 0.5
+    graph.nodes[0][aliases[0]] = bad
+    with pytest.raises((TypeError, ValueError)):
+        coherence_matrix(graph, use_numpy=use_numpy)
+    assert "history" not in graph.graph
+    graph.nodes[0].clear()
+    assert coherence_matrix(graph, use_numpy=use_numpy)[1] == [(0, 1, 1.0), (1, 0, 1.0)]
+
+
+@pytest.mark.parametrize("use_numpy", [False, True])
+@pytest.mark.parametrize("diag", [False, True])
+def test_sparse_summary_includes_masked_zeros(use_numpy, diag):
+    graph = nx.MultiDiGraph()
+    graph.add_nodes_from("dcba")
+    graph.add_edges_from([("a", "b"), ("b", "a"), ("a", "b"), ("c", "c"), ("d", "a")])
+    for n, phase in zip(graph, [0, math.pi, 0, math.pi / 3]):
+        graph.nodes[n]["theta"] = phase
+    cfg = {
+        "weights": {"phase": 1, "vf": 0, "epi": 0, "si": 0},
+        "self_on_diag": diag,
+        "store_mode": "dense",
+        "scope": "neighbors",
+        "threshold": 0.5,
+    }
+    graph.graph["COHERENCE"] = cfg
+    _, dense = coherence_matrix(graph, use_numpy=use_numpy)
+    dense_stats = graph.graph["history"]["W_stats"][-1]
+    dense_wi = graph.graph["history"]["W_i"][-1]
+    cfg["store_mode"] = "sparse"
+    _, triples = coherence_matrix(graph, use_numpy=use_numpy)
+    expected = [
+        (i, j, value)
+        for i, row in enumerate(dense)
+        for j, value in enumerate(row)
+        if i != j and value and value >= cfg["threshold"]
+    ]
+    assert [(i, j) for i, j, _ in triples] == [(i, j) for i, j, _ in expected]
+    assert [v for _, _, v in triples] == pytest.approx([v for _, _, v in expected])
+    stats = graph.graph["history"]["W_stats"][-1]
+    assert stats["n_edges"] == 12
+    for key in ("mean", "min", "max"):
+        assert stats[key] == pytest.approx(dense_stats[key])
+    assert graph.graph["history"]["W_i"][-1] == pytest.approx(dense_wi)
+
+
+def test_returned_field_has_current_spectral_availability(monkeypatch):
+    graph = nx.path_graph(3)
+    for _, data in graph.nodes(data=True):
+        data.update(theta=0, nu_f=1, delta_nfr=0, EPI=1)
+    owner = StructuralCoherenceCache()
+    assert owner.get_structural_fields(graph).eigenvectors is not None
+    monkeypatch.setattr(owner, "_maybe_fetch_spectral_basis", lambda graph: None)
+    reduced = owner.get_structural_fields(graph)
+    assert reduced.eigenvectors is None and reduced.eigenvalues is None
+    assert reduced.spectral_basis_signature == ""
+
+
+def test_field_report_separates_an_exact_fallback_on_zero_length():
+    graph = nx.Graph()
+    graph.add_edge("__phi_s_rmae__", "centre", length=1)
+    graph.add_edge("centre", "source", length=0)
+    graph.nodes["source"]["delta_nfr"] = 3
+    report = compute_structural_potential_report(
+        graph, landmark_ratio=0.5, validate=True
+    )
+    assert report.potential == {"__phi_s_rmae__": 3.0, "centre": 0.0, "source": 0.0}
+    assert report.diagnostics.fallback_exact and report.diagnostics.rmae == 0
+
+
+def test_profile_callback_cannot_change_support_inside_an_observation():
+    graph = nx.path_graph(3)
+    for node, data in graph.nodes(data=True):
+        data["theta"] = [0.0, 0.0, math.pi][node]
+    graph.graph["SI_WEIGHTS"] = {"alpha": 0, "beta": 1, "gamma": 0}
+    original = compute_Si(graph, inplace=False)
+
+    class Rewire(dict):
+        def __setitem__(self, key, value):
+            if key == "path":
+                graph.remove_edge(0, 1)
+                graph.add_edge(0, 2)
+            super().__setitem__(key, value)
+
+    assert compute_Si(graph, inplace=False, profile=Rewire()) == original
+    cold = nx.Graph()
+    cold.graph["SI_WEIGHTS"] = graph.graph["SI_WEIGHTS"]
+    cold.add_nodes_from(graph.nodes(data=True))
+    cold.add_edges_from(graph.edges)
+    observed = compute_Si(graph, inplace=False)
+    assert observed == compute_Si(cold, inplace=False) and observed != original
+
+
+@pytest.mark.parametrize("encode", [ensure_bepi, serialize_bepi, serialize_bepi_json])
+@pytest.mark.parametrize("use_numpy", [False, True])
+def test_affinity_recovers_signed_scalar_from_live_and_stored_bepi(encode, use_numpy):
+    graph = nx.complete_graph(3)
+    graph.graph["COHERENCE"] = {
+        "store_mode": "dense",
+        "weights": {"epi": 1, "phase": 0, "vf": 0, "si": 0},
+    }
+    for node, value in enumerate([-0.5, 0.0, 0.5]):
+        graph.nodes[node][ALIAS_EPI[0]] = encode(value)
+    _, matrix = coherence_matrix(graph, use_numpy=use_numpy)
+    np.testing.assert_array_equal(matrix, [[1, 0.5, 0], [0.5, 1, 0.5], [0, 0.5, 1]])
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        True,
+        np.bool_(True),
+        "0",
+        float("nan"),
+        float("inf"),
+        Fraction(1, 10**1000),
+        BEPIElement((1.0, 2.0), (1.0, 2.0), (0.0, 1.0)),
+        ensure_bepi(1j),
+        {"continuous": [False, False], "discrete": [0, 0], "grid": [0, 1]},
+        {"continuous": [Fraction(1, 10**1000)] * 2, "discrete": [0, 0], "grid": [0, 1]},
+    ],
+)
+def test_affinity_rejects_invalid_authoritative_bepi_before_history(bad):
+    graph = nx.path_graph(2)
+    graph.nodes[0][ALIAS_EPI[-1]] = 1.0
+    graph.nodes[0][ALIAS_EPI[0]] = bad
+    with pytest.raises((ValueError, TypeError)):
+        coherence_matrix(graph)
+    assert "history" not in graph.graph

@@ -1,0 +1,5186 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Python research engine for TNFR (Resonant Fractal Nature Theory): identity, dynamics and interactions of organized mathematical objects under declared nodal laws, with structural operators and their grammar as the mechanisms of change.">
+      
+      
+      
+        <link rel="canonical" href="https://fermga.github.io/TNFR-Python-Engine/theory/FLOOR_RATES/">
+      
+      
+        <link rel="prev" href="../FLOOR_MEMORY_AND_OPERATORS/">
+      
+      
+        <link rel="next" href="../FLOOR_TIME/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+    
+    
+      
+        <title>Rates as a state of the floor rule set - TNFR Python Engine</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    <body dir="ltr">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#rates-as-a-state-of-the-floor-rule-set" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="TNFR Python Engine" class="md-header__button md-logo" aria-label="TNFR Python Engine" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            TNFR Python Engine
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Rates as a state of the floor rule set
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/fermga/TNFR-Python-Engine" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fermga/TNFR-Python-Engine
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="TNFR Python Engine" class="md-nav__button md-logo" aria-label="TNFR Python Engine" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    TNFR Python Engine
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/fermga/TNFR-Python-Engine" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    fermga/TNFR-Python-Engine
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../AGENTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributor and agent instructions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../ARCHITECTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../docs/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Technical documentation
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4" id="__nav_4_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Technical documentation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Usage guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Usage guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/CLI_AND_SDK/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI and SDK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/guides/RESEARCH_EVIDENCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research evidence
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/guides/REGIONAL_AND_RELATIONAL/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Regional and relational SDK
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/guides/relational/RELATIONAL_EXECUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native relational execution and observations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/guides/relational/RELATIONAL_CAPTURE_AND_MEMORY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native relational capture, memory and continuous proofs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/guides/relational/OBSERVATION_AND_INFORMATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shared observations, information and finite-sample bounds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/TORCH_BACKEND/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Optional Torch backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_4_3" id="__nav_4_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contracts and diagnostics
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Contracts and diagnostics
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/API_CONTRACTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    API contracts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/contracts/RELATIONAL_DYNAMICS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relational dynamics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/contracts/relational/RELATIONAL_EXECUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native relational execution and observations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/contracts/relational/RELATIONAL_CAPTURE_AND_MEMORY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native relational capture, memory and continuous proofs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/contracts/relational/OBSERVATION_AND_INFORMATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Shared observations, information and finite-sample bounds
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/contracts/OPERATOR_EVENTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operator events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../docs/STRUCTURAL_FIELDS_TETRAD/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structural fields
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theory and research
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_5" id="__nav_5_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Theory and research
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_2" id="__nav_5_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research program
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Research program
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../RESEARCH_PROGRAM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    TNFR research program
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_3" id="__nav_5_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    State and laws
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    State and laws
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PULSE_FOUNDATIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pulse foundations: events, the nodal balance and what is read
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CONCEPTUAL_CORE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conceptual core, dependencies and worked examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FUNDAMENTAL_THEORY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Fundamental theory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../NODAL_PARAMETER_FOUNDATIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parameter foundations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/NATIVE_FOUNDATIONAL_ACCOUNT/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native C5 foundation account and dynamic capacity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/RELATION_FOUNDATIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relation foundations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/PRESSURE_CONSTITUTIVE_SCOPE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Pressure premises
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/JOINT_PARAMETER_RESPONSE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Joint parameter response
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../GLOSSARY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Glossary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_4" id="__nav_5_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Organized objects and retained identity
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Organized objects and retained identity
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../EMERGENT_ONTOLOGY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Emergence and ontology
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/NATIVE_ACQUIRED_RESPONSE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Acquired native organization and regional response
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../TNFR_SCALE_GEOMETRY_AND_BRIDGE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scale, geometry and collective-state index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_5" id="__nav_5_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operators, grammar and support events
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operators, grammar and support events
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../STRUCTURAL_OPERATORS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structural operators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../OPERATOR_MECHANISMS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operator mechanisms, causal roles and collective descent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../OPERATOR_EXPRESSIVITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Expressivity and limits of the structural operators
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../UNIFIED_GRAMMAR_RULES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Unified grammar
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DIAGNOSTIC_AND_GRAMMAR_SCOPE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diagnostic and grammar scope
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/RELATIONAL_SUPPORT_EVENTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relational support events
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5_6" id="__nav_5_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Operator dynamics and collective occurrences
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Operator dynamics and collective occurrences
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../NATIVE_OPERATOR_DYNAMICS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native operator dynamics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOOR_EMISSION_ORGANIZATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Emission at a local floor: rhythm, relations and reception
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOOR_PRESSURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    A floor on the pressure in the floor rule set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOOR_RESONANT_RELATIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relations that follow resonance in the floor rule set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOOR_MEMORY_AND_OPERATORS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Memory and the remaining operators in the floor rule set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rates as a state of the floor rule set
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Rates as a state of the floor rule set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-exchange-of-capacity-with-the-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The exchange of capacity with the memory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-reading-declared-before-any-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The reading, declared before any run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-outcome-of-the-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The outcome of the reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-exchange-in-the-research-law" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The exchange in the research law
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#narrowed-by-a-later-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Narrowed by a later reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOOR_TIME/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The times of the units of the floor rule set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOOR_WINDINGS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The windings of the floor rule set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOOR_CURRENTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The currents of turns of the floor rule set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOOR_FREQUENCIES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The frequencies of the answers of the floor rule set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOOR_NEARNESS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The nearness of the floor rule set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOOR_PROPORTIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The proportions of the floor rule set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOOR_INFLUENCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    What bounds an influence in the floor rule set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOOR_HISTORY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The history of a medium in the floor rule set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOOR_PARTS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The parts of a medium as units in the floor rule set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOOR_RULES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The rules that the floor rule set lacks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOOR_NUMBERS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The numbers that the floor rule set receives by hand
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PULSE_REST/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The coherence and the words of a medium at rest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_7" id="__nav_5_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Diagnostics and geometry
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Diagnostics and geometry
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../MINIMAL_STRUCTURAL_DEGREES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structural observation families and reconstruction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../COHERENCE_OBSERVATION_FOUNDATIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Coherence profiles and observation limits
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../STRUCTURAL_CONSERVATION_THEOREM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Structural conservation diagnostics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../STRUCTURAL_STABILITY_AND_DYNAMICS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stability and dynamics diagnostics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../EXTENDED_FIELDS_AND_DERIVED_QUANTITIES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extended fields
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_8" id="__nav_5_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Form, phase and coherent patterns
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Form, phase and coherent patterns
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/INHERITED_FORM_DYNAMICS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inherited form dynamics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/PHASE_FORM_EXCHANGE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Phase-to-form exchange
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/PRIMITIVE_PHASE_CLOSURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Primitive phase closure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/DERIVED_FORM_PHASE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Derived form phase
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/RELATIONAL_EXCHANGE_ADMISSION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relational law and chapter index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/RELATIONAL_RESPONSE_IDENTIFICATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relational coefficient and capacity identification
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_9" id="__nav_5_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native formation, composition and memory
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Native formation, composition and memory
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/RELATIONAL_RECOVERY_AND_INTERACTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native local recovery and regional interaction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/RELATIONAL_DOMAIN_AND_CAPTURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native phase domains and capture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/RELATIONAL_FORMATION_CONTROLS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native validated transit and preparation controls
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/RELATIONAL_PATTERN_COMPOSITION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Relational pattern composition
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/RELATIONAL_EFFECTIVE_CONNECTIONS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Effective mediated connections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/RELATIONAL_NATIVE_FORMATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native formation and its obstructions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/RELATIONAL_PATTERN_MEMORY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native reduction and memory index
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/RELATIONAL_MEDIATOR_DYNAMICS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Native mediated pattern dynamics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/RELATIONAL_PHASE_MEMORY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Retained phase records and finite contact readout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_10" id="__nav_5_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Transport, memory and clocks
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Transport, memory and clocks
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../TNFR_DIFFUSION_STABILITY_THEOREM/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    EPI diffusion stability
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../TNFR_DIRECTED_NONNORMAL_DYNAMICS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Directed nonnormal dynamics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../DERIVED_EPI_MEMORY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Derived EPI memory
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CAPACITY_LOCALIZATION_BALANCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Capacity and localization
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CYCLE_SUPPORT_DYNAMICS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cycle support dynamics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CYCLE_MEMORY_RELAXATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Cycle memory relaxation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FORCED_SUPPORT_BALANCE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forced support balance
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/FORCED_SOURCE_AND_CLOCK/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forced-source closure and phase clocks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/FORCED_PHASE_LOCKING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Conditional phase locking and circulation geometry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/FORCED_WINDING_AND_WRITERS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Winding generation and native writer boundaries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../REMESH_INFINITY_DERIVATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    REMESH fixed-delay models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_11" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_11" id="__nav_5_11_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research navigation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_11_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_11">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Research navigation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../THEORY_TO_EXECUTION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theory-to-execution map
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../CHAIN_PROGRESS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Progress along the generative chain
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../EMERGENCE_LEDGER/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Emergence ledger of the floor rule set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOOR_FINDINGS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    The findings of the floor rule set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../BIBLIOGRAPHIC_METHODS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bibliographic methods for TNFR foundations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../FLOOR_BIBLIOGRAPHIC_METHODS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Bibliographic methods for the floor rule set
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5_12" >
+        
+          
+          <label class="md-nav__link" for="__nav_5_12" id="__nav_5_12_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Published guide routes
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_5_12_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5_12">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Published guide routes
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PHYSICAL_REGIME_CORRESPONDENCES/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Retired chapter: Physical correspondence atlas and emergence boundaries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/SINE_COLLECTIVE_PRESSURE_HANDOFF/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Retired chapter: Collective IL/OZ pressure handoff
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/SINE_CONSTITUTIVE_INFORMATION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Retired chapter: Sine law and constitutive information boundaries
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/SINE_PRESSURE_COMPLETION/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Retired chapter: Pressure-completion compatibility
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../nodal/OPERATOR_PULSE_CLOSURE/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Retired chapter: Operators, autonomous occurrence and pulse closure
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../examples/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../benchmarks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+          
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_8" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../scripts/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_8" id="__nav_8_label" tabindex="">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_8">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../TESTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../CONTRIBUTING/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Contributing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../SECURITY/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Security
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.github/WORKFLOWS/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Workflows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-exchange-of-capacity-with-the-memory" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The exchange of capacity with the memory
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-reading-declared-before-any-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The reading, declared before any run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-outcome-of-the-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The outcome of the reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-exchange-in-the-research-law" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The exchange in the research law
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#narrowed-by-a-later-reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Narrowed by a later reading
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="rates-as-a-state-of-the-floor-rule-set">Rates as a state of the floor rule set<a class="headerlink" href="#rates-as-a-state-of-the-floor-rule-set" title="Permanent link">&para;</a></h1>
+<p>This chapter belongs to the <a href="../FLOOR_EMISSION_ORGANIZATION/">floor rule set</a>,
+whose <a href="../EMERGENCE_LEDGER/">ledger</a> tracks its stages. The set is not
+canonical, and neither is any rule stated here. Each statement is marked
+as proved, as solved or observed on a model at stated parameters, or as
+open.</p>
+<p>In every earlier step the units of the set receive their rates. With
+supplied rates a medium holds several organizations, and a gradient of
+rates is where the start decides
+(<a href="../FLOOR_MEMORY_AND_OPERATORS/#floor-rule-starts">starts</a>). The
+<a href="../FLOOR_EMISSION_ORGANIZATION/#floor-rule-capacity-exchange">exchange of capacity</a>
+makes the rates a state of the law. This chapter joins it to the law
+with the memory, the gate of Mutation and the write of relations. It
+derives what the exchange keeps and where it stops, reads a pair,
+declares a reading of the two grids from six starts and gives its
+<a href="#floor-rule-rates-outcome">outcome</a>. It answers to
+obligation E1 of the <a href="../EMERGENT_ONTOLOGY/#generative-chain">generative chain</a>.
+The <a href="../../tests/operators/test_floor_rate_exchange.py">tests</a> use an
+<a href="../../tests/operators/_floor_rate_exchange.py">exact model</a>, and no engine
+code runs in them. A <a href="../../tests/operators/_floor_fast_model.py">second form</a>
+of that model returns its numbers in less time. The research law of the engine
+<a href="#floor-rule-rates-engine">executes the exchange</a> with the registered
+Expansion, Coherence and Silence, on declared cases.</p>
+<p><a id="floor-rule-rates"></a></p>
+<h2 id="the-exchange-of-capacity-with-the-memory">The exchange of capacity with the memory<a class="headerlink" href="#the-exchange-of-capacity-with-the-memory" title="Permanent link">&para;</a></h2>
+<p><strong>The rule.</strong> The law is that of the
+<a href="../FLOOR_MEMORY_AND_OPERATORS/#floor-rule-starts">memory chapter</a>: a unit
+emits at its level, keeps the time of its last emission and a period,
+takes a period only inside the band of the gate of Mutation, and a
+relation is written at the emissions of its two units from their stages
+and their periods. The exchange adds one rule at every instant of
+emission. Take a pair of the medium of which one unit emits at the
+instant and the other does not. The one that does not emit multiplies
+its rate by <code>g ** w</code>, and the emitter divides its own by the same. The
+rise <code>g</code> is the registered step of Expansion, <code>1 + 1/(4 pi)</code>, and the
+emitter lowers by its reciprocal, which the contract of Silence admits.
+Units that emit at one instant exchange nothing.</p>
+<p>The weight <code>w</code> has two readings, and the chapter runs both.</p>
+<ul>
+<li><strong>On the pairs of the medium</strong>, <code>w = 1</code>. Every pair with one emitter
+  exchanges one step, whatever relation it holds. This is the exchange of
+  <a href="../FLOOR_EMISSION_ORGANIZATION/#floor-rule-capacity-exchange">Proposition 14</a>
+  on the medium. It reads an emission through every pair of the medium,
+  as the write of a relation reads the stages of its two units.</li>
+<li><strong>On the relations</strong>, <code>w</code> is the share of its full conductance that the
+  pair held before the instant. Capacity then moves along a relation in
+  proportion to it, and two units that hold no relation exchange nothing.
+  This reading keeps the admission that the write gives: outside a
+  quarter turn of stage or a quarter of period the weight of the write
+  is zero, and the relation falls to none.</li>
+</ul>
+<p><strong>The period of a unit alone.</strong> A unit that holds its own period, before
+its second emission or after a refusal, holds the period of a unit alone
+at its present rate, so that period moves with the rate. A period that a
+unit took is the time between its last two emissions, and it stays until
+the next one. The model keeps a mark for the first case: comparing two
+periods for equality does not tell the two apart to the last digit.</p>
+<p><strong>What the rule adds as premises.</strong> A unit changes its rate at
+emissions, which a system may not do
+(<a href="../EMERGENCE_LEDGER/#ledger-status">risk</a>). The rise is the registered
+one and is not derived. Which of the two readings a unit follows is not
+derived either: the first reaches a unit that holds no relation with the
+emitter, and the second raises the registered step to a power between
+zero and one.</p>
+<p><strong>Proposition 49 (the exchange in the law with the memory).</strong> Let
+<code>N_i(t)</code> count the emissions of unit <code>i</code>, and write <code>a = ln g</code>.</p>
+<ol>
+<li><em>The product.</em> The product of the rates is constant under either
+   reading, and so is their geometric mean <code>G</code>.</li>
+<li><em>Counting.</em> On the pairs of the medium
+   <code>ln r_i(t) = ln r_i(0) + a sum_j (N_j(t) - N_i(t))</code>, summed over the
+   pairs of <code>i</code>. On the relations each emission of one unit of a pair
+   without the other counts by its weight.</li>
+<li><em>One rhythm.</em> On the pairs of a connected medium the rates stay
+   bounded exactly when the counts of every two units stay within a
+   bounded difference, and every unit then has the same mean rhythm.</li>
+<li><em>Where it stops.</em> An instant exchanges nothing exactly when every
+   unit that has a pair with an emitter emits at it, on the pairs, or
+   holds no relation with it, on the relations. On the pairs of a
+   connected medium the exchange stops for good only where the medium
+   emits as one.</li>
+<li><em>A change of clock.</em> Multiplying every rate by <code>lambda</code> keeps every
+   form, relation, stage and step, and divides every instant and every
+   period by <code>lambda</code>. The law reads the ratios of the rates only, so
+   the rhythm that a medium reaches is <code>G</code> times a function of those
+   ratios and of the start.</li>
+<li><em>Apart on the relations.</em> Two units whose periods differ by a
+   quarter or more are written no relation, by the fourth statement of
+   <a href="../FLOOR_MEMORY_AND_OPERATORS/#floor-rule-starts">Proposition 48</a>.
+   Starting unrelated, each holding its own period, they exchange
+   nothing and stay as they are. A relation that they held falls by the
+   share of a step at every write, so they exchange a finite number of
+   steps more.</li>
+</ol>
+<p><em>Proof.</em> (1) A step multiplies one rate by <code>g ** w</code> and another by its
+reciprocal. (2) A unit rises one step for each emission of a unit of one
+of its pairs that it does not share and lowers one for each of its own
+that the other does not share, and the shared ones cancel in the
+difference. (3) The sum of the second statement is the Laplacian of the
+medium applied to the counts. On a connected graph a bounded image of
+the Laplacian bounds the differences of the counts, and two units whose
+counts stay within a bounded difference have one mean rhythm. (4) A step
+is taken at a pair with one emitter and a positive weight. On the pairs
+an instant without a step has every unit with a pair to an emitter among
+the emitters, so on a connected medium every unit emits at it. (5) The
+flow reads a rate only in its product with a time. The level and the
+write read forms, stages and ratios of periods, the band of the gate
+compares a time with the period of a unit alone, and the exchange
+multiplies rates. (6) Their weight of periods is zero, and a unit that
+holds its own period at an unchanged rate holds it for good.</p>
+<p>In the tests the product is kept to twelve digits under both readings,
+the steps of a unit on a ring are the emissions of its pairs less its
+own, and a run with every rate multiplied by 2.5 has the events of the
+first at instants divided by 2.5.</p>
+<p><strong>The steps of a pair.</strong> Two units that exchange with each other only
+move the ratio of their rates by <code>g ** 2</code>, which is 1.166, at every
+step. From a ratio <code>x_0</code> they reach the ratios <code>x_0 g ** (2 k)</code> and no
+other, and the one nearest to one lies between <code>1/g</code>, which is 0.926,
+and one. Apart, each emission of the faster unit that the slower one
+does not share is a step toward one. So the pair climbs until a ratio
+that it reaches lies in the window from which the two come to emit as
+one, the <a href="../FLOOR_MEMORY_AND_OPERATORS/#floor-rule-starts">capture edge</a>,
+and there the exchange stops. A capture edge of <code>1/g</code> or less leaves a
+ratio inside for every pair of rates. A higher edge <code>x_C</code> leaves one
+only for a share <code>|ln x_C| / a</code> of the ratios.</p>
+<p>Read on a pair of the exact model, on the pairs of the medium, for
+ratios of 0.97, 0.93, 0.88, 0.80, 0.70, 0.55 and 0.40 from two starts
+apart:</p>
+<table>
+<thead>
+<tr>
+<th><code>kappa</code>, share</th>
+<th>Capture edge</th>
+<th>Where the fourteen runs end</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.1, 1</td>
+<td>0.91</td>
+<td>As one in all, each at the ratio nearest to one that it reaches.</td>
+</tr>
+<tr>
+<td>0.1, 0.1</td>
+<td>0.95</td>
+<td>As one in ten. From 0.93 and from 0.80 the pair reaches 0.930 and 0.923, or 0.932 and 0.920, all below the edge: the two alternate through the run, each emitting alone, at 1.0007 times the geometric mean of their rates.</td>
+</tr>
+<tr>
+<td>0.3, 1</td>
+<td>0.85</td>
+<td>As one in all. From 0.55 the pair stops at 0.871, the first ratio inside the window, and from 0.40 at 0.860 or one step further, by the start.</td>
+</tr>
+<tr>
+<td>0.3, 0.1</td>
+<td>0.90</td>
+<td>As one in all, each at the ratio nearest to one.</td>
+</tr>
+</tbody>
+</table>
+<p>As one, the two emit within half a percent of the faster rate, so their
+rhythm stands at <code>G</code> over the square root of the ratio at which they
+stopped: between 1.001 and 1.075 times <code>G</code> in those runs.</p>
+<p>The same pair on the relations ends as one from the ratios 0.97 to
+0.80, at ratios between 0.88 and 0.999 that are not those of the steps
+and that differ between the two starts in most cases. From 0.70, 0.55
+and 0.40 it
+exchanges nothing: the two rates and the two rhythms stay as they
+began, in all of those runs. That is the sixth statement.</p>
+<p><strong>The least conductance.</strong> The window in which a unit is held behind a
+faster one is the hold edge. It is one step of a rate wide when
+<code>x_H(S) = 1/g</code>, which the closed form of Proposition 48 gives at a sum
+of relations of 0.074. At the conductances of the grids, 0.1 and 0.3,
+the window holds a ratio for every pair of rates. At 0.05 and 0.03 it
+does not, and at 0.05 the pair alternates from the ratios 0.93 and
+0.80.</p>
+<p><strong>On a medium.</strong> On the pairs of the medium a unit that emits alone
+lowers one step for each of its pairs: by 1.17 on a ring, by 1.26 on a
+regular medium of degree three, and by 2.3 and 5.8 on the complete
+media of 12 and 24 units. A unit is held behind a faster one over a
+window of four thirds at most. So on the pairs of a complete medium one
+emission alone throws the emitter out of every window.</p>
+<p><strong>The band of a medium that emits as one.</strong> Let a medium of <code>n</code> units
+emit as one at a rhythm <code>rho</code> with every unit taking the period. By the
+gate of Mutation every rate is then at least three quarters of <code>rho</code>.
+The unit that reaches its level is opened by no wave, so by the second
+statement of Proposition 48 <code>rho</code> is at most <code>1 + B</code> times its rate,
+with <code>B</code> the sum of its relations. With the first statement,</p>
+<p><code>rho / G &lt;= (1 + B) ** (1/n) * (4/3) ** ((n - 1) / n)</code>.</p>
+<p>No bound from below is proved. The readings without the exchange give
+two tolerances: no unit emitted below 0.95 of its own rate, in 28,512
+cases of 28,512, or above 1.02 times the fastest rate that reaches it,
+in 28,421. With them and with the hold edge <code>E</code> of the medium in place
+of three quarters, the band read below is</p>
+<p><code>0.95 &lt;= rho / G &lt;= 1.02 ** (1/n) * E ** (-(n - 1) / n)</code>,</p>
+<p>whose upper end is 1.20 on the rings at <code>kappa = 0.1</code> and 1.30 to 1.32
+elsewhere. Where the rhythm stands inside the band depends on how the
+rates at rest fill the window, which is not derived. If they fill it
+evenly in their logarithms the rhythm stands at <code>G</code> over the square
+root of the hold edge of one relation: 1.05 at <code>kappa = 0.1</code> and 1.15 at
+0.3. That is an estimate, stated before the runs.</p>
+<p><strong>What is left to the start, before any run.</strong> On the pairs: at which
+of the ratios that it reaches each rate comes to rest, which unit
+leads, and whether sets remain that emit at one rhythm and at other
+instants. On the relations: the ratios themselves, and which sets stand
+more than a quarter apart.</p>
+<p><a id="floor-rule-rates-reading"></a></p>
+<h2 id="the-reading-declared-before-any-run">The reading, declared before any run<a class="headerlink" href="#the-reading-declared-before-any-run" title="Permanent link">&para;</a></h2>
+<p>The 216 cells of the grids of the
+<a href="../FLOOR_MEMORY_AND_OPERATORS/#floor-rule-grammar-words">complete media</a>
+and of the <a href="../FLOOR_MEMORY_AND_OPERATORS/#floor-rule-medium">media that are not complete</a>,
+without the gate of the grammar, from the six starts of the
+<a href="../FLOOR_MEMORY_AND_OPERATORS/#floor-rule-starts">reading without the exchange</a>,
+the seeds 2 to 7, under each of the two readings of the exchange. That
+makes 2,592 runs. Each is carried through the twelve windows of its
+grid and then over a stretch of 300 events for each unit. Over the
+stretch a run records the rhythm of every unit, the mean relation of
+every pair, the range of every rate and the steps of the exchange, and
+before it the steps of every window.</p>
+<p>A run has <em>one rhythm</em> when the rhythms of its units lie within one
+percent of each other. A unit <em>keeps one rhythm</em> in a cell when its
+rhythms from the six starts lie within one percent of each other, as in
+the reading without the exchange. The exchange <em>has stopped</em> in a run
+when its stretch holds no step.</p>
+<table>
+<thead>
+<tr>
+<th>Regularity</th>
+<th>Criterion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1. One rhythm in a run</td>
+<td>The units of a run emit within one percent of each other, in at least nine runs in ten.</td>
+</tr>
+<tr>
+<td>N2. One rhythm from every start</td>
+<td>Every unit of a cell keeps one rhythm from the six starts, in at least nine cells in ten.</td>
+</tr>
+<tr>
+<td>N3. The band</td>
+<td>Every run in which the exchange has stopped and the medium emits as one has its rhythm over <code>G</code> inside the band.</td>
+</tr>
+<tr>
+<td>N4. Where it stops</td>
+<td>On the pairs of the medium, every run in which the exchange has stopped emits as one. This checks the fourth statement.</td>
+</tr>
+</tbody>
+</table>
+<p>Recorded with no criterion: the runs in which the exchange has stopped,
+and those with no step in the last window before the stretch; the runs
+whose parts emit as one and those with no refusal; the product of the
+rates and the counting of the second statement; the organizations of a
+cell; the rhythm over <code>G</code>; the spread of the rhythm across the six
+starts of a cell; the largest rate over the smallest in a stretch; all
+of it by medium, <code>kappa</code>, share and kind of rates; and each cell set
+beside the same cell without the exchange.</p>
+<p>Each reading is decided as follows. If N1 fails, the third outcome of
+the program holds for it: the exchange does not give a medium one
+rhythm, and the rates stay a supplied premise there. If N1 and N2
+hold, the first outcome holds: a medium reaches one rhythm from every
+start, inside the band of what the product of its rates fixes. If N1
+holds and N2 fails, the second holds: one rhythm whose value the start
+decides, and the spread across the starts is then set against the
+width of the band. Whether the rates come to rest is reported apart,
+by the runs in which the exchange has stopped. Anything else is named
+as found.</p>
+<p><strong>Stated before the runs.</strong></p>
+<ul>
+<li><em>On the pairs of the medium.</em> N1 is expected to hold in nearly every
+  run, as the third statement gives it wherever the rates stay bounded.
+  N3 and N4 are expected to hold. N2 is expected to hold in more cells
+  than the 92 of 216 of the reading without the exchange and in fewer
+  than nine in ten, so the second outcome is expected. The exchange is
+  expected to stop in most runs of the rings and in few or none of the
+  complete media, where the rates are expected to swing by a factor of
+  two to ten without end.</li>
+<li><em>On the relations.</em> N1 is expected to fail: to hold on the complete
+  media, where every pair is a pair of the medium, and to fail on media
+  of few pairs wherever two neighboring sets stand more than a quarter
+  apart. The exchange is expected to stop in nearly every run. N2 is
+  expected to fail, with a rhythm that depends on the start more than
+  on the pairs.</li>
+<li>Where a medium emits as one, its rhythm is expected near 1.05 times
+  <code>G</code> at <code>kappa = 0.1</code> and 1.15 at 0.3.</li>
+<li>Not known: how many cells keep one rhythm under either reading,
+  whether the rates stay bounded in every run of the complete medium of
+  24 units, and how long the exchange takes to stop.</li>
+<li>Seen before the declared runs. A pilot of 2026-12-06 on the ring of
+  12 units: 24 runs of four cells from the seeds 0 to 2, under an
+  earlier form of each reading, all at one rhythm, 1.03 to 1.15 times
+  <code>G</code>. So one of the six starts of four cells was seen in that form. A
+  pilot of 2026-12-07 with the model of this chapter: 14 runs of seven
+  cells from the seeds 0 and 1, which the declared reading does not
+  use. All 14 have one rhythm, 1.04 to 1.23 times <code>G</code>. On the pairs the
+  exchange stops in the two runs of a ring of 24 units and in none of
+  the eight runs of the complete and regular media. On the complete
+  media the rates swing by a factor of up to 2.4 on 12 units and up to
+  11 on 24. On the relations it stops in the four runs read, with every
+  unit as one.
+  The two starts of a cell give rhythms within 2.3 percent of each
+  other.</li>
+<li>The pair of the table above was read before the declared runs.</li>
+</ul>
+<p><a id="floor-rule-rates-outcome"></a></p>
+<h2 id="the-outcome-of-the-reading">The outcome of the reading<a class="headerlink" href="#the-outcome-of-the-reading" title="Permanent link">&para;</a></h2>
+<p>The 2,592 runs were made once, on 2026-12-07, in 8 hours and 22 minutes
+with eleven workers. None broke. They were read once, with the 1,296
+runs of the <a href="../FLOOR_MEMORY_AND_OPERATORS/#floor-rule-starts">reading without the exchange</a>
+as the control.</p>
+<table>
+<thead>
+<tr>
+<th>Regularity</th>
+<th>On the pairs of the medium</th>
+<th>On the relations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N1. One rhythm in a run</td>
+<td>1,296 runs of 1,296. Holds.</td>
+<td>836 of 1,296. Fails.</td>
+</tr>
+<tr>
+<td>N2. One rhythm from every start</td>
+<td>115 cells of 216, where nine in ten are 195. Fails.</td>
+<td>6 of 216. Fails.</td>
+</tr>
+<tr>
+<td>N3. The band</td>
+<td>351 of the 351 runs that stopped as one. Holds.</td>
+<td>607 of 607. Holds.</td>
+</tr>
+<tr>
+<td>N4. Where it stops</td>
+<td>351 of the 351 runs that stopped emit as one. Holds.</td>
+<td>No criterion. Of the 990 runs that stopped, 607 emit as one.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>On the pairs of the medium the second outcome holds.</strong> Every run ends
+with one rhythm, and the start decides its value in 101 cells of 216.
+Across the six starts of a cell the rhythm spreads by 0.7 percent in
+the median and by 13.1 percent at most. Set against the width of the
+band, that is 2 percent of it in the median and 35 percent at most.
+Where a cell does not keep its rhythm, the rhythm moves by 2.5 percent
+in the median.</p>
+<p><strong>On the relations the third outcome holds.</strong> The exchange does not
+give a medium one rhythm, and the rates stay a supplied premise there.</p>
+<p>Whether the rates come to rest is reported apart. The exchange has
+stopped in 351 runs of 1,296 on the pairs and in 990 on the relations.</p>
+<p><strong>Recorded.</strong> Each medium has 216 runs and 36 cells under each reading.</p>
+<table>
+<thead>
+<tr>
+<th>Medium</th>
+<th>Stopped, pairs</th>
+<th>Cells that keep one rhythm, pairs</th>
+<th>One rhythm, relations</th>
+<th>Stopped, relations</th>
+<th>Cells that keep one rhythm, relations</th>
+<th>Cells that keep one rhythm, no exchange</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Complete medium of 12 units</td>
+<td>72</td>
+<td>25</td>
+<td>136</td>
+<td>190</td>
+<td>0</td>
+<td>19</td>
+</tr>
+<tr>
+<td>Complete medium of 24 units</td>
+<td>72</td>
+<td>33</td>
+<td>148</td>
+<td>197</td>
+<td>0</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Ring of 12 units</td>
+<td>104</td>
+<td>22</td>
+<td>157</td>
+<td>167</td>
+<td>2</td>
+<td>22</td>
+</tr>
+<tr>
+<td>Ring of 24 units</td>
+<td>63</td>
+<td>15</td>
+<td>154</td>
+<td>152</td>
+<td>2</td>
+<td>18</td>
+</tr>
+<tr>
+<td>Regular medium of 20 units</td>
+<td>18</td>
+<td>16</td>
+<td>116</td>
+<td>150</td>
+<td>1</td>
+<td>9</td>
+</tr>
+<tr>
+<td>Regular medium of 40 units</td>
+<td>22</td>
+<td>4</td>
+<td>125</td>
+<td>134</td>
+<td>1</td>
+<td>9</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><em>On the pairs, by parameter.</em> A cell keeps one rhythm in 71 cells of
+  108 at <code>kappa = 0.1</code> and in 44 at 0.3, in 32, 33 and 50 of 72 at the
+  shares 1, 0.1 and 0.01, and in 36 of 72 with stepped rates and 79 of
+  144 with drawn ones. The exchange has stopped in 108 runs of 648 at
+  <code>kappa = 0.1</code> and in 243 at 0.3.</li>
+<li><em>On the relations, by parameter.</em> A run has one rhythm in 460 runs of
+  648 at <code>kappa = 0.1</code> and in 376 at 0.3, and in 196, 304 and 336 of 432
+  at the shares 1, 0.1 and 0.01. The exchange has stopped in 391 runs
+  of 648 at <code>kappa = 0.1</code> and in 599 at 0.3.</li>
+<li><em>Each cell beside the same cell without the exchange.</em> On the pairs
+  57 cells keep one rhythm with the exchange and without it, 58 only
+  with it, 35 only without it and 66 in neither case. On the complete
+  media 58 cells of 72 keep it, against 34 without the exchange, and on
+  the media of few pairs 57 of 144, against 58. On the relations 6
+  cells keep it in both cases, 86 only without the exchange and none
+  only with it.</li>
+<li><em>Organizations of a cell.</em> On the pairs one in 121 cells, two in 59,
+  three in 28 and four in 8, by the count of the module, which sets
+  each run against the first run of its organization. The most frequent
+  one holds five starts or more in 148 cells, against 120 without the
+  exchange. On the relations one in 12 cells, two in 63, three in 49,
+  four in 34, five in 21 and six in 37, and the most frequent one holds
+  five starts or more in 36 cells.</li>
+<li><em>The rhythm over <code>G</code>.</em> In the runs with one rhythm it lies between
+  1.015 and 1.418 on the pairs, with a median of 1.087, and between
+  1.019 and 1.202 on the relations, with a median of 1.085. In the runs
+  that stopped as one it lies between 1.04 and 1.21 on the pairs and
+  between 1.02 and 1.20 on the relations.</li>
+<li><em>The spread across the starts on the relations.</em> 3.0 percent in the
+  median and 61 percent at most.</li>
+<li><em>The largest rate over the smallest in a stretch.</em> On the pairs 1.32
+  in the median, and at most 1.60 on the media of few pairs, 2.8 on the
+  complete medium of 12 units and 20.6 on that of 24. On the relations
+  1.30 in the median and 3.9 at most.</li>
+<li><em>The product and the counting.</em> Every run keeps the product of its
+  rates to nine digits under both readings, and on the pairs the
+  counting of the second statement holds in every run with no step
+  missing.</li>
+<li><em>The rest.</em> No step in the last window before the stretch: 351 runs
+  on the pairs and 983 on the relations. Every part emits as one
+  through the stretch: 1,292 and 1,289. No refusal: 815 and 761.</li>
+</ul>
+<p><strong>Against what was stated before the runs.</strong></p>
+<ul>
+<li><em>On the pairs.</em> N1 holds in every run, and N3 and N4 hold, as
+  expected. N2 holds in 115 cells, more than the 92 without the
+  exchange and fewer than nine in ten, as expected, so the second
+  outcome is the expected one. The statement on where the exchange
+  stops failed on both counts. It stops in 167 of the 432 runs of the
+  rings, which is not most of them, and in 144 of the 432 runs of the
+  complete media, which is not few. Where it goes on, the largest rate
+  over the smallest in the stretch is 2.2 to 2.8 on the complete medium
+  of 12 units and 5.8 to 20.6 on that of 24, with a median of 6.2:
+  beyond the factor of ten that was stated.</li>
+<li><em>On the relations.</em> N1 fails, as expected, and it was expected to
+  hold on the complete media, where it holds in 284 runs of 432: that
+  part failed. The statement overlooked the sixth statement of
+  Proposition 49, which holds on a complete medium as on any other: two
+  sets a quarter apart hold no relation and exchange nothing. The
+  exchange was expected to stop in nearly every run and stops in three
+  of four. N2 fails, as expected, and the rhythm depends on the start
+  more than on the pairs: 3.0 percent in the median against 0.7.</li>
+<li><em>The rhythm of a medium that emits as one.</em> It was expected near 1.05
+  times <code>G</code> at <code>kappa = 0.1</code> and 1.15 at 0.3. On the relations the
+  median is 1.06 and 1.12. On the pairs it is 1.04 to 1.06 on the rings
+  at <code>kappa = 0.1</code>, and at 0.3 the medians of the rings and of the
+  regular media lie between 1.10 and 1.15, within a range of 1.04 to
+  1.21. On the complete media it is 1.10 to 1.16 at both conductances,
+  so the estimate failed there at <code>kappa = 0.1</code>: a unit with 11 or 23
+  relations has the band of the gate for its hold edge at either
+  conductance.</li>
+<li><em>What was not known.</em> A cell keeps one rhythm in 115 cells on the
+  pairs and in 6 on the relations. On the complete medium of 24 units
+  every run has one rhythm and its rates stay within a factor of 20.6
+  over the stretch, which does not prove them bounded. On the pairs
+  the exchange stops within the first window in 327 of the 351 runs
+  that stop and within the fifth in all of them. On the relations it
+  stops within the first window in 661 of 990 and within the fourth in
+  897.</li>
+<li>The six starts were not run before, except one start of four cells
+  in the earlier form of the rule that the declaration names.</li>
+</ul>
+<p><strong>Read after the runs.</strong> None of this was declared.</p>
+<ul>
+<li><em>On the pairs, a medium that does not stop takes turns.</em> The 945 runs
+  whose exchange goes on hold 2 to 19 parts, which emit at one rhythm
+  and at different instants. Every part emits as one through the
+  stretch in 941 of them. The rates end the stretch where they opened
+  it in 810: by the second statement a rate returns whenever a unit
+  and the units that it has a pair with have emitted equally often.
+  The rate that moves the most moves by one step in
+  the median on the rings and by two at most, by three on the regular
+  media, by 10 on the complete medium of 12 units and by 21 on that of
+  24, where it reaches 36.</li>
+<li><em>On the complete media the exchange stops where the rates fit the
+  gate.</em> It stops in the 24 cells whose rates are drawn within 0.15 of
+  one, from every start, and the rates end as they began: the medium
+  emits as one at the rates supplied. In every other cell of the
+  complete media it goes on from every start. On the other media the
+  rates of a run that stops end nearer to each other in 205 runs of
+  207: the largest over the smallest stands between 1.08 and 1.35 at
+  the end, against 1.33 to 2.5 at first.</li>
+<li><em>What the start decides on the pairs.</em> It decides whether a medium
+  comes to emit as one and into how many parts it is cut. The six
+  starts of a cell all stop in 43 cells, none does in 136 and some do
+  in 37, and the rhythm is kept in 33, 78 and 4 of them. They end with
+  one count of parts in 96 cells, 79 of which keep the rhythm, and with
+  several counts in 120, 36 of which keep it. Where the six all stop
+  the rhythm can still differ: on a ring of 12 units two starts rest at
+  1.12 and at 1.21 times <code>G</code>, each as one set, which a test holds.</li>
+<li><em>Units.</em> On the pairs 2,196 units of 4,752 keep one rhythm, against
+  3,835 without the exchange. A run has one rhythm, so a cell that does
+  not keep it moves every one of its units, by 2.5 percent in the
+  median and 13.1 at most. Without the exchange the unit that moves the
+  most moves by 19 percent in the median.</li>
+<li><em>Where the rhythm stands.</em> On the pairs it stands in every run
+  between 1.015 times <code>G</code> and 0.992 of the fastest rate supplied. In 57
+  runs of the complete medium of 24 units whose exchange goes on it
+  stands above the upper end of the band, which is derived for a medium
+  that emits as one.</li>
+<li><em>On the relations, the sets stand a quarter apart.</em> Of the 460 runs
+  without one rhythm, 454 hold two units with a pair whose rhythms
+  stand a quarter apart or more, and no such pair holds more than 0.006
+  of its full conductance. The exchange has stopped in 370 of them. The
+  six others, on the ring of 24 units, hold rhythms 1.7 to 17 percent
+  apart with the exchange going on. In 89 runs the rates end further
+  apart than they began, up to a factor of 3.9 where no cell begins
+  beyond 2.5. A test holds one cell: eleven units of a ring as one, and
+  the twelfth at its own rate a quarter below them, with no relation.</li>
+</ul>
+<p><strong>The cost of a run.</strong> The exact model finds the time of the next
+emission by sixty halvings, each a flow of the whole medium, and on the
+media of few pairs that search takes most of an instant. The
+<a href="../../tests/operators/_floor_fast_model.py">second form</a> of the model
+locates that time on the modes of the flow, decides by its side every
+halving that stands clear of it and flows only the near ones. It also
+writes the relations of an instant together and solves the medium once
+per instant. Its <a href="../../tests/operators/test_floor_fast_model.py">tests</a>
+require the numbers of the exact model with no tolerance, at every
+instant of eight cases and over one run of the length of those above.
+On four such runs it was 2.2 to 3 times as fast. The declared runs were
+made on the first form.</p>
+<p><strong>What this decides.</strong> On the pairs of the medium a shared rhythm is an
+outcome of the law: every declared run reaches one, whatever its start,
+with the product of its rates kept. Its value is the start's within a
+few percent, and the rates are not an outcome. They come to rest only
+where the medium emits as one, in 27 runs in a hundred, and elsewhere
+they move by steps through the whole stretch. On the relations the
+rates stay a supplied premise, and the exchange leaves the start more
+than it has without any exchange: 6 cells keep one rhythm, against 92.</p>
+<p>The step rests on premises that it does not derive. A unit changes its
+rate at emissions, by the registered rise. On the pairs an emission is
+read through every pair of the medium, whatever relation it holds, so
+the supplied medium carries the exchange as it carries the write.</p>
+<p>What the outcome hands on. To the identity of an organization (E2): on
+the pairs an organization is a medium of one rhythm cut into parts that
+emit in turn, and the start decides the cut. To time (E3): a rhythm
+that a whole medium shares, read across starts with a spread of 0.7
+percent in the median, and by the second statement a rate that is a
+function of counts of emissions. To nearness (E4): which pairs can
+relate also decides where capacity moves.</p>
+<p>Limits. One rise, the registered one. Six media of 12 to 40 units, six
+starts, no lattice and no hub. The gate of the grammar was not run with
+the exchange. The reading runs on the exact model, and the research law
+is set against it on seven short cases.</p>
+<p><a id="floor-rule-rates-engine"></a></p>
+<h2 id="the-exchange-in-the-research-law">The exchange in the research law<a class="headerlink" href="#the-exchange-in-the-research-law" title="Permanent link">&para;</a></h2>
+<p><code>run_floor_resonance</code> executes the exchange with two options: <code>exchange</code>
+for the rise and <code>exchange_on</code> for the reading. Once every event of an
+instant has run, and before any flow, each unit that has a pair with an
+emitter of the instant and did not emit executes the registered
+Expansion (VAL) at the rise, with its form part off, and then the
+registered Coherence (IL). Each emitter executes the registered Silence
+(SHA) at the reciprocal factor. On the relations the factor of a unit
+is the rise to the sum of the shares that its pairs held. The law
+checks that every capacity moved by its declared factor and that no
+form moved. It then gives every unit that keeps the period of a unit
+alone that period at its present rate.</p>
+<p>Every stage runs under the live grammar of the graph, with a refused
+stage as an error. Coherence follows Expansion as in the
+<a href="../FLOOR_EMISSION_ORGANIZATION/#floor-rule-capacity-exchange">exchange of the earlier chapters</a>,
+since the grammar counts Expansion as a destabilizer. No stage was
+refused in the cases below.</p>
+<p>The law learns that an instant has closed from its next event. It then
+returns the graph to the close of the instant, exchanges, and flows
+again at the capacities that the exchange leaves, so an instant with a
+step costs one flow more.</p>
+<p>The <a href="../../tests/operators/test_floor_rate_exchange_engine.py">tests</a> set
+the law against the exact model on seven cases, with the gate of
+Mutation and the write that reads the periods: four of a pair and three
+of a ring of four units, under both readings. In each the law has the
+instants of the model within <code>1e-7</code>, its relations within <code>5e-6</code>, its
+memory, its refusals and its breaks, the rate of every unit within
+<code>1e-7</code> and the steps of every unit. In one of them a pair alternates
+without coming to emit as one, and in another it climbs three steps.</p>
+<p>Limits. The option excludes the words of the law, so the gate of the
+grammar and the reading of Coherence were not run with the exchange.
+The factor of Silence is the reciprocal of the registered rise, which
+is derived, and on the relations the factor of Expansion is a power of
+the registered one. A run that <code>max_events</code> stops inside an instant
+leaves the exchange of that instant undone. The declared reading runs
+on the exact model and not on this law.</p>
+<p><a id="floor-rule-rates-narrowed"></a></p>
+<h2 id="narrowed-by-a-later-reading">Narrowed by a later reading<a class="headerlink" href="#narrowed-by-a-later-reading" title="Permanent link">&para;</a></h2>
+<p>Noted on 2026-12-09. The section on the steps of a pair reads fourteen
+runs for each of four cells, and finds every pair as one at a full
+conductance of 0.1 and a share of one, where the window of capture is
+more than a step wide. The window does hold a ratio that every pair
+reaches. A pair can still be held apart before a wave opens it: two
+units that take turns with no relation are written none while the ratio
+of their rates after emission lies within about half a step of one, by
+the fifth statement of
+<a href="../FLOOR_NUMBERS/#floor-rule-numbers">Proposition 64</a>, and they then
+take turns for good. Of 60 declared pairs of that cell 8 end so, and of
+120 of a look 15
+(<a href="../FLOOR_NUMBERS/#floor-rule-numbers-outcome">reading</a>).</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.indexes", "navigation.sections", "content.code.copy"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      
+        <script src="../../docs/assets/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+      
+    
+  </body>
+</html>
