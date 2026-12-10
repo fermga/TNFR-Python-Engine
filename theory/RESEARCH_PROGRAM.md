@@ -223,7 +223,11 @@ then orders. It adds no rule and no number. A
 [look](FLOOR_RULES.md#floor-rule-survey-ties) on pilot starts found that
 the media still settle with the full conductance at the tolerance of a
 step, where the wave and the exchange tolerate alike, and with the share
-of a step tied as well.
+of a step tied as well. Its instrument is ready: the
+[exact kernel](PULSE_FOUNDATIONS.md#pulse-kernel) of the engine takes the
+four numbers as its arguments, and follows the law of the reading of the
+numbers at points off the registered ones
+([tests](../tests/pulse/test_pulse_kernel.py)).
 
 It answers to obligation E10, with E2. It hands the later steps either
 a set with two numbers fewer, whose adoption is then a decision, or the

@@ -50,7 +50,16 @@ Update this ledger when a question closes, as the
    runs on the [exact kernel](PULSE_FOUNDATIONS.md#pulse-kernel) of the
    engine, and on a research option that the kernel does not run, on
    the [second form](FLOOR_RATES.md#floor-rule-rates-outcome) of the
-   exact model where one exists.
+   exact model where one exists. The kernel takes the four numbers of
+   the set as its arguments and follows the law at points off the
+   registered ones ([tests](../tests/pulse/test_pulse_kernel.py)). The
+   sources that a table runs are copied with their digests when it is
+   launched and kept with its runs, so that a source that changes
+   later leaves the table verifiable:
+   [`working_source_drift`](../src/tnfr/research/frozen_source.py)
+   names what has drifted, and a table whose sources drifted is held
+   by controls of its own, as the
+   [reading at rest](PULSE_REST.md#pulse-rest-outcome) was.
 
 <a id="ledger-status"></a>
 ## Status of the stages
