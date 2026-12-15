@@ -96,6 +96,7 @@ ownership. The catalog and compatibility routes below are generated.
 | [The rules that the floor rule set lacks](FLOOR_RULES.md) | Maintained technical chapter |
 | [The numbers that the floor rule set receives by hand](FLOOR_NUMBERS.md) | Maintained technical chapter |
 | [The coherence and the words of a medium at rest](PULSE_REST.md) | Maintained technical chapter |
+| [One tolerance for three: the line of the numbers of the set](PULSE_TOLERANCE.md) | Maintained technical chapter |
 
 ## Diagnostics and geometry
 

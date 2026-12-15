@@ -33,6 +33,31 @@ def test_the_law_reads_angles_in_turns_and_pi_in_one_supplied_number():
     assert pulse.REGISTERED_RISE == VAL_SCALE_FACTOR == 1.0 + 1.0 / (4.0 * math.pi)
 
 
+def test_the_full_conductance_of_the_set_holds_as_far_as_the_gate():
+    """The wave of one relation and the gate tolerate alike, since 2026-12-15."""
+    full = pulse.FULL_CONDUCTANCE
+    assert full == pytest.approx(numbers.relations_at(1.0 - pulse.QUARTER_TURN))
+    assert full == pytest.approx(0.3132784, abs=5e-8)
+    owned = numbers.tolerances(relations=full)
+    assert owned["wave"] == pytest.approx(owned["gate"]) == pytest.approx(0.25)
+    # One step of the exchange stays the registered step of Expansion: the
+    # set holds two tolerances, that of its relations and that of a step.
+    assert owned["exchange"] == pytest.approx(1.0 - 1.0 / pulse.REGISTERED_RISE)
+    assert owned["exchange"] < 0.08
+    # At that full conductance the wave of more units would hold further
+    # than the gate lets a unit take a period, and below it one relation
+    # holds less far: it is the least at which the gate is the edge of a
+    # unit for every number of units that open it.
+    edge = 1.0 - pulse.QUARTER_TURN
+
+    def wave(total):
+        return math.log(1.0 + 1.0 / (1.0 / (math.e - 1.0) + total))
+
+    assert wave(full) == pytest.approx(edge, abs=1e-12)
+    assert all(wave(count * full) < edge for count in (2, 3, 6))
+    assert wave(0.99 * full) > edge
+
+
 def test_the_wave_edge_is_built_from_e_alone():
     for edge in (0.5, 0.75, 0.9262883, 1.0):
         assert numbers.relations_at(edge) == pytest.approx(

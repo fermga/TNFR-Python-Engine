@@ -11,6 +11,7 @@ import json
 
 import pytest
 
+import tnfr.pulse as pulse
 from tnfr.cli import main
 from tnfr.pulse.study import PulseStudy, run_pulse_study
 
@@ -71,7 +72,6 @@ def test_the_command_saves_its_report(expected, tmp_path, capsys):
 @pytest.mark.parametrize(
     "arguments",
     [
-        ["pulse", "--units", "2", "--share", "1", "--horizon", "1"],
         ["pulse", "--units", "2", "--full", "0.1", "--horizon", "1"],
         ["pulse", "--units", "2", "--full", "0.1", "--share", "1"],
         ["pulse", "--units", "2", "--full", "nan", "--share", "1", "--horizon", "1"],
@@ -91,9 +91,28 @@ def test_the_command_saves_its_report(expected, tmp_path, capsys):
     ],
 )
 def test_the_command_needs_its_supplied_numbers(arguments, capsys):
-    """The full conductance and the share have no default."""
+    """The share and the horizon have no default."""
     assert _status(arguments) == 2
     assert capsys.readouterr().out == ""
+
+
+def test_the_command_runs_the_full_conductance_of_the_set_unless_declared(capsys):
+    arguments = ["pulse", "--units", "2", "--share", "1", "--stages", "0,0.2"]
+    assert _status([*arguments, "--horizon", "2.2"]) == 0
+    found = json.loads(capsys.readouterr().out, parse_constant=_reject_nonfinite_json)
+    study = PulseStudy(
+        units=2,
+        horizon=2.2,
+        full=pulse.FULL_CONDUCTANCE,
+        share=1.0,
+        stages=(0.0, 0.2),
+    )
+    assert found == json.loads(json.dumps(run_pulse_study(study)))
+    assert found["report"]["numbers"]["full"] == pulse.FULL_CONDUCTANCE
+    # A declared full conductance is run as declared.
+    assert _status([*arguments, "--horizon", "2.2", "--full", "0.1"]) == 0
+    other = json.loads(capsys.readouterr().out, parse_constant=_reject_nonfinite_json)
+    assert other["report"]["numbers"]["full"] == 0.1
 
 
 @pytest.mark.parametrize(

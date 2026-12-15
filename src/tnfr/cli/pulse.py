@@ -19,13 +19,13 @@ def _real_list(token: str) -> tuple[float, ...]:
 
 def cmd_pulse(args: argparse.Namespace) -> int:
     """Run the declared study of the reference law and emit its report."""
-    from ..pulse.law import REGISTERED_RISE
+    from ..pulse.law import FULL_CONDUCTANCE, REGISTERED_RISE
     from ..pulse.study import PulseStudy, run_pulse_study
 
     study = PulseStudy(
         units=args.units,
         horizon=args.horizon,
-        full=args.full,
+        full=FULL_CONDUCTANCE if args.full is None else args.full,
         share=args.share,
         topology=args.pairs,
         rise=REGISTERED_RISE if args.rise is None else args.rise,
@@ -50,8 +50,10 @@ def add_pulse_parser(sub: argparse._SubParsersAction) -> None:
             "medium of units, and report the emissions of every unit, its "
             "structural frequency and stage, the parts of the medium, the "
             "coherence that it holds on its relations and the word of every "
-            "unit. The full conductance and the share are supplied numbers "
-            "of the law: nothing derives their values. The law runs in closed "
+            "unit. The share of a step is a supplied number of the law: "
+            "nothing derives its value. The full conductance is that of the "
+            "set, at which one relation holds a unit as far as its gate lets "
+            "it, unless --full declares another. The law runs in closed "
             "form unless --execution stages asks for the registered stages of "
             "the engine, which take about half a second for every event."
         ),
@@ -66,8 +68,8 @@ def add_pulse_parser(sub: argparse._SubParsersAction) -> None:
     pulse.add_argument(
         "--full",
         type=finite_real_argument,
-        required=True,
-        help="Full conductance of a pair over the sink conductance (supplied)",
+        help="Full conductance of a pair over the sink conductance "
+        "(default: that of the set, 0.3133)",
     )
     pulse.add_argument(
         "--share",

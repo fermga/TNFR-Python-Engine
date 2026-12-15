@@ -154,7 +154,7 @@ of omitted evidence.
 
 ## Quick start
 
-Start with a small medium: two equal units that can relate, a tenth of a turn
+Start with a small medium: two equal units that can relate, a fifth of a turn
 apart, with no relation yet. Run the reference law, then read what it does
 not store: when each unit emitted, the parts of the medium, the coherence
 that the law wrote and the word of each unit.
@@ -163,8 +163,8 @@ that the law wrote and the word of each unit.
 import tnfr.pulse as pulse
 from tnfr.pulse import readers
 
-numbers = pulse.PulseNumbers(full=0.1, share=1.0)
-forms = {"a": pulse.form_at_stage(0.0), "b": pulse.form_at_stage(0.1)}
+numbers = pulse.PulseNumbers(full=pulse.FULL_CONDUCTANCE, share=1.0)
+forms = {"a": pulse.form_at_stage(0.0), "b": pulse.form_at_stage(0.2)}
 medium = pulse.prepare_medium({"a": 1.0, "b": 1.0}, forms, [("a", "b")], numbers)
 before = readers.relational_coherence(medium.graph, medium.pairs, numbers.full)
 
@@ -181,8 +181,8 @@ for unit, word in readers.words_of(result).items():
 Output in the checked environment:
 
 ```text
-Emissions of a: [0.91, 1.9, 2.9, 3.9]
-Emissions of b: [0.9, 1.9, 2.9, 3.9]
+Emissions of a: [0.92, 1.8, 2.81, 3.81]
+Emissions of b: [0.8, 1.8, 2.81, 3.81]
 Parts at the end: (('a', 'b'),)
 Coherence of the medium: 0.00 -> 1.00
 Word of a: VAL IL AL SHA AL AL AL

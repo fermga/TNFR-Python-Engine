@@ -37,12 +37,15 @@ The reference law of the canon is the pulse law
 `tnfr pulse` declares one run on a small medium and prints its report.
 
 ```bash
-tnfr pulse --units 4 --full 0.1 --share 1 --horizon 6
-tnfr pulse --units 2 --full 0.1 --share 1 --stages 0,0.1 --horizon 4.2 --output report.json
+tnfr pulse --units 4 --share 1 --horizon 6
+tnfr pulse --units 2 --share 1 --stages 0,0.2 --horizon 4.2 --output report.json
 ```
 
-`--full` and `--share` have no default: they are the two numbers that the
-law receives by hand, and nothing derives their values. `--pairs` says which
+`--share` has no default: it is a number that the law receives by hand, and
+nothing derives its value. `--full` is the full conductance of a pair, and
+stands when omitted at that of the set, `pulse.FULL_CONDUCTANCE`, at which
+one relation holds a unit as far as its gate lets it
+([decision](../theory/PULSE_TOLERANCE.md#pulse-tolerance-decided)). `--pairs` says which
 pairs of units can relate (`complete`, `ring`, `path` or `none`), `--rates`
 and `--stages` give every unit its rate and the stage of its start, and
 `--rise` the step of the exchange, at the registered step of Expansion when
@@ -70,10 +73,11 @@ import tnfr.pulse as pulse
 from tnfr.pulse import readers
 from tnfr.sdk import PulseStudy, run_pulse_study
 
-found = run_pulse_study(PulseStudy(units=2, horizon=4.2, full=0.1, share=1.0, stages=(0.0, 0.1)))
+full = pulse.FULL_CONDUCTANCE
+found = run_pulse_study(PulseStudy(units=2, horizon=4.2, full=full, share=1.0, stages=(0.0, 0.2)))
 
-numbers = pulse.PulseNumbers(full=0.1, share=1.0)
-forms = {"a": pulse.form_at_stage(0.0), "b": pulse.form_at_stage(0.1)}
+numbers = pulse.PulseNumbers(full=full, share=1.0)
+forms = {"a": pulse.form_at_stage(0.0), "b": pulse.form_at_stage(0.2)}
 medium = pulse.prepare_medium({"a": 1.0, "b": 1.0}, forms, [("a", "b")], numbers)
 result = pulse.run_pulse_exact(medium, horizon=4.2)
 balance = readers.nodal_balance(result, forms, 0.0)

@@ -290,6 +290,11 @@ says.
 | On 160 declared runs of the set as it stands, on five media of 12 to 36 units at the registered rise and quarter turn, full conductances of 0.1 and 0.3 and shares of 1 and 0.1: 134 stretches rest, 45 as one and 89 in parts. In every one of them each pair inside a part holds its full conductance and each pair between two parts the weight of their lag, and the pairs that hold their full conductance, read alone, give the parts. The coherence of a medium in parts stands within 0.095 of the share of its full conductance that lies inside them. | Observed, on a reading declared before its runs | [The outcome](PULSE_REST.md#pulse-rest-outcome) |
 | On those runs the grammar refuses no Emission, taken period, Coherence or Silence, admits the 23,107 breaks, refuses 4 Expansions of the exchange of 3,106,590, in three runs, and admits the 3,279,552 occurrences of the stretches at rest. While a medium forms it admits 284,576 writes of 1,378,588, and every refusal of a write is by U4b. | Observed, on a reading declared before its runs | [The words](PULSE_REST.md#pulse-rest-words) |
 | Of those 160 runs 26 move, 16 of them on the medium of 24 units in which every pair can relate. The two closest parts at rest stand 0.0024 of a turn apart and hold 0.99 of a full conductance between them. In a stretch that moves a pair inside a part holds as little as 0.14 of its full conductance and a pair between two parts as much as 0.995. The coherence of a medium in parts runs from 0.34 to 0.97. While a medium forms the grammar admits one write in ten of those that raise a relation and one in three of those that lower one. | Observed, recorded with no criterion | [Recorded](PULSE_REST.md#pulse-rest-outcome) |
+| For every tolerance between zero and one exactly one point of the rise, the full conductance and the quarter turn holds the three tolerances of the set equal, for one unit that opens another: `q = tau`, `g = 1 / (1 - tau)` and `kappa = S(1 - tau)`. On that line the hold edge of a unit beside a set is `1 - tau` of the rhythm of the set for every number of units that open it. At every point of the numbers a unit that takes a period is read by the gate at `1 - q` of the rhythm or above, and a unit with no relation is never refused. On the line two units that take turns with no relation are written none exactly inside the window `u_tau = (1 - tau + tau ** 2) / (1 - tau ** 2)`, which closes at a tolerance of a half. | Proved; held by tests, with the wave part of the edge to the order that Proposition 48 states | [Proposition 65](PULSE_TOLERANCE.md#pulse-tolerance-line) |
+| On the exact kernel, followed from rest by steps of 0.002, the hold edge is 0.900, 0.850, 0.746 and 0.642 beside one, two and three units alike at tolerances of 0.1, 0.15, 0.25 and 0.35 of the line, one less the tolerance of the rhythm within the step. At the registered point it is 0.902, 0.822 and 0.754 at a full conductance of 0.1 and 0.750, 0.746 and 0.746 at 0.3. Of 29 pairs within one step, 17, 17 and 13 end apart at tolerances of 0.1, 0.15 and 0.25, each with no relation and inside the window. | Solved at stated parameters; held by tests | [Solved cases](PULSE_TOLERANCE.md#pulse-tolerance-line) |
+| On 880 declared runs of five media of 12 to 36 units, at nine tolerances of the line from 0.05 to a half and at the registered point with full conductances of 0.1 and 0.3, at shares of 1 and `1 - 1/e`, from four starts: on the line 589 runs of 720 rest. At each share the mean number of parts falls at every tolerance, from 9.4 to one, and the mean coherence rises from 0.37 to one. No run of 200 emits as one at a tolerance of 0.2 or below and every one of 40 does at a half. The media of few pairs rest in 409 runs of 432, and the two in which every pair can relate move in 64 of 64 at tolerances of 0.15 and 0.2. At the registered quarter turn 32 runs of 40 rest with 2.1 parts in the mean, against 33 and 1.95 at the registered point with a full conductance of 0.3. No run at rest of 728 holds a refusal of the gate, and each has one rhythm, 1.004 to 1.170 times the geometric mean of its rates. | Observed, on a reading declared before its runs | [The outcome](PULSE_TOLERANCE.md#pulse-tolerance-outcome) |
+| On those runs the order of the cut is that of the mean over the media: four of the five do not fall at every tolerance. A medium that emits as one on the line holds the rates of its start, in 230 runs of 230. The two media in which every pair can relate emit as one in every run at the first tolerance of the grid above the share by which their slowest unit is read below the rhythm, and on the media of few pairs the start decides. At the registered quarter turn the line and the registered point organize the media differently, and a run at the tied share has the kind and the parts of the run at a share of one in 261 pairs of 440. | Observed, recorded with no criterion | [Recorded](PULSE_TOLERANCE.md#pulse-tolerance-outcome) |
+| The exchange moves a unit one step for each of its pairs with one unit that emitted, so a unit of three pairs that emits alone divides its rate by the cube of the rise: by 1.26 at the registered rise and by 2.37 where one step is the tolerance of a quarter turn. Two units 0.78 and 0.82 of each other, inside the quarter of the gate, end as one at the registered rise with the full conductance at which the wave holds as far as the gate, each one step nearer the other, and take turns for good with no relation on the line at a quarter turn. Of 26 pairs with start ratios from 0.76 to one, 10 stay apart on the line and none at the registered rise. | Proved for the step; solved at stated parameters; held by tests | [The decision](PULSE_TOLERANCE.md#pulse-tolerance-decided) |
 
 <a id="floor-findings-withdrawn"></a>
 ## Withdrawn or narrowed
@@ -1211,7 +1216,19 @@ a test before it moves to another section.
   16 pilot runs of 20 rest, in 5.25 parts in the mean, against 18 and
   3.15 at the base point
   ([looks](FLOOR_RULES.md#floor-rule-survey-ties)). Nothing singles the
-  tied values out. It bears on obligation E10. Not declared.
+  tied values out. It bears on obligation E10. Not declared. The
+  [declared reading](PULSE_TOLERANCE.md#pulse-tolerance-outcome) of the
+  line ties the quarter turn as well: at that tolerance 65 runs of 80
+  rest, in 8.8 and 7.8 parts in the mean.
+- At the registered rise and quarter turn, with the full conductance
+  that the set took on 2026-12-15, 0.3133, 32 pilot runs of 40 have the
+  kind and the parts of the run at 0.3: 15 emit as one, 17 are settled
+  and 8 move, against 18, 14 and 8
+  ([looks](PULSE_TOLERANCE.md#pulse-tolerance-decided)). Of 100 solved
+  pairs inside the quarter of the gate all end as one there, and 38
+  stay apart on the line at a quarter turn. Pilot starts: a declared
+  reading at the adopted value is owed when a question consumes a
+  count. It bears on obligations E10 and E2.
 - An exchange that keeps the sum of the inverse rates of a pair, in the
   place of their product, makes the units of a part equal on a medium
   in which every pair can relate: the difference of the inverse rates
@@ -1232,4 +1249,6 @@ a test before it moves to another section.
   ([where `pi` stands](PULSE_FOUNDATIONS.md#pulse-constants)). Nothing
   derives that the two tolerances are equal, and other simple
   expressions land as near. It bears on obligation E10 and on the
-  question on the tolerances. Not a result.
+  question on the tolerances. Not a result. On the line of one
+  tolerance it is the point at which the full conductance equals the
+  tolerance ([Proposition 65](PULSE_TOLERANCE.md#pulse-tolerance-line)).

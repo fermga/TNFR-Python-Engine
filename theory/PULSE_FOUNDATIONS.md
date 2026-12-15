@@ -604,11 +604,18 @@ with every time divided by it. They leave five numbers without dimension
 | The sink ratio, `1 - 1/e` | A premise of the paradigm, which identifies the capacity of a unit alone with the rate of its events. |
 | The quarter turn of the gate and of the two weights | Supplied: the configured bound of U3. A tolerance. |
 | The rise of the exchange, `1 + 1/(4 pi)` | Supplied: the registered step of Expansion. A tolerance. |
-| The full conductance of a pair over the sink conductance | Supplied by the set. A tolerance through the wave. |
+| The full conductance of a pair over the sink conductance | Tied to the quarter turn since 2026-12-15: the one at which the wave of one relation holds a unit as far as its gate lets it, 0.3133. The tie is a premise. |
 | The share of a step of the write | Supplied by the set, and kept as the memory of a relation. |
 
-Whether one tolerance can stand for three is the
-[question that waits](RESEARCH_PROGRAM.md#research-current-question). The
+One tolerance can stand for the three: on the line where they are one
+the declared media still rest and are cut
+([Proposition 65](PULSE_TOLERANCE.md#pulse-tolerance-line) and its
+[reading](PULSE_TOLERANCE.md#pulse-tolerance-outcome) of 880 runs). The
+set takes one for its relations, the quarter turn, and does not tie the
+step of the exchange to it, which is counted by pair and holds apart
+pairs that the tolerance admits
+([decision](PULSE_TOLERANCE.md#pulse-tolerance-decided)). Three numbers
+stay supplied, and nothing gives them a value. The
 other registered constants of the engine, the weights of the default
 pressure, the thresholds of the selector, the gains of the phase rule and
 the rails of capacity, are settings of the earlier formalization and no
@@ -670,8 +677,9 @@ far, `S(1/g)`, are equal at one rise. That point is `t = 0.073735` with
 alone. The registered rise is 1.079577: its step, 0.079577, lies 3.4 parts
 in ten thousand below the step of that point, 0.079605. Nothing derives
 that the two tolerances are equal, and other simple expressions land as
-near, so the agreement is a lead and no result. It belongs to the question
-on the tolerances.
+near, so the agreement is a lead and no result. On the
+[line of one tolerance](PULSE_TOLERANCE.md#pulse-tolerance-line) that
+point is the one at which the full conductance equals the tolerance.
 
 <a id="pulse-premises"></a>
 ## 9. What is supplied and what is open

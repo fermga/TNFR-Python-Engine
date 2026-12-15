@@ -49,6 +49,7 @@ from tnfr.utils import edge_version_update, mark_dnfr_prep_dirty
 __all__ = [
     "BOOST",
     "FLOOR",
+    "FULL_CONDUCTANCE",
     "QUARTER_TURN",
     "RAISED",
     "REGISTERED_RISE",
@@ -71,6 +72,14 @@ SINK_RATIO: Final[float] = 1.0 - 1.0 / math.e
 QUARTER_TURN: Final[float] = DELTA_PHI_MAX / math.tau
 #: The registered step of Expansion, the rise of the exchange.
 REGISTERED_RISE: Final[float] = VAL_SCALE_FACTOR
+#: The full conductance of a pair over a sink conductance, adopted on
+#: 2026-12-15: the one at which the wave of one relation holds a unit down
+#: to the share of its rhythm that the gate lets it take as a period. The
+#: wave holds as far as ``y`` at the sum ``1 / (exp(y) - 1) - 1 / (e - 1)``
+#: of the relations of the unit with those that open it.
+FULL_CONDUCTANCE: Final[float] = 1.0 / math.expm1(
+    1.0 - QUARTER_TURN
+) - 1.0 / math.expm1(1.0)
 #: The form of every sink: the origin of form in this chart.
 SINK_FORM: Final[float] = 0.0
 #: The rise of a form at an emission: the unit of form in this chart.
@@ -87,11 +96,13 @@ _SILENCE_DRIFT = r".*EPI drifted during silence.*"
 class PulseNumbers:
     """The numbers without dimension that the set supplies to a run.
 
-    ``full`` is the full conductance of a pair over the sink conductance,
-    and ``share``, in ``(0, 1]``, the part of the way that a relation moves
-    at one write. ``rise`` is the factor of one step of the exchange and
-    stands at the registered step of Expansion unless declared. The sink
-    ratio and the quarter turn are fixed by this module.
+    ``full`` is the full conductance of a pair over the sink conductance:
+    the set takes :data:`FULL_CONDUCTANCE`, and a run that declares another
+    one runs a research option. ``share``, in ``(0, 1]``, is the part of the
+    way that a relation moves at one write. ``rise`` is the factor of one
+    step of the exchange and stands at the registered step of Expansion
+    unless declared. The sink ratio and the quarter turn are fixed by this
+    module.
     """
 
     full: float

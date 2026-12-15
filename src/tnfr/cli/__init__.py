@@ -83,7 +83,7 @@ def main(argv: list[str] | None = None) -> int:
         epilog=(
             "Common examples:\n"
             "  # Run the reference law of the canon on four units\n"
-            "  tnfr pulse --units 4 --full 0.1 --share 1 --horizon 6\n\n"
+            "  tnfr pulse --units 4 --share 1 --horizon 6\n\n"
             "  # Create, evolve and diagnose through the SDK\n"
             "  tnfr network --nodes 6 --topology ring --seed 42 --steps 1\n\n"
             "  # Save a declaration and its finite observations\n"

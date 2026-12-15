@@ -2,7 +2,9 @@
 
 The report of a study holds plain values that the readers give. It is held
 here to the exact model of the set, which runs no engine code, and to what
-the rules of the law say of two units that start a tenth of a turn apart.
+the rules of the law say of two units that start a tenth of a turn apart at
+a declared full conductance of a tenth. The example runs the full
+conductance of the set, and is held to the study of its own declaration.
 """
 
 import json
@@ -147,8 +149,17 @@ def test_a_declaration_is_admitted():
         run_pulse_study({"units": 2})
 
 
-def test_the_example_reports_the_same_run(declared, capsys):
-    _study, found = declared
+def test_the_example_reports_the_same_run(capsys):
+    found = run_pulse_study(
+        PulseStudy(
+            units=2,
+            horizon=4.2,
+            full=pulse.FULL_CONDUCTANCE,
+            share=1.0,
+            stages=(0.0, 0.2),
+        )
+    )
+    assert found["report"]["numbers"]["full"] == pulse.FULL_CONDUCTANCE
     example = load_example(EXAMPLE)
     report = example.pulse_two_units()
     # The example executes the registered stages and the study the closed
@@ -167,8 +178,8 @@ def test_the_example_reports_the_same_run(declared, capsys):
 
     example.main()
     assert capsys.readouterr().out.splitlines() == [
-        "Emissions of a: [0.91, 1.9, 2.9, 3.9]",
-        "Emissions of b: [0.9, 1.9, 2.9, 3.9]",
+        "Emissions of a: [0.92, 1.8, 2.81, 3.81]",
+        "Emissions of b: [0.8, 1.8, 2.81, 3.81]",
         "Parts at the end: [['a', 'b']]",
         "Coherence of the medium: 0.00 -> 1.00",
         "Word of a: VAL IL AL SHA AL AL AL",

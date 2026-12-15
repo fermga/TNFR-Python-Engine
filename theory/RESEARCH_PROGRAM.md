@@ -206,32 +206,37 @@ For the selected question:
 
 <!-- research-activity: foundations -->
 
-**Current question.** Selected on 2026-12-09 at the closing of
-step 36, and not started: whether one tolerance can stand for three. It
-waited while the canon was refounded, and it is the one active question
-again since 2026-12-10. The
-[reading of the numbers](FLOOR_NUMBERS.md#floor-rule-numbers-outcome)
-that the owner asked found that three of the four numbers that the set
-receives by hand are each a tolerance of a rate: the rise of the
-exchange, the full conductance through the wave, and the quarter turn
-through the gate. The founding document names one tolerance between two
-frequencies that couple, and gives it no value. On the line of the four
-numbers where the three tolerances are one, the set would read two
-numbers in the place of four. The question asks whether the declared
-media still settle and are cut on that line, and what the one tolerance
-then orders. It adds no rule and no number. A
-[look](FLOOR_RULES.md#floor-rule-survey-ties) on pilot starts found that
-the media still settle with the full conductance at the tolerance of a
-step, where the wave and the exchange tolerate alike, and with the share
-of a step tied as well. Its instrument is ready: the
-[exact kernel](PULSE_FOUNDATIONS.md#pulse-kernel) of the engine takes the
-four numbers as its arguments, and follows the law of the reading of the
-numbers at points off the registered ones
-([tests](../tests/pulse/test_pulse_kernel.py)).
+**Current question.** Selected on 2026-12-15, after the decision on the
+tolerances, and not started: a latent stretch after an emission, with no
+number of its own. The founding document gives Silence a latent node,
+which does not reorganize and does not propagate, is not disconnected
+and comes back at a threshold of restart. The set executes Silence only
+as the lowering of a rate: a wave opens a unit in the last stretch of
+its cycle that its relations reach, and when that is before the quarter
+turn of the gate the unit emits and its memory refuses the period. The
+[decision](FLOOR_RULES.md#floor-rule-survey-decided) of 2026-12-09
+opened a latent stretch in the form that adds no number, its length read
+on the cycle of a unit through the quarter turn or its end given by an
+event, after the question on the tolerances.
+[Step 37](CHAIN_PROGRESS.md#step-37) closed that question. The three
+tolerances of the set can be one
+([Proposition 65](PULSE_TOLERANCE.md#pulse-tolerance-line) and its
+[reading](PULSE_TOLERANCE.md#pulse-tolerance-outcome) of 880 runs), and
+the set takes one for its relations: the quarter turn, with the full
+conductance at which the wave of one relation holds a unit as far as its
+gate lets it, and a step of the exchange that is not tied to it
+([decision](PULSE_TOLERANCE.md#pulse-tolerance-decided)). The question
+asks what each form of the stretch does to the statements of the record,
+the edges of a unit beside a set, the gate and its breaks, and to the
+declared media, and whether the registered stage of Silence can carry
+it. It adds no number, and it runs at the numbers of the set on the
+[exact kernel](PULSE_FOUNDATIONS.md#pulse-kernel) of the engine.
 
-It answers to obligation E10, with E2. It hands the later steps either
-a set with two numbers fewer, whose adoption is then a decision, or the
-statement that the three tolerances of the set cannot be one.
+It answers to obligation E5, with E6, and to the first priority, the
+occurrence of the operators in the reference law. It hands the later
+steps either a rule that carries the function of Silence and adds no
+number, whose adoption is then a decision, or the statement that the
+gate of the set already carries what a latent stretch would.
 
 **The base on which the question is stated.** The owner decided the
 refoundation of the canon on 2026-12-09, after a study of the foundations,
@@ -386,55 +391,64 @@ that a statement gives, so the readings of the record name the point at
 which they were made. What stands at every value read is one rhythm for
 a medium that rests, at the geometric mean of its rates or above.
 
-Under the [selection rule](#research-selection): four supplied numbers
-are a premise that every reading of the record consumes, and the
-question would remove two of them or show that they cannot be removed
-that way. It has a discriminator that needs no rule: the declared media
-on the line where the wave of one relation holds as far as the gate and
-one step of the exchange is what the gate lets pass, at several values
-of the one tolerance. The model takes each number as an option, and
-the table of step 36 took half an hour. Not selected: a function for
-the number of parts of a medium, for which no method is at hand; two
-numbers moved together off that line; a declared reading of the rule by
-which a unit takes as its rate the pace at which it is made to emit;
-the inside of a part kept as coordinates; and the points that the
+Step 37, which the owner opened on 2026-12-12, closed with
+Proposition 65 and a declared reading of 880 runs on the exact kernel,
+whose two controls and eight criteria hold: on the line where the rise,
+the full conductance and the quarter turn hold one tolerance the media
+still rest and are cut. The owner handed over the decision that it
+informs. The set takes the full conductance at which the wave of one
+relation holds as far as the gate, 0.3133, and keeps the registered step
+of the exchange: a step is counted by pair, and one as large as the
+tolerance holds apart pairs that the tolerance admits. Three numbers stay
+supplied, the quarter turn, the rise and the share, and the readings of
+the record name the full conductance at which they ran.
+
+Under the [selection rule](#research-selection): the occurrence of the
+operators is the first priority, the set carries of Silence the lowering
+of a rate alone, and the decision of 2026-12-09 admitted this question
+for the selection that followed the tolerances. Its form that adds no
+number reads the quarter turn, which is now the one tolerance of the
+relations of the set. Its discriminator needs no new number: solved
+cases and the declared media with and without the stretch. Not selected:
+which rates a medium of the set holds as one from every start, for which
+the gate gives one edge and nothing the other; the number of parts of a
+medium, for which no method is at hand; the values of the three numbers
+that stay supplied, which no identity gives; a declared reading of the
+rule by which a unit takes as its rate the pace at which it is made to
+emit; the inside of a part kept as coordinates; and the points that the
 [ledger](EMERGENCE_LEDGER.md) and the
 [record](CHAIN_PROGRESS.md#chain-board) keep open. Two decisions that
 the owner handed over on 2026-12-09, to be taken from the fundamentals
-of the paradigm, bear on the selection. The share of a step is kept, as
-the memory of a relation
-([decision](FLOOR_NUMBERS.md#floor-rule-numbers-decided)), and the tie
-that would give it is read here with the tolerances. No rule that adds
-a free number is opened
-([decision](FLOOR_RULES.md#floor-rule-survey-decided)): a rate with a
-state of its own and a second number of a pair stay closed, and a
-latent stretch after an emission, the function of Silence that the set
-does not carry, is a question for the selection that follows this one,
-in the form that adds no number. The configured values of
-the engine beyond the two that the set takes are classified in the
+of the paradigm, stand. The share of a step is kept, as the memory of a
+relation ([decision](FLOOR_NUMBERS.md#floor-rule-numbers-decided)): the
+tie that would give it was read with the tolerances, and it changes the
+kind or the parts of 179 runs of 440. No rule that adds a free number
+is opened ([decision](FLOOR_RULES.md#floor-rule-survey-decided)): a
+rate with a state of its own and a second number of a pair stay closed.
+The configured values of the engine beyond the two that the set takes
+are classified in the
 [parameter foundation](NODAL_PARAMETER_FOUNDATIONS.md) and are not read
 here. Media with hubs, and media of few pairs above 48 units, were not
 run.
 
-1. **The line.** State the points at which the three tolerances are
-   one, for one unit that opens another and for several, and what the
-   statements of the record give there: the window of a pair, the edges
-   of a unit beside a set and the bound on the steps of a circle. State
-   with them the share of a step at which a relation forgets between
-   two of its writes as much as a form falls in one cycle.
-2. **A look.** Run the pilot media at a few points of the line before
-   any declaration.
-3. **The reading.** Declare before any run a table of the declared
-   media along the line, with its criteria, and state its measured
-   duration before it is launched.
+1. **The stretch.** State what the founding document gives Silence, the
+   forms of a latent stretch that add no number, and what each changes
+   in the statements of the record: the wave, the gate and its breaks,
+   the edges of a unit beside a set and the word of a unit.
+2. **A look.** On pilot starts and on solved cases, run each form beside
+   the set as it stands, as a research option.
+3. **The reading.** Declare before any run a table of the declared media
+   with and without the stretch, at the numbers of the set, with its
+   criteria, and state its measured duration before it is launched.
 
-Three outcomes are possible. On the line the media settle and are cut
-as they are at the registered point, for a stretch of the tolerance:
-the three numbers can be one, and the set can read two numbers fewer.
-Or no medium keeps a cut on the line, or none settles: the three
-tolerances of the set cannot be one, and they stay three supplied
-numbers. Or the answer differs from medium to medium with no
-regularity, and the tie stays an option with its cost.
+Three outcomes are possible. A form of the stretch keeps the
+organizations of the set and changes a regularity of the record, a
+break, an edge or a bound: a rule carries the function of Silence with
+no number, and its adoption is a decision. Or every form takes the
+organizations apart or leaves the media moving: the set does not take
+it, and Silence stays the lowering of a rate. Or a form writes the
+record that the gate already writes: the gate of the set carries that
+function, and nothing is added.
 
 The comparison with data is not selected here: it stays the owner's to
 open. One report of a measured population is
@@ -840,6 +854,9 @@ below is generated navigation.
 
 <a id="chapter-theory-pulse-rest-md"></a>
 - [The coherence and the words of a medium at rest](PULSE_REST.md)
+
+<a id="chapter-theory-pulse-tolerance-md"></a>
+- [One tolerance for three: the line of the numbers of the set](PULSE_TOLERANCE.md)
 
 ### Diagnostics and geometry
 

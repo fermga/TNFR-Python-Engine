@@ -54,10 +54,16 @@ quarter turn is the configured bound of U3, and the law reads it three
 times: in the weight of the stages, in that of the periods and in the
 gate. The rise `g = 1 + 1/(4 pi)` is the registered step of Expansion, a
 configured value of the engine. The full conductance of a pair over the
-sink conductance, `kappa`, and the share of a step, `eps`, are the set's
-own. Both are supplied, and the share is
-[kept](FLOOR_NUMBERS.md#floor-rule-numbers-decided) as the memory of a
-relation. The medium, which says which pairs can relate, and the rates
+sink conductance, `kappa`, is since 2026-12-15 the one at which the wave
+of one relation holds a unit as far as its gate lets it,
+`1 / (exp(3/4) - 1) - 1 / (e - 1)`, which is 0.3133: the quarter turn is
+the one tolerance of the relations of the set
+([decision](PULSE_TOLERANCE.md#pulse-tolerance-decided)). The readings
+made before that day ran at full conductances of 0.1 and 0.3 and name
+their point. The share of a step, `eps`, is the set's own and supplied,
+and it is [kept](FLOOR_NUMBERS.md#floor-rule-numbers-decided) as the
+memory of a relation. Three numbers are supplied: the quarter turn, the
+rise and the share. The medium, which says which pairs can relate, and the rates
 and the forms of a start are supplied as well.
 
 **Options that are not the set.** The laws also execute rules
