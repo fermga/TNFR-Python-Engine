@@ -182,6 +182,11 @@
       "group": "Operator dynamics and collective occurrences"
     },
     {
+      "path": "theory/PULSE_TOLERANCE.md",
+      "title": "One tolerance for three: the line of the numbers of the set",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
       "path": "theory/MINIMAL_STRUCTURAL_DEGREES.md",
       "title": "Structural observation families and reconstruction",
       "group": "Diagnostics and geometry"

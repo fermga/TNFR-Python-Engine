@@ -34,6 +34,7 @@ from tnfr.pulse.kernel import PulseKernel, run_pulse_exact
 from tnfr.pulse.law import (
     BOOST,
     FLOOR,
+    FULL_CONDUCTANCE,
     QUARTER_TURN,
     RAISED,
     REGISTERED_RISE,
@@ -57,6 +58,7 @@ from tnfr.pulse.resonance import (
 __all__ = [
     "BOOST",
     "FLOOR",
+    "FULL_CONDUCTANCE",
     "QUARTER_TURN",
     "RAISED",
     "REGISTERED_RISE",

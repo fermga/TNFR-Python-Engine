@@ -13,9 +13,11 @@ every unit, its structural frequency and its stage, the rates and the
 relations at the end, the cut of the medium into parts, the coherence that
 it holds, the nodal balance and the word of every unit.
 
-The full conductance and the share of a step have no default: the set
-supplies them, and nothing derives their values. A report is a finite
-observation of one run. It is no checkpoint and no certificate.
+A declaration names its full conductance and its share of a step. The set
+takes the full conductance :data:`tnfr.pulse.FULL_CONDUCTANCE`, at which
+one relation holds a unit as far as its gate lets it, and the share is a
+supplied number that nothing derives. A report is a finite observation of
+one run. It is no checkpoint and no certificate.
 """
 
 from __future__ import annotations
@@ -71,8 +73,9 @@ class PulseStudy:
 
     ``units`` are numbered from zero. ``topology`` says which pairs can
     relate: every pair, the pairs of a ring, those of a path, or none.
-    ``full`` and ``share`` are the two numbers that the set supplies and
-    ``rise`` the step of the exchange. ``rates`` gives every unit its rate,
+    ``full`` is the full conductance of a pair, which the set holds at
+    :data:`tnfr.pulse.FULL_CONDUCTANCE`, ``share`` the share of a step, which
+    the set supplies, and ``rise`` the step of the exchange. ``rates`` gives every unit its rate,
     one for all when omitted, and ``stages`` the stage of its start, a share
     of its cycle, spread evenly over one turn when omitted. ``horizon`` is
     the length of the run. ``execution`` says how the law runs: ``"exact"``,

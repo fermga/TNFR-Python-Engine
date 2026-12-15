@@ -503,6 +503,26 @@ def test_an_instant_holds_each_unit_once():
     assert readers.emission_times(run)[2].count(third.time) == 2
 
 
+def test_the_two_executions_write_one_record_at_the_full_conductance_of_the_set():
+    """Three unequal units at the full conductance adopted on 2026-12-15."""
+    rates = {0: 1.0, 1: 0.9, 2: 1.15}
+    stages = {0: 0.0, 1: 0.3, 2: 0.55}
+    pairs = [(0, 1), (1, 2), (0, 2)]
+    full = pulse.FULL_CONDUCTANCE
+    staged_medium, _forms = _medium(rates, stages, pairs, full=full)
+    exact_medium, _forms = _medium(rates, stages, pairs, full=full)
+    assert staged_medium.numbers.rise == pulse.REGISTERED_RISE
+    with warnings.catch_warnings():
+        # The registered Silence marks its node latent, and the engine warns
+        # of a latent node that emits at once: the law holds no such stretch.
+        warnings.simplefilter("ignore", UserWarning)
+        staged = pulse.run_pulse(staged_medium, horizon=3.0, step=0.02)
+    exact = run_pulse_exact(exact_medium, horizon=3.0)
+    assert len(exact.events) == 8 and len(exact.record) == 7
+    assert len(exact.exchanges) == 7
+    assert _same_record(staged, exact) and _same_end(staged, exact)
+
+
 @pytest.mark.slow
 def test_the_staged_law_holds_each_unit_once_in_an_instant_as_well():
     stages = dict(enumerate(STRONG["stages"]))

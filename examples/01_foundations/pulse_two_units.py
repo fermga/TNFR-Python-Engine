@@ -1,6 +1,6 @@
 """Run the reference law of the canon on two units.
 
-Two equal units that can relate start a tenth of a turn apart, with no
+Two equal units that can relate start a fifth of a turn apart, with no
 relation. Unit ``b`` stands ahead and emits first. Its emission writes a
 relation, because the stages of the two units lie within a quarter of a
 turn, and the exchange raises ``a`` by one step. Unit ``a`` then emits early
@@ -21,9 +21,10 @@ and says how far the two executions stand from each other.
 
 The law is the pulse law, stated in ``theory/PULSE_FOUNDATIONS.md``. It is a
 selected law, and nothing here is compared with data. The full conductance
-and the share of a step are supplied numbers. A rate of one is one emission
-per unit of the structural clock, which is not laboratory seconds. Install
-the repository before running this example.
+is that of the set, at which one relation holds a unit as far as its gate
+lets it, and the share of a step is a supplied number. A rate of one is one
+emission per unit of the structural clock, which is not laboratory seconds.
+Install the repository before running this example.
 """
 
 from __future__ import annotations
@@ -34,9 +35,9 @@ import tnfr.pulse as pulse
 from tnfr.pulse import readers
 from tnfr.pulse.study import describe_run
 
-FULL, SHARE = 0.1, 1.0
+FULL, SHARE = pulse.FULL_CONDUCTANCE, 1.0
 RATES = {"a": 1.0, "b": 1.0}
-STAGES = {"a": 0.0, "b": 0.1}
+STAGES = {"a": 0.0, "b": 0.2}
 HORIZON, STEP = 4.2, 0.02
 
 
