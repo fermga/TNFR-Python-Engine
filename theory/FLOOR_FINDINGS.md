@@ -295,10 +295,33 @@ says.
 | On 880 declared runs of five media of 12 to 36 units, at nine tolerances of the line from 0.05 to a half and at the registered point with full conductances of 0.1 and 0.3, at shares of 1 and `1 - 1/e`, from four starts: on the line 589 runs of 720 rest. At each share the mean number of parts falls at every tolerance, from 9.4 to one, and the mean coherence rises from 0.37 to one. No run of 200 emits as one at a tolerance of 0.2 or below and every one of 40 does at a half. The media of few pairs rest in 409 runs of 432, and the two in which every pair can relate move in 64 of 64 at tolerances of 0.15 and 0.2. At the registered quarter turn 32 runs of 40 rest with 2.1 parts in the mean, against 33 and 1.95 at the registered point with a full conductance of 0.3. No run at rest of 728 holds a refusal of the gate, and each has one rhythm, 1.004 to 1.170 times the geometric mean of its rates. | Observed, on a reading declared before its runs | [The outcome](PULSE_TOLERANCE.md#pulse-tolerance-outcome) |
 | On those runs the order of the cut is that of the mean over the media: four of the five do not fall at every tolerance. A medium that emits as one on the line holds the rates of its start, in 230 runs of 230. The two media in which every pair can relate emit as one in every run at the first tolerance of the grid above the share by which their slowest unit is read below the rhythm, and on the media of few pairs the start decides. At the registered quarter turn the line and the registered point organize the media differently, and a run at the tied share has the kind and the parts of the run at a share of one in 261 pairs of 440. | Observed, recorded with no criterion | [Recorded](PULSE_TOLERANCE.md#pulse-tolerance-outcome) |
 | The exchange moves a unit one step for each of its pairs with one unit that emitted, so a unit of three pairs that emits alone divides its rate by the cube of the rise: by 1.26 at the registered rise and by 2.37 where one step is the tolerance of a quarter turn. Two units 0.78 and 0.82 of each other, inside the quarter of the gate, end as one at the registered rise with the full conductance at which the wave holds as far as the gate, each one step nearer the other, and take turns for good with no relation on the line at a quarter turn. Of 26 pairs with start ratios from 0.76 to one, 10 stay apart on the line and none at the registered rise. | Proved for the step; solved at stated parameters; held by tests | [The decision](PULSE_TOLERANCE.md#pulse-tolerance-decided) |
+| A rule by which a unit does not emit over a stretch after its emission, while its form follows the form row and its relations are kept, cannot make it silent toward a rise. The outflow of the unit keeps the fall that the rises of an instant give it until the write moves its relations, so the stretch moves an emission to a later time or to a later instant of the same time, and among the rules of the set the write alone takes one away. A run of the set in which no unit emits inside the stretch is a run under it, so rest is kept. Read to the gate, the stretch refuses nothing, and a unit that `d` units open is raised `d` steps by the exchange and emits at that time in another instant exactly when the time since its last emission is at least `(1 - q) / g ** d` of its own period. A held form gives a unit alone a rhythm equal to its capacity only at a sink ratio of `1 - exp(-(1 - lambda))`, 0.528 at a quarter turn. | Proved | [Proposition 66](PULSE_LATENT.md#pulse-latent-forms) |
+| On the exact kernel at the numbers of the set, followed from rest by steps of 0.002: under a stretch to the gate a unit shares every instant of one to four units down to 0.746 of their rate, as in the set, and every time of theirs with whole relations down to 0.742, 0.638, 0.592 and 0.548, within 0.008 of the larger of the wave edge and `(1 - q) / g ** d`. Of 164 pairs at ratios from 0.60 to one, all end as one under the set and under that stretch; under a stretch ended by the exchange all end at one time, and 155 hold two instants at every time with a step of the exchange each way. On 64 units of which every pair can relate the set has 382 emissions of a unit at the time of its last one over a time of 5, and a stretch of a quarter turn none. | Solved at stated parameters; held by tests, the pairs at nine of their 41 ratios | [Solved cases](PULSE_LATENT.md#pulse-latent-forms) |
+| On 80 declared starts of five media of 12 to 36 units at the numbers of the set, at shares of 1 and 0.1, each run under the set and under three forms of a latent stretch: a stretch of a quarter turn has the record of the set from every start, and none of the 5.1 million emissions of the set is made within a quarter of the own period of its unit. A stretch to the gate parts from the set in the 53 starts in which the set refuses and in no other, rests by time in 79 starts where the set rests in 63, in fewer parts in 21 and in more in none, and holds instants at one time in 19. A stretch ended by the exchange holds instants at one time in 77. | Declared reading, run once: the three controls and five criteria of six hold | [The outcome](PULSE_LATENT.md#pulse-latent-outcome) |
+| The criterion that no unit stands at its level, latent, when an instant has closed failed: one unit did, once, under the stretch to the gate, in one start of 80. What it did when its stretch ended is not in the record, since the count that the instrument keeps of such emissions cannot count. On four pilot runs of 64 units, twelve units that waited each emit next between 0.74 and 1.04 of their own period, none at the end of its stretch. | A declared criterion that failed; a defect of the instrument, stated; observed on pilots and held by a test on one case | [The outcome](PULSE_LATENT.md#pulse-latent-outcome) |
+| At the full conductance of the decision of 2026-12-15 the set rests in 31 declared starts of 40 at a share of one, 14 as one, in 2.13 parts on average and with a coherence of 0.878, and in 32 of 40 at a share of a tenth, 13 as one, in 2.00 parts and with 0.854. It moves in 17 starts of 80: on 24 units of which every pair can relate whenever the rates step, on 12 at a share of a tenth, on a torus with drawn rates at a share of one and once on a random medium. No start at rest holds a refusal over the stretch read. | Recorded in a declared reading, with no criterion | [The outcome](PULSE_LATENT.md#pulse-latent-outcome) |
 
 <a id="floor-findings-withdrawn"></a>
 ## Withdrawn or narrowed
 
+- **Under a latent stretch to the gate the runs that are kept are those
+  in which the gate refuses nothing.** Narrowed on 2026-12-15, after
+  the reading of step 42. The gate does not count as a refusal an
+  emission of a unit at the time of its last one, and the stretch
+  holds that emission back. The first statement of
+  [Proposition 66](PULSE_LATENT.md#pulse-latent-forms) holds for the
+  runs in which the gate refuses nothing and no unit emits twice at
+  one time. No declared start holds such an emission, so the control
+  of the reading read what the narrowed statement says
+  ([correction](PULSE_LATENT.md#pulse-latent-outcome)).
+- **On 64 units no unit emits at the end of a latent stretch.** Written
+  twice before the reading of step 42, on a count of its looks that
+  could not count: the mark of a unit that waits was taken off before
+  its emission could be read. Unsupported as written, and said so in
+  the [outcome](PULSE_LATENT.md#pulse-latent-outcome). What stands is a
+  separate check on four pilot runs: twelve units that waited each
+  emit next between 0.74 and 1.04 of their own period, none at the end
+  of its stretch, and a test holds one of them.
 - **At rest the coherence of a medium is almost nothing between its
   parts.** Read so on one look of 40 pilot runs, where the pairs between
   parts held 0.12 of their full conductance at the most. On a
@@ -1226,9 +1249,10 @@ a test before it moves to another section.
   and 8 move, against 18, 14 and 8
   ([looks](PULSE_TOLERANCE.md#pulse-tolerance-decided)). Of 100 solved
   pairs inside the quarter of the gate all end as one there, and 38
-  stay apart on the line at a quarter turn. Pilot starts: a declared
-  reading at the adopted value is owed when a question consumes a
-  count. It bears on obligations E10 and E2.
+  stay apart on the line at a quarter turn. Pilot starts. The first
+  declared counts at the adopted value are those of 80 starts of the
+  [reading of step 42](PULSE_LATENT.md#pulse-latent-outcome). It bears
+  on obligations E10 and E2.
 - An exchange that keeps the sum of the inverse rates of a pair, in the
   place of their product, makes the units of a part equal on a medium
   in which every pair can relate: the difference of the inverse rates
@@ -1252,3 +1276,19 @@ a test before it moves to another section.
   question on the tolerances. Not a result. On the line of one
   tolerance it is the point at which the full conductance equals the
   tolerance ([Proposition 65](PULSE_TOLERANCE.md#pulse-tolerance-line)).
+- A gate read at the rate that the exchange of the opening instant
+  leaves, which is what a latent stretch to the gate comes to, brings
+  16 of the 17 declared starts in which the set moves to rest by time
+  ([reading](PULSE_LATENT.md#pulse-latent-result)). Its edge by time
+  falls with every unit that opens, to 0.638, 0.592 and 0.548 beside
+  two, three and four units, so the one tolerance of the relations
+  would read the rise and a count, and it reads a rate that the unit
+  holds for no time. Not adopted. It bears on obligations E2 and E5,
+  and on the question of the program.
+- A latent stretch of a quarter turn after an emission acts only where
+  the pairs of a unit hold several times its sink conductance: on 64
+  units of which every pair can relate it takes away the emissions of
+  a unit at the time of its last one, 64 to 382 in each of four pilot
+  runs, and three of the four end in the kind and the parts of the
+  set ([looks](PULSE_LATENT.md#pulse-latent-seen)). Not declared. It
+  bears on obligation E8.

@@ -473,7 +473,9 @@ stretch is opened in the form that adds no number: its length read on
 the cycle of a unit, through the quarter turn that the set already
 reads three times, or its end given by an event. It is a question for
 the selection that follows the one on the tolerances, and nothing of it
-is run or adopted here.
+is run or adopted here. [Step 42](PULSE_LATENT.md#pulse-latent-result)
+read it on 2026-12-15: no form that adds no number is a rule of Silence
+for the set, and none is adopted.
 
 **Limits.** The survey read the sources through three readers and
 checked a part of what they located: every passage of the founding

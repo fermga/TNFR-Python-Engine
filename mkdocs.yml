@@ -113,6 +113,7 @@ nav:
           - "The numbers that the floor rule set receives by hand": theory/FLOOR_NUMBERS.md
           - "The coherence and the words of a medium at rest": theory/PULSE_REST.md
           - "One tolerance for three: the line of the numbers of the set": theory/PULSE_TOLERANCE.md
+          - "A latent stretch after an emission: three forms beside the set": theory/PULSE_LATENT.md
       - "Diagnostics and geometry":
           - "Structural observation families and reconstruction": theory/MINIMAL_STRUCTURAL_DEGREES.md
           - "Coherence profiles and observation limits": theory/COHERENCE_OBSERVATION_FOUNDATIONS.md
