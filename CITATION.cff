@@ -1,0 +1,55 @@
+cff-version: 1.2.0
+title: "TNFR-Python-Engine: Resonant Fractal Nature Theory Implementation"
+message: "If you use this software, please cite it as below."
+type: software
+version: "0.0.5"
+date-released: "2026-12-02"
+authors:
+  - given-names: "F. F."
+    family-names: "Martinez Gamo"
+    orcid: "https://orcid.org/0009-0007-6116-0613"
+repository-code: "https://github.com/fermga/TNFR-Python-Engine"
+url: "https://github.com/fermga/TNFR-Python-Engine/releases/tag/v0.0.5"
+# Project concept DOI (all versions); the URL above identifies this release.
+doi: "10.5281/zenodo.17602860"
+license: "MIT"
+keywords:
+  - "TNFR"
+  - "Resonant Fractal Nature Theory"
+  - "nodal equation"
+  - "structural operators"
+  - "operator grammar"
+  - "complex systems"
+  - "dynamical systems"
+  - "hybrid systems"
+  - "network dynamics"
+  - "network science"
+  - "self-organization"
+  - "emergence"
+  - "coherence"
+  - "resonance"
+  - "phase synchronization"
+  - "mathematical modeling"
+  - "scientific computing"
+  - "reproducible research"
+  - "research software"
+abstract: >-
+  Python framework for investigating organized mathematical objects under
+  declared nodal laws. It treats the thirteen registered structural operators,
+  their grammar and atomic execution stages as the constitutive mechanisms
+  under study; continuous, native relational and collective descriptions must
+  be grounded in actual operator execution or a proved realization. It
+  integrates operator-level results on maintenance and ordered return,
+  synthesis, coupling, Emission, Mutation and recursive participation with
+  shared kernels and tests. Four foundational pillars have scoped
+  mathematical resolutions for one prepared organization, with recorded
+  internal reviews that are not external peer review. They predate the
+  operator premise, so operator causality stays open for operator-driven
+  claims. A physical comparison starts through the research program's
+  selection, under its own admission stages. The research program is
+  modular and the repository keeps
+  the material that serves active questions on the structure and dynamics of
+  the paradigm; retired lines are linked to their recovery commit. Each
+  release ships a lightweight development bundle. Exact identities,
+  conditional proofs and finite computational evidence do not constitute
+  empirical validation or select a unique fundamental law.

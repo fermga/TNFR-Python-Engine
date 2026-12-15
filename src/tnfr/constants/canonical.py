@@ -1,0 +1,335 @@
+#!/usr/bin/env python3
+"""
+TNFR Canonical Constants
+========================
+
+Shared mathematical values and compatibility names for configured TNFR defaults.
+Subsystem configuration remains owned by ``tnfr.config``. Nodal equation:
+
+∂EPI/∂t = νf · ΔNFR(t)
+
+The phase definitions give exact bounds |∇φ| ≤ π and |K_φ| ≤ π. The curvature
+warning 0.9·π is a selected margin. K_φ approaches L_rw·φ only in the
+small-phase-spread regime with matching neighbor weights. The spectral
+coherence-length reference is 1/√λ₂ on connected undirected graphs; a fitted
+correlation length need not equal that reference.
+
+Potential is linear in pressure: Φ_s = B_G·ΔNFR. Its general norm bound depends
+on pressure and the graph kernel B_G. The π/4 per-node and π/2 U6 drift values
+are selected safety policies, not consequences of phase wrapping. See
+``theory/DIAGNOSTIC_AND_GRAMMAR_SCOPE.md`` for exact hypotheses and witnesses.
+
+These names include mathematical quantities, selected model/diagnostic
+parameters, numerical-method coefficients and inactive compatibility exports.
+Their role follows the documented consumer, not this module's historical name.
+The classification and unit-change duties are centralized in
+``theory/NODAL_PARAMETER_FOUNDATIONS.md`` section 1.1.
+
+Operational engine-tuning knobs (cache sizes, FFT / optimization tuning,
+performance / memory estimates, engine scoring weights) carry no nodal-physics
+meaning and live in the separate module ``tnfr.constants.operational``
+(audit 2026) — they must never be cited as first-principles TNFR results.
+
+The obsolete constants φ (golden ratio), γ (Euler–Mascheroni), and e (Napier)
+are intentionally ABSENT from this module: nothing here is derived from them
+(audit 2026). Expressing a policy as a π-fraction does not establish its
+physical necessity; configured gains and safety values remain policies unless
+an explicit derivation supplies the required hypotheses.
+
+These are the configured values of the earlier formalization. The numbers of
+the pulse law, the reference law of the canon since 2026-12-09, are owned by
+``tnfr.pulse.law``. Its flow is of first order, so its own constant is e: its
+sink ratio is ``1 - 1/e``. It reads every angle as a share of a turn, and π
+enters it as the radian chart of a stored phase and through one value that it
+takes from here, the step of Expansion. ``theory/PULSE_FOUNDATIONS.md``,
+section 8, says where π stands.
+
+Author: TNFR Research Team
+Date: November 29, 2025 (φ/γ/e purge 2026-06)
+"""
+
+import math
+
+# ============================================================================
+# MATHEMATICAL CONSTANTS (represented binary64 values)
+# ============================================================================
+
+# Exact circular scale in radians: π, shared by the |∇φ| and |K_φ| bounds.
+# This angular bound supplies neither a time unit nor a unique dynamical gain.
+# The remaining values have mathematical or operational roles documented below.
+# Standard-library values preserve the binary64 constants without changing a
+# caller's arbitrary-precision context merely by importing configuration.
+PI = math.pi  # Pi π ≈ 3.141592653589793
+LN_2 = math.log(2)  # Natural log of 2 ≈ 0.693147180559945 (binary information unit)
+
+# Inverse constants
+INV_PI = 1.0 / PI  # 1/π ≈ 0.318309886183791
+
+# ============================================================================
+# TNFR STRUCTURAL CONSTANTS (only the π phase-wrap bounds and the spectral-gap
+# reference for ξ_C is conditional and dimensionless — see header)
+# ============================================================================
+
+# Selected coherence band, centralized as one value and its complement.
+# [1/(π+1), π/(π+1)] ≈ [0.2415, 0.7585] is a telemetry/admission policy;
+# neither phase wrapping nor the nodal product derives these cuts.
+FRAGMENTATION_THRESHOLD = 1.0 / (
+    PI + 1.0
+)  # 1/(π+1) ≈ 0.2415 (fragmentation-risk level)
+HIGH_COHERENCE_THRESHOLD = PI / (PI + 1.0)  # π/(π+1) ≈ 0.7585 (high-coherence gate)
+
+# Configured channel hierarchy, reused by DNFR_WEIGHTS and SI_WEIGHTS.
+# The real-arithmetic identity π/(π+1) + π/(π+1)² + 1/(π+1)² = 1
+# normalizes these defaults; it selects neither their ordering nor physical
+# channel units. Renormalizing coefficients after a change of units generally
+# changes the nodal law. See theory/NODAL_PARAMETER_FOUNDATIONS.md.
+CHANNEL_WEIGHT_PRIMARY = HIGH_COHERENCE_THRESHOLD  # π/(π+1) ≈ 0.7585 (dominant channel)
+CHANNEL_WEIGHT_SECONDARY = (
+    HIGH_COHERENCE_THRESHOLD * FRAGMENTATION_THRESHOLD
+)  # π/(π+1)² ≈ 0.1832 (dominant-of-remainder)
+CHANNEL_WEIGHT_TERTIARY = (
+    FRAGMENTATION_THRESHOLD * FRAGMENTATION_THRESHOLD
+)  # 1/(π+1)² ≈ 0.0583 (remainder)
+
+# Configured pressure gains, reciprocal in real arithmetic. The scalar product
+# equals one; actual IL/OZ operations also read and change other state, so this
+# algebra does not make their composition an isometry or inverse operation.
+COHERENCE_RETENTION = (
+    HIGH_COHERENCE_THRESHOLD  # π/(π+1) ≈ 0.7585 (IL pressure retention)
+)
+DISSONANCE_AMPLIFICATION = (
+    PI + 1.0
+) / PI  # (π+1)/π ≈ 1.3183 (OZ pressure amplification)
+
+# Secondary operator couplings — gentle π-fraction gains at three structural
+# scales. Each operator contract fixes its channel and sign; these secondary
+# magnitudes are selected π-fractions, on the same configured ladder
+# as the adaptation rates UP/DOWN (1/(4π), 1/(2π)) and the coupling floor 1/(8π).
+COUPLING_GENTLE = 1.0 / (4.0 * PI)  # 1/(4π) ≈ 0.0796 (gentle secondary gain)
+COUPLING_MODERATE = 1.0 / (2.0 * PI)  # 1/(2π) ≈ 0.159 (moderate secondary gain)
+COUPLING_FINE = 1.0 / (8.0 * PI)  # 1/(8π) ≈ 0.0398 (fine secondary gain)
+
+# Selected mid-high coherence/force trigger. Its expression 2/π is an exact
+# mathematical value, not a derived universal synchronization threshold.
+MID_COHERENCE_THRESHOLD = 2.0 / PI  # 2/π ≈ 0.6366 (mid-high coherence trigger)
+
+# Operator gain parameters. The scale operators (Silence, Expansion,
+# Contraction) act on the ν_f CAPACITY lever; the contracts fix the DIRECTION
+# (ν_f↓ for SHA/NUL, ν_f↑ for VAL). The magnitude δ = 1/(4π) is a configured
+# per-invocation step, shared with UP_CANONICAL; no time-scale separation follows
+# from the nodal equation alone.
+_CAPACITY_STEP = 1.0 / (4.0 * PI)  # 1/(4π) ≈ 0.0796 (gentle ν_f adaptation step)
+SHA_VF_FACTOR = 1.0 - _CAPACITY_STEP  # 1 − 1/(4π) ≈ 0.9204 (gentle freeze step)
+NUL_SCALE_FACTOR = SHA_VF_FACTOR  # Contraction: same ν_f↓ step as Silence
+
+# VAL expansion thresholds
+VAL_MIN_EPI = 1.0 / (2.0 * PI)  # minimum structural base to expand (tunable)
+VAL_BIFURCATION_THRESHOLD = (
+    FRAGMENTATION_THRESHOLD  # 1/(π+1) ≈ 0.2415 (bifurcation detection)
+)
+VAL_MIN_COHERENCE = math.sin(
+    PI / 3
+)  # sin(π/3) = √3/2 ≈ 0.8660 (60° harmonic coherence)
+
+# Coupling and mixing thresholds (operational)
+# Coupling forms when the composite compatibility (phase 50% + EPI 25% + Si 25%)
+# exceeds the HIGH-COHERENCE level π/(π+1), the complement of the fragmentation
+# threshold 1/(π+1). The composite score and its cut are configured policies.
+UM_COMPAT_THRESHOLD = HIGH_COHERENCE_THRESHOLD  # π/(π+1) ≈ 0.7585 (high-coherence gate)
+EN_MIX_FACTOR = FRAGMENTATION_THRESHOLD  # 1/(π+1) ≈ 0.2415 (reception mixing fraction)
+UM_THETA_PUSH = EN_MIX_FACTOR  # Shared default, not an EPI/phase physical identity
+
+# Expansion raises the ν_f capacity by the same gentle π-step δ = 1/(4π).
+# Contraction configures reciprocal pressure scaling. Capacity is a rate,
+# not a geometric volume: identifying the two would require an additional
+# constitutive relation. The reciprocal preserves ν_f*ΔNFR only for ideal
+# simultaneous scalar rescalings without clipping or other operator effects.
+VAL_SCALE_FACTOR = 1.0 + _CAPACITY_STEP  # 1 + 1/(4π) ≈ 1.0796 (gentle expansion step)
+NUL_DENSIFICATION_FACTOR = (
+    1.0 / NUL_SCALE_FACTOR  # 1/λ ≈ 1.0865 (configured reciprocal densification)
+)
+
+
+# ============================================================================
+# CONFIGURATION CONSTANTS (Magic Number Replacements)
+# ============================================================================
+
+# Temporal constants. The integration timestep is a numerical PARAMETER (the
+# nodal equation fixes the dynamics, not the discretisation); kept stable via
+# νf·dt·λ_max < 2 for fixed homogeneous pure-EPI diffusion. A default step
+# alone does not certify stability of an arbitrary configured model.
+DT_CANONICAL = 1.0 / 2.0  # configured explicit step (tunable parameter)
+DT_MIN_CANONICAL = 1.0 / 16.0  # configured subdivision floor when subdivision is active
+
+# Selected scalar-chart clipping bounds; the nodal product does not derive them.
+EPI_MAX_CANONICAL = 1.0  # unit form-magnitude bound
+EPI_MIN_CANONICAL = -1.0  # unit form-magnitude bound (symmetric)
+
+# Configured capacity bounds. A phase period is not a capacity upper bound.
+# νf=0 freezes the unforced EPI channel; existing form need not disappear.
+VF_MAX_CANONICAL = 2.0 * PI  # selected numeric ceiling in the configured time unit
+VF_MIN_CANONICAL = 0.0  # inactive unforced EPI channel
+
+# Coupling bounds: local coupling strength as π-fractions (tunable).
+KL_MIN_CANONICAL = 1.0 / (8.0 * PI)  # minimum local coupling (tunable)
+KL_MAX_CANONICAL = 1.0 / (2.0 * PI)  # maximum local coupling (tunable)
+
+# Adaptation rates (tunable parameters; π-fractions).
+UP_CANONICAL = 1.0 / (4.0 * PI)  # increment rate (tunable)
+DOWN_CANONICAL = 1.0 / (2.0 * PI)  # decrement rate (tunable)
+
+# Operator gain parameters (free magnitudes; contracts fix channel+sign).
+VF_ADAPT_MU_CANONICAL = 0.10  # νf adaptation rate (tunable)
+
+# Bifurcation thresholds (tunable parameters; midpoint of the unit range).
+# Bifurcation-branch selector only. Direct ZHIR execution requires active νf
+# and may be tightened separately through an explicit ZHIR_MIN_VF setting.
+ZHIR_VF_THRESHOLD_CANONICAL = 0.5
+NUL_EPI_THRESHOLD_CANONICAL = 0.5  # contraction safety EPI threshold (tunable)
+# ZHIR's sampled positive-growth trigger.  This is an operational threshold,
+# not a structural constant; centralizing it prevents runtime/SDK drift.
+ZHIR_THRESHOLD_XI_CANONICAL = 0.1
+
+# Configured selector hysteresis margin; not floating-point precision.
+GLYPH_SELECTOR_MARGIN_CANONICAL = KL_MIN_CANONICAL  # = 1/(8π) (selected score margin)
+
+# ============================================================================
+# PHASE 4: STRUCTURAL OPERATORS CONSTANTS (Canonical Operator Replacements)
+# ============================================================================
+
+# Pattern weights and algebra tolerances (operational knobs) →
+# moved to tnfr.constants.operational (audit 2026).
+
+# ============================================================================
+# PHASE 5: MATHEMATICS AND PHYSICS CONSTANTS (Advanced Systems Canonicalization)
+# ============================================================================
+
+# PHYSICS_* network-study calibration knobs (operational) →
+# moved to tnfr.constants.operational (audit 2026).
+
+# Legacy compatibility value. Current adaptation reads SELECTOR_THRESHOLDS;
+# this is not its default Si cut and must not act as a second fallback owner.
+DYNAMICS_SI_HI_THRESHOLD_CANONICAL = (
+    HIGH_COHERENCE_THRESHOLD  # π/(π+1) high-coherence Si gate
+)
+
+# ============================================================================
+# PHASE 6: DYNAMICS MODULE CONSTANTS (Comprehensive Canonicalization)
+# ============================================================================
+
+# Integrators Constants (RK4 and numerical computation)
+INTEGRATORS_RK4_SIXTH_CANONICAL = 6.0  # 6.0 (RK4 divisor: dt/6)
+INTEGRATORS_HALF_STEP_CANONICAL = 2.0  # 2.0 (half-step divisor: dt/2)
+INTEGRATORS_DNFR_BOUNDS_CANONICAL = 2.0  # 2.0 (ΔNFR bounds: max(-2,min(2,x)))
+INTEGRATORS_SIGMOID_OFFSET_CANONICAL = 0.5  # sigmoid coupling offset (unit midpoint)
+
+
+# REMESH Operator Constants (structural memory)
+REMESH_SIMILARITY_THRESHOLD_CANONICAL = UM_COMPAT_THRESHOLD  # π/(π+1) ≈ 0.7585 (structural similarity = high-coherence gate)
+
+
+# Optimization-orchestrator, multi-modal-cache, and FFT-arithmetic knobs
+# (operational) → moved to tnfr.constants.operational (audit 2026).
+
+# Emission on a node that Silence left latent. The stage warns when the form
+# preserved at Silence was zero and the form found differs from it by more
+# than this absolute tolerance (tunable policy, formerly the form threshold
+# of the retired feedback loop).
+SILENCE_EPI_DRIFT_TOLERANCE = 1.0 / 3.0
+
+# FFT, pattern-discovery, self-optimization, emergent-centralization, cache,
+# unified-cache, integration, nodal-optimizer, and structural-cache knobs
+# (operational, ~110 constants) → moved to tnfr.constants.operational (audit 2026).
+
+# ============================================================================
+# TELEMETRY DEFAULTS (selected diagnostic policies)
+# ============================================================================
+
+# --- Canonical Structural Field Tetrad Thresholds ---
+# The phase maxima are π; their warning margins are selected policies.
+# Potential thresholds are also policies: its linear pressure field has no
+# universal phase-wrap bound. ξ_C has a fitted length and a spectral fallback.
+
+# Φ_s: selected per-node safety value π/4, distinct from U6's drift policy π/2.
+# A mathematical bound requires pressure and graph-kernel assumptions.
+# The name retains VON_KOCH for code compatibility.
+PHI_S_VON_KOCH_THRESHOLD: float = PI / 4  # π/4 ≈ 0.7854 (selected potential warning)
+
+# |∇φ|: Phase Gradient Field — HEURISTIC early-warning level (audit 2026:
+# NOT a derived bound; the kinematic bound is |∇φ| ≤ π (wrap), the SAME as K_φ;
+# the sync-onset is σ-dependent ≈ 0.29, not a fixed constant).
+GRAD_PHI_CANONICAL_THRESHOLD = (
+    PI / 16
+)  # π/16 ≈ 0.196 (heuristic |∇φ| early-warning, tunable)
+
+# |K_φ|: selected 90% warning margin within the exact π wrap maximum.
+K_PHI_CANONICAL_THRESHOLD = 0.9 * PI  # 0.9×π ≈ 2.8274
+
+# ξ_C: Coherence Length Field (critical phenomena + RG)
+XI_C_CRITICAL_RATIO = 1.0  # selected finite-size comparison with graph diameter
+XI_C_WATCH_RATIO = PI  # selected watch multiplier for mean node eccentricity
+
+# ============================================================================
+# PHASE AND RESONANCE CONSTANTS
+# ============================================================================
+
+# Selected U3 admission ceiling, not the kinematic pi wrap bound. The runtime
+# shared resolver may tighten it; admission alone does not imply phase motion.
+DELTA_PHI_MAX = PI / 2  # π/2 ≈ 1.5708 rad (90° maximum phase mismatch for U3 coupling)
+
+# NOTE: the νf (structural-frequency) bounds are VF_MIN_CANONICAL = 0 and
+# VF_MAX_CANONICAL = 2π (defined above). The former MIN/MAX_STRUCTURAL_FREQUENCY
+# duplicated those (and were misused as a ΔNFR threshold) — removed (audit 2026).
+
+# ============================================================================
+# VALIDATION AND SAFETY CONSTANTS
+# ============================================================================
+
+# Grammar validation
+# Selected U6 drift policy, not a phase-wrap theorem.
+U6_STRUCTURAL_POTENTIAL_LIMIT = PI / 2
+
+# Emergent-centralization, FFT-coordination, and cache-aware FFT knobs
+# (operational) → moved to tnfr.constants.operational (audit 2026).
+
+# ============================================================================
+# PHASE 7: Physics Module Canonicalization (Fields & Interactions)
+# ============================================================================
+
+# Physics interactions thresholds
+# Legacy Au-like permissive threshold: the midpoint between the selected
+# 0.9·π warning level and the kinematic π wrap bound. The midpoint is exact
+# once those endpoints are chosen, but it is an operational policy rather than
+# a graph-independent physical derivation.
+AU_CURVATURE_PERMISSIVE_THRESHOLD = (
+    K_PHI_CANONICAL_THRESHOLD + PI
+) / 2.0  # (0.9π+π)/2 = 0.95π ≈ 2.985 (permissive |K_φ|)
+
+# Operator pattern-scoring and domain-suitability weights (operational) →
+# moved to tnfr.constants.operational (audit 2026).
+
+# ============================================================================
+# PHASE 7C: Mathematics Module Canonicalization
+# ============================================================================
+
+# Mathematics spectral-operator constants.  A Hermitian expectation is an
+# auxiliary, unbounded observable; it is not canonical structural C(t).
+MATH_SPECTRAL_EXPECTATION_FLOOR_DEFAULT = 0.1  # auxiliary default (tunable)
+MATH_TOLERANCE_CANONICAL = 1.0e4  # numerical tolerance floor (operational)
+MATH_PRECISION_ENHANCEMENT_CANONICAL = (
+    MATH_TOLERANCE_CANONICAL / 100
+)  # = 100.0 (machine-ε precision amplification factor)
+
+
+# ============================================================================
+# PHASE 7D: Configuration Module Canonicalization
+# ============================================================================
+
+# Config initialization canonical constants
+CONFIG_INIT_VF_MEAN_CANONICAL = 0.5  # νf init mean (tunable)
+CONFIG_INIT_VF_STD_CANONICAL = 0.15  # νf init stddev (tunable)
+
+# Config thresholds canonical constants
+CONFIG_EPI_LATENT_MAX_CANONICAL = 0.5  # AL emission max EPI for latent state (tunable)
+CONFIG_VF_BASAL_CANONICAL = 0.5  # minimum νf for emission (tunable)
+CONFIG_EPSILON_MIN_CANONICAL = 0.1  # minimum coherence gradient for AL (tunable)
