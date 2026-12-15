@@ -60,7 +60,8 @@ of one relation holds a unit as far as its gate lets it,
 the one tolerance of the relations of the set
 ([decision](PULSE_TOLERANCE.md#pulse-tolerance-decided)). The readings
 made before that day ran at full conductances of 0.1 and 0.3 and name
-their point. The share of a step, `eps`, is the set's own and supplied,
+their point, and the first declared counts at the adopted one are those
+of the [reading](PULSE_LATENT.md#pulse-latent-outcome) of step 42. The share of a step, `eps`, is the set's own and supplied,
 and it is [kept](FLOOR_NUMBERS.md#floor-rule-numbers-decided) as the
 memory of a relation. Three numbers are supplied: the quarter turn, the
 rise and the share. The medium, which says which pairs can relate, and the rates
@@ -85,7 +86,9 @@ With the grammar as a
 occurrence does not act, and nothing in the set says which of the two
 organizations, with that gate or without it, is the one to keep. The
 [survey of rules](FLOOR_RULES.md#floor-rule-survey-outcome) adopted none
-of its candidates.
+of its candidates. Three forms of a latent stretch after an emission
+were read beside the set, on a model that the engine does not hold, and
+none is taken ([reading](PULSE_LATENT.md#pulse-latent-result)).
 
 <a id="floor-rule-operators-as-executed"></a>
 **The thirteen operators, as the laws execute them.** A
@@ -100,7 +103,7 @@ its registered stage is open work on that operator.
 | Emission (AL) | The registered stage, at every event. | |
 | Expansion (VAL) | The registered stage with its form part off, at the rise of the exchange. | With the making of a unit, its registered derived member. |
 | Coherence (IL) | The registered stage after each Expansion of the exchange, where the grammar requires a stabilizer. | With the words, the registered stage as context where a unit takes a period, or after each of its emissions. In the cycle, a move of form. |
-| Silence (SHA) | The registered stage at the reciprocal of the rise, which is not its registered factor. | |
+| Silence (SHA) | The registered stage at the reciprocal of the rise, which is not its registered factor. It marks its node latent until its next Emission, and no rule of the set reads the mark ([what the stage marks](PULSE_LATENT.md#pulse-latent-stage)). | |
 | Recursivity (REMESH) | Its function is the remesh, a rule of the law. With a declared depth the registered stage, an advisory, opens the history of every domain and moves nothing. | |
 | Mutation (ZHIR) | Its function is the gate, a rule of the law. The registered stage is not executed. | With the words, the return of a unit from a period that it took is asked of the grammar and recorded when admitted. |
 | Self-organization (THOL) | Its function is the write of relations, a rule of the law. The registered stage is not executed. | With the words, the write of an instant is asked of the grammar and recorded when admitted. With the grammar as a gate a relation falls only through an admitted one. |

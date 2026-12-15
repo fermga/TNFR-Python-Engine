@@ -391,6 +391,14 @@ open work on that operator, not its integration. The founding document
 gives each operator activation conditions on the state of the node, and
 it gives them no numerical threshold.
 
+A latent stretch after an emission, the node at rest that the founding
+document gives Silence, was read in three forms that add no number
+([Proposition 66](PULSE_LATENT.md#pulse-latent-forms) and its
+[reading](PULSE_LATENT.md#pulse-latent-outcome)). None is a rule of
+Silence for the law and none is taken. A unit that keeps a relation
+cannot be silent toward the rise that it carries, and the write and the
+gate carry what a latent node asks, but for a form that stands still.
+
 <a id="pulse-grammar"></a>
 ## 7. The grammar is a language
 

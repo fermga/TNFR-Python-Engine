@@ -206,37 +206,35 @@ For the selected question:
 
 <!-- research-activity: foundations -->
 
-**Current question.** Selected on 2026-12-15, after the decision on the
-tolerances, and not started: a latent stretch after an emission, with no
-number of its own. The founding document gives Silence a latent node,
-which does not reorganize and does not propagate, is not disconnected
-and comes back at a threshold of restart. The set executes Silence only
-as the lowering of a rate: a wave opens a unit in the last stretch of
-its cycle that its relations reach, and when that is before the quarter
-turn of the gate the unit emits and its memory refuses the period. The
-[decision](FLOOR_RULES.md#floor-rule-survey-decided) of 2026-12-09
-opened a latent stretch in the form that adds no number, its length read
-on the cycle of a unit through the quarter turn or its end given by an
-event, after the question on the tolerances.
-[Step 37](CHAIN_PROGRESS.md#step-37) closed that question. The three
-tolerances of the set can be one
-([Proposition 65](PULSE_TOLERANCE.md#pulse-tolerance-line) and its
-[reading](PULSE_TOLERANCE.md#pulse-tolerance-outcome) of 880 runs), and
-the set takes one for its relations: the quarter turn, with the full
-conductance at which the wave of one relation holds a unit as far as its
-gate lets it, and a step of the exchange that is not tied to it
-([decision](PULSE_TOLERANCE.md#pulse-tolerance-decided)). The question
-asks what each form of the stretch does to the statements of the record,
-the edges of a unit beside a set, the gate and its breaks, and to the
-declared media, and whether the registered stage of Silence can carry
-it. It adds no number, and it runs at the numbers of the set on the
+**Current question.** Selected on 2026-12-15, at the closing of step 42,
+and not started: the media that move. At its numbers the set does not
+come to rest in 17 declared starts of 80
+([reading](PULSE_LATENT.md#pulse-latent-outcome)): on the 24 units of
+which every pair can relate whenever their rates step, on the 12 at a
+share of a tenth, on a torus with drawn rates at a share of one, and
+once on a random medium. A rise there opens a unit whose rate lies
+outside the quarter turn of the units that open it, and its gate refuses
+the period. [Step 42](CHAIN_PROGRESS.md#step-42) left a lead on that
+gate. Read at the rate that the exchange of the opening instant leaves,
+it brings 16 of the 17 starts to rest by time, and its edge by time then
+reads the number of the units that open and the rise, where the
+[decision](PULSE_TOLERANCE.md#pulse-tolerance-decided) of 2026-12-15
+gave the relations of the set one tolerance. The
+[reading at rest](PULSE_REST.md#pulse-rest-outcome) had left open what
+tells an organization from its parts where the law does not come to
+rest. The question asks what the moving state of a medium holds, whether
+it repeats and what reads its parts, and which rule leaves those media
+at rest with one tolerance: none, a gate read after the exchange, or a
+wave that reaches no further than the gate. It adds no number, and it
+runs at the numbers of the set on the
 [exact kernel](PULSE_FOUNDATIONS.md#pulse-kernel) of the engine.
 
-It answers to obligation E5, with E6, and to the first priority, the
-occurrence of the operators in the reference law. It hands the later
-steps either a rule that carries the function of Silence and adds no
-number, whose adoption is then a decision, or the statement that the
-gate of the set already carries what a latent stretch would.
+It answers to obligation E2, with E5, and to the first priority through
+the gate, the function of Mutation. It hands the later steps a read-out
+of the parts of a medium that moves, or a rule on the gate or on the
+wave that brings the declared media to rest, whose adoption is then a
+decision, or the statement that the set moves where its rates are spread
+beyond its tolerance and that this is its organization there.
 
 **The base on which the question is stated.** The owner decided the
 refoundation of the canon on 2026-12-09, after a study of the foundations,
@@ -305,8 +303,8 @@ law stated against its registered stage. Twenty-three more steps
 followed, from the grammar of the words of those rules to the numbers
 that the set receives by hand. The
 [record of the chain](CHAIN_PROGRESS.md#the-record-of-the-closed-steps)
-marks each with its result, and the current question is whether one
-tolerance can stand for three.
+marks each with its result, and the
+[current question](#research-current-question) follows them.
 
 <a id="floor-rule-promotion"></a>
 **Promotion by stages.** The owner decided on 2026-12-03 that this set
@@ -403,13 +401,29 @@ tolerance holds apart pairs that the tolerance admits. Three numbers stay
 supplied, the quarter turn, the rise and the share, and the readings of
 the record name the full conductance at which they ran.
 
-Under the [selection rule](#research-selection): the occurrence of the
-operators is the first priority, the set carries of Silence the lowering
-of a rate alone, and the decision of 2026-12-09 admitted this question
-for the selection that followed the tolerances. Its form that adds no
-number reads the quarter turn, which is now the one tolerance of the
-relations of the set. Its discriminator needs no new number: solved
-cases and the declared media with and without the stretch. Not selected:
+Step 42, which the owner opened on 2026-12-15, closed with
+[Proposition 66](PULSE_LATENT.md#pulse-latent-forms) and a declared
+reading of 80 starts under the set and three forms of a latent stretch
+that add no number, whose three controls and five criteria of six hold.
+A stretch in which a unit does not emit moves an emission and removes
+none while the unit keeps its relations. A stretch of a quarter turn
+never acts on the declared media, a stretch to the gate is a rule on the
+gate, and a stretch ended by the exchange splits the instants of a time.
+The criterion that no unit waits inside a stretch failed by one unit in
+one start, and one count of the instrument cannot count. No rule is
+adopted: the write and the gate carry what a latent node asks, but for a
+form that stands still.
+
+Under the [selection rule](#research-selection): the set fails to
+organize in one place that the record now counts, the starts in which it
+moves, and two closed steps point at it, the reading at rest and step
+42. The gate carries the function of Mutation, so the question bears on
+the first priority, the occurrence of the operators. Its discriminator
+needs no new number: the declared starts in which the set moves, read
+over longer stretches, and solved cases of a unit outside the tolerance
+beside a set. Not selected: a held form, in which the form of a latent
+unit stands still, which is another cycle of a unit alone and the
+owner's to open;
 which rates a medium of the set holds as one from every start, for which
 the gate gives one edge and nothing the other; the number of parts of a
 medium, for which no method is at hand; the values of the three numbers
@@ -431,24 +445,25 @@ are classified in the
 here. Media with hubs, and media of few pairs above 48 units, were not
 run.
 
-1. **The stretch.** State what the founding document gives Silence, the
-   forms of a latent stretch that add no number, and what each changes
-   in the statements of the record: the wave, the gate and its breaks,
-   the edges of a unit beside a set and the word of a unit.
-2. **A look.** On pilot starts and on solved cases, run each form beside
-   the set as it stands, as a research option.
+1. **The state.** On the declared starts in which the set moves, read
+   what repeats: the units that a rise opens and the gate refuses, the
+   periods that they hold, the relations that rise and fall, and whether
+   a read-out gives parts.
+2. **A unit outside the tolerance.** Solve a unit beside a set at ratios
+   below the edge, for one unit that opens it and for many, under the
+   set, under a gate read after the exchange and under a wave that
+   reaches no further than the gate.
 3. **The reading.** Declare before any run a table of the declared media
-   with and without the stretch, at the numbers of the set, with its
+   under the rules that the first two steps leave standing, with its
    criteria, and state its measured duration before it is launched.
 
-Three outcomes are possible. A form of the stretch keeps the
-organizations of the set and changes a regularity of the record, a
-break, an edge or a bound: a rule carries the function of Silence with
-no number, and its adoption is a decision. Or every form takes the
-organizations apart or leaves the media moving: the set does not take
-it, and Silence stays the lowering of a rate. Or a form writes the
-record that the gate already writes: the gate of the set carries that
-function, and nothing is added.
+Three outcomes are possible. The moving state has a read-out, and it is
+the organization of the set where its rates are spread beyond its
+tolerance: nothing is added, and the record gains a reading of it. Or a
+rule on the gate or on the wave brings the media to rest and keeps one
+tolerance: its adoption is a decision. Or every such rule pays for rest
+with the tolerance, as the gate read after the exchange does: the set
+keeps its gate, and the cost is stated.
 
 The comparison with data is not selected here: it stays the owner's to
 open. One report of a measured population is
@@ -460,9 +475,10 @@ fourth, on clusters of unequal oscillators, is
 [not at hand](FLOOR_BIBLIOGRAPHIC_METHODS.md#references-that-the-gaps-name-and-that-are-not-at-hand).
 No step above needs it.
 
-Two other differences with the founding document were not selected: the
-latent stretch that it gives Silence, and its thresholds of mutation and
-of collapse. The [ledger](EMERGENCE_LEDGER.md) holds them.
+One other difference with the founding document was not selected: its
+thresholds of mutation and of collapse. The
+[ledger](EMERGENCE_LEDGER.md) holds it. The latent stretch that it gives
+Silence was read in [step 42](CHAIN_PROGRESS.md#step-42).
 
 The first history that the set keeps is the memory of the emissions of a
 unit, and the [remesh](FLOOR_MEMORY_AND_OPERATORS.md#floor-rule-recursivity)
@@ -857,6 +873,9 @@ below is generated navigation.
 
 <a id="chapter-theory-pulse-tolerance-md"></a>
 - [One tolerance for three: the line of the numbers of the set](PULSE_TOLERANCE.md)
+
+<a id="chapter-theory-pulse-latent-md"></a>
+- [A latent stretch after an emission: three forms beside the set](PULSE_LATENT.md)
 
 ### Diagnostics and geometry
 

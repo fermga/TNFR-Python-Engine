@@ -187,6 +187,11 @@
       "group": "Operator dynamics and collective occurrences"
     },
     {
+      "path": "theory/PULSE_LATENT.md",
+      "title": "A latent stretch after an emission: three forms beside the set",
+      "group": "Operator dynamics and collective occurrences"
+    },
+    {
       "path": "theory/MINIMAL_STRUCTURAL_DEGREES.md",
       "title": "Structural observation families and reconstruction",
       "group": "Diagnostics and geometry"
